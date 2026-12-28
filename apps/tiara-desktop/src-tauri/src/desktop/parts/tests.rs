@@ -88,6 +88,7 @@ mod traco_regulated;
 mod traco_remote;
 mod traco_sip;
 mod traco_tmv;
+mod traco_wide;
 mod visible;
 mod wiring;
 mod xp_dual;

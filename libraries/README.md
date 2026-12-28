@@ -217,6 +217,18 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Traco TEL 12, TEL 12WI, TMR 1 and TMR 1SM
+
+On both TEL 12 families, pin 8 is unconnected on single-output models
+and carries the common output on dual-output models. The [TMR 1 pin
+table](https://www.tracopower.com/products/tmr1.pdf#page=4) assigns
+common to pin 5 on dual-output parts. Single-output parts omit pin 5.
+
+The [TMR 1SM](https://www.tracopower.com/products/tmr1sm.pdf#page=4)
+uses pin 2 for remote control. On dual-output parts, pins 9 and 6
+share one common terminal. On single-output parts, pin 9 is the
+negative output and pins 6 and 7 are unconnected.
+
 ### Traco TMR 10WIR, TMR 2WI and TDU 1
 
 **Read the input group before comparing isolation tests.** The

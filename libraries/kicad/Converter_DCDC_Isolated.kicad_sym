@@ -59126,6 +59126,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TEL12-1211"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -59164,7 +59165,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59175,7 +59176,7 @@
 				)
 			)
 		)
-		(property "Description" "2.4A Isolated DC/DC Converter Module, fixed 5.1V Output Voltage, 9-18V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 9-18V input, 5.1V output at 2400mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59186,7 +59187,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property private "KLC_S4.5" "Missing pins 2,3,4,5,6,7,11,12,13,14,15 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59197,7 +59209,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59365,7 +59377,68 @@
 				)
 			)
 		)
-		(symbol "TEL12-1211_1_1"
+		(symbol "TEL12-1211_0_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TEL12-1211_1_0"
 			(pin power_in line
 				(at -12.7 -5.08 0)
 				(length 2.54)
@@ -59495,7 +59568,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59506,7 +59579,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Isolated DC/DC Converter Module, fixed 12V Output Voltage, 9-18V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 9-18V input, 12V output at 1000mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59517,7 +59590,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59528,7 +59601,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59576,7 +59649,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59587,7 +59660,7 @@
 				)
 			)
 		)
-		(property "Description" "0.8A Isolated DC/DC Converter Module, fixed 15V Output Voltage, 9-18V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 9-18V input, 15V output at 800mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59598,7 +59671,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59609,7 +59682,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59657,7 +59730,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59668,7 +59741,7 @@
 				)
 			)
 		)
-		(property "Description" "0.5A Isolated DC/DC Converter Module, fixed 24V Output Voltage, 9-18V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 9-18V input, 24V output at 500mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59679,7 +59752,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59690,7 +59763,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59704,6 +59777,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TEL12-1222"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -59742,7 +59816,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59753,7 +59827,7 @@
 				)
 			)
 		)
-		(property "Description" "0.5A Isolated DC/DC Converter Module, fixed ±12V Output Voltage, 9-18V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 9-18V input, ±12V output at 500mA max per rail, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59764,7 +59838,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property private "KLC_S4.5" "Missing pins 2,3,4,5,6,7,11,12,13,14,15 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59775,7 +59860,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59943,7 +60028,68 @@
 				)
 			)
 		)
-		(symbol "TEL12-1222_1_1"
+		(symbol "TEL12-1222_0_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TEL12-1222_1_0"
 			(pin power_in line
 				(at -12.7 -5.08 0)
 				(length 2.54)
@@ -59962,7 +60108,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_out line
 				(at 12.7 0 180)
 				(length 2.54)
 				(name "COMMON"
@@ -60072,7 +60218,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60083,7 +60229,7 @@
 				)
 			)
 		)
-		(property "Description" "0.4A Isolated DC/DC Converter Module, fixed ±15V Output Voltage, 9-18V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 9-18V input, ±15V output at 400mA max per rail, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60094,7 +60240,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60105,7 +60251,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60153,7 +60299,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60164,7 +60310,7 @@
 				)
 			)
 		)
-		(property "Description" "2.4A Isolated DC/DC Converter Module, fixed 5.1V Output Voltage, 18-36V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 18-36V input, 5.1V output at 2400mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60175,7 +60321,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60186,7 +60332,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60234,7 +60380,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12wi_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12wi.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60245,7 +60391,7 @@
 				)
 			)
 		)
-		(property "Description" "2.4A Isolated DC/DC Converter Module, fixed 5.1V Output Voltage, 9-36V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12WI 12W series regulated DC/DC converter, 9-36V input, 5.1V output at 2400mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60256,7 +60402,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60267,7 +60413,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60315,7 +60461,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60326,7 +60472,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Isolated DC/DC Converter Module, fixed 12V Output Voltage, 18-36V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 18-36V input, 12V output at 1000mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60337,7 +60483,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60348,7 +60494,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60396,7 +60542,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12wi_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12wi.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60407,7 +60553,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Isolated DC/DC Converter Module, fixed 12V Output Voltage, 9-36V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12WI 12W series regulated DC/DC converter, 9-36V input, 12V output at 1000mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60418,7 +60564,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60429,7 +60575,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60477,7 +60623,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60488,7 +60634,7 @@
 				)
 			)
 		)
-		(property "Description" "0.8A Isolated DC/DC Converter Module, fixed 15V Output Voltage, 18-36V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 18-36V input, 15V output at 800mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60499,7 +60645,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60510,7 +60656,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60558,7 +60704,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12wi_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12wi.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60569,7 +60715,7 @@
 				)
 			)
 		)
-		(property "Description" "0.8A Isolated DC/DC Converter Module, fixed 15V Output Voltage, 9-36V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12WI 12W series regulated DC/DC converter, 9-36V input, 15V output at 800mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60580,7 +60726,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60591,7 +60737,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60639,7 +60785,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60650,7 +60796,7 @@
 				)
 			)
 		)
-		(property "Description" "0.5A Isolated DC/DC Converter Module, fixed 24V Output Voltage, 18-36V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 18-36V input, 24V output at 500mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60661,7 +60807,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60672,7 +60818,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60720,7 +60866,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12wi_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12wi.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60731,7 +60877,7 @@
 				)
 			)
 		)
-		(property "Description" "0.5A Isolated DC/DC Converter Module, fixed 24V Output Voltage, 9-36V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12WI 12W series regulated DC/DC converter, 9-36V input, 24V output at 500mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60742,7 +60888,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60753,7 +60899,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60801,7 +60947,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60812,7 +60958,7 @@
 				)
 			)
 		)
-		(property "Description" "0.5A Isolated DC/DC Converter Module, fixed ±12V Output Voltage, 18-36V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 18-36V input, ±12V output at 500mA max per rail, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60823,7 +60969,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60834,7 +60980,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60882,7 +61028,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12wi_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12wi.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60893,7 +61039,7 @@
 				)
 			)
 		)
-		(property "Description" "0.5A Isolated DC/DC Converter Module, fixed ±12V Output Voltage, 9-36V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12WI 12W series regulated DC/DC converter, 9-36V input, ±12V output at 500mA max per rail, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60904,7 +61050,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60915,7 +61061,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60963,7 +61109,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60974,7 +61120,7 @@
 				)
 			)
 		)
-		(property "Description" "0.4A Isolated DC/DC Converter Module, fixed ±15V Output Voltage, 18-36V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 18-36V input, ±15V output at 400mA max per rail, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60985,7 +61131,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -60996,7 +61142,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61044,7 +61190,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12wi_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12wi.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61055,7 +61201,7 @@
 				)
 			)
 		)
-		(property "Description" "0.4A Isolated DC/DC Converter Module, fixed ±15V Output Voltage, 9-36V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12WI 12W series regulated DC/DC converter, 9-36V input, ±15V output at 400mA max per rail, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61066,7 +61212,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61077,7 +61223,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61125,7 +61271,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61136,7 +61282,7 @@
 				)
 			)
 		)
-		(property "Description" "2.4A Isolated DC/DC Converter Module, fixed 5.1V Output Voltage, 36-75V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 36-75V input, 5.1V output at 2400mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61147,7 +61293,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61158,7 +61304,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61206,7 +61352,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12wi_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12wi.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61217,7 +61363,7 @@
 				)
 			)
 		)
-		(property "Description" "2.4A Isolated DC/DC Converter Module, fixed 5.1V Output Voltage, 18-75V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12WI 12W series regulated DC/DC converter, 18-75V input, 5.1V output at 2400mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61228,7 +61374,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61239,7 +61385,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61287,7 +61433,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61298,7 +61444,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Isolated DC/DC Converter Module, fixed 12V Output Voltage, 36-75V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 36-75V input, 12V output at 1000mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61309,7 +61455,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61320,7 +61466,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61368,7 +61514,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12wi_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12wi.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61379,7 +61525,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Isolated DC/DC Converter Module, fixed 12V Output Voltage, 18-75V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12WI 12W series regulated DC/DC converter, 18-75V input, 12V output at 1000mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61390,7 +61536,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61401,7 +61547,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61449,7 +61595,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61460,7 +61606,7 @@
 				)
 			)
 		)
-		(property "Description" "0.8A Isolated DC/DC Converter Module, fixed 15V Output Voltage, 36-75V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 36-75V input, 15V output at 800mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61471,7 +61617,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61482,7 +61628,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61530,7 +61676,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12wi_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12wi.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61541,7 +61687,7 @@
 				)
 			)
 		)
-		(property "Description" "0.8A Isolated DC/DC Converter Module, fixed 15V Output Voltage, 18-75V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12WI 12W series regulated DC/DC converter, 18-75V input, 15V output at 800mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61552,7 +61698,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61563,7 +61709,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61611,7 +61757,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61622,7 +61768,7 @@
 				)
 			)
 		)
-		(property "Description" "0.5A Isolated DC/DC Converter Module, fixed 24V Output Voltage, 36-75V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 36-75V input, 24V output at 500mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61633,7 +61779,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61644,7 +61790,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61692,7 +61838,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12wi_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12wi.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61703,7 +61849,7 @@
 				)
 			)
 		)
-		(property "Description" "0.5A Isolated DC/DC Converter Module, fixed 24V Output Voltage, 18-75V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12WI 12W series regulated DC/DC converter, 18-75V input, 24V output at 500mA max, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61714,7 +61860,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61725,7 +61871,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61773,7 +61919,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61784,7 +61930,7 @@
 				)
 			)
 		)
-		(property "Description" "0.5A Isolated DC/DC Converter Module, fixed ±12V Output Voltage, 36-75V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 36-75V input, ±12V output at 500mA max per rail, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61795,7 +61941,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61806,7 +61952,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61854,7 +62000,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12wi_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12wi.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61865,7 +62011,7 @@
 				)
 			)
 		)
-		(property "Description" "0.5A Isolated DC/DC Converter Module, fixed ±12V Output Voltage, 18-75V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12WI 12W series regulated DC/DC converter, 18-75V input, ±12V output at 500mA max per rail, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61876,7 +62022,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61887,7 +62033,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61935,7 +62081,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61946,7 +62092,7 @@
 				)
 			)
 		)
-		(property "Description" "0.4A Isolated DC/DC Converter Module, fixed ±15V Output Voltage, 36-75V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12 12W series regulated DC/DC converter, 36-75V input, ±15V output at 400mA max per rail, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61957,7 +62103,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61968,7 +62114,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62016,7 +62162,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tel12wi_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tel12wi.pdf"
 			(at 0 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62027,7 +62173,7 @@
 				)
 			)
 		)
-		(property "Description" "0.4A Isolated DC/DC Converter Module, fixed ±15V Output Voltage, 18-75V Input Voltage, 12W"
+		(property "Description" "Traco TEL 12WI 12W series regulated DC/DC converter, 18-75V input, ±15V output at 400mA max per rail, isolation tests 1500VDC (60s) and 1800VDC (1s), DIP-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62038,7 +62184,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated DC/DC Converter module"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62049,7 +62195,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*TRACO*TEL12*xxxx*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TEL12-xxxx_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93304,6 +93450,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMR_1-0511"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -93341,7 +93488,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93352,7 +93499,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA Regulated 1W DC/DC converter with 1.5kV isolation, 4.5V-9V input, 5V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 4.5-9V input, 5V output at 200mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93363,7 +93510,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property private "KLC_S4.5" "Missing pins 3,5 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93374,7 +93532,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93542,7 +93700,68 @@
 				)
 			)
 		)
-		(symbol "TMR_1-0511_1_1"
+		(symbol "TMR_1-0511_0_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMR_1-0511_1_0"
 			(pin power_in line
 				(at -12.7 -5.08 0)
 				(length 2.54)
@@ -93619,6 +93838,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMR_1-0511SM"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -93656,7 +93876,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93667,7 +93887,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA Regulated 1W DC/DC converter with 1.5kV isolation, 4.5V-9V input, 5V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 4.5-9V input, 5V output at 200mA max, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93678,7 +93898,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property private "KLC_S4.5" "Missing pins 3,4,5,10,11,12,13 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93689,7 +93920,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1SM*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93857,7 +94088,68 @@
 				)
 			)
 		)
-		(symbol "TMR_1-0511SM_1_1"
+		(symbol "TMR_1-0511SM_0_2"
+			(rectangle
+				(start -17.78 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.76 7.09) (xy -5.76 6.29) (xy -5.51 6.04) (xy -5.01 6.04) (xy -4.76 6.29) (xy -4.76 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.36 6.09) (xy -3.86 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.76 6.09) (xy -3.26 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.86 7.09) (xy -2.86 6.29) (xy -2.61 6.04) (xy -2.11 6.04) (xy -1.86 6.29) (xy -1.86 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMR_1-0511SM_1_0"
 			(pin power_in line
 				(at -20.32 -5.08 0)
 				(length 2.54)
@@ -94023,7 +94315,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94034,7 +94326,7 @@
 				)
 			)
 		)
-		(property "Description" "83mA Regulated 1W DC/DC converter with 1.5kV isolation, 4.5V-9V input, 12V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 4.5-9V input, 12V output at 83mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94045,7 +94337,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94056,7 +94348,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94103,7 +94395,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94114,7 +94406,7 @@
 				)
 			)
 		)
-		(property "Description" "83mA Regulated 1W DC/DC converter with 1.5kV isolation, 4.5V-9V input, 12V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 4.5-9V input, 12V output at 83mA max, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94125,7 +94417,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94136,7 +94428,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1SM*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94183,7 +94475,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94194,7 +94486,7 @@
 				)
 			)
 		)
-		(property "Description" "67mA Regulated 1W DC/DC converter with 1.5kV isolation, 4.5V-9V input, 15V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 4.5-9V input, 15V output at 67mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94205,7 +94497,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94216,7 +94508,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94263,7 +94555,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94274,7 +94566,7 @@
 				)
 			)
 		)
-		(property "Description" "67mA Regulated 1W DC/DC converter with 1.5kV isolation, 4.5V-9V input, 15V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 4.5-9V input, 15V output at 67mA max, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94285,7 +94577,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94296,7 +94588,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1SM*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94343,7 +94635,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94354,7 +94646,7 @@
 				)
 			)
 		)
-		(property "Description" "42mA Regulated 1W DC/DC converter with 1.5kV isolation, 4.5V-9V input, 24V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 4.5-9V input, 24V output at 42mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94365,7 +94657,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94376,7 +94668,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94390,6 +94682,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMR_1-0522"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -94427,7 +94720,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94438,7 +94731,7 @@
 				)
 			)
 		)
-		(property "Description" "±42mA Regulated 1W DC/DC converter with 1.5kV isolation, 4.5V-9V input, ±12V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 4.5-9V input, ±12V output at 42mA max per rail, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94449,7 +94742,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property private "KLC_S4.5" "Missing pin 3 does not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94460,7 +94764,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94628,7 +94932,68 @@
 				)
 			)
 		)
-		(symbol "TMR_1-0522_1_1"
+		(symbol "TMR_1-0522_0_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMR_1-0522_1_0"
 			(pin power_in line
 				(at -12.7 -5.08 0)
 				(length 2.54)
@@ -94723,6 +95088,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TMR_1-0522SM"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -94760,7 +95126,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 5.08 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94771,7 +95137,7 @@
 				)
 			)
 		)
-		(property "Description" "±42mA Regulated 1W DC/DC converter with 1.5kV isolation, 4.5V-9V input, ±12V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 4.5-9V input, ±12V output at 42mA max per rail, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94782,7 +95148,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property private "KLC_S4.5" "Missing pins 3,4,5,10,11,12,13 do not physically exist on the product"
+			(at 0 -11.176 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94793,7 +95170,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR-1SM*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94961,7 +95338,68 @@
 				)
 			)
 		)
-		(symbol "TMR_1-0522SM_1_1"
+		(symbol "TMR_1-0522SM_0_2"
+			(rectangle
+				(start -15.24 7.62)
+				(end 15.24 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 7.09) (xy -1.95 6.29) (xy -1.7 6.04) (xy -1.2 6.04) (xy -0.95 6.29) (xy -0.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 6.09) (xy -0.05 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 6.09) (xy 0.55 7.04)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 7.09) (xy 0.95 6.29) (xy 1.2 6.04) (xy 1.7 6.04) (xy 1.95 6.29) (xy 1.95 7.09)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TMR_1-0522SM_1_0"
 			(pin power_in line
 				(at -17.78 -5.08 0)
 				(length 2.54)
@@ -94991,25 +95429,6 @@
 					)
 				)
 				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 17.78 0 180)
-				(length 2.54)
-				(hide yes)
-				(name "Common"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -95063,7 +95482,7 @@
 						)
 					)
 				)
-				(number "9"
+				(number "[9,6]"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -95126,7 +95545,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95137,7 +95556,7 @@
 				)
 			)
 		)
-		(property "Description" "±33mA Regulated 1W DC/DC converter with 1.5kV isolation, 4.5V-9V input, ±15V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 4.5-9V input, ±15V output at 33mA max per rail, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95148,7 +95567,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95159,7 +95578,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95206,7 +95625,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 5.08 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95217,7 +95636,7 @@
 				)
 			)
 		)
-		(property "Description" "±33mA Regulated 1W DC/DC converter with 1.5kV isolation, 4.5V-9V input, ±15V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 4.5-9V input, ±15V output at 33mA max per rail, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95228,7 +95647,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95239,7 +95658,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR-1SM*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95286,7 +95705,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95297,7 +95716,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA Regulated 1W DC/DC converter with 1.5kV isolation, 9V-18V input, 5V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 9-18V input, 5V output at 200mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95308,7 +95727,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95319,7 +95738,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95366,7 +95785,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95377,7 +95796,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA Regulated 1W DC/DC converter with 1.5kV isolation, 9V-18V input, 5V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 9-18V input, 5V output at 200mA max, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95388,7 +95807,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95399,7 +95818,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1SM*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95446,7 +95865,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95457,7 +95876,7 @@
 				)
 			)
 		)
-		(property "Description" "83mA Regulated 1W DC/DC converter with 1.5kV isolation, 9V-18V input, 12V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 9-18V input, 12V output at 83mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95468,7 +95887,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95479,7 +95898,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95526,7 +95945,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95537,7 +95956,7 @@
 				)
 			)
 		)
-		(property "Description" "83mA Regulated 1W DC/DC converter with 1.5kV isolation, 9V-18V input, 12V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 9-18V input, 12V output at 83mA max, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95548,7 +95967,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95559,7 +95978,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1SM*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95606,7 +96025,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95617,7 +96036,7 @@
 				)
 			)
 		)
-		(property "Description" "67mA Regulated 1W DC/DC converter with 1.5kV isolation, 9V-18V input, 15V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 9-18V input, 15V output at 67mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95628,7 +96047,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95639,7 +96058,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95686,7 +96105,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95697,7 +96116,7 @@
 				)
 			)
 		)
-		(property "Description" "67mA Regulated 1W DC/DC converter with 1.5kV isolation, 9V-18V input, 15V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 9-18V input, 15V output at 67mA max, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95708,7 +96127,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95719,7 +96138,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1SM*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95766,7 +96185,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95777,7 +96196,7 @@
 				)
 			)
 		)
-		(property "Description" "42mA Regulated 1W DC/DC converter with 1.5kV isolation, 9V-18V input, 24V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 9-18V input, 24V output at 42mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95788,7 +96207,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95799,7 +96218,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95846,7 +96265,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95857,7 +96276,7 @@
 				)
 			)
 		)
-		(property "Description" "±42mA Regulated 1W DC/DC converter with 1.5kV isolation, 9V-18V input, ±12V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 9-18V input, ±12V output at 42mA max per rail, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95868,7 +96287,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95879,7 +96298,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95926,7 +96345,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 5.08 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95937,7 +96356,7 @@
 				)
 			)
 		)
-		(property "Description" "±42mA Regulated 1W DC/DC converter with 1.5kV isolation, 9V-18V input, ±12V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 9-18V input, ±12V output at 42mA max per rail, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95948,7 +96367,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -95959,7 +96378,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR-1SM*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96006,7 +96425,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96017,7 +96436,7 @@
 				)
 			)
 		)
-		(property "Description" "±33mA Regulated 1W DC/DC converter with 1.5kV isolation, 9V-18V input, ±15V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 9-18V input, ±15V output at 33mA max per rail, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96028,7 +96447,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96039,7 +96458,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96086,7 +96505,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 5.08 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96097,7 +96516,7 @@
 				)
 			)
 		)
-		(property "Description" "±33mA Regulated 1W DC/DC converter with 1.5kV isolation, 9V-18V input, ±15V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 9-18V input, ±15V output at 33mA max per rail, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96108,7 +96527,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96119,7 +96538,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR-1SM*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96166,7 +96585,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96177,7 +96596,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA Regulated 1W DC/DC converter with 1.5kV isolation, 18V-36V input, 5V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 18-36V input, 5V output at 200mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96188,7 +96607,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96199,7 +96618,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96246,7 +96665,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96257,7 +96676,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA Regulated 1W DC/DC converter with 1.5kV isolation, 18V-36V input, 5V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 18-36V input, 5V output at 200mA max, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96268,7 +96687,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96279,7 +96698,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1SM*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96326,7 +96745,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96337,7 +96756,7 @@
 				)
 			)
 		)
-		(property "Description" "83mA Regulated 1W DC/DC converter with 1.5kV isolation, 18V-36V input, 12V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 18-36V input, 12V output at 83mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96348,7 +96767,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96359,7 +96778,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96406,7 +96825,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96417,7 +96836,7 @@
 				)
 			)
 		)
-		(property "Description" "83mA Regulated 1W DC/DC converter with 1.5kV isolation, 18V-36V input, 12V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 18-36V input, 12V output at 83mA max, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96428,7 +96847,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96439,7 +96858,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1SM*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96486,7 +96905,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96497,7 +96916,7 @@
 				)
 			)
 		)
-		(property "Description" "67mA Regulated 1W DC/DC converter with 1.5kV isolation, 18V-36V input, 15V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 18-36V input, 15V output at 67mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96508,7 +96927,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96519,7 +96938,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96566,7 +96985,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96577,7 +96996,7 @@
 				)
 			)
 		)
-		(property "Description" "67mA Regulated 1W DC/DC converter with 1.5kV isolation, 18V-36V input, 15V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 18-36V input, 15V output at 67mA max, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96588,7 +97007,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96599,7 +97018,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1SM*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96646,7 +97065,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96657,7 +97076,7 @@
 				)
 			)
 		)
-		(property "Description" "42mA Regulated 1W DC/DC converter with 1.5kV isolation, 18V-36V input, 24V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 18-36V input, 24V output at 42mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96668,7 +97087,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96679,7 +97098,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96726,7 +97145,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96737,7 +97156,7 @@
 				)
 			)
 		)
-		(property "Description" "±42mA Regulated 1W DC/DC converter with 1.5kV isolation, 18V-36V input, ±12V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 18-36V input, ±12V output at 42mA max per rail, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96748,7 +97167,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96759,7 +97178,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96806,7 +97225,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 5.08 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96817,7 +97236,7 @@
 				)
 			)
 		)
-		(property "Description" "±42mA Regulated 1W DC/DC converter with 1.5kV isolation, 18V-36V input, ±12V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 18-36V input, ±12V output at 42mA max per rail, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96828,7 +97247,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96839,7 +97258,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR-1SM*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96886,7 +97305,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96897,7 +97316,7 @@
 				)
 			)
 		)
-		(property "Description" "±33mA Regulated 1W DC/DC converter with 1.5kV isolation, 18V-36V input, ±15V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 18-36V input, ±15V output at 33mA max per rail, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96908,7 +97327,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96919,7 +97338,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96966,7 +97385,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 5.08 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96977,7 +97396,7 @@
 				)
 			)
 		)
-		(property "Description" "±33mA Regulated 1W DC/DC converter with 1.5kV isolation, 18V-36V input, ±15V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 18-36V input, ±15V output at 33mA max per rail, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96988,7 +97407,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96999,7 +97418,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR-1SM*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97046,7 +97465,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97057,7 +97476,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA Regulated 1W DC/DC converter with 1.5kV isolation, 36V-75V input, 5V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 36-75V input, 5V output at 200mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97068,7 +97487,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97079,7 +97498,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97126,7 +97545,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97137,7 +97556,7 @@
 				)
 			)
 		)
-		(property "Description" "200mA Regulated 1W DC/DC converter with 1.5kV isolation, 36V-75V input, 5V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 36-75V input, 5V output at 200mA max, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97148,7 +97567,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97159,7 +97578,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1SM*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97206,7 +97625,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97217,7 +97636,7 @@
 				)
 			)
 		)
-		(property "Description" "83mA Regulated 1W DC/DC converter with 1.5kV isolation, 36V-75V input, 12V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 36-75V input, 12V output at 83mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97228,7 +97647,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97239,7 +97658,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97286,7 +97705,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97297,7 +97716,7 @@
 				)
 			)
 		)
-		(property "Description" "83mA Regulated 1W DC/DC converter with 1.5kV isolation, 36V-75V input, 12V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 36-75V input, 12V output at 83mA max, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97308,7 +97727,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97319,7 +97738,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1SM*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97366,7 +97785,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97377,7 +97796,7 @@
 				)
 			)
 		)
-		(property "Description" "67mA Regulated 1W DC/DC converter with 1.5kV isolation, 36V-75V input, 15V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 36-75V input, 15V output at 67mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97388,7 +97807,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97399,7 +97818,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97446,7 +97865,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97457,7 +97876,7 @@
 				)
 			)
 		)
-		(property "Description" "67mA Regulated 1W DC/DC converter with 1.5kV isolation, 36V-75V input, 15V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 36-75V input, 15V output at 67mA max, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97468,7 +97887,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97479,7 +97898,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1SM*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97526,7 +97945,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97537,7 +97956,7 @@
 				)
 			)
 		)
-		(property "Description" "42mA Regulated 1W DC/DC converter with 1.5kV isolation, 36V-75V input, 24V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 36-75V input, 24V output at 42mA max, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97548,7 +97967,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97559,7 +97978,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97606,7 +98025,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97617,7 +98036,7 @@
 				)
 			)
 		)
-		(property "Description" "±42mA Regulated 1W DC/DC converter with 1.5kV isolation, 36V-75V input, ±12V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 36-75V input, ±12V output at 42mA max per rail, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97628,7 +98047,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97639,7 +98058,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97686,7 +98105,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 5.08 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97697,7 +98116,7 @@
 				)
 			)
 		)
-		(property "Description" "±42mA Regulated 1W DC/DC converter with 1.5kV isolation, 36V-75V input, ±12V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 36-75V input, ±12V output at 42mA max per rail, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97708,7 +98127,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97719,7 +98138,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR-1SM*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97766,7 +98185,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1.pdf"
 			(at 0 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97777,7 +98196,7 @@
 				)
 			)
 		)
-		(property "Description" "±33mA Regulated 1W DC/DC converter with 1.5kV isolation, 36V-75V input, ±15V fixed Output Voltage, SIP-6"
+		(property "Description" "Traco TMR 1 1W series regulated DC/DC converter, 36-75V input, ±15V output at 33mA max per rail, 1500VDC isolation test (60s), SIP-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97788,7 +98207,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97799,7 +98218,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR?1*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97846,7 +98265,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.tracopower.com/sites/default/files/products/datasheets/tmr1sm_datasheet.pdf"
+		(property "Datasheet" "https://www.tracopower.com/products/tmr1sm.pdf"
 			(at 5.08 -12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97857,7 +98276,7 @@
 				)
 			)
 		)
-		(property "Description" "±33mA Regulated 1W DC/DC converter with 1.5kV isolation, 36V-75V input, ±15V fixed Output Voltage, SMD"
+		(property "Description" "Traco TMR 1SM 1W series regulated DC/DC converter, 36-75V input, ±15V output at 33mA max per rail, remote on/off, 1500VDC isolation test (60s), SMD-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97868,7 +98287,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated isolation dc-dc converter transformer"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual remote"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -97879,7 +98298,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TMR-1SM*SMD*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TMR-1SM_SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

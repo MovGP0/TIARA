@@ -217,6 +217,14 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Hi-Link AC/DC modules
+
+The 45 Hi-Link entries offer an optional IEC drawing. Check existing **HLK-30MxxC** boards before powering them. The [manufacturer's top view](https://www.hlktech.com/en/Goods-331.html) on page 13 puts neutral at KiCad pad 1 and line at pad 2. Earlier symbols inherited the opposite assignment. Review saved symbols, pad numbers and routed nets together. Updating a library alone cannot correct existing wiring.
+
+The [HLK-30Mxx](https://www.hlktech.com/en/Goods-332.html) pin table on page 11 retains line at 1 and neutral at 2. Its drawing labels both contacts AC. Check the exact module markings. Both series use 3 for DC− and 6 for DC+.
+
+The smaller modules label both inputs AC. On [HLK-12MxxA](https://hilinkpower.com/Uploads/ProductClass/yg1ykzrxqhytj.pdf#page=3), pad 3 is positive and 4 negative. On [HLK-2Mxx](https://www.hlktech.com/en/Goods-39.html), [HLK-PMxx](https://www.hlktech.com/en/Goods-12.html), [HLK-5Mxx](https://www.hlktech.com/en/Goods-16.html), [HLK-10Mxx](https://www.hlktech.com/en/Product/Details/29) and [HLK-20Mxx](https://www.hlktech.com/en/Goods-49.html), pad 3 is negative and 4 positive. Verify lead spacing on PM and 30MxxC modules before using the shared footprints.
+
 ### Vigortronix AC/DC modules
 
 **Review existing VTX-214-015-1xx boards before applying power.** The

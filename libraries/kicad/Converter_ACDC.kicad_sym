@@ -356,7 +356,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9710W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9110W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Product/Details/29"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -367,7 +367,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 10W 3.3V"
+		(property "Description" "Hi-Link 10W series AC-DC module, 3.3V 3000mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -378,7 +378,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-10Mxx AC-DC isolated power supply 10W 3.3V 3000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -435,7 +435,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9710W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9110W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Product/Details/29"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -446,7 +446,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 10W 5V"
+		(property "Description" "Hi-Link 10W series AC-DC module, 5V 2000mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -457,7 +457,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-10Mxx AC-DC isolated power supply 10W 5V 2000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -514,7 +514,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9710W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9110W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Product/Details/29"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -525,7 +525,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 10W 9V"
+		(property "Description" "Hi-Link 10W series AC-DC module, 9V 1100mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -536,7 +536,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-10Mxx AC-DC isolated power supply 10W 9V 1100mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -593,7 +593,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9710W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9110W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Product/Details/29"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -604,7 +604,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 10W 12V"
+		(property "Description" "Hi-Link 10W series AC-DC module, 12V 830mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -615,7 +615,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-10Mxx AC-DC isolated power supply 10W 12V 830mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -672,7 +672,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9710W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9110W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Product/Details/29"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -683,7 +683,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 10W 15V"
+		(property "Description" "Hi-Link 10W series AC-DC module, 15V 660mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -694,7 +694,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-10Mxx AC-DC isolated power supply 10W 15V 660mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -751,7 +751,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9710W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9110W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Product/Details/29"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -762,7 +762,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 10W 24V"
+		(property "Description" "Hi-Link 10W series AC-DC module, 24V 420mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -773,7 +773,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-10Mxx AC-DC isolated power supply 10W 24V 420mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -830,7 +830,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9712W%E7%B3%BB%E5%88%97/1/12W%E7%B3%BB%E5%88%97%E8%A7%84%E6%A0%BC%E4%B9%A6.pdf"
+		(property "Datasheet" "https://hilinkpower.com/Uploads/ProductClass/yg1ykzrxqhytj.pdf"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -841,7 +841,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 12W 3.3V"
+		(property "Description" "Hi-Link 12W series AC-DC module, 3.3V 3000mA continuous, 85-264VAC or 70-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -852,7 +852,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-12MxxA AC-DC isolated power supply 12W 3.3V 3000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -877,6 +877,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "HLK-12M05A"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -913,7 +914,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9712W%E7%B3%BB%E5%88%97/1/12W%E7%B3%BB%E5%88%97%E8%A7%84%E6%A0%BC%E4%B9%A6.pdf"
+		(property "Datasheet" "https://hilinkpower.com/Uploads/ProductClass/yg1ykzrxqhytj.pdf"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -924,7 +925,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 12W 5V"
+		(property "Description" "Hi-Link 12W series AC-DC module, 5V 2400mA continuous, 85-264VAC or 70-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -935,7 +936,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-12MxxA AC-DC isolated power supply 12W 5V 2400mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1126,11 +1127,107 @@
 				)
 			)
 		)
-		(symbol "HLK-12M05A_1_1"
+		(symbol "HLK-12M05A_0_2"
+			(rectangle
+				(start -7.62 3.81)
+				(end 7.62 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "HLK-12M05A_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
-				(name "AC/L"
+				(name "AC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1148,7 +1245,7 @@
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
-				(name "AC/N"
+				(name "AC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1235,7 +1332,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9712W%E7%B3%BB%E5%88%97/1/12W%E7%B3%BB%E5%88%97%E8%A7%84%E6%A0%BC%E4%B9%A6.pdf"
+		(property "Datasheet" "https://hilinkpower.com/Uploads/ProductClass/yg1ykzrxqhytj.pdf"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1246,7 +1343,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 12W 9V"
+		(property "Description" "Hi-Link 12W series AC-DC module, 9V 1333mA continuous, 85-264VAC or 70-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1257,7 +1354,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-12MxxA AC-DC isolated power supply 12W 9V 1333mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1314,7 +1411,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9712W%E7%B3%BB%E5%88%97/1/12W%E7%B3%BB%E5%88%97%E8%A7%84%E6%A0%BC%E4%B9%A6.pdf"
+		(property "Datasheet" "https://hilinkpower.com/Uploads/ProductClass/yg1ykzrxqhytj.pdf"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1325,7 +1422,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 12W 12V"
+		(property "Description" "Hi-Link 12W series AC-DC module, 12V 1000mA continuous, 85-264VAC or 70-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1336,7 +1433,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-12MxxA AC-DC isolated power supply 12W 12V 1000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1393,7 +1490,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9712W%E7%B3%BB%E5%88%97/1/12W%E7%B3%BB%E5%88%97%E8%A7%84%E6%A0%BC%E4%B9%A6.pdf"
+		(property "Datasheet" "https://hilinkpower.com/Uploads/ProductClass/yg1ykzrxqhytj.pdf"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1404,7 +1501,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 12W 15V"
+		(property "Description" "Hi-Link 12W series AC-DC module, 15V 800mA continuous, 85-264VAC or 70-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1415,7 +1512,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-12MxxA AC-DC isolated power supply 12W 15V 800mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1472,7 +1569,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9712W%E7%B3%BB%E5%88%97/1/12W%E7%B3%BB%E5%88%97%E8%A7%84%E6%A0%BC%E4%B9%A6.pdf"
+		(property "Datasheet" "https://hilinkpower.com/Uploads/ProductClass/yg1ykzrxqhytj.pdf"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1483,7 +1580,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 12W 24V"
+		(property "Description" "Hi-Link 12W series AC-DC module, 24V 500mA continuous, 85-264VAC or 70-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1494,7 +1591,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-12MxxA AC-DC isolated power supply 12W 24V 500mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1551,7 +1648,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9720W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9120W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-49.html"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1562,7 +1659,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 20W 5V"
+		(property "Description" "Hi-Link 20W series AC-DC module, 5V 4000mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1573,7 +1670,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-20Mxx AC-DC isolated power supply 20W 5V 4000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1630,7 +1727,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9720W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9120W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-49.html"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1641,7 +1738,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 20W 9V"
+		(property "Description" "Hi-Link 20W series AC-DC module, 9V 2200mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1652,7 +1749,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-20Mxx AC-DC isolated power supply 20W 9V 2200mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1709,7 +1806,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9720W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9120W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-49.html"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1720,7 +1817,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 20W 12V"
+		(property "Description" "Hi-Link 20W series AC-DC module, 12V 1600mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1731,7 +1828,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-20Mxx AC-DC isolated power supply 20W 12V 1600mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1788,7 +1885,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9720W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9120W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-49.html"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1799,7 +1896,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 20W 15V"
+		(property "Description" "Hi-Link 20W series AC-DC module, 15V 1300mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1810,7 +1907,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-20Mxx AC-DC isolated power supply 20W 15V 1300mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1867,7 +1964,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9720W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9120W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-49.html"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1878,7 +1975,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 20W 24V"
+		(property "Description" "Hi-Link 20W series AC-DC module, 24V 830mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1889,7 +1986,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-20Mxx AC-DC isolated power supply 20W 24V 830mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1946,7 +2043,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%972W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%912W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%AF%B4%E6%98%8E%E4%B9%A6V2.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-39.html"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1957,7 +2054,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 2W 3.3V"
+		(property "Description" "Hi-Link 2W series AC-DC module, 3.3V 600mA continuous, 90-245VAC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1968,7 +2065,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-2Mxx AC-DC isolated power supply 2W 3.3V 600mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2025,7 +2122,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%972W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%912W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%AF%B4%E6%98%8E%E4%B9%A6V2.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-39.html"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2036,7 +2133,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 2W 5V"
+		(property "Description" "Hi-Link 2W series AC-DC module, 5V 400mA continuous, 90-245VAC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2047,7 +2144,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-2Mxx AC-DC isolated power supply 2W 5V 400mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2104,7 +2201,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%972W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%912W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%AF%B4%E6%98%8E%E4%B9%A6V2.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-39.html"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2115,7 +2212,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 2W 9V"
+		(property "Description" "Hi-Link 2W series AC-DC module, 9V 230mA continuous, 90-245VAC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2126,7 +2223,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-2Mxx AC-DC isolated power supply 2W 9V 230mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2183,7 +2280,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%972W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%912W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%AF%B4%E6%98%8E%E4%B9%A6V2.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-39.html"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2194,7 +2291,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 2W 12V"
+		(property "Description" "Hi-Link 2W series AC-DC module, 12V 170mA continuous, 90-245VAC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2205,7 +2302,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-2Mxx AC-DC isolated power supply 2W 12V 170mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2262,7 +2359,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%972W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%912W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%AF%B4%E6%98%8E%E4%B9%A6V2.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-39.html"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2273,7 +2370,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 2W 15V"
+		(property "Description" "Hi-Link 2W series AC-DC module, 15V 130mA continuous, 90-245VAC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2284,7 +2381,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-2Mxx AC-DC isolated power supply 2W 15V 130mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2341,7 +2438,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%972W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%912W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%AF%B4%E6%98%8E%E4%B9%A6V2.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-39.html"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2352,7 +2449,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 2W 24V"
+		(property "Description" "Hi-Link 2W series AC-DC module, 24V 83mA continuous, 90-245VAC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2363,7 +2460,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-2Mxx AC-DC isolated power supply 2W 24V 83mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2388,6 +2485,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "HLK-30M05"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -2424,7 +2522,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9730W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9130W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-332.html"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2435,7 +2533,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 30W 5V"
+		(property "Description" "Hi-Link 30W series AC-DC module, 5V 6000mA continuous, 85-265VAC or 120-350VDC, provisional"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2446,7 +2544,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-30Mxx AC-DC isolated power supply 30W 5V 6000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2637,7 +2735,103 @@
 				)
 			)
 		)
-		(symbol "HLK-30M05_1_1"
+		(symbol "HLK-30M05_0_2"
+			(rectangle
+				(start -7.62 3.81)
+				(end 7.62 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "HLK-30M05_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -2714,7 +2908,12 @@
 		(embedded_fonts no)
 	)
 	(symbol "HLK-30M05C"
-		(extends "HLK-30M05")
+		(body_styles "Standard" "IEC 60617")
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 0 5.08 0)
 			(show_name no)
@@ -2746,7 +2945,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9730W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9130WC%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.2.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-331.html"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2757,7 +2956,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 30W 5V"
+		(property "Description" "Hi-Link 30W series AC-DC module, 5V 5000mA continuous, 85-265VAC or 120-350VDC, in development"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2768,7 +2967,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-30MxxC AC-DC isolated power supply 30W 5V 5000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2787,6 +2986,345 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "HLK-30M05C_0_1"
+			(rectangle
+				(start -7.62 3.81)
+				(end 7.62 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.334 -0.635) (xy -2.794 -0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.064 0.635)
+				(mid -4.699 0.2495)
+				(end -5.334 0.635)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -4.064 0.635)
+				(mid -3.429 1.0072)
+				(end -2.794 0.635)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 3.81) (xy 0 3.175)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 0 1.905)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 0 0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 0 -1.905)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 -3.175)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.635) (xy 3.302 0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.635) (xy 5.334 -0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.635) (xy 4.318 0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.635) (xy 5.334 0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "HLK-30M05C_0_2"
+			(rectangle
+				(start -7.62 3.81)
+				(end 7.62 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "HLK-30M05C_1_0"
+			(pin power_in line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "AC/L"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "AC/N"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_out line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "-Vout"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_out line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "+Vout"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -2825,7 +3363,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9730W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9130W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-332.html"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2836,7 +3374,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 30W 9V"
+		(property "Description" "Hi-Link 30W series AC-DC module, 9V 3300mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2847,7 +3385,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-30Mxx AC-DC isolated power supply 30W 9V 3300mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2872,7 +3410,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "HLK-30M09C"
-		(extends "HLK-30M05")
+		(extends "HLK-30M05C")
 		(property "Reference" "U"
 			(at 0 5.08 0)
 			(show_name no)
@@ -2904,7 +3442,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9730W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9130WC%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.2.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-331.html"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2915,7 +3453,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 30W 9V"
+		(property "Description" "Hi-Link 30W series AC-DC module, 9V 3100mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2926,7 +3464,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-30MxxC AC-DC isolated power supply 30W 9V 3100mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2983,7 +3521,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9730W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9130W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-332.html"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2994,7 +3532,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 30W 12V"
+		(property "Description" "Hi-Link 30W series AC-DC module, 12V 2500mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3005,7 +3543,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-30Mxx AC-DC isolated power supply 30W 12V 2500mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3030,7 +3568,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "HLK-30M12C"
-		(extends "HLK-30M05")
+		(extends "HLK-30M05C")
 		(property "Reference" "U"
 			(at 0 5.08 0)
 			(show_name no)
@@ -3062,7 +3600,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9730W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9130WC%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.2.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-331.html"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3073,7 +3611,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 30W 12V"
+		(property "Description" "Hi-Link 30W series AC-DC module, 12V 2500mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3084,7 +3622,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-30MxxC AC-DC isolated power supply 30W 12V 2500mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3141,7 +3679,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9730W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9130W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-332.html"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3152,7 +3690,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 30W 15V"
+		(property "Description" "Hi-Link 30W series AC-DC module, 15V 2000mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3163,7 +3701,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-30Mxx AC-DC isolated power supply 30W 15V 2000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3188,7 +3726,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "HLK-30M15C"
-		(extends "HLK-30M05")
+		(extends "HLK-30M05C")
 		(property "Reference" "U"
 			(at 0 5.08 0)
 			(show_name no)
@@ -3220,7 +3758,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9730W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9130WC%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.2.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-331.html"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3231,7 +3769,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 30W 15V"
+		(property "Description" "Hi-Link 30W series AC-DC module, 15V 2000mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3242,7 +3780,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-30MxxC AC-DC isolated power supply 30W 15V 2000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3299,7 +3837,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9730W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9130W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.6.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-332.html"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3310,7 +3848,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 30W 24V"
+		(property "Description" "Hi-Link 30W series AC-DC module, 24V 1250mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3321,7 +3859,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-30Mxx AC-DC isolated power supply 30W 24V 1250mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3346,7 +3884,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "HLK-30M24C"
-		(extends "HLK-30M05")
+		(extends "HLK-30M05C")
 		(property "Reference" "U"
 			(at 0 5.08 0)
 			(show_name no)
@@ -3378,7 +3916,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%9730W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%9130WC%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V1.2.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-331.html"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3389,7 +3927,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 30W 24V"
+		(property "Description" "Hi-Link 30W series AC-DC module, 24V 1250mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3400,7 +3938,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-30MxxC AC-DC isolated power supply 30W 24V 1250mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3457,7 +3995,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%975W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%915W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V2.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-16.html"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3468,7 +4006,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 5W, 3.3V 1.5A"
+		(property "Description" "Hi-Link 5W series AC-DC module, 3.3V 1500mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3479,7 +4017,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-5Mxx AC-DC isolated power supply 5W 3.3V 1500mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3536,7 +4074,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%975W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%915W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V2.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-16.html"
 			(at 10.16 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3547,7 +4085,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 5W, 5V 1A"
+		(property "Description" "Hi-Link 5W series AC-DC module, 5V 1000mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3558,7 +4096,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-5Mxx AC-DC isolated power supply 5W 5V 1000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3615,7 +4153,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%975W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%915W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V2.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-16.html"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3626,7 +4164,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 5W, 9V 0.560A"
+		(property "Description" "Hi-Link 5W series AC-DC module, 9V 560mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3637,7 +4175,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-5Mxx AC-DC isolated power supply 5W 9V 560mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3694,7 +4232,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%975W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%915W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V2.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-16.html"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3705,7 +4243,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 5W, 12V 0.420A"
+		(property "Description" "Hi-Link 5W series AC-DC module, 12V 420mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3716,7 +4254,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-5Mxx AC-DC isolated power supply 5W 12V 420mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3773,7 +4311,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%975W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%915W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V2.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-16.html"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3784,7 +4322,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 5W, 15V 0.333A"
+		(property "Description" "Hi-Link 5W series AC-DC module, 15V 333mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3795,7 +4333,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-5Mxx AC-DC isolated power supply 5W 15V 333mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3852,7 +4390,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%975W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%915W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V2.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-16.html"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3863,7 +4401,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 5W, 24V 0.208A"
+		(property "Description" "Hi-Link 5W series AC-DC module, 24V 208mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3874,7 +4412,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-5Mxx AC-DC isolated power supply 5W 24V 208mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3899,6 +4437,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "HLK-PM01"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -3935,7 +4474,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%973W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%913W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V2.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-12.html"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3946,7 +4485,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 3W 5V"
+		(property "Description" "Hi-Link 3W series AC-DC module, 5V 600mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3957,7 +4496,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-PMxx AC-DC isolated power supply 3W 5V 600mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4148,11 +4687,107 @@
 				)
 			)
 		)
-		(symbol "HLK-PM01_1_1"
+		(symbol "HLK-PM01_0_2"
+			(rectangle
+				(start -7.62 3.81)
+				(end 7.62 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.44 1.44)
+				(end 1.44 -1.44)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.44 -1.44) (xy 1.44 1.44)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.1 0.65)
+				(mid -0.85 0.9)
+				(end -0.6 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.6 0.65)
+				(mid -0.35 0.4)
+				(end -0.1 0.65)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.45) (xy 1.1 -0.45)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.1 -0.85) (xy 0.42 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.78 -0.85) (xy 1.1 -0.85)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "HLK-PM01_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
-				(name "AC/L"
+				(name "AC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4170,7 +4805,7 @@
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
-				(name "AC/N"
+				(name "AC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4257,7 +4892,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%973W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%913W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V2.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-12.html"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4268,7 +4903,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 3W 3V3"
+		(property "Description" "Hi-Link 3W series AC-DC module, 3.3V 1000mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4279,7 +4914,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-PMxx AC-DC isolated power supply 3W 3.3V 1000mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4336,7 +4971,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%973W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%913W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V2.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-12.html"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4347,7 +4982,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 3W 9V"
+		(property "Description" "Hi-Link 3W series AC-DC module, 9V 330mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4358,7 +4993,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-PMxx AC-DC isolated power supply 3W 9V 330mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4415,7 +5050,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%973W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%913W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V2.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-12.html"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4426,7 +5061,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 3W 12V"
+		(property "Description" "Hi-Link 3W series AC-DC module, 12V 250mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4437,7 +5072,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-PMxx AC-DC isolated power supply 3W 12V 250mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4494,7 +5129,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%973W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%913W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V2.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-12.html"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4505,7 +5140,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 3W 15V"
+		(property "Description" "Hi-Link 3W series AC-DC module, 15V 200mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4516,7 +5151,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-PMxx AC-DC isolated power supply 3W 15V 200mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4573,7 +5208,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://h.hlktech.com/download/ACDC%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%973W%E7%B3%BB%E5%88%97/1/%E6%B5%B7%E5%87%8C%E7%A7%913W%E7%B3%BB%E5%88%97%E7%94%B5%E6%BA%90%E6%A8%A1%E5%9D%97%E8%A7%84%E6%A0%BC%E4%B9%A6V2.8.pdf"
+		(property "Datasheet" "https://www.hlktech.com/en/Goods-12.html"
 			(at 10.16 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4584,7 +5219,7 @@
 				)
 			)
 		)
-		(property "Description" "Compact AC/DC board mount power module 3W 24V"
+		(property "Description" "Hi-Link 3W series AC-DC module, 24V 125mA continuous, 85-265VAC or 120-350VDC"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4595,7 +5230,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AC/DC module power supply"
+		(property "ki_keywords" "Hi-Link HLK-PMxx AC-DC isolated power supply 3W 24V 125mA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

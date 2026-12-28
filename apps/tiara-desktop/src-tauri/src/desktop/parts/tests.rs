@@ -45,6 +45,7 @@ mod footprint_filters;
 mod footprints;
 pub(super) mod fpl;
 mod gate_drivers;
+mod hilink_ac;
 mod http_library;
 mod isolated_converter;
 mod isolated_sip4;

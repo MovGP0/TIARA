@@ -217,6 +217,22 @@ On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_li
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
 
+### Traco THB 10, TRI 15, TRI 20 and TRN 3 converters
+
+**Check input polarity by family.** Pin 1 is +Vin on the
+[THB 10](https://www.tracopower.com/products/thb10.pdf#page=5),
+[TRI 15](https://www.tracopower.com/products/tri15.pdf#page=4) and
+[TRI 20](https://www.tracopower.com/products/tri20.pdf#page=4).
+On [TRN 3](https://www.tracopower.com/products/trn3.pdf#page=4),
+pin 1 is −Vin. TRN3-05 models accept 4.5–13.2 V with a nominal input
+of 9 V. Pin 4 is present only on dual-output versions.
+
+The descriptions give maximum current per output. Family names are
+poor guides to the power available at a particular voltage. For example,
+THB10-1211 delivers 5.1 V at up to 1.6 A. The 60-second isolation
+test is separate from the working voltage, which depends on the
+applicable standard for THB 10.
+
 ### Traco SIP-7 converters
 
 **Traco marks all 12 [TRA 3 models](https://www.tracopower.com/products/tra3.pdf#page=1)

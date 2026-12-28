@@ -72687,6 +72687,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "THB10-1211"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -72734,7 +72735,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC converter regulated, 9-18V input, 5.1V fixed output voltage, 1600mA output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco THB 10 series regulated DC/DC converter, 9-18V input, 5.1V output at 1600mA max, 4200VAC isolation test (60s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72745,7 +72746,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco reinforced isolated isolation dc-dc converter regulated single 10W"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72756,7 +72757,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72828,7 +72829,68 @@
 				)
 			)
 		)
-		(symbol "THB10-1211_1_1"
+		(symbol "THB10-1211_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "THB10-1211_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -72948,7 +73010,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC converter regulated, 9-18V input, 12V fixed output voltage, 835mA output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco THB 10 series regulated DC/DC converter, 9-18V input, 12V output at 835mA max, 4200VAC isolation test (60s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72959,7 +73021,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco reinforced isolated isolation dc-dc converter regulated single 10W"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72970,7 +73032,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72984,6 +73046,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "THB10-1222"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -73031,7 +73094,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC converter regulated, 9-18V input, ±12V fixed output voltage, 417mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco THB 10 series regulated DC/DC converter, 9-18V input, ±12V output at 417mA max per rail, 4200VAC isolation test (60s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73042,7 +73105,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco reinforced isolated isolation dc-dc converter regulated dual 10W"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73053,7 +73116,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73125,7 +73188,68 @@
 				)
 			)
 		)
-		(symbol "THB10-1222_1_1"
+		(symbol "THB10-1222_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "THB10-1222_1_0"
 			(pin power_in line
 				(at -10.16 2.54 0)
 				(length 2.54)
@@ -73263,7 +73387,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC converter regulated, 9-18V input, ±15V fixed output voltage, 333mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco THB 10 series regulated DC/DC converter, 9-18V input, ±15V output at 333mA max per rail, 4200VAC isolation test (60s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73274,7 +73398,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco reinforced isolated isolation dc-dc converter regulated dual 10W"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73285,7 +73409,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73342,7 +73466,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC converter regulated, 18-36V input, 5.1V fixed output voltage, 2000mA output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco THB 10 series regulated DC/DC converter, 18-36V input, 5.1V output at 2000mA max, 4200VAC isolation test (60s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73353,7 +73477,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco reinforced isolated isolation dc-dc converter regulated single 10W"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73364,7 +73488,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73421,7 +73545,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC converter regulated, 18-36V input, 12V fixed output voltage, 835mA output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco THB 10 series regulated DC/DC converter, 18-36V input, 12V output at 835mA max, 4200VAC isolation test (60s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73432,7 +73556,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco reinforced isolated isolation dc-dc converter regulated single 10W"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73443,7 +73567,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73500,7 +73624,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC converter regulated, 18-36V input, ±12V fixed output voltage, 417mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco THB 10 series regulated DC/DC converter, 18-36V input, ±12V output at 417mA max per rail, 4200VAC isolation test (60s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73511,7 +73635,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco reinforced isolated isolation dc-dc converter regulated dual 10W"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73522,7 +73646,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73579,7 +73703,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC converter regulated, 18-36V input, ±15V fixed output voltage, 333mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco THB 10 series regulated DC/DC converter, 18-36V input, ±15V output at 333mA max per rail, 4200VAC isolation test (60s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73590,7 +73714,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco reinforced isolated isolation dc-dc converter regulated dual 10W"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73601,7 +73725,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73658,7 +73782,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC converter regulated, 36-75V input, 5.1V fixed output voltage, 2000mA output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco THB 10 series regulated DC/DC converter, 36-75V input, 5.1V output at 2000mA max, 4200VAC isolation test (60s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73669,7 +73793,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco reinforced isolated isolation dc-dc converter regulated single 10W"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73680,7 +73804,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73737,7 +73861,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC converter regulated, 36-75V input, 12V fixed output voltage, 835mA output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco THB 10 series regulated DC/DC converter, 36-75V input, 12V output at 835mA max, 4200VAC isolation test (60s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73748,7 +73872,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco reinforced isolated isolation dc-dc converter regulated single 10W"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73759,7 +73883,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73816,7 +73940,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC converter regulated, 36-75V input, ±12V fixed output voltage, 417mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco THB 10 series regulated DC/DC converter, 36-75V input, ±12V output at 417mA max per rail, 4200VAC isolation test (60s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73827,7 +73951,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco reinforced isolated isolation dc-dc converter regulated dual 10W"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73838,7 +73962,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73895,7 +74019,7 @@
 				)
 			)
 		)
-		(property "Description" "10W DC/DC converter regulated, 36-75V input, ±15V fixed output voltage, 333mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco THB 10 series regulated DC/DC converter, 36-75V input, ±15V output at 333mA max per rail, 4200VAC isolation test (60s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73906,7 +74030,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco reinforced isolated isolation dc-dc converter regulated dual 10W"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73917,7 +74041,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -105936,7 +106060,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 9-18V input, 5.1V fixed output voltage, 3A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 9-18V input, 5.1V output at 3000mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -105947,7 +106071,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -105958,7 +106082,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106015,7 +106139,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 9-18V input, 12V fixed output voltage, 1.25A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 9-18V input, 12V output at 1250mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106026,7 +106150,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106037,7 +106161,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106094,7 +106218,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 9-18V input, 15V fixed output voltage, 1A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 9-18V input, 15V output at 1000mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106105,7 +106229,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106116,7 +106240,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106173,7 +106297,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 9-18V input, 24V fixed output voltage, 625mA output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 9-18V input, 24V output at 625mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106184,7 +106308,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106195,7 +106319,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106252,7 +106376,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 9-18V input, ±12V fixed output voltage, 625mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 9-18V input, ±12V output at 625mA max per rail, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106263,7 +106387,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106274,7 +106398,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106331,7 +106455,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 9-18V input, ±15V fixed output voltage, 500mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 9-18V input, ±15V output at 500mA max per rail, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106342,7 +106466,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106353,7 +106477,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106410,7 +106534,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 18-36V input, 5.1V fixed output voltage, 3A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 18-36V input, 5.1V output at 3000mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106421,7 +106545,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106432,7 +106556,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106489,7 +106613,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 18-36V input, 12V fixed output voltage, 1.25A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 18-36V input, 12V output at 1250mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106500,7 +106624,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106511,7 +106635,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106568,7 +106692,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 18-36V input, 15V fixed output voltage, 1A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 18-36V input, 15V output at 1000mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106579,7 +106703,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106590,7 +106714,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106647,7 +106771,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 18-36V input, 24V fixed output voltage, 625mA output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 18-36V input, 24V output at 625mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106658,7 +106782,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106669,7 +106793,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106726,7 +106850,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 18-36V input, ±12V fixed output voltage, 625mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 18-36V input, ±12V output at 625mA max per rail, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106737,7 +106861,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106748,7 +106872,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106805,7 +106929,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 18-36V input, ±15V fixed output voltage, 500mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 18-36V input, ±15V output at 500mA max per rail, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106816,7 +106940,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106827,7 +106951,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106884,7 +107008,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 36-75V input, 5.1V fixed output voltage, 3A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 36-75V input, 5.1V output at 3000mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106895,7 +107019,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106906,7 +107030,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106963,7 +107087,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 36-75V input, 12V fixed output voltage, 1.25A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 36-75V input, 12V output at 1250mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106974,7 +107098,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -106985,7 +107109,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107042,7 +107166,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 36-75V input, 15V fixed output voltage, 1A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 36-75V input, 15V output at 1000mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107053,7 +107177,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107064,7 +107188,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107121,7 +107245,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 36-75V input, 24V fixed output voltage, 625mA output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 36-75V input, 24V output at 625mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107132,7 +107256,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107143,7 +107267,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107200,7 +107324,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 36-75V input, ±12V fixed output voltage, 625mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 36-75V input, ±12V output at 625mA max per rail, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107211,7 +107335,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107222,7 +107346,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107279,7 +107403,7 @@
 				)
 			)
 		)
-		(property "Description" "15W DC/DC converter regulated, 36-75V input, ±15V fixed output voltage, 500mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 15 series regulated DC/DC converter, 36-75V input, ±15V output at 500mA max per rail, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107290,7 +107414,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107301,7 +107425,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107358,7 +107482,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 9-18V input, 5.1V fixed output voltage, 4A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 9-18V input, 5.1V output at 4000mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107369,7 +107493,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107380,7 +107504,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107437,7 +107561,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 9-18V input, 12V fixed output voltage, 1.67A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 9-18V input, 12V output at 1670mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107448,7 +107572,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107459,7 +107583,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107516,7 +107640,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 9-18V input, 15V fixed output voltage, 1.333A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 9-18V input, 15V output at 1333mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107527,7 +107651,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107538,7 +107662,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107595,7 +107719,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 9-18V input, 24V fixed output voltage, 840mA output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 9-18V input, 24V output at 840mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107606,7 +107730,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107617,7 +107741,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107674,7 +107798,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 9-18V input, ±12V fixed output voltage, 840mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 9-18V input, ±12V output at 840mA max per rail, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107685,7 +107809,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107696,7 +107820,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107753,7 +107877,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 9-18V input, ±15V fixed output voltage, 670mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 9-18V input, ±15V output at 670mA max per rail, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107764,7 +107888,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107775,7 +107899,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107832,7 +107956,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 18-36V input, 5.1V fixed output voltage, 4A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 18-36V input, 5.1V output at 4000mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107843,7 +107967,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107854,7 +107978,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107911,7 +108035,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 18-36V input, 12V fixed output voltage, 1.67A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 18-36V input, 12V output at 1670mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107922,7 +108046,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107933,7 +108057,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -107990,7 +108114,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 18-36V input, 15V fixed output voltage, 1.333A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 18-36V input, 15V output at 1333mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108001,7 +108125,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108012,7 +108136,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108069,7 +108193,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 18-36V input, 24V fixed output voltage, 840mA output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 18-36V input, 24V output at 840mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108080,7 +108204,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108091,7 +108215,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108148,7 +108272,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 18-36V input, ±12V fixed output voltage, 840mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 18-36V input, ±12V output at 840mA max per rail, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108159,7 +108283,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108170,7 +108294,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108227,7 +108351,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 18-36V input, ±15V fixed output voltage, 670mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 18-36V input, ±15V output at 670mA max per rail, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108238,7 +108362,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108249,7 +108373,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108306,7 +108430,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 36-75V input, 5.1V fixed output voltage, 4A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 36-75V input, 5.1V output at 4000mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108317,7 +108441,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108328,7 +108452,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108385,7 +108509,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 36-75V input, 12V fixed output voltage, 1.67A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 36-75V input, 12V output at 1670mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108396,7 +108520,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108407,7 +108531,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108464,7 +108588,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 36-75V input, 15V fixed output voltage, 1.333A output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 36-75V input, 15V output at 1333mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108475,7 +108599,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108486,7 +108610,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108543,7 +108667,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 36-75V input, 24V fixed output voltage, 840mA output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 36-75V input, 24V output at 840mA max, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108554,7 +108678,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108565,7 +108689,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Single*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108622,7 +108746,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 36-75V input, ±12V fixed output voltage, 840mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 36-75V input, ±12V output at 840mA max per rail, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108633,7 +108757,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108644,7 +108768,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108701,7 +108825,7 @@
 				)
 			)
 		)
-		(property "Description" "20W DC/DC converter regulated, 36-75V input, ±15V fixed output voltage, 670mA each output, reinforced 4.2kVAC isolation, 2\"x1\""
+		(property "Description" "Traco TRI 20 series regulated DC/DC converter, 36-75V input, ±15V output at 670mA max per rail, 1000VAC working, isolation tests 4200VAC (60s) and 8000VDC (1s), 2 x 1 inch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108712,7 +108836,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual reinforced"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108723,7 +108847,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*THB10*xxxx*Dual*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_THB10-xxxx_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108737,6 +108861,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TRN3-0510"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -108784,7 +108909,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 4.5-13.2V input, 3.3V fixed output voltage, 700mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 4.5-13.2V input (9V nominal), 3.3V output at 700mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108795,7 +108920,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108806,7 +108931,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108878,7 +109003,68 @@
 				)
 			)
 		)
-		(symbol "TRN3-0510_1_1"
+		(symbol "TRN3-0510_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TRN3-0510_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -108998,7 +109184,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 4.5-13.2V input, 5V fixed output voltage, 600mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 4.5-13.2V input (9V nominal), 5V output at 600mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109009,7 +109195,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109020,7 +109206,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109077,7 +109263,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 4.5-13.2V input, 12V fixed output voltage, 250mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 4.5-13.2V input (9V nominal), 12V output at 250mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109088,7 +109274,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109099,7 +109285,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109156,7 +109342,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 4.5-13.2V input, 15V fixed output voltage, 200mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 4.5-13.2V input (9V nominal), 15V output at 200mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109167,7 +109353,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109178,7 +109364,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109235,7 +109421,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 4.5-13.2V input, 24V fixed output voltage, 125mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 4.5-13.2V input (9V nominal), 24V output at 125mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109246,7 +109432,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109257,7 +109443,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109271,6 +109457,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TRN3-0521"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -109318,7 +109505,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 4.5-13.2V input, ±5V fixed output voltage, 300mA each output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 4.5-13.2V input (9V nominal), ±5V output at 300mA max per rail, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109329,7 +109516,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109340,7 +109527,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx2x*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx2x_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109412,7 +109599,68 @@
 				)
 			)
 		)
-		(symbol "TRN3-0521_1_1"
+		(symbol "TRN3-0521_0_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.95 4.55) (xy -1.95 3.75) (xy -1.7 3.5) (xy -1.2 3.5) (xy -0.95 3.75) (xy -0.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.55 3.55) (xy -0.05 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.05 3.55) (xy 0.55 4.5)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.95 4.55) (xy 0.95 3.75) (xy 1.2 3.5) (xy 1.7 3.5) (xy 1.95 3.75) (xy 1.95 4.55)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TRN3-0521_1_0"
 			(pin power_in line
 				(at -10.16 -2.54 0)
 				(length 2.54)
@@ -109550,7 +109798,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 4.5-13.2V input, ±12V fixed output voltage, 125mA each output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 4.5-13.2V input (9V nominal), ±12V output at 125mA max per rail, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109561,7 +109809,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109572,7 +109820,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx2x*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx2x_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109629,7 +109877,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 4.5-13.2V input, ±15V fixed output voltage, 100mA each output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 4.5-13.2V input (9V nominal), ±15V output at 100mA max per rail, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109640,7 +109888,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109651,7 +109899,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx2x*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx2x_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109708,7 +109956,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 9-18V input, 3.3V fixed output voltage, 700mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 9-18V input, 3.3V output at 700mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109719,7 +109967,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109730,7 +109978,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109787,7 +110035,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 9-18V input, 5V fixed output voltage, 600mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 9-18V input, 5V output at 600mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109798,7 +110046,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109809,7 +110057,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109866,7 +110114,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 9-18V input, 12V fixed output voltage, 250mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 9-18V input, 12V output at 250mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109877,7 +110125,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109888,7 +110136,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109945,7 +110193,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 9-18V input, 15V fixed output voltage, 200mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 9-18V input, 15V output at 200mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109956,7 +110204,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109967,7 +110215,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110024,7 +110272,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 9-18V input, 24V fixed output voltage, 125mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 9-18V input, 24V output at 125mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110035,7 +110283,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110046,7 +110294,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110103,7 +110351,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 9-18V input, ±5V fixed output voltage, 300mA each output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 9-18V input, ±5V output at 300mA max per rail, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110114,7 +110362,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110125,7 +110373,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx2x*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx2x_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110182,7 +110430,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 9-18V input, ±12V fixed output voltage, 125mA each output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 9-18V input, ±12V output at 125mA max per rail, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110193,7 +110441,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110204,7 +110452,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx2x*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx2x_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110261,7 +110509,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 9-18V input, ±15V fixed output voltage, 100mA each output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 9-18V input, ±15V output at 100mA max per rail, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110272,7 +110520,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110283,7 +110531,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx2x*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx2x_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110340,7 +110588,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 18-36V input, 3.3V fixed output voltage, 700mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 18-36V input, 3.3V output at 700mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110351,7 +110599,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110362,7 +110610,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110419,7 +110667,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 18-36V input, 5V fixed output voltage, 600mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 18-36V input, 5V output at 600mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110430,7 +110678,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110441,7 +110689,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110498,7 +110746,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 18-36V input, 12V fixed output voltage, 250mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 18-36V input, 12V output at 250mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110509,7 +110757,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110520,7 +110768,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110577,7 +110825,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 18-36V input, 15V fixed output voltage, 200mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 18-36V input, 15V output at 200mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110588,7 +110836,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110599,7 +110847,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110656,7 +110904,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 18-36V input, 24V fixed output voltage, 125mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 18-36V input, 24V output at 125mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110667,7 +110915,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110678,7 +110926,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110735,7 +110983,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 18-36V input, ±5V fixed output voltage, 300mA each output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 18-36V input, ±5V output at 300mA max per rail, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110746,7 +110994,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110757,7 +111005,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx2x*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx2x_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110814,7 +111062,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 18-36V input, ±12V fixed output voltage, 125mA each output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 18-36V input, ±12V output at 125mA max per rail, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110825,7 +111073,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110836,7 +111084,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx2x*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx2x_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110893,7 +111141,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 18-36V input, ±15V fixed output voltage, 100mA each output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 18-36V input, ±15V output at 100mA max per rail, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110904,7 +111152,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110915,7 +111163,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx2x*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx2x_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110972,7 +111220,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 36-75V input, 3.3V fixed output voltage, 700mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 36-75V input, 3.3V output at 700mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110983,7 +111231,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -110994,7 +111242,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111051,7 +111299,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 36-75V input, 5V fixed output voltage, 600mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 36-75V input, 5V output at 600mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111062,7 +111310,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111073,7 +111321,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111130,7 +111378,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 36-75V input, 12V fixed output voltage, 250mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 36-75V input, 12V output at 250mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111141,7 +111389,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111152,7 +111400,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111209,7 +111457,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 36-75V input, 15V fixed output voltage, 200mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 36-75V input, 15V output at 200mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111220,7 +111468,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111231,7 +111479,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111288,7 +111536,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 36-75V input, 24V fixed output voltage, 125mA output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 36-75V input, 24V output at 125mA max, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111299,7 +111547,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated single"
+		(property "ki_keywords" "Traco isolated DC/DC regulated single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111310,7 +111558,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx1x*Single*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx1x_Single_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111367,7 +111615,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 36-75V input, ±5V fixed output voltage, 300mA each output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 36-75V input, ±5V output at 300mA max per rail, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111378,7 +111626,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111389,7 +111637,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx2x*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx2x_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111446,7 +111694,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 36-75V input, ±12V fixed output voltage, 125mA each output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 36-75V input, ±12V output at 125mA max per rail, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111457,7 +111705,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111468,7 +111716,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx2x*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx2x_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111525,7 +111773,7 @@
 				)
 			)
 		)
-		(property "Description" "3W DC/DC converter regulated, 36-75V input, ±15V fixed output voltage, 100mA each output, 1.6kVDC isolation, SIP-5"
+		(property "Description" "Traco TRN 3 series regulated DC/DC converter, 36-75V input, ±15V output at 100mA max per rail, 1600VDC isolation test (60s), SIP-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111536,7 +111784,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Traco isolated dual"
+		(property "ki_keywords" "Traco isolated DC/DC regulated dual"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -111547,7 +111795,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Converter*DCDC*TRACO*TRN3*xx2x*Dual*THT*"
+		(property "ki_fp_filters" "Converter_DCDC_TRACO_TRN3-xx2x_Dual_THT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

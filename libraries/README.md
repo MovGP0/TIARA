@@ -11,6 +11,14 @@ These data files retain their upstream licences independently of the TIARA appli
 
 ## Before reimporting Regulator_Linear
 
+**Review pin 4 on AP131, MIC5205, MIC5219 and SPX3819 designs.**
+The fixed-output parts use a passive `BP` terminal for a reference bypass
+capacitor. Check any driver you added to satisfy an input-pin warning.
+The adjustable parts still use `ADJ` as a feedback input. Pin positions
+and default footprints are unchanged. For MIC5219 in SOT-23-5, 500 mA
+is a peak rating. Check the [package and thermal limits](https://ww1.microchip.com/downloads/en/DeviceDoc/MIC5219-500mA-Peak-Output-LDO-Regulator-DS20006021A.pdf)
+before choosing the load current.
+
 **Check L79L output voltages before ordering.** Older descriptions listed
 −5 V for every ST package. L79L08, L79L12 and L79L15 specify −8 V, −12 V
 and −15 V respectively. Match the design to the full part code and check

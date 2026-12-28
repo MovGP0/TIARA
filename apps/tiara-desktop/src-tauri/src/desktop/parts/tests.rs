@@ -4,6 +4,7 @@ mod ap_regulators;
 mod ape8865;
 mod bonds;
 mod bridges;
+mod bypass_regulators;
 mod cern;
 mod cern_arrays;
 mod cern_bonding;

@@ -609,7 +609,7 @@ pub(super) fn check(
 }
 
 /// The IEC comparator view is one labelled rectangle without an amplifier triangle.
-fn check_comparator_box(name: &str, unit: usize, body: &tiara_parts::drawing::Drawing) {
+pub(super) fn check_comparator_box(name: &str, unit: usize, body: &tiara_parts::drawing::Drawing) {
     use tiara_parts::drawing::Geometry;
 
     let mut boxes = 0;

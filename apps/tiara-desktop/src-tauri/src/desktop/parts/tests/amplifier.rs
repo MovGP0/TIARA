@@ -7,6 +7,7 @@ mod linear_technology;
 mod opa;
 mod packages;
 mod receivers;
+mod supplement;
 mod texas;
 mod transconductance;
 
@@ -2211,6 +2212,12 @@ fn check_cern_unit_body(
         assert_eq!(pin.electrical, role, "{name} unit {unit} pad {pad}");
         assert!(!pin.hidden, "{name} unit {unit} pad {pad}");
     }
+    if supplement::CHANNELS
+        .iter()
+        .any(|(id, _)| *id == name.trim_end_matches(" [alt]"))
+    {
+        return supplement::check(name, body);
+    }
     if receivers::CHANNELS
         .iter()
         .any(|(id, _)| *id == name.trim_end_matches(" [alt]"))
@@ -2309,6 +2316,7 @@ fn cern_unit_bonds(model: &str, unit: usize) -> &'static [&'static [&'static str
     match model {
         "ADCMP603" | "ADCMP605BCPZ" => &[&["3", "5", "9", "11", "13"]],
         "ADA4870" => &[&["14", "8", "15", "16", "17"]],
+        "OPA593" => &[&["6", "13"]],
         "PA92" => &[&["7", "8"], &["9", "10"], &["11", "12"]],
         "LTC6090CS8E" => &[&["4", "9"]],
         // MAX912 stacks both ground pads on one wire endpoint.
@@ -2332,10 +2340,16 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
         .chain(drivers::CHANNELS)
         .chain(opa::CHANNELS)
         .chain(receivers::CHANNELS)
+        .chain(supplement::CHANNELS)
     {
         for suffix in ["", " [alt]"] {
-            if ((receivers::CHANNELS.iter().any(|(id, _)| *id == model)
-                && !matches!(model, "AD8494" | "ADA4861" | "ADA4004-4ACPZ"))
+            if ((supplement::CHANNELS.iter().any(|(id, _)| *id == model)
+                && !matches!(
+                    model,
+                    "TLV7031QDBV" | "TLV9001IDCK" | "LMH6609MF" | "OPA593" | "INA293B"
+                ))
+                || (receivers::CHANNELS.iter().any(|(id, _)| *id == model)
+                    && !matches!(model, "AD8494" | "ADA4861" | "ADA4004-4ACPZ"))
                 || (opa::CHANNELS.iter().any(|(id, _)| *id == model)
                     && !matches!(
                         model,

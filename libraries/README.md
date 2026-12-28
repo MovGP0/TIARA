@@ -21,6 +21,14 @@ When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/sy
 
 ### CERN differential receivers and line drivers
 
+Twenty additional layouts come from [CERN revision 91d41b8e](https://gitlab.com/ohwr/cern-kicad-libs/-/tree/91d41b8e333f38b67f7a79947e9d53bbd20ddf6b). They are separate from the 8,377 original CERN imports. Check these connections when replacing an older symbol.
+
+- The [THS6204IPWP](https://www.ti.com/lit/ds/symlink/ths6204.pdf#page=3) has four channels. Outputs 23, 20, 17 and 14 correspond to D1 through D4. Each adjacent pair shares bias controls. The exposed pad is isolated.
+- The [TLV7031QDBV](https://www.ti.com/lit/ds/symlink/tlv7031-q1.pdf#page=3) has a push-pull output on pin 1. In either layout X is pin 3 and Y is pin 4. The step inside the rectangle indicates hysteresis.
+- On [OPA593](https://www.ti.com/lit/ds/symlink/opa593.pdf#page=3), rewire the old seven-pin alternate. Connect pins 6 and 13 to V−. The two active-low flags need pull-ups. On [INA293B](https://www.ti.com/lit/ds/symlink/ina293.pdf#page=3), remove the old alternate’s REF wire. OUT is pin 1.
+- Use the ten-lead MSOP for [AD8271](https://www.analog.com/media/en/technical-documentation/data-sheets/AD8271.pdf#page=7). Pins 1–4 are resistor terminals P1–P4. The negative supply goes to pin 5. For [AD8274](https://www.analog.com/media/en/technical-documentation/data-sheets/AD8274.pdf#page=5), connect pin 5 to OUT for gain ½. Use AD8274_a and connect pin 2 to OUT for gain 2.
+- On [QPL1823](https://www.qorvo.com/products/r/ra007063#page=21), leave 1, 6, 10 and 12 open. Ground 3, 4 and 13. On [TQP3M9018](https://www.qorvo.com/products/r/ra004860#page=8), use grounded lands for all fourteen pins marked NIC.
+
 On the [AD8145](https://www.analog.com/media/en/technical-documentation/data-sheets/ad8145.pdf#page=8), units 1–3 receive the red, green and blue channels. Units 4 and 5 are comparators with hysteresis. In the alternate view, X is the lower, noninverting input. Y is the upper, inverting input. Place unit 6 for power and the active-low disable control.
 
 - Both AD8273 layouts put 12 kΩ at the inputs and 6 kΩ at the sense and reference pins. Check older AD8273_a drawings where the values were reversed.

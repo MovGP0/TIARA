@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Dialog } from "../shared/Dialog";
+import { ForwardAnnotation } from "./ForwardAnnotation";
 import { format, layers } from "./rules";
 import type { DesignProps, FootprintAssignment, Send, Setup } from "./types";
 
@@ -51,6 +52,7 @@ export function Wizard({ view, busy, error, close, send }: DesignProps)
 {
   const [existing, setExisting] = useState(false);
   const [all, setAll] = useState(false);
+  const [showAssignments, setShowAssignments] = useState(false);
   const [filter, setFilter] = useState("");
   const projects = view.projects.map((project, index) => ({ ...project, index })).filter(project => all || project.matching);
   const [selected, setSelected] = useState<number>();
@@ -101,6 +103,11 @@ export function Wizard({ view, busy, error, close, send }: DesignProps)
     setHeight(dimension(Number(height) * convert));
     setSetup({ ...setup, unit });
   }
+  if (view.forward)
+  {
+    return <ForwardAnnotation summary={view.forward} busy={busy} error={error} send={send} />;
+  }
+  const canCompare = project?.format === "tiara" && project.matching;
   return <Dialog title="PCB Design" className="pcb-wizard" busy={busy} error={error} showHelp={false} helpAvailable={false}
     initialFocus="input[type=radio]:checked" onCancel={close}
     submitDisabled={existing ? !project : !valid || automationError || (setup.template && !view.template)}
@@ -121,6 +128,14 @@ export function Wizard({ view, busy, error, close, send }: DesignProps)
         <button type="button" onClick={() => void browseProject()}>Open project…</button>
         <label><input type="checkbox" checked={all} onChange={event => { setAll(event.target.checked); setSelected(undefined); }} />Show all projects</label>
       </fieldset>
+      {existing && canCompare && <>
+        <div className="pcb-row">
+          <button type="button" onClick={() => void send({ kind: "previewForward", project: project.index })}>Compare schematic…</button>
+          <button type="button" aria-expanded={showAssignments} onClick={() => setShowAssignments(!showAssignments)}>
+            {showAssignments ? "Hide footprints" : "Choose footprints…"}</button>
+        </div>
+        <small>Compare before updating a changed schematic. OK opens an exact match.</small>
+      </>}
     </section>
     <fieldset disabled={existing}>
       <legend>Board outline</legend>
@@ -149,7 +164,8 @@ export function Wizard({ view, busy, error, close, send }: DesignProps)
       </div>
       {!existing && automationError && <small role="alert">Enable autoplacement to route a new board, or route it after manual placement.</small>}
     </fieldset>
-    {!existing && <section>
+    {(!existing || (canCompare && showAssignments)) && <section>
+      {existing && <small>Choose footprints for new or changed packages. Existing pad geometry is kept for unchanged packages.</small>}
       <h3>Footprints <span>{view.footprints.length - missing.length} of {view.footprints.length} ready</span></h3>
       {!!missing.length && <small>{selectable ? "Use a matching FPL record or choose a KiCad .kicad_mod file."
         : "Choose the matching KiCad .kicad_mod file for each missing footprint."}</small>}

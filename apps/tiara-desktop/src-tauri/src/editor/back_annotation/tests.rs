@@ -36,6 +36,153 @@ fn parsed(text: &str) -> Result<Option<BackAnnotation>, String> {
 }
 
 #[test]
+fn board_batch_rewrites_pin_addresses_in_one_undo_and_survives_reopen() -> Result<(), String> {
+    use tiara_circuit::schematic_document::{Point, virtual_connections::ConnectionEnd};
+    let circuit = TestFile::new("tsm");
+    let output = TestFile::new("tsm");
+    let ban = TestFile::new("ban");
+    let mut editor = Editor::default();
+    editor.example();
+    let id = editor.sheet.part_called("R2").ok_or("Missing R2")?;
+    let pin = ConnectionEnd { id, pin: Some(1) };
+    editor
+        .sheet
+        .add_virtual_label(pin, "R1.2", Point::default())?;
+    editor
+        .sheet
+        .add_virtual_label(pin, "@R1.2", Point::new(1, 0))?;
+    editor.sheet.select(id, false);
+    editor.save(&circuit.0)?;
+    let before = editor.sheet.project_document();
+    let prior = before.virtual_connections().1;
+    assert_eq!(prior.len(), 1);
+    let batch = BTreeMap::from([("R1".into(), "R8".into()), ("R2".into(), "R9".into())]);
+    #[cfg(feature = "desktop")]
+    let bytes = {
+        let preview = editor.preview_board_references(&batch)?;
+        assert!(preview.parts().iter().any(|part| part.label == "R9"));
+        assert!(editor.sheet.document().same_contents(&before));
+        editor.encode_board_references(&batch)?
+    };
+    #[cfg(not(feature = "desktop"))]
+    let bytes = back_annotation::encode_references(editor.board_stem()?, &batch)?;
+    std::fs::write(&ban.0, bytes).map_err(|why| why.to_string())?;
+    let prepared = editor.prepare_back_annotation();
+    let reply = editor.finish_back_annotation(&prepared, PreparedBackAnnotation::read(&ban.0))?;
+    assert!(reply.changed);
+    assert_eq!(editor.sheet.part_called("R9"), Some(id));
+    let (labels, links) = editor.sheet.document().virtual_connections();
+    assert_eq!(links, prior);
+    assert_eq!(labels[0].label, "R8.2");
+    assert_eq!(labels[1].label, "@R1.2");
+    assert!(
+        editor
+            .sheet
+            .document()
+            .virtual_connection_errors()
+            .is_empty()
+    );
+    editor.edit(Edit::Undo {})?;
+    assert!(editor.sheet.document().same_contents(&before));
+    editor.edit(Edit::Redo {})?;
+    editor.save(&output.0)?;
+    let mut reopened = Editor::default();
+    reopened.open(&output.0)?;
+    assert_eq!(reopened.sheet.part_called("R9"), Some(id));
+    assert_eq!(
+        reopened.sheet.document().virtual_connections().0[0].label,
+        "R8.2"
+    );
+    assert!(
+        reopened
+            .sheet
+            .document()
+            .virtual_connection_errors()
+            .is_empty()
+    );
+    Ok(())
+}
+
+#[test]
+fn wrong_circuit_occupied_target_and_missing_source_never_partially_apply() -> Result<(), String> {
+    let circuit = TestFile::new("tsm");
+    let mut editor = Editor::default();
+    editor.example();
+    editor.save(&circuit.0)?;
+    let before = snapshot(&editor);
+    let stem = editor.board_stem()?.to_owned();
+    for (name, source, target) in [
+        ("Elsewhere", "R2", "R9"),
+        (&stem, "R2", "v1"),
+        (&stem, "R4", "R9"),
+    ] {
+        let changes = BTreeMap::from([("R1".into(), "R8".into()), (source.into(), target.into())]);
+        let bytes = back_annotation::encode_references(name, &changes)?;
+        let prepared = editor.prepare_back_annotation();
+        let data = String::from_utf8(bytes).map_err(|why| why.to_string())?;
+        assert!(
+            editor
+                .finish_back_annotation(&prepared, parsed(&data))
+                .is_err()
+        );
+        assert_eq!(snapshot(&editor), before);
+    }
+    let prepared = editor.prepare_back_annotation();
+    let legacy = "[Circuit]\nName=Board\n[Components]\nR1=\n[R1]\nReference=R2\n";
+    assert!(
+        editor
+            .finish_back_annotation(&prepared, parsed(legacy))
+            .is_err()
+    );
+    assert_eq!(snapshot(&editor), before);
+    Ok(())
+}
+
+#[cfg(feature = "desktop")]
+#[test]
+fn linked_export_rejects_stale_value_even_with_the_same_stem() -> Result<(), String> {
+    let circuit = TestFile::new("tsm");
+    let mut editor = Editor::default();
+    editor.example();
+    let batch = BTreeMap::from([("R1".into(), "R8".into())]);
+    assert!(editor.encode_board_references(&batch).is_err());
+    editor.save(&circuit.0)?;
+    let ban = String::from_utf8(editor.encode_board_references(&batch)?)
+        .map_err(|why| why.to_string())?;
+    let mut reopened = Editor::default();
+    reopened.open(&circuit.0)?;
+    let id = reopened.sheet.part_called("R1").ok_or("Missing R1")?;
+    let prepared = reopened.prepare_back_annotation();
+    assert!(
+        reopened
+            .finish_back_annotation(
+                &prepared,
+                parsed(&ban.replace("Reference=R8", "Reference=R9"))
+            )
+            .is_err_and(|e| e.contains("changed"))
+    );
+    reopened.sheet.set_value(id, "2k");
+    let before = snapshot(&reopened);
+    let prepared = reopened.prepare_back_annotation();
+    assert!(
+        reopened
+            .finish_back_annotation(&prepared, parsed(&ban))
+            .is_err_and(|e| e.contains("changed"))
+    );
+    assert_eq!(snapshot(&reopened), before);
+    reopened.sheet.undo();
+    reopened.sheet.select(id, false);
+    let prepared = reopened.prepare_back_annotation();
+    assert!(
+        reopened
+            .finish_back_annotation(&prepared, parsed(&ban))?
+            .changed
+    );
+    assert_eq!(reopened.sheet.part_called("R8"), Some(id));
+    Ok(())
+}
+
+#[test]
 fn board_references_update_real_parts_in_source_order_with_one_undo_per_rename() {
     let mut editor = Editor::default();
     editor.example();
@@ -216,6 +363,7 @@ fn native_references_round_trip_without_writing_the_source_and_keep_values_and_p
     let prepared = editor.prepare_back_annotation();
     let annotation = BackAnnotation {
         circuit: "RLC".into(),
+        mode: back_annotation::ReferenceMode::External,
         changes: vec![back_annotation::Change {
             part: part.label,
             reference: Some("X7".into()),
@@ -273,6 +421,7 @@ fn modern_native_references_keep_their_verified_long_string_support() {
     let label = "R".repeat(300);
     let annotation = BackAnnotation {
         circuit: "RLC".into(),
+        mode: back_annotation::ReferenceMode::External,
         changes: vec![back_annotation::Change {
             part: editor.sheet.document().parts()[0].label.clone(),
             reference: Some(label.clone()),
@@ -358,6 +507,7 @@ fn a_native_ground_caption_refusal_leaves_the_complete_editor_unchanged() {
         .clone();
     let annotation = BackAnnotation {
         circuit: "RLC".into(),
+        mode: back_annotation::ReferenceMode::External,
         changes: vec![
             back_annotation::Change {
                 part: editor.sheet.document().parts()[0].label.clone(),

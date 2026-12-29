@@ -1,6 +1,11 @@
 use super::geometry::{Shape, envelope};
 use super::{BTreeMap, BTreeSet, EPS, Layer, Layout, Point};
 
+mod diagnostics;
+pub use diagnostics::{DrcIssue, DrcKind, DrcTarget};
+#[cfg(test)]
+mod tests;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Owner {
     Pad(usize, usize),
@@ -100,18 +105,24 @@ const MESSAGE_LIMIT: usize = 200;
 
 #[derive(Default)]
 pub(super) struct Report {
-    messages: BTreeSet<String>,
+    messages: BTreeMap<String, DrcIssue>,
     ends: BTreeSet<(usize, usize)>,
 }
 
 impl Report {
-    fn warn(&mut self, message: String) {
-        if self.messages.len() < MESSAGE_LIMIT {
-            self.messages.insert(message);
-        } else {
-            self.messages
-                .insert("Additional PCB issues omitted. Resolve the listed issues first.".into());
+    // Keep the first physical location for each message. Multiple segments of
+    // a track and several faces of a plated pad may report the same problem.
+    fn warn(&mut self, build: impl FnOnce() -> DrcIssue) {
+        if self.messages.len() > MESSAGE_LIMIT {
+            return;
         }
+        let mut issue = build();
+        if self.messages.len() == MESSAGE_LIMIT && !self.messages.contains_key(&issue.message) {
+            issue = DrcIssue::incomplete(
+                "Additional PCB issues omitted. Resolve the listed issues first.".into(),
+            );
+        }
+        self.messages.entry(issue.message.clone()).or_insert(issue);
     }
 
     fn endpoints(&mut self, layout: &Layout, segment: Owner, other: Shape) {
@@ -129,7 +140,14 @@ impl Report {
         }
     }
 
-    fn contact(&mut self, layout: &Layout, left: Copper<'_>, right: Copper<'_>, gap: f64) -> bool {
+    fn contact(
+        &mut self,
+        layout: &Layout,
+        left: Copper<'_>,
+        right: Copper<'_>,
+        gap: f64,
+        plane: Plane,
+    ) -> bool {
         let same = left.net.is_some() && left.net == right.net;
         // A compound pad may consist of several copper shapes, including
         // repeated unconnected lands. Their own overlap is intentional.
@@ -154,31 +172,40 @@ impl Report {
         }
         let conflict = if pads_collide && gap <= EPS {
             if !same && left.net.is_some() && right.net.is_some() {
-                Some("Package pad collision and copper short")
+                Some((
+                    DrcKind::Collision,
+                    "Package pad collision and copper short".to_owned(),
+                ))
             } else {
-                Some("Package pad collision")
+                Some((DrcKind::Collision, "Package pad collision".to_owned()))
             }
         } else if same {
             None
         } else if gap <= EPS {
-            Some("Copper short or hole collision")
+            Some((
+                DrcKind::Collision,
+                "Copper short or hole collision".to_owned(),
+            ))
         } else if gap < layout.rules.clearance - EPS {
-            self.warn(format!(
-                "Clearance below {} mm between {} and {}.",
-                layout.rules.clearance,
-                left.owner.label(layout),
-                right.owner.label(layout)
-            ));
-            None
+            Some((
+                DrcKind::Clearance,
+                format!("Clearance below {} mm", layout.rules.clearance),
+            ))
         } else {
             None
         };
-        if let Some(reason) = conflict {
-            self.warn(format!(
-                "{reason} between {} and {}.",
-                left.owner.label(layout),
-                right.owner.label(layout)
-            ));
+        if let Some((kind, reason)) = conflict {
+            self.warn(|| DrcIssue {
+                kind,
+                message: format!(
+                    "{reason} between {} and {}.",
+                    left.owner.label(layout),
+                    right.owner.label(layout)
+                ),
+                targets: vec![left.owner.target(layout), right.owner.target(layout)],
+                layer: plane.layer(),
+                net: None,
+            });
         }
         same && gap <= EPS
     }
@@ -189,7 +216,12 @@ impl Report {
             if let Some(at) = part.at {
                 occupied.push((envelope(part, at, part.rotation), &part.reference));
             } else {
-                self.warn(format!("{} is not placed.", part.reference));
+                self.warn(|| {
+                    DrcIssue::placement(
+                        format!("{} is not placed.", part.reference),
+                        [&part.reference],
+                    )
+                });
             }
         }
         occupied.sort_by(|a, b| a.0.min[0].total_cmp(&b.0.min[0]));
@@ -203,9 +235,9 @@ impl Report {
                     .checked_sub(1)
                     .ok_or("Too many overlapping packages to complete placement checks.")?;
                 if a.near(*b, -EPS) {
-                    self.warn(format!(
+                    self.warn(|| DrcIssue::placement(format!(
                         "Pad envelopes overlap for {name} and {other}. Check package clearance."
-                    ));
+                    ), [*name, *other]));
                 }
             }
         }
@@ -245,10 +277,16 @@ fn sweep(
     for (pos, &i) in order.iter().enumerate() {
         let a = items[i];
         if !a.shape.bounds.inside(layout) {
-            report.warn(format!(
-                "{} violates the {clearance} mm board edge clearance.",
-                a.owner.label(layout)
-            ));
+            report.warn(|| DrcIssue {
+                kind: DrcKind::Edge,
+                message: format!(
+                    "{} violates the {clearance} mm board edge clearance.",
+                    a.owner.label(layout)
+                ),
+                targets: vec![a.owner.target(layout)],
+                net: a.net.map(str::to_owned),
+                layer: plane.layer(),
+            });
         }
         for &j in &order[pos + 1..] {
             let b = items[j];
@@ -261,7 +299,7 @@ fn sweep(
             if !a.shape.bounds.near(b.shape.bounds, clearance) {
                 continue;
             }
-            if report.contact(layout, a, b, a.shape.gap(b.shape)) {
+            if report.contact(layout, a, b, a.shape.gap(b.shape), plane) {
                 let left = root(parents, i);
                 let right = root(parents, j);
                 parents[left.max(right)] = left.min(right);
@@ -342,16 +380,16 @@ pub(super) fn analyze<'a>(
 }
 
 pub(super) fn issues(layout: &Layout) -> Vec<String> {
-    inspect(layout, true)
+    inspect(layout, true).into_keys().collect()
 }
 
 // Other nets may still be unrouted when a routing proposal covers just
 // the selected nets. Geometry, widths and track endpoints remain mandatory.
 pub(super) fn routing_issues(layout: &Layout) -> Vec<String> {
-    inspect(layout, false)
+    inspect(layout, false).into_keys().collect()
 }
 
-fn inspect(layout: &Layout, include_unrouted: bool) -> Vec<String> {
+fn inspect(layout: &Layout, include_unrouted: bool) -> BTreeMap<String, DrcIssue> {
     let mut report = Report::default();
     let widths = layout.rules.widths();
     for (index, track) in layout.tracks.iter().enumerate() {
@@ -360,42 +398,67 @@ fn inspect(layout: &Layout, include_unrouted: bool) -> Vec<String> {
             .copied()
             .unwrap_or(layout.rules.width);
         if track.width < width - EPS {
-            report.warn(format!(
-                "{} track {} is {} mm wide, below the {width} mm net width.",
-                track.net,
-                index + 1,
-                track.width
-            ));
+            report.warn(|| DrcIssue {
+                kind: DrcKind::Width,
+                message: format!(
+                    "{} track {} is {} mm wide, below the {width} mm net width.",
+                    track.net,
+                    index + 1,
+                    track.width
+                ),
+                targets: vec![DrcTarget::Track {
+                    track: index,
+                    segment: None,
+                    point: None,
+                }],
+                layer: Some(track.layer),
+                net: Some(track.net.clone()),
+            });
         }
     }
     if let Err(why) = report.placement(layout) {
-        report.warn(why);
+        report.warn(|| DrcIssue::incomplete(why));
     }
     let items = copper(layout);
     match analyze(layout, &items, &mut report) {
         Ok(networks) => {
             for (name, groups) in networks {
                 if include_unrouted && groups.len() > 1 {
-                    report.warn(format!(
-                        "Unrouted net {name}: {} separate copper islands.",
-                        groups.len()
-                    ));
+                    report.warn(|| DrcIssue {
+                        kind: DrcKind::Unrouted,
+                        message: format!(
+                            "Unrouted net {name}: {} separate copper islands.",
+                            groups.len()
+                        ),
+                        targets: Vec::new(),
+                        layer: None,
+                        net: Some(name.to_owned()),
+                    });
                 }
             }
             for (i, track) in layout.tracks.iter().enumerate() {
-                if [0, track.points.len() - 1]
-                    .into_iter()
-                    .any(|k| !report.ends.contains(&(i, k)))
-                {
-                    report.warn(format!(
-                        "{} track {} has an unconnected end.",
-                        track.net,
-                        i + 1
-                    ));
+                let last = track.points.len() - 1;
+                let open = [0, last].map(|k| (!report.ends.contains(&(i, k))).then_some(k));
+                if open.iter().any(Option::is_some) {
+                    report.warn(|| DrcIssue {
+                        kind: DrcKind::Dangling,
+                        message: format!("{} track {} has an unconnected end.", track.net, i + 1),
+                        targets: open
+                            .into_iter()
+                            .flatten()
+                            .map(|k| DrcTarget::Track {
+                                track: i,
+                                segment: Some(k.saturating_sub(1)),
+                                point: Some(k),
+                            })
+                            .collect(),
+                        layer: Some(track.layer),
+                        net: Some(track.net.clone()),
+                    });
                 }
             }
         }
-        Err(why) => report.warn(why),
+        Err(why) => report.warn(|| DrcIssue::incomplete(why)),
     }
-    report.messages.into_iter().collect()
+    report.messages
 }

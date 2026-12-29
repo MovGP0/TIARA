@@ -132,6 +132,7 @@ impl Session {
                 ..Setup::default().with_startup(startup)
             },
             template: None,
+            forward: None,
             design: Some(Design::new(layout)),
         })
     }

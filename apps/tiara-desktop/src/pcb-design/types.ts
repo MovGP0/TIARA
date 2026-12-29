@@ -53,6 +53,27 @@ export interface Proposal
   nets: number;
   issues: string[];
 }
+export interface DrcIssue
+{
+  message: string;
+  kind: "placement" | "collision" | "clearance" | "edge" | "width" | "unrouted" | "dangling" | "incomplete";
+  net?: string; layer?: Layer;
+  targets: ({ reference: string; pad?: number } | { track: number; segment?: number; point?: number })[];
+}
+interface FieldChange { reference: string; before: string; after: string }
+export interface ForwardSummary
+{
+  name: string;
+  added: string[];
+  removed: string[];
+  footprints: FieldChange[];
+  values: FieldChange[];
+  pads: { reference: string; number: string; before: string | null; after: string | null }[];
+  renamedNets: { before: string; after: string }[];
+  removedTracks: number[];
+  removedRules: string[];
+  removedCopper: { net: string; layer: Layer; width: number; start: Point; end: Point }[];
+}
 export interface PcbView
 {
   session: string;
@@ -65,6 +86,9 @@ export interface PcbView
   layout: Layout | null;
   topolaAvailable?: boolean;
   proposal?: Proposal | null;
+  diagnostics?: DrcIssue[];
+  forward?: ForwardSummary | null;
+  canBackAnnotate?: boolean;
   issues: string[];
   dirty: boolean;
   canUndo: boolean;
@@ -85,6 +109,9 @@ export type Edit =
   | { kind: "resize"; width: number; height: number };
 
 export type Request =
+  | { kind: "previewForward"; project: number }
+  | { kind: "applyForward" | "discardForward" }
+  | { kind: "backAnnotate"; changes: Record<string, string> }
   | { kind: "openProject" | "browse" | "undo" | "redo" | "save" | "saveAs" | "saveTemplate" | "export" | "close" }
   | { kind: "topola" | "previewRoutes"; layer: Layer; nets: string[] }
   | { kind: "acceptRoutes"; nets: string[] }

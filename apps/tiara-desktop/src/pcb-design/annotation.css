@@ -1,0 +1,19 @@
+.workbench-dialog.pcb-sync { width: min(610px, calc(100vw - 32px)); font-size: 12px; }
+.pcb-sync form { display: flex; flex-direction: column; max-height: calc(100dvh - 42px); }
+.pcb-sync :is(header, footer, .dialog-error) { flex-shrink: 0; }
+.pcb-sync .dialog-error { overflow: auto; max-height: 84px; overflow-wrap: anywhere; }
+.pcb-sync .dialog-fields { padding: 18px; min-height: 0; overflow: auto; overflow-wrap: anywhere; }
+.pcb-sync p { color: var(--muted); line-height: 1.55; margin: 8px 0 12px; }
+.pcb-sync .pcb-sync-warning { color: var(--warning); border-left: 3px solid currentColor; padding-left: 10px; }
+.pcb-sync section { margin-top: 16px; }
+.pcb-sync h3 { margin: 0; display: flex; justify-content: space-between; font-size: inherit; }
+.pcb-sync h3 span, .pcb-sync small { color: var(--muted); font-weight: normal; }
+.pcb-sync ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.pcb-sync li, .pcb-rename-list label { background: var(--sheet); padding: 8px 10px; line-height: 1.5; }
+.pcb-sync li + li, .pcb-rename-list label + label { border-top: 1px solid var(--line); }
+.pcb-sync li b { color: var(--accent-bright); margin-right: 6px; }
+.pcb-sync li button { float: right; font: inherit; color: var(--accent-bright); }
+.pcb-sync input { min-width: 0; width: 100%; color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 4px; padding: 6px; font: inherit; box-sizing: border-box; }
+.pcb-rename-list { max-height: min(35vh, 310px); overflow: auto; margin-top: 10px; }
+.pcb-rename-list label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1.2fr); gap: 12px; align-items: center; }
+.pcb-rename-list small { display: block; font-size: 11px; }

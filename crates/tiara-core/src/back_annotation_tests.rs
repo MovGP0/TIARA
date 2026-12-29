@@ -1,4 +1,69 @@
-use super::{BackAnnotation, Error, from_text, read};
+use super::{
+    BackAnnotation, Error, ReferenceMode, encode_linked_references, encode_references, from_text,
+    read,
+};
+use std::collections::BTreeMap;
+
+#[test]
+fn generated_batch_round_trips_latin1_and_fails_closed_if_incomplete() -> Result<(), String> {
+    let changes = BTreeMap::from([("R1".into(), "R12".into()), ("C1".into(), "C-2".into())]);
+    let source = "2c".repeat(32);
+    let bytes = encode_linked_references("Brücke", &changes, &source)?;
+    assert!(bytes.starts_with(b"[Circuit]\r\nName=Br\xfccke\r\nTIARAReferences=2\r\nCount=2\r\n"));
+    let text: String = bytes.into_iter().map(char::from).collect();
+    let parsed = from_text(&text).map_err(|why| why.to_string())?;
+    assert_eq!(
+        parsed.mode,
+        ReferenceMode::Board {
+            snapshot: Some(source.clone())
+        }
+    );
+    assert_eq!(parsed.circuit, "Brücke");
+    assert_eq!(parsed.changes.len(), 2);
+    assert_eq!(parsed.changes[0].part, "C1");
+    assert_eq!(parsed.changes[0].reference.as_deref(), Some("C-2"));
+    assert_eq!(parsed.changes[1].part, "R1");
+    assert_eq!(parsed.changes[1].reference.as_deref(), Some("R12"));
+    for bad in [
+        text.replace("R1=\r\n", "R1=\r\nr1=\r\n"),
+        text.replace("Count=2", "Count=1"),
+        text.replace(&format!("TIARASource={source}\r\n"), ""),
+        text.replace("TIARAReferences=2", "TIARAReferences=3"),
+        text.replace("Reference=R12", "Reference=R12\r\nPackage=DIP"),
+        text.replace("[C1]", "[C1]\r\n[C1]"),
+        text.replace("2\r\n; End of TIARA references\r\n", ""),
+    ] {
+        assert!(from_text(&bad).is_err(), "{bad}");
+    }
+    Ok(())
+}
+
+#[test]
+fn board_reference_fields_cannot_inject_or_merge_ini_sections() {
+    let batch = |from: &str, to: &str| BTreeMap::from([(from.to_owned(), to.to_owned())]);
+    for circuit in ["", " A", "Foo\r\n[R1]", "Δ", "../Board", "x=y"] {
+        assert!(encode_references(circuit, &batch("R1", "R2")).is_err());
+    }
+    for name in [
+        "",
+        "R1=R2",
+        "U\n1",
+        "CIRCUIT",
+        "components",
+        "A;B",
+        "#X",
+        "R1.2",
+        "A]",
+    ] {
+        assert!(encode_references("Board", &batch(name, "R3")).is_err());
+        assert!(encode_references("Board", &batch("R3", name)).is_err());
+    }
+    for (from, to) in [("R2", "r3"), ("R2", "r1"), ("r1", "R5"), ("R3", "R9")] {
+        let mut changes = batch("R1", "R3");
+        changes.insert(from.into(), to.into());
+        assert!(encode_references("Board", &changes).is_err());
+    }
+}
 
 const A_FILE: &str = "[Circuit]\r\n\
     Name=Divider\r\n\

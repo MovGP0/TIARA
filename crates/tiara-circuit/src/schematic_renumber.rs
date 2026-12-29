@@ -176,9 +176,16 @@ fn shared_units(document: &Document) -> Result<BTreeMap<Id, Id>, String> {
 // These fields contain user-authored expressions rather than links by ID.
 // Never let a label swap silently retarget a saved calculation or SPICE card.
 fn check_text(source: &Document, renamed: &BTreeSet<String>) -> Result<(), String> {
+    let hyphenated = renamed.iter().any(|name| name.contains('-'));
     let checks = |text: &str| {
+        let matches =
+            |token: &str| !token.is_empty() && renamed.contains(&token.to_ascii_lowercase());
         text.split(|c: char| !c.is_alphanumeric() && c != '_')
-            .any(|token| !token.is_empty() && renamed.contains(&token.to_ascii_lowercase()))
+            .any(matches)
+            || (hyphenated
+                && text
+                    .split(|c: char| !c.is_alphanumeric() && !matches!(c, '_' | '-'))
+                    .any(matches))
     };
     for curve in source.saved_curves.values().flatten() {
         if checks(&curve.expression)
@@ -204,7 +211,145 @@ fn check_text(source: &Document, renamed: &BTreeSet<String>) -> Result<(), Strin
     Ok(())
 }
 
+// Physical references are project-wide. A local editor ID or a shared native
+// package ID only means something inside its own macro instance.
+struct BoardRenames<'a> {
+    changes: &'a BTreeMap<String, String>,
+    affected: BTreeSet<String>,
+    found: BTreeSet<String>,
+}
+
+impl BoardRenames<'_> {
+    fn apply(&mut self, source: &Document, next: &mut Document) -> Result<bool, String> {
+        let groups = shared_units(source)?;
+        let mut local = BTreeSet::new();
+        let mut renamed = BTreeSet::new();
+        let mut changed = false;
+        for (old, part) in source.parts.iter().zip(&mut next.parts) {
+            let (reference, suffix) = caption(source, old);
+            let key = reference.to_ascii_lowercase();
+            if self.affected.contains(&key) {
+                let new = self.changes.get(reference).ok_or_else(|| {
+                    format!("Reference {reference} is already in use or differs in case.")
+                })?;
+                if old.locked
+                    || old.hidden
+                    || fixed(source, old)
+                    || source.macro_body(old.id).is_some()
+                    || crate::draft_symbols::is_bench_instrument(old)
+                {
+                    return Err(format!(
+                        "Cannot change PCB reference {reference}. Check locks and package ownership."
+                    ));
+                }
+                let owner = groups.get(&old.id).copied().unwrap_or(old.id);
+                if local.insert(owner) && !self.found.insert(reference.to_owned()) {
+                    return Err(format!("Ambiguous PCB reference {reference}."));
+                }
+                renamed.insert(key);
+                renamed.insert(new.to_ascii_lowercase());
+                part.label = format!("{new}{suffix}");
+                changed = true;
+            }
+            if let Some(body) = source.macro_body(old.id) {
+                let target = next
+                    .macro_bodies
+                    .get_mut(&old.id)
+                    .ok_or("Missing macro body.")?;
+                changed |= self
+                    .apply(body, target)
+                    .map_err(|why| format!("{}: {why}", old.label))?;
+            }
+        }
+        if !renamed.is_empty() {
+            check_text(source, &renamed)?;
+            next.renumber_pin_paths(source)?;
+        }
+        next.modified |= changed;
+        Ok(changed)
+    }
+}
+
 impl Sheet {
+    /// Apply one legacy BAN rename in source order. Legacy files can contain
+    /// chains and can rename locked items. Verify every pin path independently
+    /// of editor selection before committing this undo step.
+    ///
+    /// # Errors
+    /// Rejects ambiguous names, collisions and changes to addressed terminals.
+    pub fn rename_from_annotation(&mut self, from: &str, to: &str) -> Result<bool, String> {
+        let Some(id) = self.part_called(from) else {
+            return Ok(false);
+        };
+        if self.document.parts.iter().any(|part| {
+            part.id != id
+                && (part.label.eq_ignore_ascii_case(from) || part.label.eq_ignore_ascii_case(to))
+        }) {
+            return Err(format!("Ambiguous or occupied reference {from} → {to}."));
+        }
+        let mut next = self.document.clone();
+        let part = next
+            .parts
+            .iter_mut()
+            .find(|p| p.id == id)
+            .ok_or("Missing source part.")?;
+        to.clone_into(&mut part.label);
+        next.renumber_pin_paths(&self.document)?;
+        next.modified = true;
+        self.remember();
+        self.document = next;
+        Ok(true)
+    }
+
+    /// Apply a complete board rename list in one undo step. Keep native value
+    /// suffixes, physical package groups and individual pin addresses intact.
+    ///
+    /// # Errors
+    /// Rejects missing or ambiguous references, occupied destinations, locked
+    /// or special components, and changes that would break a saved expression.
+    pub fn rename_board_references(
+        &mut self,
+        changes: &BTreeMap<String, String>,
+    ) -> Result<(), String> {
+        if !self.outer.is_empty() {
+            return Err("Return to the main schematic before back annotation.".into());
+        }
+        let affected: BTreeSet<_> = changes
+            .keys()
+            .chain(changes.values())
+            .map(|name| name.to_ascii_lowercase())
+            .collect();
+        if changes.is_empty()
+            || affected.len() != 2 * changes.len()
+            || affected.iter().any(|name| {
+                name.trim().is_empty()
+                    || name.contains([',', '='])
+                    || name.chars().any(char::is_control)
+            })
+        {
+            return Err("Use distinct, nonempty board references.".into());
+        }
+        let mut batch = BoardRenames {
+            changes,
+            affected,
+            found: BTreeSet::new(),
+        };
+        let mut next = self.document.clone();
+        batch.apply(&self.document, &mut next)?;
+        if let Some(missing) = changes.keys().find(|r| !batch.found.contains(*r)) {
+            return Err(format!(
+                "Board reference {missing} is missing from this schematic."
+            ));
+        }
+        next.validate_macro_interfaces()?;
+        if !crate::library_symbol::valid(&next) {
+            return Err("Check package connections before back annotation.".into());
+        }
+        self.remember();
+        self.document = next;
+        Ok(())
+    }
+
     /// Assign one sequence per prefix to the main circuit and all its owned
     /// macro instances. Commit every changed scope as a single undo step.
     ///

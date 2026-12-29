@@ -3,6 +3,8 @@ import { useModal, trapFocus } from "../shared/modal";
 import { Canvas, type Tool } from "./Canvas";
 import { BoardPrint } from "./BoardPrint";
 import { BoardViewer } from "./BoardViewer";
+import { BackAnnotation } from "./BackAnnotation";
+import { DrcResults, type Review } from "./DrcResults";
 import { allVisible, LegendDialog, LegendInspector, LegendPlacement, type TextDraft } from "./Legends";
 import { padCenter, xy } from "./geometry";
 import { NetEditor } from "./NetEditor";
@@ -10,7 +12,7 @@ import { RoutePreview, RoutingPlan, topolaStatus } from "./RoutingPlan";
 import { RouteControls } from "./RouteControls";
 import { TrackEditor } from "./TrackEditor";
 import { defaults, format, trackWidth } from "./rules";
-import type { DesignProps, Edit, Land, Layer, Layout, Package, Point, Proposal } from "./types";
+import type { DesignProps, DrcIssue, Edit, Land, Layer, Layout, Package, Point, Proposal } from "./types";
 
 const origins = { installation: "Installation", catalog: "User catalog", session: "Session" };
 
@@ -49,6 +51,9 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
   const [editingTrack, setEditingTrack] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [viewing, setViewing] = useState(false);
+  const [annotating, setAnnotating] = useState(false);
+  const [review, setReview] = useState<Review>();
+  const diagnostics: DrcIssue[] = view.diagnostics ?? view.issues.map(message => ({ kind: "incomplete", message, targets: [] }));
   const [visible, setVisible] = useState(allVisible);
   const [selectedText, setSelectedText] = useState<number>();
   const [editingText, setEditingText] = useState<TextDraft>();
@@ -66,7 +71,7 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
   const unplaced = layout.parts.filter(part => !part.at).length;
   const nets = [...new Set(layout.parts.flatMap(part => part.pads.flatMap(pad => pad.net ? [pad.net] : [])))].sort();
   const routing = draft.length > 0;
-  const modal = !!(editing || editingTrack || plan || editingText || printing || viewing);
+  const modal = !!(editing || editingTrack || plan || editingText || printing || viewing || annotating);
   const unavailable = topolaStatus(layout, copper, !!view.topolaAvailable, routing);
   const instruction = tool === "select" ? "Drag parts to move. Select a pad to highlight its net. Drag the board to pan."
     : tool === "text" ? "Click to place the text on the board. Esc cancels."
@@ -104,6 +109,23 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
     mode("select");
     const item = layout.tracks[index];
     if (item) { setTrack(index); setNet(item.net); setLayer(item.layer ?? "front"); }
+  }
+  function inspect(index: number)
+  {
+    const issue = diagnostics[index];
+    mode("select");
+    const packageTarget = issue?.targets.find(target => "reference" in target);
+    const trackTarget = issue?.targets.find(target => "track" in target);
+    if (packageTarget) { setReference(packageTarget.reference); }
+    setTrack(trackTarget?.track);
+    setNet(issue?.net ?? "");
+    setLayer(issue?.layer ?? "front");
+    setReview({ index, issue });
+  }
+  function finishReview()
+  {
+    setReview(undefined);
+    requestAnimationFrame(() => ref.current?.querySelector<HTMLButtonElement>('[data-command="drc"]')?.focus());
   }
   async function propose(side: Layer, names: string[])
   {
@@ -187,6 +209,7 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
   function escape()
   {
     if (busy || modal) { return; }
+    if (review) { finishReview(); return; }
     if (proposal) { void send({ kind: "discardRoutes" }); return; }
     if (tool !== "select") { mode("select"); }
     else { close(); }
@@ -197,6 +220,22 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
     if (modal) { return; }
     trapFocus(event, ref.current!);
     if (event.key === "Escape") { event.preventDefault(); if (!event.repeat) { escape(); } return; }
+    if (event.key === "F7" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey)
+    {
+      event.preventDefault();
+      if (!busy && !routing && !placing && !proposal && !event.repeat)
+      {
+        if (review) { finishReview(); }
+        else { inspect(0); }
+      }
+      return;
+    }
+    if (review)
+    {
+      if (((event.ctrlKey || event.metaKey) && ["p", "n", "o", "s", "z", "y"].includes(event.key.toLowerCase()))
+        || ["F3", "F4", "F5"].includes(event.key)) { event.preventDefault(); }
+      return;
+    }
     if (["F3", "F4"].includes(event.key) && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey)
     {
       event.preventDefault();
@@ -226,7 +265,7 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
       <button aria-label="Close PCB Design" onClick={close} disabled={busy}>×</button>
     </header>
     <fieldset className="pcb-controls" disabled={busy}>
-      <fieldset className="pcb-toolbar" disabled={!!proposal || !!placing}>
+      <fieldset className="pcb-toolbar" disabled={!!proposal || !!placing || !!review}>
         <button data-command="select" aria-pressed={tool === "select"} onClick={() => mode("select")}>Select</button>
         <button aria-pressed={tool === "route"} onClick={() => mode(tool === "route" ? "select" : "route")}>Route</button>
         <button disabled={routing || legends.length >= 1024} aria-pressed={tool === "text"}
@@ -237,6 +276,8 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
         <button disabled={routing || !view.canRedo} onClick={() => history("redo")}>Redo</button>
         <i />
         <button disabled={routing} title="Edit board rules and net widths (F4)" aria-keyshortcuts="F4" onClick={() => setEditing(true)}>Net Editor…</button>
+        <button data-command="drc" disabled={routing} title="Check design rules (F7)" aria-keyshortcuts="F7" onClick={() => inspect(0)}>DRC…</button>
+        <button disabled={routing || !view.canBackAnnotate} onClick={() => setAnnotating(true)}>Back-annotate…</button>
         <button disabled={routing || !unplaced} title="Place remaining components" onClick={() => void edit({ kind: "autoPlace" })}>Auto-place</button>
         <button disabled={routing || !!unplaced} title="Keep existing copper and preview routes for selected nets" onClick={() => setPlan("builtin")}>Auto-route</button>
         <button disabled={!!unavailable} title={unavailable || "Preview external Topola routes on the selected face"}
@@ -251,13 +292,15 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
       </fieldset>
       <div className="pcb-main">
         <Canvas key={layout.width + "/" + layout.height} layout={layout} proposal={proposal} accepted={accepted}
-          selected={proposal || placing || selectedText !== undefined ? undefined : selected}
-          boardText={{ legends, visible, current: selectedText, select: selectText, edit: setEditingText, placing, enabled: tool === "select" && !proposal }}
+          review={review} selected={proposal || review || placing || selectedText !== undefined ? undefined : selected}
+          boardText={{ legends, visible, current: selectedText, select: selectText, edit: setEditingText, placing, enabled: tool === "select" && !proposal && !review }}
           track={track} tool={tool} net={net} draft={draft} endPad={endPad} layer={proposal?.layer ?? copper} busy={busy}
           onPad={onPad} onPart={select} onPoint={onPoint} onMove={place}
           onTrack={selectTrack} />
         {proposal ? <RoutePreview proposal={proposal} send={send} net={net} setNet={setNet}
           selected={accepted} change={setAccepted} requested={requested} />
+          : review ? <DrcResults issues={diagnostics} review={review} select={inspect} finish={finishReview}
+            unplaced={selected && !selected.at && review.issue?.targets.some(t => "reference" in t && t.reference === selected.reference) ? reference : undefined} />
           : placing ? <div className="pcb-inspector"><LegendPlacement draft={placing} edit={setEditingText} cancel={() => mode("select")} /></div>
           : <div className="pcb-inspector">
           {(!!legends.length || artwork) && tool === "select" && <LegendInspector legends={legends} visible={visible} current={selectedText}
@@ -325,17 +368,23 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
           </section>
           <section>
             <h3>Problems <span>{view.issues.length}</span></h3>
-            {view.issues.length ? <ul>{view.issues.map((issue, index) => <li key={index}>{issue}</li>)}</ul> : <small>No reported problems.</small>}
+            {view.issues.length ? <ul>{view.issues.map((issue, index) => <li key={index}>
+              {view.diagnostics?.[index] && !routing
+                ? <button className="pcb-problem" title="Inspect this problem in DRC" onClick={() => inspect(index)}>{issue}</button>
+                : issue}
+            </li>)}</ul> : <small>No reported problems.</small>}
           </section>
         </div>}
       </div>
     </fieldset>
     {error && !modal && <p className="dialog-error" role="alert">{error}</p>}
-    <footer><span role="status">{proposal ? "Review the proposed routes. Esc discards them." : hint || instruction}</span>
+    <footer><span role="status">{proposal ? "Review the proposed routes. Esc discards them."
+      : review ? "Inspecting design rules · Esc returns to editing." : hint || instruction}</span>
       <span>{busy ? "Working…" : view.message}</span></footer>
   </dialog>
   {printing && <BoardPrint layout={layout} name={view.name} onClose={() => setPrinting(false)} />}
   {viewing && <BoardViewer layout={layout} name={view.name} onClose={() => setViewing(false)} />}
+  {annotating && <BackAnnotation layout={layout} name={view.name} busy={busy} error={error} send={send} onClose={() => setAnnotating(false)} />}
   {editingText && <LegendDialog layout={layout} draft={editingText} busy={busy} error={error}
     onPlace={placeText} onSave={item => void edit({ kind: "legend", ...item })} onCancel={() => setEditingText(undefined)} />}
   {plan && <RoutingPlan layout={layout} engine={plan} initial={copper} highlighted={net} busy={busy} error={error}

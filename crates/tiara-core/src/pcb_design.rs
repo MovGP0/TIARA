@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod annotation;
 mod checks;
 mod fpl;
 mod geometry;
@@ -17,6 +18,8 @@ mod rules;
 mod tests;
 mod topola;
 
+pub use annotation::{FieldChange, ForwardChanges, NetRename, PadChange};
+pub use checks::{DrcIssue, DrcKind, DrcTarget};
 pub use fpl::{Face, FplSource, Stack, fpl_footprint};
 pub use graphics::{MAX_GRAPHIC_POINTS, MAX_GRAPHICS};
 pub use legend::{Legend, LegendLayer};

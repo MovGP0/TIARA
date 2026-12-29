@@ -1,0 +1,21 @@
+.pcb-drc { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.pcb-drc > div { padding: 14px; }
+.pcb-drc > .pcb-drc-list { padding: 0; overflow: auto; min-height: 85px; flex: 1; border-block: 1px solid var(--line); }
+.pcb-board .pcb-controls .pcb-drc-list button {
+  display: block; width: 100%; margin: 0; border: 0; border-bottom: 1px solid var(--line);
+  padding: 12px 14px; border-radius: 0; text-align: left; line-height: 1.5;
+  white-space: normal; overflow-wrap: anywhere;
+}
+.pcb-drc-list button:focus-visible { outline-offset: -3px; }
+.pcb-drc-list button[aria-pressed=true] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.pcb-drc-list button strong { color: var(--warning); }
+.pcb-drc-list button span { color: var(--muted); margin-left: 8px; }
+.pcb-drc-list button div { margin-top: 4px; white-space: normal; overflow-wrap: anywhere; }
+.pcb-drc > div:last-child button { width: 100%; }
+.pcb-drc > div:last-child small { margin-top: 0; }
+.pcb-svg[data-review=true] > g { pointer-events: none; }
+.pcb-board .pcb-controls button.pcb-problem {
+  display: block; max-width: 100%; margin: 0; border: 0; padding: 0; text-align: left;
+  white-space: normal; overflow-wrap: anywhere; font: inherit; color: inherit; background: transparent;
+}
+.pcb-problem:hover { text-decoration: underline; }

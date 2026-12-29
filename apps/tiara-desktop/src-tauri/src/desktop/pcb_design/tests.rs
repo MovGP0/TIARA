@@ -10,6 +10,7 @@ use tauri::{
 use tiara_core::macro_file;
 use tiara_format_ports::Export;
 
+mod annotation;
 mod autosave;
 mod legends;
 mod migration;
@@ -237,7 +238,11 @@ fn exercise_wizard(
         json!({"kind":"edit","edit":{"kind":"clearTracks"}}),
     ))?;
     assert_ne!(empty["issues"], json!([]));
+    assert_eq!(empty["diagnostics"][0]["kind"], "unrouted");
+    assert_eq!(empty["diagnostics"][0]["net"], "N00001");
+    assert_eq!(empty["diagnostics"][0]["message"], empty["issues"][0]);
     let restored = invoke(request(&empty, json!({"kind":"undo"})))?;
+    assert_eq!(restored["diagnostics"], json!([]));
     assert_eq!(&restored["layout"]["tracks"], tracks);
     assert_eq!(
         invoke(request(&restored, json!({"kind":"save"})))?,

@@ -111,6 +111,24 @@ cargo run
 The installation is read at runtime. Its files are not bundled. An unset or
 invalid folder leaves native symbols as named placeholders.
 
+### Check and synchronize PCB projects
+
+Press **F7** in PCB Design to locate clearance, width, placement and
+connectivity problems. Select a result to inspect the affected pads or
+tracks. Press **Esc** to return to editing.
+
+After changing a schematic, use **Modify existing project → Compare
+schematic…** on its matching board. Inspect the changed pad assignments,
+footprints, rules and any tracks to remove before opening an updated copy.
+Save under a different name. The original board stays intact.
+
+To rename references, open a board from a named schematic and choose
+**Back-annotate…**. Export a new `.ban` and matching `.tiara-pcb`.
+Close PCB Design and use **Tools → PCB Tools → Backannotate…** on the
+unchanged schematic. The batch is checked against the original schematic
+and can be undone in one step. Save the schematic and open the renamed
+board. This workflow covers reference changes only.
+
 ### Inspect the PCB in 3D
 
 Press **F3** or choose **3D view…** in PCB Design to inspect the current

@@ -156,7 +156,7 @@ pub(super) fn discover(source: Option<&Path>, stem: &str) -> Vec<Candidate> {
 
 /// An external board must prove that every schematic pad is present on the
 /// right package and net. Several lands may share the same numbered pad.
-fn verify(layout: &Layout, board: &Board) -> Result<(), String> {
+pub(super) fn verify(layout: &Layout, board: &Board) -> Result<(), String> {
     layout.validate()?;
     let parts: BTreeMap<_, _> = layout.parts.iter().map(|p| (&p.reference, p)).collect();
     if parts.len() != board.parts.len() || parts.len() != layout.parts.len() {

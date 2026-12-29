@@ -1,4 +1,5 @@
-import { memo, useId, useRef, useState, type PointerEvent } from "react";
+import { memo, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { DrcMarkers, locate, type Review } from "./DrcResults";
 import { padBounds, rotate, snap, xy } from "./geometry";
 import { defaults, trackWidth } from "./rules";
 import { LegendObjects, textLayers, type CanvasText, type Visibility } from "./Legends";
@@ -11,6 +12,7 @@ interface Props
 {
   layout: Layout;
   boardText: CanvasText;
+  review?: Review;
   proposal?: Proposal | null;
   accepted: Set<string>;
   layer: Layer;
@@ -110,7 +112,7 @@ const ProposedCopper = memo(function ProposedCopper({ proposal, net, accepted }:
     </polyline>)}</>;
 });
 
-export function Canvas({ layout, boardText, proposal, accepted, selected, tool, net, layer, track, draft, endPad, busy, onPart, onPad, onTrack, onPoint, onMove }: Props)
+export function Canvas({ layout, boardText, review, proposal, accepted, selected, tool, net, layer, track, draft, endPad, busy, onPart, onPad, onTrack, onPoint, onMove }: Props)
 {
   const { width, height, parts } = layout;
   const rules = layout.rules ?? defaults;
@@ -122,6 +124,15 @@ export function Canvas({ layout, boardText, proposal, accepted, selected, tool, 
   const [cursor, setCursor] = useState<Point>();
   const [pan, setPan] = useState<Point>([0, 0]);
   const [zoom, setZoom] = useState(1);
+  const focus = useMemo(() => review?.issue && locate(layout, review.issue), [layout, review]);
+  useLayoutEffect(() =>
+  {
+    if (!review) { return; }
+    gesture.current = undefined;
+    setPreview(undefined);
+    setZoom(focus?.zoom ?? 1);
+    setPan(focus?.pan ?? [0, 0]);
+  }, [review, focus]);
   const scale = (factor: number) => setZoom(value => Math.min(64, Math.max(0.5, value * factor)));
   const extent = Math.max(width, height);
   // Use coarser multiples of the actual grid when zoomed out.
@@ -138,7 +149,7 @@ export function Canvas({ layout, boardText, proposal, accepted, selected, tool, 
     ignoreClick.current = false;
     if (busy || gesture.current || (event.button !== 0 && event.button !== 1)) { return; }
     const ref = (event.target as Element).closest("[data-package]")?.getAttribute("data-package");
-    const part = !proposal && event.button === 0 && tool === "select" && ref ? parts.find(item => item.reference === ref) : undefined;
+    const part = !review && !proposal && event.button === 0 && tool === "select" && ref ? parts.find(item => item.reference === ref) : undefined;
     if (!part && event.button !== 1 && tool !== "select") { return; }
     const scale = svg.current!.getScreenCTM()!.a;
     gesture.current = { part, pan, scale, start: [event.clientX, event.clientY], id: event.pointerId };
@@ -165,18 +176,18 @@ export function Canvas({ layout, boardText, proposal, accepted, selected, tool, 
     if (!drag || drag.id !== event.pointerId) { return; }
     gesture.current = undefined;
     setPreview(undefined);
-    if (!busy && !proposal && event.type === "pointerup" && drag.part && drag.at) { onMove(drag.part, drag.at); }
+    if (!busy && !review && !proposal && event.type === "pointerup" && drag.part && drag.at) { onMove(drag.part, drag.at); }
   }
   const endpoint = cursor ?? endPad;
   return <div className="pcb-canvas">
-    <svg ref={svg} aria-label="PCB layout" className={"pcb-svg " + tool}
+    <svg ref={svg} aria-label="PCB layout" data-review={!!review} className={"pcb-svg " + tool}
       viewBox={[width / 2 - viewport[0] / 2 + pan[0], height / 2 - viewport[1] / 2 + pan[1], ...viewport].join(" ")}
       onWheel={event => { if (!gesture.current) { scale(event.deltaY < 0 ? 1.25 : 0.8); } }}
       onPointerDown={begin} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish}
       onPointerLeave={() => { if (!ignoreClick.current) { gesture.current = undefined; } setCursor(undefined); }}
       onClickCapture={event =>
       {
-        if (busy || proposal || ignoreClick.current) { event.stopPropagation(); }
+        if (busy || review || proposal || ignoreClick.current) { event.stopPropagation(); }
         else if (tool === "place" || tool === "text") { event.stopPropagation(); onPoint(point(event)); }
       }}
       onClick={event => onPoint(point(event))}>
@@ -191,6 +202,7 @@ export function Canvas({ layout, boardText, proposal, accepted, selected, tool, 
         at={part === preview?.part ? preview.at : tool === "place" && selected === part && cursor ? cursor : part.at}
         active={selected === part || preview?.part === part} onPart={onPart} onPad={onPad} />)}
       <LegendObjects {...boardText} />
+      <DrcMarkers focus={focus} />
       {boardText.placing && cursor && <g data-text-preview="" data-text-layer={boardText.placing.legend.layer} pointerEvents="none">
         <LegendGraphic legend={{ ...boardText.placing.legend, at: cursor }} />
       </g>}

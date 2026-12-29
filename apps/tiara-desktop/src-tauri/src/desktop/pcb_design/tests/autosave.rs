@@ -30,6 +30,7 @@ pub(super) fn linked(dir: &Path) -> Test<Session> {
         footprints: BTreeMap::new(),
         setup: Setup::default(),
         template: None,
+        forward: None,
         design: Some(Design::new(layout)),
     })
 }

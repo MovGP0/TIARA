@@ -67,7 +67,7 @@ impl Layout {
 
 type Connections<'a> = BTreeMap<(&'a str, &'a str), Option<&'a str>>;
 
-fn assignments(board: &Board) -> Result<Connections<'_>, String> {
+pub(super) fn assignments(board: &Board) -> Result<Connections<'_>, String> {
     let mut connections = BTreeMap::new();
     for part in &board.parts {
         if part.pads.len() > MAX_SHAPES - connections.len() {
@@ -117,7 +117,7 @@ fn assignments(board: &Board) -> Result<Connections<'_>, String> {
     Ok(connections)
 }
 
-fn lands(
+pub(super) fn lands(
     part: &tiara_circuit::pcb::Component,
     footprint: Footprint,
     connections: &Connections<'_>,

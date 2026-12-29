@@ -11,6 +11,53 @@ fn names(sheet: &Sheet) -> Vec<&str> {
 }
 
 #[test]
+fn board_references_keep_native_units_and_suffixes_together() -> Result<(), String> {
+    let mut sheet = Sheet::default();
+    for unit in 1..=2 {
+        let id = sheet.place_as("U", Point::default(), Rotation::None, false, "U5=12");
+        sheet.load_native_identity(id, 0x256, vec![], true);
+        sheet.load_native_package(
+            id,
+            PackageSelection {
+                id: PackageId {
+                    component: "Dual".into(),
+                    footprint: "DIP8".into(),
+                    unit,
+                },
+                permutations: vec![],
+            },
+        );
+    }
+    let before = sheet.project_document();
+    sheet.rename_board_references(&[("U5".into(), "U7".into())].into())?;
+    assert_eq!(names(&sheet), ["U7=12", "U7=12"]);
+    for (a, b) in before.parts().iter().zip(sheet.document().parts()) {
+        assert_eq!(a.native_package_selection(), b.native_package_selection());
+    }
+    sheet.undo();
+    assert!(sheet.document().same_contents(&before));
+    Ok(())
+}
+
+#[test]
+fn board_references_reject_ambiguous_scopes_and_saved_formulas_without_losing_redo() {
+    let mut sheet = Sheet::default();
+    let resistor = sheet.place("R", Point::default());
+    let host = sheet.place("U", Point::new(1, 0));
+    let mut body = Sheet::default();
+    body.place("R", Point::default());
+    assert!(sheet.set_macro_body(host, body.project_document()));
+    let changes = [("R1".into(), "R7".into())].into();
+    assert!(sheet.rename_board_references(&changes).is_err());
+    sheet.undo();
+    sheet.document.spice_commands = vec![".dc R1 0 1 0.1".into()];
+    assert!(sheet.rename_board_references(&changes).is_err());
+    assert_eq!(sheet.part_called("R1"), Some(resistor));
+    sheet.redo();
+    assert!(sheet.document().macro_body(host).is_some());
+}
+
+#[test]
 fn renumber_retains_jumpers_macro_terminals_and_unlabelled_ground() -> Result<(), String> {
     let mut sheet = Sheet::default();
     for (x, (kind, label, class)) in (0..).zip([

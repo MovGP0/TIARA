@@ -32,6 +32,7 @@ impl Session {
             footprints,
             setup,
             template,
+            forward: None,
             design: None,
         })
     }
@@ -45,6 +46,7 @@ impl Session {
                 || self.source.suggested_name(),
                 |file| file.to_string_lossy().into_owned(),
             );
+        let diagnostics = design.map_or_else(Vec::new, |d| d.layout.diagnostics());
         View {
             session: self.id.clone(),
             revision: self.revision,
@@ -66,7 +68,10 @@ impl Session {
             layout: design.map(|d| d.layout.clone()),
             topola_available: super::topola::program().is_some(),
             proposal: design.and_then(|d| d.proposal.clone()),
-            issues: design.map_or_else(Vec::new, |d| d.layout.issues()),
+            issues: diagnostics.iter().map(|d| d.message.clone()).collect(),
+            diagnostics,
+            forward: self.forward.as_ref().map(|p| p.summary.clone()),
+            can_back_annotate: self.can_back_annotate(),
             dirty: design.is_some_and(Design::dirty),
             can_undo: design.is_some_and(Design::can_undo),
             can_redo: design.is_some_and(Design::can_redo),
@@ -115,6 +120,16 @@ impl Session {
                 self.projects.insert(0, item);
             }
             Action::Start { project, setup } => self.start(project, setup, prefs, state)?,
+            Action::PreviewForward { project } => return self.preview_forward(project),
+            Action::ApplyForward => return self.apply_forward(state).map(Some),
+            Action::DiscardForward => {
+                self.forward
+                    .take()
+                    .ok_or("No schematic changes to discard.")?;
+            }
+            Action::BackAnnotate { changes } => {
+                return self.back_annotate(&changes, selected()?, state).map(Some);
+            }
             Action::Edit { edit } => self.design()?.edit(&edit)?,
             Action::AcceptRoutes { nets } => self.design()?.routes(Some(&nets))?,
             Action::DiscardRoutes => self.design()?.routes(None)?,
@@ -195,7 +210,7 @@ impl Session {
                         .cloned()
                         .map_err(|why| format!("{why} Select the matching .kicad_mod file."))
                 })?;
-            self.attach_artwork(&mut layout)?;
+            self.attach_artwork(&mut layout, |_| true)?;
             if setup.template {
                 self.template
                     .as_ref()
@@ -223,13 +238,27 @@ impl Session {
     }
 
     // Bound repeated packages before cloning any large library drawings.
-    fn attach_artwork(&self, layout: &mut Layout) -> Result<(), String> {
+    pub(super) fn attach_artwork(
+        &self,
+        layout: &mut Layout,
+        refresh: impl Fn(&str) -> bool,
+    ) -> Result<(), String> {
         let mut shapes = MAX_GRAPHICS;
         let mut points = MAX_GRAPHIC_POINTS;
         for package in &mut layout.parts {
-            let assignment = &self.footprints[&package.footprint];
-            package.fpl = assignment.source().cloned();
-            let ink = assignment.graphics();
+            let assignment = if refresh(&package.reference) {
+                Some(
+                    self.footprints
+                        .get(&package.footprint)
+                        .ok_or("Unknown PCB footprint.")?,
+                )
+            } else {
+                None
+            };
+            let ink = assignment.map_or(
+                package.graphics.as_slice(),
+                parts::pcb_footprints::Assignment::graphics,
+            );
             shapes = shapes
                 .checked_sub(ink.len())
                 .ok_or("Too many PCB footprint graphics.")?;
@@ -238,7 +267,10 @@ impl Session {
                     .checked_sub(item.drawing.points.len())
                     .ok_or("Too many PCB footprint vertices.")?;
             }
-            package.graphics = ink.to_vec();
+            if let Some(assignment) = assignment {
+                package.fpl = assignment.source().cloned();
+                package.graphics = assignment.graphics().to_vec();
+            }
         }
         layout.validate()
     }
@@ -283,7 +315,7 @@ impl Session {
         if let Some(source) = &design.copied_from
             && crate::editor::same_destination(source, &file)?
         {
-            return Err("Choose a different file. This board belongs to another schematic.".into());
+            return Err("Choose a different file. Keep the original board from another schematic or revision.".into());
         }
         if let Some(saved) = &design.saved
             && crate::editor::same_destination(&saved.path, &file)?

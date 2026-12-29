@@ -27,7 +27,7 @@ function fixture(): Layout
 }
 
 type Scenario = "ready" | "macro" | "empty" | "stale" | "catalog" | "many" | "rules" | "tracks"
-  | "topola" | "topola-error" | "topola-back" | "topola-limit" | "artwork";
+  | "topola" | "topola-error" | "topola-back" | "topola-limit" | "artwork" | "annotation";
 
 export async function setup(page: Page, scenario: Scenario = "ready")
 {
@@ -47,6 +47,7 @@ export async function setup(page: Page, scenario: Scenario = "ready")
     footprints: [{ name: "Connector:Header_1x02", ready: true }, { name: "Passive:R_1206", ready: false }],
   };
   if (scenario === "tracks") { layout.tracks = structuredClone(routes); }
+  if (scenario === "annotation") { view.canBackAnnotate = true; }
   if (scenario === "artwork")
   {
     layout.parts[2].graphics = [
@@ -135,6 +136,21 @@ export async function setup(page: Page, scenario: Scenario = "ready")
         state.message = null;
         switch (action.kind)
         {
+          case "previewForward":
+            state.forward = {
+              name: state.projects[action.project].name, added: [], removed: [], footprints: [],
+              values: [{ reference: "R1", before: "6.8k", after: "10k" }],
+              pads: [{ reference: "J2", number: "1", before: "VIN", after: "SENSE" }],
+              renamedNets: [], removedTracks: [2], removedRules: [],
+              removedCopper: [{ net: "VIN", layer: "front", start: [5, 10], end: [45, 10], width: 0.25 }],
+            };
+            break;
+          case "discardForward": state.forward = null; break;
+          case "applyForward": state.forward = null; state.layout = structuredClone(layout); state.dirty = true; break;
+          case "backAnnotate":
+            if (!cancelled) { cancelled = true; return structuredClone(state); }
+            state.message = "Created Sensor-renamed.ban and Sensor-renamed.tiara-pcb.";
+            break;
           case "openProject":
             state.projects.unshift({ name: "Verified.tiara-pcb", format: "tiara", matching: false }); break;
           case "footprint": {

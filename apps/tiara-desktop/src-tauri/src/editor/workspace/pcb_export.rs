@@ -44,6 +44,13 @@ impl Export {
         self.packages.project(self.context.document())
     }
 
+    pub(crate) fn renamed_board(
+        &self,
+        doc: &tiara_circuit::schematic_document::Document,
+    ) -> Result<tiara_circuit::pcb::Board, String> {
+        self.packages.project(doc)
+    }
+
     pub(crate) fn check_owner(&self, workspace: &Workspace) -> Result<(), String> {
         if self.context.is_current(workspace.active())
             && workspace.packages.name() == self.packages.name()

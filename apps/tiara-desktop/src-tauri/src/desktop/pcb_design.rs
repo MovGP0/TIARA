@@ -19,6 +19,7 @@ use tauri::Manager;
 use tiara_circuit::pcb::Board;
 use tiara_core::pcb_design::{Edit, Layout, Point};
 
+mod annotation;
 mod history;
 mod project;
 mod recovery;
@@ -84,6 +85,7 @@ pub(super) struct Session {
     footprints: BTreeMap<String, Assignment>,
     setup: Setup,
     template: Option<Template>,
+    forward: Option<annotation::Preview>,
     design: Option<Design>,
 }
 
@@ -110,6 +112,14 @@ enum Action {
         id: usize,
     },
     OpenProject,
+    PreviewForward {
+        project: usize,
+    },
+    ApplyForward,
+    DiscardForward,
+    BackAnnotate {
+        changes: BTreeMap<String, String>,
+    },
     Start {
         project: Option<usize>,
         #[serde(flatten)]
@@ -168,6 +178,9 @@ pub struct View {
     layout: Option<Layout>,
     topola_available: bool,
     proposal: Option<topola::Proposal>,
+    forward: Option<annotation::Summary>,
+    can_back_annotate: bool,
+    diagnostics: Vec<tiara_core::pcb_design::DrcIssue>,
     issues: Vec<String>,
     dirty: bool,
     can_undo: bool,
@@ -191,6 +204,14 @@ impl Request {
         let mut slot = store.lock()?;
         let current = self.current(&mut slot)?;
         let stem = || current.source.suggested_name();
+        if current.forward.is_some()
+            && !matches!(
+                self.action,
+                Action::ApplyForward | Action::DiscardForward | Action::Close
+            )
+        {
+            return Err("Apply or discard the schematic changes first.".into());
+        }
         if current
             .design
             .as_ref()
@@ -214,7 +235,20 @@ impl Request {
                 Some(_),
             )
             | (Action::Close, _)
-            | (Action::Start { .. }, None) => None,
+            | (
+                Action::PreviewForward { .. }
+                | Action::ApplyForward
+                | Action::DiscardForward
+                | Action::Start { .. },
+                None,
+            ) => None,
+            (Action::BackAnnotate { .. }, Some(_)) if current.can_back_annotate() => {
+                Some(Picker::Save(
+                    "Export reference changes and new board",
+                    "ban",
+                    format!("{}-renamed", stem()),
+                ))
+            }
             (Action::Browse, None) => Some(Picker::Template),
             (Action::SelectFootprint { name, .. }, None)
                 if current.footprints.contains_key(name) =>
@@ -355,7 +389,11 @@ fn dispatch<R: tauri::Runtime>(
         *slot = None;
         return Ok(None);
     }
-    with_workspace(&state, |ws| session.source.check_owner(ws))?;
+    // A discarded comparison cannot modify the schematic or the board.
+    // Let users dismiss it even if the linked tab has gone away.
+    if !matches!(request.action, Action::DiscardForward) {
+        with_workspace(&state, |ws| session.source.check_owner(ws))?;
+    }
     let message = session.process(request.action, path, &store.1, &state)?;
     session.revision = session.revision.wrapping_add(1);
     let view = session.view(message);

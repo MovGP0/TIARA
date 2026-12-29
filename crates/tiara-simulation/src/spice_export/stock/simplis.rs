@@ -33,8 +33,8 @@ pub(super) fn generate(
             })
         })
         .collect::<Result<Vec<_>, String>>()?;
-    let (transient, state) = requests.transient.as_ref().map_or_else(
-        || Ok((None, TransientInitialState::OperatingPoint)),
+    let (transient, state) = requests.transient.as_ref().map_or(
+        Ok((None, TransientInitialState::OperatingPoint)),
         |analysis| transient(analysis).map(|(text, state)| (Some(text), state)),
     )?;
     let initial = initial_state::values(&cards, state)?;

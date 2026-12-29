@@ -28,7 +28,11 @@ impl Matching {
         let plus = 1. + gamma;
         let minus = 1. - gamma;
         Self {
-            swr: (rho < 1. - EPS).then(|| (1. + rho) / (1. - rho)),
+            swr: if rho < 1. - EPS {
+                Some((1. + rho) / (1. - rho))
+            } else {
+                None
+            },
             impedance: ratio(plus * z0, minus),
             admittance: ratio(minus / z0, plus),
         }

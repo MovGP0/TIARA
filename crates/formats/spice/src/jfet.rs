@@ -104,7 +104,7 @@ fn read<'a>(tokens: &[Token<'a>], dialect: Dialect) -> Result<TiaraOptions<'a>, 
         };
         if slot
             .as_ref()
-            .map_or_else(|| !out.options.initial.is_empty(), |s| s.is_some())
+            .map_or(!out.options.initial.is_empty(), |s| s.is_some())
         {
             return Err(fail("Duplicate JFET option."));
         }

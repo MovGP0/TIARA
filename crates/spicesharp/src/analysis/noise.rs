@@ -315,7 +315,11 @@ impl<'a> NoiseAnalysis<'_, 'a> {
             .iter()
             .fold(0_f64, |sum, term| sum.hypot(term.density));
         let magnitude = gain.norm();
-        let input_density = (magnitude != 0.).then(|| output_density / magnitude);
+        let input_density = if magnitude == 0. {
+            None
+        } else {
+            Some(output_density / magnitude)
+        };
         if !magnitude.is_finite()
             || !output_density.is_finite()
             || input_density.is_some_and(|v| !v.is_finite())

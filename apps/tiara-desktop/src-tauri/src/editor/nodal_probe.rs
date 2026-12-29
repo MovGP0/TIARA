@@ -262,14 +262,22 @@ impl NodalProbeSource {
         }
         let frequency =
             sample(&page.table, "frequency").ok_or("The AC result has no frequency.")?;
+        let (phase, power_factor) = if volt_amperes == 0.0 {
+            (None, None)
+        } else {
+            (
+                Some(vars.atan2(watts).to_degrees()),
+                Some(watts / volt_amperes),
+            )
+        };
         Ok(NodalVoltageReading::AcPower {
             meter,
             frequency,
             watts,
             vars,
             volt_amperes,
-            phase: (volt_amperes != 0.0).then(|| vars.atan2(watts).to_degrees()),
-            power_factor: (volt_amperes != 0.0).then(|| watts / volt_amperes),
+            phase,
+            power_factor,
         })
     }
 }

@@ -73,10 +73,11 @@ impl JfetTemperature {
         );
         m.saturation_current = scaled(nominal.saturation_current, log_is)?;
         m.vto = self.threshold_slope.mul_add(dt, nominal.vto);
-        let log_beta = self.beta_percent.map_or_else(
-            || self.beta_exponent * log_ratio,
-            |p| 0.01_f64.ln_1p() * p * dt,
-        );
+        let log_beta = self
+            .beta_percent
+            .map_or(self.beta_exponent * log_ratio, |p| {
+                0.01_f64.ln_1p() * p * dt
+            });
         m.beta = scaled(nominal.beta, log_beta)?;
         // A shared gate potential gives both capacitances the same ratio.
         // Derive it once, even when only one junction has storage.

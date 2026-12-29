@@ -118,8 +118,8 @@ impl AnalyzerModel {
                 color: trace.color,
                 active_index: 0,
             });
-            active_bounds = Some(active_bounds.map_or_else(
-                || HorizontalBounds {
+            active_bounds = Some(active_bounds.map_or(
+                HorizontalBounds {
                     left: trace.lower_bound,
                     right: trace.upper_bound,
                 },

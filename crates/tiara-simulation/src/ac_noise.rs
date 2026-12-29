@@ -177,7 +177,11 @@ pub fn thermal_spectra(
                     sum.hypot(terminals.difference(&reciprocal).size() * current_density)
                 });
             let gain = transfer.gain(&reciprocal);
-            let input = (gain != 0.).then(|| output / gain);
+            let input = if gain == 0. {
+                None
+            } else {
+                Some(output / gain)
+            };
             if !output.is_finite() || input.is_some_and(|v| !v.is_finite()) || !gain.is_finite() {
                 return Err(Error::DoesNotSettle);
             }

@@ -2861,11 +2861,8 @@ async fn edit(
     }
     #[cfg(not(windows))]
     let _ = window;
-    let automatic = if matches!(&edit, Edit::Wire { .. } | Edit::Bus { .. }) {
-        auto_wire(preferences)?
-    } else {
-        false
-    };
+    let automatic =
+        matches!(&edit, Edit::Wire { .. } | Edit::Bus { .. }) && auto_wire(preferences)?;
     with_workspace(&state, |workspace| {
         workspace.edit_schematic(edit, automatic)
     })

@@ -1,6 +1,6 @@
 use super::Fixture;
 use super::cern::{check, find, library};
-use super::wiring::{probe_groups, probe_unit, verify_wired_styles};
+use super::wiring::{probe_groups, probe_unit, verify_bonded_styles, verify_wired_styles};
 use tiara_circuit::netlist;
 use tiara_parts::drawing::Geometry;
 
@@ -455,5 +455,100 @@ fn check_igbt_arrows(body: &tiara_parts::drawing::Drawing, model: &str) -> Resul
         matches!(arrows.as_slice(), [(y1, dx1), (y2, dx2)] if y1 < y2 && *dx1 < 0 && *dx2 > 0),
         "{model} IGBT arrows"
     );
+    Ok(())
+}
+
+#[test]
+fn power_fets_keep_bonded_pads_kelvin_source_and_depletion_channel() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = fixture.0.join("power_fet.tsm");
+    let items = library("Transistors")?;
+    // Pin sites are in steps of 1.27 mm with the drain side positive. The
+    // family label selects the expected diode, arrow and channel.
+    for (model, family, bonds, pins) in [
+        (
+            "AONR21307",
+            "P-MOSFET-D",
+            &[&["1", "2", "3"][..], &["5", "6", "7", "8"][..]][..],
+            &[
+                ("1", "S", 4, -14),
+                ("2", "S", 6, -14),
+                ("3", "S", 8, -14),
+                ("4", "G", -4, -6),
+                ("5", "D", 8, 4),
+                ("6", "D", 6, 4),
+                ("7", "D", 4, 4),
+                ("8", "D", 2, 4),
+            ][..],
+        ),
+        // The Kelvin source stays off the power source and thermal land.
+        (
+            "IGLD60R070D1",
+            "N-GAN",
+            &[&["1", "2", "3", "4"][..], &["5", "6", "9"][..]][..],
+            &[
+                ("1", "D", 2, 4),
+                ("2", "D", 4, 4),
+                ("3", "D", 6, 4),
+                ("4", "D", 8, 4),
+                ("5", "S", 4, -14),
+                ("6", "S", 6, -14),
+                ("7", "SK", -4, -8),
+                ("8", "G", -4, -6),
+                ("9", "S", 8, -14),
+            ][..],
+        ),
+        // CERN numbers the large drain tab 3, unlike the manufacturer.
+        (
+            "IXTY1R6N100D2",
+            "N-MOSFET-D DM 1G 2S 3D",
+            &[][..],
+            &[("1", "G", 0, 0), ("2", "S", 5, -3), ("3", "D", 5, 5)][..],
+        ),
+    ] {
+        let body = verify_bonded_styles(find(&items, model)?, 1, &path, bonds)?;
+        assert_eq!(body.pins.len(), pins.len(), "{model}");
+        let drain = body.pins.iter().find(|pin| pin.name == "D");
+        let up = drain.ok_or("missing drain")?.position_nm[1].signum();
+        for &(pad, role, x, y) in pins {
+            check(&body, pad, role, "passive")?;
+            let pin = body.pins.iter().find(|pin| pin.number == pad);
+            let at = pin.ok_or("missing pad")?.position_nm;
+            assert_eq!(at, [x * 1_270_000, up * y * 1_270_000], "{model} pad {pad}");
+        }
+        check_body_diode(&body, family)?;
+        if family.contains(" DM ") {
+            check_fet_arrow_and_channel(&body, family)?;
+        } else {
+            // Exclude the vertical stubs that join the package pins to the buses.
+            let (axis, height, tip) = if model == "AONR21307" {
+                (5_080_000, 6_350_000, 6_225_000)
+            } else {
+                (5_588_000, 7_620_000, 5_588_000)
+            };
+            assert!(
+                body.artwork.graphics.iter().any(|g| {
+                    matches!(&g.geometry, Geometry::Polyline { points }
+                    if matches!(points.as_slice(), [a, b, c]
+                        if a[0] == c[0] && a[0] < b[0] && b[0] == tip
+                            && b[1].abs() == height && a[1] + c[1] == 2 * b[1]))
+                }),
+                "{model} arrow"
+            );
+            let segments = body
+                .artwork
+                .graphics
+                .iter()
+                .filter(|g| {
+                    matches!(&g.geometry, Geometry::Polyline { points }
+                    if matches!(points.as_slice(), [a, b]
+                        if a[0] == axis && b[0] == axis
+                            && (a[1].abs() - height).abs() < 2_000_000
+                            && (b[1].abs() - height).abs() < 2_000_000))
+                })
+                .count();
+            assert_eq!(segments, 3, "{model} enhancement channel");
+        }
+    }
     Ok(())
 }

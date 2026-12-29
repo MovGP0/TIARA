@@ -412,3 +412,91 @@ fn has_tab_link(component: &Component, name: &str, style: u16) -> bool {
                     if points.windows(2).any(|s| s == [a, b] || s == [b, a]))
     })
 }
+
+#[test]
+fn bc_transistors_keep_pinout_polarity_and_package_ratings() -> Result<(), String> {
+    let path = super::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad/Transistor_BJT.kicad_sym");
+    let items = super::files::load(&path, None)?;
+    for (names, roles, polarity) in [
+        (&["BC546", "BC547", "BC548", "BC549", "BC550"][..], "CBE", 1),
+        (
+            &["BC556", "BC557", "BC558", "BC559", "BC560"][..],
+            "CBE",
+            -1,
+        ),
+        (
+            &[
+                "BC817", "BC817W", "BC818", "BC818W", "BC846", "BC847", "BC847W", "BC848",
+                "BC848W", "BC849", "BC849W", "BC850", "BC850W",
+            ][..],
+            "BEC",
+            1,
+        ),
+        (
+            &[
+                "BC807", "BC807W", "BC808", "BC808W", "BC856", "BC856W", "BC857", "BC857W",
+                "BC858", "BC858W", "BC859", "BC859W", "BC860", "BC860W",
+            ][..],
+            "BEC",
+            -1,
+        ),
+    ] {
+        for &name in names {
+            let component = items
+                .iter()
+                .find_map(|item| match &item.asset {
+                    super::Asset::Symbol(symbol) if item.name == name => Some(symbol),
+                    _ => None,
+                })
+                .ok_or_else(|| format!("{name} is missing"))?;
+            assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
+            for style in [1, IEC_STYLE] {
+                let drawn = component.artwork.graphics.iter().any(|g| g.style == style);
+                assert!(drawn, "{name} style {style} has no artwork");
+            }
+            check_pads(component, name, roles);
+            check_bipolar(component, name, polarity);
+            check_bc_rating(component, name, roles);
+        }
+    }
+    Ok(())
+}
+
+fn check_bc_rating(component: &Component, name: &str, roles: &str) {
+    // The W suffix changes both the package and, for the high-current
+    // families, which continuous-current rating applies.
+    let small = name.ends_with('W');
+    let family = name.trim_end_matches('W');
+    let footprint = match (roles, small) {
+        ("CBE", _) => "Package_TO_SOT_THT:TO-92_Inline",
+        (_, true) => "Package_TO_SOT_SMD:SOT-323_SC-70",
+        _ => "Package_TO_SOT_SMD:SOT-23",
+    };
+    assert_eq!(component.field("Footprint"), footprint, "{name}");
+    let sheet = component.field("Datasheet");
+    assert!(sheet.starts_with("https://"), "{name}");
+    let current = match name {
+        "BC807" | "BC808" | "BC817" | "BC818" => "0.8A",
+        "BC807W" | "BC808W" | "BC817W" | "BC818W" => "0.5A",
+        _ => "0.1A",
+    };
+    let voltage = match family {
+        "BC808" | "BC818" => 25,
+        "BC546" | "BC556" | "BC846" | "BC856" => 65,
+        "BC548" | "BC549" | "BC558" | "BC559" | "BC848" | "BC849" | "BC858" | "BC859" => 30,
+        _ => 45,
+    };
+    let expected = format!("{current} Ic, {voltage}V Vce,");
+    assert!(
+        component.field("Description").starts_with(&expected),
+        "{name}"
+    );
+    let package_sheet = match name {
+        "BC807W" | "BC808W" => "bc807w.pdf",
+        "BC817W" | "BC818W" => "bc817w.pdf",
+        "BC859W" => "bc856w.pdf",
+        _ => return,
+    };
+    assert!(sheet.ends_with(package_sheet), "{name}");
+}

@@ -64,22 +64,21 @@ const GROUPS: &[(bool, &str, &[&str])] = &[
             "NC3FAAV2",
             "NC3FAAV2-0",
             "NC3FAH2",
+            "NC3FAH2-DA",
             "NC3FAH2-0",
             "NC3FAHR2",
             "NC3FAHR2-0",
             "NC3FAV2",
+            "NC3FAV2-DA",
             "NC3FAV2-0",
             "NC3FBH2",
+            "NC3FBH2-DA",
             "NC3FBH2-B",
             "NC3FBH2-E",
             "NC3FBV2",
+            "NC3FBV2-DA",
             "NC3FBV2-B",
         ],
-    ),
-    (
-        true,
-        "G",
-        &["NC3FAH2-DA", "NC3FAV2-DA", "NC3FBH2-DA", "NC3FBV2-DA"],
     ),
     (
         false,
@@ -208,7 +207,7 @@ fn neutrik_mating_faces_and_shell_designations_survive_wiring() -> Result<(), St
     for &(female, shell, names) in GROUPS {
         for &name in names {
             let body = verify_wired_styles(find(&items, name)?, 1, &path)?;
-            check_terminals(&body, matches!(shell, "SH" | "SH + panel" | "G"))?;
+            check_terminals(&body, matches!(shell, "SH" | "SH + panel"))?;
             check_face(&body, female);
             for marker in ["1 = SH + panel", "SH", "SH + panel", "G"] {
                 assert_eq!(has_label(&body, marker), shell == marker, "{name} {marker}");
@@ -274,6 +273,26 @@ fn check_changeover(body: &Drawing) -> Result<(), String> {
     assert!(body.artwork.graphics.iter().any(|g|matches!(&g.geometry,
         Geometry::Polyline { points } if points.as_slice() == [[-2_271_670, 134_160], [2_271_670, 2_405_840]]
     )));
+    Ok(())
+}
+
+fn check_da_socket(body: &Drawing) -> Result<(), String> {
+    for (number, position) in [
+        ("1", [-7_620_000, 0]),
+        ("2", [-7_620_000, -2_540_000]),
+        ("3", [0, -7_620_000]),
+        ("4", [7_620_000, -2_540_000]),
+        ("5", [7_620_000, 0]),
+        ("G", [-2_540_000, -7_620_000]),
+    ] {
+        let pin = body
+            .terminal(number)
+            .ok_or_else(|| format!("missing DA pad {number}"))?;
+        assert_eq!(pin.position_nm, position, "DA pad {number}");
+        assert_eq!(pin.length_nm, 2_540_000);
+    }
+    assert!(has_label(body, "SH + panel"));
+    assert!(!has_label(body, "1 = SH + panel"));
     Ok(())
 }
 
@@ -419,12 +438,10 @@ fn switched_and_multipole_xlr_preserve_each_unit_and_contact() -> Result<(), Str
                         name.as_bytes()[3] == b'F'
                     };
                     check_insert(&body, poles, female, ground)?;
-                    if ground {
-                        let marker = if generic || name.ends_with("-DA") {
-                            "G"
-                        } else {
-                            "SH + panel"
-                        };
+                    if name.ends_with("-DA") {
+                        check_da_socket(&body)?;
+                    } else if ground {
+                        let marker = if generic { "G" } else { "SH + panel" };
                         assert!(has_label(&body, marker), "{name}");
                     }
                 }

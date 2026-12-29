@@ -15811,7 +15811,7 @@
 				)
 			)
 		)
-		(property "Description" "A Series, 3 pole female XLR receptacle, separate G pad, verify shell bonding, horizontal PCB mount, asymmetric push"
+		(property "Description" "A Series, 3 pole female XLR receptacle, separate G contact to mating shell and front panel, horizontal PCB mount, asymmetric push"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16215,8 +16215,8 @@
 					(type none)
 				)
 			)
-			(text "G"
-				(at -2.54 -2.16 0)
+			(text "SH + panel"
+				(at -1.6 -2.16 0)
 				(effects
 					(font
 						(size 0.66 0.66)
@@ -17455,7 +17455,7 @@
 				)
 			)
 		)
-		(property "Description" "A Series, 3 pole female XLR receptacle, separate G pad, verify shell bonding, vertical PCB mount, asymmetric push"
+		(property "Description" "A Series, 3 pole female XLR receptacle, separate G contact to mating shell and front panel, vertical PCB mount, asymmetric push"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18008,7 +18008,7 @@
 				)
 			)
 		)
-		(property "Description" "B Series, 3 pole female XLR receptacle, separate G pad, verify shell bonding, horizontal PCB mount, asymmetric push"
+		(property "Description" "B Series, 3 pole female XLR receptacle, separate G contact to mating shell and front panel, horizontal PCB mount, asymmetric push"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18719,7 +18719,7 @@
 				)
 			)
 		)
-		(property "Description" "B Series, 3 pole female XLR receptacle, separate G pad, verify shell bonding, vertical PCB mount, asymmetric push"
+		(property "Description" "B Series, 3 pole female XLR receptacle, separate G contact to mating shell and front panel, vertical PCB mount, asymmetric push"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26357,7 +26357,7 @@
 				)
 			)
 		)
-		(property "Description" "A Series, 5 pole female XLR receptacle, separate G pad, verify shell bonding, horizontal PCB mount, asymmetric push"
+		(property "Description" "A Series, 5 pole female XLR receptacle, separate G contact to mating shell and front panel, horizontal PCB mount, asymmetric push"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26971,11 +26971,11 @@
 					(type none)
 				)
 			)
-			(text "G"
-				(at -2.54 -2.09 0)
+			(text "SH + panel"
+				(at 0 -1.62 0)
 				(effects
 					(font
-						(size 0.62 0.62)
+						(size 0.6 0.6)
 					)
 				)
 			)
@@ -27105,7 +27105,7 @@
 				)
 			)
 		)
-		(property "Description" "A Series, 5 pole female XLR receptacle, separate G pad, verify shell bonding, vertical PCB mount, asymmetric push"
+		(property "Description" "A Series, 5 pole female XLR receptacle, separate G contact to mating shell and front panel, vertical PCB mount, asymmetric push"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

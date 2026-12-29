@@ -41,6 +41,7 @@ mod db_library;
 mod diode_library;
 mod diodes;
 mod displays;
+mod dsub;
 mod emitters;
 mod enabled_ldo;
 mod fixed_ldo_regulators;

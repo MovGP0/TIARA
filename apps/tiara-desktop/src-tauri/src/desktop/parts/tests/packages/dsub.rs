@@ -1,9 +1,14 @@
-use super::super::{Fixture, cern::find, files, wiring::verify_wired_styles};
+use super::super::{Fixture, cern::find, dsub::check_outline, files, wiring::verify_wired_styles};
 use std::path::Path;
 use tiara_parts::drawing::{Drawing, Fill, Geometry};
 
 fn check_markers(body: &Drawing, count: usize, socket: bool) {
     let graphics = &body.artwork.graphics;
+    // One contact, stub, face circle and label per signal, plus the eight shell strokes.
+    assert_eq!(
+        graphics.len(),
+        4 * count + 8 + usize::from(body.terminal("SH").is_some())
+    );
     let arcs = graphics
         .iter()
         .filter(|g| matches!(g.geometry, Geometry::Arc { .. }))
@@ -12,7 +17,10 @@ fn check_markers(body: &Drawing, count: usize, socket: bool) {
         .iter()
         .filter(|g| g.fill == Fill::Outline && matches!(g.geometry, Geometry::Rectangle { .. }))
         .count();
-    assert_eq!((arcs, bars), if socket { (count, 0) } else { (0, count) });
+    assert_eq!(
+        (arcs, bars),
+        if socket { (count + 4, 0) } else { (4, count) }
+    );
     assert_eq!(
         graphics
             .iter()
@@ -52,31 +60,53 @@ fn check_contact(body: &Drawing, y: i32, hd: bool, right: bool, socket: bool) {
 
 fn check_shell(body: &Drawing, shield_y: i32, mounting: bool, hd: bool) -> Result<(), String> {
     let graphics = &body.artwork.graphics;
-    let shell = graphics
-        .iter()
-        .find_map(|g| match &g.geometry {
-            Geometry::Polyline { points } if points.len() == 5 => Some(points),
-            _ => None,
-        })
-        .ok_or("missing D shell")?;
-    assert_eq!(shell[0], shell[4]);
-    assert!(shell[0][0] < shell[1][0]);
-    assert_eq!(shell[0][0], shell[3][0]);
-    assert_eq!(shell[1][0], shell[2][0]);
-    assert!(shell[0][1] > shell[1][1] && shell[3][1] < shell[2][1]);
+    if hd {
+        check_outline(
+            body,
+            [[-1_520_000, 10_960_000], [1_520_000, -8_050_000]],
+            1_040_000,
+            510_000,
+        );
+    } else {
+        let count =
+            i32::try_from(body.pins.len()).map_err(|e| e.to_string())? - i32::from(mounting);
+        let top = (count - 1) * 863_600 + 2_350_000;
+        check_outline(
+            body,
+            [[-1_370_000, top], [4_910_000, 840_000 - top]],
+            1_600_000,
+            1_040_000,
+        );
+    }
     let shield = body.terminal("SH");
     assert_eq!(shield.is_some(), mounting);
+    let mut dashed = graphics.iter().filter(|g| g.stroke.pattern == "dash");
     if let Some(pin) = shield {
         assert_eq!(pin.position_nm, [0, shield_y]);
         assert_eq!(pin.name, if hd { "" } else { "PAD" });
         assert_eq!(pin.angle, 90);
         assert_eq!(pin.length_nm, 3_810_000);
-        let [left, low] = shell[3];
-        let [right, high] = shell[2];
-        let rise = i64::from(high - low) * i64::from(-left) / i64::from(right - left);
-        let intersection = low + i32::try_from(rise).map_err(|e| e.to_string())?;
-        assert!(graphics.iter().any(|g|matches!(&g.geometry, Geometry::Polyline {points} if points.len()==2 && points[0]==[0,shield_y+pin.length_nm] && points[1][0]==0 && points[1][1].abs_diff(intersection)<=10)));
+        // The pin touches the dashed enclosure, never the mating-face icon.
+        let (left, right) = if hd {
+            (-2_540_000, 2_540_000)
+        } else {
+            (-3_810_000, 5_590_000)
+        };
+        let bottom = shield_y + pin.length_nm;
+        let outline = [
+            [0, bottom],
+            [right, bottom],
+            [right, -bottom],
+            [left, -bottom],
+            [left, bottom],
+            [0, bottom],
+        ];
+        let frame = dashed.next().ok_or("missing D-sub shield")?;
+        assert_eq!(frame.fill, Fill::None);
+        assert_eq!(frame.stroke.width_nm, 160_000);
+        assert!(matches!(&frame.geometry,Geometry::Polyline{points} if points.as_slice()==outline));
     }
+    assert!(dashed.next().is_none(), "unexpected shield");
     Ok(())
 }
 

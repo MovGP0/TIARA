@@ -1,4 +1,5 @@
 // CERN D-sub signal contacts, mounting pads and IEC artwork.
+use super::super::dsub::check_outline;
 use super::{
     DEPTH, Fixture, HALF_HEIGHT, Item, Kind, LEAD, LENGTH, PIN_DASH, PITCH, RADIUS, SOCKET_DASH,
     find, joins, library, points, verify_wired_styles,
@@ -26,6 +27,8 @@ const NAMES: &[&str] = &[
     "Connector D-sub 25 Female NoGND [alt]",
     "Connector D-sub 25 Female [alt]",
     "Connector D-sub 25 Male",
+    "Connector D-sub 25 Male NoGND",
+    "Connector D-sub 25 Male NoGND [alt]",
     "Connector D-sub 25 Male [alt]",
     "Connector D-sub 26 Female",
     "Connector D-sub 26 Female [alt]",
@@ -64,8 +67,12 @@ const NAMES: &[&str] = &[
     "Connector D-sub 8 Male Power",
     "Connector D-sub 8 Male Power [alt]",
     "Connector D-sub 9 Female",
+    "Connector D-sub 9 Female NoGND",
+    "Connector D-sub 9 Female NoGND [alt]",
     "Connector D-sub 9 Female [alt]",
     "Connector D-sub 9 Male",
+    "Connector D-sub 9 Male NoGND",
+    "Connector D-sub 9 Male NoGND [alt]",
     "Connector D-sub 9 Male [alt]",
     "Connector HD-sub 15 Female",
     "Connector HD-sub 15 Female [alt]",
@@ -133,18 +140,14 @@ fn check_two_rows(body: &Drawing, count: i32, kind: Kind, at: &str) {
     let graphics = &body.artwork.graphics;
     let mid_y = -(count + 1) * 1_270_000;
     let span = (count - 1) * 860_000;
-    let outline = [
-        [4_080_000, mid_y + span + 2_550_000],
-        [10_620_000, mid_y + span + 1_050_000],
-        [10_620_000, mid_y - span - 180_000],
-        [4_080_000, mid_y - span - 1_680_000],
-        [4_080_000, mid_y + span + 2_550_000],
-    ];
-    assert!(
-        graphics
-            .iter()
-            .any(|g| matches!(&g.geometry,Geometry::Polyline{points} if points==&outline)),
-        "{at} mating outline"
+    check_outline(
+        body,
+        [
+            [4_080_000, mid_y + span + 2_550_000],
+            [10_620_000, mid_y - span - 1_680_000],
+        ],
+        1_500_000,
+        1_090_000,
     );
     let male = matches!(kind, Kind::Male);
     let fill = if male { Fill::Outline } else { Fill::None };
@@ -234,7 +237,7 @@ fn check_artwork(body: &Drawing, contacts: &[Contact], mounts: &[[i32; 2]], kind
         && let Ok(count @ (9 | 15 | 25 | 37)) = i32::try_from(contacts.len())
     {
         check_two_rows(body, count, kind, at);
-        expected += 1 + 2 * contacts.len();
+        expected += 8 + 2 * contacts.len();
     }
     assert_eq!(graphics.len(), expected, "{at} graphics");
 }
@@ -289,6 +292,6 @@ fn cern_dsubs_keep_contacts_mounts_and_artwork() -> Result<(), String> {
     for name in NAMES {
         pins += check_item(find(&items, name)?, &saved)?;
     }
-    assert_eq!((NAMES.len(), pins), (66, 2674));
+    assert_eq!((NAMES.len(), pins), (72, 2760));
     Ok(())
 }

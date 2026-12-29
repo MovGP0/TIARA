@@ -63,7 +63,7 @@ In the Alternate style, paired arrows indicate bidirectional SCL and SDA paths. 
 
 ## D-sub mating faces
 
-Select **IEC 60617** on a KiCad DE9, DA15, DB25, DC37 or high-density DE15, or a single two-row CERN D-sub with 9, 15, 25 or 37 contacts. Look into the connector with the wide edge at the left. Pin 1 is at the lower left on a plug and the upper left on a socket. The numbered inset shows mating order even on sequential `[alt]` layouts. Use the footprint drawing for the board view.
+Select **IEC 60617** on a KiCad DE9, DA15, DB25, DC37 or high-density DE15, or a single two-row CERN D-sub with 9, 15, 25 or 37 contacts. Look into the connector with the wide edge at the left. Pin 1 is at the lower left on a plug and the upper left on a socket. The rounded mating-face diagram uses four circular arcs tangent to its straight edges. On KiCad variants with an SH pin, a separate dashed outline surrounds the contacts. SH terminates on this shield. The diagram inside it has no electrical connection. The numbered inset shows mating order even on sequential `[alt]` layouts. Use the footprint drawing for the board view.
 
 The four KiCad DA15 layouts now name pad 11 `P11` instead of `P111`. Its number and position are unchanged.
 
@@ -71,7 +71,9 @@ The four KiCad DA15 layouts now name pad 11 `P11` instead of `P111`. Its number 
 
 **Before updating a 26-contact D-sub**, check the full layout name. The older `Connector D-sub 26 Female [alt]` and `Connector D-sub 26 Male [alt]` each had 44 signal pins and two mounting pins. Review every wire on 27–46. In the corrected drawings, 1–26 keep their positions, 27 and 28 move to the two mounting contacts and 29–46 disappear. Update the footprint assignment and verify the nets before routing.
 
-On 66 D-sub and HD-sub layouts, choose **IEC 60617** to show sockets as open arcs and plugs as solid bars. Dashed lines group contacts mechanically. Both drawings use passive terminals. Numbered mounting contacts appear as separate rings in the IEC view. Check the package before wiring the shell. A `NoGND` layout omits those terminals.
+On 72 D-sub and HD-sub layouts, choose **IEC 60617** to show sockets as open arcs and plugs as solid bars. Dashed lines group contacts mechanically. Both drawings use passive terminals. Numbered mounting contacts appear as separate rings in the IEC view. Check the package before wiring the shell. A `NoGND` layout omits those terminals.
+
+For footprints with signal pads only, TIARA adds six standalone CERN layouts. Choose the 9-contact plug or socket or the 25-contact plug with `NoGND` in its name. For sequential pins use the corresponding `NoGND [alt]` layout. Check existing wires to the mounting contacts before switching. If a footprint has even one numbered shell pad, keep that connection represented on the schematic.
 
 ## DIN EN 60617 comparators and line drivers
 

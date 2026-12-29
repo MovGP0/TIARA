@@ -1,0 +1,212 @@
+use super::{Grid, Layer, Layout, Point};
+use crate::pcb_design::{EPS, Edit, Face, Land, NetClass, NetRule, Package, Rules, Stack};
+
+fn contact(reference: &str, net: &str, at: Point, plated: bool) -> Package {
+    Package {
+        reference: reference.into(),
+        value: String::new(),
+        footprint: "TestPoint".into(),
+        fpl: None,
+        at: Some(at),
+        rotation: 0,
+        pads: vec![Land {
+            number: "1".into(),
+            at: [0.; 2],
+            size: [1.; 2],
+            angle: 0.,
+            kind: if plated { "thru_hole" } else { "smd" }.into(),
+            shape: "circle".into(),
+            drill: plated.then_some([0.3; 2]),
+            radius: None,
+            net: Some(net.into()),
+            layers: vec![if plated { "*.Cu" } else { "F.Cu" }.into()],
+            stack: None,
+        }],
+    }
+}
+
+fn board() -> Layout {
+    Layout {
+        width: 20.,
+        height: 12.,
+        rules: Rules {
+            layers: 2,
+            clearance: 0.4,
+            width: 0.3,
+            grid: 0.6,
+            classes: vec![NetClass {
+                name: "Power".into(),
+                width: 0.7,
+            }],
+            nets: vec![NetRule {
+                net: "VCC".into(),
+                class: Some("Power".into()),
+                width: None,
+            }],
+        },
+        parts: vec![
+            contact("P1", "VCC", [2., 6.], true),
+            contact("P2", "VCC", [18., 6.], true),
+        ],
+        tracks: vec![],
+    }
+}
+
+fn horizontal(layer: Layer) -> Edit {
+    Edit::RouteOn {
+        net: "VCC".into(),
+        points: vec![[2., 6.], [18., 6.]],
+        layer,
+    }
+}
+
+#[test]
+fn class_override_changes_swept_radius_and_existing_width_diagnostics() -> Result<(), String> {
+    let mut pcb = board();
+    pcb.parts.push(contact("S1", "SIG", [10., 7.25], false));
+    // Pad edge at 7.25 - 0.5 exactly clears 6 + 0.7/2 + 0.4.
+    pcb.apply(&horizontal(Layer::Front))?;
+    assert!((pcb.tracks[0].width - 0.7).abs() < EPS);
+    assert!(pcb.issues().is_empty());
+    pcb.rules.nets[0].width = Some(0.9);
+    assert!(
+        pcb.issues()
+            .iter()
+            .any(|issue| issue.contains("0.9 mm net width"))
+    );
+    pcb.apply(&Edit::ClearTracks)?;
+    assert!(pcb.apply(&horizontal(Layer::Front)).is_err());
+    assert!(pcb.tracks.is_empty());
+    pcb.apply(&Edit::AutoRoute)?;
+    assert!((pcb.tracks[0].width - 0.9).abs() < EPS);
+    assert!(pcb.tracks[0].points.len() > 2);
+    assert!(pcb.issues().is_empty());
+    pcb.rules.clearance = 1.5;
+    assert!(
+        pcb.issues()
+            .iter()
+            .any(|issue| issue.contains("Clearance below 1.5 mm"))
+    );
+    Ok(())
+}
+
+#[test]
+fn opposite_side_crossings_preserve_islands_until_a_plated_hole_joins_them() -> Result<(), String> {
+    let mut pcb = board();
+    pcb.parts.extend([
+        contact("P3", "SIG", [10., 2.], true),
+        contact("P4", "SIG", [10., 10.], true),
+    ]);
+    pcb.apply(&horizontal(Layer::Front))?;
+    let vertical = |layer| Edit::RouteOn {
+        net: "SIG".into(),
+        points: vec![[10., 2.], [10., 10.]],
+        layer,
+    };
+    assert!(pcb.apply(&vertical(Layer::Front)).is_err());
+    pcb.apply(&vertical(Layer::Back))?;
+    assert!((pcb.tracks[1].width - pcb.rules.width).abs() < EPS);
+    assert!(pcb.issues().is_empty(), "{:?}", pcb.issues());
+    for package in &mut pcb.parts[2..] {
+        package.pads[0].net = Some("VCC".into());
+    }
+    pcb.tracks[1].net = "VCC".into();
+    pcb.tracks[1].width = pcb.rules.width_for("VCC");
+    assert!(
+        pcb.issues()
+            .iter()
+            .any(|s| s.contains("2 separate copper islands"))
+    );
+    pcb.parts.push(contact("P5", "VCC", [10., 6.], true));
+    assert!(pcb.issues().is_empty(), "{:?}", pcb.issues());
+    Ok(())
+}
+
+#[test]
+fn auto_uses_back_for_plated_endpoints_but_never_jumps_to_front_smd() -> Result<(), String> {
+    let mut pcb = board();
+    let mut wall = contact("U1", "SIG", [10., 6.], false);
+    wall.pads[0].shape = "rect".into();
+    wall.pads[0].size = [1., 11.2];
+    pcb.parts.push(wall);
+    pcb.rules.layers = 1;
+    assert!(pcb.apply(&horizontal(Layer::Back)).is_err());
+    pcb.apply(&Edit::AutoRoute)?;
+    assert!(pcb.tracks.is_empty());
+    pcb.rules.layers = 2;
+    pcb.apply(&Edit::AutoRoute)?;
+    assert_eq!(pcb.tracks[0].layer, Layer::Back);
+    assert!((pcb.tracks[0].width - 0.7).abs() < EPS);
+    assert!(pcb.issues().is_empty());
+    pcb.parts[1] = contact("S2", "VCC", [18., 6.], false);
+    assert!(pcb.issues().iter().any(|s| s.contains("unconnected end")));
+    pcb.apply(&Edit::ClearTracks)?;
+    pcb.apply(&Edit::AutoRoute)?;
+    assert!(pcb.tracks.is_empty());
+    Ok(())
+}
+
+#[test]
+fn automatic_extensions_keep_the_existing_tracks_layer() -> Result<(), String> {
+    let mut pcb = board();
+    pcb.apply(&Edit::RouteOn {
+        net: "VCC".into(),
+        points: vec![[2., 6.], [10., 6.]],
+        layer: Layer::Back,
+    })?;
+    // The nearest site is the back track's open end. Front routing from
+    // that point would leave the two copper islands electrically separate.
+    pcb.apply(&Edit::AutoRoute)?;
+    assert_eq!(pcb.tracks.len(), 2);
+    assert_eq!(pcb.tracks[1].layer, Layer::Back);
+    assert!(pcb.issues().is_empty(), "{:?}", pcb.issues());
+
+    pcb.apply(&Edit::RemoveTrack { index: 1 })?;
+    pcb.parts[1] = contact("S2", "VCC", [18., 6.], false);
+    pcb.apply(&Edit::AutoRoute)?;
+    assert_eq!(pcb.tracks[1].layer, Layer::Front);
+    assert_eq!(pcb.tracks[1].points, [[2., 6.], [18., 6.]]);
+    assert!(pcb.issues().iter().any(|s| s.contains("unconnected end")));
+    Ok(())
+}
+
+#[test]
+fn rear_obstacles_use_offset_fpl_contours_and_not_the_front_envelope() -> Result<(), String> {
+    let mut pcb = board();
+    let mut pad = contact("P3", "SIG", [10., 7.5], true);
+    pad.pads[0].stack = Some(Stack {
+        back: Face {
+            shape: "circle".into(),
+            size: [1.6; 2],
+            offset: [0., -0.2],
+        },
+        inner: None,
+    });
+    pcb.parts.push(pad);
+    assert!(pcb.apply(&horizontal(Layer::Back)).is_err());
+    pcb.apply(&horizontal(Layer::Front))?;
+    assert!(pcb.issues().is_empty());
+    pcb.tracks[0].layer = Layer::Back;
+    assert!(pcb.issues().iter().any(|s| s.contains("Clearance")));
+    Ok(())
+}
+
+#[test]
+fn placement_and_routing_observe_board_spacing_and_grid() -> Result<(), String> {
+    let mut pcb = board();
+    pcb.rules.clearance = 1.5;
+    for package in &mut pcb.parts {
+        package.at = None;
+    }
+    pcb.apply(&Edit::AutoPlace)?;
+    // 0.5 mm pad radius, 1.5 mm gap between copper and the board edge.
+    assert_eq!(pcb.parts[0].at, Some([2., 2.]));
+    assert_eq!(pcb.parts[1].at, Some([4.5, 2.]));
+    let grid = Grid::new(&pcb, [2., 2.], [4.5, 2.], pcb.rules.width_for("VCC"));
+    assert!((grid.step - 0.6).abs() < EPS);
+    assert_eq!(grid.point(grid.first + 1), [2.6, 2.]);
+    pcb.rules.width = 3.5;
+    pcb.rules.nets.clear();
+    assert!(pcb.apply(&horizontal(Layer::Front)).is_err());
+    Ok(())
+}

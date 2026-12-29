@@ -1,5 +1,5 @@
 use super::geometry::{Shape, envelope};
-use super::{BTreeMap, BTreeSet, CLEARANCE, EPS, Layout, Point};
+use super::{BTreeMap, BTreeSet, EPS, Layer, Layout, Point};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Owner {
@@ -29,6 +29,38 @@ pub(super) struct Copper<'a> {
     pub shape: Shape,
     pub net: Option<&'a str>,
     owner: Owner,
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum Plane {
+    Outer(Layer),
+    Inner,
+}
+
+impl Copper<'_> {
+    // Keep a single physical index for a hole across all its faces, but
+    // intersect each face with copper on that plane only. The router uses
+    // the same projection, including the offset rear contours of FPL pads.
+    pub(super) fn on(self, layout: &Layout, plane: Plane) -> Option<Shape> {
+        let (i, j) = match self.owner {
+            Owner::Track(i, _) => {
+                return matches!(plane, Plane::Outer(side) if side == layout.tracks[i].layer)
+                    .then_some(self.shape);
+            }
+            Owner::Pad(i, j) => (i, j),
+        };
+        let part = &layout.parts[i];
+        let pad = &part.pads[j];
+        if matches!(plane, Plane::Outer(Layer::Front)) {
+            return Some(self.shape);
+        }
+        pad.drill?;
+        let face = pad.stack.as_ref().and_then(|stack| match plane {
+            Plane::Inner => stack.inner.as_ref(),
+            Plane::Outer(_) => Some(&stack.back),
+        });
+        Some(Shape::contour(part.at?, part.rotation, pad, face))
+    }
 }
 
 pub(super) fn copper(layout: &Layout) -> Vec<Copper<'_>> {
@@ -130,8 +162,14 @@ impl Report {
             None
         } else if gap <= EPS {
             Some("Copper short or hole collision")
-        } else if gap < CLEARANCE - EPS {
-            Some("Clearance below 0.2 mm")
+        } else if gap < layout.rules.clearance - EPS {
+            self.warn(format!(
+                "Clearance below {} mm between {} and {}.",
+                layout.rules.clearance,
+                left.owner.label(layout),
+                right.owner.label(layout)
+            ));
+            None
         } else {
             None
         };
@@ -175,7 +213,14 @@ impl Report {
     }
 }
 
-pub(super) type Islands<'a> = BTreeMap<&'a str, BTreeMap<usize, Vec<Point>>>;
+#[derive(Clone, Copy)]
+pub(super) struct Site {
+    pub at: Point,
+    /// Only plated holes allow the router to start on either side.
+    pub layer: Option<Layer>,
+}
+
+pub(super) type Islands<'a> = BTreeMap<&'a str, BTreeMap<usize, Vec<Site>>>;
 
 // Sweep a single copper plane by left edge before testing exact rotated
 // shapes. One physical pad keeps the same index on every plane it spans.
@@ -184,27 +229,36 @@ fn sweep(
     items: &[Copper<'_>],
     report: &mut Report,
     parents: &mut [usize],
-    order: &mut [usize],
+    plane: Plane,
 ) -> Result<(), String> {
+    let mut items = items.to_vec();
+    let mut order = Vec::new();
+    for (index, item) in items.iter_mut().enumerate() {
+        if let Some(shape) = item.on(layout, plane) {
+            item.shape = shape;
+            order.push(index);
+        }
+    }
     order.sort_by(|&a, &b| items[a].shape.bounds.min[0].total_cmp(&items[b].shape.bounds.min[0]));
+    let clearance = layout.rules.clearance;
     let mut budget = CHECK_BUDGET;
     for (pos, &i) in order.iter().enumerate() {
         let a = items[i];
         if !a.shape.bounds.inside(layout) {
             report.warn(format!(
-                "{} violates the 0.2 mm board edge clearance.",
+                "{} violates the {clearance} mm board edge clearance.",
                 a.owner.label(layout)
             ));
         }
         for &j in &order[pos + 1..] {
             let b = items[j];
-            if b.shape.bounds.min[0] > a.shape.bounds.max[0] + CLEARANCE {
+            if b.shape.bounds.min[0] > a.shape.bounds.max[0] + clearance {
                 break;
             }
             budget = budget
                 .checked_sub(1)
                 .ok_or("Too many overlapping features to complete PCB connectivity checks.")?;
-            if !a.shape.bounds.near(b.shape.bounds, CLEARANCE) {
+            if !a.shape.bounds.near(b.shape.bounds, clearance) {
                 continue;
             }
             if report.contact(layout, a, b, a.shape.gap(b.shape)) {
@@ -218,17 +272,39 @@ fn sweep(
 }
 
 /// Routing and the final design checks use the same electrical islands.
-/// An existing inner or rear connection joins the plated holes without
-/// adding any off-front routing destinations.
+/// A plated hole connects both sides. A track endpoint or surface pad
+/// never authorizes switching layers.
 pub(super) fn analyze<'a>(
     layout: &Layout,
     items: &[Copper<'a>],
     report: &mut Report,
 ) -> Result<Islands<'a>, String> {
     let mut parents: Vec<_> = (0..items.len()).collect();
-    let mut order = parents.clone();
-    sweep(layout, items, report, &mut parents, &mut order)?;
-    other_faces(layout, items, report, &mut parents)?;
+    sweep(
+        layout,
+        items,
+        report,
+        &mut parents,
+        Plane::Outer(Layer::Front),
+    )?;
+    let mut stacks = layout
+        .parts
+        .iter()
+        .flat_map(|p| &p.pads)
+        .filter_map(|p| p.stack.as_ref());
+    // Retain legacy FPL stack checks even for projects without layer settings.
+    if layout.rules.layers >= 2 || stacks.clone().next().is_some() {
+        sweep(
+            layout,
+            items,
+            report,
+            &mut parents,
+            Plane::Outer(Layer::Back),
+        )?;
+    }
+    if stacks.any(|s| s.inner.is_some()) {
+        sweep(layout, items, report, &mut parents, Plane::Inner)?;
+    }
     let mut by_net = Islands::new();
     for (i, item) in items.iter().enumerate() {
         if let Some(net) = item.net {
@@ -237,74 +313,51 @@ pub(super) fn analyze<'a>(
                 .or_default()
                 .entry(root(&mut parents, i))
                 .or_default();
-            if let Owner::Track(track, index) = item.owner {
-                let points = &layout.tracks[track].points;
-                if index == 0 {
-                    positions.push(points[0]);
+            match item.owner {
+                Owner::Track(track, index) => {
+                    let track = &layout.tracks[track];
+                    let layer = Some(track.layer);
+                    if index == 0 {
+                        positions.push(Site {
+                            at: track.points[0],
+                            layer,
+                        });
+                    }
+                    positions.push(Site {
+                        at: track.points[index + 1],
+                        layer,
+                    });
                 }
-                positions.push(points[index + 1]);
-            } else {
-                positions.push(item.shape.at);
+                Owner::Pad(i, j) => {
+                    let pad = &layout.parts[i].pads[j];
+                    positions.push(Site {
+                        at: item.shape.at,
+                        layer: pad.drill.is_none().then_some(Layer::Front),
+                    });
+                }
             }
         }
     }
     Ok(by_net)
 }
 
-// Routed tracks and SMD pads belong only to the front. Plated holes and
-// mechanical drills span the other planes too. Check each plane separately
-// so that, for example, an oversized inner ring never blocks a front track.
-fn other_faces(
-    layout: &Layout,
-    front: &[Copper<'_>],
-    report: &mut Report,
-    parents: &mut [usize],
-) -> Result<(), String> {
-    let stacks = || {
-        layout
-            .parts
-            .iter()
-            .flat_map(|p| &p.pads)
-            .filter_map(|p| p.stack.as_ref())
-    };
-    if stacks().next().is_none() {
-        return Ok(());
-    }
-    let inner = stacks().any(|stack| stack.inner.is_some());
-    for inside in [false, true] {
-        if inside && !inner {
-            continue;
-        }
-        let mut plane = front.to_vec();
-        let mut order = Vec::new();
-        for (index, item) in plane.iter_mut().enumerate() {
-            let Owner::Pad(i, j) = item.owner else {
-                continue;
-            };
-            let part = &layout.parts[i];
-            let pad = &part.pads[j];
-            if pad.drill.is_none() {
-                continue;
-            }
-            let face = pad.stack.as_ref().and_then(|stack| {
-                if inside {
-                    stack.inner.as_ref()
-                } else {
-                    Some(&stack.back)
-                }
-            });
-            if let (Some(at), Some(face)) = (part.at, face) {
-                item.shape = Shape::contour(at, part.rotation, pad, Some(face));
-            }
-            order.push(index);
-        }
-        sweep(layout, &plane, report, parents, &mut order)?;
-    }
-    Ok(())
-}
-
 pub(super) fn issues(layout: &Layout) -> Vec<String> {
     let mut report = Report::default();
+    let widths = layout.rules.widths();
+    for (index, track) in layout.tracks.iter().enumerate() {
+        let width = widths
+            .get(track.net.as_str())
+            .copied()
+            .unwrap_or(layout.rules.width);
+        if track.width < width - EPS {
+            report.warn(format!(
+                "{} track {} is {} mm wide, below the {width} mm net width.",
+                track.net,
+                index + 1,
+                track.width
+            ));
+        }
+    }
     if let Err(why) = report.placement(layout) {
         report.warn(why);
     }

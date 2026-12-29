@@ -54,6 +54,7 @@ impl Layout {
         let layout = Self {
             width,
             height,
+            rules: super::Rules::default(),
             parts,
             tracks: Vec::new(),
         };

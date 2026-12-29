@@ -1,7 +1,7 @@
 use super::*;
 use tiara_format_kicad_footprint::Footprints;
 
-fn linked(dir: &Path) -> Test<Session> {
+pub(super) fn linked(dir: &Path) -> Test<Session> {
     let path = dir.join("circuit.tsm");
     macro_file::write(
         &path,
@@ -46,7 +46,9 @@ fn captures_only_dirty_named_boards_and_leaves_save_and_undo_frames_untouched() 
     let mut session = linked(dir.path())?;
     assert!(session.autosave()?.is_none());
     let design = session.design.as_mut().ok_or("Missing design")?;
-    let checkpoint = session.source.encode(&design.layout)?;
+    let checkpoint = session
+        .source
+        .encode(&design.layout, session.setup.startup())?;
     let file = dir.path().join("Noname17.tiara-pcb");
     fs::write(&file, &checkpoint)?;
     design.save(file.clone(), checkpoint.clone());
@@ -83,8 +85,8 @@ fn captures_only_dirty_named_boards_and_leaves_save_and_undo_frames_untouched() 
     assert_eq!(fs::read(&file)?, checkpoint);
     let mut slot = store.lock()?;
     let active = slot.as_mut().ok_or("Missing session")?;
-    let (stem, layout) = project::decode(&snapshot.1, active.source.board()?)?;
-    assert_eq!(stem, "circuit");
+    let (header, layout) = project::decode(&snapshot.1, active.source.board()?)?;
+    assert_eq!(header.schematic, "circuit");
     assert_eq!(active.revision, 1);
     let design = active.design.as_mut().ok_or("Missing design")?;
     assert_eq!(design.layout, layout);
@@ -110,7 +112,9 @@ fn recover_after_interruption_requires_new_file_and_preserves_connection_checks(
     let original = dir.path().join("layout.tiara-pcb");
     let mut session = linked(dir.path())?;
     let design = session.design.as_mut().ok_or("Missing design")?;
-    let checkpoint = session.source.encode(&design.layout)?;
+    let checkpoint = session
+        .source
+        .encode(&design.layout, session.setup.startup())?;
     fs::write(&original, &checkpoint)?;
     design.save(original.clone(), checkpoint.clone());
     design.edit(&RESIZE)?;
@@ -168,7 +172,9 @@ fn recover_after_interruption_requires_new_file_and_preserves_connection_checks(
     let saved = fs::read(&fresh)?;
     assert_eq!(saved, bytes);
     assert_eq!(
-        project::decode(&saved, session.source.board()?)?.0,
+        project::decode(&saved, session.source.board()?)?
+            .0
+            .schematic,
         "circuit"
     );
     assert!(store.autosave_board()?.is_none());
@@ -196,7 +202,7 @@ fn recovery_rejects_stale_requests_bad_data_and_replacing_a_live_session() -> Te
     let file = dir.path().join("layout.tiara-pcb");
     let session = linked(dir.path())?;
     let layout = &session.design.as_ref().ok_or("Missing design")?.layout;
-    let bytes = session.source.encode(layout)?;
+    let bytes = session.source.encode(layout, session.setup.startup())?;
     let ws = Workspace::default();
     let owner = ws.active().interactive_owner();
     let state = Mutex::new(ws);

@@ -25,8 +25,9 @@ fn part(reference: &str, at: Point, net: &str) -> Package {
     }
 }
 
-fn pair() -> Layout {
+pub(super) fn pair() -> Layout {
     Layout {
+        rules: super::Rules::default(),
         width: 20.0,
         height: 12.0,
         parts: vec![part("R1", [2.0, 6.0], "A"), part("R2", [18.0, 6.0], "A")],
@@ -36,6 +37,7 @@ fn pair() -> Layout {
 
 fn trace(net: &str, from: Point, to: Point) -> Track {
     Track {
+        layer: super::Layer::Front,
         net: net.into(),
         width: TRACK_WIDTH,
         points: vec![from, to],
@@ -88,7 +90,7 @@ fn rotated_rounded_and_capsule_distances_do_not_use_bounding_box_corners() {
     assert_eq!(shape.at, [4.0, 6.0]);
     let at_corner = Shape::segment([6.0, 7.0], [6.0, 7.0], 0.0);
     assert!((shape.gap(at_corner) - (0.5_f64.sqrt() - 0.5)).abs() < 1e-8);
-    assert!(!shape.blocks(at_corner));
+    assert!(!shape.blocks(at_corner, super::CLEARANCE));
     pad.shape = "oval".into();
     pad.radius = None;
     let oval = Shape::land([4.0, 4.0], 90, &pad);

@@ -122,6 +122,7 @@ enum Action {
     Redo,
     Save,
     SaveAs,
+    SaveTemplate,
     Export,
     Close,
 }
@@ -176,7 +177,7 @@ impl Request {
             (Action::Close, _)
             | (Action::Start { .. }, None)
             | (Action::Edit { .. } | Action::Undo | Action::Redo, Some(_)) => None,
-            (Action::Browse, None) => Some(Picker::Open("Use rectangular board dimensions", "tpc")),
+            (Action::Browse, None) => Some(Picker::Template),
             (Action::SelectFootprint { name, .. }, None)
                 if current.footprints.contains_key(name) =>
             {
@@ -194,6 +195,11 @@ impl Request {
                 project::EXTENSION,
                 stem(),
             )),
+            (Action::SaveTemplate, Some(_)) => Some(Picker::Save(
+                "Save TIARA board template",
+                settings::TEMPLATE,
+                stem(),
+            )),
             (Action::Export, Some(_)) => Some(Picker::Save(
                 "Export KiCad electrical layout",
                 "kicad_pcb",
@@ -207,6 +213,7 @@ impl Request {
 }
 
 enum Picker {
+    Template,
     Open(&'static str, &'static str),
     Save(&'static str, &'static str, String),
 }
@@ -219,6 +226,16 @@ impl Picker {
         }
         let dialog = rfd::AsyncFileDialog::new().set_parent(window);
         let file = match self {
+            Self::Template => {
+                dialog
+                    .set_title("Select a board template")
+                    .add_filter(
+                        "TIARA board template or TPC outline",
+                        &[settings::TEMPLATE, "tpc"],
+                    )
+                    .pick_file()
+                    .await
+            }
             Self::Open(title, extension) => {
                 dialog
                     .set_title(title)

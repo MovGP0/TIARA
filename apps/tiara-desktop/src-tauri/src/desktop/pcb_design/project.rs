@@ -1,6 +1,6 @@
 //! Board files retain the physical pad geometry as well as the net names.
 //! A small first-line index allows discovery without parsing every layout.
-use super::{Board, Layout};
+use super::{Board, Layout, Point, settings::Startup};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -9,6 +9,7 @@ use std::{
     path::{Path, PathBuf},
     time::{SystemTime, UNIX_EPOCH},
 };
+use tiara_core::pcb_design::{Layer, Package, Rules, Track};
 
 pub(super) const EXTENSION: &str = "tiara-pcb";
 const LIMIT: usize = 32 * 1024 * 1024;
@@ -27,12 +28,19 @@ pub(super) struct Candidate {
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Index {
+pub(super) struct Index {
     format: String,
-    schematic: String,
+    pub(super) schematic: String,
+    startup: Option<Startup>,
 }
 
-fn index(reader: impl Read) -> Result<String, String> {
+impl Index {
+    pub(super) fn startup(&self) -> Startup {
+        self.startup.unwrap_or_default()
+    }
+}
+
+fn index(reader: impl Read) -> Result<Index, String> {
     let mut line = Vec::new();
     BufReader::new(reader.take(HEADER))
         .read_until(b'\n', &mut line)
@@ -42,10 +50,14 @@ fn index(reader: impl Read) -> Result<String, String> {
     }
     let header: Index =
         serde_json::from_slice(&line).map_err(|why| format!("Invalid PCB project: {why}"))?;
-    if header.format != "TIARA-PCB-1" || header.schematic.trim().is_empty() {
+    if !matches!(
+        (header.format.as_str(), header.startup),
+        ("TIARA-PCB-1", None) | ("TIARA-PCB-2", Some(_))
+    ) || header.schematic.trim().is_empty()
+    {
         return Err("Unsupported TIARA PCB project version or missing schematic name.".into());
     }
-    Ok(header.schematic)
+    Ok(header)
 }
 
 pub(super) fn check_extension(path: &Path, extension: &str) -> Result<(), String> {
@@ -86,7 +98,7 @@ pub(super) fn selected(path: &Path, stem: &str) -> Result<Candidate, String> {
             .to_string_lossy()
             .into_owned(),
         format: "tiara",
-        matching: source.eq_ignore_ascii_case(stem),
+        matching: source.schematic.eq_ignore_ascii_case(stem),
         modified: fs::metadata(path)
             .and_then(|m| m.modified())
             .unwrap_or(UNIX_EPOCH),
@@ -197,15 +209,21 @@ fn verify(layout: &Layout, board: &Board) -> Result<(), String> {
     Ok(())
 }
 
-pub(super) fn encode(stem: &str, layout: &Layout, board: &Board) -> Result<Vec<u8>, String> {
+pub(super) fn encode(
+    stem: &str,
+    layout: &Layout,
+    board: &Board,
+    startup: Startup,
+) -> Result<Vec<u8>, String> {
     verify(layout, board)?;
-    serialize(stem, layout)
+    serialize(stem, layout, startup)
 }
 
-fn serialize(stem: &str, layout: &Layout) -> Result<Vec<u8>, String> {
+fn serialize(stem: &str, layout: &Layout, startup: Startup) -> Result<Vec<u8>, String> {
     let header = Index {
-        format: "TIARA-PCB-1".into(),
+        format: "TIARA-PCB-2".into(),
         schematic: stem.to_owned(),
+        startup: Some(startup),
     };
     let mut bytes = serde_json::to_vec(&header).map_err(|e| e.to_string())?;
     bytes.push(b'\n');
@@ -217,17 +235,57 @@ fn serialize(stem: &str, layout: &Layout) -> Result<Vec<u8>, String> {
     Ok(bytes)
 }
 
-pub(super) fn decode(bytes: &[u8], board: &Board) -> Result<(String, Layout), String> {
-    let (schematic, layout) = parse(bytes)?;
+pub(super) fn decode(bytes: &[u8], board: &Board) -> Result<(Index, Layout), String> {
+    let (header, layout) = parse(bytes)?;
     verify(&layout, board)?;
-    Ok((schematic, layout))
+    Ok((header, layout))
 }
 
-fn parse(bytes: &[u8]) -> Result<(String, Layout), String> {
+// A legacy project has front tracks only. Keep the two schemas distinct so
+// a missing rule set on a newer board cannot silently change manufacturing data.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LegacyLayout {
+    width: f64,
+    height: f64,
+    parts: Vec<Package>,
+    tracks: Vec<LegacyTrack>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LegacyTrack {
+    net: String,
+    width: f64,
+    points: Vec<Point>,
+}
+
+impl From<LegacyLayout> for Layout {
+    fn from(old: LegacyLayout) -> Self {
+        Self {
+            width: old.width,
+            height: old.height,
+            parts: old.parts,
+            rules: Rules::default(),
+            tracks: old
+                .tracks
+                .into_iter()
+                .map(|track| Track {
+                    net: track.net,
+                    width: track.width,
+                    layer: Layer::Front,
+                    points: track.points,
+                })
+                .collect(),
+        }
+    }
+}
+
+fn parse(bytes: &[u8]) -> Result<(Index, Layout), String> {
     if bytes.len() > LIMIT {
         return Err("PCB project exceeds 32 MiB.".into());
     }
-    let schematic = index(bytes)?;
+    let header = index(bytes)?;
     let (_, body) = bytes.split_at(
         bytes
             .iter()
@@ -235,9 +293,13 @@ fn parse(bytes: &[u8]) -> Result<(String, Layout), String> {
             .ok_or("Missing PCB layout.")?
             + 1,
     );
-    let layout: Layout =
-        serde_json::from_slice(body).map_err(|e| format!("Invalid board layout: {e}"))?;
-    Ok((schematic, layout))
+    let layout = if header.startup.is_some() {
+        serde_json::from_slice::<Layout>(body)
+    } else {
+        serde_json::from_slice::<LegacyLayout>(body).map(Layout::from)
+    }
+    .map_err(|e| format!("Invalid board layout: {e}"))?;
+    Ok((header, layout))
 }
 
 // Autosaves are complete layouts. A detached session may not claim to
@@ -263,8 +325,9 @@ fn check_detached(layout: &Layout) -> Result<(), String> {
     Ok(())
 }
 
-pub(super) fn recover(bytes: &[u8]) -> Result<(String, Layout), String> {
-    let (stem, layout) = parse(bytes)?;
+pub(super) fn recover(bytes: &[u8]) -> Result<(Index, Layout), String> {
+    let (header, layout) = parse(bytes)?;
+    let stem = &header.schematic;
     if stem.contains(['/', '\\'])
         || stem.chars().any(char::is_control)
         || matches!(stem.as_str(), "." | "..")
@@ -272,10 +335,14 @@ pub(super) fn recover(bytes: &[u8]) -> Result<(String, Layout), String> {
         return Err("Invalid schematic name in PCB recovery data.".into());
     }
     check_detached(&layout)?;
-    Ok((stem, layout))
+    Ok((header, layout))
 }
 
-pub(super) fn encode_detached(stem: &str, layout: &Layout) -> Result<Vec<u8>, String> {
+pub(super) fn encode_detached(
+    stem: &str,
+    layout: &Layout,
+    startup: Startup,
+) -> Result<Vec<u8>, String> {
     check_detached(layout)?;
-    serialize(stem, layout)
+    serialize(stem, layout, startup)
 }

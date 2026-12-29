@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Dialog } from "../shared/Dialog";
+import { format, layers } from "./rules";
 import type { DesignProps, FootprintAssignment, Send, Setup } from "./types";
 
 function dimension(value: number)
@@ -70,7 +71,9 @@ export function Wizard({ view, busy, error, close, send }: DesignProps)
     item.choices?.some(choice => choice.label.toLowerCase().includes(needle)));
   function setTemplate(template: boolean, source = view.template)
   {
-    setSetup({ ...setup, template });
+    setSetup({ ...setup, template,
+      autoPlace: template ? source?.autoPlace ?? setup.autoPlace : setup.autoPlace,
+      autoRoute: template ? source?.autoRoute ?? setup.autoRoute : setup.autoRoute });
     if (template && source)
     {
       setWidth(dimension(source.width / factor));
@@ -126,7 +129,12 @@ export function Wizard({ view, busy, error, close, send }: DesignProps)
         <label><input type="radio" name="dimensions" checked={setup.template} onChange={() => setTemplate(true)} />Use board template</label>
         <button type="button" disabled={!setup.template} onClick={() => void browseTemplate()}>Browse…</button>
       </div>
-      {setup.template && <small>{view.template?.name ?? "Choose a rectangular .tpc template to read its dimensions."}</small>}
+      {setup.template && <small>{view.template?.name ?? "Choose a TIARA board template (.tiaratemplate) or a rectangular .tpc outline."}</small>}
+      {setup.template && view.template?.rules && <div className="pcb-template-summary">
+        <strong>{layers.find(layer => layer.count === view.template?.rules?.layers)?.label}</strong>
+        <span>Grid {format(view.template.rules.grid)} mm · Clearance {format(view.template.rules.clearance)} mm · Track width {format(view.template.rules.width)} mm</span>
+        {view.template.rules.classes.length > 0 && <span>Classes · {view.template.rules.classes.map(item => item.name + " " + format(item.width) + " mm").join(", ")}</span>}
+      </div>}
       <div className="pcb-row pcb-size">
         <label>Board width<input type="number" step="any" value={width} onChange={event => setWidth(event.target.value)} /></label>
         <label>Board height<input type="number" step="any" value={height} onChange={event => setHeight(event.target.value)} /></label>

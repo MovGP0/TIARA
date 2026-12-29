@@ -114,6 +114,7 @@ impl Session {
             Action::Edit { edit } => self.design()?.edit(&edit)?,
             Action::Undo => self.design()?.undo()?,
             Action::Redo => self.design()?.redo()?,
+            Action::SaveTemplate => return self.save_template(selected()?, state).map(Some),
             Action::Save | Action::SaveAs | Action::Export => {
                 return self
                     .save(path, matches!(action, Action::Export), state)
@@ -132,7 +133,7 @@ impl Session {
             .ok_or_else(|| "Start a PCB project first.".into())
     }
 
-    fn existing(&self, index: usize) -> Result<Design, String> {
+    fn existing(&self, index: usize) -> Result<(Design, Setup), String> {
         let item = self
             .projects
             .get(index)
@@ -146,16 +147,20 @@ impl Session {
         }
         project::check_extension(path, project::EXTENSION)?;
         let original = project::read(path)?;
-        let (owner, layout) = project::decode(&original, self.source.board()?)?;
+        let (header, layout) = project::decode(&original, self.source.board()?)?;
         let mut design = Design::new(layout);
         // Show all projects may select a compatible board owned by another
         // schematic. Require Save As to create the new association.
-        if item.matching && owner.eq_ignore_ascii_case(&self.source.suggested_name()) {
+        if item.matching
+            && header
+                .schematic
+                .eq_ignore_ascii_case(&self.source.suggested_name())
+        {
             design.save(path.clone(), original);
         } else {
             design.copied_from = Some(path.clone());
         }
-        Ok(design)
+        Ok((design, self.setup.with_startup(header.startup())))
     }
 
     fn start(
@@ -165,15 +170,12 @@ impl Session {
         prefs: &Path,
         state: &EditorState<'_>,
     ) -> Result<(), String> {
-        let design = if let Some(index) = project {
+        let (design, setup) = if let Some(index) = project {
             self.existing(index)?
         } else {
             let size = setup.size()?;
             if setup.auto_route && !setup.auto_place {
                 return Err("Place components before routing a new board.".into());
-            }
-            if setup.template && self.template.is_none() {
-                return Err("Select a rectangular TPC template or choose No template.".into());
             }
             let mut layout =
                 Layout::from_board(self.source.board()?, size.width, size.height, |name| {
@@ -187,13 +189,19 @@ impl Session {
             for package in &mut layout.parts {
                 package.fpl = self.footprints[&package.footprint].source().cloned();
             }
+            if setup.template {
+                self.template
+                    .as_ref()
+                    .ok_or("Select a board template or choose No template.")?
+                    .apply(&mut layout)?;
+            }
             if setup.auto_place {
                 layout.apply(&Edit::AutoPlace)?;
             }
             if setup.auto_route {
                 layout.apply(&Edit::AutoRoute)?;
             }
-            Design::new(layout)
+            (Design::new(layout), setup)
         };
         with_workspace(state, |ws| {
             self.source.check_owner(ws)?;
@@ -202,11 +210,26 @@ impl Session {
             }
             Ok(())
         })?;
-        if project.is_none() {
-            self.setup = setup;
-        }
+        self.setup = setup;
         self.design = Some(design);
         Ok(())
+    }
+
+    fn save_template(&mut self, path: &Path, state: &EditorState<'_>) -> Result<String, String> {
+        project::check_extension(path, settings::TEMPLATE)?;
+        self.source.check_destination(path)?;
+        if let Some(template) = &self.template {
+            template.check_write(path)?;
+        }
+        let design = self.design.as_ref().ok_or("Open a PCB project first.")?;
+        let (template, bytes) = Template::capture(path, &design.layout, self.setup)?;
+        with_workspace(state, |ws| {
+            self.source.check_owner(ws)?;
+            ws.protect_output_path(path)?;
+            self.source.write(path, &bytes, false)
+        })?;
+        self.template = Some(template);
+        Ok(format!("Saved board template {}", path.display()))
     }
 
     fn save(
@@ -222,7 +245,10 @@ impl Session {
         let (extension, bytes) = if export {
             ("kicad_pcb", design.layout.kicad()?)
         } else {
-            (project::EXTENSION, self.source.encode(&design.layout)?)
+            (
+                project::EXTENSION,
+                self.source.encode(&design.layout, self.setup.startup())?,
+            )
         };
         project::check_extension(&file, extension)?;
         self.source.check_destination(&file)?;

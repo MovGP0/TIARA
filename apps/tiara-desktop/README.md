@@ -111,6 +111,30 @@ cargo run
 The installation is read at runtime. Its files are not bundled. An unset or
 invalid folder leaves native symbols as named placeholders.
 
+### PCB board templates and net widths
+
+Open **Tools → PCB Tools → PCB Design…** on the top-level sheet. Choose
+**Start new project → Use board template → Browse…** to load a
+[TIARA starter template](../../examples/pcb/README.md) or copy a rectangular
+outline from a TINA `.tpc` file. Native TINA `.tpt` files are unsupported.
+
+Press **F4** on the board to set the layer count, grid, clearance and
+default track width in millimetres or mils. Add named classes, check
+several nets and assign the class to a checked net to update the group.
+Individual width overrides take precedence. **Modify all** resets every
+net to the board width. Existing copper keeps its width unless you choose
+**Resize existing tracks**. Inspect **Problems** after changing rules.
+
+Choose **Front** or **Back** for two- or four-layer boards. Back routes
+connect plated through-hole pads. Surface pads stay on the front. The
+four-layer option exports two additional inner layers for further work
+in KiCad. TIARA does not route internal planes or insert vias.
+
+**Save template…** writes a reusable `.tiaratemplate` with the board size,
+startup choices, routing defaults and classes. **Save** keeps assignments
+and copper in the `.tiara-pcb` project. TIARA reads the original front-only
+project format and writes version 2. Use **Save as…** to retain the older file.
+
 ### Viewing and exporting Gerber artwork
 
 Choose **Open Gerber** beside **Open circuit**. Select up to 16 Gerber or

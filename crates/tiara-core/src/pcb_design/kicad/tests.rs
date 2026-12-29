@@ -42,6 +42,7 @@ fn sample() -> Layout {
         ..through.clone()
     };
     Layout {
+        rules: crate::pcb_design::Rules::default(),
         width: 50.0,
         height: 40.0,
         parts: vec![Package {
@@ -54,11 +55,32 @@ fn sample() -> Layout {
             pads: vec![through, surface, hole],
         }],
         tracks: vec![Track {
+            layer: crate::pcb_design::Layer::Front,
             net: "OUT".into(),
             width: 0.25,
             points: vec![[8.0, 21.0], [14.0, 21.0], [15.0, 22.0]],
         }],
     }
+}
+
+#[test]
+fn four_layer_layout_preserves_back_track_width_and_net() -> Result<(), String> {
+    let mut layout = sample();
+    layout.rules.layers = 4;
+    layout.tracks[0].layer = crate::pcb_design::Layer::Back;
+    layout.tracks[0].width = 0.635;
+    let text = String::from_utf8(layout.kicad()?).map_err(|why| why.to_string())?;
+    assert!(text.contains(r#"(1 "In1.Cu" signal) (2 "In2.Cu" signal)"#));
+    assert_eq!(
+        text.matches(r#"(width 0.635000) (layer "B.Cu") (net 1)"#)
+            .count(),
+        2
+    );
+    layout.rules.layers = 2;
+    assert!(!String::from_utf8_lossy(&layout.kicad()?).contains("In1.Cu"));
+    layout.rules.layers = 1;
+    assert!(layout.kicad().is_err());
+    Ok(())
 }
 
 #[test]

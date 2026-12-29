@@ -1,7 +1,8 @@
 //! A recovery copy has no live schematic or footprint-library dependency.
 //! Keep its saved schematic association distinct from its suggested filename.
 use super::{
-    BTreeMap, Board, BoardSource, Design, Layout, Path, PathBuf, Session, Setup, Workspace, project,
+    BTreeMap, Board, BoardSource, Design, Layout, Path, PathBuf, Session, Setup, Workspace,
+    project, settings::Startup,
 };
 use std::io::Write;
 
@@ -41,10 +42,12 @@ impl Source {
         }
     }
 
-    pub(super) fn encode(&self, layout: &Layout) -> Result<Vec<u8>, String> {
+    pub(super) fn encode(&self, layout: &Layout, startup: Startup) -> Result<Vec<u8>, String> {
         match self {
-            Self::Linked { source, board } => project::encode(&source.stem, layout, board),
-            Self::Recovered { schematic, .. } => project::encode_detached(schematic, layout),
+            Self::Linked { source, board } => project::encode(&source.stem, layout, board, startup),
+            Self::Recovered { schematic, .. } => {
+                project::encode_detached(schematic, layout, startup)
+            }
         }
     }
 
@@ -103,7 +106,7 @@ impl Session {
         }
         let bytes = self
             .source
-            .encode(&design.layout)
+            .encode(&design.layout, self.setup.startup())
             .map_err(|why| format!("{}: {why}", saved.path.display()))?;
         Ok(Some((saved.path.clone(), bytes)))
     }
@@ -112,12 +115,13 @@ impl Session {
         if !named(original) {
             return Err("Select a named .tiara-pcb recovery copy.".into());
         }
-        let (schematic, layout) = project::recover(bytes)?;
+        let (header, layout) = project::recover(bytes)?;
+        let startup = header.startup();
         Ok(Self {
             id: Self::next_id(),
             revision: 0,
             source: Source::Recovered {
-                schematic,
+                schematic: header.schematic,
                 original: original.to_owned(),
             },
             projects: Vec::new(),
@@ -125,7 +129,7 @@ impl Session {
             setup: Setup {
                 width: layout.width,
                 height: layout.height,
-                ..Setup::default()
+                ..Setup::default().with_startup(startup)
             },
             template: None,
             design: Some(Design::new(layout)),

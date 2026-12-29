@@ -3,14 +3,25 @@ export interface Land
 {
   number: string; at: Point; size: Point; angle: number; kind: string; shape: string;
   drill: Point | null; radius: number | null; net: string | null; layers: string[];
+  stack?: { back: { shape: string; size: Point; offset: Point } };
 }
 export interface Package
 {
   reference: string; value: string; footprint: string; at: Point | null; rotation: number; pads: Land[];
   fpl?: { origin: "installation" | "catalog" | "session"; library: string; record: number } | null;
 }
-export interface Track { net: string; width: number; points: Point[] }
-export interface Layout { width: number; height: number; parts: Package[]; tracks: Track[] }
+export interface Rules
+{
+  layers: number;
+  grid: number;
+  clearance: number;
+  width: number;
+  classes: { name: string; width: number }[];
+  nets: { net: string; class: string | null; width: number | null }[];
+}
+export type Layer = "front" | "back";
+export interface Track { net: string; width: number; points: Point[]; layer?: Layer }
+export interface Layout { width: number; height: number; parts: Package[]; tracks: Track[]; rules?: Rules }
 export interface Setup
 {
   width: number; height: number; unit: "mm" | "inch"; template: boolean; autoPlace: boolean; autoRoute: boolean;
@@ -30,7 +41,7 @@ export interface PcbView
   projects: { name: string; matching: boolean; format: "tiara" | "tpc" }[];
   footprints: FootprintAssignment[];
   setup: Setup;
-  template: { name: string; width: number; height: number } | null;
+  template: { name: string; width: number; height: number; rules?: Rules; autoPlace?: boolean; autoRoute?: boolean } | null;
   layout: Layout | null;
   issues: string[];
   dirty: boolean;
@@ -43,11 +54,13 @@ export type Edit =
   | { kind: "place"; reference: string; at: Point | null; rotation: number }
   | { kind: "autoPlace" | "autoRoute" | "clearTracks" }
   | { kind: "route"; net: string; points: Point[] }
+  | { kind: "routeOn"; net: string; points: Point[]; layer: Layer }
+  | { kind: "rules"; rules: Rules; resize: boolean }
   | { kind: "removeTrack"; index: number }
   | { kind: "resize"; width: number; height: number };
 
 export type Request =
-  | { kind: "openProject" | "browse" | "undo" | "redo" | "save" | "saveAs" | "export" | "close" }
+  | { kind: "openProject" | "browse" | "undo" | "redo" | "save" | "saveAs" | "saveTemplate" | "export" | "close" }
   | { kind: "footprint"; name: string }
   | { kind: "selectFootprint"; name: string; id: number }
   | ({ kind: "start"; project: number | null } & Setup)

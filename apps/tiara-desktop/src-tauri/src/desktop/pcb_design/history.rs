@@ -1,15 +1,16 @@
-//! Edits only change placement, dimensions and copper. Retaining those fields
+//! Edits only change placement, dimensions, rules and copper. Retaining those fields
 //! keeps the footprint library out of every undo entry.
 use super::{Edit, Layout, Point};
 use std::collections::VecDeque;
 use std::path::PathBuf;
-use tiara_core::pcb_design::Track;
+use tiara_core::pcb_design::{Rules, Track};
 
 #[derive(Clone, PartialEq)]
 struct Frame {
     size: Point,
     placements: Vec<(Option<Point>, u16)>,
     tracks: Vec<Track>,
+    rules: Rules,
 }
 
 impl Frame {
@@ -18,6 +19,7 @@ impl Frame {
             size: [board.width, board.height],
             placements: board.parts.iter().map(|p| (p.at, p.rotation)).collect(),
             tracks: board.tracks.clone(),
+            rules: board.rules.clone(),
         }
     }
 
@@ -28,6 +30,7 @@ impl Frame {
             part.rotation = rotation;
         }
         board.tracks = self.tracks;
+        board.rules = self.rules;
     }
 }
 

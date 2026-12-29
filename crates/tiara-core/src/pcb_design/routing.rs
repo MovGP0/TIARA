@@ -1,11 +1,20 @@
-//! Front copper only. Use exact swept-segment clearance for both manually
-//! drawn tracks and every autorouter move, including diagonal grid steps.
+//! Each track stays on one face. Both manual and automatic routing check
+//! the full swept width against copper projected onto that face.
 use super::{
-    CLEARANCE, EPS, Layout, MAX_SHAPES, Point, TRACK_WIDTH, Track, checks,
+    EPS, Layer, Layout, MAX_SHAPES, Point, Track, checks,
     geometry::{Shape, length},
 };
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
+
+#[cfg(test)]
+mod tests;
+
+#[derive(Clone, Copy)]
+struct Trace<'a> {
+    net: &'a str,
+    width: f64,
+}
 
 struct Router<'a> {
     layout: &'a Layout,
@@ -15,17 +24,20 @@ struct Router<'a> {
 }
 
 impl<'a> Router<'a> {
-    fn new(layout: &'a Layout, items: &[checks::Copper<'a>]) -> Self {
+    fn new(layout: &'a Layout, items: &[checks::Copper<'a>], layer: Layer) -> Self {
         Self {
             layout,
-            obstacles: items.iter().map(|item| (item.net, item.shape)).collect(),
+            obstacles: items
+                .iter()
+                .filter_map(|item| Some((item.net, item.on(layout, checks::Plane::Outer(layer))?)))
+                .collect(),
             remaining: 30_000_000,
             search_sites: 8_000_000,
         }
     }
 
-    fn clear(&mut self, net: &str, start: Point, end: Point) -> Result<bool, String> {
-        let swept = Shape::segment(start, end, TRACK_WIDTH);
+    fn clear(&mut self, trace: Trace<'_>, start: Point, end: Point) -> Result<bool, String> {
+        let swept = Shape::segment(start, end, trace.width);
         if !swept.bounds.inside(self.layout) {
             return Ok(false);
         }
@@ -33,27 +45,31 @@ impl<'a> Router<'a> {
             .remaining
             .checked_sub(self.obstacles.len() + 1)
             .ok_or("Routing search limit reached. Route individual nets or simplify the layout.")?;
-        Ok(!self
-            .obstacles
-            .iter()
-            .any(|&(other, shape)| other != Some(net) && swept.blocks(shape)))
+        Ok(!self.obstacles.iter().any(|&(other, shape)| {
+            other != Some(trace.net) && swept.blocks(shape, self.layout.rules.clearance)
+        }))
     }
 
-    fn find(&mut self, net: &str, start: Point, end: Point) -> Result<Option<Vec<Point>>, String> {
-        if self.clear(net, start, end)? {
+    fn find(
+        &mut self,
+        trace: Trace<'_>,
+        start: Point,
+        end: Point,
+    ) -> Result<Option<Vec<Point>>, String> {
+        if self.clear(trace, start, end)? {
             return Ok(Some(vec![start, end]));
         }
         // No path can escape an obstructed or off-board starting disk.
         // This also bounds both lattice anchors to the board dimensions.
-        if !self.clear(net, start, start)? || !self.clear(net, end, end)? {
+        if !self.clear(trace, start, start)? || !self.clear(trace, end, end)? {
             return Ok(None);
         }
         for corner in [[start[0], end[1]], [end[0], start[1]]] {
-            if self.clear(net, start, corner)? && self.clear(net, corner, end)? {
+            if self.clear(trace, start, corner)? && self.clear(trace, corner, end)? {
                 return Ok(Some(vec![start, corner, end]));
             }
         }
-        let grid = Grid::new(self.layout, start, end);
+        let grid = Grid::new(self.layout, start, end, trace.width);
         self.search_sites = self
             .search_sites
             .checked_sub(grid.count())
@@ -68,7 +84,7 @@ impl<'a> Router<'a> {
                 continue;
             }
             let point = grid.point(index);
-            if length(point, end) <= grid.step * 1.5 && self.clear(net, point, end)? {
+            if length(point, end) <= grid.step * 1.5 && self.clear(trace, point, end)? {
                 let mut path = vec![end];
                 let mut current = index;
                 while current != usize::MAX {
@@ -79,11 +95,11 @@ impl<'a> Router<'a> {
                     current = previous[current];
                 }
                 path.reverse();
-                return self.simplify(net, &path).map(Some);
+                return self.simplify(trace, &path).map(Some);
             }
             for (next, edge) in grid.neighbors(index) {
                 let candidate = cost[index] + edge;
-                if candidate >= cost[next] || !self.clear(net, point, grid.point(next))? {
+                if candidate >= cost[next] || !self.clear(trace, point, grid.point(next))? {
                     continue;
                 }
                 previous[next] = index;
@@ -95,11 +111,11 @@ impl<'a> Router<'a> {
         Ok(None)
     }
 
-    fn simplify(&mut self, net: &str, path: &[Point]) -> Result<Vec<Point>, String> {
+    fn simplify(&mut self, trace: Trace<'_>, path: &[Point]) -> Result<Vec<Point>, String> {
         let mut out = vec![path[0]];
         let mut anchor = 0;
         for i in 2..path.len() {
-            if !self.clear(net, path[anchor], path[i])? {
+            if !self.clear(trace, path[anchor], path[i])? {
                 out.push(path[i - 1]);
                 anchor = i - 1;
             }
@@ -126,9 +142,12 @@ impl Grid {
         clippy::cast_sign_loss,
         reason = "Grid dimensions are positive and limited to 513 sites per axis."
     )]
-    fn new(layout: &Layout, start: Point, goal: Point) -> Self {
-        let step = 0.25_f64.max(layout.width.max(layout.height) / 512.0);
-        let edge = CLEARANCE + TRACK_WIDTH / 2.0;
+    fn new(layout: &Layout, start: Point, goal: Point, trace_width: f64) -> Self {
+        // For large boards, skip whole grid lines rather than inventing a
+        // pitch that would move every waypoint off the configured lattice.
+        let pitch = layout.rules.grid;
+        let step = pitch * (layout.width.max(layout.height) / (512.0 * pitch)).ceil();
+        let edge = layout.rules.clearance + trace_width / 2.0;
         let sites = |span: f64| ((span + EPS) / step).floor() as usize;
         let col = sites(start[0] - edge);
         let row = sites(start[1] - edge);
@@ -180,11 +199,33 @@ impl Grid {
 }
 
 pub(super) fn manual(layout: &mut Layout, net: &str, points: &[Point]) -> Result<(), String> {
+    manual_on(layout, net, points, Layer::Front)
+}
+
+pub(super) fn manual_on(
+    layout: &mut Layout,
+    net: &str,
+    points: &[Point],
+    layer: Layer,
+) -> Result<(), String> {
     let items = checks::copper(layout);
     if !layout.parts.iter().any(|part| {
         part.at.is_some() && part.pads.iter().any(|pad| pad.net.as_deref() == Some(net))
     }) {
         return Err(format!("Place a component on net {net} before routing."));
+    }
+    if layer == Layer::Back
+        && !layout.parts.iter().any(|part| {
+            part.at.is_some()
+                && part
+                    .pads
+                    .iter()
+                    .any(|pad| pad.drill.is_some() && pad.net.as_deref() == Some(net))
+        })
+    {
+        return Err(format!(
+            "Net {net} needs a plated through hole to reach the back layer."
+        ));
     }
     let unplaced: usize = layout
         .parts
@@ -195,26 +236,32 @@ pub(super) fn manual(layout: &mut Layout, net: &str, points: &[Point]) -> Result
     if (items.len() + unplaced).saturating_add(points.len()) > MAX_SHAPES + 1 {
         return Err("Track would exceed the PCB segment limit.".into());
     }
-    let track = Track {
+    let trace = Trace {
+        net,
+        width: layout.rules.width_for(net),
+    };
+    let candidate = Track {
         net: net.to_owned(),
-        width: TRACK_WIDTH,
+        width: trace.width,
+        layer,
         points: points.to_vec(),
     };
-    track.validate()?;
-    let mut router = Router::new(layout, &items);
+    candidate.validate()?;
+    let mut router = Router::new(layout, &items, layer);
     for pair in points.windows(2) {
-        if !router.clear(net, pair[0], pair[1])? {
+        if !router.clear(trace, pair[0], pair[1])? {
             return Err(format!(
                 "Track on {net} violates board edge or copper clearance. Add a waypoint."
             ));
         }
     }
-    layout.tracks.push(track);
+    layout.tracks.push(candidate);
     Ok(())
 }
 
 struct Link<'a> {
     net: &'a str,
+    layer: Option<Layer>,
     ends: [usize; 2],
     from: Point,
     to: Point,
@@ -224,23 +271,25 @@ struct Link<'a> {
 fn candidates<'a>(networks: &checks::Islands<'a>) -> Result<(Vec<Link<'a>>, usize), String> {
     let mut links = Vec::new();
     let mut first = 0;
+    let mut budget = 150_000_usize;
     for (&net, groups) in networks {
         for (i, sources) in groups.values().enumerate() {
             for (j, targets) in groups.values().enumerate().skip(i + 1) {
+                budget = budget
+                    .checked_sub(sources.len() * targets.len())
+                    .ok_or("Too many routing candidates. Complete some connections manually.")?;
                 for &from in sources {
                     for &to in targets {
-                        if links.len() >= 150_000 {
-                            return Err(
-                                "Too many routing candidates. Complete some connections manually."
-                                    .into(),
-                            );
+                        if from.layer.is_some() && to.layer.is_some() && from.layer != to.layer {
+                            continue;
                         }
                         links.push(Link {
                             net,
+                            layer: from.layer.or(to.layer),
                             ends: [first + i, first + j],
-                            from,
-                            to,
-                            length: length(from, to),
+                            from: from.at,
+                            to: to.at,
+                            length: length(from.at, to.at),
                         });
                     }
                 }
@@ -268,31 +317,48 @@ pub(super) fn auto(layout: &mut Layout) -> Result<(), String> {
     let networks = checks::analyze(layout, &items, &mut checks::Report::default())?;
     let (links, count) = candidates(&networks)?;
     let mut groups: Vec<_> = (0..count).collect();
-    let mut router = Router::new(layout, &items);
+    let mut routers = vec![(Layer::Front, Router::new(layout, &items, Layer::Front))];
+    if layout.rules.layers >= 2 {
+        routers.push((Layer::Back, Router::new(layout, &items, Layer::Back)));
+    }
+    let widths = layout.rules.widths();
+    let mut shapes = items.len();
     let mut additions = Vec::new();
     for link in links {
         let [a, b] = link.ends.map(|idx| group(&groups, idx));
         if a == b || link.length <= EPS {
             continue;
         }
-        let Some(points) = router.find(link.net, link.from, link.to)? else {
-            continue;
+        let width = widths.get(link.net).copied().unwrap_or(layout.rules.width);
+        let trace = Trace {
+            net: link.net,
+            width,
         };
-        if router.obstacles.len() + points.len() > MAX_SHAPES + 1 {
-            return Err("Routing would exceed the PCB segment limit.".into());
+        for (layer, router) in &mut routers {
+            if link.layer.is_some_and(|side| side != *layer) {
+                continue;
+            }
+            let Some(points) = router.find(trace, link.from, link.to)? else {
+                continue;
+            };
+            shapes += points.len() - 1;
+            if shapes > MAX_SHAPES {
+                return Err("Routing would exceed the PCB segment limit.".into());
+            }
+            for pair in points.windows(2) {
+                router
+                    .obstacles
+                    .push((Some(link.net), Shape::segment(pair[0], pair[1], width)));
+            }
+            additions.push(Track {
+                net: link.net.into(),
+                width,
+                layer: *layer,
+                points,
+            });
+            groups[a.max(b)] = a.min(b);
+            break;
         }
-        for pair in points.windows(2) {
-            router.obstacles.push((
-                Some(link.net),
-                Shape::segment(pair[0], pair[1], TRACK_WIDTH),
-            ));
-        }
-        additions.push(Track {
-            net: link.net.into(),
-            width: TRACK_WIDTH,
-            points,
-        });
-        groups[a.max(b)] = a.min(b);
     }
     layout.tracks.extend(additions);
     Ok(())

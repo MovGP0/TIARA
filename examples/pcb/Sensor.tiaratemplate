@@ -1,0 +1,22 @@
+{
+  "format": "TIARA-PCB-TEMPLATE-1",
+  "template": {
+    "width": 50.8,
+    "height": 25.4,
+    "autoPlace": true,
+    "autoRoute": false,
+    "rules": {
+      "layers": 2,
+      "grid": 0.5,
+      "clearance": 0.254,
+      "width": 0.3175,
+      "classes": [
+        {
+          "name": "Power",
+          "width": 0.635
+        }
+      ],
+      "nets": []
+    }
+  }
+}

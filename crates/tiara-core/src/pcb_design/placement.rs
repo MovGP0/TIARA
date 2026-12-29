@@ -2,7 +2,7 @@
 //! for previously routed copper. Use pad envelopes because the handoff does
 //! not contain verified component courtyards.
 use super::{
-    CLEARANCE, EPS, LIMIT, Layout, Point,
+    EPS, LIMIT, Layout, Point,
     geometry::{Bounds, Shape, envelope},
 };
 
@@ -14,16 +14,17 @@ fn fit(
     budget: &mut usize,
 ) -> Result<Option<Point>, String> {
     let [width, height] = local.size();
-    let mut y = CLEARANCE;
+    let clearance = layout.rules.clearance;
+    let mut y = clearance;
     // Each advance skips at least one obstacle's right or bottom edge.
     for _ in 0..=occupied.len() {
-        if y + height > layout.height - CLEARANCE + EPS {
+        if y + height > layout.height - clearance + EPS {
             break;
         }
-        let mut x = CLEARANCE;
+        let mut x = clearance;
         let mut next = f64::INFINITY;
         for _ in 0..=occupied.len() {
-            if x + width > layout.width - CLEARANCE + EPS {
+            if x + width > layout.width - clearance + EPS {
                 break;
             }
             let candidate = Bounds {
@@ -79,7 +80,8 @@ pub(super) fn place(layout: &mut Layout) -> Result<(), String> {
     for (index, _) in pending {
         let part = &layout.parts[index];
         let mut chosen = None;
-        'spacing: for gap in [1.0, CLEARANCE] {
+        let clearance = layout.rules.clearance;
+        'spacing: for gap in [clearance.max(1.0), clearance] {
             for turn in [part.rotation, (part.rotation + 90) % 360] {
                 let local = envelope(part, [0.0; 2], turn);
                 if let Some(at) = fit(layout, &occupied, local, gap, &mut budget)? {

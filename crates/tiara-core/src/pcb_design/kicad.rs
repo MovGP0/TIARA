@@ -31,7 +31,7 @@ const OUTER: &str = r#"(31 "B.Cu" signal)
 
 impl Layout {
     /// Write a `KiCad` board with a rectangular outline, placed packages
-    /// and front tracks. Unrouted connections retain their net names.
+    /// and tracks on the selected faces. Unrouted connections retain their net names.
     ///
     /// A distinct FPL inner profile enables the minimum two inner layers,
     /// both using that profile. Mask and paste layers use nominal copper
@@ -164,11 +164,13 @@ impl BoardFile {
             self,
             "(kicad_pcb (version {version}) (generator \"tiara\"){HEADER}"
         )?;
-        if pads().any(|pad| {
-            pad.stack
-                .as_ref()
-                .is_some_and(|stack| stack.distinct_inner(pad))
-        }) {
+        if layout.rules.layers == 4
+            || pads().any(|pad| {
+                pad.stack
+                    .as_ref()
+                    .is_some_and(|stack| stack.distinct_inner(pad))
+            })
+        {
             self.write_str("(1 \"In1.Cu\" signal) (2 \"In2.Cu\" signal) ")?;
         }
         self.write_str(OUTER)?;
@@ -195,10 +197,11 @@ impl BoardFile {
             for pair in track.points.windows(2) {
                 writeln!(
                     self,
-                    "  (segment (start {}) (end {}) (width {:.6}) (layer \"F.Cu\") (net {net}))",
+                    "  (segment (start {}) (end {}) (width {:.6}) (layer \"{}\") (net {net}))",
                     position(pair[0]),
                     position(pair[1]),
-                    track.width
+                    track.width,
+                    track.layer.kicad()
                 )?;
             }
         }

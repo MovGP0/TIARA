@@ -1,4 +1,4 @@
-//! A millimetre PCB layout with one routing layer (front copper).
+//! A millimetre PCB layout with front and optional back routing.
 //! Coordinates grow downwards. Rotations are clockwise about the package origin.
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -10,10 +10,12 @@ mod handoff;
 mod kicad;
 mod placement;
 mod routing;
+mod rules;
 #[cfg(test)]
 mod tests;
 
 pub use fpl::{Face, FplSource, Stack, fpl_footprint};
+pub use rules::{BoardTemplate, Layer, NetClass, NetRule, Rules};
 
 pub type Point = [f64; 2];
 pub const TRACK_WIDTH: f64 = 0.25;
@@ -27,6 +29,7 @@ const EPS: f64 = 1e-8;
 pub struct Layout {
     pub width: f64,
     pub height: f64,
+    pub rules: Rules,
     pub parts: Vec<Package>,
     pub tracks: Vec<Track>,
 }
@@ -68,6 +71,7 @@ pub struct Land {
 #[serde(deny_unknown_fields)]
 pub struct Track {
     pub net: String,
+    pub layer: Layer,
     pub width: f64,
     pub points: Vec<Point>,
 }
@@ -87,6 +91,15 @@ pub enum Edit {
     Route {
         net: String,
         points: Vec<Point>,
+    },
+    RouteOn {
+        net: String,
+        points: Vec<Point>,
+        layer: Layer,
+    },
+    Rules {
+        rules: Rules,
+        resize: bool,
     },
     RemoveTrack {
         index: usize,
@@ -254,24 +267,26 @@ impl Layout {
                     ));
                 }
                 if let Some(net) = &pad.net {
-                    nets.insert(net);
+                    nets.insert(net.as_str());
                 }
             }
         }
+        self.rules.validate(&nets)?;
         for track in &self.tracks {
             track.validate()?;
+            self.rules.check_layer(track.layer)?;
             shapes += track.points.len() - 1;
             if shapes > MAX_SHAPES {
                 return Err("Too many copper segments for this PCB editor.".into());
             }
-            if !nets.contains(&track.net) {
+            if !nets.contains(track.net.as_str()) {
                 return Err(format!("Track belongs to an unknown net {}.", track.net));
             }
         }
         Ok(())
     }
 
-    /// Check actual copper connectivity and fixed clearances on each face.
+    /// Check actual copper connectivity and design rules on each face.
     #[must_use]
     pub fn issues(&self) -> Vec<String> {
         match self.validate() {
@@ -316,6 +331,11 @@ impl Layout {
             Edit::AutoPlace => placement::place(self)?,
             Edit::AutoRoute => routing::auto(self)?,
             Edit::Route { net, points } => routing::manual(self, net, points)?,
+            Edit::RouteOn { net, points, layer } => {
+                self.rules.check_layer(*layer)?;
+                routing::manual_on(self, net, points, *layer)?;
+            }
+            Edit::Rules { rules, resize } => self.apply_rules(rules, *resize)?,
             Edit::RemoveTrack { index } => {
                 if *index >= self.tracks.len() {
                     return Err("Unknown PCB track.".into());

@@ -34,5 +34,5 @@ export function padBounds(part: Package)
   return { x: x0 - 0.6, y: y0 - 0.6, width: x1 - x0 + 1.2, height: y1 - y0 + 1.2 };
 }
 
-export function snap(value: number) { return Math.round(value * 4) / 4; }
-export function xy([x, y]: Point) { return x.toFixed(2) + ", " + y.toFixed(2) + " mm"; }
+export function snap(value: number, grid = 0.25) { return Math.round(value / grid) * grid; }
+export function xy([x, y]: Point) { return x.toFixed(3) + ", " + y.toFixed(3) + " mm"; }

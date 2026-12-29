@@ -12,6 +12,7 @@ use tiara_format_ports::Export;
 
 mod autosave;
 mod migration;
+mod templates;
 
 type Test<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
@@ -21,10 +22,11 @@ pub(super) struct Paths(Mutex<VecDeque<Option<PathBuf>>>);
 impl Paths {
     pub(super) fn choose(&self, picker: &Picker) -> Option<PathBuf> {
         let path = self.0.lock().ok()?.pop_front()?.as_ref()?.clone();
-        let extension = match picker {
-            Picker::Open(_, ext) | Picker::Save(_, ext, _) => *ext,
-        };
-        assert_eq!(path.extension()?.to_str()?, extension);
+        let extension = path.extension()?.to_str()?;
+        match picker {
+            Picker::Template => assert!(matches!(extension, "tpc" | settings::TEMPLATE)),
+            Picker::Open(_, ext) | Picker::Save(_, ext, _) => assert_eq!(extension, *ext),
+        }
         Some(path)
     }
 }
@@ -81,6 +83,29 @@ fn start() -> Value {
         "template":true,"autoPlace":true,"autoRoute":true})
 }
 
+fn ipc(
+    window: &tauri::WebviewWindow<test::MockRuntime>,
+) -> Test<impl Fn(Value) -> Result<Value, String> + '_> {
+    let url = url::Url::parse("http://tauri.localhost")?;
+    Ok(move |action: Value| {
+        test::get_ipc_response(
+            window,
+            InvokeRequest {
+                cmd: "pcb_design".into(),
+                callback: CallbackFn(0),
+                error: CallbackFn(1),
+                url: url.clone(),
+                body: InvokeBody::Json(json!({"action":action})),
+                headers: tauri::http::HeaderMap::new(),
+                invoke_key: test::INVOKE_KEY.to_owned(),
+            },
+        )
+        .map_err(|why| why.to_string())?
+        .deserialize()
+        .map_err(|why| why.to_string())
+    })
+}
+
 #[test]
 fn pcb_design_ipc_owns_the_layout_and_saves_verified_connections() -> Test {
     let dir = tempfile::tempdir()?;
@@ -122,24 +147,7 @@ fn pcb_design_ipc_owns_the_layout_and_saves_verified_connections() -> Test {
         .invoke_handler(tauri::generate_handler![super::pcb_design])
         .build(test::mock_context(test::noop_assets()))?;
     let window = WebviewWindowBuilder::new(&app, "main", tauri::WebviewUrl::default()).build()?;
-    let url = url::Url::parse("http://tauri.localhost")?;
-    let invoke = |action: Value| -> Result<Value, String> {
-        test::get_ipc_response(
-            &window,
-            InvokeRequest {
-                cmd: "pcb_design".into(),
-                callback: CallbackFn(0),
-                error: CallbackFn(1),
-                url: url.clone(),
-                body: InvokeBody::Json(json!({"action":action})),
-                headers: tauri::http::HeaderMap::new(),
-                invoke_key: test::INVOKE_KEY.to_owned(),
-            },
-        )
-        .map_err(|why| why.to_string())?
-        .deserialize()
-        .map_err(|why| why.to_string())
-    };
+    let invoke = ipc(&window)?;
     assert!(invoke(json!({"kind":"open","owner":"stale"})).is_err());
     let initial = invoke(open.clone())?;
     assert_eq!(

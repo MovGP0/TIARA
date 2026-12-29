@@ -1,0 +1,41 @@
+.workbench-dialog.pcb-net-editor { width: min(702px, calc(100vw - 30px)); font-size: 12px; }
+.pcb-net-editor > form { display: flex; flex-direction: column; max-height: calc(100dvh - 42px); }
+.pcb-net-editor .dialog-fields { min-height: 0; overflow: auto; padding: 14px 18px 18px; }
+.pcb-net-editor :is(header, footer, .dialog-error) { flex-shrink: 0; }
+.pcb-net-editor .dialog-error { overflow: auto; max-height: 68px; overflow-wrap: anywhere; }
+.pcb-net-editor .dialog-fields :is(input:not([type=checkbox]), select) {
+  font: inherit; border: 1px solid var(--line); padding: 6px; min-width: 0; width: 100%; color: var(--text);
+  border-radius: 4px; background: var(--sheet); font-variant-numeric: tabular-nums;
+}
+.pcb-net-editor .dialog-fields input[aria-invalid=true] { border-color: var(--warning); }
+.pcb-net-editor input[type=checkbox] { margin: 0; accent-color: var(--accent); }
+.pcb-net-editor .dialog-fields button { padding: 6px 10px; white-space: nowrap; border: 1px solid var(--line); font-size: 12px; }
+.pcb-net-editor small { display: block; margin-top: 6px; color: var(--muted); line-height: 1.5; font-size: 11.5px; }
+.pcb-net-editor label, .net-pagination, .net-heading { display: flex; align-items: center; gap: 8px; }
+.net-heading:not(:first-child) { margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--line); }
+.net-heading h3 { margin: 0; flex: 1; font-weight: 600; font-size: 12px; white-space: nowrap; }
+.net-heading h3 span { color: var(--muted); font-weight: 400; padding-left: 5px; }
+.pcb-net-editor .net-heading select { min-width: 65px; }
+.net-heading input[type=search] { max-width: 200px; flex: 1; }
+.net-defaults { display: grid; grid-template-columns: minmax(155px, 2.4fr) repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; margin-top: 10px; }
+.net-defaults label { display: grid; gap: 6px; min-width: 0; color: var(--muted); }
+.net-classes { max-height: 130px; overflow: auto; padding: 2px; margin: 6px -2px 0; }
+.net-classes > div { display: grid; grid-template-columns: minmax(0,1fr) 175px auto; align-items: center; gap: 12px; }
+.net-classes > div + div { margin-top: 6px; }
+.net-table { margin-top: 8px; overflow: auto; max-height: min(265px, 31vh); border: 1px solid var(--line); border-radius: 6px; }
+.net-table table { width: 100%; min-width: 460px; table-layout: fixed; border-spacing: 0; }
+.net-table small { margin: 10px; }
+.net-table th, .net-table td { text-align: left; font-weight: 400; padding: 5px 8px; overflow-wrap: anywhere; }
+.net-table thead th { position: sticky; top: 0; background: var(--raised); padding-block: 8px; color: var(--muted); }
+.net-table tr > :nth-child(2) { width: 30%; }
+.net-table tr > :nth-child(3) { width: 23%; }
+.net-table tr > :last-child { width: 19%; text-align: right; padding-right: 14px; font-variant-numeric: tabular-nums; }
+.net-table tbody tr + tr > * { border-top: 1px solid var(--line); }
+.net-table tr[data-selected=true] { background: var(--accent-soft); }
+.net-pagination { justify-content: flex-end; margin-top: 10px; }
+.net-resize { margin-top: 14px; }
+@media (max-width: 600px) {
+  .net-defaults { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .net-classes > div { grid-template-columns: minmax(0, 1fr) 120px auto; gap: 6px; }
+  .net-heading { flex-wrap: wrap; }
+}

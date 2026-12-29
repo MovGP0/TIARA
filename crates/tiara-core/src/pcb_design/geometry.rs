@@ -1,6 +1,6 @@
 //! Every supported copper primitive is an oriented box expanded by a disk.
 //! A capsule's core has zero height, a circle's has zero width as well.
-use super::{CLEARANCE, EPS, Face, Land, Layout, Package, Point};
+use super::{EPS, Face, Land, Layout, Package, Point};
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Bounds {
@@ -23,10 +23,11 @@ impl Bounds {
     }
 
     pub fn inside(self, layout: &Layout) -> bool {
-        self.min[0] >= CLEARANCE - EPS
-            && self.min[1] >= CLEARANCE - EPS
-            && self.max[0] <= layout.width - CLEARANCE + EPS
-            && self.max[1] <= layout.height - CLEARANCE + EPS
+        let clearance = layout.rules.clearance;
+        self.min[0] >= clearance - EPS
+            && self.min[1] >= clearance - EPS
+            && self.max[0] <= layout.width - clearance + EPS
+            && self.max[1] <= layout.height - clearance + EPS
     }
 
     pub fn size(self) -> Point {
@@ -172,8 +173,8 @@ impl Shape {
         distance - self.radius - other.radius
     }
 
-    pub fn blocks(self, other: Self) -> bool {
-        self.bounds.near(other.bounds, CLEARANCE) && self.gap(other) < CLEARANCE - EPS
+    pub fn blocks(self, other: Self, clearance: f64) -> bool {
+        self.bounds.near(other.bounds, clearance) && self.gap(other) < clearance - EPS
     }
 }
 

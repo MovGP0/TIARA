@@ -144746,7 +144746,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ad9656.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -144924,7 +144924,7 @@
 			(pin input line
 				(at -5.08 -33.02 0)
 				(length 5.08)
-				(name "DSYNC+"
+				(name "SYNCINB+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -144942,7 +144942,7 @@
 			(pin input line
 				(at -5.08 -35.56 0)
 				(length 5.08)
-				(name "DSYNC-"
+				(name "SYNCINB-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -144957,7 +144957,7 @@
 					)
 				)
 			)
-			(pin power_in clock
+			(pin input clock
 				(at -5.08 -43.18 0)
 				(length 5.08)
 				(name "SCLK"
@@ -144975,7 +144975,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -45.72 0)
 				(length 5.08)
 				(name "SDIO"
@@ -144993,7 +144993,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin input input_low
 				(at -5.08 -48.26 0)
 				(length 5.08)
 				(name "CSB"
@@ -145011,10 +145011,10 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -53.34 0)
 				(length 5.08)
-				(name "NC"
+				(name "NIC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -145029,10 +145029,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin passive line
 				(at -5.08 -55.88 0)
 				(length 5.08)
-				(name "NC"
+				(name "NIC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -145047,10 +145047,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin passive line
 				(at -5.08 -58.42 0)
 				(length 5.08)
-				(name "NC"
+				(name "NIC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -145065,10 +145065,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin passive line
 				(at -5.08 -60.96 0)
 				(length 5.08)
-				(name "NC"
+				(name "NIC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -145083,10 +145083,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin no_connect line
 				(at -5.08 -63.5 0)
 				(length 5.08)
-				(name "NC"
+				(name "DNC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -145119,7 +145119,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin output line
 				(at 35.56 -2.54 180)
 				(length 5.08)
 				(name "SERDOUT0+"
@@ -145137,7 +145137,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin output line
 				(at 35.56 -5.08 180)
 				(length 5.08)
 				(name "SERDOUT0-"
@@ -145155,7 +145155,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin output line
 				(at 35.56 -10.16 180)
 				(length 5.08)
 				(name "SERDOUT1-"
@@ -145173,7 +145173,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin output line
 				(at 35.56 -12.7 180)
 				(length 5.08)
 				(name "SERDOUT1+"
@@ -145191,7 +145191,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin output line
 				(at 35.56 -17.78 180)
 				(length 5.08)
 				(name "SERDOUT2-"
@@ -145209,7 +145209,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin output line
 				(at 35.56 -20.32 180)
 				(length 5.08)
 				(name "SERDOUT2+"
@@ -145227,7 +145227,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin output line
 				(at 35.56 -25.4 180)
 				(length 5.08)
 				(name "SERDOUT3+"
@@ -145245,7 +145245,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin output line
 				(at 35.56 -27.94 180)
 				(length 5.08)
 				(name "SERDOUT3-"
@@ -145266,7 +145266,7 @@
 			(pin input line
 				(at 35.56 -33.02 180)
 				(length 5.08)
-				(name "DSYSREF+"
+				(name "SYSREF+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -145284,7 +145284,7 @@
 			(pin input line
 				(at 35.56 -35.56 180)
 				(length 5.08)
-				(name "DSYSREF-"
+				(name "SYSREF-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -145335,7 +145335,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 35.56 -48.26 180)
 				(length 5.08)
 				(name "RBIAS"
@@ -145407,7 +145407,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at 35.56 -68.58 180)
 				(length 5.08)
 				(name "VREF"
@@ -145559,7 +145559,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin power_in line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "SVDD"
@@ -145577,7 +145577,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin power_in line
 				(at -5.08 -30.48 0)
 				(length 5.08)
 				(name "DRVDD"
@@ -145595,7 +145595,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin power_in line
 				(at -5.08 -33.02 0)
 				(length 5.08)
 				(name "DRVDD"
@@ -145613,7 +145613,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin power_in line
 				(at -5.08 -35.56 0)
 				(length 5.08)
 				(name "DRVDD"
@@ -145757,7 +145757,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin power_in line
 				(at 25.4 -22.86 180)
 				(length 5.08)
 				(name "DVDD"
@@ -145775,7 +145775,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at 25.4 -27.94 180)
 				(length 5.08)
 				(name "DVSS"
@@ -145793,7 +145793,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin power_in line
 				(at 25.4 -30.48 180)
 				(length 5.08)
 				(name "DVSS"

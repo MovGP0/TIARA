@@ -126,6 +126,13 @@ impl<'a> Circuit<'a> {
                 }
             };
             match part.trigger {
+                storage::Trigger::Hdl(cell) => {
+                    check("D", cell.data)?;
+                    check("clock", part.clock)?;
+                    if let Some(reset) = cell.reset {
+                        check("reset", reset.net)?;
+                    }
+                }
                 storage::Trigger::Transparent { data, .. } => {
                     check("D", data)?;
                     check("enable", part.clock)?;
@@ -581,11 +588,15 @@ fn run_network(
     for &net in schedule.sources.keys() {
         schedule.state.insert(net, schedule.resolved(net));
     }
-    for net in registers
-        .iter()
-        .flat_map(|part| part.outputs.into_iter().flatten())
-    {
-        schedule.state.insert(net, X);
+    for (part, memory) in registers.iter().zip(&mut schedule.memory) {
+        if let storage::Trigger::Hdl(cell) = part.trigger {
+            memory.target[0] = cell.initial;
+        }
+        for (net, initial) in part.outputs.into_iter().zip(memory.target) {
+            if let Some(net) = net {
+                schedule.state.insert(net, initial);
+            }
+        }
     }
     if let Some(debug) = &mut schedule.debug {
         debug.start(&circuit, &schedule.state)?;

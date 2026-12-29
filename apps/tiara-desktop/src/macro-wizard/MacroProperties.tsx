@@ -128,7 +128,7 @@ export function MacroProperties({ draft, onPreview, onApply, onCancel }: Props)
               aria-invalid={!!sourceError || !!current?.error} onChange={event => edit({ [hdl]: event.target.value })} />
           </label>
           {location && <button type="button" onClick={showDiagnostic}>Go to line {location[1]}, column {location[2]}</button>}
-          <p className="macro-wizard-hint">Keep the {hdl === "vhdl" ? "entity" : "module"} name, port names, directions and order.
+          <p className="macro-wizard-hint">Keep the {hdl === "vhdl" ? "entity" : "module"} name, port names, directions, vector ranges and order.
             {hdl === "verilog" && " Verilog names are case-sensitive."} Apply updates only this instance.
             Run Digital Timing Analysis to see the new waveforms.</p>
         </>}

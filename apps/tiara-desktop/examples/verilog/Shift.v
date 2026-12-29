@@ -1,0 +1,8 @@
+module Shift(input clk, rst, d, output reg [1:0] q);
+  always @(posedge clk or posedge rst) begin
+    if (rst)
+      q <= 2'b00;
+    else
+      q <= {q[0], d};
+  end
+endmodule

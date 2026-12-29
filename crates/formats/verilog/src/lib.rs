@@ -38,6 +38,43 @@ pub struct Port {
     pub electrical: bool,
 }
 
+impl Port {
+    /// Scalar names or the bits of one unsigned packed range, most significant
+    /// first. Ascending ranges retain their declared order and index origin.
+    ///
+    /// # Errors
+    /// Rejects unresolved dimensions, indices outside 0..=65535 and widths
+    /// beyond 64 bits. Parsing the original source itself remains lossless.
+    pub fn terminal_names(&self) -> Result<Vec<String>> {
+        let parts = tokens(&self.qualifiers, Verilog)?;
+        let Some(start) = parts.iter().position(|&s| matches!(s, "[" | "]")) else {
+            return Ok(vec![self.name.clone()]);
+        };
+        let ["[", a, ":", b, "]"] = &parts[start..] else {
+            return Err(invalid(
+                "Expected one literal Verilog packed range [left:right]",
+            ));
+        };
+        let index = |s: &str| {
+            s.parse::<u16>()
+                .map_err(|_| invalid("Expected a literal Verilog index in 0..=65535"))
+        };
+        let (a, b) = (index(a)?, index(b)?);
+        if a.abs_diff(b) >= 64 || self.name.len() > 128 {
+            return Err(invalid(
+                "Verilog vectors support up to 64 bits and 128-byte names",
+            ));
+        }
+        let mut names = (a.min(b)..=a.max(b))
+            .map(|i| format!("{}[{i}]", self.name))
+            .collect::<Vec<_>>();
+        if a > b {
+            names.reverse();
+        }
+        Ok(names)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Module {
     pub name: String,
@@ -238,6 +275,31 @@ impl Design {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn terminal_names_preserve_both_directions_and_single_bit_vectors() -> Result<()> {
+        let d = Design::parse(b"module m(input wire [4:3] D,E, input clk, output reg [0:2] Q, output [7:7] X);endmodule")?;
+        let names = d.modules()[0]
+            .ports
+            .iter()
+            .map(Port::terminal_names)
+            .collect::<Result<Vec<_>>>()?
+            .concat();
+        assert_eq!(
+            names,
+            [
+                "D[4]", "D[3]", "E[4]", "E[3]", "clk", "Q[0]", "Q[1]", "Q[2]", "X[7]"
+            ]
+        );
+        for invalid in ["[1:W]", "[64:0]", "[65536:65535]", "[3:0][1:0]", "[2]"] {
+            let source = format!("module m(input {invalid} a);endmodule");
+            let d = Design::parse(source.as_bytes())?;
+            assert!(
+                d.modules()[0].ports[0].terminal_names().is_err(),
+                "{invalid}"
+            );
+        }
+        Ok(())
+    }
     #[test]
     fn ansi_and_old_style_headers() -> Result<()> {
         let source=b"/*module bad*/ module m #(parameter W=2)(input wire [W-1:0] a,b,output reg y); initial $display(\"endmodule\"); endmodule\r\nmodule n(y,x); input x; output y; endmodule";

@@ -278,10 +278,25 @@ impl Interface {
         {
             return Err("Use a standalone digital Verilog module with input and output ports.");
         }
-        if module != unit.name || !unit.ports.iter().map(|p| &p.name).eq(&self.terminals) {
+        let mut directions = Vec::new();
+        let mut saved = self.terminals.iter();
+        for port in &unit.ports {
+            for name in port
+                .terminal_names()
+                .map_err(|_| "Invalid Verilog port range.")?
+            {
+                if saved.next() != Some(&name) {
+                    return Err(
+                        "Verilog port order or bit range differs from the saved macro interface.",
+                    );
+                }
+                directions.push(port.direction);
+            }
+        }
+        if module != unit.name || saved.next().is_some() {
             return Err("Verilog module or port order differs from the saved macro interface.");
         }
-        Ok(unit.ports.iter().map(|p| p.direction).collect())
+        Ok(directions)
     }
 
     fn vhdl_ports(
@@ -301,17 +316,31 @@ impl Interface {
         else {
             return Err("A VHDL macro needs one entity followed by its architecture.");
         };
+        let mut modes = Vec::new();
+        let mut saved = self.terminals.iter();
+        for port in ports {
+            for terminal in port
+                .terminal_names()
+                .map_err(|_| "Invalid VHDL port range.")?
+            {
+                if !saved
+                    .next()
+                    .is_some_and(|pin| terminal.eq_ignore_ascii_case(pin))
+                {
+                    return Err(
+                        "VHDL port order or bit range differs from the saved macro interface.",
+                    );
+                }
+                modes.push(port.mode);
+            }
+        }
         if !entity.eq_ignore_ascii_case(name)
             || !name.eq_ignore_ascii_case(target)
-            || self.terminals.len() != ports.len()
-            || !ports
-                .iter()
-                .zip(&self.terminals)
-                .all(|(port, saved)| port.name.eq_ignore_ascii_case(saved))
+            || saved.next().is_some()
         {
             return Err("VHDL entity or port order differs from the saved macro interface.");
         }
-        Ok(ports.iter().map(|p| p.mode).collect())
+        Ok(modes)
     }
 
     pub(crate) fn replace_hdl(&mut self, replacement: Arc<str>) -> Result<(), &'static str> {

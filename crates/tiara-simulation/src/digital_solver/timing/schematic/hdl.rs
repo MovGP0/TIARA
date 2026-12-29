@@ -1,6 +1,10 @@
 //! Elaborate embedded entities into the same event network as discrete gates.
 //! Circuit net numbers and hierarchical aliases are assigned first. Every
 //! invocation gets a disjoint range for local signals and intermediate values.
+use super::super::{
+    Low, X,
+    storage::{Clocked, Register, Trigger},
+};
 use super::{
     BTreeMap, BTreeSet, Delay, Gate, Network, TimedGate, Wired, digital, fixed_source,
     hierarchy::Scope, title,
@@ -10,6 +14,9 @@ use tiara_circuit::{
     macro_interface::Interface,
     schematic_document::{Document, Part},
 };
+
+#[cfg(test)]
+mod tests;
 
 #[derive(Default)]
 pub(super) struct Outputs {
@@ -129,6 +136,28 @@ impl Instances<'_> {
             self.network
                 .sources
                 .push(fixed_source(nets[output], level)?);
+        }
+        let language = Language::embedded(&interface.source)
+            .ok_or("Missing HDL source.")?
+            .0;
+        for reg in &design.registers {
+            self.network.registers.push(Register {
+                trigger: Trigger::Hdl(Clocked {
+                    language,
+                    data: nets[reg.data],
+                    rising: reg.rising,
+                    reset: reg.reset.map(|r| crate::hdl::Reset {
+                        net: nets[r.net],
+                        active_high: r.active_high,
+                        asynchronous: r.asynchronous,
+                        value: r.value,
+                    }),
+                    initial: if reg.initial_low { Low } else { X },
+                }),
+                clock: nets[reg.clock],
+                outputs: [Some(nets[reg.output]), None],
+                delay: Delay::default(),
+            });
         }
         for gate in &design.gates {
             let delay = if self.ideal { 0 } else { gate.delay_ps };

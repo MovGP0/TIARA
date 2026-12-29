@@ -12,6 +12,9 @@ pub const FORMAT: Format = Format {
 use std::io::Result;
 use tiara_hdl_syntax::{Language::Vhdl, fields, group, identifier, invalid, tokens};
 
+mod digital;
+pub use digital::{DigitalType, Element, VectorRange};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
     In,

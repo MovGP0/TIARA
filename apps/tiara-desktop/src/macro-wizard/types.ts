@@ -5,7 +5,7 @@ export interface MacroSource {
   token: string;
   file: string;
   text: string;
-  /** One flag per scalar port in declaration order, for the selected HDL only. */
+  /** One flag per scalar or expanded vector bit, in declaration order. */
   vhdlInputs?: boolean[];
   verilogInputs?: boolean[];
   choices: MacroChoice[];

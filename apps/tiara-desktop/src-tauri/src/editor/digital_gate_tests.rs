@@ -2,6 +2,10 @@ use super::*;
 use std::path::{Path, PathBuf};
 use tiara_core::diagram_persistence::tdr;
 
+#[cfg(feature = "desktop")]
+#[path = "digital_vector_tests.rs"]
+mod vectors;
+
 type Traces = BTreeMap<String, Vec<Transition>>;
 
 fn example(name: &str) -> PathBuf {

@@ -11,6 +11,7 @@ type Step = 0 | 1 | 2;
 const STEPS = ["Source", "Symbol", "Pins"] as const;
 const TITLES = ["Choose a source", "Choose a symbol", "Map the pins"] as const;
 const PREVIEW_DELAY = 150;
+const PIN_PAGE_SIZE = 24;
 
 function message(error: unknown): string
 {
@@ -54,6 +55,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
   const [shape, setShape] = useState<MacroShape | null>(null);
   const [search, setSearch] = useState("");
   const [pins, setPins] = useState<MacroPin[]>([]);
+  const [pinPageStart, setPinPageStart] = useState(0);
   const [preview, setPreview] = useState<{ key: string; data: ModelPreview | null; error: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -74,6 +76,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
   const terminals = entry?.terminals ?? [];
   const hdl = source?.vhdlInputs ? "vhdl" : source?.verilogInputs ? "verilog" : undefined;
   const inputs = source?.vhdlInputs ?? source?.verilogInputs;
+  const vectors = hdl && terminals.some(name => /(?:\(\d+\)|\[\d+\])$/.test(name));
   const excerpt = useMemo(() => {
     if (!source || source.schematic || !entry) return "";
     if (hdl) return source.text;
@@ -96,12 +99,13 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
 
   const trimmed = name.trim();
   const nameError = !entry ? "" : !trimmed ? "Enter a macro name." : /\s/.test(trimmed) ? "The macro name cannot contain spaces." : "";
-  const pinErrors = pins.map((pin, index) =>
+  const seen = new Set<string>();
+  const pinErrors = pins.map(pin =>
   {
     if (!generated) { return ""; }
     const key = pin.name.trim().toLowerCase();
     if (!key) { return "Enter a pin name."; }
-    if (pins.findIndex(other => other.name.trim().toLowerCase() === key) === index) { return ""; }
+    if (!seen.has(key)) { seen.add(key); return ""; }
     return hdl === "verilog" ? "Use a unique pin label. TIARA ignores case in labels. The Verilog port stays unchanged." : "Pin names must be unique.";
   });
   const permutation = pins.length === terminals.length && new Set(pins.map((pin) => pin.terminal)).size === terminals.length
@@ -125,6 +129,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
     setShape(null);
     setSearch("");
     setPins(chosen ? generatedPins(chosen.terminals, next.vhdlInputs ?? next.verilogInputs) : []);
+    setPinPageStart(0);
     setShapes(null);
     setPreview(null);
   }
@@ -200,6 +205,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
 
   function chooseShape(next: MacroShape | null)
   {
+    setPinPageStart(0);
     setShape(next);
     if (!next) { setPins(generatedPins(terminals, inputs)); return; }
     const key = (name: string) => hdl === "vhdl" ? name.toLowerCase() : name;
@@ -218,6 +224,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
 
   function move(row: number, offset: number)
   {
+    setPinPageStart(Math.floor((row + offset) / PIN_PAGE_SIZE) * PIN_PAGE_SIZE);
     setPins((current) =>
     {
       const target = row + offset;
@@ -261,7 +268,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
         </button>
       </div>;
     }
-    if (!source) { return <p className="macro-wizard-note">Browse for a VHDL design (.vhd or .vhdl), Verilog module (.v), scalar SystemVerilog module (.sv), SPICE model, ZIP or TIARA draft (.tsm).
+    if (!source) { return <p className="macro-wizard-note">Browse for a VHDL design (.vhd or .vhdl), Verilog module (.v), SystemVerilog module in the Verilog subset (.sv), SPICE model, ZIP or TIARA draft (.tsm).
       You can also use the current circuit with named Macro Pins or block terminals, or download a SPICE model.</p>; }
     return <>
       {!!source.members?.length && <label className="macro-wizard-stack">File in ZIP
@@ -288,6 +295,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
         </label>
         <p id={`${id}-name`} className={nameError ? "macro-wizard-problem" : "macro-wizard-hint"}>
           {nameError || (inputs ? portSummary() : `Terminals: ${entry.terminals.join(", ") || "none"}`)}</p>
+        {vectors && <p className="macro-wizard-hint">Each vector bit becomes a pin in the declared order, including ascending ranges.</p>}
         {!!entry.optionalTerminals?.length && <p className="macro-wizard-hint">
           Optional terminal defaults <code>{entry.optionalTerminals.map(([terminal, node]) => terminal + "=" + node).join(", ")}</code>
         </p>}
@@ -342,16 +350,27 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
   function pinPage()
   {
     const fixedSides = inputs && generated;
+    const invalid = pinErrors.findIndex(Boolean);
     const canMove = (row: number, next: number) => pins[next] && (!fixedSides || inputs[pins[row].terminal] === inputs[pins[next].terminal]);
     return <>
       <p className="macro-wizard-hint">{fixedSides
         ? "Move or swap pins within each side. Inputs connect on the left and outputs on the right."
         : <>{generated && "Move a row to change the symbol layout. "}Choosing another terminal swaps the two connections.</>}</p>
-      <div className="macro-wizard-pins">
+      {vectors && <p className="macro-wizard-hint">Each bit has its own pin. Renaming a pin keeps its assigned bit.</p>}
+      {pins.length > PIN_PAGE_SIZE && <div className="macro-pin-range">
+        <label>Pins <select aria-label="Pin range" value={pinPageStart} onChange={event => setPinPageStart(Number(event.target.value))}>
+          {Array.from({ length: Math.ceil(pins.length / PIN_PAGE_SIZE) }, (_, i) => i * PIN_PAGE_SIZE).map(start =>
+            <option key={start} value={start}>{start + 1}–{Math.min(start + PIN_PAGE_SIZE, pins.length)}</option>)}
+        </select> of {pins.length}</label>
+        {invalid >= 0 && <button type="button" className="macro-wizard-problem"
+          onClick={() => setPinPageStart(Math.floor(invalid / PIN_PAGE_SIZE) * PIN_PAGE_SIZE)}>Check pin {invalid + 1}</button>}
+      </div>}
+      <div className="macro-wizard-pins" key={pinPageStart}>
       <table aria-label="Pin mapping">
         <thead><tr><th scope="col">#</th><th scope="col">Pin</th><th scope="col">{hdl ? `${hdlNames[hdl]} port` : "Terminal"}</th>{generated && <th scope="col"><span className="macro-wizard-hidden">Order</span></th>}</tr></thead>
-        <tbody>{pins.map((pin, row) =>
+        <tbody>{pins.slice(pinPageStart, pinPageStart + PIN_PAGE_SIZE).map((pin, indexOnPage) =>
         {
+          const row = pinPageStart + indexOnPage;
           const label = `Pin ${row + 1}`;
           return <tr key={row}>
             <td>{row + 1}</td>

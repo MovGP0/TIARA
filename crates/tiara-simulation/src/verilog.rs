@@ -1,4 +1,4 @@
-//! Scalar Verilog modules for Digital Timing Analysis.
+//! Combinational and clocked Verilog modules for Digital Timing Analysis.
 //!
 //! The module header fixes terminal order for both styles of port declaration.
 //! Internal wires, constants and expression nodes have instance-local IDs.
@@ -9,24 +9,27 @@ use tiara_circuit::logic_gate::Logic;
 use tiara_format_verilog::{Direction, Module};
 use tiara_hdl_syntax::Language;
 
+mod clocked;
 mod expressions;
+mod vectors;
+use vectors::{Bus, Drive};
 mod timing;
 
 struct Parser<'s, 't> {
     source: &'s str,
     words: &'t [&'s str],
     design: Design,
-    nets: BTreeMap<String, usize>,
+    nets: BTreeMap<String, Bus>,
     instances: BTreeSet<&'s str>,
-    variables: BTreeSet<usize>,
     unit_ps: u64,
     precision_ps: u64,
+    unsized_literals: usize,
     locations: Locations,
     error_at: Option<Position>,
     declarations: Vec<Position>,
 }
 
-/// Compile one combinational module to the shared gate network. In the
+/// Compile one digital module to the shared gate network. In the
 /// absence of a timescale directive the unit is 1 ns and precision is 1 ps.
 ///
 /// # Errors
@@ -61,15 +64,16 @@ pub fn compile(source: &str) -> Result<Design, String> {
             ports: vec![],
             nets: 0,
             gates: vec![],
+            registers: vec![],
             constants: vec![],
             signals: vec![],
             statements: vec![],
         },
         nets: BTreeMap::new(),
         instances: BTreeSet::new(),
-        variables: BTreeSet::new(),
         unit_ps: 1000,
         precision_ps: 1,
+        unsized_literals: 0,
         locations,
         error_at: None,
         declarations: Vec::new(),
@@ -109,7 +113,7 @@ impl<'s> Parser<'s, '_> {
     }
     fn name(&mut self) -> Result<&'s str, String> {
         let name = self.peek();
-        let reserved="always and assign automatic begin buf bufif0 bufif1 case casex casez cell cmos config
+        let reserved="always always_ff always_comb and assign automatic begin buf bufif0 bufif1 case casex casez cell cmos config
         deassign default defparam design disable edge else end endcase endconfig endfunction endgenerate endmodule
         endprimitive endspecify endtable endtask event for force forever fork function generate genvar highz0 highz1
         if ifnone incdir include initial inout input instance integer join large liblist library localparam macromodule
@@ -129,94 +133,6 @@ impl<'s> Parser<'s, '_> {
         Ok(name)
     }
 
-    fn declare(&mut self, name: &str, pos: Position) -> Result<usize, String> {
-        let net = self.design.nets;
-        if self.instances.contains(name) || self.nets.insert(name.to_owned(), net).is_some() {
-            self.error_at = Some(pos);
-            return Err(format!("Duplicate declaration '{name}'."));
-        }
-        self.declarations.push(pos);
-        self.design.signals.push(Signal {
-            name: name.to_owned(),
-            net,
-        });
-        self.design.nets += 1;
-        Ok(net)
-    }
-
-    fn signal(&mut self) -> Result<usize, String> {
-        self.error_at = Some(self.locations.at(self.words));
-        let name = self.name()?;
-        let net = self
-            .nets
-            .get(name)
-            .copied()
-            .ok_or_else(|| format!("Undeclared Verilog signal '{name}'."))?;
-        self.error_at = None;
-        Ok(net)
-    }
-
-    fn target(&mut self) -> Result<usize, String> {
-        let start = self.locations.at(self.words);
-        let output = self.signal()?;
-        if let Some(port) = self.design.ports.get(output).filter(|p| p.input) {
-            self.error_at = Some(start);
-            return Err(format!("Cannot drive input '{}'.", port.name));
-        }
-        Ok(output)
-    }
-
-    fn header(&mut self, module: &Module) -> Result<bool, String> {
-        self.require("module")?;
-        self.name()?;
-        self.require("(")?;
-        if !(1..=512).contains(&module.ports.len()) {
-            return Err("Use between 1 and 512 Verilog ports.".into());
-        }
-        let ansi = matches!(self.peek(), "input" | "output");
-        for (index, port) in module.ports.iter().enumerate() {
-            if index > 0 {
-                self.require(",")?;
-            }
-            if ansi && (self.take("input") || self.take("output")) {
-                if port.qualifiers == "logic" {
-                    self.require("logic")?;
-                } else {
-                    self.take("wire");
-                }
-            }
-            if port.electrical
-                || port.direction == Direction::InOut
-                || !(matches!(port.qualifiers.as_str(), "" | "wire")
-                    || (ansi && port.qualifiers == "logic"))
-            {
-                return Err(format!(
-                    "Use scalar input or output wires for '{}'.",
-                    port.name
-                ));
-            }
-            let pos = self.locations.at(self.words);
-            let name = self.name()?;
-            if name != port.name {
-                return Err("Inconsistent Verilog port order.".into());
-            }
-            let net = self.declare(name, pos)?;
-            if port.qualifiers == "logic" && port.direction == Direction::Output {
-                self.variables.insert(net);
-            }
-            self.design.ports.push(Port {
-                name: port.name.clone(),
-                input: port.direction == Direction::Input,
-            });
-        }
-        self.require(")")?;
-        self.require(";")?;
-        if self.design.ports.iter().all(|p| p.input) {
-            return Err("Declare at least one Verilog output.".into());
-        }
-        Ok(ansi)
-    }
-
     fn parse(&mut self, module: &Module) -> Result<(), String> {
         if self.take("\x60timescale") {
             self.timescale()?;
@@ -227,55 +143,30 @@ impl<'s> Parser<'s, '_> {
             match self.peek() {
                 "input" | "output" if !ansi => {
                     self.words = &self.words[1..];
-                    self.take("wire");
+                    self.qualifiers()?;
                     self.name()?;
                     while self.take(",") {
                         self.name()?;
                     }
                 }
-                "wire" | "logic" => {
-                    let variable = self.take("logic");
-                    if !variable {
-                        self.require("wire")?;
-                    }
-                    loop {
-                        let pos = self.locations.at(self.words);
-                        let name = self.name()?;
-                        let output = self.declare(name, pos)?;
-                        if variable {
-                            self.variables.insert(output);
-                        }
-                        if self.take("=") {
-                            if variable {
-                                return Err("A logic initializer runs once. Use a continuous assign or the SystemVerilog Test Bench.".into());
-                            }
-                            self.assign(output, 0)?;
-                            self.design.statements.push(start.statement(output));
-                        }
-                        if !self.take(",") {
-                            break;
-                        }
-                        start = self.locations.at(self.words);
-                    }
+                "wire" | "logic" | "reg" => self.internal(start, ansi)?,
+                "always" | "always_ff" => {
+                    self.clocked()?;
+                    continue;
                 }
                 "always_comb" => {
                     self.require("always_comb")?;
-                    let output = self.target()?;
-                    if !self.variables.contains(&output) {
-                        return Err("Use a logic variable as the always_comb output.".into());
-                    }
+                    let output = self.target(Drive::Comb)?;
                     self.require("=")?;
-                    self.assign(output, 0)?;
-                    self.design.statements.push(start.statement(output));
+                    self.assign(&output, 0, start)?;
                 }
                 "assign" => {
                     self.take("assign");
                     let delay = self.delay()?;
                     loop {
-                        let output = self.target()?;
+                        let output = self.target(Drive::Continuous)?;
                         self.require("=")?;
-                        self.assign(output, delay)?;
-                        self.design.statements.push(start.statement(output));
+                        self.assign(&output, delay, start)?;
                         if !self.take(",") {
                             break;
                         }
@@ -287,7 +178,7 @@ impl<'s> Parser<'s, '_> {
                 }
                 other => {
                     return Err(format!(
-                        "Unsupported Verilog statement '{other}'. Use wire, assign or gate primitives."
+                        "Unsupported Verilog statement '{other}'. Use assign, gate primitives, always_comb or clocked always blocks."
                     ));
                 }
             }

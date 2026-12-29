@@ -30,6 +30,95 @@ fn definition() -> Interface {
 }
 
 #[test]
+fn vector_macro_preserves_declared_order_and_rejects_rebinding()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::{Export, Import, Tsm};
+    use tiara_circuit::schematic_document::{Point, Sheet, macro_properties::Edit};
+
+    let vhdl = "entity Buf is port(d:in bit_vector(2 downto 1); q:out bit_vector(0 to 1)); end; architecture logic of Buf is begin q <= d; end;";
+    let verilog = "module Buf(input [2:1] d,output [0:1] q); assign q=d; endmodule";
+    for (source, terminals, version, reversed) in [
+        (
+            Source::Vhdl {
+                entity: "Buf".into(),
+                source: vhdl.into(),
+            },
+            ["d(2)", "d(1)", "q(0)", "q(1)"],
+            50,
+            vhdl.replace("2 downto 1", "1 to 2"),
+        ),
+        (
+            Source::Verilog {
+                module: "Buf".into(),
+                source: verilog.into(),
+            },
+            ["d[2]", "d[1]", "q[0]", "q[1]"],
+            51,
+            verilog.replace("2:1", "1:2"),
+        ),
+    ] {
+        let interface = Interface {
+            source,
+            layout: Some([0, 2, 0, 2]),
+            terminals: terminals.map(str::to_owned).into(),
+            pins: [3, 2, 1, 0]
+                .into_iter()
+                .map(|terminal| PinBinding {
+                    name: format!("P{terminal}"),
+                    terminal,
+                })
+                .collect(),
+            ..definition()
+        };
+        let tiara_circuit::device_catalogue::Symbol::Block(block) = interface.symbol() else {
+            return Err("Missing block".into());
+        };
+        let mut sheet = Sheet::default();
+        let body = Document::default().with_macro_interface(interface.clone())?;
+        let id = sheet.place_macro(body, block.drawing()?.pins, Point::default())?;
+        let mut bytes = Vec::new();
+        Tsm.export(
+            &Macro {
+                circuit: sheet.project_document(),
+                ..Macro::default()
+            },
+            &mut bytes,
+        )?;
+        let loaded = Tsm.import(&bytes)?;
+        assert_eq!(
+            loaded
+                .circuit
+                .macro_body(id)
+                .and_then(Document::macro_interface),
+            Some(&interface)
+        );
+        let mut json: serde_json::Value = serde_json::from_slice(&bytes)?;
+        assert_eq!(json["version"], version);
+        json["circuit"]["macro_bodies"][0][1]["macro_interface"]["terminals"]
+            .as_array_mut()
+            .ok_or("Missing terminals")?
+            .swap(0, 1);
+        assert!(Tsm.import(&serde_json::to_vec(&json)?).is_err());
+        let mut sheet = Sheet::imported(loaded.circuit);
+        let previous = sheet.project_document();
+        let edit = Edit {
+            name: "Buffer".into(),
+            label: "U".into(),
+            parameters: String::new(),
+            shape: None,
+            embed: false,
+        };
+        assert!(
+            sheet
+                .edit_macro_properties_with_hdl(id, edit, Some(reversed.into()))
+                .is_err()
+        );
+        assert_eq!(sheet.project_document(), previous);
+    }
+    Ok(())
+}
+
+#[test]
 fn verilog_uses_version_51_and_preserves_case_sensitive_connections()
 -> Result<(), Box<dyn std::error::Error>> {
     use crate::{Export, Import, Tsm};

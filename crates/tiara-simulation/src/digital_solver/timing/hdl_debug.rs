@@ -1,5 +1,6 @@
 //! Record the scheduler's actual evaluations, including intermediate states
 //! which disappear when zero-delay changes collapse into one diagram tick.
+use super::storage::Assignment;
 use super::{BTreeMap, BTreeSet, Circuit, High, Low, PulseLevel, Wired, X, Z};
 use crate::hdl::{Design, Language};
 use serde::Serialize;
@@ -76,6 +77,7 @@ const MAX_CHANGES: usize = 200_000;
 pub(super) struct Recorder {
     trace: DebugTrace,
     outputs: BTreeMap<u32, (usize, usize)>,
+    resets: BTreeMap<u32, (usize, usize)>,
     named: BTreeSet<u32>,
     // Only zero-delay predecessors at the same tick contribute to depth.
     depth: BTreeMap<u32, (u64, usize)>,
@@ -94,6 +96,7 @@ impl Recorder {
                 changes: vec![],
             },
             outputs: BTreeMap::new(),
+            resets: BTreeMap::new(),
             named: BTreeSet::new(),
             depth: BTreeMap::new(),
             evaluating: None,
@@ -147,6 +150,20 @@ impl Recorder {
                 net,
             });
         }
+        for location in design
+            .registers
+            .iter()
+            .filter_map(|reg| reg.reset_statement)
+        {
+            let net = nets[location.output];
+            self.resets
+                .insert(net, (self.trace.modules.len(), statements.len()));
+            statements.push(Statement {
+                line: location.line,
+                column: location.column,
+                net,
+            });
+        }
         self.trace.modules.push(Module {
             path,
             name: design.entity.clone(),
@@ -185,15 +202,53 @@ impl Recorder {
     }
 
     pub fn evaluate(&mut self, gate: &Wired, now: u64, level: PulseLevel) -> Result<(), String> {
-        let delta = gate
-            .inputs
-            .iter()
+        self.record(gate.output, gate.inputs.iter(), now, level, false)
+    }
+
+    // Clocked assignments all see the same pre-drive change cursor. Only
+    // their clock/reset edges can cause a new delta at the current tick.
+    pub fn capture(
+        &mut self,
+        net: u32,
+        clock: u32,
+        branch: Assignment,
+        now: u64,
+        level: PulseLevel,
+        held: PulseLevel,
+    ) -> Result<(), String> {
+        let reset = match branch {
+            Assignment::Data => None,
+            Assignment::Reset(net) => Some(net),
+        };
+        self.record(
+            net,
+            std::iter::once(&clock).chain(reset.as_ref()),
+            now,
+            level,
+            reset.is_some(),
+        )?;
+        if held != level {
+            self.schedule(net, now, now);
+        }
+        self.evaluating = None;
+        Ok(())
+    }
+
+    fn record<'a>(
+        &mut self,
+        output: u32,
+        inputs: impl Iterator<Item = &'a u32>,
+        now: u64,
+        level: PulseLevel,
+        reset: bool,
+    ) -> Result<(), String> {
+        let delta = inputs
             .filter_map(|net| self.depth.get(net))
             .filter_map(|&(tick, depth)| (tick == now).then_some(depth))
             .max()
             .unwrap_or_default();
-        let statement_output = self.outputs.get(&gate.output);
-        self.evaluating = Some((gate.output, delta + usize::from(statement_output.is_some())));
+        let statement_output = if reset { &self.resets } else { &self.outputs }.get(&output);
+        self.evaluating = Some((output, delta + usize::from(statement_output.is_some())));
         if let Some(&(module, statement)) = statement_output {
             if self.trace.events.len() >= 100_000 {
                 return Err(LIMIT.into());
@@ -212,7 +267,7 @@ impl Recorder {
     }
 
     // Called only for a newly scheduled edge, never for a retained, cancelled
-    // or out-of-window transition. Register outputs have no HDL statement.
+    // or out-of-window transition.
     pub fn schedule(&mut self, net: u32, now: u64, due: u64) {
         let Some((_, depth)) = self.evaluating.filter(|&(output, _)| output == net) else {
             return;

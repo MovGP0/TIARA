@@ -33,6 +33,8 @@
 .macro-wizard-matches label:has(:checked) { background: var(--accent-soft); color: var(--accent-bright); }
 .macro-wizard-matches small { margin-left: 6px; font-size: 11px; }
 .macro-wizard-pins { max-height: 340px; overflow: auto; border: 1px solid var(--line); border-radius: 5px; }
+.macro-pin-range { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.macro-pin-range select { padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--raised); color: var(--text); }
 .macro-wizard-pins table { width: 100%; border-collapse: collapse; }
 .macro-wizard-pins th { position: sticky; top: 0; padding: 5px 6px; text-align: left; font-weight: 500; color: var(--muted); background: var(--raised); }
 .macro-wizard-pins td { padding: 3px 6px; border-top: 1px solid var(--line); vertical-align: top; }

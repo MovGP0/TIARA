@@ -1,4 +1,4 @@
-//! Combinational VHDL for Digital Timing Analysis.
+//! Vector and scalar VHDL for Digital Timing Analysis.
 //!
 //! The first nets are the entity ports in declaration order. The remaining
 //! nets are private to each instance. Delays belong to signal assignments,
@@ -6,36 +6,27 @@
 
 pub use crate::hdl::{Design, Gate, Port};
 use crate::hdl::{Locations, Position, Signal};
-use std::collections::BTreeMap;
-use tiara_format_vhdl::{Mode, Unit};
+use std::collections::{BTreeMap, BTreeSet};
+use tiara_format_vhdl::{DigitalType, Element as Scalar, Mode, Unit};
 use tiara_hdl_syntax::{Language, group};
 
 mod expressions;
+mod process;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Scalar {
-    Bit,
-    Logic,
-}
+const MAX_NETS: usize = 32_768;
 
-impl Scalar {
-    fn parse(name: &str) -> Result<Self, String> {
-        match name.to_ascii_lowercase().as_str() {
-            "bit" => Ok(Self::Bit),
-            "std_logic" => Ok(Self::Logic),
-            _ => Err(format!(
-                "Unsupported VHDL type '{name}'. Use scalar bit or std_logic."
-            )),
-        }
-    }
+#[derive(Clone, Copy)]
+struct Declaration {
+    first: usize,
+    ty: DigitalType,
 }
 
 struct Parser<'s, 't> {
     source: &'s str,
     words: &'t [&'s str],
     design: Design,
-    names: BTreeMap<String, usize>,
-    types: Vec<Scalar>,
+    names: BTreeMap<String, Declaration>,
+    remaining_bits: usize,
     declarations: Vec<Position>,
     locations: Locations,
     error_at: Option<Position>,
@@ -51,8 +42,15 @@ pub fn compile(source: &str) -> Result<Design, String> {
         return Err("VHDL source exceeds 256 KiB.".into());
     }
     let words = crate::hdl::tokens(source, Language::Vhdl)?;
-    if words.len() > 32_768 || words.iter().any(|word| word.len() > 128) {
-        return Err("VHDL source exceeds 32768 tokens or 128 bytes per token.".into());
+    if words.len() > 32_768
+        || words
+            .iter()
+            .any(|word| word.len() > if word.starts_with('"') { 514 } else { 128 })
+    {
+        return Err(
+            "VHDL source exceeds 32768 tokens, 128 bytes per identifier or 512 bits per literal."
+                .into(),
+        );
     }
     let mut parser = Parser {
         source,
@@ -62,12 +60,13 @@ pub fn compile(source: &str) -> Result<Design, String> {
             ports: Vec::new(),
             nets: 0,
             gates: Vec::new(),
+            registers: Vec::new(),
             constants: Vec::new(),
             signals: Vec::new(),
             statements: Vec::new(),
         },
         names: BTreeMap::new(),
-        types: Vec::new(),
+        remaining_bits: 4 * MAX_NETS,
         declarations: Vec::new(),
         locations: Locations::new(source, &words),
         error_at: None,
@@ -142,20 +141,33 @@ impl<'s> Parser<'s, '_> {
                 }
             }
             self.require(":")?;
-            let ty = Scalar::parse(self.peek())?;
-            self.words = &self.words[1..];
-            self.require(";")?;
+            let end = self
+                .words
+                .iter()
+                .position(|&w| w == ";")
+                .ok_or("Missing ';' after signal type.")?;
+            let ty = DigitalType::parse(&self.words[..end]).map_err(|why| why.to_string())?;
+            self.words = &self.words[end + 1..];
             for (pos, name) in names {
                 self.declare(name, ty, pos)?;
             }
         }
         self.require("begin")?;
+        let mut labels = BTreeSet::new();
         while !self.take("end") {
-            let target = self.peek();
-            if target.eq_ignore_ascii_case("process") {
-                return Err("Processes are unsupported. Use concurrent signal assignments.".into());
+            if self.words.get(1) == Some(&":") {
+                let label = self.name()?;
+                if !labels.insert(label.to_ascii_lowercase()) {
+                    return Err(format!("Duplicate process label '{label}'."));
+                }
+                self.require(":")?;
+                self.require("process")?;
+                self.process(Some(label))?;
+            } else if self.take("process") {
+                self.process(None)?;
+            } else {
+                self.assignment()?;
             }
-            self.assignment()?;
         }
         self.take("architecture");
         self.take(arch);
@@ -233,11 +245,18 @@ impl<'s> Parser<'s, '_> {
                     ));
                 }
             };
-            self.declare(&port.name, Scalar::parse(&port.subtype_and_default)?, pos)?;
-            self.design.ports.push(Port {
-                name: port.name.clone(),
-                input,
-            });
+            let ty = port.digital_type().map_err(|why| why.to_string())?;
+            if self.design.ports.len() + ty.width() > 512 {
+                return Err("A VHDL macro can have at most 512 terminals.".into());
+            }
+            let first = self.design.nets;
+            self.declare(&port.name, ty, pos)?;
+            for signal in &self.design.signals[first..] {
+                self.design.ports.push(Port {
+                    name: signal.name.clone(),
+                    input,
+                });
+            }
         }
         if self.design.ports.iter().all(|p| p.input) {
             return Err("Declare at least one output port.".into());
@@ -246,30 +265,41 @@ impl<'s> Parser<'s, '_> {
         Ok(())
     }
 
-    fn declare(&mut self, name: &str, ty: Scalar, pos: Position) -> Result<(), String> {
+    fn declare(&mut self, name: &str, ty: DigitalType, pos: Position) -> Result<(), String> {
+        if self.design.nets + ty.width() > MAX_NETS {
+            return Err("VHDL design exceeds 32768 expanded nets.".into());
+        }
         if self
             .names
-            .insert(name.to_ascii_lowercase(), self.design.nets)
+            .insert(
+                name.to_ascii_lowercase(),
+                Declaration {
+                    first: self.design.nets,
+                    ty,
+                },
+            )
             .is_some()
         {
             self.error_at = Some(pos);
             return Err(format!("Duplicate signal '{name}'."));
         }
-        self.design.signals.push(Signal {
-            name: name.to_owned(),
-            net: self.design.nets,
-        });
-        self.design.nets += 1;
-        self.types.push(ty);
-        self.declarations.push(pos);
+        for terminal in ty.terminal_names(name).map_err(|why| why.to_string())? {
+            self.design.signals.push(Signal {
+                name: terminal,
+                net: self.design.nets,
+            });
+            self.design.nets += 1;
+            self.declarations.push(pos);
+        }
         Ok(())
     }
 
-    fn lookup(&self, name: &str) -> Result<usize, String> {
-        self.names
-            .get(&name.to_ascii_lowercase())
-            .copied()
-            .ok_or_else(|| format!("Unknown VHDL signal '{name}'."))
+    fn charge(&mut self, width: usize) -> Result<(), String> {
+        self.remaining_bits = self
+            .remaining_bits
+            .checked_sub(width)
+            .ok_or("VHDL vector expansion exceeds 131072 bits of operands.")?;
+        Ok(())
     }
 }
 

@@ -19,6 +19,28 @@ fn gate(logic: Logic, inputs: &[u32], output: u32, rise_ps: u64, fall_ps: u64) -
     }
 }
 
+#[test]
+fn verilog_arithmetic_propagates_one_unknown_to_the_entire_word() -> Result<(), String> {
+    let design = crate::verilog::compile(
+        "module sum(input [2:0] a, b, output [2:0] y); assign y=a+b; endmodule",
+    )?;
+    for unknown in [X, Z] {
+        for index in 0..6 {
+            let mut values = vec![Low; design.nets];
+            values[index] = unknown;
+            for &(id, value) in &design.constants {
+                values[id] = value.into();
+            }
+            for node in &design.gates {
+                values[node.output] =
+                    super::gate_level(node.logic, node.inputs.iter().map(|&i| values[i]));
+            }
+            assert_eq!(values[6..9], [X; 3]);
+        }
+    }
+    Ok(())
+}
+
 fn signal(net: u32, states: &[(u64, bool)]) -> Signal {
     Signal {
         net,

@@ -1,6 +1,153 @@
 use super::*;
 
 #[test]
+fn packed_arithmetic_wraps_in_both_directions_and_respects_precedence() -> Result<(), String> {
+    let m = compile(
+        "module arithmetic(input [0:2] a,input [2:0] b,output [2:0] sum,diff,parity);
+        assign sum=a+b, diff=a-b, parity=3'b101 ^ a+b; endmodule",
+    )?;
+    let bits = |word: u8| [4, 2, 1].map(|mask| word & mask != 0);
+    for a in 0u8..8 {
+        for b in 0u8..8 {
+            let out = evaluate(&m, &[bits(a), bits(b)].concat())?;
+            assert_eq!(out[6..9], bits(a + b));
+            assert_eq!(out[9..12], bits(a.wrapping_sub(b)));
+            assert_eq!(out[12..15], bits(5 ^ (a + b)));
+        }
+    }
+    for expr in ["d+1", "(1)+d", "d-(0)", "d+1'b1"] {
+        let source =
+            format!("module bad(input [1:0] d, output [1:0] q); assign q={expr}; endmodule");
+        assert!(compile(&source).is_err(), "Accepted {expr}");
+    }
+    Ok(())
+}
+
+#[test]
+fn clocked_shift_preserves_packed_order_reset_and_debug_positions() -> Result<(), String> {
+    let m = compile(
+        "module Shift(input clk, rst_n, d, output reg [3:0] q);
+      always @(negedge rst_n or posedge clk) begin
+        if (!rst_n) q <= 4'b10_01;
+        else q <= {q[2:0],d};
+      end
+    endmodule",
+    )?;
+    assert_eq!(
+        m.ports.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(),
+        ["clk", "rst_n", "d", "q[3]", "q[2]", "q[1]", "q[0]"]
+    );
+    assert_eq!(m.registers.len(), 4);
+    assert_eq!(m.statements.len(), 4);
+    assert!(m.gates.is_empty());
+    for (i, reg) in m.registers.iter().enumerate() {
+        assert_eq!((reg.clock, reg.rising, reg.initial_low), (0, true, false));
+        assert_eq!((reg.output, reg.data), (3 + i, [4, 5, 6, 2][i]));
+        let reset = reg.reset.ok_or("Missing async reset")?;
+        assert_eq!(
+            (reset.net, reset.active_high, reset.asynchronous),
+            (1, false, true)
+        );
+        assert_eq!(reset.value, i == 0 || i == 3);
+        let at = reg.reset_statement.ok_or("Missing reset location")?;
+        assert_eq!((at.line, at.output), (3, reg.output));
+        assert_eq!(
+            (m.statements[i].line, m.statements[i].output),
+            (4, reg.output)
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn ascending_bus_individual_updates_share_one_synchronous_reset() -> Result<(), String> {
+    let m = compile(
+        "module swap(input logic clk,reset,output logic [5:6] q);
+      always_ff @(negedge clk)
+        if (reset == 1'b1) begin
+          q[5] <= 0;
+          q[6] <= 1;
+        end else begin
+          q[6] <= q[5];
+          q[5] <= q[6];
+        end
+    endmodule",
+    )?;
+    assert_eq!(m.ports[2].name, "q[5]");
+    assert_eq!(m.ports[3].name, "q[6]");
+    assert_eq!(m.registers.len(), 2);
+    for (i, reg) in m.registers.iter().enumerate() {
+        assert!(!reg.rising);
+        assert_eq!((reg.output, reg.data), (3 - i, 2 + i));
+        let reset = reg.reset.ok_or("Missing sync reset")?;
+        assert!(!reset.asynchronous && reset.active_high);
+        assert_eq!(reset.value, i == 0);
+        assert_eq!(reg.reset_statement.ok_or("Missing position")?.line, 5 - i);
+    }
+    Ok(())
+}
+
+#[test]
+fn non_ansi_register_and_packed_wire_assignments_keep_the_leftmost_bit_first() -> Result<(), String>
+{
+    let m = compile(
+        "module carry(q,d,clk);
+        input clk; input [1:0] d; output [7:8] q; reg [7:8] q;
+        always @(posedge clk) q <= d;
+    endmodule",
+    )?;
+    assert_eq!(m.registers.len(), 2);
+    for (i, reg) in m.registers.iter().enumerate() {
+        assert_eq!((reg.clock, reg.data, reg.output), (4, i + 2, i));
+        assert!(reg.reset.is_none() && reg.reset_statement.is_none());
+    }
+    let m = compile(
+        "module combine(input [0:3] a, output wire [5:2] y, output out);
+      wire [1:0] t = a[1:2] ^ 2'b10;
+      assign y[5:4] = {a[3],a[0]}, y[3:2] = t;
+      and gate(out,y[5],a[1]);
+    endmodule",
+    )?;
+    for word in 0..16 {
+        let bits = [8, 4, 2, 1].map(|mask| word & mask != 0);
+        let out = evaluate(&m, &bits)?;
+        assert_eq!(
+            out[4..9],
+            [bits[3], bits[0], !bits[1], bits[2], bits[3] && bits[1]]
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn reject_ambiguous_ranges_widths_edges_and_overlapping_drivers() {
+    let source = "module m(input clk,r,d,output reg [1:0] q);
+        always @(posedge clk or negedge r) if (!r) q<=2'h0; else q<={q[0],d}; endmodule";
+    for (before, after) in [
+        ("[1:0]", "[W:0]"),
+        ("[1:0]", "[65:0]"),
+        ("[1:0]", "[1:0][1:0]"),
+        ("output reg", "output wire"),
+        ("posedge clk", "clk"),
+        ("!r", "r"),
+        ("!r", "!d"),
+        ("or negedge r", "or posedge d or negedge r"),
+        ("2'h0", "1'b0"),
+        ("2'h0", "2'bxx"),
+        ("2'h0", "2'd4"),
+        ("{q[0],d}", "q[0:1]"),
+        ("{q[0],d}", "d"),
+        ("q[0]", "q[2]"),
+        ("q[0]", "q[d]"),
+        ("q<=", "q="),
+        ("endmodule", "always @(posedge clk) q[1]<=d; endmodule"),
+    ] {
+        let bad = source.replace(before, after);
+        assert!(compile(&bad).is_err(), "Accepted {bad}");
+    }
+}
+
+#[test]
 fn driver_errors_point_to_the_assignment_or_declaration() {
     assert!(
         compile("// hello\r\n  /* unterminated")

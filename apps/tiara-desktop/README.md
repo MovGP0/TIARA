@@ -337,9 +337,15 @@ for port mapping, per-instance edits and supported combinational logic.
 Try [CompareAdders.tsm](examples/verilog/CompareAdders.tsm) with the same
 end time to compare Verilog and VHDL on shared inputs. Double-click an HDL
 instance to edit its embedded code. The wizard accepts a standalone
-[Verilog module](examples/verilog/HalfAdder.v), with scalar ports, continuous
+[Verilog module](examples/verilog/HalfAdder.v), with digital ports, continuous
 assignments and logic gate primitives. The [Verilog walkthrough](https://github.com/MovGP0/TIARA/wiki/Editor-verilog-macros)
 shows how to compare the timed outputs and change a single propagation delay.
+
+For clocked logic, try [Capture.vhd](examples/vhdl/Capture.vhd) or
+[Shift.v](examples/verilog/Shift.v). The wizard lists one terminal per bit
+in declaration order. Rename pins or swap assignments in **Map the pins**.
+The [register walkthrough](https://github.com/MovGP0/TIARA/wiki/Editor-clocked-macros)
+shows which bits to probe and how to check edge capture and asynchronous reset.
 
 Check **Analysis → Enable HDL Debugger** and rerun Digital Timing Analysis
 to step through the recorded VHDL and Verilog assignments. The
@@ -356,9 +362,16 @@ reports immediate assertion results and opens digital timing diagrams.
 The [walkthrough](https://github.com/MovGP0/TIARA/wiki/Editor-system-verilog)
 explains timing, supported statements, limits and file handling.
 
-The macro wizard also accepts single scalar combinational modules such as
-[PairSum.sv](examples/system-verilog/PairSum.sv). Keep vector ports,
-clocked processes and procedural stimuli in the standalone bench.
+The macro wizard accepts a single digital module in the supported Verilog
+subset, including [PairSum.sv](examples/system-verilog/PairSum.sv), packed
+ports and edge-sensitive `always_ff` assignments. Keep procedural stimuli
+and assertions in the standalone bench.
+
+Open [CounterPair.tsm](examples/system-verilog/CounterPair.tsm) and run
+Digital Timing Analysis to `66n`. Both copies of
+[CounterModel.sv](examples/system-verilog/CounterModel.sv) should count to
+six. Change the second increment to `3'd2` and rerun to see it wrap to four
+while the first counter still reaches six.
 
 ### Keeping digital timing in a macro
 

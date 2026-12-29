@@ -1,5 +1,7 @@
 use super::*;
 
+mod vectors;
+
 #[test]
 fn cyclic_driver_points_to_the_assignment() {
     assert!(
@@ -191,7 +193,7 @@ fn diagnostics_reject_unsupported_or_malformed_designs() {
     let valid = with_body("z <= p;");
     for (old, new) in [
         ("p, q", "p, P"),
-        ("out bit", "out bit_vector(2 downto 0)"),
+        ("out bit", "out bit_vector(2 to 0)"),
         ("out bit", "out std_logic"),
         ("in bit", "inout bit"),
         ("of Pair", "of Other"),

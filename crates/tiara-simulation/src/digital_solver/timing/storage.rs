@@ -1,7 +1,11 @@
 //! Edge-triggered and transparent storage. Keep logical state separate from the delayed
 //! output pins. A short pulse can be cancelled on one output but not the other.
 use super::{BTreeMap, Circuit, Delay, High, Low, PulseLevel, Schedule, X, Z};
+use crate::hdl::{Language, Reset};
 use tiara_circuit::schematic_file::digital::DFlipFlop;
+
+#[cfg(test)]
+mod tests;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Inputs {
@@ -46,6 +50,7 @@ pub(super) const LATCH_ENABLE: Delay = Delay {
 
 #[derive(Clone, Copy)]
 pub(super) enum Trigger {
+    Hdl(Clocked),
     Edge {
         inputs: Inputs,
         clear: u32,
@@ -55,6 +60,68 @@ pub(super) enum Trigger {
         data: u32,
         enable_delay: Delay,
     },
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct Clocked {
+    pub language: Language,
+    pub data: u32,
+    pub rising: bool,
+    pub reset: Option<Reset<u32>>,
+    pub initial: PulseLevel,
+}
+
+impl Clocked {
+    // Verilog also defines transitions into and out of X/Z as edges.
+    // VHDL rising_edge and falling_edge require two known levels.
+    const fn edge(self, previous: PulseLevel, next: PulseLevel, rising: bool) -> bool {
+        let pair = if rising {
+            (previous, next)
+        } else {
+            (next, previous)
+        };
+        matches!(pair, (Low, High))
+            || matches!(self.language, Language::Verilog)
+                && matches!(pair, (Low, X | Z) | (X | Z, High))
+    }
+
+    fn capture(
+        self,
+        memory: &mut Memory,
+        clock: PulseLevel,
+        nets: &BTreeMap<u32, PulseLevel>,
+    ) -> Option<Assignment> {
+        let edge = self.edge(memory.clock, clock, self.rising);
+        memory.clock = clock;
+        if let Some(reset) = self.reset {
+            let level = nets[&reset.net];
+            let active = level == if reset.active_high { High } else { Low };
+            let previous = memory.first.level;
+            memory.first.level = level;
+            let direct = reset.asynchronous
+                && match self.language {
+                    Language::Verilog => self.edge(previous, level, reset.active_high),
+                    Language::Vhdl => active && previous != level,
+                };
+            if !edge && !direct {
+                return None;
+            }
+            if active {
+                memory.target[0] = if reset.value { High } else { Low };
+                return Some(Assignment::Reset(reset.net));
+            }
+        } else if !edge {
+            return None;
+        }
+        memory.target[0] = nets[&self.data];
+        Some(Assignment::Data)
+    }
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum Assignment {
+    Data,
+    Reset(u32),
 }
 
 pub(super) struct Register {
@@ -111,7 +178,7 @@ pub(super) struct Memory {
     direct_since: [Option<u64>; 2],
     first: Sample,
     second: Sample,
-    target: [PulseLevel; 2],
+    pub(super) target: [PulseLevel; 2],
     delay: Delay,
 }
 
@@ -161,6 +228,7 @@ impl Memory {
     fn sample(&mut self, part: &Register, nets: &BTreeMap<u32, PulseLevel>, now: u64) {
         self.delay = part.delay;
         let (inputs, clear, preset) = match part.trigger {
+            Trigger::Hdl(_) => unreachable!("HDL drivers sample the common pre-update state"),
             Trigger::Edge {
                 inputs,
                 clear,
@@ -260,7 +328,23 @@ impl Schedule<'_> {
             // Every stage observes the same snapshot, including on an
             // ideal shift register. Only publish outputs after sampling.
             for (part, memory) in circuit.registers.iter().zip(&mut self.memory) {
-                memory.sample(part, &self.state, now);
+                if let Trigger::Hdl(cell) = part.trigger {
+                    if let Some(branch) = cell.capture(memory, self.state[&part.clock], &self.state)
+                        && let Some(debug) = &mut self.debug
+                        && let Some(net) = part.outputs[0]
+                    {
+                        debug.capture(
+                            net,
+                            part.clock,
+                            branch,
+                            now,
+                            memory.target[0],
+                            self.state[&net],
+                        )?;
+                    }
+                } else {
+                    memory.sample(part, &self.state, now);
+                }
             }
             let mut changed = false;
             for (index, part) in circuit.registers.iter().enumerate() {

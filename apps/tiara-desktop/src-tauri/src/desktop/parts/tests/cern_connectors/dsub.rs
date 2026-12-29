@@ -9,6 +9,8 @@ use std::path::Path;
 use tiara_parts::drawing::{Drawing, Fill, Geometry};
 
 const MOUNT_RADIUS: i32 = 317_500;
+mod stacked;
+
 const NAMES: &[&str] = &[
     "Connector D-sub 100 Female",
     "Connector D-sub 100 Female [alt]",
@@ -136,7 +138,7 @@ fn is_mark(geometry: &Geometry, solid: bool, contact: Contact, kind: Kind) -> bo
     }
 }
 
-fn check_two_rows(body: &Drawing, count: i32, kind: Kind, at: &str) {
+fn check_two_rows(body: &Drawing, count: i32, kind: Kind, at: &str, port: Option<char>) {
     let graphics = &body.artwork.graphics;
     let mid_y = -(count + 1) * 1_270_000;
     let span = (count - 1) * 860_000;
@@ -160,10 +162,15 @@ fn check_two_rows(body: &Drawing, count: i32, kind: Kind, at: &str) {
                 pad
             } else {
                 let row = 2 * index + 1 + i32::from(width == count / 2);
-                if male { count + 1 - row } else { row }
+                if male && (port.is_none() || at.contains('+')) {
+                    count + 1 - row
+                } else {
+                    row
+                }
             };
+            let terminal = port.map_or_else(|| number.clone(), |p| format!("{p}{pad}"));
             assert_eq!(
-                body.terminal(&number).map(|p| p.position_nm),
+                body.terminal(&terminal).map(|p| p.position_nm),
                 Some([-LENGTH, -PITCH * position]),
                 "{at} terminal {number}"
             );
@@ -175,7 +182,14 @@ fn check_two_rows(body: &Drawing, count: i32, kind: Kind, at: &str) {
     }
 }
 
-fn check_artwork(body: &Drawing, contacts: &[Contact], mounts: &[[i32; 2]], kind: Kind, at: &str) {
+fn check_artwork(
+    body: &Drawing,
+    contacts: &[Contact],
+    mounts: &[[i32; 2]],
+    kind: Kind,
+    at: &str,
+    port: Option<char>,
+) {
     let graphics = &body.artwork.graphics;
     let line = |dashed: bool, from: [i32; 2], to: [i32; 2]| {
         graphics.iter().any(|g| {
@@ -236,7 +250,8 @@ fn check_artwork(body: &Drawing, contacts: &[Contact], mounts: &[[i32; 2]], kind
     if at.starts_with("Connector D-sub ")
         && let Ok(count @ (9 | 15 | 25 | 37)) = i32::try_from(contacts.len())
     {
-        check_two_rows(body, count, kind, at);
+        check_two_rows(body, count, kind, at, port);
+        expected += usize::from(port.is_some());
         expected += 8 + 2 * contacts.len();
     }
     assert_eq!(graphics.len(), expected, "{at} graphics");
@@ -266,7 +281,7 @@ fn check_body(body: &Drawing, signals: usize, kind: Kind, at: &str) -> Result<Ve
         }
         pads.push(pad);
     }
-    check_artwork(body, &contacts, &mounts, kind, at);
+    check_artwork(body, &contacts, &mounts, kind, at, None);
     Ok(pads)
 }
 

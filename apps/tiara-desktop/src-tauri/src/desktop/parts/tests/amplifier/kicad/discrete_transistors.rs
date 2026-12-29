@@ -414,7 +414,7 @@ fn has_tab_link(component: &Component, name: &str, style: u16) -> bool {
 }
 
 #[test]
-fn bc_transistors_keep_pinout_polarity_and_package_ratings() -> Result<(), String> {
+fn bc_and_power_transistors_keep_pinout_polarity_and_package_ratings() -> Result<(), String> {
     let path = super::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../libraries/kicad/Transistor_BJT.kicad_sym");
     let items = super::files::load(&path, None)?;
@@ -441,6 +441,32 @@ fn bc_transistors_keep_pinout_polarity_and_package_ratings() -> Result<(), Strin
             "BEC",
             -1,
         ),
+        (
+            &[
+                "BD135", "BD137", "BD139", "BD233", "BD235", "BD237", "BD433", "BD435", "BD437",
+                "BD439", "BD441",
+            ][..],
+            "ECB",
+            1,
+        ),
+        (
+            &[
+                "BD136", "BD138", "BD140", "BD234", "BD236", "BD238", "BD434", "BD436", "BD438",
+                "BD440", "BD442",
+            ][..],
+            "ECB",
+            -1,
+        ),
+        (
+            &["BD909", "BD911", "TIP41", "TIP41A", "TIP41B", "TIP41C"][..],
+            "BCE",
+            1,
+        ),
+        (
+            &["BD910", "BD912", "TIP42", "TIP42A", "TIP42B", "TIP42C"][..],
+            "BCE",
+            -1,
+        ),
     ] {
         for &name in names {
             let component = items
@@ -457,10 +483,45 @@ fn bc_transistors_keep_pinout_polarity_and_package_ratings() -> Result<(), Strin
             }
             check_pads(component, name, roles);
             check_bipolar(component, name, polarity);
-            check_bc_rating(component, name, roles);
+            if name.starts_with("BC") {
+                check_bc_rating(component, name, roles);
+            } else {
+                check_power_metadata(component, name, roles, polarity > 0);
+            }
         }
     }
     Ok(())
+}
+
+fn check_power_metadata(component: &Component, name: &str, roles: &str, npn: bool) {
+    assert_eq!(component.field("Value"), name, "{name}");
+    if name == "BD912" {
+        assert_eq!(
+            component.field("Description"),
+            "15A, Silicon Power PNP Transistors, TO-220",
+            "{name}"
+        );
+    }
+    let footprint = if roles == "ECB" {
+        "Package_TO_SOT_THT:TO-126-3_Vertical"
+    } else {
+        "Package_TO_SOT_THT:TO-220-3_Vertical"
+    };
+    assert_eq!(component.field("Footprint"), footprint, "{name}");
+    let family = match (name.get(..4).unwrap_or_default(), npn) {
+        ("BD13" | "BD14", true) => "/bd139-d.pdf",
+        ("BD13" | "BD14", false) => "/bd140-d.pdf",
+        ("BD23", true) => "/BD233,235,237.pdf",
+        ("BD23", false) => "/bd238-d.pdf",
+        ("BD43" | "BD44", _) => "/BD434_42.pdf",
+        ("TIP4", true) => "pdf_id=tip41.PDF",
+        ("TIP4", false) => "pdf_id=TIP42.PDF",
+        ("BD90" | "BD91", _) => "/bd911.pdf",
+        _ => panic!("missing datasheet check for {name}"),
+    };
+    let sheet = component.field("Datasheet");
+    assert!(sheet.starts_with("https://"), "{name}");
+    assert!(sheet.ends_with(family), "{name}");
 }
 
 fn check_bc_rating(component: &Component, name: &str, roles: &str) {

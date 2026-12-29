@@ -9273,7 +9273,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/internet/com/TECHNICAL_RESOURCES/TECHNICAL_LITERATURE/DATASHEET/CD00001225.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bd139-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9357,7 +9357,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/internet/com/TECHNICAL_RESOURCES/TECHNICAL_LITERATURE/DATASHEET/CD00001225.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bd140-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9441,7 +9441,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/internet/com/TECHNICAL_RESOURCES/TECHNICAL_LITERATURE/DATASHEET/CD00001225.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bd139-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9525,7 +9525,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/internet/com/TECHNICAL_RESOURCES/TECHNICAL_LITERATURE/DATASHEET/CD00001225.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bd140-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9609,7 +9609,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/internet/com/TECHNICAL_RESOURCES/TECHNICAL_LITERATURE/DATASHEET/CD00001225.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bd139-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9693,7 +9693,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/internet/com/TECHNICAL_RESOURCES/TECHNICAL_LITERATURE/DATASHEET/CD00001225.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bd140-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9861,7 +9861,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.electronica-pt.com/datasheets/bd/BD234.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bd238-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10029,7 +10029,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.electronica-pt.com/datasheets/bd/BD234.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bd238-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10197,7 +10197,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.electronica-pt.com/datasheets/bd/BD234.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bd238-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10953,7 +10953,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bd433_42.pdf"
+		(property "Datasheet" "https://www.cdil.com/s/BD434_42.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11037,7 +11037,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bd433_42.pdf"
+		(property "Datasheet" "https://www.cdil.com/s/BD434_42.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11121,7 +11121,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bd433_42.pdf"
+		(property "Datasheet" "https://www.cdil.com/s/BD434_42.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11205,7 +11205,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bd433_42.pdf"
+		(property "Datasheet" "https://www.cdil.com/s/BD434_42.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11289,7 +11289,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bd433_42.pdf"
+		(property "Datasheet" "https://www.cdil.com/s/BD434_42.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11373,7 +11373,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bd433_42.pdf"
+		(property "Datasheet" "https://www.cdil.com/s/BD434_42.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11457,7 +11457,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bd433_42.pdf"
+		(property "Datasheet" "https://www.cdil.com/s/BD434_42.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11541,7 +11541,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bd433_42.pdf"
+		(property "Datasheet" "https://www.cdil.com/s/BD434_42.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11625,7 +11625,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bd433_42.pdf"
+		(property "Datasheet" "https://www.cdil.com/s/BD434_42.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11709,7 +11709,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bd433_42.pdf"
+		(property "Datasheet" "https://www.cdil.com/s/BD434_42.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11793,7 +11793,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/internet/com/TECHNICAL_RESOURCES/TECHNICAL_LITERATURE/DATASHEET/CD00001277.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/bd911.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11877,7 +11877,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/internet/com/TECHNICAL_RESOURCES/TECHNICAL_LITERATURE/DATASHEET/CD00001277.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/bd911.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11961,7 +11961,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/internet/com/TECHNICAL_RESOURCES/TECHNICAL_LITERATURE/DATASHEET/CD00001277.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/bd911.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12045,7 +12045,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/internet/com/TECHNICAL_RESOURCES/TECHNICAL_LITERATURE/DATASHEET/CD00001277.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/bd911.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12057,7 +12057,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "BD910, 15A, Silicon Power PNP Transistors, TO-220"
+		(property "Description" "15A, Silicon Power PNP Transistors, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

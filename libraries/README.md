@@ -9,6 +9,12 @@ These data files retain their upstream licences independently of the TIARA appli
 | [KiCad Libraries contributors](https://gitlab.com/kicad/libraries/kicad-symbols/-/tree/63659d9742145fe38f5a04081971d3ca3944c313) | 10.0.9 | 22,937 symbols in 223 libraries and `Simulation_SPICE.sp`, [CC BY-SA 4.0 with KiCad design exception](kicad/LICENSE.md) |
 | [CERN KiCad libraries](https://gitlab.com/ohwr/cern-kicad-libs/-/tree/4195920508ceb0670d11939a9a8e62dadd9b35bd) | 41959205 | 8,377 symbols in 29 libraries, [© 2024–2025 CERN](cern/.reuse/dep5), [CERN-OHL-P-2.0](cern/LICENSES/CERN-OHL-P-2.0.txt) |
 
+## CERN audio and LEMO connectors
+
+Select **IEC 60617** to distinguish female sockets (open arcs, 03-03-01) from male pins (solid bars, 03-03-03). The XLR face shows the latch at the top. Pin 1 is on the right on [NC3FD](https://www.neutrik.com/media/11073/download/st-nc3fd-v.pdf?v=1) and on the left on [NC3MD](https://www.neutrik.com/media/8390/download/nc3md-v-3.pdf?v=1). G is a separate shell terminal. The [NL4MD](https://www.neutrik.com/media/8492/download/nl4md-v-3.pdf?v=1) diagram marked **PCB** shows the component side of the board. The two positive contacts are above and below the centre.
+
+**Check old LEMO_ECG.2B.542.CLN [alt] schematics before refreshing.** The previous alternate layout had two extra pins, 11 and 12, with no corresponding footprint pads. Identify those wires before replacing the part. Pads 1–10 keep their wiring positions. Pad 9 occurs twice in the PCB drawing and has one electrical terminal. Pin 10 is the shield. The inherited signal names come from CERN. Confirm the cable assignment before wiring. [LEMO part specification](https://www.lemo.com/pdf/ECG.2B.542.CLN.pdf)
+
 ## DVI sockets
 
 The DVI-D and DVI-I dual-link symbols show the same numbered connector face in Standard and IEC 60617. Use the blade to orient the drawing. DVI-I has four extra analogue contacts around the blade. Pin 8 carries VSYNC on DVI-I and has no electrical connection on DVI-D. The IEC drawing uses open arcs for socket contacts and a separate ring for the shell. The face is a visual aid. Only the terminals at the edge connect to wires.

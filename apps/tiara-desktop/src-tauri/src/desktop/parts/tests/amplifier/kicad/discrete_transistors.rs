@@ -490,13 +490,7 @@ fn bipolar_transistors_keep_pinout_polarity_and_package_ratings() -> Result<(), 
                     _ => None,
                 })
                 .ok_or_else(|| format!("{name} is missing"))?;
-            assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
-            for style in [1, IEC_STYLE] {
-                let drawn = component.artwork.graphics.iter().any(|g| g.style == style);
-                assert!(drawn, "{name} style {style} has no artwork");
-            }
-            check_pads(component, name, roles);
-            check_bipolar(component, name, polarity);
+            check_bipolar_variant(component, name, roles, polarity);
             match name.get(..4) {
                 Some("BD13" | "BD14" | "BD23" | "BD43" | "BD44" | "BD90" | "BD91" | "TIP4") => {
                     check_power_metadata(component, name, roles, polarity > 0);
@@ -626,4 +620,158 @@ fn check_package_and_sheet(component: &Component, name: &str) {
         url.starts_with("https://") && url.ends_with(sheet),
         "{name}"
     );
+}
+
+fn check_bipolar_variant(component: &Component, name: &str, roles: &str, polarity: i32) {
+    assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
+    for style in [1, IEC_STYLE] {
+        let drawn = component.artwork.graphics.iter().any(|g| g.style == style);
+        assert!(drawn, "{name} style {style} has no artwork");
+    }
+    check_pads(component, name, roles);
+    check_bipolar(component, name, polarity);
+}
+
+// Pad order, NPN (+1) or PNP (-1), land pattern and matching part numbers.
+// The 2SC1941 has a 1.7 mm pitch, incompatible with the TO-92 footprints.
+const BIPOLAR_PACKAGES: &[(&str, i32, &str, &str)] = &[
+    ("EBC", 1, "Package_TO_SOT_THT:TO-18-3", "BC107 BC108 BC109"),
+    ("EBC", 1, "Package_TO_SOT_THT:TO-39-3", "BC140 BC141 2N2219"),
+    ("EBC", -1, "Package_TO_SOT_THT:TO-39-3", "BC160 BC161"),
+    (
+        "EBC",
+        1,
+        "Package_TO_SOT_THT:TO-92_Inline",
+        "2N3904 MPSA42 PN2222A S8050",
+    ),
+    (
+        "EBC",
+        -1,
+        "Package_TO_SOT_THT:TO-92_Inline",
+        "2N3905 2N3906 MPSA92 S8550",
+    ),
+    ("CBE", 1, "Package_TO_SOT_THT:TO-92_Inline", "BC237"),
+    ("CBE", -1, "Package_TO_SOT_THT:TO-92_Inline", "BC212 BC307"),
+    ("ECB", 1, "Package_TO_SOT_THT:TO-92_Inline", "2SC1815"),
+    ("ECB", -1, "Package_TO_SOT_THT:TO-92_Inline", "2SA1015"),
+    ("ECB", -1, "Package_TO_SOT_THT:TO-92_Inline_Wide", "BC636"),
+    ("ECB", 1, "Package_TO_SOT_THT:TO-126-3_Vertical", "2SD600"),
+    ("ECB", -1, "Package_TO_SOT_THT:TO-126-3_Vertical", "2SB631"),
+    ("BCE", 1, "Package_TO_SOT_THT:TO-126-3_Vertical", "MJE13003"),
+    (
+        "BCE",
+        1,
+        "Package_TO_SOT_THT:TO-220-3_Vertical",
+        "MJE13005G MJE13007G MJE13009G BUT11 BUT11A",
+    ),
+    ("BEC", 1, "Package_TO_SOT_THT:TO-220-3_Vertical", "2SC1945"),
+    ("BCE", 1, "Package_TO_SOT_THT:TO-3PB-3_Vertical", "2SD1047"),
+    ("BCE", -1, "Package_TO_SOT_THT:TO-3PB-3_Vertical", "2SB817"),
+    (
+        "BEC",
+        1,
+        "Package_TO_SOT_SMD:SOT-23",
+        "SS8050 MMBT2222A PMBT2222A MMBT3904 MMBT5550L MMBT5551L MMBTA06 MMBTA42 MMBTA44",
+    ),
+    (
+        "BEC",
+        -1,
+        "Package_TO_SOT_SMD:SOT-23",
+        "SS8550 MMBT3906 MMBTA56 MMBTA92 MMBTA94 BFT92",
+    ),
+    ("BEC", 1, "Package_TO_SOT_SMD:SOT-323_SC-70", "2SC4213"),
+    ("BEC", 1, "Package_DFN_QFN:Diodes_DFN1006-3", "BC846BLP4"),
+    ("BCE", 1, "Package_TO_SOT_SMD:SOT-89-3", "KTD1624 BCX56"),
+    (
+        "BCE",
+        -1,
+        "Package_TO_SOT_SMD:SOT-89-3",
+        "BCX51 BCX52 BCX53",
+    ),
+    (
+        "BCE",
+        1,
+        "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+        "PZT2222A PZTA42",
+    ),
+    (
+        "BCE",
+        -1,
+        "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+        "BCP51 PZTA92",
+    ),
+    ("ECB", 1, "", "2SC1941"),
+];
+
+#[test]
+fn bipolar_variants_keep_their_package_and_searchable_lifecycle() -> Result<(), String> {
+    let path = super::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad/Transistor_BJT.kicad_sym");
+    let items = super::files::load(&path, None)?;
+    let mut seen = std::collections::BTreeSet::new();
+    for &(roles, polarity, footprint, names) in BIPOLAR_PACKAGES {
+        for name in names.split_whitespace() {
+            assert!(seen.insert(name), "duplicate {name}");
+            let item = items
+                .iter()
+                .find(|item| item.name == name)
+                .ok_or_else(|| format!("{name} is missing"))?;
+            let super::Asset::Symbol(component) = &item.asset else {
+                return Err(format!("{name} is not a symbol"));
+            };
+            check_bipolar_variant(component, name, roles, polarity);
+            assert_eq!(component.field("Footprint"), footprint, "{name}");
+            assert!(
+                component.field("Datasheet").starts_with("https://"),
+                "{name}"
+            );
+            check_variant_metadata(component, name, &item.search);
+        }
+    }
+    assert_eq!(seen.len(), 60);
+    Ok(())
+}
+
+fn check_variant_metadata(component: &Component, name: &str, search: &str) {
+    let description = component.field("Description");
+    let keywords = component.field("ki_keywords");
+    let rating = match name {
+        "BC107" => "0.1A Ic, 45V Vce,",
+        "BC108" => "0.1A Ic, 20V Vce,",
+        "BC237" => "100mA Ic, 45V Vce,",
+        "BCP51" => "1.5A Ic, 45V Vce,",
+        "2SC1945" => "6A Ic, 40V Vce,",
+        "KTD1624" => "3A Ic, 50V Vce,",
+        "2SC1941" => "50mA Ic, 160V Vce,",
+        "BUT11" => "5A Ic, 400V Vce,",
+        "BUT11A" => "5A Ic, 450V Vce,",
+        _ => "",
+    };
+    assert!(description.starts_with(rating), "{name} {description}");
+    match name {
+        "BFT92" => assert!(keywords.contains("PNP") && !keywords.contains("NPN")),
+        "PZT2222A" => assert!(keywords.contains("General Purpose")),
+        "2N3904" => {
+            assert!(component.field("Datasheet").ends_with("/2n3904-d.pdf"));
+            assert!(!search.contains("obsolete") && !search.contains("nrnd"));
+        }
+        "2SC1941" | "BUT11" | "BUT11A" | "BC636" => {
+            assert!(keywords.split_whitespace().any(|k| k == "NRND"), "{name}");
+            assert!(
+                search.contains("nrnd") && search.contains("not recommended for new design"),
+                "{name}"
+            );
+            if name == "2SC1941" {
+                assert!(description.contains("Renesas") && description.contains("1.7 mm pitch"));
+                assert!(!search.contains("obsolete") && !search.contains("discontinued"));
+                assert!(component.field("ki_fp_filters").is_empty());
+            } else {
+                assert!(description.contains("discontinued by onsemi"), "{name}");
+                if name == "BC636" {
+                    assert!(description.contains("BC636TA"));
+                }
+            }
+        }
+        _ => {}
+    }
 }

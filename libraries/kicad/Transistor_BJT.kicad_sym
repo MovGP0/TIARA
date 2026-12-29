@@ -39,7 +39,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/2N2219-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/2n2219-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -512,7 +512,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/2N3903-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/2n3904-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -596,7 +596,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.nteinc.com/specs/original/2N3905_06.pdf"
+		(property "Datasheet" "https://my.centralsemi.com/datasheets/2N3905.PDF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -680,7 +680,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/2N3906-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/2n3906-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -764,7 +764,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.datasheetcatalog.org/datasheet/toshiba/905.pdf"
+		(property "Datasheet" "https://media.digikey.com/PDF/Data%20Sheets/Toshiba%20PDFs/2SA1015.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -848,7 +848,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://pdf.datasheetcatalog.com/datasheet/sanyo/ds_pdf_e/2SB631.pdf"
+		(property "Datasheet" "https://www.electrokit.com/upload/product/41012/41012074/2740.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -932,7 +932,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://skory.gylcomp.hu/alkatresz/2SB817.pdf"
+		(property "Datasheet" "https://www.farnell.com/datasheets/3117.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1087,7 +1087,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" ""
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1100,7 +1100,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://rtellason.com/transdata/2sc1941.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/2sc1941"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1112,7 +1112,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "50mA Ic, 160V Vce, Audio High Voltage NPN Transistor, TO-92"
+		(property "Description" "50mA Ic, 160V Vce, Audio High Voltage NPN Transistor, NEC molded 7x4x9mm max, 1.7 mm pitch, Not recommended for new design (Renesas)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1123,7 +1123,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Audio High Voltage NPN Transistor"
+		(property "ki_keywords" "Audio High Voltage NPN Transistor NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1134,7 +1134,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?92*"
+		(property "ki_fp_filters" ""
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1184,7 +1184,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://rtellason.com/transdata/2sc1945.pdf"
+		(property "Datasheet" "https://datasheet.octopart.com/2SC1945-Mitsubishi-datasheet-180705583.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1196,7 +1196,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "6A Ic, 80V Vce, Silicon 27MHz RF Power NPN Transistors, TO-220"
+		(property "Description" "6A Ic, 40V Vce, Silicon 27MHz RF Power NPN Transistors, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1268,7 +1268,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://toshiba.semicon-storage.com/info/docget.jsp?did=19305&prodName=2SC4213"
+		(property "Datasheet" "https://www.tme.eu/Document/b198334bf411a790ea2f4297b4c4a3f7/2SC4213.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1352,7 +1352,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/resource/en/datasheet/2sd1047.pdf"
+		(property "Datasheet" "https://www.farnell.com/datasheets/3117.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1436,7 +1436,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://pdf.datasheetcatalog.com/datasheet/sanyo/ds_pdf_e/2SB631.pdf"
+		(property "Datasheet" "https://cdn-reichelt.de/documents/datenblatt/A100/2SD600_ISC.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2177,7 +2177,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.b-kainka.de/Daten/Transistor/BC108.pdf"
+		(property "Datasheet" "https://www.b-kainka.de/Daten/Transistor/BC108.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2189,7 +2189,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.1A Ic, 50V Vce, Low Noise General Purpose NPN Transistor, TO-18"
+		(property "Description" "0.1A Ic, 45V Vce, Low Noise General Purpose NPN Transistor, TO-18"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2261,7 +2261,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.b-kainka.de/Daten/Transistor/BC108.pdf"
+		(property "Datasheet" "https://www.b-kainka.de/Daten/Transistor/BC108.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2273,7 +2273,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.1A Ic, 30V Vce, Low Noise General Purpose NPN Transistor, TO-18"
+		(property "Description" "0.1A Ic, 20V Vce, Low Noise General Purpose NPN Transistor, TO-18"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2345,7 +2345,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/296634.pdf"
+		(property "Datasheet" "https://www.farnell.com/datasheets/296634.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2429,7 +2429,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/296634.pdf"
+		(property "Datasheet" "https://my.centralsemi.com/datasheets/BC140.PDF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2513,7 +2513,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/296634.pdf"
+		(property "Datasheet" "https://my.centralsemi.com/datasheets/BC140.PDF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2597,7 +2597,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/1697389.pdf"
+		(property "Datasheet" "https://cdn-reichelt.de/documents/datenblatt/A100/BC160_161_6_10_16-CDIL.PDF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2681,7 +2681,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.farnell.com/datasheets/1697389.pdf"
+		(property "Datasheet" "https://cdn-reichelt.de/documents/datenblatt/A100/BC160_161_6_10_16-CDIL.PDF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2849,7 +2849,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/BC237-D.PDF"
+		(property "Datasheet" "https://www.farnell.com/datasheets/105081.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2861,7 +2861,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "100mA Ic, 50V Vce, Epitaxial Silicon NPN Transistor, TO-92"
+		(property "Description" "100mA Ic, 45V Vce, Epitaxial Silicon NPN Transistor, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3017,7 +3017,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/BC307-D.PDF"
+		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/Fairchild%20PDFs/BC30x.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4936,7 +4936,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline_Wide"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4949,7 +4949,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BC636-D.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bc636-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4961,7 +4961,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1A Ic, 45V Vce, PNP Medium Power Transistor, TO-92"
+		(property "Description" "1A Ic, 45V Vce, PNP Medium Power Transistor, TO-92, BC636TA not recommended for new design (discontinued by onsemi)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4972,7 +4972,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "PNP Transistor"
+		(property "ki_keywords" "PNP Transistor NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8357,7 +8357,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BCP51-D.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bcp51-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8369,7 +8369,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1A Ic, 45V Vce, PNP Medium Power Transistor, SOT-223"
+		(property "Description" "1.5A Ic, 45V Vce, PNP Medium Power Transistor, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8937,7 +8937,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.infineon.com/dgdl/bcx51_bcx52_bcx53.pdf"
+		(property "Datasheet" "https://www.infineon.com/dgdl/bcx51_bcx52_bcx53.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9021,7 +9021,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.infineon.com/dgdl/bcx51_bcx52_bcx53.pdf"
+		(property "Datasheet" "https://www.infineon.com/dgdl/bcx51_bcx52_bcx53.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9105,7 +9105,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.infineon.com/dgdl/bcx51_bcx52_bcx53.pdf"
+		(property "Datasheet" "https://www.infineon.com/dgdl/bcx51_bcx52_bcx53.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9189,7 +9189,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.nxp.com/docs/en/data-sheet/BCP56_BCX56_BC56PA.pdf"
+		(property "Datasheet" "https://diotec.com/request/datasheet/bcx56.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13221,7 +13221,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BFT92_CNV.pdf"
+		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/NXP%20PDFs/BFT92.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13244,7 +13244,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "RF 5GHz NPN Transistor"
+		(property "ki_keywords" "RF 5GHz PNP Transistor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13305,7 +13305,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BUT11A-D.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/but11a-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13317,7 +13317,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5A Ic, 400V Vce, Silicon Power NPN Transistors, TO-220"
+		(property "Description" "5A Ic, 400V Vce, Silicon Power NPN Transistors, TO-220, Not recommended for new design (discontinued by onsemi)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13328,7 +13328,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "High Voltage Power NPN Transistor"
+		(property "ki_keywords" "High Voltage Power NPN Transistor NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13389,7 +13389,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BUT11A-D.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/but11a-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13401,7 +13401,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5A Ic, 450V Vce, Silicon Power NPN Transistors, TO-220"
+		(property "Description" "5A Ic, 450V Vce, Silicon Power NPN Transistors, TO-220, Not recommended for new design (discontinued by onsemi)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13412,7 +13412,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "High Voltage Power NPN Transistor"
+		(property "ki_keywords" "High Voltage Power NPN Transistor NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39268,7 +39268,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www2.kec.co.kr/data/databook/pdf/KTD/Eng/KTD1624.pdf"
+		(property "Datasheet" "https://static.chipdip.ru/lib/135/DOC013135757.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39280,7 +39280,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "Epitaxial Planar NPN Transistor, SOT-89"
+		(property "Description" "3A Ic, 50V Vce, Switching NPN Transistor, SOT-89"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40037,7 +40037,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/MJE13003-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mje13003-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40121,7 +40121,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/MJE13005-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mje13005-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40205,7 +40205,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/MJE13007-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mje13007-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40289,7 +40289,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/MJE13009-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mje13009-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40373,7 +40373,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/MMBT2222A.pdf"
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/MMBT2222A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40457,7 +40457,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/pzt3904-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/pzt3904-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40541,7 +40541,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/pzt3906-d.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/pzt3906-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40625,7 +40625,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "www.onsemi.com/pub/Collateral/MMBT5550LT1-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mmbt5550lt1-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40709,7 +40709,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "www.onsemi.com/pub/Collateral/MMBT5550LT1-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mmbt5550lt1-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40877,7 +40877,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MMBTA42LT1-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mmbta42lt1-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41129,7 +41129,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MMBTA92LT1-D.PDF"
+		(property "Datasheet" "https://diotec.com/request/datasheet/mmbta92.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41867,7 +41867,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/MPSA42-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mpsa42-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41951,7 +41951,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/MPSA92-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mpsa92-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43658,7 +43658,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PMBT2222A.pdf"
+		(property "Datasheet" "https://4donline.ihs.com/images/VipMasterIC/IC/NEXP/NEXP-S-A0005722369/NEXP-S-A0005722369-1.pdf?hkey=6D3A4C79FDBF58556ACFDE234799DDF0"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44066,7 +44066,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/PN2222-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/pn2222a-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44312,7 +44312,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/PN2222-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/pzt2222a-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44335,7 +44335,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "NPN General Puprose Transistor SMD"
+		(property "ki_keywords" "NPN General Purpose Transistor SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44564,7 +44564,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/PZTA42T1-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/pzta42t1-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44648,7 +44648,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/PZTA92T1-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/pzta92t1-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59363,7 +59363,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.unisonic.com.tw/datasheet/S8050.pdf"
+		(property "Datasheet" "https://www.es.co.th/Schemetic/PDF/S8050-UTC.PDF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59447,7 +59447,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.unisonic.com.tw/datasheet/S8550.pdf"
+		(property "Datasheet" "https://vakits.com/sites/default/files/S8550%20Transistor.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59531,7 +59531,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.secosgmbh.com/datasheet/products/SSMPTransistor/SOT-23/SS8050.pdf"
+		(property "Datasheet" "https://www.secosgmbh.com/datasheet/products/SSMPTransistor/SOT-23/SS8050.pdf"
 			(at 5.08 -4.826 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59615,7 +59615,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.secosgmbh.com/datasheet/products/SSMPTransistor/SOT-23/SS8550.pdf"
+		(property "Datasheet" "https://uploadcdn.oneyac.com/attachments/files/brand_pdf/yfw/E7/A7/SS8550.pdf"
 			(at 5.08 -4.826 0)
 			(show_name no)
 			(do_not_autoplace no)

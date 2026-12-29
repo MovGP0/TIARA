@@ -552,3 +552,252 @@ fn power_fets_keep_bonded_pads_kelvin_source_and_depletion_channel() -> Result<(
     }
     Ok(())
 }
+
+// Drains are listed in site order from left to right. Repeated "D" sites share
+// one logical pad, so only separately numbered drains form a bonded group.
+fn verify_power_fet(
+    item: &super::Item,
+    path: &std::path::Path,
+    n_channel: bool,
+    sources: &[&str],
+    drains: &[&str],
+) -> Result<(), String> {
+    let model = item.name.as_str();
+    let bonds: Vec<&[&str]> = [sources, drains]
+        .into_iter()
+        .filter(|pads| pads.len() > 1 && pads[0] != pads[1])
+        .collect();
+    let body = verify_bonded_styles(item, 1, path, &bonds)?;
+    if model == "SIRC16DP" {
+        let (_, standard) = probe_groups(item, 1, 1, &[], path, &bonds)?;
+        check_auxiliary_diodes(&standard, model)?;
+    }
+    check_power_pins(model, &body, sources, drains)?;
+    check_power_artwork(&body, model, n_channel)
+}
+
+fn check_power_pins(
+    model: &str,
+    body: &tiara_parts::drawing::Drawing,
+    sources: &[&str],
+    drains: &[&str],
+) -> Result<(), String> {
+    let drain = body.pins.iter().find(|pin| pin.name == "D");
+    let up = drain.ok_or("missing drain")?.position_nm[1].signum();
+    let (gate, gate_y, drain_y, source_y) = if sources.len() == 3 {
+        ("4", -7_620_000, 5_080_000, -17_780_000)
+    } else if model == "RRL035P03" {
+        ("3", -6_350_000, 3_810_000, -15_240_000)
+    } else {
+        ("3", -6_350_000, 3_810_000, -11_430_000)
+    };
+    let mut expected = vec![(gate, "G", -5_080_000, gate_y)];
+    let sites = [2_540_000, 5_080_000, 7_620_000, 10_160_000];
+    expected.extend(
+        drains
+            .iter()
+            .zip(sites)
+            .map(|(pad, x)| (*pad, "D", x, drain_y)),
+    );
+    // The last source pad is always in line with the transistor.
+    let sites = [7_620_000, 5_080_000, 2_540_000];
+    expected.extend(
+        sources
+            .iter()
+            .rev()
+            .zip(sites)
+            .map(|(pad, x)| (*pad, "S", x, source_y)),
+    );
+    expected.sort_unstable();
+    let mut actual = Vec::new();
+    for pin in &body.pins {
+        assert_eq!(pin.electrical, "passive", "{model}");
+        let [x, y] = pin.position_nm;
+        actual.push((pin.number.as_str(), pin.name.as_str(), x, up * y));
+    }
+    actual.sort_unstable();
+    assert_eq!(actual, expected, "{model}");
+    Ok(())
+}
+
+fn check_power_artwork(
+    body: &tiara_parts::drawing::Drawing,
+    model: &str,
+    n_channel: bool,
+) -> Result<(), String> {
+    let drain = body.pins.iter().find(|pin| pin.name == "D");
+    let up = drain.ok_or("missing drain")?.position_nm[1].signum();
+    let lines: Vec<Vec<_>> = body
+        .artwork
+        .graphics
+        .iter()
+        .filter_map(|graphic| {
+            let Geometry::Polyline { points } = &graphic.geometry else {
+                return None;
+            };
+            Some(points.iter().map(|p| [p[0], up * p[1]]).collect())
+        })
+        .collect();
+    // The six-pin drawing sits 1.27 mm higher than the eight-pin drawing.
+    let (mid, bus) = if body.pins.len() == 8 {
+        (-6_350_000, -2_540_000)
+    } else {
+        (-5_080_000, -1_270_000)
+    };
+    // The substrate arrow points to the channel for N and away for P. The body
+    // diode's cathode faces the drain for N and the source for P.
+    let (wing, tip, rise) = if n_channel {
+        (6_225_000, 5_525_000, 440_000)
+    } else {
+        (5_525_000, 6_225_000, -440_000)
+    };
+    let (base, cathode) = (mid - rise, mid + rise);
+    let expected = [
+        vec![
+            [2_540_000, 0],
+            [2_540_000, bus],
+            [10_160_000, bus],
+            [10_160_000, 0],
+        ],
+        vec![[5_080_000, mid + 1_905_000], [5_080_000, mid + 730_000]],
+        vec![[5_080_000, mid + 400_000], [5_080_000, mid - 400_000]],
+        vec![[5_080_000, mid - 730_000], [5_080_000, mid - 1_905_000]],
+        vec![[wing, mid + 495_000], [tip, mid], [wing, mid - 495_000]],
+        vec![
+            [7_112_000, base],
+            [8_128_000, base],
+            [7_620_000, cathode],
+            [7_112_000, base],
+        ],
+        vec![[7_112_000, cathode], [8_128_000, cathode]],
+    ];
+    for line in &expected {
+        assert!(lines.contains(line), "{model} missing {line:?}");
+    }
+    // Count closed triangles so that no other model gains an extra diode.
+    let diodes = lines
+        .iter()
+        .filter(|line| line.len() == 4 && line.first() == line.last())
+        .count();
+    let count = match model {
+        "SIRC16DP" => 2,
+        "RRL035P03" => 3,
+        _ => 1,
+    };
+    assert_eq!(diodes, count, "{model} diode count");
+    check_auxiliary_diodes(body, model)
+}
+
+fn check_auxiliary_diodes(body: &tiara_parts::drawing::Drawing, model: &str) -> Result<(), String> {
+    let drain = body.pins.iter().find(|pin| pin.name == "D");
+    let up = drain.ok_or("missing drain")?.position_nm[1].signum();
+    let special = match model {
+        // Schottky diode from source to drain, with its cathode at the drain.
+        "SIRC16DP" => vec![
+            vec![
+                [7_620_000, -10_160_000],
+                [10_160_000, -10_160_000],
+                [10_160_000, -2_540_000],
+            ],
+            vec![
+                [9_652_000, -6_790_000],
+                [10_668_000, -6_790_000],
+                [10_160_000, -5_910_000],
+                [9_652_000, -6_790_000],
+            ],
+            vec![
+                [9_710_000, -5_630_000],
+                [9_510_000, -5_630_000],
+                [9_510_000, -5_910_000],
+                [10_810_000, -5_910_000],
+                [10_810_000, -6_190_000],
+                [10_610_000, -6_190_000],
+            ],
+        ],
+        // Back-to-back ESD diodes from gate to source with a shared cathode bar.
+        "RRL035P03" => vec![
+            vec![
+                [2_540_000, -6_350_000],
+                [2_540_000, -10_160_000],
+                [7_620_000, -10_160_000],
+            ],
+            vec![
+                [2_032_000, -7_375_000],
+                [3_048_000, -7_375_000],
+                [2_540_000, -8_255_000],
+                [2_032_000, -7_375_000],
+            ],
+            vec![
+                [2_032_000, -9_135_000],
+                [3_048_000, -9_135_000],
+                [2_540_000, -8_255_000],
+                [2_032_000, -9_135_000],
+            ],
+            vec![
+                [2_032_000, -8_005_000],
+                [2_032_000, -8_255_000],
+                [3_048_000, -8_255_000],
+                [3_048_000, -8_505_000],
+            ],
+        ],
+        _ => Vec::new(),
+    };
+    for line in &special {
+        assert!(
+            body.artwork.graphics.iter().any(|g| {
+                matches!(&g.geometry, Geometry::Polyline { points }
+                if points.iter().map(|p| [p[0], up * p[1]]).eq(line.iter().copied()))
+            }),
+            "{model} missing {line:?}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn eight_site_power_fets_keep_drains_polarity_and_schottky() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = fixture.0.join("power_eight.tsm");
+    let items = library("Transistors")?;
+    let repeated = ["D"; 4];
+    let separate = ["5", "6", "7", "8"];
+    for (model, n_channel, drains) in [
+        ("BSC014N03", true, &repeated),
+        ("BSC032NE2LS", true, &repeated),
+        ("BSC123N08", true, &repeated),
+        ("BSZ105N04NS G", true, &repeated),
+        ("SI7898DP", true, &repeated),
+        ("SIRC16DP", true, &repeated),
+        ("SQS481ENW", false, &repeated),
+        ("Si7120ADN", true, &repeated),
+        ("FDS9400A", false, &separate),
+        ("FDS9435A", false, &separate),
+        ("SI4110DY", true, &separate),
+        ("SI4425DDY", false, &separate),
+        ("Si4062DY", true, &separate),
+        ("Si4470EY", true, &separate),
+    ] {
+        let item = find(&items, model)?;
+        verify_power_fet(item, &path, n_channel, &["1", "2", "3"], drains)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn six_pin_power_fets_keep_bonded_drains_polarity_and_esd() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = fixture.0.join("power_six.tsm");
+    let items = library("Transistors")?;
+    for (model, n_channel) in [
+        ("FDC606P", false),
+        ("RRL035P03", false),
+        ("SI3443", false),
+        ("Si3457BDV", false),
+        ("Si3460BDV", true),
+        ("Si3473DV", false),
+    ] {
+        let item = find(&items, model)?;
+        verify_power_fet(item, &path, n_channel, &["4"], &["1", "2", "5", "6"])?;
+    }
+    Ok(())
+}

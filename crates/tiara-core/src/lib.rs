@@ -113,6 +113,7 @@ pub mod report_script_symbols;
 pub mod result_file_open;
 pub mod rf_editor;
 pub mod rules_check;
+pub mod script_host;
 pub mod script_library;
 pub mod settings_reader;
 pub mod settings_writer;

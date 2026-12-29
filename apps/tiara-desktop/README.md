@@ -676,10 +676,13 @@ and copy only `icon.ico`, `icon.png` and `icon.icns` into `src-tauri/icons`.
    unique name and one electrical pin. Alternatively, browse to a TIARA
    `.tsm` schematic with these terminals or a SPICE library or deck (`.lib`,
    `.mod`, `.cir`, `.sp`, `.spice` or `.sub`). Select a model if the file
-   declares several subcircuits.
-3. Give the macro a name without spaces. SPICE models link to the original
+   declares several subcircuits. For a ZIP, choose **File in ZIP** first.
+   To download a model or ZIP, choose **From web…**, paste a direct
+   public HTTPS link and confirm the destination before downloading.
+3. Give the macro a name without spaces. Local SPICE files link to the original
    file by default. **Embed source** includes the entire UTF-8 library in
-   the saved macro and the containing draft. Schematic bodies are embedded.
+   the saved macro and the containing draft. Schematic bodies, downloaded
+   models and individual ZIP members are always embedded.
 4. Choose a generated symbol or search installed and migrated DDB symbols
    by function, library or device. Only symbols with a matching pin count
    are listed. Functions come from the component registry and catalogue. Check the
@@ -692,7 +695,9 @@ and copy only `icon.ico`, `icon.png` and `icon.icns` into `src-tauri/icons`.
 
 TIARA saves terminal mappings from TSM version 10 onward. A named DDB
 other than DEVICES requires version 47 and the corresponding library on
-the target computer. The wizard supports local files up to 8 MiB. It
+the target computer. SPICE files can be up to 8 MiB. ZIP archives can be
+up to 32 MiB with at most 256 entries, 8 MiB per entry and 64 MiB total
+after decompression. No files are extracted to disk. The wizard
 refuses stale sources, ambiguous declarations, encrypted libraries and
 native TINA binary macros. Use a draft for placement. Supported SPICE
 subcircuits can be simulated after embedding or resolving their source.

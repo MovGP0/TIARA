@@ -8856,6 +8856,7 @@ dependencies = [
  "tiara-scene",
  "tiara-simulation",
  "tiara-text",
+ "tiara-zip",
  "tokio",
  "url",
  "usvg",

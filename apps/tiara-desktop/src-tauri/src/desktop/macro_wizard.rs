@@ -1,4 +1,9 @@
 //! Native file handles are selected by the user. The webview holds a session token.
+#[path = "macro_download.rs"]
+mod download;
+#[cfg(all(test, feature = "ipc-tests"))]
+#[path = "macro_download_ipc.rs"]
+mod download_ipc;
 #[cfg(all(test, feature = "ipc-tests"))]
 #[path = "linked_spice_ipc.rs"]
 mod linked_ipc;
@@ -145,6 +150,62 @@ pub fn current_macro_source(state: EditorState<'_>, owner: String) -> Result<Dra
 }
 
 #[tauri::command]
+pub fn select_macro_member(
+    state: EditorState<'_>,
+    token: String,
+    index: usize,
+) -> Result<Draft, String> {
+    with_editor(&state, |editor| editor.select_macro_member(&token, index))
+}
+
+async fn request_model<R: tauri::Runtime>(
+    window: &tauri::Window<R>,
+    target: download::Target,
+) -> Result<Option<Loaded>, String> {
+    #[cfg(all(test, feature = "ipc-tests"))]
+    {
+        use tauri::Manager;
+        if let Some(server) = window.try_state::<download_ipc::Server>() {
+            return server.request();
+        }
+    }
+    let result = rfd::AsyncMessageDialog::new()
+        .set_parent(window)
+        .set_title("Download a SPICE model?")
+        .set_description(format!(
+            "TIARA will contact this address and read a SPICE file or ZIP archive.\n\n{}\n\nOnly continue if you trust this source. Saving embeds a copy of the selected model file in your macro.",
+            target.display()
+        ))
+        .set_buttons(rfd::MessageButtons::OkCancel)
+        .show()
+        .await;
+    if result != rfd::MessageDialogResult::Ok {
+        return Ok(None);
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let (name, bytes) = target.fetch()?;
+        Loaded::downloaded(name, &bytes).map(Some)
+    })
+    .await
+    .map_err(|_| "The model download stopped unexpectedly.".to_owned())?
+}
+
+#[tauri::command]
+pub async fn download_macro_source<R: tauri::Runtime>(
+    window: tauri::Window<R>,
+    state: EditorState<'_>,
+    owner: String,
+    url: String,
+) -> Result<Option<Draft>, String> {
+    let context = with_editor(&state, |editor| editor.wizard_context(&owner))?;
+    let target = download::Target::parse(&url)?;
+    let Some(loaded) = request_model(&window, target).await? else {
+        return Ok(None);
+    };
+    with_editor(&state, |editor| editor.start_wizard(context, loaded)).map(Some)
+}
+
+#[tauri::command]
 pub async fn browse_macro_source(
     state: EditorState<'_>,
     owner: String,
@@ -153,8 +214,8 @@ pub async fn browse_macro_source(
     let Some(file) = rfd::AsyncFileDialog::new()
         .set_title("Choose a macro source")
         .add_filter(
-            "SPICE models and TIARA drafts",
-            &["lib", "mod", "cir", "sp", "spice", "sub", "tsm"],
+            "SPICE models, ZIP archives and TIARA drafts",
+            &["lib", "mod", "cir", "sp", "spice", "sub", "zip", "tsm"],
         )
         .pick_file()
         .await

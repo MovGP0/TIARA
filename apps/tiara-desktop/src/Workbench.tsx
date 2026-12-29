@@ -31,7 +31,7 @@ import { IbisDialog } from "./ibis/IbisDialog";
 import type { IbisDraft, IbisSelection } from "./ibis/types";
 import { MacroWizard } from "./macro-wizard/MacroWizard";
 import { MacroProperties } from "./macro-wizard/MacroProperties";
-import type { MacroPropertiesDraft, MacroPropertiesSpec } from "./macro-wizard/types";
+import type { MacroPropertiesDraft, MacroPropertiesSpec, MacroRequest } from "./macro-wizard/types";
 import { TitleBlockDialog } from "./title-block/TitleBlock";
 import { PicturePropertiesDialog } from "./picture-properties/PicturePropertiesDialog";
 import { drawingTools, toolName } from "./drawingTools";
@@ -468,9 +468,11 @@ export function Workbench()
   const [macroDraft, setMacroDraft] = useState<MacroPropertiesDraft>();
   const [blockDraft, setBlockDraft] = useState<{ token: string; name: string; editing?: { spec: BlockSpec; kind: "macro" | "block" }; preview: (spec: BlockSpec) => Promise<import("./types").ModelPreview> }>();
   const wizardToken = useRef<string | null>(null);
+  const wizardGeneration = useRef(0);
   const [pendingMacro, setPendingMacro] = useState<{ owner: string; token: string; preview: import("./types").ModelPreview; block?: boolean }>();
   function discardWizard()
   {
+    wizardGeneration.current += 1;
     const token = wizardToken.current;
     wizardToken.current = null;
     setWizardOwner(undefined); setBlockDraft(undefined); setIbisDraft(undefined); setMacroDraft(undefined); setPendingMacro(undefined);
@@ -485,14 +487,23 @@ export function Workbench()
       if (tool === "placeMacro") { setTool("select"); }
     }
   }, [wizardOwner, pendingMacro, document.interactiveOwner, tool]);
-  async function loadMacroSource(kind: "file" | "current")
+  async function loadMacroSource(request: MacroRequest)
   {
-    if (!wizardOwner) { return null; }
-    const source = await (kind === "current" ? bridge.currentMacroSource(wizardOwner) : bridge.browseMacroSource(wizardOwner));
-    if (source && placementOwner.current !== wizardOwner)
+    if (!wizardOwner || placementOwner.current !== wizardOwner) { return null; }
+    const generation = wizardGeneration.current;
+    const previous = wizardToken.current;
+    if (request.kind === "member" && request.token !== previous) { throw new Error("Choose the ZIP file again."); }
+    const source = await (request.kind === "member" ? bridge.selectMacroMember(request.token, request.index)
+      : request.kind === "web" ? bridge.downloadMacroSource(wizardOwner, request.url)
+      : request.kind === "current" ? bridge.currentMacroSource(wizardOwner) : bridge.browseMacroSource(wizardOwner));
+    if (source && (placementOwner.current !== wizardOwner || generation !== wizardGeneration.current || previous !== wizardToken.current))
     {
       await bridge.discardMacroWizard(source.token);
       throw new Error("The active sheet changed. Reopen the wizard.");
+    }
+    if (request.kind === "member" && (source?.token !== previous || source?.member !== request.index))
+    {
+      throw new Error("The archive selection changed. Choose the file again.");
     }
     if (source) { wizardToken.current = source.token; }
     return source;

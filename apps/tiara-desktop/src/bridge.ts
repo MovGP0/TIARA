@@ -988,6 +988,14 @@ export function browseMacroSource(owner: string): Promise<MacroSource | null>
 {
   return requireNative("browse_macro_source", { owner });
 }
+export function downloadMacroSource(owner: string, url: string): Promise<MacroSource | null>
+{
+  return requireNative("download_macro_source", { owner, url });
+}
+export function selectMacroMember(token: string, index: number): Promise<MacroSource>
+{
+  return requireNative("select_macro_member", { token, index });
+}
 export function currentMacroSource(owner: string): Promise<MacroSource>
 {
   return requireNative("current_macro_source", { owner });

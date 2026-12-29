@@ -1,6 +1,21 @@
 import type { ModelPreview } from "../types";
 export interface MacroChoice { name: string; terminals: string[]; optionalTerminals: [string, string][]; defaults: string; line: number; endLine: number }
-export interface MacroSource { token: string; file: string; text: string; choices: MacroChoice[]; canEmbed: boolean; schematic: boolean; current: boolean }
+export interface MacroSource {
+  token: string;
+  file: string;
+  text: string;
+  choices: MacroChoice[];
+  canEmbed: boolean;
+  mustEmbed: boolean;
+  schematic: boolean;
+  current: boolean;
+  members: string[];
+  member: number | null;
+}
+export type MacroRequest =
+  | { kind: "file" | "current" }
+  | { kind: "web"; url: string }
+  | { kind: "member"; token: string; index: number };
 export interface MacroShape { device: string; pins: string[]; library?: string | null; functions?: string[] }
 export interface MacroPropertiesSpec {
   token: string;
@@ -21,9 +36,9 @@ export interface MacroPropertiesDraft extends Omit<MacroPropertiesSpec, "embed" 
   preview: ModelPreview;
 }
 export interface MacroPin { name: string; terminal: number }
-export interface MacroSpec { token: string; choice: number; name: string; embed: boolean; device: string | null; library?: string | null; pins: MacroPin[] }
+export interface MacroSpec { token: string; member?: number; choice: number; name: string; embed: boolean; device: string | null; library?: string | null; pins: MacroPin[] }
 export interface WizardProps {
-  onSource: (source: "file" | "current") => Promise<MacroSource | null>;
+  onSource: (request: MacroRequest) => Promise<MacroSource | null>;
   onShapes: (token: string, choice: number) => Promise<MacroShape[]>;
   onPreview: (spec: MacroSpec) => Promise<ModelPreview>;
   onFinish: (spec: MacroSpec) => Promise<boolean>;

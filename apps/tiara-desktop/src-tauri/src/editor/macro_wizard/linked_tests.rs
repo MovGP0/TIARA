@@ -19,6 +19,7 @@ pub fn place(editor: &mut Editor, file: &Path) -> Result<u32, Box<dyn std::error
     let spec = Spec {
         token: draft.token,
         choice: 0,
+        member: None,
         name: "Passive".into(),
         embed: false,
         library: None,
@@ -360,6 +361,7 @@ fn nested_library_survives_refresh_reopen_and_content_export() -> Checked<()> {
     let spec = Spec {
         token: draft.token,
         choice: 0,
+        member: None,
         name: "Cascade".into(),
         embed: false,
         library: None,

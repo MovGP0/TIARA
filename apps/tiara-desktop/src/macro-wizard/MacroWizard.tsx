@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Dialog } from "../shared/Dialog";
 import { SymbolPreview } from "../Symbol";
 import type { ModelPreview } from "../types";
-import type { MacroPin, MacroShape, MacroSource, MacroSpec, WizardProps } from "./types";
+import type { MacroPin, MacroRequest, MacroShape, MacroSource, MacroSpec, WizardProps } from "./types";
 import "./macro-wizard.css";
 
 type Step = 0 | 1 | 2;
@@ -25,11 +25,23 @@ function libraryName(shape: MacroShape): string
   return shape.library || "DEVICES";
 }
 
+function validAddress(value: string): boolean
+{
+  try
+  {
+    const url = new URL(value);
+    return /^https:\/\//i.test(value) && !url.username && !url.password;
+  }
+  catch { return false; }
+}
+
 export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel }: WizardProps)
 {
   const id = useId();
   const [step, setStep] = useState<Step>(0);
   const [source, setSource] = useState<MacroSource | null>(null);
+  const [web, setWeb] = useState(false);
+  const [address, setAddress] = useState("");
   const [choice, setChoice] = useState(-1);
   const [name, setName] = useState("");
   const [embed, setEmbed] = useState(false);
@@ -57,7 +69,9 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
   const terminals = entry?.terminals ?? [];
   const lines = useMemo(() => source?.text.split(/\r\n?|\n/) ?? [], [source]);
   const excerpt = entry && !source?.schematic ? lines.slice(Math.max(0, entry.line - 1), Math.max(entry.line, entry.endLine)).join("\n") : "";
-  const embedded = !!source && (source.schematic || (source.canEmbed && embed));
+  const embedded = !!source && (source.schematic || source.mustEmbed || (source.canEmbed && embed));
+  const url = address.trim();
+  const addressValid = web && validAddress(url);
   const generated = !shape;
   const matches = useMemo(() =>
   {
@@ -87,7 +101,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
 
   const spec = useMemo<MacroSpec | null>(() => source && entry
     ? { token: source.token, choice, name: trimmed, embed: embedded, device: shape?.device ?? null,
-        ...(shape?.library ? { library: shape.library } : {}), pins }
+        ...(shape?.library ? { library: shape.library } : {}), ...(source.member != null ? { member: source.member } : {}), pins }
     : null, [source, entry, choice, trimmed, embedded, shape, pins]);
   const specKey = spec && step > 0 && pinsValid && !nameError ? JSON.stringify(spec) : "";
 
@@ -104,23 +118,31 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
     setPreview(null);
   }
 
-  async function load(kind: "file" | "current")
+  async function load(request: MacroRequest)
   {
     if (pending.current) { return; }
     pending.current = true; setBusy(true); setError("");
     try
     {
-      const next = await onSource(kind);
+      const next = await onSource(request);
       if (!live.current || !next) { return; }
+      setWeb(false);
+      setAddress("");
       setSource(next);
-      setEmbed(next.schematic);
+      setEmbed(next.schematic || next.mustEmbed);
       select(next, next.choices.length === 1 ? 0 : -1);
       setStep(0);
     }
     catch (problem)
     {
       if (!live.current) { return; }
-      if (kind === "file" && !source?.current)
+      if (request.kind === "member" && source)
+      {
+        // A failed switch must not leave the previous member available for saving.
+        setSource({ ...source, member: null, choices: [], text: "" });
+        select(source, -1);
+      }
+      else if (request.kind === "file" && !source?.current)
       {
         generation.current += 1;
         setSource(null); setChoice(-1); setPins([]); setPreview(null); setShapes(null);
@@ -206,9 +228,35 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
 
   function sourcePage()
   {
-    if (!source) { return <p className="macro-wizard-note">Use the current circuit with named Macro Pins or block terminals, or browse for a SPICE library, SPICE deck or TIARA draft (.tsm).</p>; }
-    if (source.choices.length === 0) { return <p className="macro-wizard-note" role="status">No subcircuit models were found in this file. Choose another file.</p>; }
+    if (web)
+    {
+      return <div id={`${id}-web`}>
+        <label className="macro-wizard-stack">SPICE model or ZIP address
+          <input type="url" autoFocus autoComplete="off" spellCheck={false} placeholder="https://example.com/models.zip"
+            value={address} aria-invalid={!!url && !addressValid} aria-describedby={`${id}-address`}
+            onChange={event => { setAddress(event.target.value); setError(""); }} />
+        </label>
+        <p id={`${id}-address`} className={url && !addressValid ? "macro-wizard-problem" : "macro-wizard-hint"}>
+          {busy ? "Waiting for confirmation or download…"
+            : url && !addressValid ? "Use a direct HTTPS address without a username or password."
+            : "Paste a direct HTTPS link. TIARA asks for confirmation before downloading and embeds the model for offline use."}
+        </p>
+        <button type="button" className="macro-wizard-return" onClick={() => { setWeb(false); setAddress(""); setError(""); }}>
+          {source ? "Keep current source" : "Go back"}
+        </button>
+      </div>;
+    }
+    if (!source) { return <p className="macro-wizard-note">Use the current circuit with named Macro Pins or block terminals, browse for a SPICE model, ZIP or TIARA draft (.tsm), or download a model from the web.</p>; }
     return <>
+      {!!source.members?.length && <label className="macro-wizard-stack">File in ZIP
+        <select value={source.member ?? ""} aria-label="File in ZIP"
+          onChange={event => void load({ kind: "member", token: source.token, index: Number(event.target.value) })}>
+          <option value="" disabled>Choose a SPICE model file…</option>
+          {source.members.map((member, index) => <option key={index} value={index}>{member}</option>)}
+        </select>
+      </label>}
+      {!source.choices.length && !source.members?.length &&
+        <p className="macro-wizard-note" role="status">No subcircuit models were found in this file. Choose another file.</p>}
       {source.choices.length > 1
         ? <label className="macro-wizard-stack">Model
           <select aria-label="Model" size={Math.min(6, source.choices.length)} value={choice < 0 ? "" : String(choice)}
@@ -216,7 +264,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
             {source.choices.map((item, index) =>
               <option key={index} value={index}>{item.name} ({item.terminals.length} terminal{item.terminals.length === 1 ? "" : "s"})</option>)}
           </select></label>
-        : <p className="macro-wizard-note">Model <strong>{entry?.name}</strong></p>}
+        : entry && <p className="macro-wizard-note">Model <strong>{entry.name}</strong></p>}
       {entry && <>
         <label className="dialog-field">Macro name
           <input aria-label="Macro name" value={name} spellCheck={false} aria-invalid={!!nameError || undefined}
@@ -228,10 +276,11 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
           Optional terminal defaults <code>{entry.optionalTerminals.map(([terminal, node]) => terminal + "=" + node).join(", ")}</code>
         </p>}
         <label className="macro-wizard-check">
-          <input type="checkbox" checked={embedded} disabled={source.schematic || !source.canEmbed}
+          <input type="checkbox" checked={embedded} disabled={source.schematic || source.mustEmbed || !source.canEmbed}
             aria-describedby={`${id}-embed`} onChange={(event) => setEmbed(event.target.checked)} />Embed source in the document</label>
         <p id={`${id}-embed`} className="macro-wizard-hint">{source.current ? "The macro includes a copy of this sheet, including unsaved edits."
           : source.schematic ? "Schematic macros are always embedded."
+          : source.mustEmbed ? "TIARA embeds the selected SPICE file. You can use this macro offline without the original download or ZIP."
           : !source.canEmbed ? "This source can only be linked." : embedded ? "A copy of the entire source file is stored in the macro." : "The macro links to the library file."}</p>
         {!source.schematic && <figure className="macro-wizard-excerpt">
           <figcaption>Lines {entry.line}–{entry.endLine}{entry.defaults && <> · Parameters <code>{entry.defaults}</code></>}</figcaption>
@@ -318,16 +367,19 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
   }
 
   return <Dialog title="New Macro Wizard" className="macro-wizard" busy={busy} error={error} helpAvailable={false} showHelp={false}
-    initialFocus=".macro-wizard-browse" submitLabel={step === 2 ? "Save and place…" : "Next"} submitDisabled={!stepValid || (step === 2 && (preview?.key !== specKey || !preview.data))}
-    actions={back} onSubmit={() => step === 2 ? void finish() : navigate((step + 1) as Step)} onCancel={onCancel}>
+    initialFocus=".macro-wizard-browse" submitLabel={web ? "Download…" : step === 2 ? "Save and place…" : "Next"}
+    submitDisabled={web ? !addressValid : !stepValid || (step === 2 && (preview?.key !== specKey || !preview.data))}
+    actions={back} onSubmit={() => web ? void load({ kind: "web", url }) : step === 2 ? void finish() : navigate((step + 1) as Step)} onCancel={onCancel}>
     <ol className="macro-wizard-steps" aria-label="Wizard steps">
       {STEPS.map((label, index) => <li key={label} aria-current={index === step ? "step" : undefined}>{index + 1}. {label}</li>)}
     </ol>
     <h3 ref={heading} tabIndex={-1} className="macro-wizard-title">{TITLES[step]}</h3>
     <div className="macro-wizard-source">
       {step === 0 && <>
-        <button type="button" className="macro-wizard-browse" onClick={() => void load("file")}>Browse…</button>
-        <button type="button" disabled={source?.current} onClick={() => void load("current")}>Use current circuit</button>
+        <button type="button" className="macro-wizard-browse" onClick={() => void load({ kind: "file" })}>Browse…</button>
+        <button type="button" disabled={source?.current} onClick={() => void load({ kind: "current" })}>Use current circuit</button>
+        <button type="button" aria-expanded={web} aria-controls={web ? `${id}-web` : undefined}
+          onClick={() => { setWeb(!web); setAddress(""); setError(""); }}>From web…</button>
       </>}
       <output aria-label="Source file" title={source?.file}>{source?.file ?? "No source selected"}</output>
     </div>

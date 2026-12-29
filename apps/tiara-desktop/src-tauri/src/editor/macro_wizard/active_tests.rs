@@ -34,6 +34,7 @@ fn spec(draft: Draft) -> Spec {
     Spec {
         token: draft.token,
         choice: 0,
+        member: None,
         name: "Stage".into(),
         embed: true,
         library: None,

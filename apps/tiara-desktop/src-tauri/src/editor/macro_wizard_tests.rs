@@ -27,12 +27,72 @@ fn begin(editor: &mut Editor, path: &Path) -> Result<Spec, String> {
     Ok(Spec {
         token: draft.token,
         choice: 0,
+        member: None,
         name: "Buffer".into(),
         embed: true,
         library: None,
         device: None,
         pins,
     })
+}
+
+#[test]
+fn local_archive_invalidates_stale_members_and_checks_the_file_before_save()
+-> Result<(), Box<dyn std::error::Error>> {
+    use tiara_zip::{File, Package};
+    let path = temp("models.zip");
+    let out = temp("stale-member.tsm");
+    let zip = Package::pack(
+        &[
+            File {
+                path: "analog/buf.lib".into(),
+                contents: LIBRARY.as_bytes().to_vec(),
+            },
+            File {
+                path: "bad.lib".into(),
+                contents: b"no declaration".to_vec(),
+            },
+        ],
+        b"",
+    )?;
+    fs::write(&path, zip.encode())?;
+    let mut editor = Editor::default();
+    let owner = editor.wizard_context(&editor.interactive_owner())?;
+    let draft = editor.start_wizard(owner, Loaded::read(&path)?)?;
+    assert!(draft.choices.is_empty());
+    let selected = editor.select_macro_member(&draft.token, 0)?;
+    let spec = Spec {
+        token: draft.token,
+        choice: 0,
+        member: Some(0),
+        name: "Buffer".into(),
+        embed: true,
+        device: None,
+        library: None,
+        pins: selected.choices[0]
+            .terminals
+            .iter()
+            .enumerate()
+            .map(|(terminal, name)| PinBinding {
+                name: name.clone(),
+                terminal,
+            })
+            .collect(),
+    };
+    editor.wizard_preview(&spec)?;
+    assert!(editor.select_macro_member(&spec.token, 1).is_err());
+    assert!(editor.wizard_preview(&spec).is_err());
+    editor.select_macro_member(&spec.token, 0)?;
+    editor.wizard_preview(&spec)?;
+    fs::write(&path, b"replaced")?;
+    assert!(
+        editor
+            .save_wizard(&spec, &out)
+            .is_err_and(|e| e.contains("source changed"))
+    );
+    assert!(!out.exists());
+    fs::remove_file(path)?;
+    Ok(())
 }
 
 #[test]

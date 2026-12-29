@@ -17,6 +17,7 @@ use tiara_format_spice_library::{self as library, mapper::Signatures};
 mod active;
 #[cfg(test)]
 mod active_tests;
+mod archive;
 #[path = "block_wizard.rs"]
 pub mod block;
 pub mod ibis;
@@ -24,6 +25,7 @@ pub mod linked;
 #[cfg(test)]
 #[path = "macro_wizard/linked_tests.rs"]
 pub mod linked_tests;
+mod packaged;
 pub mod properties;
 mod shapes;
 
@@ -51,6 +53,16 @@ pub struct Draft {
     can_embed: bool,
     schematic: bool,
     current: bool,
+    #[serde(flatten)]
+    package: PackageSelection,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct PackageSelection {
+    must_embed: bool,
+    members: Vec<String>,
+    member: Option<usize>,
 }
 
 #[derive(Debug, Serialize)]
@@ -66,6 +78,7 @@ pub struct Shape {
 pub struct Spec {
     token: String,
     choice: usize,
+    member: Option<usize>,
     pub name: String,
     embed: bool,
     device: Option<String>,
@@ -137,12 +150,15 @@ enum Input {
     Current,
     Schematic(Capture, Box<Document>),
     Spice(Capture),
+    Download { name: String, text: Arc<str> },
+    Archive(Box<packaged::Bundle>),
 }
 
 impl Input {
     const fn file(&self) -> Option<&Capture> {
         match self {
-            Self::Current => None,
+            Self::Current | Self::Download { .. } => None,
+            Self::Archive(bundle) => bundle.file.as_ref(),
             Self::Schematic(file, _) | Self::Spice(file) => Some(file),
         }
     }
@@ -232,6 +248,9 @@ impl SavedMacro {
 
 impl Loaded {
     pub(crate) fn read(path: &Path) -> Result<Self, String> {
+        if super::has_extension(path, "zip") {
+            return Self::local_archive(path);
+        }
         let file = Capture::read(path, library::MAX_BYTES)?;
         let bytes = &file.bytes;
         let ext = path
@@ -256,47 +275,28 @@ impl Loaded {
                 )
             }
             "lib" | "mod" | "cir" | "sp" | "spice" | "sub" => {
-                let records = library::decode(bytes).map_err(|e| e.to_string())?;
-                let signatures = Signatures.to_model(&records).map_err(|e| e.to_string())?;
-                let choices = signatures
-                    .into_iter()
-                    .zip(records)
-                    .map(|(item, record)| Choice {
-                        name: item.name,
-                        terminals: item.terminals,
-                        optional_terminals: item.optional_terminals,
-                        defaults: item.defaults,
-                        line: record.line,
-                        end_line: record.end_line,
-                    })
-                    .collect();
-                (choices, Input::Spice(file))
+                (packaged::choices(bytes)?, Input::Spice(file))
             }
             _ => {
                 return Err(
-                    "Choose a SPICE library, SPICE deck or TIARA schematic draft (.tsm).".into(),
+                    "Choose a SPICE library, SPICE deck, ZIP or TIARA schematic draft (.tsm)."
+                        .into(),
                 );
             }
         };
-        if choices.is_empty() {
-            return Err(
-                "No top-level .SUBCKT declarations were found. Choose another source.".into(),
-            );
-        }
         Ok(Self { input, choices })
     }
 
     fn definition(&self, spec: &Spec, current: &Document) -> Result<Macro, String> {
-        let complete = self.input.file().map_or_else(
-            || source_page_complete(&spec.name, MacroSource::CurrentCircuit, ""),
-            |file| {
-                source_page_complete(
-                    &spec.name,
-                    MacroSource::FromFile,
-                    &file.path.to_string_lossy(),
-                )
-            },
-        );
+        if spec.member != self.input.member() {
+            return Err(STALE.into());
+        }
+        let complete = if matches!(self.input, Input::Current) {
+            source_page_complete(&spec.name, MacroSource::CurrentCircuit, "")
+        } else {
+            // A download must have resolved to a concrete, named file by this point.
+            source_page_complete(&spec.name, MacroSource::FromFile, &self.input.title())
+        };
         if !complete
             || spec
                 .name
@@ -309,19 +309,12 @@ impl Loaded {
         let (body, source) = match &self.input {
             Input::Current => schematic_body(current),
             Input::Schematic(_, inner) => schematic_body(inner),
-            Input::Spice(file) => {
-                let embedded = if spec.embed {
-                    Some(Arc::from(
-                        str::from_utf8(&file.bytes)
-                            .map_err(|_| "Only UTF-8 models can be embedded.")?,
-                    ))
-                } else {
-                    None
-                };
+            input => {
+                let (name, embedded) = input.spice_source(spec.embed)?;
                 (
                     Document::default(),
                     Source::Spice {
-                        library: file.path.clone(),
+                        library: name,
                         link: (!spec.embed).then(|| tiara_circuit::macro_interface::SpiceLink {
                             optional_terminals: choice.optional_terminals.clone(),
                             snapshot: None,
@@ -399,27 +392,7 @@ impl Editor {
             return Err(STALE.into());
         }
         let token = format!("wizard-{}", NEXT.fetch_add(1, Ordering::Relaxed));
-        let spice = match &loaded.input {
-            Input::Spice(file) => Some(file.bytes.as_slice()),
-            _ => None,
-        };
-        let draft = Draft {
-            token: token.clone(),
-            file: match loaded.input.file() {
-                Some(file) => file.path.display().to_string(),
-                None => format!(
-                    "Current circuit · {}",
-                    loaded.choices.first().ok_or(STALE)?.name
-                ),
-            },
-            text: spice.map_or_else(String::new, |bytes| {
-                String::from_utf8_lossy(bytes).into_owned()
-            }),
-            choices: loaded.choices.clone(),
-            can_embed: spice.is_none_or(|bytes| str::from_utf8(bytes).is_ok()),
-            schematic: spice.is_none(),
-            current: matches!(loaded.input, Input::Current),
-        };
+        let draft = loaded.draft(&token)?;
         self.wizard = Some(Session {
             token,
             context,

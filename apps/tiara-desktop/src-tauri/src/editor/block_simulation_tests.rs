@@ -120,6 +120,7 @@ fn current_sheet_macro_reorders_saved_ports_before_solving() -> Checked<()> {
     let spec = Spec {
         token: draft.token,
         choice: 0,
+        member: None,
         name: "Divider".into(),
         embed: true,
         library: None,
@@ -138,6 +139,11 @@ fn current_sheet_macro_reorders_saved_ports_before_solving() -> Checked<()> {
     let pending = host.start_insert_macro(context, SavedMacro::read(&file)?)?;
     host.place_wizard(&pending.token, Point::new(20, 5))?;
     fs::remove_file(file)?;
+    let output = drive_divider(&mut host)?;
+    check_divider(&host, output, 1000.)
+}
+
+fn drive_divider(host: &mut Editor) -> Checked<Point> {
     let pins = host.sheet.document().parts()[0].joins();
     let (output, reference, input) = (pins[0], pins[1], pins[2]);
     let positive = input.moved(10, 0);
@@ -150,6 +156,10 @@ fn current_sheet_macro_reorders_saved_ports_before_solving() -> Checked<()> {
     wire(&mut host.sheet, reference, corner);
     wire(&mut host.sheet, corner, ground);
     wire(&mut host.sheet, output, output.moved(-5, 0));
+    Ok(output)
+}
+
+fn check_divider(host: &Editor, output: Point, upper: f64) -> Checked<()> {
     let graph = host.sheet.document();
     let deck = of(graph, "Saved schematic");
     assert!(deck.wanting.is_empty(), "{:?}", deck.wanting);
@@ -158,9 +168,76 @@ fn current_sheet_macro_reorders_saved_ports_before_solving() -> Checked<()> {
     let actual = solution
         .column(&format!("V({node})"))
         .ok_or("missing voltage")?[0];
-    let expected = 10. * 1000. / (1000. + 1000.);
+    let expected = 10. * 1000. / (upper + 1000.);
     assert!((actual - expected).abs() < 1e-10);
     Ok(())
+}
+
+#[test]
+fn downloaded_divider_keeps_only_the_selected_file_and_solves_after_reopening() -> Checked<()> {
+    use crate::editor::macro_wizard::{Loaded, SavedMacro, Spec, linked_tests::path};
+    use tiara_circuit::macro_interface::PinBinding;
+    use tiara_zip::{File, Package};
+
+    let text = b".subckt Unused X Y\nR3 X Y 1k\n.ends\n.subckt Divider TOP TAP RET params: high=3k\nR1 TOP TAP {high}\nR2 TAP RET 1k\n.ends Divider";
+    let zip = Package::pack(
+        &[
+            File {
+                path: "other/part.lib".into(),
+                contents: b"unrelated data".to_vec(),
+            },
+            File {
+                path: "analog/part.lib".into(),
+                contents: text.to_vec(),
+            },
+        ],
+        b"",
+    )?;
+    let mut source = Editor::default();
+    let loaded = Loaded::downloaded("kit.zip".into(), zip.encode())?;
+    let context = source.wizard_context(&source.interactive_owner())?;
+    let bundle = source.start_wizard(context, loaded)?;
+    let member = source.select_macro_member(&bundle.token, 1)?;
+    assert_eq!(member.choices[1].name, "Divider");
+    let spec = Spec {
+        token: member.token,
+        choice: 1,
+        member: Some(1),
+        name: "Divider".into(),
+        embed: true,
+        device: None,
+        library: None,
+        pins: [("Y", 1), ("G", 2), ("A", 0)]
+            .map(|(name, terminal)| PinBinding {
+                name: name.into(),
+                terminal,
+            })
+            .to_vec(),
+    };
+    let file = path("downloaded-divider.tsm");
+    source.save_wizard(&spec, &file)?;
+    assert!(!fs::read_to_string(&file)?.contains("unrelated data"));
+    let mut host = Editor::default();
+    let context = host.wizard_context(&host.interactive_owner())?;
+    let pending = host.start_insert_macro(context, SavedMacro::read(&file)?)?;
+    host.place_wizard(&pending.token, Point::new(20, 5))?;
+    fs::remove_file(&file)?;
+    let id = host.sheet.document().parts()[0].id;
+    let output = drive_divider(&mut host)?;
+    check_divider(&host, output, 3000.)?;
+    host.sheet.select(id, false);
+    let draft =
+        serde_json::to_value(host.begin_macro_properties(&host.interactive_owner(), id.number())?)?;
+    assert_eq!(draft["storage"], "embedded");
+    let edit = serde_json::from_value(serde_json::json!({
+        "token":draft["token"],"name":draft["name"],"label":"U","parameters":"high=1k","embed":false
+    }))?;
+    host.commit_macro_properties(&edit)?;
+    host.save(&file)?;
+    let mut reopened = Editor::default();
+    reopened.open(&file)?;
+    fs::remove_file(file)?;
+    check_divider(&reopened, output, 1000.)
 }
 
 #[test]

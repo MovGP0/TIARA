@@ -17,10 +17,16 @@ const NAMES: &[&str] = &[
     "Connector D-sub 15 Female NoGND",
     "Connector D-sub 15 Female NoGND [alt]",
     "Connector D-sub 15 Female [alt]",
+    "Connector D-sub 15 Male",
     "Connector D-sub 15 Male NoGND",
     "Connector D-sub 15 Male NoGND [alt]",
+    "Connector D-sub 15 Male [alt]",
+    "Connector D-sub 25 Female",
     "Connector D-sub 25 Female NoGND",
     "Connector D-sub 25 Female NoGND [alt]",
+    "Connector D-sub 25 Female [alt]",
+    "Connector D-sub 25 Male",
+    "Connector D-sub 25 Male [alt]",
     "Connector D-sub 26 Female",
     "Connector D-sub 26 Female [alt]",
     "Connector D-sub 26 Male",
@@ -57,6 +63,10 @@ const NAMES: &[&str] = &[
     "Connector D-sub 78 Male [alt]",
     "Connector D-sub 8 Male Power",
     "Connector D-sub 8 Male Power [alt]",
+    "Connector D-sub 9 Female",
+    "Connector D-sub 9 Female [alt]",
+    "Connector D-sub 9 Male",
+    "Connector D-sub 9 Male [alt]",
     "Connector HD-sub 15 Female",
     "Connector HD-sub 15 Female [alt]",
     "Connector HD-sub 15 Male",
@@ -119,6 +129,49 @@ fn is_mark(geometry: &Geometry, solid: bool, contact: Contact, kind: Kind) -> bo
     }
 }
 
+fn check_two_rows(body: &Drawing, count: i32, kind: Kind, at: &str) {
+    let graphics = &body.artwork.graphics;
+    let mid_y = -(count + 1) * 1_270_000;
+    let span = (count - 1) * 860_000;
+    let outline = [
+        [4_080_000, mid_y + span + 2_550_000],
+        [10_620_000, mid_y + span + 1_050_000],
+        [10_620_000, mid_y - span - 180_000],
+        [4_080_000, mid_y - span - 1_680_000],
+        [4_080_000, mid_y + span + 2_550_000],
+    ];
+    assert!(
+        graphics
+            .iter()
+            .any(|g| matches!(&g.geometry,Geometry::Polyline{points} if points==&outline)),
+        "{at} mating outline"
+    );
+    let male = matches!(kind, Kind::Male);
+    let fill = if male { Fill::Outline } else { Fill::None };
+    let mut pad = 0;
+    for (x, width) in [(5_750_000, count / 2 + 1), (8_950_000, count / 2)] {
+        for index in 0..width {
+            pad += 1;
+            let number = pad.to_string();
+            let position = if at.ends_with("[alt]") {
+                pad
+            } else {
+                let row = 2 * index + 1 + i32::from(width == count / 2);
+                if male { count + 1 - row } else { row }
+            };
+            assert_eq!(
+                body.terminal(&number).map(|p| p.position_nm),
+                Some([-LENGTH, -PITCH * position]),
+                "{at} terminal {number}"
+            );
+            let step = 2 * index + 1 - width;
+            let y = mid_y + 1_720_000 * if male { step } else { -step };
+            assert!(graphics.iter().any(|g| g.fill==fill && matches!(&g.geometry, Geometry::Circle{center,radius_nm:390_000} if *center==[x,y])),"{at} face {number}");
+            assert!(graphics.iter().any(|g|matches!(&g.geometry,Geometry::Text{label} if label.value==number && label.at==[x,y+1_150_000])),"{at} label {number}");
+        }
+    }
+}
+
 fn check_artwork(body: &Drawing, contacts: &[Contact], mounts: &[[i32; 2]], kind: Kind, at: &str) {
     let graphics = &body.artwork.graphics;
     let line = |dashed: bool, from: [i32; 2], to: [i32; 2]| {
@@ -167,7 +220,7 @@ fn check_artwork(body: &Drawing, contacts: &[Contact], mounts: &[[i32; 2]], kind
     for [x, y] in mounts {
         let ringed = graphics.iter().any(|g| match &g.geometry {
             Geometry::Circle { center, radius_nm } => {
-                g.fill != Fill::Outline
+                g.fill == Fill::None
                     && *radius_nm == MOUNT_RADIUS
                     && center[0] == *x
                     && center[1] == y + MOUNT_RADIUS
@@ -176,7 +229,13 @@ fn check_artwork(body: &Drawing, contacts: &[Contact], mounts: &[[i32; 2]], kind
         });
         assert!(ringed, "{at} mount circle above {x}, {y}");
     }
-    let expected = 2 * contacts.len() + banks.len() + mounts.len();
+    let mut expected = 2 * contacts.len() + banks.len() + mounts.len();
+    if at.starts_with("Connector D-sub ")
+        && let Ok(count @ (9 | 15 | 25 | 37)) = i32::try_from(contacts.len())
+    {
+        check_two_rows(body, count, kind, at);
+        expected += 1 + 2 * contacts.len();
+    }
     assert_eq!(graphics.len(), expected, "{at} graphics");
 }
 
@@ -184,6 +243,7 @@ fn check_body(body: &Drawing, signals: usize, kind: Kind, at: &str) -> Result<Ve
     let (mut pads, mut contacts, mut mounts) = (Vec::new(), Vec::new(), Vec::new());
     for pin in &body.pins {
         let pad = pin.number.parse::<usize>().map_err(|e| e.to_string())?;
+        assert_eq!(pin.shape, "line", "{at}");
         assert_eq!(pin.name, pin.number, "{at}");
         assert_eq!(pin.electrical, "passive", "{at} pad {pad}");
         let [x, y] = pin.position_nm;
@@ -229,6 +289,6 @@ fn cern_dsubs_keep_contacts_mounts_and_artwork() -> Result<(), String> {
     for name in NAMES {
         pins += check_item(find(&items, name)?, &saved)?;
     }
-    assert_eq!((NAMES.len(), pins), (56, 2488));
+    assert_eq!((NAMES.len(), pins), (66, 2674));
     Ok(())
 }

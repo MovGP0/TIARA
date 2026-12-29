@@ -1021,6 +1021,45 @@ export function discardMacroWizard(token: string): Promise<void>
   return requireNative("discard_macro_wizard", { token });
 }
 
+export interface ReconciliationRow
+{
+  id: number;
+  reference: string;
+  name: string;
+  modifiedMs: number | null;
+  reason: string | null;
+  recommended: boolean;
+  parts: number;
+}
+export interface ReconciliationReview
+{
+  token: string;
+  current: ReconciliationRow[];
+  selected: ReconciliationRow[];
+  file: string | null;
+  changed: number[];
+}
+export function beginReconciliation(owner: string): Promise<ReconciliationReview>
+{
+  return requireNative("begin_reconciliation", { owner });
+}
+export function pickReconciliation(token: string): Promise<ReconciliationReview | null>
+{
+  return requireNative("pick_reconciliation", { token });
+}
+export function stageReconciliation(token: string, ids: number[]): Promise<ReconciliationReview>
+{
+  return requireNative("stage_reconciliation", { token, ids });
+}
+export function commitReconciliation(token: string): Promise<Snapshot>
+{
+  return requireNative("commit_reconciliation", { token });
+}
+export function discardReconciliation(token: string): Promise<void>
+{
+  return requireNative("discard_reconciliation", { token });
+}
+
 export type TitleDraft = { token: string; block: import("./title-block/TitleBlock").Block };
 export async function beginTitleBlock(owner: string, id: number | null): Promise<TitleDraft | null>
 {

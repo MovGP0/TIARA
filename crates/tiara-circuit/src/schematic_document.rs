@@ -42,6 +42,7 @@ pub mod block;
 #[path = "schematic_bom.rs"]
 mod bom;
 pub mod macro_properties;
+pub mod reconciliation;
 #[path = "schematic_symbol_edit.rs"]
 mod symbol_edit;
 #[path = "schematic_text_appearance.rs"]
@@ -1003,6 +1004,10 @@ pub struct Document {
     title_blocks: Vec<TitleBlock>,
     #[serde(skip_serializing_if = "Option::is_none")]
     macro_interface: Option<Arc<crate::macro_interface::Interface>>,
+    /// Advisory revision of this owned schematic. Exclude it from structural
+    /// equality in `same_contents`, just like the saved checkpoint.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    block_modified_ms: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     macro_defaults: Option<Arc<macro_properties::Defaults>>,
     /// Each instance owns its circuit. Copies must not share editable bodies.
@@ -1111,6 +1116,9 @@ struct Frame {
     ahead: Vec<Snapshot>,
     scope: Document,
     instance: Option<Id>,
+    /// A selected subset has no macro interface of its own. Capture its
+    /// edit time independently of when the user projects or leaves it.
+    selection_changed_ms: Option<u64>,
 }
 
 #[derive(Default)]
@@ -1417,7 +1425,11 @@ impl Document {
         interface: crate::macro_interface::Interface,
     ) -> Result<Self, &'static str> {
         interface.validate(&self)?;
+        let new_body = self.macro_interface.is_none();
         self.macro_interface = Some(Arc::new(interface));
+        if new_body {
+            self.touch_block();
+        }
         Ok(self)
     }
 
@@ -1425,6 +1437,7 @@ impl Document {
     /// # Errors
     /// Reports invalid terminal assignments or a symbol with mismatched pins.
     pub fn validate_macro_interfaces(&self) -> Result<(), &'static str> {
+        self.validate_block_revision()?;
         if let Some(defaults) = &self.macro_defaults {
             defaults.validate(self)?;
         }
@@ -1717,6 +1730,9 @@ impl Sheet {
             let mut parent = frame.document.clone();
             if !frame.scope.same_contents(&project) {
                 parent.modified = true;
+                parent.inherit_block_revision(
+                    project.block_modified_ms.or(frame.selection_changed_ms),
+                );
                 if let Some(id) = frame.instance {
                     parent.macro_bodies.insert(id, project);
                 } else {
@@ -1843,6 +1859,7 @@ impl Sheet {
             ahead: std::mem::take(&mut self.ahead),
             scope: scope.clone(),
             instance,
+            selection_changed_ms: None,
         });
         self.document = scope;
         true
@@ -1860,7 +1877,9 @@ impl Sheet {
         self.behind = frame.behind;
         self.ahead = frame.ahead;
         if !frame.scope.same_contents(&edited) {
-            self.remember();
+            self.save_history();
+            self.document
+                .inherit_block_revision(edited.block_modified_ms.or(frame.selection_changed_ms));
             if let Some(id) = frame.instance {
                 self.document.macro_bodies.insert(id, edited);
             } else {
@@ -1872,7 +1891,7 @@ impl Sheet {
 
     /// Replaces one instance's schematic body as one undo transaction.
     /// Its outer symbol, pins and connections keep their existing identities.
-    pub fn set_macro_body(&mut self, id: Id, body: Document) -> bool {
+    pub fn set_macro_body(&mut self, id: Id, mut body: Document) -> bool {
         if !self
             .document
             .parts
@@ -1888,6 +1907,7 @@ impl Sheet {
         {
             return false;
         }
+        body.touch_block();
         self.remember();
         self.document.macro_bodies.insert(id, body);
         true
@@ -1918,6 +1938,16 @@ impl Sheet {
     /// change made after going back is a new branch, and the states that were
     /// ahead of it are no longer reachable.
     fn remember(&mut self) {
+        self.save_history();
+        self.document.touch_block();
+        for frame in &mut self.outer {
+            if frame.instance.is_none() && frame.document.macro_interface.is_some() {
+                frame.selection_changed_ms = reconciliation::now_ms();
+            }
+        }
+    }
+
+    fn save_history(&mut self) {
         self.behind.push(self.document.clone());
         if self.behind.len() > HISTORY_DEPTH {
             self.behind.remove(0);

@@ -151,6 +151,7 @@ test("Apply commits a rename and pin edit, updates the document and closes witho
 
 test("invalid changes disable Apply without asking the host until they are fixed", async ({ page }) =>
 {
+  await page.clock.install();
   await openEditor(page);
   await expect.poll(async () => (await calls(page, "preview_block")).length).toBe(1);
   const name = dialog(page).getByLabel("Block name");
@@ -158,15 +159,27 @@ test("invalid changes disable Apply without asking the host until they are fixed
   await expect(dialog(page)).toContainText("Enter a block name.");
   await expect(name).toHaveAttribute("aria-invalid", "true");
   await expect(apply(page)).toBeDisabled();
+  await page.clock.fastForward(1000);
 
-  await name.fill("Flip Flop");
   await pins(page, "Bottom").fill("GND, vcc");
+  await name.fill("Flip Flop");
   await expect(pins(page, "Bottom")).toHaveAttribute("aria-invalid", "true");
   await expect(previewFigure(page)).toContainText("Fix the problems to update the preview.");
   await expect(apply(page)).toBeDisabled();
+  await page.clock.fastForward(1000);
 
-  for (const edge of ["Top", "Right", "Bottom", "Left"] as const) { await pins(page, edge).fill(""); }
+  // Clearing Top resolves the duplicate. Keep the name invalid until the
+  // last pin is gone so no intermediate layout qualifies for a preview.
+  await name.fill("");
+  for (const edge of ["Top", "Right", "Bottom", "Left"] as const)
+  {
+    await pins(page, edge).fill("");
+    await page.clock.fastForward(1000);
+  }
+  await name.fill("Flip Flop");
+  await expect(previewFigure(page)).toContainText("Add pin names to an edge");
   await expect(apply(page)).toBeDisabled();
+  await page.clock.fastForward(1000);
   expect(await calls(page, "preview_block")).toHaveLength(1);
 
   await pins(page, "Left").fill("IN");

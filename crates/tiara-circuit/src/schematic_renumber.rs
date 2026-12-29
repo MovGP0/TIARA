@@ -295,9 +295,7 @@ impl Sheet {
             .ok_or("Missing source part.")?;
         to.clone_into(&mut part.label);
         next.renumber_pin_paths(&self.document)?;
-        next.modified = true;
-        self.remember();
-        self.document = next;
+        self.accept_edit(next);
         Ok(true)
     }
 
@@ -345,8 +343,7 @@ impl Sheet {
         if !crate::library_symbol::valid(&next) {
             return Err("Check package connections before back annotation.".into());
         }
-        self.remember();
-        self.document = next;
+        self.accept_edit(next);
         Ok(())
     }
 
@@ -365,8 +362,7 @@ impl Sheet {
         let mut next = self.document.clone();
         if numbering.apply(&self.document, &mut next)? {
             next.validate_macro_interfaces()?;
-            self.remember();
-            self.document = next;
+            self.accept_edit(next);
         }
         Ok(())
     }

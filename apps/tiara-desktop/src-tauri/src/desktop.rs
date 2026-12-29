@@ -41,6 +41,7 @@ mod pcb_export;
 mod picture_export;
 mod printer_setup;
 mod proteus;
+mod reconciliation;
 mod result_clipboard;
 mod result_export;
 mod schematic_links;
@@ -3386,6 +3387,11 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     title_blocks::begin_title_block,
     title_blocks::commit_title_block,
     title_blocks::discard_title_block,
+    reconciliation::begin_reconciliation,
+    reconciliation::pick_reconciliation,
+    reconciliation::stage_reconciliation,
+    reconciliation::commit_reconciliation,
+    reconciliation::discard_reconciliation,
     altium_export::export_altium_schematic,
     pcb_design::pcb_design,
     pcb_export::export_pcb,

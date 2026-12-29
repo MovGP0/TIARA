@@ -1,0 +1,31 @@
+.workbench-dialog.reconcile-dialog { width: min(810px, calc(100vw - 32px)); font-size: 13px; }
+.reconcile-dialog .dialog-fields { display: grid; gap: 14px; }
+.reconcile-dialog p { margin: 0; line-height: 1.45; color: var(--muted); }
+.reconcile-dialog .dialog-fields button { flex: none; padding: 7px 12px; border: 1px solid var(--line); color: var(--accent-bright); }
+.reconcile-source, .reconcile-copy { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.reconcile-lists { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reconcile-lists h3 { margin: 0 0 3px; font-size: 13px; font-weight: 600; }
+.reconcile-lists p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reconcile-lists ul { list-style: none; margin: 8px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); height: clamp(150px, 30vh, 295px); overflow: auto; }
+.reconcile-lists li { overflow-wrap: anywhere; }
+.reconcile-lists li + li { border-top: 1px solid var(--line); }
+.reconcile-lists li:not(:has(label)), .reconcile-lists label { padding: 10px 12px; }
+.reconcile-lists label { display: flex; gap: 10px; align-items: flex-start; }
+.reconcile-lists label:has(input:enabled) { cursor: pointer; }
+.reconcile-lists label:has(input:enabled):hover { background: var(--hover); }
+.reconcile-lists label:has(input:checked) { background: var(--accent-soft); }
+.reconcile-lists label:has(input:disabled) { color: var(--muted); }
+.reconcile-lists input { margin: 3px 0 0; accent-color: var(--accent); }
+.reconcile-block { display: grid; gap: 4px; min-width: 0; }
+.reconcile-block strong { margin-right: 5px; }
+.reconcile-block b { color: var(--wire); font-size: 11px; font-weight: 600; margin-left: 8px; }
+.reconcile-block small { color: var(--muted); font-size: 12px; }
+.reconcile-copy span[role="status"] { font-weight: 600; }
+.reconcile-dialog .reconcile-copy button:enabled { border-color: var(--accent); }
+@media (max-width: 630px)
+{
+  .reconcile-lists { grid-template-columns: minmax(0, 1fr); }
+  .reconcile-lists ul { height: 20vh; }
+  .reconcile-source, .reconcile-copy { flex-wrap: wrap; }
+  .reconcile-copy button span { display: none; }
+}

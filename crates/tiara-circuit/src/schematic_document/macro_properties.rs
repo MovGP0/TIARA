@@ -163,9 +163,7 @@ impl Sheet {
             return Err("The new shape would invalidate an electrical label.".into());
         }
         if next != self.document {
-            self.remember();
-            next.modified = true;
-            self.document = next;
+            self.accept_edit(next);
         }
         Ok(())
     }

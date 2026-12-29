@@ -164,7 +164,7 @@ impl Input {
     }
 }
 
-fn read_bytes(path: &Path, limit: usize) -> Result<Vec<u8>, String> {
+pub(super) fn read_bytes(path: &Path, limit: usize) -> Result<Vec<u8>, String> {
     let file =
         std::fs::File::open(path).map_err(|why| format!("Cannot open the macro source. {why}"))?;
     if !file.metadata().map_err(|e| e.to_string())?.is_file() {

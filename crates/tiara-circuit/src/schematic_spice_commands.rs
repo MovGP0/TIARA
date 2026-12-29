@@ -98,9 +98,7 @@ impl Sheet {
         }
         let changed = !self.document.same_contents(&candidate);
         if changed {
-            self.remember();
-            candidate.modified = true;
-            self.document = candidate;
+            self.accept_edit(candidate);
         }
         Ok(SpiceTextChange {
             changed,

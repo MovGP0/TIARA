@@ -33,6 +33,7 @@ import { MacroWizard } from "./macro-wizard/MacroWizard";
 import { MacroProperties } from "./macro-wizard/MacroProperties";
 import type { MacroPropertiesDraft, MacroPropertiesSpec, MacroRequest } from "./macro-wizard/types";
 import { TitleBlockDialog } from "./title-block/TitleBlock";
+import { ReconciliationDialog } from "./reconciliation/ReconciliationDialog";
 import { PicturePropertiesDialog } from "./picture-properties/PicturePropertiesDialog";
 import { drawingTools, toolName } from "./drawingTools";
 import { Icon } from "./Icon";
@@ -299,6 +300,7 @@ export function Workbench()
   }, [footprintOwner, document.interactiveOwner]);
   const [markerDialog, setMarkerDialog] = useState<{ owner: string; previous: SheetNote } | null>(null);
   const [titleDraft, setTitleDraft] = useState<(bridge.TitleDraft & { owner: string }) | null>(null);
+  const [reconciliation, setReconciliation] = useState<{ owner: string; initial: bridge.ReconciliationReview }>();
   const [titleError, setTitleError] = useState("");
   const [pictureProperties, setPictureProperties] = useState<{ owner: string; id: number; info: PicturePropertyInfo } | null>(null);
   const [display, setDisplay] = useState<DisplayOptions>(() => ({
@@ -675,6 +677,40 @@ export function Workbench()
     setTool("placeMacro"); setWizardOwner(undefined); setBlockDraft(undefined);
     requestAnimationFrame(() => schematic.current?.focus());
     return true;
+  }
+  async function openReconciliation()
+  {
+    const owner = document.interactiveOwner;
+    if (!tsmEditable || !owner || reconciliation || running.current) { return; }
+    setError("");
+    try
+    {
+      const initial = await rulesOperation(() => bridge.beginReconciliation(owner));
+      if (placementOwner.current !== owner)
+      {
+        await bridge.discardReconciliation(initial.token);
+        throw new Error("The active sheet changed. Open Reconcile again.");
+      }
+      setTool("select");
+      setReconciliation({ owner, initial });
+    }
+    catch (reason) { setError(String(reason)); }
+  }
+  function closeReconciliation(snapshot?: Snapshot, error?: string)
+  {
+    setReconciliation(undefined);
+    if (error) { setError(error); }
+    if (reconciliation?.owner !== placementOwner.current)
+    {
+      setError("The active sheet changed. Open Reconcile again.");
+      return;
+    }
+    if (snapshot)
+    {
+      setDocument(snapshot); setNetlist("");
+      void refreshAnalysis().catch((reason) => setError(String(reason)));
+    }
+    schematic.current?.focus();
   }
   async function openTitleBlock(id: number | null)
   {
@@ -2389,6 +2425,9 @@ export function Workbench()
     mnLock: { disabled: !tsmEditable || !selectedParts.some((part) => !part.locked), reason: document.format === "tsc" ? "Native locking is not supported yet." : undefined, run: () => edit({ type: "lock", locked: true }) },
     mnUnlock: { disabled: !editable || !selectedParts.some((part) => part.locked), run: () => edit({ type: "lock", locked: false }) },
     mnClearLock: { disabled: !editable || !document.parts.some((part) => part.locked), run: () => edit({ type: "clearLocks" }) },
+    mnReconciliate: { disabled: !tsmEditable || !componentOwner || !!reconciliation,
+      reason: document.format === "tsc" ? "Reconcile requires an editable TIARA draft (.tsm)." : undefined,
+      run: () => void openReconciliation() },
     mnPCBOnlyCompWizard: { disabled: !available || pcbComponentWizard, run: () =>
     {
       setError("");
@@ -2887,7 +2926,7 @@ export function Workbench()
       </div>
       {componentExplorer && <ComponentExplorerWindow initial={componentExplorer} activation={explorerActivation}
         revision={JSON.stringify([document.documents, document.documentId, document.macroDepth, document.parts, document.wires, document.virtualLabels, document.notes, document.shapes])}
-        blocked={busy || !!fpgaProject || !!measurementOwner || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!componentBar || !!tinaImport || !!converters || aboutVisible}
+        blocked={busy || !!fpgaProject || !!measurementOwner || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!reconciliation || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!componentBar || !!tinaImport || !!converters || aboutVisible}
         onAction={explorerAction} onFocusSheet={() => schematic.current?.focus()}
         onClose={() => { setComponentExplorer(null); schematic.current?.focus(); }} />}
       <nav className="right-rail" aria-label="Inspector windows"><button title="Properties" aria-label="Properties" aria-pressed={properties} onClick={() => changeLayout({ properties: !properties })}><Icon name="properties" /></button></nav>
@@ -2991,6 +3030,8 @@ export function Workbench()
       onPreview={bridge.previewMacroProperties} onApply={applyMacroProperties} onCancel={discardWizard} />}
     {wizardOwner && !macroDraft && !blockDraft && !ibisDraft && <MacroWizard onSource={loadMacroSource} onShapes={bridge.macroShapes}
       onPreview={bridge.previewMacro} onFinish={finishMacro} onCancel={discardWizard} />}
+    {reconciliation && <ReconciliationDialog initial={reconciliation.initial} name={document.name}
+      stale={reconciliation.owner !== componentOwner} busy={busy} run={rulesOperation} onClose={closeReconciliation} />}
     {titleDraft && <TitleBlockDialog key={titleDraft.token} block={titleDraft.block} busy={busy} error={titleError}
       onCommit={commitTitle} onClose={cancelTitle} />}
     {pictureProperties && <PicturePropertiesDialog key={`${pictureProperties.owner}:${pictureProperties.id}`} info={pictureProperties.info}

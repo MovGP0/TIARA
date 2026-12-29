@@ -113,6 +113,8 @@ mod printing;
 mod spice_export;
 pub use spice_export::{PreparedSpiceExport, SpiceExportInfo, SpiceExportOptions};
 mod properties;
+#[cfg(feature = "desktop")]
+pub mod reconciliation;
 mod result_audio;
 pub use printing::{PrintLayout, PrintMeasurement, PrintPreviewInfo};
 mod rules;
@@ -776,15 +778,19 @@ impl Editor {
         let renamed = renumber && !candidate.document().same_contents(self.sheet.document());
         let snapshot = self.accept_sheet(candidate, selection_only)?;
         if renamed {
-            // Repeat settings can address sources by their old designators.
-            self.last_request = None;
-            self.analysis_repeat_scope = None;
-            self.digital_repeat = false;
-            self.series.repeat = None;
-            self.spectrum.repeat = false;
-            self.symbolic.repeat = None;
+            self.clear_analysis_repeat();
         }
         Ok(snapshot)
+    }
+
+    // Renumbering or replacing a block can invalidate source designators.
+    fn clear_analysis_repeat(&mut self) {
+        self.last_request = None;
+        self.analysis_repeat_scope = None;
+        self.digital_repeat = false;
+        self.series.repeat = None;
+        self.spectrum.repeat = false;
+        self.symbolic.repeat = None;
     }
 
     fn accept_sheet(&mut self, candidate: Sheet, selection_only: bool) -> Result<Snapshot, String> {

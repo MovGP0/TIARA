@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 47;
+const VERSION: u32 = 48;
 
 mod digital;
 
@@ -148,7 +148,9 @@ pub(super) fn document_version(document: &Document) -> u32 {
 }
 
 fn sheet_version(document: &Document, legacy_labels: bool) -> u32 {
-    if document
+    if document.block_modified_ms().is_some() {
+        48
+    } else if document
         .macro_interface()
         .is_some_and(|interface| interface.library.is_some())
     {

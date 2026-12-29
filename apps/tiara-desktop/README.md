@@ -111,6 +111,15 @@ cargo run
 The installation is read at runtime. Its files are not bundled. An unset or
 invalid folder leaves native symbols as named placeholders.
 
+### Reconcile schematic blocks
+
+Open **Edit → Sharing → Reconcile…** on a TIARA draft and choose another
+`.tsm`. **Copy selected** stages complete block bodies. **OK** applies
+them in one undo step. The [illustrated guide](https://github.com/MovGP0/TIARA/wiki/Editor-reconcile)
+explains how TIARA checks references, pin assignments and edit times.
+Drafts with block edit times require the version 48 reader. Older blocks
+without a timestamp can still be selected manually.
+
 ### Check and synchronize PCB projects
 
 Press **F7** in PCB Design to locate clearance, width, placement and

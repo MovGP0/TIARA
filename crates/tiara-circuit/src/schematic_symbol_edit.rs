@@ -131,11 +131,9 @@ impl Sheet {
         if self.document.selection.len() != 1 || !self.document.is_selected(id) {
             return Err(UNSUPPORTED);
         }
-        let mut next = self.document.with_symbol(id, layout)?;
+        let next = self.document.with_symbol(id, layout)?;
         if next != self.document {
-            self.remember();
-            next.modified = true;
-            self.document = next;
+            self.accept_edit(next);
         }
         Ok(())
     }

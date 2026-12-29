@@ -176,7 +176,33 @@ fn nested_block_layout_requires_version_eleven_and_matching_pin_geometry()
     let reopened = Tsm.import(&bytes)?;
     assert_eq!(reopened.circuit.macro_body(id), Some(&body));
     let mut json: serde_json::Value = serde_json::from_slice(&bytes)?;
-    assert_eq!(json["version"], 11);
+    assert_eq!(json["version"], 48);
+    let revision = body.block_modified_ms().ok_or("missing block revision")?;
+    assert_eq!(
+        json["circuit"]["macro_bodies"][0][1]["block_modified_ms"],
+        revision
+    );
+    json["version"] = 11.into();
+    assert!(Tsm.import(&serde_json::to_vec(&json)?).is_err());
+    // Older blocks have no edit time. Preserve their original reader floor.
+    json["circuit"]["macro_bodies"][0][1]
+        .as_object_mut()
+        .ok_or("missing block")?
+        .remove("block_modified_ms");
+    let old = Tsm.import(&serde_json::to_vec(&json)?)?;
+    assert_eq!(
+        old.circuit
+            .macro_body(id)
+            .ok_or("missing legacy block")?
+            .block_modified_ms(),
+        None
+    );
+    bytes.clear();
+    Tsm.export(&old, &mut bytes)?;
+    assert_eq!(
+        serde_json::from_slice::<serde_json::Value>(&bytes)?["version"],
+        11
+    );
     json["version"] = 10.into();
     assert!(Tsm.import(&serde_json::to_vec(&json)?).is_err());
     json["version"] = 11.into();

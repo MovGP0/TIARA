@@ -207,9 +207,21 @@ test("Digital Step-by-Step continues through pages, retries failed reads and res
   expect(await pages()).toEqual([0, 2000, 2000, 2001]);
   await action("Reset").click();
   await expect(time).toHaveText("0 s");
+  // Drive one playback tick at a time. A busy runner may otherwise advance
+  // to the next page between observing 3 ns and clicking Pause.
+  const now = new Date();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(new Date(now.getTime() + 60_000));
   await action("Play").click();
+  // The page request itself takes 50 ms in this fixture.
+  await page.clock.runFor(550);
+  await expect(time).toHaveText("2 ns");
+  await page.clock.runFor(500);
   await expect(time).toHaveText("3 ns");
   await action("Pause").click();
+  await page.clock.runFor(1_000);
+  await expect(time).toHaveText("3 ns");
+  await page.clock.resume();
   expect(await pages()).toEqual([0, 2000, 2000, 2001, 2000]);
   await action("Step Forward").click();
   await expect(time).toHaveText("4 ns");

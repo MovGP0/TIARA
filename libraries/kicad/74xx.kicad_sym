@@ -55383,7 +55383,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual falling-edge JK flip-flop, individual active-low presets, shared clock and active-low clear"
+		(property "Description" "Dual falling-edge JK flip-flop, individual active-low presets, shared clock and active-low clear, Renesas HD74LS114 not recommended for new design"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -55404,7 +55404,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL JK"
+		(property "ki_keywords" "TTL JK NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -32711,7 +32711,7 @@
 				)
 			)
 		)
-		(property "Description" "34V 2A Bidirectional trigger diode, DO-35"
+		(property "Description" "40V 2A Bidirectional trigger diode, DO-35"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -32790,7 +32790,7 @@
 				)
 			)
 		)
-		(property "Description" "40V 2A Bidirectional trigger diode, DO-35"
+		(property "Description" "34V 2A Bidirectional trigger diode, DO-35"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

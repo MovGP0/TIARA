@@ -4,20 +4,27 @@ import { processResultCurves } from "../bridge";
 import type { CurveDefinition } from "../bridge";
 import { Dialog } from "../shared/Dialog";
 import { RunResults } from "./RunResults";
+import { acFunctions, acInputs, acPreview, type Signal } from "./acPostProcessor";
 import { filterError, readFilter, windowFilter, type FilterMethod } from "./signalFilter";
 import "./post-processor.css";
 
 type Pending = number | CurveDefinition;
-type Signal = { name: string; title: string; definition?: CurveDefinition };
-const functions = ["+", "-", "*", "/", "^", "sin", "cos", "tan", "log10", "atan", "arc", "radtodeg", "degtorad", "ln", "exp", "abs"];
+const realFunctions = ["+", "-", "*", "/", "^", "sin", "cos", "tan", "log10", "atan", "arc", "radtodeg", "degtorad", "ln", "exp", "abs"];
 
 export function evaluationLimit(run: AnalysisRun)
 {
-  if (run.postProcessor?.trajectory) { return "Edit this XY plot on its original analysis page."; }
+  if (run.postProcessor?.trajectory)
+  {
+    return run.domain === "frequency" ? "Edit this AC function on its original analysis page." : "Edit this XY plot on its original analysis page.";
+  }
   if (run.engine === "Common Simulation Data") { return "Imported CSD data has no circuit project. Run an analysis to create project functions."; }
+  if (run.domain === "frequency" && !run.archive && !run.phasorDiagram)
+  {
+    return run.postProcessor?.acSignals?.length ? undefined : "Run an AC transfer analysis to evaluate complex signals.";
+  }
   if (run.archive || run.plots || run.phasorDiagram || run.engine === "Built-in logic solver" || !["time", "sweep"].includes(run.domain ?? ""))
   {
-    return "Use a real transient or sweep table. Complex, digital and archived curves cannot be evaluated.";
+    return "Use a transient, DC sweep or AC transfer result. Digital and archived curves cannot be evaluated.";
   }
   return undefined;
 }
@@ -34,6 +41,7 @@ interface Props
 function availableSignals(run: AnalysisRun, labels: Signal[]): Signal[]
 {
   const project = run.postProcessor;
+  if (project?.acSignals) { return acInputs(labels, project.acSignals, project.definitions); }
   if (!project?.definitions.length || project.trajectory) { return labels; }
   const unmapped = new Map(project.definitions.map(item => [item.name.toLowerCase(), item]));
   const signals = labels.map((signal, index) =>
@@ -100,9 +108,14 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
     || (source.project !== run.postProcessor && JSON.stringify(source.project) !== JSON.stringify(run.postProcessor));
   const definition: CurveDefinition = { name: name.trim(), expression: y, ...(xy ? { xExpression: x } : {}) };
   const transient = run.domain === "time";
-  const signalFilter = readFilter(y);
-  const issue = filterError(signalFilter, transient, y, definition.xExpression);
-  const selectedInput = tracesOnly && chosen.length === 1 ? source.labels[chosen[0]].name + (transient ? "(t)" : "") : "";
+  const ac = !!source.project?.acSignals;
+  const functions = ac ? acFunctions : realFunctions;
+  const signalFilter = ac ? undefined : readFilter(y);
+  const issue = ac ? undefined : filterError(signalFilter, transient, y, definition.xExpression);
+  const input = chosen.length === 1 ? source.labels[chosen[0]] : undefined;
+  const selectedInput = input && (ac ? input.acInput : tracesOnly) ? input.name + (transient ? "(t)" : "") : "";
+  const canShow = tracesOnly && !changing && !(ac && pending.some(item => typeof item !== "number"));
+  const showing = ac && pending.some(item => typeof item === "number");
   function chooseMethod(method: FilterMethod | "")
   {
     const body = signalFilter?.input ?? y;
@@ -122,7 +135,7 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
   }
   function add()
   {
-    if (!tracesOnly || changing) { return; }
+    if (!canShow) { return; }
     setPending([...pending, ...available.filter(index => chosen.includes(index))]);
     setChosen([]); setError("");
   }
@@ -130,7 +143,7 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
   {
     setEditing(item?.name); setDeleting(undefined); setPreview(undefined); setError("");
     setName(item?.name ?? "MyFunction" + counter); setX(item?.xExpression ?? ""); setY(item?.expression ?? "");
-    setXY(item?.xExpression != null); setMore(true); active.current = "y";
+    setXY(!ac && item?.xExpression != null); setMore(true); active.current = "y";
     requestAnimationFrame(() => yInput.current?.focus());
   }
   function remove()
@@ -138,21 +151,24 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
     setPending(pending.filter((_, i) => !removed.includes(i)));
     setRemoved([]); setError("");
   }
-  function insert(value: string)
+  function insert(value: string, call = false)
   {
     const horizontal = xy && active.current === "x";
     const field = horizontal ? xInput.current : yInput.current;
     if (!field) { return; }
     const start = field.selectionStart ?? field.value.length;
     const end = field.selectionEnd ?? start;
-    (horizontal ? setX : setY)(field.value.slice(0, start) + value + field.value.slice(end));
+    const content = call ? value + "(" + field.value.slice(start, end) + ")" : value;
+    (horizontal ? setX : setY)(field.value.slice(0, start) + content + field.value.slice(end));
     setPreview(undefined); setError("");
-    requestAnimationFrame(() => { field.focus(); field.setSelectionRange(start + value.length, start + value.length); });
+    const caret = start + content.length - (call && start === end ? 1 : 0);
+    requestAnimationFrame(() => { field.focus(); field.setSelectionRange(caret, caret); });
   }
   function insertToken(index: number)
   {
     setToken(index);
-    insert(functions[index] + (index < 5 ? "" : "()"));
+    const token = functions[index];
+    insert(token, index >= 5 && !["j", "pi", "frequency"].includes(token));
   }
   async function process(action: "create" | "preview" | "apply")
   {
@@ -185,7 +201,7 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
       }
       else
       {
-        setPreview({ title: "Preview", engine: run.engine, summary: "", domain: "sweep",
+        setPreview(ac ? acPreview(run, definition.name, response) : { title: "Preview", engine: run.engine, summary: "", domain: "sweep",
           table: { columns: [xy ? x : run.table.columns[0], definition.name], rows: response.points } });
       }
     }
@@ -208,7 +224,7 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
         {available.map(i => <option key={i} value={i} title={source.labels[i].name}>{source.labels[i].title}</option>)}
       </select></label>
       <div>
-        <button type="button" disabled={!tracesOnly || changing} onClick={add}>{"Add >>"}</button>
+        <button type="button" disabled={!canShow} onClick={add}>{"Add >>"}</button>
         <button type="button" disabled={!removed.length} onClick={remove}>{"<< Remove"}</button>
       </div>
       <label>Curves to insert<select multiple size={6} value={removed.map(String)} onChange={event => setRemoved(selected(event.currentTarget))}>
@@ -236,18 +252,19 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
       <div className="processor-actions">
         <button type="button" disabled={!selectedInput} onClick={() => insert(selectedInput)}>Add curve</button>
         <label>Built-in functions <select value={token} onChange={event => insertToken(Number(event.target.value))}>
-          {functions.map((fn, i) => <option key={fn} value={i} disabled={fn === "arc"}>{fn}</option>)}
+          {functions.map((fn, i) => <option key={fn} value={i} disabled={!ac && fn === "arc"}>{fn}</option>)}
         </select></label>
         <button type="button" onClick={() => insertToken(token)}>Add function</button>
-        <label><input type="checkbox" checked={xy} onChange={event => { setXY(event.target.checked); active.current = event.target.checked ? "x" : "y"; setPreview(undefined); setError(""); }} /> XY Plot</label>
+        {!ac && <label><input type="checkbox" checked={xy} onChange={event => { setXY(event.target.checked); active.current = event.target.checked ? "x" : "y"; setPreview(undefined); setError(""); }} /> XY Plot</label>}
       </div>
+      {ac && <p className="presentation-hint">Use the original phasors in expressions. <code>mag</code> returns magnitude and <code>phase</code> returns degrees. Use <code>frequency</code> for Hz and <code>j</code> for the imaginary unit.</p>}
       <div className="processor-expressions">
         {xy && <label>Line Edit - X Part<input ref={xInput} value={x} onFocus={() => { active.current = "x"; }}
           onChange={event => { setX(event.target.value); setPreview(undefined); setError(""); }} /></label>}
         <label>{xy ? "Line Edit - Y Part" : "Line Edit"}<input ref={yInput} data-expression value={y} onFocus={() => { active.current = "y"; }}
           onChange={event => { setY(event.target.value); setPreview(undefined); setError(""); }} /></label>
       </div>
-      {!xy && <div className="processor-actions processor-filter">
+      {!xy && !ac && <div className="processor-actions processor-filter">
         <label>Signal filter<select aria-label="Signal filter" value={signalFilter?.method ?? ""} onChange={event => chooseMethod(event.target.value as FilterMethod | "")}>
           <option value="">No filter</option>
           <option value="smooth">Moving average</option><option value="median">Median</option>
@@ -269,10 +286,12 @@ export function PostProcessorDialog({ mode, run, pageName, plot, labels, helpAva
       {issue && <p role="alert" className="dialog-error">{issue}</p>}
       <div className="processor-actions">
         <label>{editing ? "Function name" : "New function name"} <input value={name} onChange={event => { setName(event.target.value); setPreview(undefined); }} /></label>
-        {!editing && <button type="button" disabled={stale || !!issue} onClick={() => void process("create")}>Create</button>}
+        {!editing && <button type="button" disabled={stale || !!issue || showing} onClick={() => void process("create")}>Create</button>}
         <button type="button" disabled={stale || !!issue} onClick={() => void process("preview")}>Preview</button>
       </div>
       <p>{editing ? "Preview checks the new expression. OK updates the project function."
+        : showing ? "Show the selected curves or remove them before creating an AC function."
+        : ac ? "Create queues the function. OK opens each AC function on a separate page."
         : xy ? "An XY plot opens on its own page. Insert it separately." : "Create adds the function to Curves to insert. OK applies the list to this page."}</p>
       {preview && <RunResults run={preview} mode="Curves" />}
     </section>}

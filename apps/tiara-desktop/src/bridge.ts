@@ -558,10 +558,18 @@ export async function validateResultPrint(id: string, name: string, sampleRevisi
   return requireNative("validate_result_print", { id, name, sampleRevision });
 }
 export type CurveDefinition = import("./analysis").CurveDefinition;
+export interface CurvePreview
+{
+  type: "preview";
+  points: [number, number][];
+  unit?: string;
+  imaginary?: number[];
+  logarithmic?: boolean;
+}
 export async function processResultCurves(request: {
   id: string; name: string; sampleRevision?: string; plot: number; selected: number[];
   definitions: CurveDefinition[]; preview: boolean; edit?: string; remove?: string;
-}): Promise<{ type: "preview"; points: [number, number][] } | { type: "applied"; status: AnalysisStatus }>
+}): Promise<CurvePreview | { type: "applied"; status: AnalysisStatus }>
 {
   return requireNative("process_result_curves", { request });
 }

@@ -11,6 +11,8 @@ use crate::editor::{analysis::RunTable, context::DocumentContext};
 use tiara_circuit::schematic_document::SavedCurve;
 use tiara_simulation::run_results::MAX_TABLE_CELLS;
 
+mod ac;
+
 const MAX_FUNCTIONS: usize = 64;
 
 #[derive(Clone, Debug, Default, Serialize)]
@@ -21,6 +23,10 @@ pub(in crate::editor) struct Page {
     pub(in crate::editor) errors: Vec<String>,
     pub(in crate::editor) source_columns: usize,
     pub(in crate::editor) trajectory: bool,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    ac_signals: Vec<ac::Label>,
+    #[serde(skip)]
+    ac: Option<Arc<ac::Source>>,
     #[serde(skip)]
     context: Option<Arc<DocumentContext>>,
     #[serde(skip)]
@@ -56,7 +62,7 @@ impl Page {
     #[cfg(any(feature = "desktop", test))]
     pub(super) fn check(&self, editor: &Editor) -> Result<(), String> {
         if self.trajectory {
-            return Err("Manage XY functions from their source diagram.".into());
+            return Err("Manage calculated functions from their source diagram.".into());
         }
         if !self.absent()
             && !self
@@ -87,13 +93,14 @@ pub(super) struct Batch {
     source: AnalysisRun,
     plots: Vec<AnalysisRun>,
     generated: usize,
+    grid: Option<ac::Grid>,
 }
 
 impl Batch {
     fn new(mut source: AnalysisRun) -> Self {
         // Discard all previously derived columns, including their grouping
         // metadata, before replacing, deleting or appending any expression.
-        if !source.processing.absent() {
+        if !source.processing.absent() && !source.processing.is_ac() {
             let width = source.processing.source_columns;
             source.table.columns.truncate(width);
             for row in &mut source.table.rows {
@@ -106,14 +113,22 @@ impl Batch {
                 groups.retain(|group| !group.is_empty());
             }
         }
+        let ac = source.processing.ac.take();
+        let mut ac_signals = std::mem::take(&mut source.processing.ac_signals);
+        if let Some(input) = &ac {
+            ac_signals.truncate(input.width());
+        }
         source.processing = Page {
             source_columns: source.table.columns.len(),
+            ac,
+            ac_signals,
             ..Page::default()
         };
         Self {
             source,
             plots: Vec::new(),
             generated: 0,
+            grid: None,
         }
     }
 
@@ -124,9 +139,8 @@ impl Batch {
         page.definitions.push(curve.clone());
     }
 
-    fn record(&mut self, mut curve: SavedCurve, bind: bool) -> Result<(), String> {
-        let run = &mut self.source;
-        let page = &mut run.processing;
+    fn record(&mut self, curve: SavedCurve, bind: bool) -> Result<(), String> {
+        let page = &self.source.processing;
         if page.definitions.len() >= MAX_FUNCTIONS {
             return Err(format!(
                 "An analysis supports up to {MAX_FUNCTIONS} saved functions."
@@ -139,6 +153,16 @@ impl Batch {
         {
             return Err("A function with that name already exists.".into());
         }
+        if page.is_ac() {
+            self.record_ac(curve, bind)
+        } else {
+            self.record_real(curve, bind)
+        }
+    }
+
+    fn record_real(&mut self, mut curve: SavedCurve, bind: bool) -> Result<(), String> {
+        let run = &mut self.source;
+        let page = &mut run.processing;
         let table = &mut run.table;
         let cells = table
             .rows
@@ -265,16 +289,16 @@ impl Batch {
         }) {
             return Err("A function with that name already exists.".into());
         }
-        if target.is_none() && request.preview {
+        if target.is_none() && request.preview && !source.processing.is_ac() {
             // Appending can preview directly on the captured immutable table.
-            return Self::preview(source, &request.definitions[0]);
+            return Self::preview_real(source, &request.definitions[0]);
         }
         let mut batch = Self::new(source.clone());
         for existing in &previous.definitions {
             if Some(&existing.name) == target {
                 if let Some(value) = request.definitions.first() {
                     if request.preview {
-                        return Self::preview(&batch.source, value);
+                        return batch.preview(value);
                     }
                     batch.insert(value)?;
                 }
@@ -289,6 +313,9 @@ impl Batch {
             }
         }
         if target.is_none() {
+            if request.preview {
+                return batch.preview(&request.definitions[0]);
+            }
             for value in &request.definitions {
                 batch.insert(value)?;
             }
@@ -297,11 +324,25 @@ impl Batch {
         Ok(Change::Modify(Box::new(batch)))
     }
 
-    fn preview(source: &AnalysisRun, value: &Definition) -> Result<Change, String> {
+    fn preview(&mut self, value: &Definition) -> Result<Change, String> {
+        if self.source.processing.is_ac() {
+            return self.preview_ac(value);
+        }
+        Self::preview_real(&self.source, value)
+    }
+
+    fn preview_real(source: &AnalysisRun, value: &Definition) -> Result<Change, String> {
         let table = &source.table;
         value
             .evaluate(&table.columns, &table.rows, source.domain == "time")
-            .map(Change::Preview)
+            .map(|points| {
+                Change::Preview(super::Response::Preview {
+                    points,
+                    unit: None,
+                    imaginary: None,
+                    logarithmic: None,
+                })
+            })
     }
 
     fn insert(&mut self, value: &Definition) -> Result<(), String> {
@@ -328,16 +369,24 @@ impl Batch {
         let mut active = self.source.id.clone();
         let mut obsolete = old.processing.children.clone();
         for mut plot in self.plots {
-            let name = &plot.table.columns[1];
-            let selected = request.definitions.iter().any(|value| &value.name == name);
-            if let Some(id) = obsolete.remove(name) {
+            // AC projections have unit-bearing column labels. Their identity
+            // is the parent definition, independent of the displayed trace.
+            let name = self
+                .source
+                .processing
+                .children
+                .iter()
+                .find_map(|(name, id)| (id == &plot.id).then(|| name.clone()))
+                .ok_or("Missing calculated curve.")?;
+            let selected = request.definitions.iter().any(|value| value.name == name);
+            if let Some(id) = obsolete.remove(&name) {
                 if pages.by_id(&id).is_some() {
                     let child = self
                         .source
                         .processing
                         .children
-                        .get_mut(name)
-                        .ok_or("Missing XY function.")?;
+                        .get_mut(&name)
+                        .ok_or("Missing calculated curve.")?;
                     child.clone_from(&id);
                     plot.id.clone_from(&id);
                     plot.sample_revision = Some(next_result_id());
@@ -348,7 +397,7 @@ impl Batch {
                     continue;
                 }
                 if !selected {
-                    self.source.processing.children.insert(name.clone(), id);
+                    self.source.processing.children.insert(name, id);
                     continue;
                 }
             }
@@ -374,7 +423,7 @@ impl Batch {
                 .ok_or("Missing source diagram.")?
                 .processing
                 .definitions;
-            candidate.set_saved_curves(old.domain, saved.clone())?;
+            candidate.set_saved_curves(old.processing.key(old.domain), saved.clone())?;
             if editor.native_file {
                 tiara_circuit::schematic_file::validate_write(&candidate)
                     .map_err(|why| why.to_string())?;

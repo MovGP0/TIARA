@@ -1037,7 +1037,8 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
       {
         // Renames and removals can shift indexes. Let reconcileRun follow the
         // remaining channels by name, including cursors and attached labels.
-        if (change !== "replace" && status.result && status.result.id === run.id)
+        const append = change === "insert" && !run.postProcessor?.acSignals;
+        if ((change === "show" || append) && status.result && status.result.id === run.id)
         {
           session.acceptCurves(status.result, plotIndex, state, indexes, traces.length);
         }

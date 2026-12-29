@@ -12,6 +12,11 @@
 .post-processor .processor-expressions input { font-family: monospace; }
 .post-processor p { margin: 0; }
 .post-processor .run-results { max-height: 186px; }
+.post-processor .ac-plots { max-height: none; padding: 0; }
+.post-processor .ac-plot { border-bottom: none; padding: 0; }
+.post-processor .ac-plot svg { min-height: 0; }
+.post-processor .ac-plot h3 { margin: 0; }
+.post-processor .curve-legend { padding-bottom: 0; overflow-wrap: anywhere; }
 .post-processor .processor-project { display: grid; gap: 7px; margin-block: 10px; font-size: 12px; }
 .post-processor .processor-project p { color: var(--muted); line-height: 1.45; }
 .post-processor .processor-project span { flex: 1 1 200px; max-height: 4.5em; overflow: auto; overflow-wrap: anywhere; }

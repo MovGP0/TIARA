@@ -1,3 +1,6 @@
+#[path = "ac_formula_tests.rs"]
+mod ac_formulas;
+
 #[cfg(feature = "ipc-tests")]
 #[path = "analysis_ipc_tests.rs"]
 mod ipc;

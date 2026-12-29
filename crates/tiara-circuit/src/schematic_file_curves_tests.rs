@@ -30,6 +30,10 @@ fn old_names_and_other_domains_survive_replacement_deletion_and_undo() -> Result
     let mut sheet = Sheet::holding(decode(&source)?);
     let initial = formula("Half", "V(x)/2", None);
     assert_eq!(sheet.document().saved_curves("sweep"), &[initial]);
+    assert_eq!(
+        sheet.document().saved_curves("frequency"),
+        &[formula("AC", "V(s)", None)]
+    );
     let next = formula("Twice", "V(x)*2", None);
     sheet.set_saved_curves("sweep", vec![next.clone()])?;
     assert!(sheet.is_modified());
@@ -41,10 +45,49 @@ fn old_names_and_other_domains_survive_replacement_deletion_and_undo() -> Result
     let record = &decode_container(&removed)?.records[1];
     assert_eq!(&record.data[4..], complex);
     assert_eq!(record.data[0], 1);
+    let updated = formula("Gain", "Tap(s)/Drive(s)", None);
+    sheet.set_saved_curves("frequency", vec![updated.clone()])?;
+    let changed = checked::encode(&sheet.project_document())?.0;
+    assert_eq!(decode(&changed)?.saved_curves("frequency"), &[updated]);
+    assert_eq!(decode_container(&changed)?.records[1].data.last(), Some(&4));
+    sheet.undo();
     sheet.undo();
     sheet.undo();
     assert!(!sheet.is_modified());
     assert_eq!(checked::encode(&sheet.project_document())?.0, source);
+    Ok(())
+}
+
+#[test]
+fn wide_ac_formula_round_trip_preserves_unverified_modes_and_xy_layouts() -> Result {
+    let mut data = 4_u32.to_le_bytes().to_vec();
+    let entry = b"\x01\0\0\0G\0\x01\0\0\x01\0\0\0\x09Tap(s)*2\0\0\0\0\0\0\0\0\0";
+    for mode in [7, 8] {
+        data.extend(entry);
+        data.push(mode);
+    }
+    data.extend(b"\x01\0\0\0Z\0\x01\x01\0");
+    data.extend(b"\x01\0\0\0\x05A(s)\0\0\0\0\0\x01\0\0\0\x05B(s)\0\0\0\0\0\x04");
+    let opaque = data[4..].to_vec();
+    data.extend(entry);
+    data.push(4);
+    let mut records = vec![NativeRecord {
+        tag: TAG,
+        version: 0x11,
+        data,
+    }];
+    let original = Curves::from([("frequency".into(), vec![formula("G", "Tap(s)*2", None)])]);
+    assert_eq!(read(&records), original);
+    let xy = Curves::from([("frequency".into(), vec![formula("G", "A(s)", Some("B(s)"))])]);
+    let before = records.clone();
+    assert!(update(&mut records, &xy).is_err());
+    assert_eq!(records, before);
+    update(&mut records, &Curves::new())?;
+    assert_eq!(records[0].data[..4], 3_u32.to_le_bytes());
+    assert_eq!(records[0].data[4..], opaque);
+    assert!(read(&records).is_empty());
+    update(&mut records, &original)?;
+    assert_eq!(records, before);
     Ok(())
 }
 

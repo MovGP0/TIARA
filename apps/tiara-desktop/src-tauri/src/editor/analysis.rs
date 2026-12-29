@@ -1177,15 +1177,56 @@ impl PreparedAnalysis {
         self.execute().map(|run| self.process_curves(run))
     }
 
-    fn process_curves(&self, run: AnalysisRun) -> Vec<AnalysisRun> {
-        if matches!(self.plan, Plan::Transient { .. } | Plan::Dc(..))
-            && run.processing.absent()
-            && super::post_processor::eligible(&run)
-        {
-            let curves = self.source.document().saved_curves(run.domain);
-            return super::post_processor::replay(run, curves);
+    fn process_curves(&self, mut run: AnalysisRun) -> Vec<AnalysisRun> {
+        if !run.processing.absent() {
+            return vec![run];
         }
-        vec![run]
+        // Only a solver plan can establish the physical units of H(...) and
+        // distinguish paired phasors from other frequency-domain tables.
+        match &self.plan {
+            Plan::Transient { .. } | Plan::Dc(..) => {}
+            Plan::Ac(_, sweep) => run.processing.ac_source(
+                &run.table,
+                "frequency".into(),
+                "",
+                sweep.sweep_type == Spacing::Logarithmic,
+            ),
+            Plan::Frequency(request) => {
+                let (key, unit, sweep) = match &**request {
+                    FrequencyRequest::Multisine(settings) => {
+                        ("multisine".into(), "", &settings.sweep)
+                    }
+                    FrequencyRequest::Network {
+                        analyzer,
+                        mode,
+                        entry,
+                        sweep,
+                        smith: false,
+                        ..
+                    } => (
+                        format!("network:{analyzer}:{mode:?}:{entry}"),
+                        mode.unit(*entry),
+                        sweep,
+                    ),
+                    FrequencyRequest::Network { smith: true, .. } => return vec![run],
+                };
+                run.processing.ac_source(
+                    &run.table,
+                    key,
+                    unit,
+                    sweep.sweep_type == Spacing::Logarithmic,
+                );
+            }
+            _ => return vec![run],
+        }
+        if !super::post_processor::eligible(&run) {
+            return vec![run];
+        }
+        let curves = self
+            .source
+            .document()
+            .saved_curves(run.processing.key(run.domain));
+        super::post_processor::replay(run, curves)
     }
 
     fn parameter_steps(

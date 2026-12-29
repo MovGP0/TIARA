@@ -42,7 +42,7 @@ fn preview_and_create_keep_original_samples_and_do_not_publish_twice() -> Result
     request.preview = true;
     let preview = request.capture(editor)?.calculate()?;
     let mut request = preview.captured.request.clone();
-    let Response::Preview { points } = preview.apply(editor)? else {
+    let Response::Preview { points, .. } = preview.apply(editor)? else {
         return Err("Missing preview".into());
     };
     assert_eq!(request.source(editor)?.table.rows, original.table.rows);
@@ -123,7 +123,7 @@ fn replace_recomputes_dependents_and_delete_respects_their_bindings() -> Result<
     request.definitions.truncate(1);
     request.definitions[0].expression = format!("3*{}(t)", original.table.columns[1]);
     request.preview = true;
-    let Response::Preview { points } = request
+    let Response::Preview { points, .. } = request
         .clone()
         .capture(editor)?
         .calculate()?

@@ -92,6 +92,7 @@ export interface PostProcessor
   sourceColumns: number;
   errors: string[];
   trajectory?: boolean;
+  acSignals?: { name: string; unit: string; complex: boolean }[];
 }
 export interface AnalysisRun { id?: string; postProcessor?: PostProcessor; curveGroups?: number[][]; outputGroups?: number[][]; sampleRevision?: string; curveWidth?: number; title: string; engine: string; summary: string; table: { columns: string[]; rows: ResultRow[] }; plots?: AnalysisPlot[]; phasorDiagram?: PhasorDiagram; fourierSeries?: { xLabel: string }; noiseAnalysis?: { diagram: NoiseDiagram }; archive?: { plots: AnalysisPlot[]; figureRevision?: number }; domain?: "point" | "sweep" | "time" | "frequency" | "archive" | "smith"; speakerAudio?: { sampleRate: number; curves: { column: number; channel: SpeakerChannel }[] } }
 export interface ResultPageInfo { id: string; name: string; title: string; summary: string }

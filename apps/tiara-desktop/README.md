@@ -620,6 +620,12 @@ and copy only `icon.ico`, `icon.png` and `icon.icns` into `src-tauri/icons`.
    and Shift+Left/Right scrolls the X range. Escape cancels tools and keeps
    this surface open. Close returns to the editor.
 
+   For a low-pass example, open [RC.tsm](examples/ac/RC.tsm), run AC Transfer
+   and choose **Process → Evaluate…** in Analysis results. Preview
+   `V(2)/V(1)` for the complex gain or `phase(V(2)/V(1))` for degrees.
+   The [AC functions walkthrough](https://github.com/MovGP0/TIARA/wiki/Editor-ac-functions)
+   shows how to check the corner frequency and save calculations with the circuit.
+
    Use **File → Print…** or **Ctrl+P** in Analysis results. **Curves** prints
    the current diagram, including its grouped rows, visible traces, axes and
    annotations. **Table** prints the displayed range of up to 100 rows for

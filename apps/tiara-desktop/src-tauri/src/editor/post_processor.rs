@@ -17,10 +17,13 @@ use replay::Batch;
 pub(super) use replay::{Page, replay};
 
 pub(super) fn eligible(source: &AnalysisRun) -> bool {
-    source.plots.is_none()
-        && source.archive.is_none()
+    source.archive.is_none()
         && source.phasor_diagram.is_none()
-        && matches!(source.domain, "time" | "sweep")
+        && match source.domain {
+            "time" | "sweep" => source.plots.is_none(),
+            "frequency" => source.processing.is_ac() && source.plots.is_some(),
+            _ => false,
+        }
         && !matches!(
             source.engine,
             "Built-in logic solver" | "Common Simulation Data"
@@ -46,8 +49,18 @@ pub struct Request {
 #[derive(Serialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum Response {
-    Preview { points: Vec<[f64; 2]> },
-    Applied { status: Box<AnalysisStatus> },
+    Preview {
+        points: Vec<[f64; 2]>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        unit: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        imaginary: Option<Vec<f64>>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        logarithmic: Option<bool>,
+    },
+    Applied {
+        status: Box<AnalysisStatus>,
+    },
 }
 
 #[cfg(any(feature = "desktop", test))]
@@ -59,7 +72,7 @@ pub struct Captured {
 #[cfg(any(feature = "desktop", test))]
 enum Change {
     Show,
-    Preview(Vec<[f64; 2]>),
+    Preview(Response),
     Modify(Box<Batch>),
 }
 
@@ -123,7 +136,7 @@ impl Request {
                 return Err("Post-processor functions need a circuit analysis. Imported samples are read-only.".into());
             }
             if !eligible(&source) {
-                return Err("Use a real transient or sweep table. Complex, digital and archived curves cannot be evaluated.".into());
+                return Err("Use a transient, DC sweep or AC response. Complex expressions need the original paired magnitude and phase samples.".into());
             }
             source.processing.check(editor)?;
             if self
@@ -169,7 +182,7 @@ impl Prepared {
             return Err("The result changed during evaluation. Review the current curves.".into());
         }
         match self.change {
-            Change::Preview(points) => return Ok(Response::Preview { points }),
+            Change::Preview(response) => return Ok(response),
             Change::Modify(batch) => batch.apply(editor, &self.captured.source, &request)?,
             Change::Show => {
                 if self.captured.source.archive.is_some() {

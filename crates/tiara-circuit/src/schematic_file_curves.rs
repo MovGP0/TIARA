@@ -70,6 +70,9 @@ fn entries(record: &NativeRecord) -> Option<Vec<Entry<'_>>> {
         let key = match take(&mut input, 1)?[0] {
             2 => Some("sweep"),
             3 => Some("time"),
+            // Both native revisions use mode 4 for single AC equations.
+            // Modes 7 and 8 also contain (s) references. Keep them opaque.
+            4 if second.is_none() => Some("frequency"),
             _ => None,
         };
         let curve = key
@@ -185,6 +188,7 @@ fn write_entry(
     output.push(match key {
         "sweep" => 2,
         "time" => 3,
+        "frequency" if curve.x_expression.is_none() => 4,
         _ => return Err(Error::NativeWriteUnsupported),
     });
     Ok(())

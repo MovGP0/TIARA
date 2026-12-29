@@ -841,7 +841,7 @@ test("Post-processor validates a captured function before preview and creates on
   ]);
 });
 
-test("Post-processor keeps XY fields separate and refuses complex evaluation", async ({ page }) =>
+test("Post-processor keeps XY fields separate and refuses AC plots without source phasors", async ({ page }) =>
 {
   const results = await open(page, "audio");
   const dialog = await openProcessor(results, "Evaluate...");
@@ -860,7 +860,7 @@ test("Post-processor keeps XY fields separate and refuses complex evaluation", a
   await ac.getByRole("menuitem", { name: "Process", exact: true }).click();
   await expect(ac.getByRole("menuitem", { name: "Evaluate...", exact: true })).toBeDisabled();
   await ac.getByRole("menuitem", { name: "Add curves...", exact: true }).click();
-  await expect(ac.getByRole("dialog", { name: "Post-processor" })).toContainText("Complex, digital and archived curves cannot be evaluated.");
+  await expect(ac.getByRole("dialog", { name: "Post-processor" })).toContainText("Run an AC transfer analysis");
 });
 
 async function exportResults(page: Page, results: Locator, name: "As Text..." | "Picture...")

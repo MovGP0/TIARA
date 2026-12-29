@@ -1492,10 +1492,10 @@ export function Workbench()
           }
         }
       }
-      // Replaying project functions can create several XY pages along with
+      // Replaying project functions can create several XY or AC pages along with
       // the source result. Use their native IDs rather than assuming one tab.
-      const withTrajectories = result.postProcessor?.definitions.some(item => item.xExpression != null);
-      if (withTrajectories) { await refreshAnalysis(); }
+      const project = result.postProcessor;
+      if (project?.definitions.some(item => !!project.acSignals || item.xExpression != null)) { await refreshAnalysis(); }
       else
       {
         setAnalysis((status) => ({

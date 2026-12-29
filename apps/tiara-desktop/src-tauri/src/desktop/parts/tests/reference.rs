@@ -80,7 +80,9 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
         ),
         (
             include_str!("../iec-devices.tsv"),
-            &["KEB", "TFA", "TFC", "BAB", "TAB", "TBA", "TCB"][..],
+            &[
+                "KEB", "TFA", "TFC", "BAB", "TAB", "TBA", "TCB", "CF", "GFB", "KE", "KFA", "KFC",
+            ][..],
         ),
         (
             include_str!("../iec-diodes.tsv"),
@@ -222,6 +224,62 @@ fn iec_reference_uses_reviewed_converter_and_diode_functions() -> Result<(), Str
                     .any(|(key, value)| key == "Reference" && value == prefix),
                 "{name} {style}"
             );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn iec_reference_uses_the_same_defaults_across_logic_libraries() -> Result<(), String> {
+    for (lib, reviewed, examples) in [
+        (
+            "74xx",
+            272,
+            &[
+                ("7400", "KE"),
+                ("74LS78", "CF"),
+                ("74LS629", "GFB"),
+                ("74CBTD3861", "KFA"),
+                ("SN74LV4T125", "TFC"),
+                ("74LS244", "KFC"),
+            ][..],
+        ),
+        (
+            "74xx_IEEE",
+            179,
+            &[("7400", "KE"), ("74LS244", "KFC"), ("74173", "CF")][..],
+        ),
+        (
+            "74xGxx",
+            172,
+            &[
+                ("74LVC1G123", "GFB"),
+                ("74LVC2G74", "CF"),
+                ("74LVC1G66", "KFA"),
+                ("74LVC1G06", "KFC"),
+                ("74LVC1G29", "KE"),
+            ][..],
+        ),
+    ] {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join(format!("../../../libraries/kicad/{lib}.kicad_sym"));
+        let items = files::load(&path, None)?;
+        let mut prefixes = std::collections::BTreeMap::new();
+        for item in &items {
+            let Asset::Symbol(symbol) = &item.asset else {
+                continue;
+            };
+            if let Some(prefix) = iec_prefix(symbol) {
+                assert_eq!(symbol.field("Reference"), "U");
+                prefixes.insert(item.name.as_str(), prefix);
+            }
+        }
+        assert_eq!(prefixes.len(), reviewed, "{lib}");
+        for &(name, code) in examples {
+            assert_eq!(prefixes.get(name), Some(&code), "{lib} {name}");
+        }
+        for name in ["74LS46", "74LS246", "74AHCT1GU04", "74AUC1G18"] {
+            assert!(!prefixes.contains_key(name), "{lib} {name}");
         }
     }
     Ok(())

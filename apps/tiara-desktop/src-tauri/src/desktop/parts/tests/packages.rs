@@ -1,4 +1,5 @@
 mod dividers;
+mod edge;
 mod modular;
 mod switches_and_semiconductors;
 mod usb;

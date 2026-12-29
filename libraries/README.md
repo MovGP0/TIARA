@@ -13,6 +13,12 @@ These data files retain their upstream licences independently of the TIARA appli
 
 The DVI-D and DVI-I dual-link symbols show the same numbered connector face in Standard and IEC 60617. Use the blade to orient the drawing. DVI-I has four extra analogue contacts around the blade. Pin 8 carries VSYNC on DVI-I and has no electrical connection on DVI-D. The IEC drawing uses open arcs for socket contacts and a separate ring for the shell. The face is a visual aid. Only the terminals at the edge connect to wires.
 
+## ISA, PCI and PCI Express contacts
+
+The two columns in the middle of the symbol show the contact banks on opposite sides of the card. The gaps identify the keys. ISA 16-bit has an extra bank after the first 31 contacts per side. PCI 5 V omits positions 50 and 51. Universal PCI also omits 12 and 13. On PCI Express x1, x4, x8 and x16, the key follows contact 11 on each side.
+
+These diagrams show the arrangement schematically. Use the numbered terminals for wiring and the footprint for board dimensions.
+
 ## USB connector diagrams
 
 The marks inside the small connector outline show the wired contacts. A stacked USB 2 Type-A part shows both sockets together. USB 3 Type-A shows one socket per unit. Mini-B and Micro-B each have five contacts and different outlines.

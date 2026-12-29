@@ -1,6 +1,7 @@
 mod dividers;
 mod modular;
 mod switches_and_semiconductors;
+mod usb;
 mod valves;
 use super::{Fixture, files, placement, select_package};
 use crate::{Edit, Editor};

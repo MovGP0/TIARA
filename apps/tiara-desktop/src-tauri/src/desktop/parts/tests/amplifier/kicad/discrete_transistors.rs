@@ -1,0 +1,303 @@
+use tiara_parts::{
+    Component, Terminal,
+    drawing::{Geometry, Point},
+};
+
+const IEC_STYLE: u16 = 2;
+
+#[test]
+fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(), String> {
+    for (lib, kinds, orders, named) in [
+        (
+            "Transistor_BJT",
+            ["NPN", "PNP"],
+            &["BEC", "BCE", "CEB", "CBE", "EBC", "ECB", "BCEC", "ECBC"][..],
+            &["BC547", "BC557"][..],
+        ),
+        (
+            "Transistor_FET",
+            ["NMOS", "PMOS"],
+            &["GSD", "GDS", "DGS", "DSG", "SGD", "GDSD", "SDGD"][..],
+            &[
+                "Q_NMOS_GSSD",
+                "Q_PMOS_SDG",
+                "2N7002",
+                "DMP3099L",
+                "IPT60R055CM8",
+                "DMN61D8LQ",
+            ][..],
+        ),
+    ] {
+        let path = super::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join(format!("../../../libraries/kicad/{lib}.kicad_sym"));
+        let items = super::files::load(&path, None)?;
+        let required = |name: &str| {
+            assert!(items.iter().any(|item| item.name == name &&
+                matches!(&item.asset, super::Asset::Symbol(c) if c.body_styles == ["Standard", "IEC 60617"])), "{lib}/{name}");
+        };
+        for kind in kinds {
+            for order in orders {
+                required(&format!("Q_{kind}_{order}"));
+            }
+        }
+        for name in named {
+            required(name);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
+    super::check_libraries(
+        [("Transistor_BJT", 182), ("Transistor_FET", 89)],
+        |component, name, style| {
+            if style == IEC_STYLE {
+                check(component, name);
+            }
+        },
+    )
+}
+
+fn check(component: &Component, name: &str) {
+    // The last item lists the roles of pads 1, 2, ... in order.
+    let (kind, roles) = match name {
+        "BC557" => ("Q_PNP", "CBE"),
+        "DMP3099L" => ("Q_PMOS", "GSD"),
+        "BC547" => ("Q_NPN", "CBE"),
+        "2N7002" => ("Q_NMOS", "GSD"),
+        "IPT60R055CM8" => ("Q_NMOS", "GSSD"),
+        // The protected relay driver has its own artwork.
+        "DMN61D8LQ" => ("", "GSD"),
+        _ => match name.rsplit_once('_') {
+            Some((kind @ ("Q_NPN" | "Q_PNP" | "Q_NMOS" | "Q_PMOS"), roles))
+                if roles.chars().all(|role| role.is_ascii_uppercase()) =>
+            {
+                (kind, roles)
+            }
+            _ => return,
+        },
+    };
+    assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
+    assert!(
+        component.artwork.graphics.iter().all(|g| g.style != 0),
+        "{name} unexpected common graphics"
+    );
+    check_pads(component, name, roles);
+    match kind {
+        "Q_NPN" => check_bipolar(component, name, 1),
+        "Q_PNP" => check_bipolar(component, name, -1),
+        "Q_NMOS" => check_mosfet(component, name, 1),
+        "Q_PMOS" => check_mosfet(component, name, -1),
+        _ => check_relay_driver(component),
+    }
+}
+
+fn check_pads(component: &Component, name: &str, roles: &str) {
+    // The long Standard gate on Q_NMOS_SGD is shorter in the IEC drawing.
+    // Its external connection remains fixed, just like the shared pins.
+    let pins = |style| {
+        component
+            .pins
+            .iter()
+            .filter(move |p| p.unit == 1 && (p.style == 0 || p.style == style))
+    };
+    for style in [1, IEC_STYLE] {
+        assert_eq!(pins(style).count(), roles.len(), "{name} pad count");
+    }
+    let driver_source = matches!(name, "Q_NMOS_GSSD" | "IPT60R055CM8");
+    for (index, role) in roles.chars().enumerate() {
+        let number = (index + 1).to_string();
+        let expected = if driver_source && index == 1 {
+            "DS".to_owned()
+        } else {
+            role.to_string()
+        };
+        for style in [1, IEC_STYLE] {
+            let pad = pins(style)
+                .find(|p| p.number == number)
+                .unwrap_or_else(|| panic!("{name} pad {number}"));
+            assert_eq!(pad.name, expected, "{name} pad {number}");
+        }
+    }
+    if driver_source {
+        assert_ne!(
+            pin(component, name, "DS").position_nm,
+            pin(component, name, "S").position_nm,
+            "{name} driver source"
+        );
+    }
+}
+
+fn pin<'a>(component: &'a Component, name: &str, role: &str) -> &'a Terminal {
+    component
+        .pins
+        .iter()
+        .find(|p| p.name == role && matches!(p.style, 0 | IEC_STYLE))
+        .unwrap_or_else(|| panic!("{name} pin {role}"))
+}
+
+fn iec_lines(component: &Component) -> Vec<&[Point]> {
+    component
+        .artwork
+        .graphics
+        .iter()
+        .filter_map(|graphic| match &graphic.geometry {
+            Geometry::Polyline { points } if graphic.style == IEC_STYLE => Some(points.as_slice()),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The tip and pointing direction of the only open arrow, which is the only
+/// three-point line with equal Manhattan distances from the tip.
+fn open_arrow(lines: &[&[Point]], name: &str) -> (Point, Point) {
+    let leg = |tip: &Point, barb: &Point| tip[0].abs_diff(barb[0]) + tip[1].abs_diff(barb[1]);
+    let arrows: Vec<_> = lines
+        .iter()
+        .filter_map(|line| match *line {
+            [first, tip, last] if leg(tip, first) == leg(tip, last) => Some((
+                *tip,
+                [0, 1].map(|axis| (2 * tip[axis] - first[axis] - last[axis]).signum()),
+            )),
+            _ => None,
+        })
+        .collect();
+    let [arrow] = arrows.as_slice() else {
+        panic!("{name} needs one open arrow, found {}", arrows.len());
+    };
+    *arrow
+}
+
+// Polarity is 1 for NPN and N-channel parts, -1 for PNP and P-channel parts.
+fn check_bipolar(component: &Component, name: &str, polarity: i32) {
+    let emitter = pin(component, name, "E").position_nm[1].signum();
+    let (tip, direction) = open_arrow(&iec_lines(component), name);
+    assert_eq!(tip[1].signum(), emitter, "{name} arrow is on the emitter");
+    assert_eq!(
+        direction,
+        [polarity, polarity * emitter],
+        "{name} emitter arrow"
+    );
+}
+
+fn check_mosfet(component: &Component, name: &str, polarity: i32) {
+    let lines = iec_lines(component);
+    let (tip, direction) = open_arrow(&lines, name);
+    assert_eq!(tip[1], 0, "{name} arrow is centred");
+    // The channel lies to the left of the arrow.
+    assert_eq!(direction, [-polarity, 0], "{name} substrate arrow");
+
+    check_gate_and_source(component, name, &lines);
+    check_enhancement_channel(&lines, tip[0], name);
+
+    // The body diode conducts towards the drain only in N-channel parts.
+    let diodes: Vec<_> = lines
+        .iter()
+        .filter_map(|line| match *line {
+            [start, corner, apex, end] if start == end && start[1] == corner[1] => {
+                Some((*apex, (apex[1] - start[1]).signum()))
+            }
+            _ => None,
+        })
+        .collect();
+    let [(apex, forward)] = diodes.as_slice() else {
+        panic!("{name} needs one body diode, found {}", diodes.len());
+    };
+    let drain = pin(component, name, "D").position_nm[1].signum();
+    assert_eq!(*forward, polarity * drain, "{name} body diode");
+    assert!(
+        lines.iter().any(|line| {
+            matches!(**line, [from, to]
+                if from[1] == apex[1]
+                    && to[1] == apex[1]
+                    && from[0].min(to[0]) < apex[0]
+                    && from[0].max(to[0]) > apex[0])
+        }),
+        "{name} cathode bar"
+    );
+}
+
+fn check_enhancement_channel(lines: &[&[Point]], arrow_x: i32, name: &str) {
+    let channel = lines
+        .iter()
+        .filter_map(|line| match **line {
+            [[x, y1], [end, y2]] if x == end && y1 != y2 && x < arrow_x => Some(x),
+            _ => None,
+        })
+        .max()
+        .unwrap_or_else(|| panic!("{name} missing channel"));
+    let segments = lines
+        .iter()
+        .filter(|line| matches!(***line, [[x1, _], [x2, _]] if x1 == channel && x2 == channel))
+        .count();
+    assert_eq!(segments, 3, "{name} enhancement channel");
+}
+
+fn check_gate_and_source(component: &Component, name: &str, lines: &[&[Point]]) {
+    let source = pin(component, name, "S");
+    let [x, y] = source.position_nm;
+    let inner = y - y.signum() * source.length_nm;
+    let start = |role| {
+        let p = pin(component, name, role);
+        [p.position_nm[0] + p.length_nm, p.position_nm[1]]
+    };
+    assert!(
+        lines
+            .iter()
+            .any(|line| matches!(**line, [lead, _, bend, gate]
+        if lead == start("G") && bend[1] == inner && gate == [0, inner] && bend[0] < gate[0])),
+        "{name} gate enters at the source end"
+    );
+    assert!(
+        lines
+            .iter()
+            .any(|line| matches!(**line, [[channel, 0], [join, 0], end]
+        if channel > 0 && channel < join && join < x && end == [join, inner])),
+        "{name} substrate must meet source"
+    );
+    if matches!(name, "Q_NMOS_GSSD" | "IPT60R055CM8") {
+        assert!(lines.iter().any(|line| matches!(**line, [lead, _, end]
+            if lead == start("DS") && end[0] == x && end[1].abs() > inner.abs() && end[1].abs() < y.abs())),
+            "{name} sense lead meets source pin");
+    }
+}
+
+fn check_relay_driver(component: &Component) {
+    let labels: Vec<_> = component
+        .artwork
+        .graphics
+        .iter()
+        .filter_map(|g| match &g.geometry {
+            Geometry::Text { label } if g.style == IEC_STYLE => Some(label.value.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert!(labels.contains(&"10k") && labels.contains(&"100k"));
+    let lines = iec_lines(component);
+    let (tip, direction) = open_arrow(&lines, "DMN61D8LQ");
+    assert_eq!(direction, [-1, 0], "DMN61D8LQ substrate arrow");
+    check_enhancement_channel(&lines, tip[0], "DMN61D8LQ");
+    // Three pairs of opposing avalanche diodes plus the body diode.
+    let drain = pin(component, "DMN61D8LQ", "D").position_nm[1].signum();
+    let mut groups = std::collections::BTreeMap::new();
+    for line in lines {
+        if let [a, b, apex, end] = line
+            && a == end
+            && a[1] == b[1]
+        {
+            let zone = (apex[0], apex[1].signum());
+            let direction = (apex[1] - a[1]).signum();
+            groups.entry(zone).or_insert_with(Vec::new).push(direction);
+        }
+    }
+    assert_eq!(groups.len(), 4);
+    let (_, body) = groups
+        .pop_last()
+        .unwrap_or_else(|| panic!("missing body diode"));
+    assert_eq!(body, [drain]);
+    for pair in groups.values_mut() {
+        pair.sort_unstable();
+        assert_eq!(pair, &[-1, 1]);
+    }
+}

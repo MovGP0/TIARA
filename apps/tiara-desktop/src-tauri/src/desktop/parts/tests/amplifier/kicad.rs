@@ -12,6 +12,7 @@ mod cpld;
 mod current_amplifiers;
 mod current_sensors;
 mod cypress;
+mod discrete_transistors;
 mod display_control;
 mod drivers;
 mod energy;

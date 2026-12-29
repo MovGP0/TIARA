@@ -15,6 +15,12 @@ Select **IEC 60617** to distinguish female sockets (open arcs, 03-03-01) from ma
 
 **Check old LEMO_ECG.2B.542.CLN [alt] schematics before refreshing.** The previous alternate layout had two extra pins, 11 and 12, with no corresponding footprint pads. Identify those wires before replacing the part. Pads 1–10 keep their wiring positions. Pad 9 occurs twice in the PCB drawing and has one electrical terminal. Pin 10 is the shield. The inherited signal names come from CERN. Confirm the cable assignment before wiring. [LEMO part specification](https://www.lemo.com/pdf/ECG.2B.542.CLN.pdf)
 
+## Phone plugs and jacks
+
+The **IEC 60617** alternative uses telephone contacts (03-03-12 and 03-03-13). The longest plug bar is the tip. The shortest is the sleeve. The inset shows the order of the metal sections. R1 is the ring closest to the tip. The labels describe physical contacts without assigning a microphone or audio channel.
+
+A normal contact such as TN touches its matching spring when the jack is empty. The drawing shows that mechanical state. TIARA keeps T and TN as distinct wiring terminals. On dual jacks the suffix identifies the unit, and a shared G terminal appears only on unit A. Check the specific part before bonding G to S.
+
 ## XLR and Phoenix connectors
 
 In KiCad's Connector_Audio library, choose **IEC 60617 socket** or **IEC 60617 pin** for the generic XLR connectors. The XLR6 alternatives show the [5+1 insert](https://www.neutrik.com/media/8427/download/nc6md-lx-2.pdf?v=1) with contact 6 in the centre. Check the insert layout before selecting a six-pole footprint. On switched parts, unit B shows N touching NC with the connector unmated. A Neutrik part with a fixed contact type has a single **IEC 60617** alternative. Look into the keyed opening with the latch at the top. The miniature shows the mating face. The surrounding terminals keep their original wiring positions.

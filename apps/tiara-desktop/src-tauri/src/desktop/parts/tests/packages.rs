@@ -1,6 +1,7 @@
 mod dividers;
 mod edge;
 mod modular;
+mod phone;
 mod switches_and_semiconductors;
 mod usb;
 mod valves;

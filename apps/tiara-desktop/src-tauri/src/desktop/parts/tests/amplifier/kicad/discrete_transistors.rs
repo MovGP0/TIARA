@@ -414,7 +414,7 @@ fn has_tab_link(component: &Component, name: &str, style: u16) -> bool {
 }
 
 #[test]
-fn bc_and_power_transistors_keep_pinout_polarity_and_package_ratings() -> Result<(), String> {
+fn bipolar_transistors_keep_pinout_polarity_and_package_ratings() -> Result<(), String> {
     let path = super::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../libraries/kicad/Transistor_BJT.kicad_sym");
     let items = super::files::load(&path, None)?;
@@ -467,6 +467,20 @@ fn bc_and_power_transistors_keep_pinout_polarity_and_package_ratings() -> Result
             "BCE",
             -1,
         ),
+        (&["2N3055"][..], "BEC", 1),
+        (&["MJ2955"][..], "BEC", -1),
+        (&["TIP3055", "TIP3055G"][..], "BCE", 1),
+        (&["TIP2955", "TIP2955G"][..], "BCE", -1),
+        (&["BD249", "BD249A", "BD249B", "BD249C"][..], "BCE", 1),
+        (&["BD250", "BD250A", "BD250B", "BD250C"][..], "BCE", -1),
+        (&["BC337", "BC338"][..], "CBE", 1),
+        (
+            &["BC413", "BC413B", "BC413C", "BC414", "BC414B", "BC414C"][..],
+            "CBE",
+            1,
+        ),
+        (&["BC327", "BC328"][..], "CBE", -1),
+        (&["BF457", "BF458", "BF459"][..], "ECB", 1),
     ] {
         for &name in names {
             let component = items
@@ -483,10 +497,14 @@ fn bc_and_power_transistors_keep_pinout_polarity_and_package_ratings() -> Result
             }
             check_pads(component, name, roles);
             check_bipolar(component, name, polarity);
-            if name.starts_with("BC") {
-                check_bc_rating(component, name, roles);
-            } else {
-                check_power_metadata(component, name, roles, polarity > 0);
+            match name.get(..4) {
+                Some("BD13" | "BD14" | "BD23" | "BD43" | "BD44" | "BD90" | "BD91" | "TIP4") => {
+                    check_power_metadata(component, name, roles, polarity > 0);
+                }
+                _ if name.starts_with("BC5") || name.starts_with("BC8") => {
+                    check_bc_rating(component, name, roles);
+                }
+                _ => check_package_and_sheet(component, name),
             }
         }
     }
@@ -560,4 +578,52 @@ fn check_bc_rating(component: &Component, name: &str, roles: &str) {
         _ => return,
     };
     assert!(sheet.ends_with(package_sheet), "{name}");
+}
+
+fn check_package_and_sheet(component: &Component, name: &str) {
+    let (footprint, filters, sheet) = match name {
+        "2N3055" | "MJ2955" => ("TO-3", "TO?3*", "/2n3055-d.pdf"),
+        "TIP2955" | "TIP3055" => ("TO-218-3_Vertical", "TO?218*", "/tip3055-d.pdf"),
+        "TIP2955G" | "TIP3055G" => ("TO-247-3_Vertical", "TO?247*", "/tip3055-d.pdf"),
+        "BC327" | "BC328" => ("TO-92_Inline", "TO?92*", "/bc327.pdf"),
+        "BC337" | "BC338" => ("TO-92_Inline", "TO?92*", "/bc337.pdf"),
+        "BC413" | "BC413B" | "BC413C" | "BC414" | "BC414B" | "BC414C" => {
+            ("TO-92_Inline", "TO?92*", "/BC413C.pdf")
+        }
+        "BF457" | "BF458" | "BF459" => ("TO-126-3_Vertical", "TO?126*", "/BF457_SERIES.PDF"),
+        _ => {
+            // VCER with a 100 ohm base-emitter resistor is higher than VCEO.
+            let (suffix, sheet) = match name.split_at_checked(5) {
+                Some(("BD249", s)) => (s, "/bd249-bd249a-bd249b-bd249c.pdf"),
+                Some(("BD250", s)) => (s, "/bd250-bd250a-bd250b-bd250c.pdf"),
+                _ => panic!("unexpected transistor {name}"),
+            };
+            let voltage = match suffix {
+                "" => 45,
+                "A" => 60,
+                "B" => 80,
+                "C" => 100,
+                _ => panic!("unknown voltage suffix on {name}"),
+            };
+            let expected = format!("25A Ic, {voltage}V Vceo,");
+            assert!(
+                component.field("Description").starts_with(&expected),
+                "{name}"
+            );
+            ("", "TO?218* TO?247*", sheet)
+        }
+    };
+    let expected = if footprint.is_empty() {
+        String::new()
+    } else {
+        format!("Package_TO_SOT_THT:{footprint}")
+    };
+    assert_eq!(component.field("Value"), name, "{name}");
+    assert_eq!(component.field("Footprint"), expected, "{name}");
+    assert_eq!(component.field("ki_fp_filters"), filters, "{name}");
+    let url = component.field("Datasheet");
+    assert!(
+        url.starts_with("https://") && url.ends_with(sheet),
+        "{name}"
+    );
 }

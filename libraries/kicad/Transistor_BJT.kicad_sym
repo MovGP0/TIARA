@@ -428,7 +428,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/2N3055-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/2n3055-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3101,7 +3101,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/BC327-D.PDF"
+		(property "Datasheet" "https://diotec.com/request/datasheet/bc327.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3185,7 +3185,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.redrok.com/PNP_BC327_-45V_-800mA_0.625W_Hfe100_TO-92.pdf"
+		(property "Datasheet" "https://diotec.com/request/datasheet/bc327.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3269,7 +3269,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://diotec.com/tl_files/diotec/files/pdf/datasheets/bc337.pdf"
+		(property "Datasheet" "https://diotec.com/request/datasheet/bc337.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3353,7 +3353,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://diotec.com/tl_files/diotec/files/pdf/datasheets/bc337"
+		(property "Datasheet" "https://diotec.com/request/datasheet/bc337.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3437,7 +3437,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bc413_14_b_c.pdf"
+		(property "Datasheet" "https://shop.griederbauteile.ch/info/b/BC413C.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3521,7 +3521,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bc413_14_b_c.pdf"
+		(property "Datasheet" "https://shop.griederbauteile.ch/info/b/BC413C.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3605,7 +3605,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bc413_14_b_c.pdf"
+		(property "Datasheet" "https://shop.griederbauteile.ch/info/b/BC413C.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3689,7 +3689,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bc413_14_b_c.pdf"
+		(property "Datasheet" "https://shop.griederbauteile.ch/info/b/BC413C.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3773,7 +3773,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bc413_14_b_c.pdf"
+		(property "Datasheet" "https://shop.griederbauteile.ch/info/b/BC413C.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3857,7 +3857,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.cdil.com/datasheets/bc413_14_b_c.pdf"
+		(property "Datasheet" "https://shop.griederbauteile.ch/info/b/BC413C.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10281,7 +10281,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.mospec.com.tw/pdf/power/BD249.pdf"
+		(property "Datasheet" "https://bourns.com/docs/technical-documents/obsolete-parts/bd249-bd249a-bd249b-bd249c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10293,7 +10293,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "25A Ic, 55V Vce, Silicon Power NPN Transistors, SOT-93/TO247"
+		(property "Description" "25A Ic, 45V Vceo, Silicon Power NPN Transistors, SOT-93/TO247"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10365,7 +10365,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.mospec.com.tw/pdf/power/BD249.pdf"
+		(property "Datasheet" "https://bourns.com/docs/technical-documents/obsolete-parts/bd249-bd249a-bd249b-bd249c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10377,7 +10377,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "25A Ic, 70V Vce, Silicon Power NPN Transistors, SOT-93/TO247"
+		(property "Description" "25A Ic, 60V Vceo, Silicon Power NPN Transistors, SOT-93/TO247"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10449,7 +10449,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.mospec.com.tw/pdf/power/BD249.pdf"
+		(property "Datasheet" "https://bourns.com/docs/technical-documents/obsolete-parts/bd249-bd249a-bd249b-bd249c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10461,7 +10461,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "25A Ic, 90V Vce, Silicon Power NPN Transistors, SOT-93/TO247"
+		(property "Description" "25A Ic, 80V Vceo, Silicon Power NPN Transistors, SOT-93/TO247"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10533,7 +10533,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.mospec.com.tw/pdf/power/BD249.pdf"
+		(property "Datasheet" "https://bourns.com/docs/technical-documents/obsolete-parts/bd249-bd249a-bd249b-bd249c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10545,7 +10545,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "25A Ic, 115V Vce, Silicon Power NPN Transistors, SOT-93/TO247"
+		(property "Description" "25A Ic, 100V Vceo, Silicon Power NPN Transistors, SOT-93/TO247"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10617,7 +10617,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.mospec.com.tw/pdf/power/BD249.pdf"
+		(property "Datasheet" "https://bourns.com/docs/technical-documents/obsolete-parts/bd250-bd250a-bd250b-bd250c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10629,7 +10629,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "25A Ic, 55V Vce, Silicon Power PNP Transistors, SOT-93/TO247"
+		(property "Description" "25A Ic, 45V Vceo, Silicon Power PNP Transistors, SOT-93/TO247"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10701,7 +10701,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.mospec.com.tw/pdf/power/BD249.pdf"
+		(property "Datasheet" "https://bourns.com/docs/technical-documents/obsolete-parts/bd250-bd250a-bd250b-bd250c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10713,7 +10713,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "25A Ic, 70V Vce, Silicon Power PNP Transistors, SOT-93/TO247"
+		(property "Description" "25A Ic, 60V Vceo, Silicon Power PNP Transistors, SOT-93/TO247"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10785,7 +10785,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.mospec.com.tw/pdf/power/BD249.pdf"
+		(property "Datasheet" "https://bourns.com/docs/technical-documents/obsolete-parts/bd250-bd250a-bd250b-bd250c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10797,7 +10797,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "25A Ic, 90V Vce, Silicon Power PNP Transistors, SOT-93/TO247"
+		(property "Description" "25A Ic, 80V Vceo, Silicon Power PNP Transistors, SOT-93/TO247"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10869,7 +10869,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.mospec.com.tw/pdf/power/BD249.pdf"
+		(property "Datasheet" "https://bourns.com/docs/technical-documents/obsolete-parts/bd250-bd250a-bd250b-bd250c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10881,7 +10881,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "25A Ic, 115V Vce, Silicon Power PNP Transistors, SOT-93/TO247"
+		(property "Description" "25A Ic, 100V Vceo, Silicon Power PNP Transistors, SOT-93/TO247"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12885,7 +12885,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.pcpaudio.com/pcpfiles/transistores/BF457-8-9.pdf"
+		(property "Datasheet" "https://my.centralsemi.com/datasheets/BF457_SERIES.PDF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12969,7 +12969,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.pcpaudio.com/pcpfiles/transistores/BF457-8-9.pdf"
+		(property "Datasheet" "https://my.centralsemi.com/datasheets/BF457_SERIES.PDF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13053,7 +13053,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.pcpaudio.com/pcpfiles/transistores/BF457-8-9.pdf"
+		(property "Datasheet" "https://my.centralsemi.com/datasheets/BF457_SERIES.PDF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39953,7 +39953,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/2N3055-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/2n3055-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61517,7 +61517,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/TIP3055-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/tip3055-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61601,7 +61601,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/TIP3055-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/tip3055-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61685,7 +61685,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/TIP3055-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/tip3055-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61769,7 +61769,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/TIP3055-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/tip3055-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

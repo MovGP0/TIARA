@@ -2,6 +2,7 @@
 //! Validate the owner and revision again after any asynchronous file operation.
 use super::{Editor, Snapshot, Workspace};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -13,6 +14,8 @@ use tiara_core::lesson::session::class::{Class, Display, Format, Phase, Roster, 
 use tiara_core::lesson::{Kind, TaskSet, session};
 
 mod files;
+mod workbench;
+use workbench::{Circuit, Completed, Repair, Wiring};
 
 const STALE: &str = "The active exercise changed. Check the current task before trying again.";
 static NEXT_REVISION: AtomicU64 = AtomicU64::new(1);
@@ -22,6 +25,7 @@ static NEXT_REVISION: AtomicU64 = AtomicU64::new(1);
 pub enum Command {
     Control(Control),
     Student(session::Action),
+    Wiring(Wiring),
     Teacher(Teacher),
 }
 
@@ -106,43 +110,11 @@ pub(super) struct Classroom {
     run: Option<Run>,
 }
 
-#[derive(Debug)]
-struct Circuit {
-    sheet: Arc<Snapshot>,
-    measurements: Option<String>,
-}
-
-impl Circuit {
-    fn new(document: &Document, task: &tiara_core::lesson::Task) -> Result<Self, String> {
-        let mut editor = Editor {
-            sheet: Sheet::holding(document.exam_preview(task.version)?),
-            ..Editor::default()
-        };
-        // A fault-finding task shows nominal markings and actual readings.
-        // Never send the faulted netlist or the list of faulted components.
-        let measurements = if matches!(task.kind, Kind::Troubleshooting) {
-            let readings = editor
-                .operating_point()
-                .map_err(|why| format!("{} requires a solvable DC circuit. {why}", task.name))?;
-            editor.sheet = Sheet::holding(document.exam_preview(0)?);
-            Some(format!(
-                "{readings}\nNominal connections\n{}",
-                editor.netlist()
-            ))
-        } else {
-            None
-        };
-        editor.refresh_symbol_projection();
-        Ok(Self {
-            sheet: Arc::new(editor.snapshot()),
-            measurements,
-        })
-    }
-}
-
 pub struct Run {
     group: Class,
     circuits: Vec<Circuit>,
+    // Enrollment appends to the roster. A student's edits never touch the template.
+    edits: BTreeMap<(usize, usize), Completed>,
 }
 
 impl std::fmt::Debug for Run {
@@ -171,17 +143,18 @@ impl Run {
         Ok(Self {
             group: Class::new(session, code, Instant::now())?,
             circuits,
+            edits: BTreeMap::new(),
         })
     }
 
     fn view(&self) -> Stage {
         match self.group.display(Instant::now()) {
             Display::Student { view, elapsed } => {
-                let circuit = &self.circuits[view.current];
+                let (sheet, measurements) = self.projection(view.current);
                 Stage::Student {
                     view,
-                    sheet: Arc::clone(&circuit.sheet),
-                    measurements: circuit.measurements.clone(),
+                    sheet,
+                    measurements,
                     elapsed,
                 }
             }
@@ -212,6 +185,7 @@ pub enum Prepared {
     },
     Start(TaskSet, Box<Run>),
     Interpreted(Output),
+    Repaired(Box<Repair>),
     Export {
         format: Format,
         path: PathBuf,
@@ -234,7 +208,11 @@ impl Prepared {
             Command::Control(Control::Browse) => files::pick(folder, path()?),
             Command::Control(Control::Load) => files::load(path()?),
             Command::Control(Control::Export { format }) => files::export(format, path()?),
-            Command::Control(Control::Interpret { .. }) => Err(STALE.into()),
+            Command::Control(Control::Interpret { .. })
+            | Command::Wiring(_)
+            | Command::Student(session::Action::Replace { .. } | session::Action::Faults { .. }) => {
+                Err(STALE.into())
+            }
             Command::Control(Control::Save { set }) => files::save(set, base()?, path()?),
             Command::Control(Control::Start {
                 set,
@@ -268,11 +246,12 @@ impl Classroom {
                 ),
             )
             | (Some(_), Command::Teacher(_)) => Ok(()),
-            (Some(run), Command::Student(_) | Command::Control(Control::Interpret { .. }))
-                if run.group.phase() == Phase::Student =>
-            {
-                Ok(())
-            }
+            (
+                Some(run),
+                Command::Student(_)
+                | Command::Wiring(_)
+                | Command::Control(Control::Interpret { .. }),
+            ) if run.group.phase() == Phase::Student => Ok(()),
             (Some(run), Command::Control(Control::Export { .. }))
                 if run.group.phase() == Phase::Supervisor =>
             {
@@ -314,6 +293,9 @@ impl Classroom {
             Prepared::Start(set, run) => {
                 self.set = Some(set);
                 self.run = Some(*run);
+            }
+            Prepared::Repaired(change) => {
+                self.run.as_mut().ok_or(STALE)?.accept_repair(*change)?;
             }
             Prepared::Immediate(Command::Student(action)) => {
                 self.run

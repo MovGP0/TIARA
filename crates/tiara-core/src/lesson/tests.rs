@@ -43,6 +43,13 @@ fn task_set(kind: Kind) -> TaskSet {
     }
 }
 
+const FIXED: Kind = Kind::Troubleshooting {
+    random: false,
+    faults_enabled: true,
+    locked: true,
+    editing: false,
+};
+
 fn circuit(value: &str) -> Checked<Sheet> {
     let mut sheet = Sheet::default();
     let pins = vec![
@@ -100,7 +107,7 @@ fn exchanging_the_folder_preserves_order_scoring_and_linked_versions() -> Checke
         file: "driver.TSM".into(),
         points: 55,
         advisor: false,
-        ..task(Kind::Troubleshooting)
+        ..task(FIXED)
     });
     set.tasks.push(Task {
         name: "DC".into(),
@@ -248,7 +255,7 @@ fn missing_keys_or_ambiguous_faults_cannot_start_a_task() -> Checked {
     assert!(check(&choices, &sheet).is_err());
     sheet.edit_exam(1, Action::DeleteAnswer { index: 0 })?;
     assert!(check(&choices, &sheet).is_err());
-    let faults = task_set(Kind::Troubleshooting);
+    let faults = task_set(FIXED);
     check(&faults, &sheet)?;
     let second = sheet.place_pinned("R", Point::new(4, 3), Vec::new());
     assert!(sheet.rename(second, "r1"));
@@ -257,6 +264,62 @@ fn missing_keys_or_ambiguous_faults_cannot_start_a_task() -> Checked {
     check(&faults, &sheet)?;
     sheet.edit_exam(1, Action::RevertAll)?;
     assert!(check(&faults, &sheet).is_err());
+    Ok(())
+}
+
+#[test]
+fn original_troubleshooting_descriptors_keep_fixed_locked_faults() -> Checked {
+    let set = task_set(FIXED);
+    let mut old: Value = serde_json::from_slice(&set.encode()?)?;
+    let kind = &mut old["set"]["tasks"][0]["kind"];
+    *kind = json!({"type": "troubleshooting"});
+    assert_eq!(TaskSet::decode(&serde_json::to_vec(&old)?)?, set);
+    old["set"]["tasks"][0]["version"] = json!(0);
+    assert!(TaskSet::decode(&serde_json::to_vec(&old)?).is_err());
+    old["set"]["tasks"][0]["kind"] = json!({"type":"troubleshooting",
+        "random":true, "faultsEnabled":false, "editing":true, "locked":false});
+    let updated = TaskSet::decode(&serde_json::to_vec(&old)?)?;
+    assert_eq!(serde_json::from_slice::<Value>(&updated.encode()?)?, old);
+    old["set"]["tasks"][0]["kind"]["lock"] = json!(false);
+    assert!(TaskSet::decode(&serde_json::to_vec(&old)?).is_err());
+    Ok(())
+}
+
+#[test]
+fn random_faults_exclude_empty_locked_and_stale_variants() -> Checked {
+    let mut sheet = circuit("1k")?;
+    let first = sheet.document().parts()[0].id;
+    sheet.edit_exam(0, Action::NewVersion)?;
+    let next = sheet.edit_exam(0, Action::NewVersion)?;
+    let id = sheet.place_pinned_with_value(
+        "R",
+        Point::new(1, 2),
+        vec![
+            Pin::new("1", Point::new(-1, 0)),
+            Pin::new("2", Point::new(1, 0)),
+        ],
+        "2k",
+    );
+    sheet.edit_exam(
+        next,
+        Action::SetFault {
+            id: id.number(),
+            value: "4k".into(),
+        },
+    )?;
+    let random = task(Kind::Troubleshooting {
+        random: true,
+        faults_enabled: true,
+        locked: true,
+        editing: false,
+    });
+    assert_eq!(random.eligible_versions(sheet.document())?, [1, next]);
+    sheet.select(first, false);
+    sheet.set_selection_locked(true);
+    assert_eq!(random.eligible_versions(sheet.document())?, [next]);
+    assert!(task(FIXED).eligible_versions(sheet.document()).is_err());
+    sheet.set_value(id, "4000");
+    assert!(random.eligible_versions(sheet.document()).is_err());
     Ok(())
 }
 

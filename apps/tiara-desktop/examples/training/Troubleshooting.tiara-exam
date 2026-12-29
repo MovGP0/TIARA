@@ -1,0 +1,24 @@
+{
+  "format": "TIARA task set",
+  "version": 1,
+  "set": {
+    "title": "Troubleshooting a voltage divider",
+    "tasks": [
+      {
+        "file": "Divider.tsm",
+        "version": 0,
+        "points": 20,
+        "advisor": false,
+        "name": "Find the changed resistor",
+        "prompt": "The two resistors should be equal. Measure the midpoint with faults off, then turn faults on. Identify the changed resistor and try replacing it.",
+        "kind": {
+          "type": "troubleshooting",
+          "random": true,
+          "faultsEnabled": false,
+          "locked": false,
+          "editing": true
+        }
+      }
+    ]
+  }
+}

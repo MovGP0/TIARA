@@ -58,6 +58,8 @@ impl Roster {
             "Correct",
             "Earned",
             "Possible",
+            "Fault version",
+            "Replacements",
         ];
         let mut rows = vec![header.into_iter().map(String::from).collect()];
         let mode = match self.mode {
@@ -95,6 +97,8 @@ impl Roster {
                         .map_or_else(String::new, |_| task.correct.to_string()),
                     format!("{:.2}", task.earned),
                     task.points.to_string(),
+                    task.version.map_or_else(String::new, |v| v.to_string()),
+                    components(&task.replacements, task),
                 ]);
             }
         }
@@ -115,15 +119,19 @@ fn text(value: &str) -> String {
     }
 }
 
+fn components(ids: &[u32], grade: &Grade) -> String {
+    text(
+        &ids.iter()
+            .map(|id| grade.labels[id].as_str())
+            .collect::<Vec<_>>()
+            .join(", "),
+    )
+}
+
 fn answer(value: &Answer, grade: &Grade) -> String {
     match value {
         Answer::Choice { index } => text(&grade.choices[*index]),
-        Answer::Troubleshooting { ids } => text(
-            &ids.iter()
-                .map(|id| grade.labels[id].as_str())
-                .collect::<Vec<_>>()
-                .join(", "),
-        ),
+        Answer::Troubleshooting { ids } => components(ids, grade),
         Answer::Dc { value, unit } => format!("{value} {unit}"),
         Answer::Ac { value, unit, phase } => format!("{value} {unit} ∠ {phase}°"),
     }

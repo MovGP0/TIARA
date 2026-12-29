@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use tiara_circuit::schematic_document::{Document, exam};
 
 use crate::macro_file;
+use crate::numeric_format::parse_engineering_number;
 
 pub mod interpreter;
 pub mod session;
@@ -30,7 +31,7 @@ pub struct Task {
     pub prompt: String,
     /// Relative to the directory containing the task set.
     pub file: String,
-    /// Zero selects the original circuit.
+    /// Zero selects the original circuit. Ignored for random faults.
     pub version: u32,
     pub points: u32,
     pub advisor: bool,
@@ -43,7 +44,16 @@ pub struct Task {
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 pub enum Kind {
     Choice,
-    Troubleshooting,
+    Troubleshooting {
+        #[serde(default)]
+        random: bool,
+        #[serde(rename = "faultsEnabled", default = "default_on")]
+        faults_enabled: bool,
+        #[serde(default = "default_on")]
+        locked: bool,
+        #[serde(default)]
+        editing: bool,
+    },
     Dc {
         value: f64,
         unit: String,
@@ -55,6 +65,11 @@ pub enum Kind {
         unit: String,
         tolerance: f64,
     },
+}
+
+// Earlier descriptors always presented faulted readings and disabled editing.
+const fn default_on() -> bool {
+    true
 }
 
 #[derive(Serialize, Deserialize)]
@@ -125,7 +140,7 @@ impl TaskSet {
                 files.insert(path, index);
                 draft.circuit
             };
-            task.check_circuit(&document).map_err(context)?;
+            task.eligible_versions(&document).map_err(context)?;
             documents.push(document);
         }
         Ok(documents)
@@ -140,7 +155,7 @@ impl TaskSet {
             return Err("Provide one circuit for every task in order.".into());
         }
         for (index, (task, document)) in self.tasks.iter().zip(documents).enumerate() {
-            task.check_circuit(document)
+            task.eligible_versions(document)
                 .map_err(|why| format!("Task {} ({}). {why}", index + 1, task.file))?;
         }
         Ok(())
@@ -172,7 +187,7 @@ impl Task {
         }
         relative_draft(&self.file)?;
         match &self.kind {
-            Kind::Troubleshooting if self.version == 0 => {
+            Kind::Troubleshooting { random: false, .. } if self.version == 0 => {
                 return Err("Choose a numbered version with at least one fault.".into());
             }
             Kind::Ac { value, phase, .. } if !phase.is_finite() || *value < 0.0 => {
@@ -196,17 +211,35 @@ impl Task {
                     return Err(format!("Choose one of these units. {}", UNITS.join(", ")));
                 }
             }
-            Kind::Choice | Kind::Troubleshooting => {}
+            Kind::Choice | Kind::Troubleshooting { .. } => {}
         }
         Ok(())
     }
 
-    fn check_circuit(&self, document: &Document) -> Result<(), String> {
+    /// Versions a student can receive. Random tasks skip empty, ambiguous
+    /// or no longer usable faults. Fixed versions remain strict.
+    /// # Errors
+    /// The draft is invalid, the fixed key is unusable or the pool is empty.
+    pub fn eligible_versions(&self, document: &Document) -> Result<Vec<u32>, String> {
         document.validate_exam()?;
+        if matches!(self.kind, Kind::Troubleshooting { random: true, .. }) {
+            let mut candidates = document.exam().versions();
+            candidates.retain(|number| self.check_version(document, *number).is_ok());
+            if candidates.is_empty() {
+                return Err("Random selection needs at least one valid numbered version with visible, uniquely named faulty parts.".into());
+            }
+            Ok(candidates)
+        } else {
+            self.check_version(document, self.version)?;
+            Ok(vec![self.version])
+        }
+    }
+
+    fn check_version(&self, document: &Document, number: u32) -> Result<(), String> {
         let version = document
             .exam()
-            .version(self.version)
-            .ok_or_else(|| format!("Circuit version {} does not exist.", self.version))?;
+            .version(number)
+            .ok_or_else(|| format!("Circuit version {number} does not exist."))?;
         match self.kind {
             Kind::Choice => {
                 if version.answers.len() < 2 || !version.answers.iter().any(|a| a.correct) {
@@ -215,7 +248,7 @@ impl Task {
                     );
                 }
             }
-            Kind::Troubleshooting => {
+            Kind::Troubleshooting { .. } => {
                 if version.faults.is_empty() {
                     return Err("Insert at least one fault in the chosen version.".into());
                 }
@@ -234,6 +267,14 @@ impl Task {
                             .any(|p| p.id != part.id && p.label.trim().eq_ignore_ascii_case(label))
                     {
                         return Err("Give each faulty part a unique label and make it visible and editable.".into());
+                    }
+                    // The author can change the nominal value after assigning the fault.
+                    if parse_engineering_number(part.value.trim()).ok()
+                        == parse_engineering_number(&fault.value).ok()
+                    {
+                        return Err(format!(
+                            "The fault on {label} must differ from its nominal value."
+                        ));
                     }
                 }
             }

@@ -23,6 +23,17 @@ pub async fn lesson(
     let folder = with_workspace(&state, |workspace| {
         workspace.lesson_folder(&owner, token.as_deref(), &action)
     })?;
+    if action.is_repair() {
+        let job = with_workspace(&state, |workspace| {
+            workspace.lesson_repair(&owner, token.as_deref(), action)
+        })?;
+        let prepared = tauri::async_runtime::spawn_blocking(move || job.solve())
+            .await
+            .map_err(|why| why.to_string())??;
+        return with_workspace(&state, |workspace| {
+            workspace.finish_lesson_action(&owner, token.as_deref(), prepared)
+        });
+    }
     if let Command::Control(Control::Interpret { source }) = action {
         let (ac, bindings) = with_workspace(&state, |workspace| {
             workspace.lesson_inputs(&owner, token.as_deref())

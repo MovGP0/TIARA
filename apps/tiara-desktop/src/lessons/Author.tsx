@@ -18,7 +18,7 @@ function incomplete({ kind, name, file, version, prompt, points }: Task)
 {
   if (!name.trim() || !prompt.trim()) { return "Enter a name and a question."; }
   if (!file) { return "Choose a saved circuit."; }
-  if (!Number.isInteger(version) || version < 0 || (version === 0 && kind.type === "troubleshooting"))
+  if (!Number.isInteger(version) || version < 0 || (version === 0 && kind.type === "troubleshooting" && !kind.random))
   { return "Choose a valid circuit version."; }
   if (!Number.isInteger(points) || points < 1 || points > 1000) { return "Assign 1 to 1000 points."; }
   if (kind.type === "dc" || kind.type === "ac")
@@ -49,6 +49,7 @@ export function Author({ state, draft, dirty, send, request, change, start }: Pr
   const current = Math.min(selected, Math.max(0, tasks.length - 1));
   const task = tasks[current];
   const kind = task?.kind;
+  const random = kind?.type === "troubleshooting" && kind.random;
   const versions = task && known[task.file];
   const invalid = tasks.findIndex(incomplete);
   const total = tasks.reduce((sum, item) => sum + (item.points || 0), 0);
@@ -136,7 +137,8 @@ export function Author({ state, draft, dirty, send, request, change, start }: Pr
             <input id="lesson-file" value={task.file} placeholder="Choose a saved .tsm" readOnly />
             <button onClick={browse}>Browse…</button>
           </div></div>
-          {versions ? <label>Version<select value={task.version} onChange={event => update({ version: Number(event.target.value) })}>
+          {random ? <label>Version<select disabled value="random"><option value="random">Random</option></select></label>
+          : versions ? <label>Version<select value={task.version} onChange={event => update({ version: Number(event.target.value) })}>
             {versions.map(version => <option key={version} value={version}>{version ? `Version ${version}` : "Original"}</option>)}
           </select></label> : <label>Version (0 for original)<input type="number" min={0} disabled={!task.file}
             value={Number.isNaN(task.version) ? "" : task.version} onChange={event => update({ version: event.target.valueAsNumber })} /></label>}
@@ -157,9 +159,28 @@ export function Author({ state, draft, dirty, send, request, change, start }: Pr
               onChange={event => update({ kind: { ...kind, tolerance: event.target.valueAsNumber } })} /></label>
           </div>
           {kind.type === "ac" && <small>The tolerance also sets the allowed phase error in degrees.</small>}
-        </> : <small>{kind.type === "choice"
-          ? "Select a version with at least two answers and one correct choice in Exam Manager."
-          : "Use a numbered version with faults. The student compares nominal values with the faulty DC measurements."}</small>}
+        </> : kind.type === "choice"
+          ? <small>Select a version with at least two answers and one correct choice in Exam Manager.</small>
+          : <fieldset className="lesson-fault-settings">
+            <legend>Troubleshooting</legend>
+            <label className="lesson-check"><input type="checkbox" checked={!!kind.random}
+              onChange={event => update({ kind: { ...kind, random: event.target.checked },
+                version: Number.isInteger(task.version) && task.version > 0 ? task.version : 0 })} />
+              Random fault version per attempt</label>
+            <small>{random ? "Each student keeps the same fault version when returning to this task."
+              : "Choose a numbered version with faults in Exam Manager."}</small>
+            <div className="lesson-row">
+              <label className="lesson-check"><input type="checkbox" checked={kind.faultsEnabled ?? true}
+                onChange={event => update({ kind: { ...kind, faultsEnabled: event.target.checked } })} />
+                Enable faults at start</label>
+              <label className="lesson-check"><input type="checkbox" checked={kind.locked ?? true}
+                onChange={event => update({ kind: { ...kind, locked: event.target.checked } })} />
+                Lock fault switch</label>
+            </div>
+            <label className="lesson-check"><input type="checkbox" checked={!!kind.editing}
+              onChange={event => update({ kind: { ...kind, editing: event.target.checked } })} />
+              Allow meters, wires and component replacement</label>
+          </fieldset>}
         <label className="lesson-check"><input type="checkbox" checked={task.advisor}
           onChange={event => update({ advisor: event.target.checked })} />Allow Advisor hints from this version</label>
       </section> : <div className="lesson-pad lesson-empty">

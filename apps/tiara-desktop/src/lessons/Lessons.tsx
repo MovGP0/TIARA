@@ -102,7 +102,7 @@ export function Lessons({ owner, close }: { owner: string; close: () => void })
       </div>}
       {setup && <Setup set={draft} cancel={cancel} send={send} />}
       {state?.stage === "student" && state.view && state.sheet &&
-        <Student view={state.view} sheet={state.sheet} elapsed={state.elapsed ?? 0} measurements={state.measurements}
+        <Student key={state.view.student} view={state.view} sheet={state.sheet} elapsed={state.elapsed ?? 0} measurements={state.measurements}
           send={send} finish={() => request("finish")} supervise={() => { setError(""); setAccess(true); }} />}
       {state?.stage === "supervisor" && state.roster && <Supervisor roster={state.roster} send={send} />}
       {state?.stage === "finished" && <Unlock send={send} />}
@@ -116,7 +116,7 @@ export function Lessons({ owner, close }: { owner: string; close: () => void })
       onSubmit={() => { void send({ type: "supervise", code }); setCode(""); }}>
       <label className="dialog-field">Supervisor code<input type="password" autoComplete="off" maxLength={64}
         required value={code} onChange={event => setCode(event.target.value)} /></label>
-      <p>The timer pauses when you enter the class overview. Only submitted answers are kept.</p>
+      <p>The timer pauses in the class overview. Your circuit changes are kept. Unsubmitted answers are discarded.</p>
     </Dialog>}
     {confirm && <Dialog title={confirm === "finish" ? "Finish this session?" : "Discard unsaved changes?"}
       busy={false} error="" showHelp={false} helpAvailable={false} initialFocus="footer button"

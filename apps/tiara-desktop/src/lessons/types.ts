@@ -1,7 +1,8 @@
-import type { Snapshot } from "../types";
+import type { Point, Snapshot } from "../types";
 
 export type Mode = "training" | "exam";
-export type Kind = { type: "choice" } | { type: "troubleshooting" }
+export type Kind = { type: "choice" }
+  | { type: "troubleshooting"; random?: boolean; faultsEnabled?: boolean; locked?: boolean; editing?: boolean }
   | { type: "dc"; value: number; unit: string; tolerance: number }
   | { type: "ac"; value: number; phase: number; unit: string; tolerance: number };
 export interface Task { name: string; prompt: string; file: string; version: number; points: number; advisor: boolean; kind: Kind }
@@ -14,11 +15,13 @@ export interface StudentView
   title: string; student: string; mode: Mode; current: number; tasks: Progress[]; prompt: string;
   kind: Kind["type"]; choices: string[]; candidates: number[]; answer: Answer | null; feedback: boolean | null;
   hints: string[]; nextPenalty: number | null; penalty: number;
+  troubleshooting?: { enabled: boolean; locked: boolean; editing: boolean; replacements: number[] };
 }
 export interface Grade
 {
   name: string; points: number; earned: number; penalty: number; hints: number; attempts: number;
   correct: boolean; answer: Answer | null; expected: Answer; choices: string[]; labels: Record<string, string>;
+  version?: number; replacements?: number[];
 }
 export interface Report { title: string; student: string; mode: Mode; earned: number; possible: number; tasks: Grade[] }
 export interface StudentProgress
@@ -31,6 +34,12 @@ export type LessonAction =
   | { type: "save"; set: TaskSet }
   | { type: "start"; set: TaskSet; student: string; mode: Mode; code: string }
   | { type: "select"; index: number }
+  | { type: "faults"; enabled: boolean }
+  | { type: "replace"; id: number }
+  | { type: "addMeter"; kind: "Voltmeter" | "Ammeter"; at: Point }
+  | { type: "addWire"; from: Point; to: Point }
+  | { type: "remove"; id: number }
+  | { type: "restoreWiring" }
   | { type: "reveal"; index: number; confirm: boolean }
   | { type: "submit"; answer: Answer }
   | { type: "interpret"; source: string }

@@ -44,6 +44,9 @@ async function setup(page: Page, capture = false)
   await mockTauri(page, ({ sheet, set }) =>
   {
     const calls: LessonAction[] = [];
+    let trial = structuredClone(sheet);
+    let assigned = 1;
+    let next = 12;
     let panel = false;
     let token: string | null = null;
     const owner = sheet.interactiveOwner;
@@ -84,7 +87,41 @@ async function setup(page: Page, capture = false)
           case "load": case "back": return reply({ ...author, set });
           case "browse": return reply({ ...author, picked: { file: "Divider.tsm", versions: [0, 1] } });
           case "save": return reply({ ...author, set: action.set });
-          case "start": views.forEach(view => { view.mode = action.mode; view.student = action.student; }); break;
+          case "start":
+          {
+            views.forEach(view => { view.mode = action.mode; view.student = action.student; });
+            const task = action.set.tasks[1];
+            if (task?.kind.type === "troubleshooting")
+            {
+              assigned = task.kind.random ? 2 : task.version;
+              const { faultsEnabled = true, locked = true, editing = false } = task.kind;
+              views[1].troubleshooting = { enabled: faultsEnabled, locked, editing, replacements: [] };
+            }
+            break;
+          }
+          case "faults": views[1].troubleshooting!.enabled = action.enabled; break;
+          case "replace": views[1].troubleshooting!.replacements.push(action.id); break;
+          case "addMeter":
+          {
+            const volts = action.kind === "Voltmeter";
+            trial.parts.push({ id: next++, kind: action.kind, label: volts ? "VM1" : "AM1", at: action.at,
+              value: "", mirrored: false, locked: false, hidden: false, rotation: "None",
+              pins: [{ name: "+", offset: { x: -3, y: volts ? -1 : 0 } }, { name: "-", offset: { x: volts ? -3 : 3, y: volts ? 1 : 0 } }] });
+            break;
+          }
+          case "addWire":
+          {
+            const { from, to } = action;
+            const corner = { x: to.x, y: from.y };
+            if (from.x !== to.x) { trial.wires.push({ id: next++, kind: "Wire", from, to: corner }); }
+            if (from.y !== to.y) { trial.wires.push({ id: next++, kind: "Wire", from: corner, to }); }
+            break;
+          }
+          case "remove":
+            trial.parts = trial.parts.filter(p => p.id !== action.id);
+            trial.wires = trial.wires.filter(w => w.id !== action.id);
+            break;
+          case "restoreWiring": trial = structuredClone(sheet); break;
           case "select": draft.current = action.index; draft.tasks[action.index].visited = true; break;
           case "reveal":
             if (action.index !== views[0].hints.length || (action.index === 0) !== action.confirm) { throw new Error("Invalid hint"); }
@@ -108,15 +145,24 @@ async function setup(page: Page, capture = false)
               tasks: set.tasks.map(({ name, points }, i) => ({
                 name, points, earned: [9, 20, 0, 0][i], penalty: !i ? 10 : 0, hints: !i ? 2 : 0, attempts: [2, 1, 0, 0][i],
                 correct: i < 2, answer: views[i].answer, choices, labels: { 1: "V1", 2: "R1", 3: "R2" },
+                version: i === 1 ? assigned : undefined, replacements: views[i].troubleshooting?.replacements,
                 expected: ([{ type: "choice", index: 1 }, { type: "troubleshooting", ids: [2] }, { type: "dc", value: 0.005, unit: "A" },
                   { type: "ac", value: 5, unit: "V", phase: 0 }] as Answer[])[i],
               })),
             } });
         }
         const view = views[draft.current];
+        if (view.troubleshooting)
+        {
+          const { enabled, replacements } = view.troubleshooting;
+          const midpoint = enabled && !replacements.includes(2) ? "2.500000" : "5.000000";
+          const meter = trial.parts.some(p => p.kind === "Voltmeter")
+            ? `VM1  ${trial.wires.length > sheet.wires.length + 2 ? midpoint + " V" : "Check connections"}\n` : "";
+          return reply({ stage: "student", view, sheet: trial, elapsed: 62,
+            measurements: `${meter}DC operating point\nV(1)            10.000000\nV(2)            ${midpoint}` });
+        }
         const parts = sheet.parts.map(part => !draft.current && part.id === 2 ? { ...part, value: "3k" } : part);
-        return reply({ stage: "student", view, sheet: { ...sheet, parts }, elapsed: 62,
-          measurements: draft.current === 1 ? "DC operating point\nV(1)    10.000000\nV(2)     2.500000" : undefined });
+        return reply({ stage: "student", view, sheet: { ...sheet, parts }, elapsed: 62 });
       },
     } });
   }, { sheet: divider(), set });
@@ -128,7 +174,7 @@ async function setup(page: Page, capture = false)
   await panel.getByRole("button", { name: "Task sets" }).click();
   const dialog = page.getByRole("dialog", { name: "Task sets", exact: true });
   const button = (name: string) => dialog.getByRole("button", { name, exact: true });
-  const field = (name: string) => ["Mode", "Type", "Version", "Unit"].includes(name)
+  const field = (name: string) => ["Mode", "Type", "Version", "Unit", "From pin", "To pin", "Wire or meter", "Component to replace"].includes(name)
     ? dialog.getByRole("combobox", { name, exact: true }) : dialog.getByLabel(name, { exact: true });
   const calls = () => page.evaluate(() => (window as unknown as { lessonCalls: LessonAction[] }).lessonCalls);
   async function start(mode: "training" | "exam")
@@ -206,6 +252,10 @@ test("training gives feedback, confirms hint costs and gates results behind supe
   expect((await calls()).filter(action => action.type === "reveal")).toHaveLength(2);
   await dialog.getByRole("button", { name: /Find the fault/ }).click();
   await expect(dialog).toContainText("2.500000");
+  await expect(field("Faults enabled")).toBeChecked();
+  await expect(field("Faults enabled")).toBeDisabled();
+  await expect(dialog.getByLabel("Circuit tools")).toHaveCount(0);
+  await expect(button("Replace with nominal")).toHaveCount(0);
   await expect(dialog.getByLabel("Advisor")).toHaveCount(0);
   await field("R1").check();
   await button("Submit answer").click();
@@ -224,6 +274,7 @@ test("training gives feedback, confirms hint costs and gates results behind supe
   await button("Review results").click();
   await expect(dialog).toContainText("29 / 50 points");
   await expect(dialog.getByRole("row", { name: /Midpoint voltage/ })).toContainText("9 / 10");
+  await expect(dialog.getByRole("row", { name: /Find the fault/ })).toContainText("Fault version 1");
   if (shots) { await dialog.screenshot({ path: folder + "lesson-report.png" }); }
   await button("Back to task set").click();
   await expect(field("Set title")).toHaveValue(set.title);
@@ -254,4 +305,100 @@ test("exam withholds correctness, preserves unsubmitted edits and sends numeric 
     { type: "submit", answer: { type: "ac", value: 5, phase: -360, unit: "V" } },
     { type: "submit", answer: { type: "dc", value: 0.005, unit: "A" } },
   ]);
+});
+
+test("teachers control fault versions, wiring, measurements and replacement review", async ({ page }) =>
+{
+  const { button, calls, field, dialog } = await setup(page);
+  const faultTask = dialog.getByRole("button", { name: /Find the fault/ });
+  await button("Open…").click();
+  await faultTask.click();
+  await field("Version (0 for original)").fill("0");
+  await expect(button("Start session…")).toBeDisabled();
+  await field("Random fault version per attempt").check();
+  await expect(field("Version")).toBeDisabled();
+  await field("Lock fault switch").uncheck();
+  await field("Enable faults at start").uncheck();
+  await field("Allow meters, wires and component replacement").check();
+  await button("Save as…").click();
+  const saved = (await calls()).find(action => action.type === "save");
+  expect(saved?.set.tasks[1]).toEqual({ ...set.tasks[1], version: 0,
+    kind: { type: "troubleshooting", random: true, faultsEnabled: false, locked: false, editing: true } });
+  await button("Start session…").click();
+  await field("Student name").fill("Alex");
+  await field("Set supervisor code").fill("8432");
+  await button("Start training").click();
+  await faultTask.click();
+  await expect(dialog).not.toContainText("Fault version");
+  await expect(field("Faults enabled")).not.toBeChecked();
+  await expect(dialog.getByLabel("Measurements")).toContainText("5.000000");
+  await field("Faults enabled").check();
+  await expect(dialog.getByLabel("Measurements")).toContainText("2.500000");
+  await button("Zoom out").click();
+  await button("Voltmeter").click();
+  const canvas = dialog.getByRole("application", { name: "Schematic sheet" });
+  async function clickAt(x: number, y: number)
+  {
+    const position = await canvas.evaluate((svg, { x, y }) =>
+    {
+      const local = svg.querySelector<SVGGElement>("[data-testid=world]")!.getCTM()!;
+      const point = new DOMPoint(x * 12, y * 12).matrixTransform(local);
+      return { x: point.x, y: point.y };
+    }, { x, y });
+    await canvas.click({ position });
+  }
+  await clickAt(48, 27);
+  await expect(button("Wire")).toHaveAttribute("aria-pressed", "true");
+  await expect(dialog.getByLabel("Measurements")).toContainText("VM1  Check connections");
+  await clickAt(32, 25);
+  await expect(dialog.locator(".wire-preview")).toHaveCount(1);
+  await clickAt(45, 26);
+  await button("Connect pins…").click();
+  await field("From pin").selectOption({ label: "GND1 · 0 (32, 34)" });
+  await field("To pin").selectOption({ label: "VM1 · - (45, 28)" });
+  await button("Add wire").click();
+  await expect(dialog.getByLabel("Measurements")).toContainText("VM1  2.500000 V");
+  await button("Fit").click();
+  expect((await calls()).filter(action => action.type === "addMeter" || action.type === "addWire")).toEqual([
+    { type: "addMeter", kind: "Voltmeter", at: { x: 48, y: 27 } },
+    { type: "addWire", from: { x: 32, y: 25 }, to: { x: 45, y: 26 } },
+    { type: "addWire", from: { x: 32, y: 34 }, to: { x: 45, y: 28 } },
+  ]);
+  await button("Remove").click();
+  await clickAt(32, 16);
+  await expect(dialog).toContainText("Choose an unlocked meter or a wire.");
+  await clickAt(37, 25);
+  await expect(canvas.locator("[data-wire-id='13']")).toHaveCount(0);
+  await button("Choose item…").click();
+  await field("Wire or meter").selectOption("12");
+  await page.getByRole("dialog", { name: "Remove a wire or meter" }).getByRole("button", { name: "Remove", exact: true }).click();
+  expect((await calls()).filter(action => action.type === "remove")).toEqual([{ type: "remove", id: 13 }, { type: "remove", id: 12 }]);
+  await button("Ammeter").click();
+  await button("Coordinates…").click();
+  await field("Grid X").fill("22");
+  await field("Grid Y").fill("10");
+  await button("Place").click();
+  await expect(canvas.locator("[data-part-id='17']")).toBeVisible();
+  await field("Component to replace").selectOption("2");
+  await button("Replace with nominal").click();
+  await expect(dialog.getByLabel("Replacement")).toContainText("Replaced R1");
+  await expect(dialog.getByLabel("Measurements")).toContainText("5.000000");
+  await button("Restore…").click();
+  await button("Restore").click();
+  await expect(canvas.locator("[data-part-id='17']")).toHaveCount(0);
+  await expect(canvas.locator("[data-wire-id]")).toHaveCount(7);
+  await dialog.getByRole("button", { name: /Original circuit/ }).click();
+  await expect(dialog.getByLabel("Circuit tools")).toHaveCount(0);
+  await faultTask.click();
+  await expect(field("Faults enabled")).toBeChecked();
+  await expect(field("Component to replace").locator("option[value='2']")).toHaveCount(0);
+  await field("R1").check();
+  await button("Submit answer").click();
+  await button("Finish session").click();
+  await page.getByRole("dialog", { name: "Finish this session?" }).getByRole("button", { name: "Finish session", exact: true }).click();
+  await field("Supervisor code").fill("8432");
+  await button("Review results").click();
+  const row = dialog.getByRole("row", { name: /Find the fault/ });
+  await expect(row).toContainText("Fault version 2");
+  await expect(row).toContainText("Replaced R1");
 });

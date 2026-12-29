@@ -123,11 +123,16 @@ Try the [voltage divider exercise](https://github.com/MovGP0/TIARA/wiki/Editor-e
 Choose **Task sets → Open…** in Exam Manager and select
 [`Divider.tiara-exam`](examples/training/Divider.tiara-exam) to run four
 questions against the [linked draft](examples/training/Divider.tsm).
+For a hands-on fault-finding task, open
+[`Troubleshooting.tiara-exam`](examples/training/Troubleshooting.tiara-exam)
+beside the same draft. Each student gets one changed resistor and can
+compare the good and faulty circuits, connect DC meters and try a replacement.
+See the [troubleshooting walkthrough](https://github.com/MovGP0/TIARA/wiki/Editor-troubleshooting).
 The [task set guide](https://github.com/MovGP0/TIARA/wiki/Editor-task-sets)
 explains training feedback, exam handover and the local supervisor report.
 Students can [use the Interpreter](https://github.com/MovGP0/TIARA/wiki/Editor-lesson-interpreter)
 to calculate DC and AC answers. Teachers can [switch students and export results](https://github.com/MovGP0/TIARA/wiki/Editor-lesson-supervision)
-on one computer. Keep both example files together and keep graded exercises
+on one computer. Keep each task set with its draft and keep graded exercises
 and exports private because they contain the answer key. Export before
 returning to the task set or closing TIARA to keep a copy of the results.
 

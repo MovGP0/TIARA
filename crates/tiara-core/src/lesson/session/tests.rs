@@ -1,7 +1,7 @@
 use super::*;
 use tiara_circuit::schematic_document::{Pin, Point, Sheet, exam::Action as Author};
 
-fn draft() -> Result<Document, String> {
+pub(super) fn draft() -> Result<Document, String> {
     let mut sheet = Sheet::default();
     sheet.edit_exam(0, Author::NewVersion)?;
     for x in [0, 10, 20] {
@@ -56,7 +56,16 @@ pub(super) fn start(mode: Mode) -> Result<Session, String> {
     };
     let tasks = vec![
         task("Voltage", 10, Kind::Choice),
-        task("Faults", 15, Kind::Troubleshooting),
+        task(
+            "Faults",
+            15,
+            Kind::Troubleshooting {
+                random: false,
+                faults_enabled: true,
+                locked: true,
+                editing: false,
+            },
+        ),
         task(
             "DC",
             25,
@@ -193,6 +202,21 @@ fn exam_hides_solutions_and_last_answer_wins_even_when_incorrect() -> Result<(),
     assert!(exam.apply(choice(&exam, "2.5 V")?).is_err());
     assert!(exam.apply(hint(2, true)).is_err());
     assert!(exam.apply(Action::Finish).is_err());
+    Ok(())
+}
+
+#[test]
+fn troubleshooting_requires_permission_even_for_direct_commands() -> Result<(), String> {
+    let mut session = start(Mode::Training)?;
+    assert!(session.view().troubleshooting.is_none());
+    assert!(session.apply(Action::Faults { enabled: false }).is_err());
+    assert!(session.apply(Action::Replace { id: 1 }).is_err());
+    session.apply(Action::Select { index: 1 })?;
+    assert!(session.apply(Action::Faults { enabled: false }).is_err());
+    let id = session.view().candidates[0];
+    assert!(session.apply(Action::Replace { id }).is_err());
+    let tools = session.view().troubleshooting.ok_or("Missing tools")?;
+    assert!(tools.locked && tools.enabled && !tools.editing && tools.replacements.is_empty());
     Ok(())
 }
 

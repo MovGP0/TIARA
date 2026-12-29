@@ -28,7 +28,19 @@ pub enum Action {
     Select { index: usize },
     Reveal { index: usize, confirm: bool },
     Submit { answer: Answer },
+    Faults { enabled: bool },
+    Replace { id: u32 },
     Finish,
+}
+
+/// A student's switch position, tool permissions and work so far.
+/// The selected version and true faulty components stay with the supervisor.
+#[derive(Debug, Clone, Serialize)]
+pub struct Troubleshooting {
+    pub enabled: bool,
+    pub locked: bool,
+    pub editing: bool,
+    pub replacements: Vec<u32>,
 }
 
 /// Indices refer to the displayed order. AC uses peak magnitude and degrees.
@@ -64,6 +76,8 @@ pub struct View {
     pub kind: String,
     pub choices: Vec<String>,
     pub candidates: Vec<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub troubleshooting: Option<Troubleshooting>,
     pub answer: Option<Answer>,
     pub feedback: Option<bool>,
     pub hints: Vec<String>,
@@ -105,6 +119,9 @@ pub struct Grade {
     pub expected: Answer,
     pub choices: Vec<String>,
     pub labels: BTreeMap<u32, String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub version: Option<u32>,
+    pub replacements: Vec<u32>,
 }
 
 #[derive(Debug)]
@@ -123,6 +140,7 @@ struct Problem {
     document: Arc<Document>,
     choices: Vec<String>,
     labels: BTreeMap<u32, String>,
+    troubleshooting: Option<Troubleshooting>,
     expected: Answer,
     hints: Vec<Hint>,
     visited: bool,
@@ -148,7 +166,7 @@ impl Session {
             .tasks
             .into_iter()
             .zip(documents)
-            .map(|(task, document)| Problem::new(task, Arc::new(document)))
+            .map(|(task, document)| Problem::new(task, Arc::new(document), std::iter::empty()))
             .collect::<Result<Vec<_>, _>>()?;
         problems
             .first_mut()
@@ -198,6 +216,10 @@ impl Session {
             Action::Reveal { index, confirm } => {
                 self.problems[self.current].reveal(index, confirm)?;
             }
+            Action::Faults { .. } | Action::Replace { .. } => {
+                let problem = &mut self.problems[self.current];
+                problem.troubleshooting = Some(problem.preview_repair(&action)?);
+            }
             Action::Submit { answer } => {
                 let problem = &mut self.problems[self.current];
                 let correct = problem.check(&answer)?;
@@ -217,7 +239,7 @@ impl Session {
         let problem = &self.problems[self.current];
         let kind = match problem.task.kind {
             Kind::Choice => "choice",
-            Kind::Troubleshooting => "troubleshooting",
+            Kind::Troubleshooting { .. } => "troubleshooting",
             Kind::Dc { .. } => "dc",
             Kind::Ac { .. } => "ac",
         };
@@ -240,6 +262,7 @@ impl Session {
             kind: kind.into(),
             choices: problem.choices.clone(),
             candidates: problem.labels.keys().copied().collect(),
+            troubleshooting: problem.troubleshooting.clone(),
             answer: problem.answer(),
             feedback: match self.mode {
                 Mode::Training => problem.submission.as_ref().map(|(_, correct)| *correct),
@@ -285,13 +308,37 @@ fn student_name(student: &str) -> Result<&str, String> {
 }
 
 impl Problem {
-    fn new(task: Task, document: Arc<Document>) -> Result<Self, String> {
+    fn new(
+        mut task: Task,
+        document: Arc<Document>,
+        assigned: impl Iterator<Item = u32>,
+    ) -> Result<Self, String> {
+        if matches!(task.kind, Kind::Troubleshooting { random: true, .. }) {
+            // Draw without replacement within a class until each version has
+            // been used. Keep the chosen version on this attempt's task copy.
+            let mut counts = BTreeMap::<u32, usize>::new();
+            for number in assigned {
+                *counts.entry(number).or_default() += 1;
+            }
+            let order = RandomState::new();
+            task.version = task
+                .eligible_versions(&document)?
+                .into_iter()
+                .min_by_key(|number| {
+                    (
+                        counts.get(number).copied().unwrap_or_default(),
+                        order.hash_one(number),
+                    )
+                })
+                .ok_or("Missing fault version.")?;
+        }
         let version = document
             .exam()
             .version(task.version)
             .ok_or("Missing task circuit version.")?;
         let mut choices = Vec::new();
         let mut labels = BTreeMap::new();
+        let mut troubleshooting = None;
         let expected = match &task.kind {
             Kind::Choice => {
                 // A fresh keyed ordering per student and task, stable through revisits.
@@ -305,7 +352,18 @@ impl Problem {
                 choices = answers.into_iter().map(|a| a.text.clone()).collect();
                 Answer::Choice { index }
             }
-            Kind::Troubleshooting => {
+            Kind::Troubleshooting {
+                faults_enabled,
+                locked,
+                editing,
+                ..
+            } => {
+                troubleshooting = Some(Troubleshooting {
+                    enabled: *faults_enabled,
+                    locked: *locked,
+                    editing: *editing,
+                    replacements: Vec::new(),
+                });
                 labels = document
                     .parts()
                     .iter()
@@ -338,6 +396,7 @@ impl Problem {
             document,
             choices,
             labels,
+            troubleshooting,
             expected,
             hints,
             visited: false,
@@ -346,6 +405,34 @@ impl Problem {
             attempts: 0,
             submission: None,
         })
+    }
+
+    fn preview_repair(&self, action: &Action) -> Result<Troubleshooting, String> {
+        let mut tools = self
+            .troubleshooting
+            .clone()
+            .ok_or("Select a troubleshooting task.")?;
+        match *action {
+            Action::Faults { enabled } => {
+                if tools.locked {
+                    return Err("The teacher has locked the fault switch.".into());
+                }
+                tools.enabled = enabled;
+            }
+            Action::Replace { id } => {
+                if !tools.editing {
+                    return Err("The teacher has disabled circuit editing.".into());
+                }
+                if !self.labels.contains_key(&id) || tools.replacements.contains(&id) {
+                    return Err("Choose a component that has not already been replaced.".into());
+                }
+                // Allow replacing healthy parts too. Only the readings should
+                // indicate whether replacing a component restored operation.
+                tools.replacements.push(id);
+            }
+            _ => return Err("Choose a troubleshooting tool.".into()),
+        }
+        Ok(tools)
     }
 
     fn reveal(&mut self, index: usize, confirm: bool) -> Result<(), String> {
@@ -467,6 +554,11 @@ impl Problem {
             expected: self.expected.clone(),
             choices: self.choices.clone(),
             labels: self.labels.clone(),
+            version: self.troubleshooting.as_ref().map(|_| self.task.version),
+            replacements: self
+                .troubleshooting
+                .as_ref()
+                .map_or_else(Vec::new, |t| t.replacements.clone()),
         }
     }
 }

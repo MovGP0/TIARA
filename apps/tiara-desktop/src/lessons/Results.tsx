@@ -51,11 +51,14 @@ export function GradeTable({ report }: { report: Report })
       <table aria-label="Task results">
         <thead><tr><th>Task</th><th>Last answer</th><th>Expected</th><th>Attempts</th><th>Hints</th><th>Penalty</th><th>Score</th></tr></thead>
         <tbody>{tasks.map((task, index) => <tr key={index}>
-          <th scope="row">{index + 1}. {task.name}</th>
+          <th scope="row">{index + 1}. {task.name}
+            {task.version != null && <small>Fault version {task.version}</small>}
+          </th>
           <td>{describe(task.answer, task)}
             {task.answer && <small className={task.correct ? "lesson-correct" : "lesson-cost"}>
               {task.correct ? "Correct" : "Incorrect"}
             </small>}
+            {!!task.replacements?.length && <small>Replaced {task.replacements.map(id => task.labels[id] || `Part ${id}`).join(", ")}</small>}
           </td>
           <td>{describe(task.expected, task)}</td>
           <td>{task.attempts}</td><td>{task.hints}</td><td>{task.penalty}%</td>

@@ -8,6 +8,55 @@ fn source() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/training")
 }
 
+#[test]
+fn delayed_repair_cannot_change_a_paused_attempt_or_the_teacher_draft() -> Checked {
+    let dir = tempfile::tempdir()?;
+    let file = dir.path().join("Divider.tsm");
+    let bytes = fs::read(source().join("Divider.tsm"))?;
+    fs::write(&file, &bytes)?;
+    let set = TaskSet::decode(&fs::read(source().join("Troubleshooting.tiara-exam"))?)?;
+    let mut workspace = Workspace::default();
+    let (owner, token) = open(&mut workspace)?;
+    let code = String::from("teacher-code");
+    let run = Run::new(
+        &set,
+        dir.path(),
+        "Ada".into(),
+        session::Mode::Training,
+        code.clone(),
+    )?;
+    let start = workspace
+        .finish_lesson_action(&owner, Some(&token), Prepared::Start(set, Box::new(run)))?
+        .ok_or("no session")?;
+    let repair = Command::Student(session::Action::Replace { id: 3 });
+    let job = workspace.lesson_repair(&owner, Some(&start.token), repair)?;
+    let pause = Prepared::Immediate(Command::Teacher(Teacher::Supervise { code }));
+    let class = workspace
+        .finish_lesson_action(&owner, Some(&start.token), pause)?
+        .ok_or("no roster")?;
+    let prepared = job.solve()?;
+    assert!(
+        workspace
+            .finish_lesson_action(&owner, Some(&start.token), prepared)
+            .is_err()
+    );
+    let resume = Prepared::Immediate(Command::Teacher(Teacher::Resume { index: 0 }));
+    let back = workspace
+        .finish_lesson_action(&owner, Some(&class.token), resume)?
+        .ok_or("no attempt")?;
+    let Stage::Student { view, .. } = back.stage else {
+        return Err("no student".into());
+    };
+    assert!(
+        view.troubleshooting
+            .ok_or("no settings")?
+            .replacements
+            .is_empty()
+    );
+    assert_eq!(fs::read(&file)?, bytes);
+    Ok(())
+}
+
 fn open(workspace: &mut Workspace) -> Checked<(String, String)> {
     let owner = workspace.new_document(true).interactive_owner;
     let action = Command::Control(Control::Open);
@@ -155,7 +204,7 @@ fn saving_to_a_parent_rebases_links_and_invalid_writes_are_atomic() -> Checked {
     else {
         return Err("no link".into());
     };
-    assert_eq!(link.versions, [0, 1]);
+    assert_eq!(link.versions, [0, 1, 2]);
     assert_eq!(link.file, "Divider.tsm");
     let set = TaskSet::decode(&fs::read(source().join("Divider.tiara-exam"))?)?;
     let path = directory.path().join("set.tiara-exam");

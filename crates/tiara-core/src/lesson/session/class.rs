@@ -1,7 +1,7 @@
 //! A class on one workstation. The teacher controls which attempt is active.
 //! Circuit snapshots are shared, but every attempt owns its own answer order,
 //! revealed hints, submissions and clock.
-use super::{Action, Mode, Problem, Report, Session, View, student_name};
+use super::{Action, Mode, Problem, Report, Session, Troubleshooting, View, student_name};
 use crate::interpreter::Bindings;
 use crate::lesson::Kind;
 use serde::{Deserialize, Serialize};
@@ -144,6 +144,33 @@ impl Class {
     #[must_use]
     pub const fn phase(&self) -> Phase {
         self.phase
+    }
+
+    #[must_use]
+    pub const fn active_index(&self) -> usize {
+        self.active
+    }
+
+    /// Host-only key for selecting the matching circuit and answer set.
+    #[must_use]
+    pub fn task_version(&self, index: usize) -> Option<u32> {
+        self.students[self.active]
+            .session
+            .problems
+            .get(index)
+            .map(|p| p.task.version)
+    }
+
+    /// Validate the prospective repair before solving the changed circuit.
+    /// Commit only after success, by passing the same action to `student`.
+    /// # Errors
+    /// Requires an active student and an authorized repair on the current task.
+    pub fn preview_repair(&self, action: &Action) -> Result<Troubleshooting, String> {
+        if self.phase != Phase::Student {
+            return Err(DENIED.into());
+        }
+        let session = &self.students[self.active].session;
+        session.problems[session.current].preview_repair(action)
     }
 
     #[must_use]
@@ -290,7 +317,14 @@ impl Class {
         let problems = template
             .problems
             .iter()
-            .map(|p| Problem::new(p.task.clone(), Arc::clone(&p.document)))
+            .enumerate()
+            .map(|(index, p)| {
+                let assigned = self
+                    .students
+                    .iter()
+                    .map(|a| a.session.problems[index].task.version);
+                Problem::new(p.task.clone(), Arc::clone(&p.document), assigned)
+            })
             .collect::<Result<_, _>>()?;
         let session = Session {
             student: name.to_owned(),
@@ -311,3 +345,5 @@ impl Class {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod troubleshooting;

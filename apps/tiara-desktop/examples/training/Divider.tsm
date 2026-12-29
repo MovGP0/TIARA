@@ -269,6 +269,24 @@
               }
             ]
           }
+        ],
+        [
+          2,
+          {
+            "faults": [
+              {
+                "id": 4,
+                "value": "3k"
+              }
+            ],
+            "answers": [],
+            "hints": [
+              {
+                "text": "Compare the measured voltage drops across the two resistors.",
+                "penalty": 0
+              }
+            ]
+          }
         ]
       ]
     }

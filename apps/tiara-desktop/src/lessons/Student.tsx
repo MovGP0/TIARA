@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Dialog } from "../shared/Dialog";
 import type { Snapshot } from "../types";
-import { LessonCircuit } from "./LessonCircuit";
+import { LessonCircuit, Replacement } from "./LessonCircuit";
 import { StudentInterpreter } from "./StudentInterpreter";
 import { units } from "./Author";
 import type { Send } from "./Lessons";
@@ -96,7 +96,7 @@ function AnswerFields({ view, sheet, answer, change }: FieldsProps)
   {
     const { ids } = answer;
     const labels = new Map(sheet.parts.map(part => [part.id, part.label]));
-    return <><strong>Select all faulty components</strong>
+    return <><strong>Select all originally faulty components</strong>
       <div className="lesson-options">{view.candidates.map(id =>
         <label key={id} className="lesson-check"><input type="checkbox" checked={ids.includes(id)}
           onChange={event => change({ type: "troubleshooting", ids: event.target.checked ? [...ids, id] : ids.filter(i => i !== id) })} />
@@ -165,10 +165,18 @@ export function Student({ view, sheet, measurements, elapsed, send, finish, supe
             <strong>{task.points} pts</strong>
           </div>
           <p className="lesson-pre">{view.prompt}</p>
-          {view.kind === "troubleshooting" && <small>The diagram shows nominal values. Measurements include the faults.</small>}
+          {view.kind === "troubleshooting" && <div className="lesson-row">
+            {view.troubleshooting && <label className="lesson-check">
+              <input type="checkbox" checked={view.troubleshooting.enabled} disabled={view.troubleshooting.locked}
+                onChange={event => send({ type: "faults", enabled: event.target.checked })} />
+              Faults enabled
+            </label>}
+            {view.troubleshooting?.locked && <small>Locked by teacher</small>}
+            <small>The diagram shows nominal values.</small>
+          </div>}
         </div>
-        <div className="lesson-sheet"><LessonCircuit key={current} sheet={sheet} /></div>
-        {measurements && <pre tabIndex={0} aria-label="Measurements">{measurements}</pre>}
+        <LessonCircuit key={current} sheet={sheet} editing={!!view.troubleshooting?.editing} send={send} />
+        {measurements && <pre tabIndex={0} aria-label="Measurements" aria-live="polite">{measurements}</pre>}
       </section>
       <section className="lesson-pad lesson-responses" aria-label="Your answer">
         <h3>Your answer</h3>
@@ -187,6 +195,8 @@ export function Student({ view, sheet, measurements, elapsed, send, finish, supe
         {(view.kind === "dc" || view.kind === "ac") && <StudentInterpreter key={`interpreter-${current}`} kind={view.kind}
           source={programs[current] ?? ""} change={source => setPrograms(previous => ({ ...previous, [current]: source }))}
           send={send} changeAnswer={changeAnswer} />}
+        {view.troubleshooting?.editing && <Replacement key={`replacement-${current}`} sheet={sheet} send={send}
+          candidates={view.candidates} replacements={view.troubleshooting.replacements} />}
         <Advisor key={current} view={view} send={send} />
       </section>
     </div>

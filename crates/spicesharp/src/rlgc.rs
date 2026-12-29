@@ -125,6 +125,7 @@ pub mod diffusion;
 pub mod dispersive;
 mod lumped;
 mod noise;
+mod projection;
 pub use lumped::LumpedLine;
 
 // Passive square root of z*y. Computing the magnitude from separate

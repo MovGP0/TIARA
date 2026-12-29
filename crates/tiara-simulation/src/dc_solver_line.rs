@@ -354,6 +354,8 @@ impl Waves {
         }
         self.singular = false;
         self.time = next;
+        // The flight limit already places a sample at a continuous arrival.
+        // Reissuing it as a source event would restart every storage element.
         let boundary = self.dispersion.as_ref().map(|h| h.boundary(next));
         self.event = if boundary.is_some_and(|(_, _, jump)| jump)
             || circuit
@@ -362,11 +364,10 @@ impl Waves {
                 .any(|(_, w)| w.next_jump(at).is_some_and(|t| t <= next))
         {
             WaveEvent::Jump
-        } else if boundary.is_some_and(|(_, corner, _)| corner)
-            || circuit
-                .drives
-                .iter()
-                .any(|(_, w)| w.next_breakpoint(at).is_some_and(|t| coincident(t, next)))
+        } else if circuit
+            .drives
+            .iter()
+            .any(|(_, w)| w.next_breakpoint(at).is_some_and(|t| coincident(t, next)))
             || self
                 .queues
                 .iter()

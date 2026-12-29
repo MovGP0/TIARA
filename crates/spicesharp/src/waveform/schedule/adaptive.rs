@@ -147,8 +147,9 @@ impl<'a> Transient<'_, 'a> {
                 .map(|(_, wave)| wave.resolution(start))
                 .fold(limit, f64::min);
             let increment = cap - roundoff;
-            let (end, corner) = boundary(start, until, increment, sources)?;
-            let (end, corner) = run.waveform_limit(end, corner);
+            let (target, source_corner) = boundary(start, until, increment, sources)?;
+            let (end, corner) = run.waveform_limit(target, source_corner);
+            let restart = source_corner && end >= target;
             let middle = start.midpoint(end);
             if middle <= start || middle >= end {
                 // A propagated corner and a requested report can differ
@@ -162,7 +163,7 @@ impl<'a> Transient<'_, 'a> {
                     let point = run.step_left(end, sources)?;
                     accepted_steps += 1;
                     if corner {
-                        run.restart();
+                        run.finish_corner(restart);
                     }
                     if end >= until {
                         *self = run;
@@ -182,7 +183,7 @@ impl<'a> Transient<'_, 'a> {
                 Ok((mut fine, point, error)) if error <= 1. => {
                     accepted_steps += 2;
                     if corner {
-                        fine.restart();
+                        fine.finish_corner(restart);
                     }
                     if end >= until {
                         *self = fine;

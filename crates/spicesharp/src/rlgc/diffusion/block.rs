@@ -1,9 +1,9 @@
 //! Reuse accepted segments when the heat kernel is smooth across them.
+use super::super::projection::{ORDER, nodes, segment};
 use super::{Kernel, Line, Sample, heat};
-use std::{f64::consts::PI, sync::OnceLock};
+use std::sync::OnceLock;
 
 pub(super) const SIZE: usize = 64;
-const ORDER: usize = 15;
 
 #[derive(Debug)]
 pub(super) struct Block {
@@ -11,23 +11,6 @@ pub(super) struct Block {
     pub(super) samples: Vec<Sample>,
     weights: OnceLock<[[f64; 4]; ORDER]>,
     integral: OnceLock<[[f64; 4]; ORDER]>,
-}
-
-struct Nodes {
-    // Chebyshev roots mapped to [0,1] and their barycentric weights.
-    pairs: [(f64, f64); ORDER],
-}
-
-fn nodes() -> &'static Nodes {
-    static TABLE: OnceLock<Nodes> = OnceLock::new();
-    TABLE.get_or_init(|| Nodes {
-        pairs: std::array::from_fn(|i| {
-            #[allow(clippy::cast_precision_loss)] // i < ORDER = 15
-            let angle = (i as f64 + 0.5) * PI / ORDER as f64;
-            let (sine, cosine) = angle.sin_cos();
-            (cosine.midpoint(1.), if i % 2 == 0 { sine } else { -sine })
-        }),
-    })
 }
 
 impl Block {
@@ -57,22 +40,14 @@ impl Block {
             let left = (a.time - start) / span;
             let fraction = elapsed / span;
             let (start_signal, end_signal) = kernel.signals(line, a.right, b.left, width);
-            // The input is linear on this segment. An eight-point Gauss
-            // rule integrates its product with a degree 14 basis exactly.
-            for &[node, weight] in &heat::GAUSS {
-                for sign in [-1., 1.] {
-                    let x = (sign * node).midpoint(1.);
-                    let signal = std::array::from_fn(|i| {
-                        (1. - x).mul_add(start_signal[i], x * end_signal[i])
-                    });
-                    add(
-                        &mut weights,
-                        x.mul_add(fraction, left),
-                        width * weight * 0.5,
-                        signal,
-                    );
-                }
-            }
+            segment(
+                &mut weights,
+                left,
+                fraction,
+                width,
+                start_signal,
+                end_signal,
+            );
         }
         weights
     }
@@ -126,27 +101,6 @@ impl Block {
     }
 }
 
-fn add(weights: &mut [[f64; 4]; ORDER], x: f64, scale: f64, signal: [f64; 4]) {
-    let mut basis = [0.; ORDER];
-    let mut total = 0.;
-    for (i, &(node, w)) in nodes().pairs.iter().enumerate() {
-        let dx = x - node;
-        if dx.abs() <= f64::EPSILON {
-            for j in 0..4 {
-                weights[i][j] = scale.mul_add(signal[j], weights[i][j]);
-            }
-            return;
-        }
-        basis[i] = w / dx;
-        total += basis[i];
-    }
-    for (row, b) in weights.iter_mut().zip(basis) {
-        let factor = scale * (b / total);
-        for j in 0..4 {
-            row[j] = factor.mul_add(signal[j], row[j]);
-        }
-    }
-}
 #[cfg(test)]
 mod tests {
     use super::{Kernel, SIZE, Sample};

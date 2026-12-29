@@ -818,14 +818,26 @@ impl<'a> Transient<'_, 'a> {
     /// Discard derivative history at a discontinuity. Stored charge, flux and
     /// absolute time are preserved. The next accepted step uses backward Euler.
     pub fn restart(&mut self) {
+        self.finish_corner(true);
+    }
+
+    // Sample a delayed bend without clearing Gear or forcing Euler on
+    // unrelated storage. Jumps restart on the right-limit solve.
+    pub(crate) fn finish_corner(&mut self, restart: bool) {
         for line in &mut self.dispersive {
-            line.mark();
+            if restart {
+                line.mark();
+            } else {
+                line.continuous_arrival();
+            }
         }
         for line in self.lines.values_mut() {
             line.mark();
         }
-        self.restart = true;
-        self.gear.intervals = [0.; GEAR_HISTORY];
+        if restart {
+            self.restart = true;
+            self.gear.intervals = [0.; GEAR_HISTORY];
+        }
     }
 
     /// Advance to an absolute time in seconds. Overrides are instantaneous

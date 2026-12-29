@@ -77,12 +77,7 @@ fn scaled(x: f64) -> (f64, f64) {
 }
 // Unit-interval interpolation against the near and far endpoint basis.
 // The remote interval starts at the front. Instantaneous terms are separate.
-const GAUSS: [[f64; 2]; 4] = [
-    [0.183_434_642_495_649_8, 0.362_683_783_378_362],
-    [0.525_532_409_916_329, 0.313_706_645_877_887_3],
-    [0.796_666_477_413_626_7, 0.222_381_034_453_374_5],
-    [0.960_289_856_497_536_3, 0.101_228_536_290_376_3],
-];
+use super::super::projection::GAUSS;
 const LOW: [[f64; 2]; 2] = [
     [0.339_981_043_584_856_26, 0.652_145_154_862_546_1],
     [0.861_136_311_594_052_6, 0.347_854_845_137_453_85],

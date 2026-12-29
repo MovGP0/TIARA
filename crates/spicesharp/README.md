@@ -314,11 +314,40 @@ Meyer convention described above.
 The solver rejects transistors at diffusive edges,
 singular constraints and unrepresentable delays. If multiple launch times map to
 the same arrival, the solver uses the earliest left limit and latest right
-limit. It retains all intervals for the convolution. The adaptive scheduler
-takes a single step between adjacent floating-point timestamps because no
-midpoint exists for step doubling. The quadrature cache holds up to 8,192
-entries per line. Accepted samples are retained, so processing a long
-record can take time proportional to the square of its sample count.
+limit. The adaptive scheduler takes a single step between adjacent
+floating-point timestamps because no midpoint exists for step doubling.
+Automatic stepping keeps the integration order at continuous arrivals.
+It schedules another stop for an outgoing extremum or a change in slope
+by at least a factor of two, estimated from the adjacent intervals. This
+heuristic only selects extra steps. Source breakpoints and jumps still
+restart integration. Set a maximum step that resolves smooth waveforms.
+
+The direct front and recent tails retain their exact sample times and
+both limits. The quadrature cache holds up to 8,192 entries per line.
+Once the delayed front has passed eight intervals by at least four times
+their combined duration, the solver stores 15 integrated weights per port
+quantity. It interpolates the smooth kernels at Chebyshev nodes and
+integrates each linear input segment against the basis with an eight-point
+Gauss rule. Equally sized neighboring blocks can merge under the same
+distance condition. On a uniform grid the number of old blocks grows
+logarithmically. The exact window still grows with the number of samples
+per flight and can be larger on an irregular grid.
+
+The [history tests](src/rlgc/dispersive/history/archive/tests.rs) compare
+the sum of absolute block residuals against full segment quadrature and
+check net energy entering a terminated line over 128 flights. These are
+numerical checks and provide no global error guarantee. Run
+`cargo test -p spicesharp --test dispersive_history -- --nocapture`
+to measure the 96-flight adaptive ramp and check narrow pulses through
+multiple cable sections.
+
+For a longer comparison, extend the ramp's high time to 2,000 and run
+to 768 with the same tolerances and maximum step. In two local optimized
+Windows runs the earlier solver (2d6c7d85) took 21.6–22.4 seconds for
+6,526 accepted steps. The new solver took 0.30 seconds for 6,194 steps.
+Both rejected one trial. The final voltage differed from the DC limit
+by 0.044 µV and 0.29 µV respectively. These timings include the change
+in adaptive step placement and depend on the machine and workload.
 
 ### Diffusive transients
 

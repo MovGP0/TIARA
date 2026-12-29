@@ -1,6 +1,7 @@
 //! Differential port convolution on the accepted timeline.
 //! Work in dimensionless time and voltages, shifting out the DC prehistory.
 use super::kernels::Kernels;
+mod archive;
 use std::{
     collections::HashMap,
     sync::{Arc, Mutex},
@@ -23,6 +24,19 @@ pub struct Sample {
     right: Ports,
 }
 
+// The next accepted sample supplies the second secant before the outgoing
+// front can pass. Forward extrema and slope changes of a factor of two
+// or more. This is only a step hint. Jumps use exact timestamps.
+fn bend(a: &Sample, b: &Sample, c: &Sample) -> bool {
+    (0..2).any(|i| {
+        let wave = |p: &Ports| p[i][0] + p[i][1];
+        let left = (wave(&b.left) - wave(&a.right)) / (b.at - a.at);
+        let right = (wave(&c.left) - wave(&b.right)) / (c.at - b.at);
+        let scale = left.abs().max(right.abs());
+        !scale.is_finite() || (scale > 0. && (right - left).abs() >= 0.5 * scale)
+    })
+}
+
 #[derive(Debug, Clone)]
 pub struct History {
     kernels: Kernels,
@@ -30,6 +44,8 @@ pub struct History {
     bias: Ports,
     delay: f64,
     samples: Vec<Sample>,
+    check_bend: bool,
+    archive: archive::Archive,
     weights: Arc<Mutex<Weights>>,
 }
 
@@ -41,6 +57,8 @@ impl History {
             bias,
             delay,
             weights: Arc::default(),
+            archive: archive::Archive::default(),
+            check_bend: false,
             samples: vec![Sample {
                 corner: true,
                 arrival: delay,
@@ -79,8 +97,16 @@ impl History {
             last.right = sample.right;
             last.corner = true;
         } else {
+            if self.check_bend
+                && let [.., a, b] = self.samples.as_mut_slice()
+            {
+                b.corner |= bend(a, b, &sample);
+            }
             self.samples.push(sample);
+            self.archive
+                .retire(&mut self.samples, sample.at, self.delay);
         }
+        self.check_bend = false;
     }
     pub(super) fn hold(&self, time: f64, name: &str) -> Result<Sample, crate::Error> {
         let last = self.samples.last().ok_or(crate::Error::NonFinite)?;
@@ -95,6 +121,9 @@ impl History {
         if let Some(last) = self.samples.last_mut() {
             last.corner = true;
         }
+    }
+    pub(super) const fn continuous_arrival(&mut self) {
+        self.check_bend = true;
     }
     pub(super) fn limit(&self, at: f64, until: f64, corner: bool) -> (f64, bool) {
         // Preserve distinct representable arrivals. A fuzzy comparison can
@@ -136,26 +165,9 @@ impl History {
         cache.insert(key, v);
         Some(v)
     }
-    // Returned k and e impose U_i - k W_i = e_i with both currents inward.
-    pub fn trial(&self, time: f64, right: bool) -> Option<(f64, [f64; 2])> {
-        let last = self.samples.last()?;
-        if time < last.at || time > last.arrival || !time.is_finite() {
-            return None;
-        }
-        let mut coefficient = 1.;
-        let mut rhs = [0.; 2];
-        if time > last.at {
-            let (implicit, far) = self.kernels.implicit((time - last.at) / self.delay)?;
-            coefficient = implicit;
-            for (remote, value) in rhs.iter_mut().enumerate() {
-                *value = far * last.right[remote][1];
-            }
-        }
-        if coefficient <= 0. {
-            return None;
-        }
+    fn convolve(&self, samples: &[Sample], time: f64, rhs: &mut [f64; 2]) -> Option<()> {
         let mut cache = self.weights.lock().ok()?;
-        for pair in self.samples.windows(2) {
+        for pair in samples.windows(2) {
             let (start, end) = (&pair[0], &pair[1]);
             let width = (end.at - start.at) / self.delay;
             let [near, far, _, _] =
@@ -183,6 +195,30 @@ impl History {
                 *v = self.sign.mul_add(tail, *v);
             }
         }
+        Some(())
+    }
+
+    // Returned k and e impose U_i - k W_i = e_i with both currents inward.
+    pub fn trial(&self, time: f64, right: bool) -> Option<(f64, [f64; 2])> {
+        let last = self.samples.last()?;
+        if time < last.at || time > last.arrival || !time.is_finite() {
+            return None;
+        }
+        let mut coefficient = 1.;
+        let mut rhs = [0.; 2];
+        if time > last.at {
+            let (implicit, far) = self.kernels.implicit((time - last.at) / self.delay)?;
+            coefficient = implicit;
+            for (remote, value) in rhs.iter_mut().enumerate() {
+                *value = far * last.right[remote][1];
+            }
+        }
+        if coefficient <= 0. {
+            return None;
+        }
+        self.archive
+            .apply(self.kernels, self.sign, time, self.delay, &mut rhs);
+        self.convolve(&self.samples, time, &mut rhs)?;
         let index = self.samples.partition_point(|s| s.arrival < time);
         let at_front = self.samples.get(index)?;
         if time >= self.delay {

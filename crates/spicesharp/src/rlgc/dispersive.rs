@@ -152,6 +152,9 @@ impl<'a> Line<'a> {
     pub(crate) fn mark(&mut self) {
         self.history.mark();
     }
+    pub(crate) const fn continuous_arrival(&mut self) {
+        self.history.continuous_arrival();
+    }
     pub(crate) fn limit(&self, at: f64, until: f64, corner: bool) -> (f64, bool) {
         self.history.limit(at, until, corner)
     }

@@ -566,10 +566,13 @@ impl DispersiveHistory {
             .iter()
             .map(|(name, section)| prepare(name, section))
             .collect::<Result<Vec<_>, _>>()?;
+        let arrival = !corner && self.boundary(time).1;
         for (sec, sample) in self.sections.values_mut().zip(samples) {
             sec.history.accept(sample);
             if corner {
                 sec.history.mark();
+            } else if arrival {
+                sec.history.continuous_arrival();
             }
         }
         self.revision = Arc::default();

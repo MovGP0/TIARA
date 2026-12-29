@@ -332,8 +332,8 @@ impl<'a> Transient<'_, 'a> {
             } else {
                 max_step - roundoff
             };
-            let (time, corner) = boundary(start, until, increment, sources)?;
-            let (time, corner) = trial.waveform_limit(time, corner);
+            let (target, source_corner) = boundary(start, until, increment, sources)?;
+            let (time, corner) = trial.waveform_limit(target, source_corner);
             roundoff = if corner {
                 0.
             } else {
@@ -341,7 +341,7 @@ impl<'a> Transient<'_, 'a> {
             };
             let point = trial.sample_left(time, sources)?;
             if corner {
-                trial.restart();
+                trial.finish_corner(source_corner && time >= target);
             }
             if time >= until {
                 *self = trial;

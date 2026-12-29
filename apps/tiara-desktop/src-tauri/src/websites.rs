@@ -8,6 +8,7 @@ use serde::Deserialize;
 #[serde(rename_all = "camelCase")]
 pub enum Website {
     Wiki,
+    LogicDesign,
     Repository,
     License,
     Downloads,
@@ -20,6 +21,7 @@ impl Website {
     const fn url(self) -> &'static str {
         match self {
             Self::Wiki => "https://github.com/MovGP0/TIARA/wiki",
+            Self::LogicDesign => "https://github.com/MovGP0/TIARA/wiki/Editor-logic-design",
             Self::Repository => "https://github.com/MovGP0/TIARA",
             Self::License => "https://github.com/MovGP0/TIARA/blob/main/LICENSE",
             Self::Downloads => "https://movgp0.github.io/TIARA/",
@@ -58,6 +60,10 @@ mod tests {
     fn fixed_website_commands_keep_the_main_urls_in_one_argument() {
         for (identifier, expected) in [
             ("wiki", "https://github.com/MovGP0/TIARA/wiki"),
+            (
+                "logicDesign",
+                "https://github.com/MovGP0/TIARA/wiki/Editor-logic-design",
+            ),
             ("repository", "https://github.com/MovGP0/TIARA"),
             (
                 "license",

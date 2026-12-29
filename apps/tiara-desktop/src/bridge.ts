@@ -2,6 +2,7 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { InstrumentPort } from "./instruments/types";
 import type { LessonAction, LessonState } from "./lessons/types";
+import type { LogicAnalysis, LogicInput } from "./logic-design/types";
 import type { PreferencesPort } from "./instruments/preferenceTypes";
 import type { InteractiveMode, InteractiveOwner, InteractivePort, InteractiveStatus } from "./interactive/types";
 import type { ExamAction, PictureProperties, PicturePropertyInfo, PulseDraft, PulseLevel, PulseRow, StorageStartup } from "./types";
@@ -684,7 +685,7 @@ export async function digitalSteps(owner: string, changes: DigitalChanges, start
 {
   return requireNative("digital_steps", { owner, changes, startPs, ideal });
 }
-export type Website = "wiki" | "repository" | "license" | "downloads";
+export type Website = "wiki" | "repository" | "license" | "downloads" | "logicDesign";
 export async function openWebsite(website: Website): Promise<void> { return requireNative("open_website", { website }); }
 
 export const native = isTauri();
@@ -748,6 +749,14 @@ export async function editDocument(edit: Edit): Promise<Snapshot>
 export async function newDocument(kind: "native" | "macro" | "example" = "native"): Promise<Snapshot>
 {
   return requireNative("new_document", { kind });
+}
+export function analyzeLogicDesign({ variables, expression }: LogicInput): Promise<LogicAnalysis>
+{
+  return requireNative("analyze_logic_design", { variables, expression });
+}
+export function createLogicSchematic({ variables, expression }: LogicInput): Promise<Snapshot>
+{
+  return requireNative("create_logic_schematic", { variables, expression });
 }
 export async function activateDocument(id: string): Promise<Snapshot>
 {

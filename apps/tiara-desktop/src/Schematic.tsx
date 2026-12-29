@@ -307,7 +307,9 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     documentId: document.documentId ?? "preview",
     zoom: (factor) => setCamera((current) => zoomAt(current, factor, center)),
     normal: () => setCamera((current) => zoomAt(current, 1 / current.scale, center)),
-    fit: () => setCamera(fitCamera(document, size.width, size.height, measurements.current, annotations.current)),
+    // Imported and synthesized drafts can request Fit before the first ResizeObserver callback.
+    fit: () => setCamera(fitCamera(document, ref.current?.clientWidth || size.width,
+      ref.current?.clientHeight || size.height, measurements.current, annotations.current)),
     pageWidth: (page) => setCamera(fitPageWidth(page, size.width)),
     wholePage: (page) => setCamera(fitWholePage(page, size.width, size.height)),
     reveal: (ids) =>

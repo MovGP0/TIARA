@@ -1,0 +1,58 @@
+.workbench-dialog.logic-design { width: min(776px, calc(100vw - 24px)); }
+.logic-design .dialog-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.logic-design .dialog-error { overflow-wrap: anywhere; }
+.logic-design footer { flex-wrap: wrap; }
+.logic-design p { line-height: 1.5; margin: 0; color: var(--muted); }
+.logic-design h3 { font-weight: 600; font-size: 13px; margin: 0; }
+.logic-design code, .logic-design input, .logic-design table, .logic-products button {
+  font: 14px/1.45 Consolas, monospace;
+}
+.logic-inputs { display: grid; grid-template-columns: auto 1fr; gap: 20px; }
+.logic-inputs label { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }
+.logic-inputs input, .logic-inputs select {
+  border: 1px solid var(--grid); background: var(--sheet); color: var(--text); border-radius: 4px; padding: 6px 10px; height: 36px;
+}
+.logic-inputs input { width: 100%; min-width: 0; font-size: 16px; }
+.logic-design .logic-syntax { font-size: 12px; }
+.logic-syntax code { color: var(--text); }
+.logic-views, .logic-products { display: flex; gap: 4px; flex-wrap: wrap; }
+.logic-views { border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.logic-views button { padding: 7px 10px; }
+.logic-products button, .logic-empty button { border: 1px solid var(--grid); padding: 5px 9px; }
+.logic-products button[aria-pressed=true] { border-color: var(--accent); }
+.logic-results, .logic-empty { display: grid; gap: 16px; height: clamp(244px, 42vh, 360px); }
+.logic-empty { align-content: center; justify-items: center; }
+.logic-results { grid-template-columns: minmax(0, 1fr) 230px; grid-template-rows: minmax(0, 1fr); }
+.logic-summary, .logic-display { overflow: auto; }
+.logic-summary { padding: 8px 8px 0 0; }
+.logic-summary h3:not(:first-child), .logic-terms h3:not(:first-child) { margin-top: 20px; }
+.logic-summary code, .logic-terms code { display: block; overflow-wrap: anywhere; margin: 8px 0; color: var(--wire); }
+.logic-summary p, .logic-terms p, .logic-products { margin-top: 8px; }
+.logic-summary code { font-size: 16px; }
+.logic-summary summary { margin-top: 8px; color: var(--wire); cursor: pointer; }
+.logic-display { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
+.logic-terms { padding: 16px; }
+.logic-design table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: center; }
+.logic-design th, .logic-design td { border-bottom: 1px solid var(--line); padding: 7px; }
+.logic-design th { font-weight: 400; color: var(--muted); }
+.logic-design thead th { position: sticky; z-index: 1; top: 0; background: var(--raised); color: var(--text); }
+.logic-design td[data-high=true] { color: var(--wire); font-weight: bold; }
+.logic-design [data-covered=true] { background: var(--accent-soft); }
+.logic-design .logic-map { height: 100%; }
+.logic-map th { white-space: nowrap; }
+.logic-map td { font-size: 18px; border-left: 1px solid var(--line); min-width: 58px; position: relative; }
+.logic-map td[data-covered=true] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.logic-map small { position: absolute; top: 2px; left: 5px; font-size: 11px; color: var(--muted); font-weight: 400; }
+.logic-preview { display: block; margin: auto; min-height: 100%; }
+.logic-preview text { fill: var(--text); dominant-baseline: central; font: 15px Consolas, monospace; }
+.logic-preview path { stroke: var(--wire); stroke-width: 1.5; }
+.logic-preview :is(rect, circle) { stroke: var(--symbol); stroke-width: 1.5; fill: var(--raised); }
+@media (max-width: 700px) {
+  .logic-inputs, .logic-results { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .logic-results { height: auto; grid-template-rows: 260px auto; }
+  .logic-summary { max-height: 215px; }
+  .logic-design footer button { padding-inline: 8px; }
+}
+@media (max-width: 480px) {
+  .logic-design .logic-primes :is(th, td) { padding-inline: 3px; font-size: 13px; overflow-wrap: anywhere; }
+}

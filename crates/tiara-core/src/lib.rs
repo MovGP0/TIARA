@@ -71,6 +71,7 @@ pub mod jumping_routines;
 pub mod largest_routines;
 pub mod lesson;
 pub mod logic_analyzer;
+pub mod logic_design;
 pub mod longer_sequences;
 pub mod loop_routines;
 pub mod looping_routines;

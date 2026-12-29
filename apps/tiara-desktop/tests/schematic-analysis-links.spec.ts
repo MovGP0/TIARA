@@ -36,6 +36,9 @@ async function openLinkedCircuit(page: Page, format: "tsm" | "tsc")
       invoke: async (command: string, args: { owner?: string; id?: number; destination?: string; request?: { type: string; settings?: AcTransferSettings } } = {}) =>
       {
         calls.push(command);
+        // This fixture exercises the ordinary timing solver. Returning the
+        // fallback snapshot for a boolean switch would enable HDL debugging.
+        if (command === "analysis_switch") { return false; }
         if (command === "open_document") { return { ...snapshot, documentId: "other", interactiveOwner: "other:[]" }; }
         if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
         if (command === "analysis_status") { return { sources: [], result: null, canRepeat: false, helpAvailable: false,
@@ -282,6 +285,7 @@ test("Digital Timing Analysis cancels cleanly and publishes the selected run as 
   await expect(waves.first()).toContainText("Sum");
   await expect(waves.first()).toContainText("Carry");
   expect((await calls()).filter((command) => command === "run_digital_timing")).toHaveLength(2);
+  expect(await calls()).not.toContain("debug_hdl");
   expect(await calls()).not.toContain("digital_timing");
 });
 

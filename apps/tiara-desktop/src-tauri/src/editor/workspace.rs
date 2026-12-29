@@ -492,6 +492,20 @@ impl Workspace {
         self.append_new_document(editor)
     }
 
+    #[cfg(feature = "desktop")]
+    pub(crate) fn new_logic_draft(
+        &mut self,
+        document: tiara_circuit::schematic_document::Document,
+    ) -> Snapshot {
+        let mut editor = self.fresh_editor();
+        editor.sheet = tiara_circuit::schematic_document::Sheet::imported(document);
+        super::symbols::warm_catalogue(editor.sheet.document(), &mut editor.symbols);
+        editor.projected_symbols =
+            super::symbols::project_catalogue(editor.sheet.document(), &editor.symbols);
+        editor.refresh_automatic_rules();
+        self.append_new_document(editor)
+    }
+
     /// Starts an unnamed TINA circuit with native validation active before its first save.
     ///
     /// # Errors

@@ -30,6 +30,7 @@ import { BlockWizard, type BlockSpec } from "./block-wizard/BlockWizard";
 import { IbisDialog } from "./ibis/IbisDialog";
 import type { IbisDraft, IbisSelection } from "./ibis/types";
 import { MacroWizard } from "./macro-wizard/MacroWizard";
+import { LogicDesignDialog, newFunction } from "./logic-design/LogicDesignDialog";
 import { MacroProperties } from "./macro-wizard/MacroProperties";
 import type { MacroPropertiesDraft, MacroPropertiesSpec, MacroRequest } from "./macro-wizard/types";
 import { TitleBlockDialog } from "./title-block/TitleBlock";
@@ -994,7 +995,8 @@ export function Workbench()
       else { setOutput("No result pages."); setOutputTab("Output"); }
     });
   }
-  const [dialog, setDialog] = useState<"dc" | "transient" | "ac" | "acNodal" | "acTime" | "network" | "multisine" | "temperature" | "series" | "spectrum" | "timing" | "systemVerilog" | "imageImport" | null>(null);
+  const [dialog, setDialog] = useState<"dc" | "transient" | "ac" | "acNodal" | "acTime" | "network" | "multisine" | "temperature" | "series" | "spectrum" | "timing" | "systemVerilog" | "imageImport" | "logicDesign" | null>(null);
+  const [logicDesign, setLogicDesign] = useState(newFunction);
   const [timingEnd, setTimingEnd] = useState("");
   function openDigitalTiming()
   {
@@ -2535,6 +2537,7 @@ export function Workbench()
         reason: noOutputSlot ? "All 100 output marker slots are in use." : unsupported ? "Native annotation editing is not supported yet." : undefined,
         run: () => choose(item.tool) }];
     })),
+    LogicConverter1: { disabled: !available, run: () => { setError(""); setDialog("logicDesign"); } },
     mnBlock: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () => void openBlockWizard() },
     mnMacro: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () => void insertMacro() },
     mnMacroManager: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () =>
@@ -3194,6 +3197,13 @@ export function Workbench()
       onClose={() => setDialog(null)} onImport={(name, circuit) => rulesOperation(async () =>
       {
         setDocument(await fileAction(() => bridge.importSchematicImage(componentOwner, name, circuit)));
+        setDialog(null);
+      })} />}
+    {dialog === "logicDesign" && <LogicDesignDialog draft={logicDesign} onChange={setLogicDesign} busy={busy}
+      onClose={() => setDialog(null)} onCreate={(input) => rulesOperation(async () =>
+      {
+        setDocument(await fileAction(() => bridge.createLogicSchematic(input)));
+        setRulesReveal([]);
         setDialog(null);
       })} />}
     {dialog === "systemVerilog" && document.interactiveOwner && <SystemVerilogDialog

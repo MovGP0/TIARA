@@ -32,6 +32,7 @@ mod interpreter;
 mod kicad_import;
 mod lesson;
 mod library_files;
+mod logic_design;
 mod macro_wizard;
 mod msjs;
 mod netlist_clipboard;
@@ -3369,6 +3370,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     toggle_schematic_lock,
     exam_manager,
     lesson::lesson,
+    logic_design::analyze_logic_design,
+    logic_design::create_logic_schematic,
     page_layout,
     wire_ids,
     analysis_switch,

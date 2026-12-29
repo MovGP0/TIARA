@@ -325,6 +325,16 @@ The file keeps the component, footprint, unit and pin swaps. Reopening it
 looks up the pad labels in your current PCB library. An unavailable library
 leaves the labels blank and preserves the selection for later use.
 
+### Logic Design
+
+Open **Tools → Logic Design** with **Ctrl+Shift+L**. Try the three-input
+majority function `AB + AC + BC` and select **AB** on the Karnaugh map to
+see which rows it covers. Choose **Preview schematic → Create new draft**
+to build a wired circuit in its own tab. Run **Analysis → Digital Timing
+Analysis** to `8u` for one complete pass through the eight rows.
+The [Logic Design walkthrough](https://github.com/MovGP0/TIARA/wiki/Editor-logic-design)
+explains the expression syntax, minimization and input limits.
+
 ### Component code and HDL timing
 
 In the library manager, edit a component's properties using names such as

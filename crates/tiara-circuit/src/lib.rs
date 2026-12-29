@@ -21,6 +21,7 @@ mod global_parameter_document_tests;
 pub mod global_parameters;
 pub mod library_symbol;
 pub mod logic_gate;
+pub mod logic_schematic;
 pub mod ltspice_schematic;
 pub mod macro_file;
 pub mod macro_interface;

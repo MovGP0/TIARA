@@ -983,6 +983,16 @@ needs window extents and uses 100 units per inch. Print Preview requires
 at least one component and waits for every picture on the sheet to load.
 An unreadable picture stops printing so you can correct it first.
 
+### Import a schematic image
+
+Choose **File → Import → Schematic image…** and **Use divider example**.
+Check the two 1 kΩ resistors, the 10 V source polarity, ground and the OUT
+branch. The overlay and fields are editable. Confirm the review and choose
+**Create draft**, then **Run DC** to check for 5 V at the divider midpoint.
+Recognition runs locally on PNG, JPEG or WebP images. See the
+[illustrated review guide](https://github.com/MovGP0/TIARA/wiki/Editor-image-import)
+for supported symbols, junctions and limits.
+
 ### Export a schematic picture
 
 Choose **File → Export → Picture** and save with a `.png`, `.emf`, `.bmp`,

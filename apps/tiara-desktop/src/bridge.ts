@@ -879,6 +879,11 @@ export async function importSchematicXml(owner: string): Promise<Snapshot | null
   return requireNative("import_schematic_xml", { owner });
 }
 
+export async function importSchematicImage(owner: string, name: string, circuit: import("./image-import/types").Candidate): Promise<Snapshot>
+{
+  return requireNative("import_schematic_image", { owner, name, circuit });
+}
+
 export async function importKicadSchematic(owner: string): Promise<Snapshot | null>
 {
   return requireNative("import_kicad_schematic", { owner });

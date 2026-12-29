@@ -122,6 +122,8 @@ pub mod reconciliation;
 mod result_audio;
 pub use printing::{PrintLayout, PrintMeasurement, PrintPreviewInfo};
 mod rules;
+#[cfg(feature = "desktop")]
+pub mod schematic_image;
 #[cfg(any(feature = "desktop", test))]
 mod schematic_paste;
 mod schematic_pictures;

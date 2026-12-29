@@ -77,6 +77,7 @@ import { AcNodalDialog } from "./ac-nodal-analysis/AcNodalDialog";
 import { NoiseAnalysisDialog } from "./noise-analysis/NoiseAnalysisDialog";
 import { DigitalTimingDialog } from "./DigitalTimingDialog";
 import { SystemVerilogDialog } from "./system-verilog/SystemVerilogDialog";
+import { ImageImportDialog } from "./image-import/ImageImportDialog";
 import counterBench from "../examples/system-verilog/Counter.sv?raw";
 import { useDigitalSteps } from "./DigitalSteps";
 import type { NoiseDialogInfo, NoiseSettings } from "./noise-analysis/types";
@@ -993,7 +994,7 @@ export function Workbench()
       else { setOutput("No result pages."); setOutputTab("Output"); }
     });
   }
-  const [dialog, setDialog] = useState<"dc" | "transient" | "ac" | "acNodal" | "acTime" | "network" | "multisine" | "temperature" | "series" | "spectrum" | "timing" | "systemVerilog" | null>(null);
+  const [dialog, setDialog] = useState<"dc" | "transient" | "ac" | "acNodal" | "acTime" | "network" | "multisine" | "temperature" | "series" | "spectrum" | "timing" | "systemVerilog" | "imageImport" | null>(null);
   const [timingEnd, setTimingEnd] = useState("");
   function openDigitalTiming()
   {
@@ -2631,6 +2632,9 @@ export function Workbench()
   const menuState = { insideMacro: (document.macroDepth ?? 0) > 0, interactiveRunning: interactiveActive };
   const menus: Menu[] = referenceMenus(actions, {
     Import: [
+      { id: "draft-import-image", label: "Schematic image…", disabled: !available || !componentOwner,
+        reason: "Review detected parts, wires and labels before opening a new draft.",
+        run: () => { setError(""); setDialog("imageImport"); } },
       { id: "draft-import-kicad", label: "KiCad schematic…", disabled: !available || !componentOwner,
         reason: "Choose a root .kicad_sch file. TIARA places all sheet instances side by side in one editable draft.",
         run: () => { if (componentOwner) { void importSchematic(componentOwner, "kicad").catch(reason => setError(String(reason))); } } },
@@ -3186,6 +3190,12 @@ export function Workbench()
       return error;
     }} />}
     {dialog === "acNodal" && <AcNodalDialog frequency={analysis.acNodalFrequency ?? ""} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptAcNodal} onCancel={() => setDialog(null)} onHelp={help} />}
+    {dialog === "imageImport" && componentOwner && <ImageImportDialog key={componentOwner}
+      onClose={() => setDialog(null)} onImport={(name, circuit) => rulesOperation(async () =>
+      {
+        setDocument(await fileAction(() => bridge.importSchematicImage(componentOwner, name, circuit)));
+        setDialog(null);
+      })} />}
     {dialog === "systemVerilog" && document.interactiveOwner && <SystemVerilogDialog
       key={document.interactiveOwner} initialSource={counterBench} owner={document.interactiveOwner}
       onClose={() => setDialog(null)} onResult={seriesDrawn} />}

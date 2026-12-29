@@ -272,6 +272,10 @@ impl Loaded {
         if super::has_extension(path, "vhd") || super::has_extension(path, "vhdl") {
             return Self::hdl(path, hdl::Language::Vhdl);
         }
+        if super::has_extension(path, "sv") {
+            return Self::hdl(path, hdl::Language::Verilog).map_err(|why|
+                format!("{why} For clocked logic, vectors or a test bench use Analysis → SystemVerilog Test Bench."));
+        }
         if super::has_extension(path, "v") {
             return Self::hdl(path, hdl::Language::Verilog);
         }

@@ -35,6 +35,7 @@ pub mod run_results;
 pub mod simulator;
 pub mod spice_export;
 pub mod symbolic;
+pub mod system_verilog;
 pub mod temperature;
 mod transient_storage;
 mod transient_timing;

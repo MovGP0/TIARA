@@ -652,6 +652,13 @@ export async function prepareResultText(draft: ResultTextDraft): Promise<Equatio
 }
 export async function helpDigitalTiming(): Promise<void> { return requireNative("help_digital_timing"); }
 export async function openDigitalTiming(): Promise<string> { return requireNative("open_digital_timing"); }
+export async function loadSystemVerilog(): Promise<string | null> { return requireNative("load_system_verilog"); }
+export async function saveSystemVerilog(source: string): Promise<boolean> { return requireNative("save_system_verilog", { source }); }
+export async function runSystemVerilog(owner: string, source: string, endTime: string, top: string):
+  Promise<{ analysis: AnalysisStatus; report: string }>
+{
+  return requireNative("run_system_verilog", { owner, source, endTime, top });
+}
 export interface HdlDebug { analysis: AnalysisStatus; trace: import("./hdl-debugger/types").DebugTrace | null }
 export async function debugHdl(owner: string, endTime: string, ideal: boolean): Promise<HdlDebug>
 {

@@ -75,7 +75,7 @@ pub struct Statement {
     pub output: usize,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub(crate) struct Position {
     line: usize,
     column: usize,

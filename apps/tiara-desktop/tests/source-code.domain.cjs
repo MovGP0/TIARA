@@ -11,12 +11,23 @@ function scan(language, source) {
 test("recognizes source keys and declarations without highlighting ordinary fields", () => {
   for (const [key, code, language] of [
     ["Verilog source", "", "verilog"], ["SystemVerilog", "", "verilog"],
+    ["models/top.SV", "", "verilog"], ["headers.svh", "", "verilog"], ["SV source", "", "verilog"],
+    ["notes.svg", ""], ["test.sv.txt", ""],
     ["VHDL", "", "vhdl"], ["SPICE model", "", "spice"], ["Sim.Params", "GAIN=1", "spice"],
     ["Extra", "// hi\nmodule mychip(a, b);", "verilog"],
     ["Extra", "library ieee;\r\nENTITY gate IS", "vhdl"],
     ["Extra", "* filter\n.subckt x in out", "spice"],
     ["Value", "10k"], ["Description", "Verilog or VHDL module"], ["Spice_Lib_File", "D:/models/gate.lib"],
   ]) assert.equal(sourceLanguage(key, code), language);
+});
+
+test("SystemVerilog bench syntax distinguishes assertions, logic, literals and diagnostics", () => {
+  const get = scan("verilog", 'timeunit 1ns; logic a; initial begin #5 a = \'1; assert (a === 1\'b1) else $error("wrong"); $finish; end');
+  assert.deepEqual(get("keyword"), ["timeunit", "initial", "begin", "assert", "else", "end"]);
+  assert.deepEqual(get("type"), ["logic"]);
+  assert.deepEqual(get("directive"), ["$error", "$finish"]);
+  assert.deepEqual(get("number"), ["1", "5", "'1", "1'b1"]);
+  assert.deepEqual(get("string"), ['"wrong"']);
 });
 
 test("VHDL retains case, tabs, quoted text and incomplete lines", () => {

@@ -261,7 +261,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
         </button>
       </div>;
     }
-    if (!source) { return <p className="macro-wizard-note">Browse for a VHDL design (.vhd or .vhdl), Verilog module (.v), SPICE model, ZIP or TIARA draft (.tsm).
+    if (!source) { return <p className="macro-wizard-note">Browse for a VHDL design (.vhd or .vhdl), Verilog module (.v), scalar SystemVerilog module (.sv), SPICE model, ZIP or TIARA draft (.tsm).
       You can also use the current circuit with named Macro Pins or block terminals, or download a SPICE model.</p>; }
     return <>
       {!!source.members?.length && <label className="macro-wizard-stack">File in ZIP

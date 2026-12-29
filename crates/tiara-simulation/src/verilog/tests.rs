@@ -199,6 +199,24 @@ fn logical_operations_do_not_truncate_unsized_complements() -> Result<(), String
 }
 
 #[test]
+fn system_verilog_scalar_macros_match_the_test_bench_truth_table() -> Result<(), String> {
+    let source = "module pair(input logic a,b,output logic s,c); logic p; assign p=a^b; always_comb s=p; always_comb c=a&b; endmodule";
+    let design = compile(source)?;
+    for (a, b) in [(false, false), (true, false), (false, true), (true, true)] {
+        let values = evaluate(&design, &[a, b])?;
+        assert_eq!(&values[2..4], &[a ^ b, a & b]);
+    }
+    for invalid in [
+        source.replace("logic p; assign p", "logic p"),
+        source.replace("output logic", "output wire"),
+        source.replace("always_comb", "always_ff"),
+    ] {
+        assert!(compile(&invalid).is_err());
+    }
+    Ok(())
+}
+
+#[test]
 fn rejects_bad_declarations_delays_and_unsupported_logic() {
     let valid = "module m(input a,output y); assign y=a; endmodule";
     for (before, after) in [

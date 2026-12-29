@@ -4,7 +4,7 @@ export function sourceLanguage(key: string, value: string): Language | undefined
 {
   const name = key.toLowerCase().replace(/[\s._:-]+/g, "");
   if (/^(?:sim|embedded)?vhdl(?:source|code|model|body)?$/.test(name)) return "vhdl";
-  if (/^(?:sim|embedded)?(?:system)?verilog(?:source|code|model|body)?$/.test(name)) return "verilog";
+  if (/\.svh?$/i.test(key.trim()) || /^(?:sim|embedded)?(?:(?:system)?verilog|sv)(?:source|code|model|body)?$/.test(name)) return "verilog";
   if (/^(?:(?:sim|embedded)?spice(?:source|code|model|netlist|params|subckt|directive)?|simparams)$/.test(name)) return "spice";
 
   // For custom property names, require a recognizable declaration.
@@ -26,9 +26,13 @@ const verilogKeywords = new Set((
   "always always_comb always_ff always_latch and assign automatic begin buf case casex casez class const default else end endcase endclass " +
   "endfunction endgenerate endinterface endmodule endpackage endtask enum for force forever fork function generate genvar if import initial " +
   "inout input interface join localparam module nand negedge nor not or output package parameter posedge repeat return signed struct task " +
-  "typedef unique unsigned wait while xnor xor"
+  "typedef unique unsigned wait while xnor xor " +
+  "assert assume bind break clocking constraint continue cover covergroup coverpoint cross disable do endclocking endgroup " +
+  "endprogram endproperty endsequence expect export extends final foreach forkjoin iff inside join_any join_none let local " +
+  "matches modport new priority program property protected pure rand randc randcase ref release sequence static " +
+  "super this timeprecision timeunit union unique0 var virtual wait_order wildcard with within"
 ).split(" "));
-const verilogTypes = new Set("bit byte int integer logic real reg shortint time tri wire".split(" "));
+const verilogTypes = new Set("bit byte chandle event int integer logic longint real realtime reg shortint shortreal string time tri void wire".split(" "));
 const spiceKeywords = new Set("ac dc exp params pulse pwl sin table value".split(" "));
 
 // Alternatives consume complete literals and comments, including unfinished ones

@@ -102,6 +102,7 @@ impl Client {
             .manage(Mutex::new(crate::ComponentLibrary::at(None)))
             .invoke_handler(tauri::generate_handler![
                 super::debug_hdl,
+                super::system_verilog::run_system_verilog,
                 super::run_digital_timing,
                 super::stage_result_archive_axis,
                 super::stage_result_archive_pens,
@@ -183,6 +184,63 @@ fn digital_archive_ipc_preserves_all_edges_after_zoom_and_hide() -> Checked<()> 
         assert_eq!(plot["savedHidden"], json!([2]));
         assert_eq!(plot["digital"][2]["pen"]["lineWidth"], 5);
     }
+    Ok(())
+}
+
+#[test]
+fn system_verilog_publishes_counter_and_rejects_stale_requests() -> Checked<()> {
+    let mut workspace = crate::Workspace::default();
+    let owner = workspace.active_mut().interactive_owner();
+    let client = Client::new(workspace)?;
+    let source = include_str!("../../../examples/system-verilog/Counter.sv");
+    let run = |target: &str, text: &str, end: &str| {
+        client.invoke(
+            "run_system_verilog",
+            json!({"owner":target,"source":text,"top":"","endTime":end}),
+        )
+    };
+    assert!(run("another", source, "80n").is_err());
+    assert!(run(&owner, source, "invalid").is_err());
+    assert!(
+        run(&owner, "module bad; logic a; initial a=x; endmodule", "80n")
+            .is_err_and(|e| e.contains("SystemVerilog line") && e.contains('x'))
+    );
+    let reply = run(&owner, source, "80n")?;
+    let report = reply["report"].as_str().ok_or("Missing report")?;
+    assert!(report.contains("1 passed, 0 failed"));
+    for n in 1..=6 {
+        assert!(
+            report.contains(&format!("{} count={n}", 6000 + n * 10_000)),
+            "{report}"
+        );
+    }
+    let plot = &reply["analysis"]["result"]["archive"]["plots"][0];
+    let lanes = plot["digital"].as_array().ok_or("No digital waveforms")?;
+    assert_eq!(lanes.len(), 5);
+    for bit in 0..3 {
+        let name = format!("count[{bit}]");
+        let events = lanes
+            .iter()
+            .find(|lane| lane["sourceName"] == name)
+            .and_then(|l| l["events"].as_array())
+            .ok_or("Missing counter bit")?;
+        for n in 0..=6 {
+            let sample = f64::from(6 + n * 10) * 1e-9;
+            let level = events
+                .iter()
+                .rev()
+                .find(|event| event["time"].as_f64().is_some_and(|t| t <= sample))
+                .ok_or("Missing counter sample")?;
+            assert_eq!(level["value"], if n & (1 << bit) == 0 { "0" } else { "1" });
+        }
+    }
+    let failed = run(&owner, &source.replace("3'd6", "3'd7"), "80n")?;
+    assert!(
+        failed["report"]
+            .as_str()
+            .is_some_and(|report| report.contains("0 passed, 1 failed")
+                && report.contains("Expected six rising edges"))
+    );
     Ok(())
 }
 

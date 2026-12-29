@@ -18,6 +18,7 @@ struct Parser<'s, 't> {
     design: Design,
     nets: BTreeMap<String, usize>,
     instances: BTreeSet<&'s str>,
+    variables: BTreeSet<usize>,
     unit_ps: u64,
     precision_ps: u64,
     locations: Locations,
@@ -66,6 +67,7 @@ pub fn compile(source: &str) -> Result<Design, String> {
         },
         nets: BTreeMap::new(),
         instances: BTreeSet::new(),
+        variables: BTreeSet::new(),
         unit_ps: 1000,
         precision_ps: 1,
         locations,
@@ -177,11 +179,16 @@ impl<'s> Parser<'s, '_> {
                 self.require(",")?;
             }
             if ansi && (self.take("input") || self.take("output")) {
-                self.take("wire");
+                if port.qualifiers == "logic" {
+                    self.require("logic")?;
+                } else {
+                    self.take("wire");
+                }
             }
             if port.electrical
                 || port.direction == Direction::InOut
-                || !matches!(port.qualifiers.as_str(), "" | "wire")
+                || !(matches!(port.qualifiers.as_str(), "" | "wire")
+                    || (ansi && port.qualifiers == "logic"))
             {
                 return Err(format!(
                     "Use scalar input or output wires for '{}'.",
@@ -193,7 +200,10 @@ impl<'s> Parser<'s, '_> {
             if name != port.name {
                 return Err("Inconsistent Verilog port order.".into());
             }
-            self.declare(name, pos)?;
+            let net = self.declare(name, pos)?;
+            if port.qualifiers == "logic" && port.direction == Direction::Output {
+                self.variables.insert(net);
+            }
             self.design.ports.push(Port {
                 name: port.name.clone(),
                 input: port.direction == Direction::Input,
@@ -223,13 +233,22 @@ impl<'s> Parser<'s, '_> {
                         self.name()?;
                     }
                 }
-                "wire" => {
-                    self.take("wire");
+                "wire" | "logic" => {
+                    let variable = self.take("logic");
+                    if !variable {
+                        self.require("wire")?;
+                    }
                     loop {
                         let pos = self.locations.at(self.words);
                         let name = self.name()?;
                         let output = self.declare(name, pos)?;
+                        if variable {
+                            self.variables.insert(output);
+                        }
                         if self.take("=") {
+                            if variable {
+                                return Err("A logic initializer runs once. Use a continuous assign or the SystemVerilog Test Bench.".into());
+                            }
                             self.assign(output, 0)?;
                             self.design.statements.push(start.statement(output));
                         }
@@ -238,6 +257,16 @@ impl<'s> Parser<'s, '_> {
                         }
                         start = self.locations.at(self.words);
                     }
+                }
+                "always_comb" => {
+                    self.require("always_comb")?;
+                    let output = self.target()?;
+                    if !self.variables.contains(&output) {
+                        return Err("Use a logic variable as the always_comb output.".into());
+                    }
+                    self.require("=")?;
+                    self.assign(output, 0)?;
+                    self.design.statements.push(start.statement(output));
                 }
                 "assign" => {
                     self.take("assign");

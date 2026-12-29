@@ -89,6 +89,41 @@ fn digital_timing_refuses_a_lane_without_a_stream() {
 }
 
 #[test]
+fn system_verilog_short_run_saves_only_completed_samples_and_keeps_its_owner() -> Result<(), String>
+{
+    let mut workspace = crate::Workspace::default();
+    let prepared = workspace.active_mut().prepare_result_archive();
+    let source = include_str!("../../../../../examples/system-verilog/Counter.sv");
+    let ((owner, pages), report) = prepared.system_verilog(source, "bench", "40n")?;
+    assert!(report.contains("0 passed, 0 failed"));
+    assert!(report.contains("36000 count=3"));
+    assert!(!report.contains("count=4"));
+    let archive = pages[0].archive.as_ref().ok_or("Missing bench diagram")?;
+    let reopened = project_pages(None, archive.bytes.to_vec())?;
+    let plot = &reopened[0]
+        .archive
+        .as_ref()
+        .ok_or("Missing reopened diagram")?
+        .plots[0];
+    let lanes = plot.digital.as_ref().ok_or("Missing counter lanes")?;
+    let clock = lanes
+        .iter()
+        .find(|l| l.name == "clk")
+        .ok_or("Missing clock")?;
+    let last = clock.events.last().ok_or("Missing clock edges")?;
+    assert_eq!(last.time.to_bits(), 40e-9_f64.to_bits());
+    assert_eq!(last.value, "0");
+    workspace.new_document(false);
+    assert!(
+        workspace
+            .active_mut()
+            .finish_result_archive(&owner, pages)
+            .is_err()
+    );
+    Ok(())
+}
+
+#[test]
 fn debug_hdl_does_not_publish_after_document_switch_during_analysis() -> Result<(), String> {
     let mut workspace = crate::Workspace::default();
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))

@@ -347,6 +347,19 @@ to step through the recorded VHDL and Verilog assignments. The
 uses breakpoints and watches to explain the two 3 ns delays in the sum.
 Close the debugger to see the timing diagram.
 
+### SystemVerilog models and test benches
+
+Open **Analysis → SystemVerilog Test Bench** and press **F5** on the
+[counter example](examples/system-verilog/Counter.sv). The built-in simulator
+runs clocked and combinational processes with four-state unsigned vectors,
+reports immediate assertion results and opens digital timing diagrams.
+The [walkthrough](https://github.com/MovGP0/TIARA/wiki/Editor-system-verilog)
+explains timing, supported statements, limits and file handling.
+
+The macro wizard also accepts single scalar combinational modules such as
+[PairSum.sv](examples/system-verilog/PairSum.sv). Keep vector ports,
+clocked processes and procedural stimuli in the standalone bench.
+
 ### Keeping digital timing in a macro
 
 Select the circuit, including its inputs, output probes, grounds and wires.

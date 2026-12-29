@@ -26,6 +26,20 @@ fn verilog_case_sensitive_ports_survive_reordering_and_insertion() -> Checked {
     roundtrip("V", source, ["A", "S", "a", "C"])
 }
 
+#[test]
+fn system_verilog_combinational_module_keeps_exact_code_and_terminals() -> Checked {
+    let source = include_str!("../../../../../examples/system-verilog/PairSum.sv");
+    roundtrip("SV", source, ["A", "S", "B", "C"])?;
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("Clocked.sv");
+    fs::write(
+        &path,
+        include_str!("../../../../../examples/system-verilog/Counter.sv"),
+    )?;
+    assert!(Loaded::read(&path).is_err_and(|why| why.contains("SystemVerilog Test Bench")));
+    Ok(())
+}
+
 fn roundtrip(extension: &str, code: &str, ports: [&str; 4]) -> Checked {
     let dir = tempfile::tempdir()?;
     let path = dir.path().join("Pair").with_extension(extension);
@@ -38,7 +52,7 @@ fn roundtrip(extension: &str, code: &str, ports: [&str; 4]) -> Checked {
     assert!(draft.can_embed && draft.package.must_embed && !draft.schematic);
     assert_eq!(draft.choices[0].terminals, ports);
     let inputs = Some(vec![true, false, true, false]);
-    if extension == "V" {
+    if matches!(extension, "V" | "SV") {
         assert_eq!(draft.verilog_inputs, inputs);
         assert!(draft.vhdl_inputs.is_none());
     } else {
@@ -95,7 +109,7 @@ fn roundtrip(extension: &str, code: &str, ports: [&str; 4]) -> Checked {
         Source::Vhdl { entity, source } if extension == "VhD" => {
             assert_eq!((entity.as_str(), source.as_ref()), ("PairSum", code));
         }
-        Source::Verilog { module, source } if extension == "V" => {
+        Source::Verilog { module, source } if matches!(extension, "V" | "SV") => {
             assert_eq!((module.as_str(), source.as_ref()), ("PairSum", code));
         }
         _ => return Err("unexpected HDL source".into()),

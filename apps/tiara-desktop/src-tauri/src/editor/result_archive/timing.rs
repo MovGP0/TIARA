@@ -60,6 +60,28 @@ impl Editor {
 
 type TimingPages = (PreparedResultArchive, Vec<AnalysisRun>);
 
+impl PreparedResultArchive {
+    pub(crate) fn system_verilog(
+        self,
+        source: &str,
+        top: &str,
+        end: &str,
+    ) -> Result<(TimingPages, String), String> {
+        let seconds = tiara_formats::numeric_format::parse_engineering_number(end.trim())
+            .map_err(|_| "Enter the SystemVerilog end time in seconds, for example 80n.")?;
+        let run =
+            tiara_simulation::system_verilog::simulate(source, top, timing::picoseconds(seconds)?)?;
+        let bytes = encode_named(&run.timing, b"SystemVerilog Test Bench")
+            .map_err(|why| why.to_string())?;
+        let mut pages = project_pages(None, bytes)?;
+        for page in &mut pages {
+            page.engine = "Built-in SystemVerilog simulator";
+            page.summary = run.report.lines().take(2).collect::<Vec<_>>().join(" · ");
+        }
+        Ok(((self, pages), run.report))
+    }
+}
+
 impl PreparedTiming {
     pub(crate) fn execute(self) -> Result<TimingPages, String> {
         let result = timing::analyze(
@@ -160,6 +182,10 @@ fn lane_transitions(
 }
 
 fn encode(result: &TimingResult) -> std::io::Result<Vec<u8>> {
+    encode_named(result, b"Digital Timing Analysis")
+}
+
+fn encode_named(result: &TimingResult, title: &[u8]) -> std::io::Result<Vec<u8>> {
     let traces = result
         .lanes
         .iter()
@@ -195,7 +221,7 @@ fn encode(result: &TimingResult) -> std::io::Result<Vec<u8>> {
     }
     let provider = tdr::new_digital_provider(1, &channels)?;
     let page = NewChartPage {
-        title: b"Digital Timing Analysis",
+        title,
         coordinates: vec![NewChartCoordinates {
             mode: CoordinateMode::DigitalLanes,
             axes,

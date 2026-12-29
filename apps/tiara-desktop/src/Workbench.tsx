@@ -76,6 +76,8 @@ import { AcTimeDialog } from "./ac-nodal-analysis/AcTimeDialog";
 import { AcNodalDialog } from "./ac-nodal-analysis/AcNodalDialog";
 import { NoiseAnalysisDialog } from "./noise-analysis/NoiseAnalysisDialog";
 import { DigitalTimingDialog } from "./DigitalTimingDialog";
+import { SystemVerilogDialog } from "./system-verilog/SystemVerilogDialog";
+import counterBench from "../examples/system-verilog/Counter.sv?raw";
 import { useDigitalSteps } from "./DigitalSteps";
 import type { NoiseDialogInfo, NoiseSettings } from "./noise-analysis/types";
 import { BatchSimulationDialog } from "./batch-simulation/BatchSimulationDialog";
@@ -991,7 +993,7 @@ export function Workbench()
       else { setOutput("No result pages."); setOutputTab("Output"); }
     });
   }
-  const [dialog, setDialog] = useState<"dc" | "transient" | "ac" | "acNodal" | "acTime" | "network" | "multisine" | "temperature" | "series" | "spectrum" | "timing" | null>(null);
+  const [dialog, setDialog] = useState<"dc" | "transient" | "ac" | "acNodal" | "acTime" | "network" | "multisine" | "temperature" | "series" | "spectrum" | "timing" | "systemVerilog" | null>(null);
   const [timingEnd, setTimingEnd] = useState("");
   function openDigitalTiming()
   {
@@ -2675,6 +2677,9 @@ export function Workbench()
       { id: "theme-contrast", label: "Use high contrast theme", checked: theme === "contrast", run: () => setTheme("contrast") },
     ],
     mnAnalysis: [
+      { id: "draft-system-verilog", label: "SystemVerilog Test Bench…",
+        disabled: !available || !document.interactiveOwner || interactiveActive || !!examTool,
+        run: () => { setError(""); setDialog("systemVerilog"); } },
       { id: "draft-netlist", label: "SPICE netlist", disabled: !tsmEditable, run: () => { void perform(bridge.readNetlist, "Netlist"); } },
     ],
   }, menuState);
@@ -3181,6 +3186,9 @@ export function Workbench()
       return error;
     }} />}
     {dialog === "acNodal" && <AcNodalDialog frequency={analysis.acNodalFrequency ?? ""} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptAcNodal} onCancel={() => setDialog(null)} onHelp={help} />}
+    {dialog === "systemVerilog" && document.interactiveOwner && <SystemVerilogDialog
+      key={document.interactiveOwner} initialSource={counterBench} owner={document.interactiveOwner}
+      onClose={() => setDialog(null)} onResult={seriesDrawn} />}
     {dialog === "timing" && <DigitalTimingDialog initialEnd={timingEnd} helpAvailable={analysis.helpAvailable}
       key={document.interactiveOwner} debugOwner={hdlDebuggerEnabled ? document.interactiveOwner : undefined}
       onClose={() => setDialog(null)} onResult={seriesDrawn} />}

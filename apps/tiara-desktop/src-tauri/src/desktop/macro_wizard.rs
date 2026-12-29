@@ -218,11 +218,11 @@ pub async fn browse_macro_source(
         .add_filter(
             "Verilog and VHDL designs, SPICE models, ZIP archives and TIARA drafts",
             &[
-                "v", "vhd", "vhdl", "lib", "mod", "cir", "sp", "spice", "sub", "zip", "tsm",
+                "v", "sv", "vhd", "vhdl", "lib", "mod", "cir", "sp", "spice", "sub", "zip", "tsm",
             ],
         )
         .add_filter("VHDL designs", &["vhd", "vhdl"])
-        .add_filter("Verilog designs", &["v"])
+        .add_filter("Verilog and SystemVerilog designs", &["v", "sv"])
         .pick_file()
         .await
     else {

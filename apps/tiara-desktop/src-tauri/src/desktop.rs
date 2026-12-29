@@ -55,6 +55,7 @@ mod schematic_xml;
 mod speaker_ipc;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod symbolic_response_ipc;
+mod system_verilog;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod temperature_optimization_ipc;
 mod tina_import;
@@ -3464,6 +3465,9 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     digital_steps,
     run_digital_timing,
     debug_hdl,
+    system_verilog::run_system_verilog,
+    system_verilog::load_system_verilog,
+    system_verilog::save_system_verilog,
     open_digital_timing,
     help_digital_timing,
     algebraic_transfer,

@@ -157,7 +157,7 @@ impl Value {
             U::And => Self::logic(self.invert().truth()).invert(),
             U::Nand => Self::logic(self.invert().truth()),
             U::Xor | U::Xnor => {
-                let parity = self.data.count_ones() % 2 != 0;
+                let parity = !self.data.count_ones().is_multiple_of(2);
                 Self::logic((self.xz == 0).then_some(parity ^ matches!(op, U::Xnor)))
             }
         }

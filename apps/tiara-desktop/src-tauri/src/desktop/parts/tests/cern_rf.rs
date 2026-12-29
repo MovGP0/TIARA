@@ -1,5 +1,5 @@
 use super::cern::{check, find, library};
-use super::wiring::{probe_groups, probe_unit};
+use super::wiring::{probe_unit, verify_bonded_styles};
 use super::{Asset, Fixture};
 use tiara_parts::drawing::Geometry;
 
@@ -181,7 +181,7 @@ fn paired_emitters_share_a_net_after_reload() -> Result<(), String> {
     let path = fixture.0.join("emitter.tsm");
     let items = library("Transistors")?;
     let transistor = find(&items, "BFP720")?;
-    let (_, body) = probe_groups(transistor, 1, 1, &[], &path, &[&["2", "4"]])?;
+    let body = verify_bonded_styles(transistor, 1, &path, &[&["2", "4"]])?;
     assert_eq!(body.pins.len(), 4);
     for (pad, name) in [("1", "B"), ("2", "E"), ("3", "C"), ("4", "E")] {
         check(&body, pad, name, "passive")?;

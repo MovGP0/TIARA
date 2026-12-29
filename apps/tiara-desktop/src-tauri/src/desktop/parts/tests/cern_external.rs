@@ -1,5 +1,5 @@
 use super::cern::{check, find, library};
-use super::wiring::{probe_groups, probe_unit, verify_wired_styles};
+use super::wiring::{probe_unit, verify_bonded_styles, verify_wired_styles};
 use super::{Asset, Fixture, Item, files};
 use std::fmt::Write as _;
 use tiara_parts::{PadCheck, drawing::Geometry};
@@ -106,7 +106,7 @@ fn isolated_de275_has_four_source_leads_and_a_single_drain() -> Result<(), Strin
     let items = library("Transistors")?;
     let device = find(&items, "DE275-102N06A")?;
     let source = &["1", "3", "4", "6"];
-    let (_, body) = probe_groups(device, 1, 1, &[], &f.0.join("rf.tsm"), &[source])?;
+    let body = verify_bonded_styles(device, 1, &f.0.join("rf.tsm"), &[source])?;
     assert_eq!(body.pins.len(), 6);
     check(&body, "2", "G", "passive")?;
     check(&body, "5", "D", "passive")?;

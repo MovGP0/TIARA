@@ -5,13 +5,22 @@ use tiara_parts::drawing::Drawing;
 
 // A wire probe on every pin detects lost pads and unintended connections.
 pub(super) fn verify_wired_styles(item: &Item, unit: u16, saved: &Path) -> Result<Drawing, String> {
+    verify_bonded_styles(item, unit, saved, default_bonds(item))
+}
+
+pub(super) fn verify_bonded_styles(
+    item: &Item,
+    unit: u16,
+    saved: &Path,
+    groups: &[&[&str]],
+) -> Result<Drawing, String> {
     let name = item.name.as_str();
     let Asset::Symbol(symbol) = &item.asset else {
         return Err(name.to_owned());
     };
     assert_eq!(symbol.body_styles, ["Standard", "IEC 60617"], "{name}");
-    let (standard, _) = probe_unit(item, unit, 1, &[], saved)?;
-    let (alternative, drawing) = probe_unit(item, unit, 2, &[], saved)?;
+    let (standard, _) = probe_groups(item, unit, 1, &[], saved, groups)?;
+    let (alternative, drawing) = probe_groups(item, unit, 2, &[], saved, groups)?;
     assert_eq!(standard, alternative, "{name} unit {unit}");
     Ok(drawing)
 }
@@ -25,11 +34,14 @@ pub(super) fn probe_unit(
     functions: &[(String, u16)],
     saved: &Path,
 ) -> Result<(Probes, Drawing), String> {
-    let groups: &[&[&str]] = match item.name.as_str() {
+    probe_groups(item, unit, style, functions, saved, default_bonds(item))
+}
+
+fn default_bonds(item: &Item) -> &'static [&'static [&'static str]] {
+    match item.name.as_str() {
         "LED_AVAGO_ASMT-MYB9" => &[&["1", "3"]],
         _ => &[],
-    };
-    probe_groups(item, unit, style, functions, saved, groups)
+    }
 }
 
 // Groups are supplied by the fixture independently of the imported netlist.

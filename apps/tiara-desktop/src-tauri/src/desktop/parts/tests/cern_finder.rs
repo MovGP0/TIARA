@@ -1,6 +1,6 @@
 use super::Fixture;
 use super::cern::{check, find, library};
-use super::wiring::{probe_groups, probe_unit, verify_wired_styles};
+use super::wiring::{probe_groups, probe_unit, verify_bonded_styles, verify_wired_styles};
 
 #[test]
 fn finder_coils_and_transfer_poles_retain_unit_and_terminal_numbers() -> Result<(), String> {
@@ -121,7 +121,7 @@ fn paired_emitter_numbers_follow_the_actual_package() -> Result<(), String> {
         ("NPN E1 B2 E3 C4", "2", "4", ["1", "3"]),
     ] {
         let item = find(&items, name)?;
-        let (_, body) = probe_groups(item, 1, 1, &[], &path, &[&emitters])?;
+        let body = verify_bonded_styles(item, 1, &path, &[&emitters])?;
         assert_eq!(body.pins.len(), 4);
         for number in emitters {
             check(&body, number, "E", "passive")?;

@@ -1,6 +1,6 @@
 use super::Fixture;
 use super::cern::{check, find, library};
-use super::wiring::{probe_groups, probe_unit, verify_wired_styles};
+use super::wiring::{probe_unit, verify_bonded_styles, verify_wired_styles};
 use tiara_parts::drawing::Geometry;
 
 #[test]
@@ -80,10 +80,10 @@ fn dual_transistors_isolate_units_and_join_only_documented_collector_pairs() -> 
         for (unit, base, emitter, collectors) in
             [(1, "2", "1", ["6", "7"]), (2, "5", "4", ["3", "8"])]
         {
-            let (_, body) = if name == "BC857RA" {
-                probe_groups(item, unit, 1, &[], &path, &[&collectors])?
+            let body = if name == "BC857RA" {
+                verify_bonded_styles(item, unit, &path, &[&collectors])?
             } else {
-                probe_unit(item, unit, 1, &[], &path)?
+                verify_wired_styles(item, unit, &path)?
             };
             assert_eq!(body.pins.len(), if name == "BC857RA" { 4 } else { 3 });
             check(&body, base, "B", "passive")?;
@@ -95,7 +95,7 @@ fn dual_transistors_isolate_units_and_join_only_documented_collector_pairs() -> 
         }
     }
     for name in ["BCV61", "BCV62"] {
-        let (_, body) = probe_unit(find(&items, name)?, 1, 1, &[], &path)?;
+        let body = verify_wired_styles(find(&items, name)?, 1, &path)?;
         for (num, label) in [("1", "C2/B1/B2"), ("2", "C1"), ("3", "E1"), ("4", "E2")] {
             check(&body, num, label, "passive")?;
         }

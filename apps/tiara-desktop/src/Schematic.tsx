@@ -114,12 +114,13 @@ interface Props
   controller?: Ref<SchematicHandle>;
   display?: DisplayOptions;
   initialCamera?: Camera;
+  fitOnResize?: boolean;
   onCameraChange?: (camera: Camera) => void;
   page?: PageInfo | null;
   autoWire?: boolean | null;
 }
 
-export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onExamPart, onProbe, onPinSelect, onNetLabel, onPictureProperties, onTitleBlockProperties, onEditSymbol, onTextProperties, onTextLink, controller, display, initialCamera, onCameraChange, page, autoWire = true }: Props)
+export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onExamPart, onProbe, onPinSelect, onNetLabel, onPictureProperties, onTitleBlockProperties, onEditSymbol, onTextProperties, onTextLink, controller, display, initialCamera, fitOnResize, onCameraChange, page, autoWire = true }: Props)
 {
   const ref = useRef<SVGSVGElement>(null);
   const gridId = useId().replaceAll(":", "");
@@ -288,6 +289,13 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     return () => { observer.disconnect(); svg.removeEventListener("wheel", wheel); };
   }, []);
   useEffect(() => { setWireStart(null); }, [tool]);
+  // Fit embedded read-only sheets once the SVG has its actual dimensions.
+  // Answer and hint updates keep the same circuit ID and preserve manual zoom.
+  useEffect(() =>
+  {
+    if (fitOnResize && size.width && size.height)
+    { setCamera(fitCamera(document, size.width, size.height, measurements.current, annotations.current)); }
+  }, [fitOnResize, document.documentId, size.width, size.height]);
   const screenPoint = (event: { clientX: number; clientY: number }) =>
   {
     const rect = ref.current?.getBoundingClientRect();

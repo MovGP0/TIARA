@@ -11,7 +11,7 @@ const STALE: &str =
 
 #[derive(Debug, Default)]
 pub(super) struct Panel {
-    visible: bool,
+    pub(super) visible: bool,
     version: u32,
     revision: u64,
 }

@@ -1,0 +1,60 @@
+{
+  "format": "TIARA task set",
+  "version": 1,
+  "set": {
+    "title": "Voltage divider",
+    "tasks": [
+      {
+        "file": "Divider.tsm",
+        "version": 1,
+        "points": 10,
+        "advisor": true,
+        "name": "Midpoint voltage",
+        "prompt": "What voltage will you measure across R2 with a 10 V supply?",
+        "kind": {
+          "type": "choice"
+        }
+      },
+      {
+        "file": "Divider.tsm",
+        "version": 1,
+        "points": 20,
+        "advisor": false,
+        "name": "Find the fault",
+        "prompt": "Which component changed? Compare the midpoint voltage with the expected reading.",
+        "kind": {
+          "type": "troubleshooting"
+        }
+      },
+      {
+        "file": "Divider.tsm",
+        "version": 0,
+        "points": 10,
+        "advisor": false,
+        "name": "Original circuit",
+        "prompt": "Calculate the divider current in amperes.",
+        "kind": {
+          "type": "dc",
+          "value": 0.005,
+          "unit": "A",
+          "tolerance": 1
+        }
+      },
+      {
+        "file": "Divider.tsm",
+        "version": 0,
+        "points": 10,
+        "advisor": false,
+        "name": "AC response",
+        "prompt": "What is the midpoint phasor for an input of 10 V peak at 0 degrees?",
+        "kind": {
+          "type": "ac",
+          "value": 5,
+          "phase": 0,
+          "unit": "V",
+          "tolerance": 1
+        }
+      }
+    ]
+  }
+}

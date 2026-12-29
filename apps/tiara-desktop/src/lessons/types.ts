@@ -1,0 +1,45 @@
+import type { Snapshot } from "../types";
+
+export type Mode = "training" | "exam";
+export type Kind = { type: "choice" } | { type: "troubleshooting" }
+  | { type: "dc"; value: number; unit: string; tolerance: number }
+  | { type: "ac"; value: number; phase: number; unit: string; tolerance: number };
+export interface Task { name: string; prompt: string; file: string; version: number; points: number; advisor: boolean; kind: Kind }
+export interface TaskSet { title: string; tasks: Task[] }
+export type Answer = { type: "choice"; index: number } | { type: "troubleshooting"; ids: number[] }
+  | { type: "dc"; value: number; unit: string } | { type: "ac"; value: number; unit: string; phase: number };
+export interface Progress { name: string; points: number; visited: boolean; submitted: boolean }
+export interface StudentView
+{
+  title: string; student: string; mode: Mode; current: number; tasks: Progress[]; prompt: string;
+  kind: Kind["type"]; choices: string[]; candidates: number[]; answer: Answer | null; feedback: boolean | null;
+  hints: string[]; nextPenalty: number | null; penalty: number;
+}
+export interface Grade
+{
+  name: string; points: number; earned: number; penalty: number; hints: number; attempts: number;
+  correct: boolean; answer: Answer | null; expected: Answer; choices: string[]; labels: Record<string, string>;
+}
+export interface Report { title: string; student: string; mode: Mode; earned: number; possible: number; tasks: Grade[] }
+export type LessonAction =
+  | { type: "open" | "close" | "load" | "browse" | "reset" | "finish" | "back" }
+  | { type: "save"; set: TaskSet }
+  | { type: "start"; set: TaskSet; student: string; mode: Mode; code: string }
+  | { type: "select"; index: number }
+  | { type: "reveal"; index: number; confirm: boolean }
+  | { type: "submit"; answer: Answer }
+  | { type: "review"; code: string };
+
+export interface LessonState
+{
+  token: string;
+  stage: "author" | "student" | "finished" | "report";
+  folder?: string;
+  set?: TaskSet;
+  picked?: { file: string; versions: number[] };
+  view?: StudentView;
+  sheet?: Snapshot;
+  measurements?: string;
+  elapsed?: number;
+  report?: Report;
+}

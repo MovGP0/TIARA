@@ -69,6 +69,7 @@ pub mod interactive_options;
 pub use tiara_simulation::interpreter;
 pub mod jumping_routines;
 pub mod largest_routines;
+pub mod lesson;
 pub mod logic_analyzer;
 pub mod longer_sequences;
 pub mod loop_routines;

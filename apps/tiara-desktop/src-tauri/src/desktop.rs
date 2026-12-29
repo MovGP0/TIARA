@@ -30,6 +30,7 @@ pub mod instruments;
 mod interactive;
 mod interpreter;
 mod kicad_import;
+mod lesson;
 mod library_files;
 mod macro_wizard;
 mod msjs;
@@ -3326,6 +3327,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     schematic_locked,
     toggle_schematic_lock,
     exam_manager,
+    lesson::lesson,
     page_layout,
     wire_ids,
     analysis_switch,

@@ -120,6 +120,15 @@ and no answer key. The authoring tab keeps using the original values for
 analysis. Drafts with exam data require the version 49 reader.
 Try the [voltage divider exercise](https://github.com/MovGP0/TIARA/wiki/Editor-exam-manager).
 
+Choose **Task sets → Open…** in Exam Manager and select
+[`Divider.tiara-exam`](examples/training/Divider.tiara-exam) to run four
+questions against the [linked draft](examples/training/Divider.tsm).
+The [task set guide](https://github.com/MovGP0/TIARA/wiki/Editor-task-sets)
+explains training feedback, exam handover and the local supervisor report.
+Keep both files in the same folder and with the supervisor. They contain
+the answer key. The report stays in memory until you return to the task
+set or close TIARA.
+
 ### Reconcile schematic blocks
 
 Open **Edit → Sharing → Reconcile…** on a TIARA draft and choose another

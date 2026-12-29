@@ -42,6 +42,8 @@ mod back_annotation;
 mod context;
 #[cfg(feature = "desktop")]
 pub mod exam_manager;
+#[cfg(feature = "desktop")]
+pub mod lesson;
 mod nodal_probe;
 mod phasor_diagram;
 pub use nodal_probe::{NodalProbeTarget, NodalVoltageReading};
@@ -468,6 +470,8 @@ pub struct Editor {
     document_generation: u64,
     #[cfg(feature = "desktop")]
     exam_manager: exam_manager::Panel,
+    #[cfg(feature = "desktop")]
+    lesson: Option<Box<lesson::Classroom>>,
     instruments: Option<Box<instruments::Rack>>,
     instrument_revision: u64,
     sheet: Sheet,
@@ -519,6 +523,8 @@ impl Default for Editor {
             document_generation: NEXT_DOCUMENT.fetch_add(1, Ordering::Relaxed),
             #[cfg(feature = "desktop")]
             exam_manager: exam_manager::Panel::default(),
+            #[cfg(feature = "desktop")]
+            lesson: None,
             instruments: None,
             instrument_revision: 0,
             sheet: Sheet::default(),
@@ -1252,6 +1258,7 @@ impl Editor {
                 self.title_session = None;
                 self.wizard = None;
                 self.exam_manager = exam_manager::Panel::default();
+                self.lesson = None;
             }
         }
         self.document_generation = NEXT_DOCUMENT.fetch_add(1, Ordering::Relaxed);

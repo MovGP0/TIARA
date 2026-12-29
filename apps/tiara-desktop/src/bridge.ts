@@ -1,6 +1,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { InstrumentPort } from "./instruments/types";
+import type { LessonAction, LessonState } from "./lessons/types";
 import type { PreferencesPort } from "./instruments/preferenceTypes";
 import type { InteractiveMode, InteractiveOwner, InteractivePort, InteractiveStatus } from "./interactive/types";
 import type { ExamAction, PictureProperties, PicturePropertyInfo, PulseDraft, PulseLevel, PulseRow, StorageStartup } from "./types";
@@ -8,6 +9,11 @@ import type { ExamAction, PictureProperties, PicturePropertyInfo, PulseDraft, Pu
 export function examManager(owner: string, token: string | null, action: ExamAction): Promise<Snapshot>
 {
   return requireNative("exam_manager", { owner, token, action });
+}
+
+export function lesson(owner: string, token: string | null, action: LessonAction): Promise<LessonState | null>
+{
+  return requireNative("lesson", { owner, token, action });
 }
 
 export const instrumentPort: InstrumentPort = action => requireNative("instrument_action", { action });

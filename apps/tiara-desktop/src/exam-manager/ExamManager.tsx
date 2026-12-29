@@ -15,9 +15,10 @@ interface Props
   arm: (tool: Tool) => void;
   target: number | null;
   clearTarget: () => void;
+  openLessons: () => void;
 }
 
-export function ExamManager({ state, parts, busy, run, tool, arm, target, clearTarget }: Props)
+export function ExamManager({ state, parts, busy, run, tool, arm, target, clearTarget, openLessons }: Props)
 {
   const { version, versions, answers, hints, faults } = state;
   const [advisor, setAdvisor] = useState(false);
@@ -83,6 +84,7 @@ export function ExamManager({ state, parts, busy, run, tool, arm, target, clearT
   }}>
     <header className="panel-heading">
       <strong>Exam Manager</strong>
+      <button className="lesson-open" disabled={busy} onClick={openLessons}>Task sets</button>
       <button disabled={busy} aria-label="Close Exam Manager" onClick={() => void send({ type: "toggle" })}><Icon name="close" /></button>
     </header>
     <fieldset className="exam-controls" disabled={busy}>

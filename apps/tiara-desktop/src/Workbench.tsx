@@ -95,6 +95,7 @@ import type { AnalysisRun, AnalysisStatus, ResultPageAction } from "./analysis";
 import { ResultSession } from "./analysis-results/resultPlot";
 import type { ComponentProperties, Edit, ExamAction, GeneratorSignal, LibrarySnapshot, PictureProperties, PicturePropertyInfo, Point, SelectionPlacementPreview, SheetPicture, Snapshot, Tool } from "./types";
 import { ExamManager } from "./exam-manager/ExamManager";
+import { Lessons } from "./lessons/Lessons";
 import { ElectricalRulesWindow } from "./electrical-rules-check/ElectricalRulesWindow";
 import type { RulesOptions, RulesReport } from "./electrical-rules-check/types";
 import { EquationEditorWindow } from "./equation-editor/EquationEditorWindow";
@@ -227,6 +228,7 @@ export function Workbench()
   const exam = document.examManager;
   const examTool = tool === "insertFault" ? "insert" : tool === "revertFault" ? "revert" : null;
   const [examTarget, setExamTarget] = useState<number | null>(null);
+  const [lessonOwner, setLessonOwner] = useState<string>();
   useEffect(() =>
   {
     setExamTarget(null);
@@ -2717,7 +2719,7 @@ export function Workbench()
   }
   function keyDown(event: KeyboardEvent)
   {
-    if (window.document.querySelector("dialog[open]"))
+    if (lessonOwner || window.document.querySelector("dialog[open]"))
     {
       if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && ["n", "o", "s", "p"].includes(event.key.toLowerCase()))) { event.preventDefault(); }
       return;
@@ -2789,6 +2791,7 @@ export function Workbench()
     <DeviceProvider sheet={document}>
     <div className="workbench" data-theme={theme} data-black-sheet={sheetBackground.black || undefined}
       data-black-results={plotBackground.black || undefined}>
+    {lessonOwner && <Lessons owner={lessonOwner} close={() => setLessonOwner(undefined)} />}
     <header className="title-bar">
       <img className="brand" src={wordmark} alt="TIARA" />
       <MenuBar menus={menus} />
@@ -2902,6 +2905,7 @@ export function Workbench()
         {(properties || exam) && separator("right")}
         {exam && <aside className="island" aria-label="Exam Manager" data-exam-manager style={{ gridArea: "properties" }}>
           <ExamManager key={componentOwner} state={exam} parts={document.parts} busy={busy} run={runExam}
+            openLessons={() => { armExam(null); setLessonOwner(componentOwner); }}
             tool={examTool} arm={armExam} target={examTarget} clearTarget={() => setExamTarget(null)} />
         </aside>}
         {properties && !exam && <aside className="properties island" aria-label="Properties panel">

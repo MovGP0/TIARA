@@ -862,3 +862,70 @@ fn epc2218_and_fdbl0240n100_separate_the_gate_from_the_sources() -> Result<(), S
         &["9"],
     )
 }
+
+type QuadSection = (&'static str, &'static str, [&'static str; 2]);
+
+// Base, emitter and the bonded collector pair of sections 1 to 4.
+const QUAD_SECTIONS: &[QuadSection] = &[
+    ("15", "16", ["1", "2"]),
+    ("13", "14", ["3", "4"]),
+    ("11", "12", ["5", "6"]),
+    ("9", "10", ["7", "8"]),
+];
+
+#[test]
+fn quad_transistors_bond_each_collector_pair_in_both_layouts() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = fixture.0.join("quad.tsm");
+    let items = library("Transistors")?;
+    for (model, split) in [
+        ("MMPQ2907A", false),
+        ("MMPQ2907A_a", true),
+        ("MMPQ3904", false),
+        ("MMPQ3904_a", true),
+        ("MMPQ3906", false),
+        ("MMPQ3906_a", true),
+    ] {
+        let item = find(&items, model)?;
+        let units: Vec<(_, &[QuadSection])> = if split {
+            (1..).zip(QUAD_SECTIONS.chunks(1)).collect()
+        } else {
+            vec![(1, QUAD_SECTIONS)]
+        };
+        for (unit, sections) in units {
+            let bonds: Vec<_> = sections.iter().map(|(_, _, pair)| &pair[..]).collect();
+            let body = verify_bonded_styles(item, unit, &path, &bonds)?;
+            let doc = tiara_core::macro_file::read(&path)
+                .map_err(|why| why.to_string())?
+                .circuit;
+            assert_eq!(netlist::nets(&doc).len(), 3 * sections.len(), "{model}");
+            assert!(netlist::loose_pins(&doc).is_empty(), "{model}");
+            assert_eq!(body.pins.len(), 4 * sections.len(), "{model}");
+            for (base, emitter, collectors) in sections {
+                check(&body, base, "B", "passive")?;
+                check(&body, emitter, "E", "passive")?;
+                for pad in collectors {
+                    check(&body, pad, "C", "passive")?;
+                }
+            }
+            // In both layouts the emitter runs down and to the right.
+            let mut arrows = 0;
+            for g in &body.artwork.graphics {
+                if let Geometry::Polyline { points } = &g.geometry
+                    && let [a, tip, b] = points.as_slice()
+                    && a[0] != tip[0]
+                    && a[1] != tip[1]
+                {
+                    let npn = model.starts_with("MMPQ3904");
+                    for wing in [a, b] {
+                        assert_eq!(tip[0] > wing[0], npn, "{model} arrow x");
+                        assert_eq!(tip[1] < wing[1], npn, "{model} arrow y");
+                    }
+                    arrows += 1;
+                }
+            }
+            assert_eq!(arrows, sections.len(), "{model}");
+        }
+    }
+    Ok(())
+}

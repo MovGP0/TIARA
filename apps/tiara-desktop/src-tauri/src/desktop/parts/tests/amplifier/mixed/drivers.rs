@@ -17,10 +17,8 @@ const DRIVER_ROWS: [i32; 4] = [-10_160, -12_700, -15_240, -17_780];
 const INVERTER_ROWS: [i32; 2] = [-7_620, -15_240];
 const BALANCED_ROWS: [i32; 2] = [-7_620, -10_160];
 
-/// Active-low wedge at an input, drawn on the left edge of the body.
-const INPUT_WEDGE: &[Spot] = &[[0, 0], [1_150, 0], [0, 670]];
-/// Active-low wedge inside the right edge of the `MC3488A` body.
-const OUTPUT_WEDGE: &[Spot] = &[[15_240, 0], [14_090, 0], [14_090, 670], [15_240, 0]];
+/// Drawn wedge that would repeat the inversion at an `MC3488A` output.
+const OUTPUT_WEDGE: &[Spot] = &[[15_240, 0], [16_390, 0], [15_240, 670], [15_240, 0]];
 
 const L6374FP: &[Contact] = &[
     ("12", "3ST/PP", "input", [-5_080, -2_540]),
@@ -103,6 +101,10 @@ impl ExpectedUnit for Package {
 
     fn check_standard(&self, name: &str, body: &Drawing, context: &str) {
         self.check_contacts(body, context);
+        assert!(
+            body.pins.iter().all(|pin| pin.shape == "line"),
+            "{context} default pin shapes"
+        );
         if name == "MC3488A" {
             check_bubbles(body, context);
         }
@@ -110,6 +112,7 @@ impl ExpectedUnit for Package {
 
     fn check_iec(&self, name: &str, body: &Drawing, context: &str) {
         self.check_contacts(body, context);
+        check_shapes(name, body, context);
         assert_eq!(
             sorted(polylines(body)),
             sorted(self.lines.iter().cloned()),
@@ -120,13 +123,25 @@ impl ExpectedUnit for Package {
             "L6374FP" => check_comparators(body, context),
             "MC3488A" => assert!(
                 circles(body).is_empty(),
-                "{context} wedges already show the inversion"
+                "{context} pin shapes already show the inversion"
             ),
             _ => assert!(
                 labels(body).iter().any(|(text, _)| text == "50Ω"),
                 "{context} resistor value"
             ),
         }
+    }
+}
+
+/// Active-low marks are native pin shapes; every other pin is a plain line.
+fn check_shapes(name: &str, body: &Drawing, context: &str) {
+    for pin in &body.pins {
+        let wanted = match (name, pin.number.as_str()) {
+            ("L6374FP", "12") => "input_low",
+            ("MC3488A", "6" | "7") => "output_low",
+            _ => "line",
+        };
+        assert_eq!(pin.shape, wanted, "{context} pin {} shape", pin.number);
     }
 }
 
@@ -247,7 +262,6 @@ fn industrial_driver() -> Package {
     let mut lines = vec![
         on_row(-7_620, &[[0, 0], [22_860, 0]]),
         on_row(-20_320, &[[0, 0], [22_860, 0]]),
-        on_row(-2_540, INPUT_WEDGE),
         // DIAG sinks current: a diamond with a bar along its lower corner.
         on_row(
             -5_080,
@@ -297,7 +311,6 @@ fn dual_inverter() -> Package {
             row,
             &[[6_400, 1_220], [8_840, 0], [6_400, -1_220], [6_400, 1_220]],
         ));
-        lines.push(on_row(row, OUTPUT_WEDGE));
     }
     Package {
         contacts: MC3488A,

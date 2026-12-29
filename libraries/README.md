@@ -29,6 +29,20 @@ For the [MAX9611 and MAX9612](https://www.analog.com/media/en/technical-document
 
 When refreshing old schematics, check the [LMH7324](https://www.ti.com/lit/ds/symlink/lmh7324.pdf#page=13) exposed pad 33. Its pin is passive and electrically isolated from VEE. The MAX941 ground is pin 6. The LTC6752 and LTC6754 parts with an LE/HYST pin use it for latch enable and hysteresis adjustment. Rerun the electrical rules check after updating symbols.
 
+### CERN interface pin styles
+
+In the [KiCad Pin Table](https://docs.kicad.org/10.0/en/eeschema/eeschema.html#pin-table), filter by **Body Style** before changing **Graphic Style**. For DIN EN 60617-12 polarity indicators, choose **Input low** (`input_low`, 12-07-03) or **Output low** (`output_low`, 12-07-04). Keep the Standard pin separate when it needs a different appearance. The pin number, contact, name and electrical type stay the same in both views. KiCad draws the wedge on the lead.
+
+Use **Tri-state** for an output with a selectable high-impedance state. KiCad uses this electrical type for ERC. The downward triangle inside the IEC body is the separate three-state qualifier (12-09-08). The horizontal triangles indicate channel direction. Differential minus inputs retain their pair signs and plain leads.
+
+The [SN75C1167](https://www.ti.com/lit/ds/symlink/sn75c1167.pdf#page=3) uses active-low pin 4 for both receivers and active-high pin 12 for both drivers. On the [SN65C1168](https://www.ti.com/lit/ds/symlink/sn65c1168.pdf#page=4) and [SN65LVDM051](https://www.ti.com/lit/ds/symlink/sn65lvdm051.pdf#page=2), pins 4 and 12 enable the drivers independently. Both receivers stay active. The [SN75LBC179A](https://www.ti.com/lit/ds/symlink/sn75lbc179a.pdf#page=3) has separate transmit and receive paths with no enable pins.
+
+### CERN LVDS repeaters
+
+- On the [SN65LVDS100 and SN65LVDS101](https://www.ti.com/lit/ds/symlink/sn65lvds100.pdf#page=3), pad 4 supplies the VBB reference. Leave pad 1 open. The 100 drives LVDS levels and the 101 drives LVPECL levels.
+- The [SN65LVDS104](https://www.ti.com/lit/ds/symlink/sn65lvds104.pdf#page=16) has four independent enables. The [SN65LVDS108](https://www.ti.com/lit/ds/symlink/sn65lvds108.pdf#page=3) requires both ENM and the individual enable for each output pair. A disabled pair is high impedance.
+- On the [SN65LVDS22](https://www.ti.com/lit/ds/symlink/sn65lvds22.pdf), read the select signals in S1, S0 order. With 00 both outputs repeat input 1. With 01 both repeat input 2. Use 10 for straight routing and 11 to swap the channels. The drawing labels input 1 with selector value 0 and input 2 with 1. Each driver also has its own enable.
+
 ### CERN industrial, serial and audio drivers
 
 - The [L6374FP](https://www.st.com/resource/en/datasheet/l6374.pdf#page=12) compares all four inputs with REF on pad 11. The internal reference is 1.25 V. A high or open input on 12 puts the outputs into high impedance. The underlined diamond on DIAG denotes an open-drain output.

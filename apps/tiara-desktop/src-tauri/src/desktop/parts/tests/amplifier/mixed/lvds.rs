@@ -3,6 +3,42 @@
 //! Check every channel's pins, contacts and direction marks after placement.
 use super::{Drawing, ExpectedUnit, Geometry, Pin, check_devices};
 
+/// In these packages the low-active enables all enter on the left.
+/// The complementary half of a differential input pair is not an enable.
+fn check_active_low(body: &Drawing, context: &str) {
+    for pin in &body.pins {
+        if !matches!(pin.name.as_str(), "~{EN}" | "~{G}" | "~{RE}") {
+            assert_eq!(pin.shape, "line", "{context} pin {}", pin.number);
+            continue;
+        }
+        assert_eq!(pin.shape, "input_low", "{context} pin {}", pin.number);
+        assert_eq!(pin.angle, 0, "{context} input orientation");
+        let [x, row] = pin.position_nm;
+        assert_eq!(x, -5_080_000, "{context} enable contact");
+        let edge = x + pin.length_nm;
+        assert_eq!(edge, 0, "{context} input at left border");
+
+        let mut labels = 0;
+        for graphic in &body.artwork.graphics {
+            match &graphic.geometry {
+                Geometry::Text { label } if label.value == pin.name && label.at[1] == row => {
+                    labels += 1;
+                }
+                Geometry::Polyline { points } => assert!(
+                    // Row dividers can meet the border half a pitch from the lead.
+                    points
+                        .iter()
+                        .all(|p| p[0] > edge || (p[0] == edge && p[1].abs_diff(row) >= 1_270_000)),
+                    "{context} drawn stroke on pin {}",
+                    pin.number
+                ),
+                _ => (),
+            }
+        }
+        assert_eq!(labels, 1, "{context} enable label on pin {}", pin.number);
+    }
+}
+
 fn check_enable_groups(name: &str, body: &Drawing, context: &str) {
     let row = |name: &str| {
         let Some(pin) = body.pins.iter().find(|p| p.name == name) else {
@@ -45,36 +81,162 @@ fn check_enable_groups(name: &str, body: &Drawing, context: &str) {
     };
     expected.sort_unstable();
     let mut groups = Vec::new();
-    let mut wedges = Vec::new();
     for graphic in &body.artwork.graphics {
-        match &graphic.geometry {
-            Geometry::Text { label }
-                if matches!(label.value.as_str(), "1" | "2" | "EN1" | "EN2") =>
-            {
-                groups.push((label.value.as_str(), label.at[1]));
-            }
-            Geometry::Polyline { points } => {
-                if let [a, b, c] = points.as_slice()
-                    && a[0] == c[0]
-                    && a[1] == b[1]
-                    && b[0] > a[0]
-                    && c[1] > a[1]
-                {
-                    wedges.push(a[1]);
-                }
-            }
-            _ => (),
+        if let Geometry::Text { label } = &graphic.geometry
+            && matches!(label.value.as_str(), "1" | "2" | "EN1" | "EN2")
+        {
+            groups.push((label.value.as_str(), label.at[1]));
         }
     }
     groups.sort_unstable();
     assert_eq!(groups, expected, "{context} enable dependencies");
-    let inverted: Vec<_> = body
+}
+
+/// Check full-duplex pairs, their polarity marks and each channel's enable labels.
+fn check_duplex(name: &str, body: &Drawing, context: &str) {
+    let channels: &[&str] = match name {
+        "SN75C1167" | "SN65C1168" | "SN65LVDM051" => &["1", "2"],
+        "SN75LBC179A" => &[""],
+        _ => return,
+    };
+    let at = |pin_name: &str| {
+        let Some(pin) = body.pins.iter().find(|pin| pin.name == pin_name) else {
+            panic!("{context} missing {pin_name}")
+        };
+        pin.position_nm
+    };
+    let (min_x, max_x) = body
         .pins
         .iter()
-        .filter(|pin| matches!(pin.name.as_str(), "~{G}" | "~{EN}"))
-        .map(|pin| pin.position_nm[1])
+        .map(|pin| pin.position_nm[0])
+        .fold((i32::MAX, i32::MIN), |(l, h), x| (l.min(x), h.max(x)));
+    let center = i32::midpoint(min_x, max_x);
+
+    let mut wanted = Vec::new();
+    let mut expected = Vec::new();
+    for channel in channels {
+        for (signal, positive, negative) in [("D", "Y", "Z"), ("R", "A", "B")] {
+            let logic = at(&format!("{channel}{signal}"));
+            let plus = at(&format!("{channel}{positive}"));
+            let minus = at(&format!("{channel}{negative}"));
+            assert!(
+                logic[0] < center && plus[0] > center && minus[0] > center,
+                "{context} {channel}{signal} sides"
+            );
+            assert_eq!(
+                i32::midpoint(plus[1], minus[1]),
+                logic[1],
+                "{context} {channel}{signal} row"
+            );
+            wanted.extend([(plus[1], true), (minus[1], false)]);
+            // Receivers without an enable label are always active.
+            let enable = match (name, signal) {
+                ("SN75C1167", "D") => "DE".to_owned(),
+                ("SN75C1167", _) => "~{RE}".to_owned(),
+                ("SN65C1168" | "SN65LVDM051", "D") => format!("{channel}DE"),
+                _ => continue,
+            };
+            expected.push((enable, logic[1]));
+        }
+    }
+
+    let mut found = Vec::new();
+    for graphic in &body.artwork.graphics {
+        if let Geometry::Text { label } = &graphic.geometry {
+            let text = label.value.as_str();
+            // Control names also appear at their own pins.
+            if matches!(text, "DE" | "1DE" | "2DE" | "RE" | "~{RE}" | "EN")
+                && !body
+                    .pins
+                    .iter()
+                    .any(|pin| pin.name == text && pin.position_nm[1] == label.at[1])
+            {
+                found.push((text.to_owned(), label.at[1]));
+            }
+        }
+    }
+    expected.sort_unstable();
+    found.sort_unstable();
+    assert_eq!(found, expected, "{context} enable assignments");
+
+    check_sign_marks(body, center, true, &mut wanted, context);
+}
+
+/// Check each repeater channel's enable expression and the output family text.
+fn check_repeater(name: &str, body: &Drawing, context: &str) {
+    let row = |pin_name: &str| {
+        let Some(pin) = body.pins.iter().find(|pin| pin.name == pin_name) else {
+            panic!("{context} missing {pin_name}")
+        };
+        pin.position_nm[1]
+    };
+    let middle =
+        |channel: &str| i32::midpoint(row(&format!("{channel}Y")), row(&format!("{channel}Z")));
+    let labels: Vec<(&str, i32)> = body
+        .artwork
+        .graphics
+        .iter()
+        .filter_map(|graphic| {
+            if let Geometry::Text { label } = &graphic.geometry {
+                Some((label.value.as_str(), label.at[1]))
+            } else {
+                None
+            }
+        })
         .collect();
-    assert_eq!(wedges, inverted, "{context} active-low input");
+    let mut expected: Vec<(String, i32)> = match name {
+        // Both translators drive their outputs continuously.
+        "SN65LVDS100" | "SN65LVDS101" => {
+            let family = if name == "SN65LVDS100" {
+                "LVDS"
+            } else {
+                "LVPECL"
+            };
+            let families: Vec<&str> = labels
+                .iter()
+                .map(|(text, _)| *text)
+                .filter(|text| matches!(*text, "LVDS" | "LVPECL"))
+                .collect();
+            assert_eq!(families, [family], "{context} output family");
+            Vec::new()
+        }
+        "SN65LVDS104" => {
+            Vec::from(["1", "2", "3", "4"].map(|channel| (format!("EN{channel}"), middle(channel))))
+        }
+        "SN65LVDS108" => Vec::from(
+            ["A", "B", "C", "D", "E", "F", "G", "H"]
+                .map(|channel| (format!("ENM & EN{channel}"), middle(channel))),
+        ),
+        "SN65LVDS22" => vec![
+            ("0".to_owned(), i32::midpoint(row("1A"), row("1B"))),
+            ("1".to_owned(), i32::midpoint(row("2A"), row("2B"))),
+            ("1DE".to_owned(), middle("1")),
+            ("SEL = S0".to_owned(), middle("1")),
+            ("2DE".to_owned(), middle("2")),
+            ("SEL = S0 XOR S1".to_owned(), middle("2")),
+        ],
+        _ => return,
+    };
+    check_pair_signs(name, body, context, false);
+    check_pair_signs(name, body, context, true);
+    let mut found: Vec<(String, i32)> = labels
+        .into_iter()
+        .filter(|(text, y)| {
+            // Control names also appear at input pins. Only compare internal labels.
+            (text.starts_with("EN")
+                || text.ends_with("DE")
+                || text.starts_with("SEL")
+                || matches!(*text, "0" | "1"))
+                && !body
+                    .pins
+                    .iter()
+                    .any(|pin| pin.name == *text && pin.position_nm[1] == *y)
+        })
+        .map(|(text, at)| (text.to_owned(), at))
+        .collect();
+    expected.sort_unstable();
+    found.sort_unstable();
+    assert_eq!(found, expected, "{context} enable expressions");
 }
 
 fn check_controls(name: &str, gates: &[&str], loads: &[&str], terminated: usize, context: &str) {
@@ -169,6 +331,10 @@ impl ExpectedUnit for Bank {
     }
 
     fn check_standard(&self, name: &str, body: &Drawing, context: &str) {
+        assert!(
+            body.pins.iter().all(|pin| pin.shape == "line"),
+            "{context} default pin shapes"
+        );
         if matches!(name, "DS90LV012A" | "DS90LT012A") {
             check_polarity(name, body, context);
         }
@@ -260,7 +426,10 @@ impl ExpectedUnit for Bank {
         rows(&mut markers);
         rows(&mut outputs);
         assert_eq!(markers, outputs, "{context} high impedance outputs");
+        check_active_low(body, context);
         check_enable_groups(name, body, context);
+        check_repeater(name, body, context);
+        check_duplex(name, body, context);
         check_delay(name, body, context);
         check_controls(name, &gates, &terminations, self.terminated, context);
         assert_eq!(
@@ -308,16 +477,16 @@ fn has_termination(name: &str) -> bool {
 
 /// Match each polarity mark to its pin row on the differential side.
 fn check_polarity(name: &str, body: &Drawing, context: &str) {
-    const LONGEST_MARK_NM: u32 = 1_270_000;
+    check_pair_signs(name, body, context, matches!(name, "ADN4661" | "MAX3030E"));
+}
 
+fn check_pair_signs(name: &str, body: &Drawing, context: &str, driver: bool) {
     let (min_x, max_x) = body
         .pins
         .iter()
         .map(|pin| pin.position_nm[0])
         .fold((i32::MAX, i32::MIN), |(l, h), x| (l.min(x), h.max(x)));
     let center = i32::midpoint(min_x, max_x);
-
-    let driver = matches!(name, "ADN4661" | "MAX3030E");
 
     let mut wanted = Vec::new();
     for pin in &body.pins {
@@ -341,6 +510,17 @@ fn check_polarity(name: &str, body: &Drawing, context: &str) {
         }
     }
     assert!(!wanted.is_empty(), "{context} missing differential pins");
+    check_sign_marks(body, center, driver, &mut wanted, context);
+}
+
+fn check_sign_marks(
+    body: &Drawing,
+    center: i32,
+    right: bool,
+    wanted: &mut [(i32, bool)],
+    context: &str,
+) {
+    const LONGEST_MARK_NM: u32 = 1_270_000;
     let mut horizontal = Vec::new();
     let mut vertical = Vec::new();
     for graphic in &body.artwork.graphics {
@@ -352,7 +532,7 @@ fn check_polarity(name: &str, body: &Drawing, context: &str) {
         };
         let middle = [i32::midpoint(a[0], b[0]), i32::midpoint(a[1], b[1])];
         let length = a[0].abs_diff(b[0]).max(a[1].abs_diff(b[1]));
-        if (middle[0] > center) != driver || length == 0 || length > LONGEST_MARK_NM {
+        if (middle[0] > center) != right || length == 0 || length > LONGEST_MARK_NM {
             continue;
         }
         if a[1] == b[1] {
@@ -368,7 +548,7 @@ fn check_polarity(name: &str, body: &Drawing, context: &str) {
         .collect();
     marks.sort_unstable();
     wanted.sort_unstable();
-    assert_eq!(marks, wanted, "{context} polarity marks");
+    assert_eq!(marks.as_slice(), wanted, "{context} polarity marks");
 }
 
 // Pair signed names first, then Y with Z, then A with B at receiver inputs.
@@ -398,7 +578,10 @@ fn check_channels(
             continue;
         };
         let mid = i32::midpoint(pin.position_nm[1], other.position_nm[1]);
-        let right = name != "SN65LVDS1050" || partner.ends_with('Z');
+        let right = !matches!(
+            name,
+            "SN65LVDS1050" | "SN65C1168" | "SN75C1167" | "SN65LVDM051" | "SN75LBC179A"
+        ) || partner.ends_with('Z');
         wanted.push((mid, right));
         if input && has_termination(name) {
             terminated.push(mid);
@@ -439,6 +622,96 @@ fn cern_lvds_channels() -> Result<(), String> {
 }
 
 const DEVICES: &[(&str, &[Bank])] = &[
+    (
+        "SN65C1168",
+        &[Bank {
+            pins: "12:2DE:i 4:1DE:i 15:1D:i 3:1R:o 9:2D:i 5:2R:o 16:VCC:w \
+                   14:1Y:t 13:1Z:t 2:1A:i 1:1B:i 10:2Y:t 11:2Z:t 6:2A:i 7:2B:i 8:GND:w",
+            right: 2,
+            left: 2,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN75C1167",
+        &[Bank {
+            pins: "12:DE:i 4:~{RE}:i 15:1D:i 3:1R:t 9:2D:i 5:2R:t 16:VCC:w \
+                   14:1Y:t 13:1Z:t 2:1A:i 1:1B:i 10:2Y:t 11:2Z:t 6:2A:i 7:2B:i 8:GND:w",
+            right: 2,
+            left: 2,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDM051",
+        &[Bank {
+            pins: "15:1D:i 4:1DE:i 3:1R:o 9:2D:i 12:2DE:i 5:2R:o 16:VCC:w \
+                   14:1Y:t 13:1Z:t 2:1A:i 1:1B:i 10:2Y:t 11:2Z:t 6:2A:i 7:2B:i 8:GND:w",
+            right: 2,
+            left: 2,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN75LBC179A",
+        &[Bank {
+            pins: "2:R:o 3:D:i 1:VCC:w 8:A:i 7:B:i 5:Y:o 6:Z:o 4:GND:w",
+            right: 1,
+            left: 1,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDS100",
+        &[Bank {
+            pins: "2:A:i 3:B:i 4:VBB:o 8:VCC:w 7:Y:o 6:Z:o 1:NC:n 5:GND:w",
+            right: 2,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDS101",
+        &[Bank {
+            pins: "2:A:i 3:B:i 4:VBB:o 8:VCC:w 7:Y:o 6:Z:o 1:NC:n 5:GND:w",
+            right: 2,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDS104",
+        &[Bank {
+            pins: "1:EN1:i 2:EN2:i 3:EN3:i 8:EN4:i 6:A:i 7:B:i 16:1Y:t 15:1Z:t \
+                   14:2Y:t 13:2Z:t 12:3Y:t 11:3Z:t 10:4Y:t 9:4Z:t 4:VCC:w 5:GND:w",
+            right: 5,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDS108",
+        &[Bank {
+            pins: "5:ENM:i 6:ENA:i 7:ENB:i 8:ENC:i 9:END:i 12:ENE:i 13:ENF:i 14:ENG:i \
+                   15:ENH:i 10:A:i 11:B:i 4:NC:n 16:NC:n 20:NC:n 21:NC:n 38:NC:n \
+                   37:AY:t 36:AZ:t 35:BY:t 34:BZ:t 33:CY:t 32:CZ:t 31:DY:t 30:DZ:t \
+                   29:EY:t 28:EZ:t 27:FY:t 26:FZ:t 25:GY:t 24:GZ:t 23:HY:t 22:HZ:t \
+                   2:VCC:w 18:VCC:w 1:GND:w 3:GND:w 17:GND:w 19:GND:w",
+            right: 9,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
+    (
+        "SN65LVDS22",
+        &[Bank {
+            pins: "2:1A:i 1:1B:i 4:1DE:i 12:2DE:i 3:S0:i 5:S1:i 6:2A:i 7:2B:i \
+                   15:VCC:w 16:VCC:w 14:1Y:t 13:1Z:t 10:2Y:t 11:2Z:t 8:GND:w 9:GND:w",
+            right: 4,
+            left: 0,
+            terminated: 0,
+        }],
+    ),
     (
         "MAX3030E",
         &[Bank {

@@ -104,7 +104,11 @@ impl<'a> Groups<'a> {
                 let storage = match d.element {
                     Element::Capacitor(cap) => Storage::Linear {
                         cap,
-                        target: stored,
+                        target: if drive.hold_storage {
+                            cap * stored
+                        } else {
+                            stored
+                        },
                     },
                     Element::Diode(model) if model.resistance == 0. => Storage::Diode {
                         model,

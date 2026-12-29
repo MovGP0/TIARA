@@ -77,6 +77,7 @@ pub struct Line {
     // trials. Adjacent slices share their endpoint for segment integration.
     blocks: VecDeque<Arc<block::Block>>,
     samples: Vec<Sample>,
+    gear: charge::Moments,
     // Last jump strictly before the current sample, even after its
     // kernel has been compressed. A same-time relaunch can cancel it
     // only while the jump is still the current sample.
@@ -187,6 +188,7 @@ impl Circuit<'_> {
                 bias: Values::default(),
                 blocks: VecDeque::new(),
                 samples: vec![Sample::default()],
+                gear: charge::Moments::default(),
                 previous_jump: None,
                 clamped: std::array::from_fn(|i| {
                     crate::topology::prescribed_port(self, d.name, i, pins[i], model.dual)
@@ -460,6 +462,7 @@ impl Line {
         &self,
         time: f64,
         circuit: &Circuit<'_>,
+        gear: Option<crate::GearStep>,
     ) -> Result<(&str, Incident), Error> {
         let model = self.model;
         let last = self.samples.last().ok_or(Error::NonFinite)?;
@@ -523,7 +526,7 @@ impl Line {
                 rows,
                 rhs: rhs.map(C::from),
                 balances: if let Some(new) = past_integral {
-                    self.balances(circuit, time, weights, new)?
+                    self.balances(circuit, time, weights, new, gear)?
                 } else {
                     Vec::new()
                 },
@@ -582,6 +585,13 @@ impl Line {
             }
         }
         sample.right = right;
+        // A first jump after a smooth drive needs the pre-jump integral
+        // for every later Gear stencil that includes this instant.
+        if sample.moment.is_none() && sample.jump.iter().any(|&v| v != 0.) {
+            let mut past = [0.; 2];
+            self.convolve(time, &mut past, Kernel::Integral)?;
+            sample.moment = Some(past);
+        }
         sample.modes.impulse(delta, self.mixed())?;
         sample
             .integral
@@ -634,7 +644,11 @@ impl Line {
             && sample.time.to_bits() == last.time.to_bits()
         {
             *last = *sample;
+            self.gear = charge::Moments::default();
         } else {
+            if let Some(last) = self.samples.last() {
+                self.gear.record(last, sample.time);
+            }
             if let Some(time) = self.current_jump() {
                 self.previous_jump = Some(time);
             }

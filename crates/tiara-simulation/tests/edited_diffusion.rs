@@ -151,7 +151,11 @@ fn singular_startup_shares_charge_and_flux() {
         method: TransientIntegrationMethod::Trapezoidal,
         order: 2,
     };
-    for integration in [None, Some(trap)] {
+    let gear = TransientIntegration {
+        method: TransientIntegrationMethod::Gear,
+        order: 6,
+    };
+    for integration in [None, Some(trap), Some(gear)] {
         let settings = TransientSettings {
             end_display: "4u".into(),
             starting_point: StartingPoint::ZeroInitialValues,
@@ -170,6 +174,19 @@ fn singular_startup_shares_charge_and_flux() {
         };
         let (volts, mv) = trace(&rc);
         let (amps, mi) = trace(&lg);
+        let (parallel, missing) = trace(&rc.replace("Cs in a 10n", "C1 in a 7n\nC2 a in 3n"));
+        assert_eq!(missing, mv);
+        assert_eq!(parallel.rows.len(), volts.rows.len());
+        for name in ["V(a)", "V(b)", "I(Vin)"] {
+            for (a, b) in parallel
+                .column(name)
+                .unwrap()
+                .into_iter()
+                .zip(volts.column(name).unwrap())
+            {
+                near(a, b, 1e-8);
+            }
+        }
         assert_eq!(mv, vec![0.]);
         assert_eq!(mi, mv);
         assert_eq!(volts.rows.len(), 1000);

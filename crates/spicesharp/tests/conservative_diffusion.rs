@@ -1,4 +1,7 @@
 //! Verify stored charge, flux and point currents separately from the step rule.
+#[path = "conservative_diffusion/storage.rs"]
+mod storage;
+
 use spicesharp::{
     Circuit,
     Element::{Capacitor, Current, DistributedLine, Inductor, Voltage},
@@ -66,7 +69,11 @@ fn repeated_jumps_share_charge_and_flux_at_equilibrium() -> Result<(), Error> {
         ("L", "0", "a", Inductor(0.5)),
         ("cab", "a", "0", DistributedLine(["0", "0"], LG)),
     ])?;
-    for method in [Integration::BackwardEuler, Integration::Trapezoidal] {
+    for method in [
+        Integration::BackwardEuler,
+        Integration::Trapezoidal,
+        Integration::Gear(6),
+    ] {
         let mut volts = rc.transient_with_ic(method, &[])?;
         let mut amps = lg.transient_with_ic(method, &[])?;
         for (start, level) in [(0., 1.), (8., -0.25), (16., 0.)] {

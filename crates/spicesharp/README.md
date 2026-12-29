@@ -481,10 +481,24 @@ values. This accounts for both the jump and subsequent smooth changes.
 Leakage stays in the instantaneous equations. The [conservation tests](tests/conservative_diffusion.rs)
 exercise both ends, reversed pins, repeated jumps and retries from bias.
 
-This correction applies to capacitors and zero-series-resistance junctions
-on an unambiguous voltage path, and inductors crossing the current cutset.
-Parallel voltage paths and higher-order Gear history still use the ordinary
-storage equations.
+For RC lines, each port correction is shared across the capacitors and
+zero-series-resistance junctions on paths between its terminals. A pair
+of parallel 1 nF and 3 nF capacitors receives one quarter and three
+quarters of the current respectively. A nonlinear junction contributes
+its differential capacitance at the solved voltage. Its conduction
+current remains separate. For LG lines the correction applies to
+inductors crossing the current cutset.
+
+For externally managed Gear integration, build a `GearStep` from the
+accepted interval lengths, newest first. Bind the circuit with
+`with_dispersive_gear_inputs(&history, t, step)` and pass
+`step.interval().recip()` to `transient_point`. Use the same step's
+`held` value to form the storage offsets. Restart at order one after
+a launch. The line keeps five earlier charge or flux samples separately
+from its compressed convolution history. Only `accept` advances them.
+The [storage tests](tests/conservative_diffusion/storage.rs) compare
+uneven Gear steps of orders two through six with analytical integrals
+and check that discarded trials leave subsequent readings unchanged.
 
 #### Switches on diffusive lines
 

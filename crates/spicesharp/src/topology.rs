@@ -233,23 +233,25 @@ pub fn singular_control<'a>(
     None
 }
 
-// Only series storage forced to carry the imposed RC current gets
-// a correction. For LG use inductors spanning the two islands of
-// the imposed current cutset. The sign follows the device pins.
+mod storage;
+pub use storage::StoragePath;
+
+// For LG use inductors spanning the two islands of the imposed
+// current cutset. The sign follows the device pins.
 pub fn storage_path(
     circuit: &crate::Circuit<'_>,
     name: &str,
     port: usize,
     [p, n]: [&str; 2],
     dual: bool,
-) -> Vec<(usize, f64)> {
+) -> Option<StoragePath> {
+    if !dual {
+        return StoragePath::capacitive(circuit, circuit.nodes[p], circuit.nodes[n]);
+    }
     let mut result = Vec::new();
     for (index, d) in circuit.devices.iter().enumerate() {
-        match d.element {
-            Element::Inductor(l) if dual && l > 0. => (),
-            Element::Capacitor(c) if !dual && c > 0. => (),
-            Element::Diode(m) if !dual && m.resistance == 0. && m.stores_charge() => (),
-            _ => continue,
+        if !matches!(d.element, Element::Inductor(l) if l > 0.) {
+            continue;
         }
         let mut paths = port_paths(circuit, name, port, dual, Some(d.name));
         let a = paths.root(circuit.nodes[p]);
@@ -259,7 +261,7 @@ pub fn storage_path(
             result.push((index, if pair == (a, b) { 1. } else { -1. }));
         }
     }
-    result
+    (!result.is_empty()).then_some(StoragePath::Fixed(result))
 }
 
 fn port_paths(

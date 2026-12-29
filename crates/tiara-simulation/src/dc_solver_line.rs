@@ -403,7 +403,14 @@ impl Waves {
             self.dispersion = model.dispersive_history(None)?;
         }
         let model = if let Some(h) = &self.dispersion {
-            model.with_dispersive_inputs(h, self.time)?
+            if let Mode::Step(step) = mode
+                && let super::StepHistory::Gear(gear) = step.history
+                && self.diffusive()
+            {
+                model.with_dispersive_gear_inputs(h, self.time, gear)?
+            } else {
+                model.with_dispersive_inputs(h, self.time)?
+            }
         } else {
             model
         };

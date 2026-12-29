@@ -1,6 +1,6 @@
 //! Independent port currents, positive into the line. The two wave
 //! equations remain finite at DC and integer half wavelengths.
-use super::{C, Circuit, Device, Drive, Matrix};
+use super::{C, Circuit, Device, Drive, Element, Matrix, nonlinear::Stamps};
 use crate::TransmissionLine;
 
 fn propagation(angle: f64) -> C {
@@ -15,11 +15,21 @@ fn propagation(angle: f64) -> C {
 }
 
 impl<'a> Circuit<'a> {
+    fn differential_capacitance(&self, index: usize, stamps: &Stamps<'_>) -> f64 {
+        let d = &self.devices[index];
+        match d.element {
+            Element::Capacitor(c) => c,
+            Element::Diode(_) => stamps.diodes[d.name].capacitance,
+            _ => 0.,
+        }
+    }
+
     pub(super) fn storage_currents(
         &self,
         drive: &Drive<'_>,
         x: &[C],
         currents: &mut std::collections::BTreeMap<&'a str, C>,
+        stamps: &Stamps<'_>,
     ) -> Result<std::collections::BTreeMap<&'a str, [C; 2]>, Error> {
         let mut history = std::collections::BTreeMap::new();
         if drive.diffusion.is_empty()
@@ -45,7 +55,9 @@ impl<'a> Circuit<'a> {
                 history.insert(name, past.map(C::from));
             }
             for balance in &incident.balances {
-                balance.report(self, drive.s.re, x, currents)?;
+                balance.report(self, drive.s.re, x, currents, |i| {
+                    self.differential_capacitance(i, stamps)
+                })?;
             }
         }
         Ok(history)
@@ -58,6 +70,7 @@ impl<'a> Circuit<'a> {
         far: [&str; 2],
         model: crate::Rlgc,
         drive: &Drive<'_>,
+        stamps: &Stamps<'_>,
     ) -> Result<(), Error> {
         let Device { name, p, n, .. } = *device;
         // A scheduled edge solve can have zero slope. Its incoming waves
@@ -74,7 +87,9 @@ impl<'a> Circuit<'a> {
             .or_else(|| self.dispersion.as_ref()?.diffusion.get(name))
         {
             for balance in &diff.balances {
-                balance.stamp(self, m, drive.s.re);
+                balance.stamp(self, m, drive.s.re, |i| {
+                    self.differential_capacitance(i, stamps)
+                })?;
             }
             (diff.rows, diff.rhs)
         } else if drive.hold_storage

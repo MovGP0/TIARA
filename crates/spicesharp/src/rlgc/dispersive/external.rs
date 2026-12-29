@@ -14,6 +14,7 @@ pub struct Origin {
 #[derive(Debug)]
 pub struct Binding<'a> {
     origin: Origin,
+    gear_slope: Option<f64>,
     pub(crate) elapsed: Option<f64>,
     pub(crate) edges: Vec<diffusion::Edge>,
     pub(crate) diffusion: BTreeMap<&'a str, diffusion::Incident>,
@@ -25,6 +26,7 @@ impl Binding<'_> {
             matches!(d.element, Element::DistributedLine(_, model) if model.dispersion().is_some() || model.diffusion().is_some())
         });
         needed.then(|| Self {
+            gear_slope: None,
             origin: Origin {
                 revision: Arc::default(),
                 target: None,
@@ -41,6 +43,12 @@ impl Binding<'_> {
     }
 
     pub(crate) fn validate(&self, ac: bool, slope: f64, internal: bool) -> Result<(), Error> {
+        if self
+            .gear_slope
+            .is_some_and(|s| s.to_bits() != slope.to_bits())
+        {
+            return Err(invalid("wrong companion slope for diffusion Gear history"));
+        }
         if let Some(dt) = self.elapsed
             && (internal || ac || (dt > 0.) != (slope > 0.))
         {
@@ -175,9 +183,37 @@ impl Circuit<'_> {
     /// Rejects stale times, crossed arrivals, changes to line names, models
     /// or pin order, and missing, duplicated or unrepresentable histories.
     pub fn with_dispersive_inputs(
+        self,
+        history: &DispersiveHistory,
+        time: f64,
+    ) -> Result<Self, Error> {
+        self.bind_history(history, time, None)
+    }
+
+    /// Bind a positive-time Gear trial using the same stencil as the
+    /// storage companions. Pass `step.interval().recip()` as their slope.
+    /// Use only accepted intervals since the most recent launch.
+    ///
+    /// # Errors
+    /// As for [`Self::with_dispersive_inputs`]. Also rejects same-time
+    /// launches and inconsistent stencils for coupled diffusion.
+    pub fn with_dispersive_gear_inputs(
+        self,
+        history: &DispersiveHistory,
+        time: f64,
+        step: crate::GearStep,
+    ) -> Result<Self, Error> {
+        if time <= history.time {
+            return Err(invalid("Gear trial requires a forward step"));
+        }
+        self.bind_history(history, time, Some(step))
+    }
+
+    fn bind_history(
         mut self,
         history: &DispersiveHistory,
         time: f64,
+        gear: Option<crate::GearStep>,
     ) -> Result<Self, Error> {
         self.check_unbound_history()?;
         history.validate_time(time)?;
@@ -186,7 +222,7 @@ impl Circuit<'_> {
             return Err(invalid("unsettled switch crossing"));
         }
         let edge = same_time && history.held_step.is_none();
-        let (diffusion, edges) = history.diffusion_inputs(&self, time, edge)?;
+        let (diffusion, edges) = history.diffusion_inputs(&self, time, edge, gear)?;
         let binding = self
             .dispersion
             .as_mut()
@@ -224,6 +260,7 @@ impl Circuit<'_> {
             return Err(invalid("missing dispersive section"));
         }
         binding.diffusion = diffusion;
+        binding.gear_slope = gear.map(|step| step.interval().recip());
         binding.edges = edges;
         binding.origin = Origin {
             revision: Arc::clone(&history.revision),
@@ -242,6 +279,7 @@ impl DispersiveHistory {
         circuit: &Circuit<'a>,
         time: f64,
         edge: bool,
+        gear: Option<crate::GearStep>,
     ) -> Result<DiffusionInputs<'a>, Error> {
         let mut inputs = BTreeMap::new();
         let mut guards = Vec::new();
@@ -276,7 +314,7 @@ impl DispersiveHistory {
                 guards.push(line.edge_guard()?);
                 line.edge(time)?
             } else {
-                line.trial(time, circuit)?
+                line.trial(time, circuit, gear)?
             };
             inputs.insert(d.name, incident);
         }

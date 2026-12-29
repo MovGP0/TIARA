@@ -134,9 +134,10 @@ pub struct TrialPoint<'a> {
 struct Stored<'a> {
     // Charge or flux and its derivative (capacitor current or inductor voltage).
     memory: BTreeMap<&'a str, (f64, f64)>,
-    // Retain the voltage as well as Q. Inverting Q(V) after rounding can
-    // lose the entire reverse bias of a transit-time-only junction.
-    junctions: BTreeMap<&'a str, f64>,
+    // Inverting Q(V) after rounding can lose the reverse bias of a
+    // transit-time-only junction. Even one ulp in Q/C can cause a
+    // spurious singular voltage jump at a clamped diffusion port.
+    voltages: BTreeMap<&'a str, f64>,
 }
 
 /// Transient state. Call [`Self::step`] at each desired time and
@@ -614,7 +615,7 @@ impl<'a> Circuit<'a> {
             return Err(Error::InvalidValue("time".into()));
         }
         let mut memory = BTreeMap::new();
-        let mut junctions = BTreeMap::new();
+        let mut voltages = BTreeMap::new();
         let mut currents = BTreeMap::new();
         for (name, value, derivative) in values {
             let device = self
@@ -625,11 +626,16 @@ impl<'a> Circuit<'a> {
             let quantity = match device.element {
                 Element::Diode(model) => {
                     if model.stores_charge() {
-                        junctions.insert(device.name, value);
+                        voltages.insert(device.name, value);
                     }
                     model.junction(value)?.charge
                 }
-                Element::Capacitor(c) => c * value,
+                Element::Capacitor(c) => {
+                    if c > 0. {
+                        voltages.insert(device.name, value);
+                    }
+                    c * value
+                }
                 Element::DistributedLine(_, model) => {
                     model
                         .storage_factor()
@@ -661,7 +667,7 @@ impl<'a> Circuit<'a> {
             uninitialized: true,
             diffusive: self.diffusive_lines(None, time)?,
             dispersive: self.dispersive_lines(None, time)?,
-            stored: Stored { memory, junctions },
+            stored: Stored { memory, voltages },
             bipolar: BTreeMap::new(),
             mos1: BTreeMap::new(),
             jfet: BTreeMap::new(),
@@ -703,12 +709,18 @@ impl<'a> Transient<'_, 'a> {
                 Element::Diode(model) => {
                     let intrinsic = (-model.resistance).mul_add(i, voltage());
                     if model.stores_charge() {
-                        next.junctions.insert(d.name, intrinsic);
+                        next.voltages.insert(d.name, intrinsic);
                     }
                     let junction = model.junction(intrinsic)?;
                     (junction.charge, i - junction.current)
                 }
-                Element::Capacitor(c) => (c * voltage(), i),
+                Element::Capacitor(c) => {
+                    let v = voltage();
+                    if c > 0. {
+                        next.voltages.insert(d.name, v);
+                    }
+                    (c * v, i)
+                }
                 Element::Inductor(l) => (l * i, voltage()),
                 Element::DistributedLine([c, dst], model) => {
                     let Some(line) = model.lumped() else { continue };
@@ -1028,7 +1040,7 @@ impl<'a> Transient<'_, 'a> {
                 .memory
                 .iter()
                 .map(|(&name, &(stored, _))| {
-                    let held = self.stored.junctions.get(name).copied().unwrap_or(stored);
+                    let held = self.stored.voltages.get(name).copied().unwrap_or(stored);
                     (name, C::from(held))
                 })
                 .collect(),
@@ -1126,10 +1138,13 @@ impl<'a> Transient<'_, 'a> {
                 point.voltages[self.circuit.labels[d.p]] - point.voltages[self.circuit.labels[d.n]];
             let i = point.currents[d.name];
             match d.element {
-                Element::Capacitor(cap) => *slot = (cap * v, i),
+                Element::Capacitor(cap) if cap > 0. => {
+                    self.stored.voltages.insert(d.name, v);
+                    *slot = (cap * v, i);
+                }
                 Element::Diode(model) if model.resistance == 0. && model.stores_charge() => {
                     let j = model.junction(v)?;
-                    self.stored.junctions.insert(d.name, v);
+                    self.stored.voltages.insert(d.name, v);
                     *slot = (j.charge, i - j.current);
                 }
                 _ => {}
@@ -1244,7 +1259,7 @@ impl<'a> Transient<'_, 'a> {
                 diffusion: self
                     .diffusive
                     .iter()
-                    .map(|line| line.trial(time, self.circuit))
+                    .map(|line| line.trial(time, self.circuit, gear))
                     .collect::<Result<_, _>>()?,
                 dispersion: self
                     .dispersive

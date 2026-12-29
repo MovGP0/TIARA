@@ -45,6 +45,52 @@ impl CurrentRule {
 }
 
 impl<'a> Rails<'a> {
+    // At a diffusive launch, parallel storage gives redundant voltage
+    // constraints. Close each loop with differentiated KVL. A diode's
+    // branch variable includes conduction, so only I - Id charges Cj.
+    pub fn diffusion_holds(
+        size: usize,
+        devices: &[Device<'a>],
+        drive: &Drive<'_>,
+    ) -> Result<BTreeMap<&'a str, CurrentRule>, Error> {
+        let mut rules = BTreeMap::new();
+        let Some(edge) = &drive.fet_edge else {
+            return Ok(rules);
+        };
+        if drive.diffusion.is_empty() || !drive.hold_storage {
+            return Ok(rules);
+        }
+        let mut rails = Self::sources(size, devices, drive);
+        let mut conduction = BTreeMap::new();
+        for d in devices {
+            let Some(&row) = drive.extra_branches.get(d.name) else {
+                continue;
+            };
+            let held = drive.history(d.name).re;
+            let (voltage, cap) = match d.element {
+                Element::Capacitor(c) => (held, c),
+                Element::Diode(m) if m.resistance == 0. => {
+                    let state = m.junction(held)?;
+                    if state.capacitance == 0. {
+                        continue;
+                    }
+                    conduction.insert(row, state.current);
+                    (held, state.capacitance)
+                }
+                _ => continue,
+            };
+            if let Some(mut rule) = rails.hold(edge, d.name, [d.p, d.n], voltage, row, cap)? {
+                for (col, weight) in &rule.terms {
+                    if let Some(&dc) = conduction.get(col) {
+                        rule.rhs = weight.mul_add(dc, rule.rhs);
+                    }
+                }
+                rules.insert(d.name, rule);
+            }
+        }
+        Ok(rules)
+    }
+
     pub fn new(size: usize, devices: &[Device<'a>], drive: &Drive<'_>) -> Self {
         Self::build(size, devices, drive, true)
     }
@@ -62,7 +108,7 @@ impl<'a> Rails<'a> {
                 Element::Voltage(v) => (drive.source(d.name, v).re, Slope::Source(d.name)),
                 Element::Inductor(0.) => (0., Slope::Source(d.name)),
                 Element::Capacitor(cap) if storage && cap > 0. => (
-                    drive.history(d.name).re / cap,
+                    drive.history(d.name).re,
                     Slope::Capacitor {
                         row: drive.extra_branches[d.name],
                         cap,

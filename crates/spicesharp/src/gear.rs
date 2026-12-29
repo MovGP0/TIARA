@@ -6,7 +6,7 @@ pub const GEAR_HISTORY: usize = 5;
 
 /// Derivative at the new point is (new value − held value) / interval.
 /// Only accepted points may enter the history.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GearStep {
     interval: f64,
     order: usize,

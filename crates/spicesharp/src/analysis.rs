@@ -27,8 +27,8 @@ pub enum DcOverride<'a> {
 
 #[derive(Default)]
 struct Drive<'a> {
-    // At a jump, history contains the accepted charges and fluxes.
-    // For a dynamic diode use its intrinsic voltage as the charge coordinate.
+    // A held-storage solve uses capacitor and intrinsic diode voltages
+    // and winding fluxes. Positive-time trials supply companion offsets.
     hold_storage: bool,
     switches: Option<&'a crate::SwitchStates>,
     // A crossing probe solves only the accepted topology, even if the
@@ -330,7 +330,7 @@ impl<'a> Circuit<'a> {
         } = *device;
         match element {
             Element::DistributedLine(far, model) => {
-                self.stamp_distributed(m, device, far, model, drive)?;
+                self.stamp_distributed(m, device, far, model, drive, stamps)?;
             }
             Element::Line(line) => self.stamp_line(m, device, line, 1., drive),
             Element::Mos1(..) => stamps.mos1[name].load(m, p, n),
@@ -364,7 +364,7 @@ impl<'a> Circuit<'a> {
             Capacitor(c) if drive.hold_storage && c > 0. => {
                 let row = drive.extra_branches[name];
                 m.branch(p, n, row);
-                m.source(row, drive.history(name) / c);
+                m.source(row, drive.history(name));
             }
             Capacitor(c) => {
                 m.transconductance(p, n, p, n, drive.s * c);
@@ -571,7 +571,7 @@ impl<'a> Circuit<'a> {
             drive,
             Point {
                 origin: None,
-                diffusion_past: self.storage_currents(drive, &x, &mut currents)?,
+                diffusion_past: self.storage_currents(drive, &x, &mut currents, &stamps)?,
                 switches: stamps.switches,
                 lines,
                 voltages,

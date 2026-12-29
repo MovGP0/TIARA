@@ -49,6 +49,7 @@ impl Stamps<'_> {
 
 pub(super) struct Stamp {
     pub admittance: C,
+    pub capacitance: f64,
     pub offset: C,
     junction: f64,
     conductance: f64,
@@ -75,6 +76,7 @@ impl Stamp {
         }
         Ok(Self {
             admittance,
+            capacitance: state.capacitance,
             offset,
             junction: v,
             conductance: intrinsic.re,
@@ -186,7 +188,9 @@ impl<'a> Circuit<'a> {
     ) -> Result<Vec<C>, Error> {
         let mut matrix = constraints.matrix(stamps)?;
         for d in &self.devices {
-            if !constraints.parallel.contains(d.name)
+            if let Some(rule) = constraints.diffusion.get(d.name) {
+                rule.load(&mut matrix, d.p, d.n, drive.extra_branches[d.name]);
+            } else if !constraints.parallel.contains(d.name)
                 || !matches!(d.element, Element::Capacitor(_) | Element::Diode(_))
             {
                 self.stamp(&mut matrix, d, drive, stamps, switches)?;
@@ -324,6 +328,7 @@ struct Constraints<'s, 'a> {
     labels: std::borrow::Cow<'s, [&'a str]>,
     holds: Vec<Hold>,
     parallel: shared::Groups<'a>,
+    diffusion: BTreeMap<&'a str, super::rail::CurrentRule>,
 }
 
 impl<'s, 'a> Constraints<'s, 'a> {
@@ -373,6 +378,11 @@ impl<'s, 'a> Constraints<'s, 'a> {
             labels,
             holds,
             parallel,
+            diffusion: super::rail::Rails::diffusion_holds(
+                circuit.labels.len(),
+                &circuit.devices,
+                drive,
+            )?,
         };
         if let Some(edge) = &drive.fet_edge
             && !(fets.is_empty() && mos.is_empty())

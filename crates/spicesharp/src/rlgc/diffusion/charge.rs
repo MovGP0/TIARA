@@ -112,20 +112,50 @@ impl Line {
     }
 }
 
-use crate::{Circuit, Complex64 as C, matrix::Matrix};
+use crate::{Circuit, Complex64 as C, GEAR_HISTORY, GearStep, matrix::Matrix};
 use std::collections::BTreeMap;
+
+// Keep the last five primitives separately from the compressed kernel
+// blocks. Only acceptance shifts this history, never a Newton trial.
+#[derive(Clone, Debug, Default)]
+pub(super) struct Moments {
+    earlier: [[f64; 2]; GEAR_HISTORY],
+    intervals: [f64; GEAR_HISTORY],
+}
+
+impl Moments {
+    pub(super) fn record(&mut self, last: &Sample, time: f64) {
+        if let Some(moment) = last.moment {
+            self.earlier.rotate_right(1);
+            self.earlier[0] = moment;
+            self.intervals.rotate_right(1);
+            self.intervals[0] = time - last.time;
+        }
+    }
+
+    fn held(&self, step: GearStep, elapsed: f64, latest: [f64; 2]) -> Result<[f64; 2], Error> {
+        let order = u8::try_from(step.order()).map_err(|_| Error::NonFinite)?;
+        if GearStep::new(elapsed, &self.intervals, order)? != step {
+            return Err(Error::InvalidValue("diffusion Gear history".into()));
+        }
+        Ok(std::array::from_fn(|i| {
+            step.held(latest[i], &self.earlier.map(|q| q[i]))
+        }))
+    }
+}
 
 // At each prescribed boundary the derivative portion of W is dQ/dt.
 // A storage companion uses a discrete derivative of its own state.
 // Apply D_step(Q) - dQ/dt along its path, leaving leakage and remote
-// regular signals in the physical point equations. This is a linear
-// correction even when the path includes a nonlinear junction.
+// regular signals in the physical point equations. The total is
+// linear. Parallel paths share it at the current Newton bias.
 #[derive(Debug)]
 pub struct Balance {
     dual: bool,
-    parts: Vec<(usize, f64)>,
+    parts: crate::topology::StoragePath,
     elapsed: f64,
     previous: f64,
+    gear: bool,
     constant: Terms,
     columns: Vec<(usize, Terms)>,
 }
@@ -151,7 +181,7 @@ impl Terms {
 impl Balance {
     fn offset(&self, slope: f64) -> Option<f64> {
         let step = slope * self.elapsed;
-        let carry = if (step - 1.).abs() < 8. * f64::EPSILON {
+        let carry = if self.gear || (step - 1.).abs() < 8. * f64::EPSILON {
             0.
         } else if (step - 2.).abs() < 16. * f64::EPSILON {
             self.previous
@@ -160,9 +190,15 @@ impl Balance {
         }; // other derivative rules supply their own history
         Some(self.constant.value(slope) - carry)
     }
-    pub(crate) fn stamp(&self, circuit: &Circuit<'_>, matrix: &mut Matrix, slope: f64) {
+    pub(crate) fn stamp(
+        &self,
+        circuit: &Circuit<'_>,
+        matrix: &mut Matrix,
+        slope: f64,
+        capacitance: impl Fn(usize) -> f64,
+    ) -> Result<(), Error> {
         let Some(offset) = self.offset(slope) else {
-            return;
+            return Ok(());
         };
         let mut load = |row, sign: f64| {
             for &(col, terms) in &self.columns {
@@ -170,7 +206,7 @@ impl Balance {
             }
             matrix.source(row, C::from(-sign * offset));
         };
-        for &(index, sign) in &self.parts {
+        for &(index, sign) in self.parts.shares(capacitance)?.iter() {
             let d = &circuit.devices[index];
             if self.dual {
                 load(circuit.branches[d.name], sign);
@@ -179,6 +215,7 @@ impl Balance {
                 load(d.n, -sign);
             }
         }
+        Ok(())
     }
     pub(crate) fn report<'a>(
         &self,
@@ -186,6 +223,7 @@ impl Balance {
         slope: f64,
         x: &[C],
         currents: &mut BTreeMap<&'a str, C>,
+        capacitance: impl Fn(usize) -> f64,
     ) -> Result<(), Error> {
         if self.dual {
             return Ok(());
@@ -196,7 +234,7 @@ impl Balance {
         for &(col, terms) in &self.columns {
             value = terms.value(slope).mul_add(x[col].re, value);
         }
-        for &(index, sign) in &self.parts {
+        for &(index, sign) in self.parts.shares(capacitance)?.iter() {
             let d = &circuit.devices[index];
             let i = currents.get_mut(d.name).ok_or(Error::NonFinite)?;
             i.re = sign.mul_add(value, i.re);
@@ -204,7 +242,7 @@ impl Balance {
                 return Err(Error::NonFinite);
             }
         }
-        Ok(())
+        self.parts.instantaneous(circuit, x, currents)
     }
 }
 
@@ -215,6 +253,7 @@ impl Line {
         time: f64,
         weights: [f64; 4],
         new: [f64; 2],
+        gear: Option<GearStep>,
     ) -> Result<Vec<Balance>, Error> {
         let mut result = Vec::new();
         let pins = self.layout.pins();
@@ -229,23 +268,25 @@ impl Line {
             if !self.clamped[i] {
                 continue;
             }
-            let parts = crate::topology::storage_path(circuit, self.name(), i, pair, model.dual);
-            if parts.is_empty() {
+            let Some(parts) =
+                crate::topology::storage_path(circuit, self.name(), i, pair, model.dual)
+            else {
                 continue;
-            }
+            };
             if past.is_none() {
                 let mut old = [0.; 2];
                 self.convolve(last.time, &mut old, Kernel::Integral)?;
                 past = Some(old);
             }
             let old = past.ok_or(Error::NonFinite)?;
+            let held = gear.map_or(Ok(old), |step| self.gear.held(step, elapsed, old))?;
             let previous = if self.mixed() {
                 old[1 - i]
             } else {
                 model.beta.mul_add(-old[i], last.right.w[i])
             };
             let mut constant = Terms {
-                delta: new[i] - old[i],
+                delta: new[i] - held[i],
                 rate: if self.mixed() {
                     new[1 - i]
                 } else {
@@ -304,6 +345,7 @@ impl Line {
                 parts,
                 elapsed,
                 previous: previous * scale,
+                gear: gear.is_some(),
                 constant: constant.scaled(scale),
                 columns,
             });

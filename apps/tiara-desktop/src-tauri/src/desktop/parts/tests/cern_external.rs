@@ -239,3 +239,33 @@ fn mrfx035h_source_flange_stays_external_to_the_copper() -> Result<(), String> {
     assert!(compare(device, &["1", "2", "S"])?.mapping.is_none());
     Ok(())
 }
+
+#[test]
+fn rf_gan_source_flanges_stay_external_to_the_copper() -> Result<(), String> {
+    let f = Fixture::new()?;
+    let items = library("Transistors")?;
+    for (name, source) in [("GTVA126001EC", "S"), ("MAPC-A1102", "3"), ("QPD1016", "3")] {
+        let device = find(&items, name)?;
+        let body = verify_wired_styles(device, 1, &f.0.join(format!("{name}.tsm")))?;
+        assert_eq!(body.pins.len(), 3, "{name}");
+        for (pad, contact) in [("1", "G"), ("2", "D"), (source, "S")] {
+            check(&body, pad, contact, "passive")?;
+        }
+        let leads = compare(device, &["1", "2"])?;
+        assert_eq!(leads.external_pins, [source], "{name}");
+        assert_eq!(leads.mapping.ok_or("Missing lead mapping")?.len(), 2);
+        let incomplete = compare(device, &["2"])?;
+        assert_eq!(incomplete.missing, ["1"], "{name}");
+        assert!(incomplete.mapping.is_none(), "{name}");
+        assert!(compare(device, &["1", "2", source])?.mapping.is_none());
+        let pin = body.terminal(source).ok_or("Missing source")?;
+        assert_eq!(pin.position_nm, [7_620_000, -5_080_000], "{name}");
+        assert_eq!((pin.angle, pin.length_nm), (90, 3_302_000), "{name}");
+        assert!(body.artwork.graphics.iter().any(|g| matches!(&g.geometry,
+            Geometry::Polyline { points } if matches!(points.as_slice(),
+                [[x, y], [tip, 0], [other, end]] if x == other && tip > x && *y == -*end && *y != 0
+            )
+        )), "{name} gate arrow");
+    }
+    Ok(())
+}

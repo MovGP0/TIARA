@@ -58214,6 +58214,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "GTVA126001EC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -58234,7 +58235,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -5.08 0)
+			(at 5.08 -7.62 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -58250,7 +58251,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://cdn.macom.com/datasheets/GTVA126001ECFC.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -58268,10 +58269,75 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_ExternalPins" "S"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "GTVA126001EC_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.175)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -5.08 90)
+				(length 3.302)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "GTVA126001EC_1_1"
 			(polyline
 				(pts
-					(xy 5.588 0) (xy 3.302 0)
+					(xy 5.588 0) (xy 3.175 0)
 				)
 				(stroke
 					(width 0)
@@ -58342,18 +58408,6 @@
 			)
 			(polyline
 				(pts
-					(xy 7.112 -1.778) (xy 8.128 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 7.62 2.54) (xy 7.62 1.27)
 				)
 				(stroke
@@ -58394,40 +58448,102 @@
 					(justify left top)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 3.175)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "S"
+				(at 8.128 -3.937 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 7.62 5.08 270)
-				(length 2.54)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "GTVA126001EC_1_2"
+			(polyline
+				(pts
+					(xy 3.175 0) (xy 5.588 0)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 0.508) (xy 5.588 0) (xy 4.572 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.588 2.54) (xy 5.588 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 2.54) (xy 7.62 2.032) (xy 5.588 2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -1.778) (xy 7.62 0) (xy 5.588 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "G"
+				(at 1.27 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
+					(justify left bottom)
+				)
+			)
+			(text "D"
+				(at 8.128 3.937 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "S"
+				(at 8.128 -3.937 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
 				)
 			)
 		)
@@ -77180,6 +77296,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "MAPC-A1102"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -77200,7 +77317,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -5.08 0)
+			(at 5.08 -7.62 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -77216,7 +77333,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.mouser.com/datasheet/3/829/1/MAPC-A1102.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -77234,10 +77351,75 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_ExternalPins" "3"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "MAPC-A1102_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.175)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -5.08 90)
+				(length 3.302)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MAPC-A1102_1_1"
 			(polyline
 				(pts
-					(xy 5.588 0) (xy 3.302 0)
+					(xy 5.588 0) (xy 3.175 0)
 				)
 				(stroke
 					(width 0)
@@ -77308,18 +77490,6 @@
 			)
 			(polyline
 				(pts
-					(xy 7.112 -1.778) (xy 8.128 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 7.62 2.54) (xy 7.62 1.27)
 				)
 				(stroke
@@ -77360,40 +77530,102 @@
 					(justify left top)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 3.175)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "S"
+				(at 8.128 -3.937 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 7.62 5.08 270)
-				(length 2.54)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "MAPC-A1102_1_2"
+			(polyline
+				(pts
+					(xy 3.175 0) (xy 5.588 0)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 0.508) (xy 5.588 0) (xy 4.572 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.588 2.54) (xy 5.588 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 2.54) (xy 7.62 2.032) (xy 5.588 2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -1.778) (xy 7.62 0) (xy 5.588 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "G"
+				(at 1.27 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
+					(justify left bottom)
+				)
+			)
+			(text "D"
+				(at 8.128 3.937 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "S"
+				(at 8.128 -3.937 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
 				)
 			)
 		)
@@ -137087,6 +137319,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "QPD1016"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -137107,7 +137340,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -5.08 0)
+			(at 5.08 -7.62 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -137123,7 +137356,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.qorvo.com/products/r/ra005220"
 			(at 0 0 0)
 			(effects
 				(font
@@ -137141,10 +137374,75 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_ExternalPins" "3"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "QPD1016_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.175)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -5.08 90)
+				(length 3.302)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "QPD1016_1_1"
 			(polyline
 				(pts
-					(xy 5.588 0) (xy 3.302 0)
+					(xy 5.588 0) (xy 3.175 0)
 				)
 				(stroke
 					(width 0)
@@ -137215,18 +137513,6 @@
 			)
 			(polyline
 				(pts
-					(xy 7.112 -1.778) (xy 8.128 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 7.62 2.54) (xy 7.62 1.27)
 				)
 				(stroke
@@ -137267,40 +137553,102 @@
 					(justify left top)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 3.175)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "S"
+				(at 8.128 -3.937 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 7.62 5.08 270)
-				(length 2.54)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "QPD1016_1_2"
+			(polyline
+				(pts
+					(xy 3.175 0) (xy 5.588 0)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 0.508) (xy 5.588 0) (xy 4.572 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.588 2.54) (xy 5.588 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 2.54) (xy 7.62 2.032) (xy 5.588 2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -1.778) (xy 7.62 0) (xy 5.588 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "G"
+				(at 1.27 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
+					(justify left bottom)
+				)
+			)
+			(text "D"
+				(at 8.128 3.937 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "S"
+				(at 8.128 -3.937 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
 				)
 			)
 		)

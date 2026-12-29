@@ -1,20 +1,6 @@
 use super::{Node, Point, Result, Serialize, angle, invalid, numeric, words, xy};
 
-#[derive(Debug, Clone, Serialize)]
-pub(super) struct Drawing {
-    pub(super) kind: String,
-    pub(super) points: Vec<Point>,
-    pub(super) arcs: Vec<usize>,
-    width: f64,
-    fill: bool,
-    dash: String,
-}
-
-#[derive(Debug, Clone, Serialize)]
-pub(super) struct Graphic {
-    layer: String,
-    pub(super) drawing: Drawing,
-}
+pub(super) use tiara_parts::{FootprintDrawing as Drawing, FootprintGraphic as Graphic};
 
 #[derive(Debug, Clone, Serialize)]
 pub(super) struct Text {

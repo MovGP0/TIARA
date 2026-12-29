@@ -18,7 +18,6 @@ use std::{
 use tauri::Manager;
 use tiara_circuit::pcb::Board;
 use tiara_core::pcb_design::{Edit, Layout, Point};
-use tiara_format_ports::Import;
 
 mod history;
 mod project;

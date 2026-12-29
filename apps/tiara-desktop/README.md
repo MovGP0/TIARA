@@ -111,6 +111,16 @@ cargo run
 The installation is read at runtime. Its files are not bundled. An unset or
 invalid folder leaves native symbols as named placeholders.
 
+### Inspect the PCB in 3D
+
+Press **F3** or choose **3D view…** in PCB Design to inspect the current
+layout. Drag to rotate, use the wheel or right-drag to zoom, and Shift-drag
+to pan. The arrow keys rotate the focused viewport. Use **Home** to fit.
+Each face has independent copper, drill, silkscreen and assembly controls.
+Choose a footprint to see its transformed pad positions and net assignments.
+The viewer projects the board and its artwork. Component bodies and enclosures
+are outside this view. The mask color and nominal thickness are preview settings.
+
 ### PCB board templates and net widths
 
 Open **Tools → PCB Tools → PCB Design…** on the top-level sheet. Choose
@@ -133,7 +143,8 @@ in KiCad. TIARA does not route internal planes or insert vias.
 **Save template…** writes a reusable `.tiaratemplate` with the board size,
 startup choices, routing defaults and classes. **Save** keeps assignments
 and copper in the `.tiara-pcb` project. TIARA reads the original front-only
-project format and writes version 2. Use **Save as…** to retain the older file.
+project format. It writes version 2 for electrical layouts and version 3 for
+boards with text or footprint artwork. Use **Save as…** to keep an older copy.
 
 ### Preview and refine routes
 
@@ -175,6 +186,22 @@ execution to 30 seconds and output to 4 MiB. It can reserve extra space
 around noncircular pads. Unsupported geometry, vias, wrong layers or widths,
 and disconnected or unsafe returned tracks are rejected. Inspect **Problems**
 after applying and verify the exported layout in KiCad.
+
+### Board text, assembly drawings and printing
+
+Use **Text…** to place a label on front or back silkscreen or assembly.
+Click the board to snap the centre to the grid, or enter X and Y in mm.
+Select a label to move, edit or delete it. Each edit is undoable. Visibility
+controls affect the canvas only. KiCad export includes placed labels and
+supported footprint graphics on `F.SilkS`, `B.SilkS`, `F.Fab` and `B.Fab`.
+Library text, 3D models and FPL artwork stay in the source files.
+
+Open **Print…** (Ctrl+P), choose the face, layers, paper and orientation,
+then select **1:1** for actual size. Match the paper in the system dialog,
+use 100% and disable automatic fitting. **Fit page** changes the scale.
+For assembly, dashed outlines show the pad envelope where a front fabrication
+drawing is unavailable. Check label overlap and manufacturing rules before
+sending artwork for fabrication.
 
 ### Viewing and exporting Gerber artwork
 

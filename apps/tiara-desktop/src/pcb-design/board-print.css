@@ -1,0 +1,55 @@
+.workbench-dialog.pcb-print { width: min(990px, calc(100vw - 32px)); font-size: 12px; }
+.pcb-print > form { display: flex; flex-direction: column; max-height: calc(100dvh - 42px); }
+.pcb-print :is(header, footer, .dialog-error) { flex-shrink: 0; }
+.pcb-print .dialog-error { max-height: 72px; overflow: auto; overflow-wrap: anywhere; }
+.pcb-print .dialog-fields { padding: 16px 18px; overflow: auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 242px; gap: 20px; }
+.pcb-print small { color: var(--muted); line-height: 1.5; font-size: 11.5px; }
+.pcb-print .pcb-print-warning { color: var(--warning); }
+.pcb-print-view { display: flex; flex-direction: column; gap: 12px; }
+.pcb-print-heading, .pcb-print-size { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pcb-print-heading strong { margin-right: auto; overflow-wrap: anywhere; }
+.pcb-print-size { justify-content: space-between; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pcb-print-size strong { color: var(--text); font-weight: 500; }
+.pcb-print-stage { flex: 1; min-height: clamp(280px, 42vh, 500px); background: var(--sheet); border: 1px solid var(--line); border-radius: 6px;
+  padding: 14px; container-type: size; display: grid; place-items: center; grid-template: 100% / 100%; }
+.pcb-print-page { background: white; display: grid; place-items: center; grid-template: 100% / 100%; }
+.pcb-print-page svg { display: block; overflow: visible; }
+@media screen {
+  .pcb-print-stage[data-detail=true] { background: white; }
+  .pcb-print-stage[data-detail=true] .pcb-print-page { width: 100%; height: 100%; padding: 3%; }
+  .pcb-print-stage[data-detail=true] svg { width: 100%; height: 100%; transform: scale(var(--detail-scale)); }
+  .pcb-print-stage[data-detail=false] .pcb-print-page { width: min(100cqw, 100cqh * var(--paper-ratio)); aspect-ratio: var(--paper-ratio); overflow: hidden; box-shadow: 0 2px 6px #0005; }
+  .pcb-print-stage[data-detail=false] svg { width: var(--relative-width); height: var(--relative-height); }
+}
+.pcb-print .dialog-fields button { font: inherit; border: 1px solid var(--line); padding: 6px 10px; white-space: nowrap; }
+.pcb-print .dialog-fields button[aria-pressed=true] { color: var(--accent-bright); background: var(--accent-soft); border-color: var(--accent); }
+.pcb-print-controls, .pcb-print-controls label, .pcb-print-layers { display: grid; gap: 10px; align-content: start; }
+.pcb-print-controls label { min-width: 0; gap: 5px; }
+.pcb-print-controls label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 8px; }
+.pcb-print-controls input[type=checkbox] { margin: 0; accent-color: var(--accent); }
+.pcb-print-controls select, .pcb-print-controls input[type=number] {
+  min-width: 0; width: 100%; border: 1px solid var(--line); color: var(--text); background: var(--sheet); padding: 6px; border-radius: 4px; font: inherit;
+}
+.pcb-print-controls hr { border: 0; border-top: 1px solid var(--line); width: 100%; margin: 3px 0; }
+.pcb-print-settings { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) 130px; align-items: end; }
+.pcb-print-settings > div { display: flex; gap: 6px; }
+.pcb-print-settings > div button { flex: 1; }
+@media screen and (max-width: 730px) {
+  .pcb-print .dialog-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .pcb-print-stage { min-height: 215px; }
+  .pcb-print-layers { grid-template-columns: 1fr 1fr; }
+}
+@media print {
+  html:has(.pcb-print[open]), body:has(.pcb-print[open]), #root:has(.pcb-print[open]), .workbench:has(.pcb-print[open]) {
+    display: block; background: white; color: black; color-scheme: light; width: auto; height: auto; min-height: 0; margin: 0; overflow: visible;
+  }
+  .workbench:has(.pcb-print[open]) > :not(.pcb-print), .pcb-print[open]::backdrop,
+  .pcb-print[open] > form > :not(.dialog-fields), .pcb-print[open] .pcb-print-controls,
+  .pcb-print[open] .pcb-print-view > :not(.pcb-print-stage) { display: none !important; }
+  .workbench-dialog.pcb-print[open], .pcb-print[open] > form, .pcb-print[open] .dialog-fields,
+  .pcb-print[open] .pcb-print-view, .pcb-print[open] .pcb-print-stage {
+    position: static; display: block; min-width: 0; min-height: 0; width: auto; height: auto; max-width: none; max-height: none;
+    background: white; overflow: visible; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; container-type: normal;
+  }
+  .pcb-print-page { width: var(--paper-width); height: var(--paper-height); print-color-adjust: exact; overflow: hidden; }
+}

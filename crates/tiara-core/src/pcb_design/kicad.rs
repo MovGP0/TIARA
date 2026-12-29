@@ -1,11 +1,13 @@
 //! Millimetre PCB interchange. This is an editable electrical
-//! layout without library artwork, model links or project-specific rules.
+//! layout including silk and fabrication graphics, without model links
+//! or project-specific rules.
 //! `KiCad` assigns UUIDs to new items when the board is opened.
 
-use super::{Land, Layout, Package, Point, fpl::annulus, geometry};
+use super::{Land, Layout, Legend, LegendLayer, Package, Point, fpl::annulus, geometry};
 use std::collections::BTreeMap;
 use std::fmt::{self, Write};
 
+mod graphics;
 #[cfg(test)]
 mod tests;
 
@@ -30,8 +32,8 @@ const OUTER: &str = r#"(31 "B.Cu" signal)
 "#;
 
 impl Layout {
-    /// Write a `KiCad` board with a rectangular outline, placed packages
-    /// and tracks on the selected faces. Unrouted connections retain their net names.
+    /// Write a `KiCad` board with a rectangular outline, placed packages,
+    /// tracks and centered silk and assembly text. Unrouted connections retain their net names.
     ///
     /// A distinct FPL inner profile enables the minimum two inner layers,
     /// both using that profile. Mask and paste layers use nominal copper
@@ -86,6 +88,7 @@ fn check_resolution(layout: &Layout) -> Result<(), String> {
                 package.reference
             ));
         };
+        super::graphics::check_export(package, origin)?;
         for pad in &package.pads {
             if !stack_resolution(origin, package.rotation, pad) {
                 return Err(format!(
@@ -187,6 +190,9 @@ impl BoardFile {
         for part in &layout.parts {
             self.footprint(part, &nets)?;
         }
+        for legend in &layout.legends {
+            self.legend(legend)?;
+        }
         let end = position([layout.width, layout.height]);
         writeln!(
             self,
@@ -206,6 +212,31 @@ impl BoardFile {
             }
         }
         self.write_str(")\n")
+    }
+
+    fn legend(&mut self, legend: &Legend) -> fmt::Result {
+        let layer = match legend.layer {
+            LegendLayer::FrontSilk => "F.SilkS",
+            LegendLayer::BackSilk => "B.SilkS",
+            LegendLayer::FrontAssembly => "F.Fab",
+            LegendLayer::BackAssembly => "B.Fab",
+        };
+        // KiCad centers text by default. Flipping the glyphs is independent
+        // of both the side and the board-space counterclockwise rotation.
+        let mirror = if legend.mirrored {
+            " (justify mirror)"
+        } else {
+            ""
+        };
+        let size = legend.height;
+        let rotation = -i32::from(legend.rotation);
+        writeln!(
+            self,
+            "  (gr_text {} (at {} {rotation}) (layer \"{layer}\") (effects (font (size {size:.6} {size:.6}) (thickness {:.6})){mirror}))",
+            quote(&legend.text),
+            position(legend.at),
+            size * 0.15,
+        )
     }
 
     fn footprint(&mut self, part: &Package, nets: &Nets<'_>) -> fmt::Result {
@@ -228,6 +259,9 @@ impl BoardFile {
             self.write_str("    (attr through_hole)\n")?;
         } else if part.pads.iter().any(|pad| pad.kind == "smd") {
             self.write_str("    (attr smd)\n")?;
+        }
+        for graphic in &part.graphics {
+            self.graphic(graphic)?;
         }
         for pad in &part.pads {
             self.pad(pad, rotation, nets)?;

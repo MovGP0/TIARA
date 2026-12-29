@@ -74,6 +74,11 @@ impl Source {
         geometry(&root).map_err(error)
     }
 
+    pub(super) fn board_graphics(&self) -> Result<Vec<tiara_parts::FootprintGraphic>> {
+        let root = parse(self.text().as_bytes(), "footprint").map_err(error)?;
+        tiara_format_kicad_footprint::geometry::board_graphics(&root).map_err(error)
+    }
+
     fn replacement(
         mut self,
         revision: usize,

@@ -232,20 +232,18 @@ enum Load {
 impl Store {
     /// Snapshot one standalone footprint. Board instances carry absolute pad
     /// angles, so they cannot be substituted for an unplaced package.
-    pub(super) fn board_footprint(&self, name: &str) -> Result<tiara_parts::Footprint, String> {
+    pub(super) fn board_footprint(&self, name: &str) -> Result<pcb_footprints::Module, String> {
         let catalogue = self.get()?;
         let item = catalogue.item(catalogue.footprint(name)?)?.clone();
         drop(catalogue);
-        match item.asset {
-            Asset::Footprint(footprint)
-                if item
-                    .footprint_source
-                    .as_ref()
-                    .is_some_and(|source| !source.board()) =>
-            {
-                Ok(footprint)
+        match (item.asset, item.footprint_source) {
+            (Asset::Footprint(footprint), Some(source)) if !source.board() => {
+                Ok(pcb_footprints::Module {
+                    footprint,
+                    graphics: source.board_graphics()?,
+                })
             }
-            Asset::UnavailableFootprint(info) => Err(info.reason),
+            (Asset::UnavailableFootprint(info), _) => Err(info.reason),
             _ => Err(format!("Choose a standalone KiCad footprint for {name}.")),
         }
     }

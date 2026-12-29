@@ -6,8 +6,10 @@ use std::collections::{BTreeMap, BTreeSet};
 mod checks;
 mod fpl;
 mod geometry;
+mod graphics;
 mod handoff;
 mod kicad;
+mod legend;
 mod placement;
 mod routing;
 mod rules;
@@ -16,6 +18,8 @@ mod tests;
 mod topola;
 
 pub use fpl::{Face, FplSource, Stack, fpl_footprint};
+pub use graphics::{MAX_GRAPHIC_POINTS, MAX_GRAPHICS};
+pub use legend::{Legend, LegendLayer};
 pub use rules::{BoardTemplate, Layer, NetClass, NetRule, Rules};
 pub use topola::Topola;
 
@@ -34,6 +38,8 @@ pub struct Layout {
     pub rules: Rules,
     pub parts: Vec<Package>,
     pub tracks: Vec<Track>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub legends: Vec<Legend>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
@@ -47,6 +53,9 @@ pub struct Package {
     pub at: Option<Point>,
     pub rotation: u16,
     pub pads: Vec<Land>,
+    /// Artwork in the same footprint-local axes as the pads.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub graphics: Vec<tiara_parts::FootprintGraphic>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
@@ -109,6 +118,13 @@ pub enum Edit {
     Reshape {
         index: usize,
         points: Vec<Point>,
+    },
+    Legend {
+        index: Option<usize>,
+        legend: Legend,
+    },
+    RemoveLegend {
+        index: usize,
     },
     #[serde(deserialize_with = "empty_edit")]
     ClearTracks,
@@ -234,9 +250,11 @@ impl Layout {
         if !dimensions([self.width, self.height]) {
             return Err("Board dimensions must be positive and at most 2000 mm.".into());
         }
+        self.validate_legends([self.width, self.height])?;
         let mut refs = BTreeSet::new();
         let mut nets = BTreeSet::new();
         let mut shapes = 0;
+        let mut artwork = graphics::Counts::default();
         for package in &self.parts {
             if let Some(source) = &package.fpl {
                 source.validate()?;
@@ -258,6 +276,7 @@ impl Layout {
             if shapes > MAX_SHAPES {
                 return Err("Too many pads for this PCB editor.".into());
             }
+            artwork.validate(package)?;
             let mut owners = BTreeMap::new();
             for pad in &package.pads {
                 pad.validate()
@@ -331,6 +350,7 @@ impl Layout {
                 if !dimensions([*width, *height]) {
                     return Err("Board dimensions must be positive and at most 2000 mm.".into());
                 }
+                self.validate_legends([*width, *height])?;
                 self.width = *width;
                 self.height = *height;
             }
@@ -343,6 +363,8 @@ impl Layout {
             }
             Edit::Rules { rules, resize } => self.apply_rules(rules, *resize)?,
             Edit::Reshape { index, points } => routing::reshape(self, *index, points)?,
+            Edit::Legend { index, legend } => self.set_legend(*index, legend)?,
+            Edit::RemoveLegend { index } => self.remove_legend(*index)?,
             Edit::RemoveTrack { index } => {
                 if *index >= self.tracks.len() {
                     return Err("Unknown PCB track.".into());

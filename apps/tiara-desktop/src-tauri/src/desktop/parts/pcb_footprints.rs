@@ -4,12 +4,32 @@ use super::{Asset, BTreeMap, BTreeSet, Footprint, Path, Serialize, Store};
 use std::sync::Arc;
 use tiara_circuit::pcb::{Board, Component};
 use tiara_core::pcb_design::{FplSource, Layout, fpl_footprint};
+use tiara_format_kicad_footprint::{
+    FootprintMapper, codec::FootprintRecord, geometry::board_graphics,
+};
+use tiara_format_ports::ImportMapper;
+use tiara_parts::FootprintGraphic;
 
 mod files;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod tests;
 
 type Model = Result<Arc<Footprint>, String>;
+
+pub(in crate::desktop) struct Module {
+    pub footprint: Footprint,
+    pub graphics: Vec<FootprintGraphic>,
+}
+
+impl Module {
+    pub(in crate::desktop) fn read(bytes: &[u8]) -> std::io::Result<Self> {
+        let root = tiara_kicad_sexpr::parse(bytes, "footprint")?;
+        Ok(Self {
+            footprint: FootprintMapper.to_model(&FootprintRecord::read(&root)?)?,
+            graphics: board_graphics(&root)?,
+        })
+    }
+}
 
 #[derive(Clone)]
 struct Record {
@@ -25,6 +45,7 @@ pub(in crate::desktop) struct Choice {
 
 pub(in crate::desktop) struct Assignment {
     selected: Model,
+    graphics: Vec<FootprintGraphic>,
     source: Option<FplSource>,
     module: Option<String>,
     records: Vec<Record>,
@@ -75,8 +96,13 @@ impl Assignment {
         }
     }
 
-    pub(in crate::desktop) fn use_module(&mut self, model: Footprint, file: &Path) {
-        self.selected = Ok(Arc::new(model));
+    pub(in crate::desktop) fn graphics(&self) -> &[FootprintGraphic] {
+        &self.graphics
+    }
+
+    pub(in crate::desktop) fn use_module(&mut self, model: Module, file: &Path) {
+        self.selected = Ok(Arc::new(model.footprint));
+        self.graphics = model.graphics;
         self.source = None;
         self.module = file
             .file_name()
@@ -88,15 +114,26 @@ impl Assignment {
         let record = self.records.get(id).ok_or("Unknown FPL record.")?;
         let model = record.model.clone()?;
         self.selected = Ok(model);
+        self.graphics.clear();
         self.source = Some(record.source.clone());
         self.module = None;
         self.issue = None;
         Ok(())
     }
 
-    fn new(name: &str, fallback: Model, records: Vec<Record>, problem: Option<String>) -> Self {
+    fn new(
+        name: &str,
+        fallback: Result<Module, String>,
+        records: Vec<Record>,
+        problem: Option<String>,
+    ) -> Self {
+        let (selected, graphics) = match fallback {
+            Ok(module) => (Ok(Arc::new(module.footprint)), module.graphics),
+            Err(error) => (Err(error), Vec::new()),
+        };
         let mut result = Self {
-            selected: fallback,
+            selected,
+            graphics,
             source: None,
             module: None,
             records,
@@ -117,6 +154,7 @@ impl Assignment {
                 format!("{}: {why}", label(&first.source))
             } else {
                 result.selected = first.model.clone();
+                result.graphics.clear();
                 result.source = Some(first.source.clone());
                 return result;
             }
@@ -191,7 +229,7 @@ pub(in crate::desktop) fn resolve<'a>(
     }
     let mut assignments = BTreeMap::new();
     for (name, parts) in groups {
-        let fallback = store.board_footprint(name).map(Arc::new);
+        let fallback = store.board_footprint(name);
         let mut records = Vec::new();
         let problem = if let Some((library, leaf)) = reference(name) {
             for entry in &index[&leaf.to_ascii_lowercase()] {

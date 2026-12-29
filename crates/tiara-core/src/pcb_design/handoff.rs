@@ -49,6 +49,7 @@ impl Layout {
                 at: None,
                 rotation: 0,
                 pads,
+                graphics: Vec::new(),
             });
         }
         let layout = Self {
@@ -57,6 +58,7 @@ impl Layout {
             rules: super::Rules::default(),
             parts,
             tracks: Vec::new(),
+            legends: Vec::new(),
         };
         layout.validate()?;
         Ok(layout)

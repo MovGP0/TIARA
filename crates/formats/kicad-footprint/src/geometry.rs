@@ -25,6 +25,38 @@ pub struct Geometry {
     warnings: Vec<String>,
 }
 
+/// Extract only silk and fabrication drawings. Unrelated preview geometry
+/// (for example a courtyard or zone) cannot change electrical assignment.
+///
+/// # Errors
+/// Rejects invalid geometry and fills the board would lose on export.
+pub fn board_graphics(root: &Node) -> Result<Vec<tiara_parts::FootprintGraphic>> {
+    if root.at(0) != Some("footprint") || root.items().len() > 32_768 {
+        return Err(invalid("Expected a bounded footprint definition"));
+    }
+    let mut graphics = Vec::new();
+    for node in root.items().iter().skip(2) {
+        if !matches!(
+            node.at(0),
+            Some("fp_line" | "fp_arc" | "fp_rect" | "fp_circle" | "fp_poly" | "fp_curve")
+        ) || !matches!(
+            node.value("layer"),
+            Some("F.Fab" | "B.Fab" | "F.SilkS" | "B.SilkS")
+        ) {
+            continue;
+        }
+        if let Some(fill) = node.child("fill")
+            && !matches!(fill.at(1), Some("none" | "no" | "yes" | "solid"))
+        {
+            return Err(invalid(
+                "Only plain or solid footprint graphics can be transferred to PCB Design",
+            ));
+        }
+        graphics.push(drawing::graphic(node)?);
+    }
+    Ok(graphics)
+}
+
 #[derive(Debug, Clone, Serialize)]
 struct Group {
     name: String,

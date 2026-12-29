@@ -1,12 +1,16 @@
 import { memo, useId, useRef, useState, type PointerEvent } from "react";
 import { padBounds, rotate, snap, xy } from "./geometry";
 import { defaults, trackWidth } from "./rules";
+import { LegendObjects, textLayers, type CanvasText, type Visibility } from "./Legends";
+import { LegendGraphic } from "./LegendGraphic";
+import { PackageArtwork } from "./PackageArtwork";
 import type { Land, Layer, Layout, Package, Point, Proposal } from "./types";
 
-export type Tool = "select" | "place" | "route";
+export type Tool = "select" | "place" | "route" | "text";
 interface Props
 {
   layout: Layout;
+  boardText: CanvasText;
   proposal?: Proposal | null;
   accepted: Set<string>;
   layer: Layer;
@@ -73,8 +77,8 @@ const Copper = memo(function Copper({ layout: { tracks }, net, layer, tool, trac
   </>;
 });
 
-const PackageGraphic = memo(function PackageGraphic({ part, at, active, extent, tool, net, layer, onPart, onPad }:
-  Pick<Props, "tool" | "net" | "layer" | "onPart" | "onPad"> & { part: Package; at: Point | null; active: boolean; extent: number })
+const PackageGraphic = memo(function PackageGraphic({ part, at, active, extent, tool, net, layer, visible, onPart, onPad }:
+  Pick<Props, "tool" | "net" | "layer" | "onPart" | "onPad"> & { part: Package; at: Point | null; active: boolean; extent: number; visible: Visibility })
 {
   if (!at) { return null; }
   const bounds = padBounds(part);
@@ -87,6 +91,11 @@ const PackageGraphic = memo(function PackageGraphic({ part, at, active, extent, 
       strokeDasharray={active ? "4 3" : undefined} vectorEffect="non-scaling-stroke" />
     <text x={bounds.x + bounds.width / 2} y={bounds.y - 0.55} textAnchor="middle" fill="#e7fff5"
       fontSize={Math.min(1.7, extent * 0.027)}>{part.reference}</text>
+    {!!part.graphics?.length && <g transform={"rotate(" + part.rotation + ")"} pointerEvents="none">
+      {textLayers.map(side => visible[side] && <g key={side} data-text-layer={side}>
+        <PackageArtwork part={part} layer={side} />
+      </g>)}
+    </g>}
     {part.pads.map((pad, index) => <Pad key={index} part={part} pad={pad} layer={layer} highlight={!!net && pad.net === net} onPad={onPad} />)}
   </g>;
 });
@@ -101,7 +110,7 @@ const ProposedCopper = memo(function ProposedCopper({ proposal, net, accepted }:
     </polyline>)}</>;
 });
 
-export function Canvas({ layout, proposal, accepted, selected, tool, net, layer, track, draft, endPad, busy, onPart, onPad, onTrack, onPoint, onMove }: Props)
+export function Canvas({ layout, boardText, proposal, accepted, selected, tool, net, layer, track, draft, endPad, busy, onPart, onPad, onTrack, onPoint, onMove }: Props)
 {
   const { width, height, parts } = layout;
   const rules = layout.rules ?? defaults;
@@ -168,7 +177,7 @@ export function Canvas({ layout, proposal, accepted, selected, tool, net, layer,
       onClickCapture={event =>
       {
         if (busy || proposal || ignoreClick.current) { event.stopPropagation(); }
-        else if (tool === "place") { event.stopPropagation(); onPoint(point(event)); }
+        else if (tool === "place" || tool === "text") { event.stopPropagation(); onPoint(point(event)); }
       }}
       onClick={event => onPoint(point(event))}>
       <defs><pattern id={grid} x={-spacing / 2} y={-spacing / 2} width={spacing} height={spacing} patternUnits="userSpaceOnUse">
@@ -178,9 +187,13 @@ export function Canvas({ layout, proposal, accepted, selected, tool, net, layer,
       <rect width={width} height={height} fill={"url(#" + grid + ")"} />
       <Copper layout={layout} net={net} layer={layer} track={track} tool={tool} onTrack={onTrack} />
       <ProposedCopper proposal={proposal} net={net} accepted={accepted} />
-      {parts.map(part => <PackageGraphic key={part.reference} part={part} extent={extent} net={net} layer={layer} tool={tool}
+      {parts.map(part => <PackageGraphic key={part.reference} part={part} extent={extent} net={net} layer={layer} tool={tool} visible={boardText.visible}
         at={part === preview?.part ? preview.at : tool === "place" && selected === part && cursor ? cursor : part.at}
         active={selected === part || preview?.part === part} onPart={onPart} onPad={onPad} />)}
+      <LegendObjects {...boardText} />
+      {boardText.placing && cursor && <g data-text-preview="" data-text-layer={boardText.placing.legend.layer} pointerEvents="none">
+        <LegendGraphic legend={{ ...boardText.placing.legend, at: cursor }} />
+      </g>}
       {!!draft.length && <polyline points={(endpoint ? [...draft, endpoint] : draft).join(" ")} stroke="#ffe879" strokeWidth={trackWidth(rules, net)}
         strokeDasharray="0.5 0.3" fill="none" pointerEvents="none" />}
     </svg>

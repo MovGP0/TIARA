@@ -1,9 +1,9 @@
 use super::{
-    Action, AtomicU64, BoardSource, Design, Edit, Import, Layout, Ordering, PackageStatus, Path,
-    PathBuf, Session, Setup, Source, Template, View, parts, project, settings, with_workspace,
+    Action, AtomicU64, BoardSource, Design, Edit, Layout, Ordering, PackageStatus, Path, PathBuf,
+    Session, Setup, Source, Template, View, parts, project, settings, with_workspace,
 };
 use crate::desktop::EditorState;
-use tiara_format_kicad_footprint::Footprints;
+use tiara_core::pcb_design::{MAX_GRAPHIC_POINTS, MAX_GRAPHICS};
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
@@ -89,17 +89,19 @@ impl Session {
             Action::Footprint { name } => {
                 let file = selected()?;
                 project::check_extension(file, "kicad_mod")?;
-                let footprint = Footprints
-                    .import(&project::read(file)?)
+                let module = parts::pcb_footprints::Module::read(&project::read(file)?)
                     .map_err(|why| format!("Invalid footprint: {why}"))?;
                 let leaf = name.rsplit(':').next().unwrap_or_default();
-                if footprint.name != leaf && footprint.name != name {
-                    return Err(format!("Expected {name}, selected {}.", footprint.name));
+                if module.footprint.name != leaf && module.footprint.name != name {
+                    return Err(format!(
+                        "Expected {name}, selected {}.",
+                        module.footprint.name
+                    ));
                 }
                 self.footprints
                     .get_mut(&name)
                     .ok_or("Unknown PCB footprint.")?
-                    .use_module(footprint, file);
+                    .use_module(module, file);
             }
             Action::SelectFootprint { name, id } => {
                 self.footprints
@@ -193,9 +195,7 @@ impl Session {
                         .cloned()
                         .map_err(|why| format!("{why} Select the matching .kicad_mod file."))
                 })?;
-            for package in &mut layout.parts {
-                package.fpl = self.footprints[&package.footprint].source().cloned();
-            }
+            self.attach_artwork(&mut layout)?;
             if setup.template {
                 self.template
                     .as_ref()
@@ -220,6 +220,27 @@ impl Session {
         self.setup = setup;
         self.design = Some(design);
         Ok(())
+    }
+
+    // Bound repeated packages before cloning any large library drawings.
+    fn attach_artwork(&self, layout: &mut Layout) -> Result<(), String> {
+        let mut shapes = MAX_GRAPHICS;
+        let mut points = MAX_GRAPHIC_POINTS;
+        for package in &mut layout.parts {
+            let assignment = &self.footprints[&package.footprint];
+            package.fpl = assignment.source().cloned();
+            let ink = assignment.graphics();
+            shapes = shapes
+                .checked_sub(ink.len())
+                .ok_or("Too many PCB footprint graphics.")?;
+            for item in ink {
+                points = points
+                    .checked_sub(item.drawing.points.len())
+                    .ok_or("Too many PCB footprint vertices.")?;
+            }
+            package.graphics = ink.to_vec();
+        }
+        layout.validate()
     }
 
     fn save_template(&mut self, path: &Path, state: &EditorState<'_>) -> Result<String, String> {
@@ -285,7 +306,7 @@ impl Session {
                 ""
             };
             format!(
-                "Exported {}. Verify clearances and finish the board in KiCad. Package artwork, models and custom manufacturing rules are omitted.{apertures}",
+                "Exported {}. Verify clearances and finish the board in KiCad. Library text, models, FPL artwork and custom manufacturing rules are omitted.{apertures}",
                 file.display()
             )
         } else {

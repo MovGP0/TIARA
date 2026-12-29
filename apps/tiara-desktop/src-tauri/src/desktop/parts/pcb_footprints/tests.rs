@@ -4,6 +4,46 @@ use std::fs;
 
 type Test = Result<(), Box<dyn std::error::Error>>;
 
+#[test]
+fn selected_module_retains_only_fabrication_and_silk_and_clears_on_fpl_switch() -> Test {
+    let temp = tempfile::tempdir()?;
+    let store = Store::new(temp.path().join("db"));
+    // Match the native picker, including the verbatim path prefix on Windows.
+    let folder = temp.path().canonicalize()?.join("Sockets.pretty");
+    fs::create_dir(&folder)?;
+    let path = folder.join("Pair.kicad_mod");
+    let module = br#"(footprint "Pair" (layer "F.Cu")
+        (fp_circle (center 0 0) (end 1 0) (width 0.1) (layer "B.Fab"))
+        (fp_line (start 0 -2) (end 0 2) (width 0.3) (layer "B.SilkS"))
+        (fp_rect (start -2 -1) (end 2 1) (width 0.2) (layer "B.CrtYd"))
+        (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu"))
+        (pad "2" smd rect (at 2 0) (size 1 1) (layers "F.Cu")))"#;
+    fs::write(&path, module)?;
+    store.import(&folder, None)?;
+    let file = temp.path().join("Parts.FpL");
+    example(&file)?;
+    store.import(&file, None)?;
+    let mut rows = resolve(
+        &board(&["Sockets:Pair", "Pair"]),
+        std::iter::empty(),
+        &store,
+    )?;
+    let ink = rows["Sockets:Pair"].graphics().to_vec();
+    assert_eq!(ink.len(), 2);
+    assert_eq!(
+        (ink[0].layer.as_str(), ink[1].layer.as_str()),
+        ("B.Fab", "B.SilkS")
+    );
+    let pair = rows.get_mut("Pair").ok_or("no assignment")?;
+    assert!(pair.source().is_some() && pair.graphics().is_empty());
+    pair.use_module(Module::read(module)?, &path);
+    assert_eq!(pair.graphics(), ink);
+    assert!(pair.source().is_none());
+    pair.select(0)?;
+    assert!(pair.source().is_some() && pair.graphics().is_empty());
+    Ok(())
+}
+
 fn board(names: &[&str]) -> Board {
     let parts = names
         .iter()

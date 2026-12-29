@@ -1,7 +1,8 @@
-use super::{Land, Layout, Package};
+use super::{Land, Layout, Legend, LegendLayer, Package};
 use crate::pcb_design::Track;
 use std::fs;
 use std::process::Command;
+use tiara_parts::{FootprintDrawing, FootprintGraphic};
 
 fn sample() -> Layout {
     let through = Land {
@@ -42,6 +43,14 @@ fn sample() -> Layout {
         ..through.clone()
     };
     Layout {
+        legends: vec![Legend {
+            text: "REV A".into(),
+            at: [35.0, 10.0],
+            layer: LegendLayer::BackSilk,
+            height: 1.0,
+            rotation: 30,
+            mirrored: true,
+        }],
         rules: crate::pcb_design::Rules::default(),
         width: 50.0,
         height: 40.0,
@@ -50,6 +59,17 @@ fn sample() -> Layout {
             value: "10 k".into(),
             footprint: "Bench:Socket".into(),
             fpl: None,
+            graphics: vec![FootprintGraphic {
+                layer: "F.Fab".into(),
+                drawing: FootprintDrawing {
+                    kind: "poly".into(),
+                    points: vec![[-4., 0.], [-3., 0.], [-2., 1.], [-3., 2.], [-4., 2.]],
+                    arcs: vec![1],
+                    width: 0.1,
+                    fill: true,
+                    dash: "solid".into(),
+                },
+            }],
             at: Some([10.0, 20.0]),
             rotation: 90,
             pads: vec![through, surface, hole],

@@ -11,6 +11,26 @@ pub mod remote;
 pub use functions::{PinFunction, select_function};
 pub use pad_check::{PadCheck, PadGroup};
 
+/// One layer of package-local artwork. Dimensions are in millimetres.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FootprintGraphic {
+    pub layer: String,
+    pub drawing: FootprintDrawing,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FootprintDrawing {
+    pub kind: String,
+    pub points: Vec<[f64; 2]>,
+    /// Start indices of arc triples in polygon vertex order.
+    pub arcs: Vec<usize>,
+    pub width: f64,
+    pub fill: bool,
+    pub dash: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Field {
     pub name: String,

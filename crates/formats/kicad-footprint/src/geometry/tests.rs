@@ -7,6 +7,24 @@ fn read(text: &str) -> Result<Geometry> {
 }
 
 #[test]
+fn retain_board_ink_without_changing_unrelated_layers_or_hatching() -> Result<()> {
+    let module = "(footprint Demo (layer F.Cu)
+      (fp_line (start 0 0) (end 3 2) (width 0.1) (layer F.SilkS))
+      (fp_rect (start -2 -1) (end 2 1) (stroke (width 0.1) (type dash)) (fill solid) (layer B.Fab))
+      (fp_circle (center 0 0) (end 1 0) (width 0.2) (fill hatch) (layer F.CrtYd))
+      (fp_line (start 5 5) (end 6 6) (width 1) (layer F.Cu)))";
+    let ink = board_graphics(&parse(module.as_bytes(), "footprint")?)?;
+    assert_eq!(ink.len(), 2);
+    assert_eq!(ink[0].layer, "F.SilkS");
+    assert_eq!(ink[1].layer, "B.Fab");
+    assert_eq!(ink[1].drawing.dash, "dash");
+    assert!(ink[1].drawing.fill);
+    let hatch = module.replace("F.CrtYd", "F.Fab");
+    assert!(board_graphics(&parse(hatch.as_bytes(), "footprint")?).is_err());
+    Ok(())
+}
+
+#[test]
 fn incomplete_or_custom_stacks_still_warn_in_preview() -> Result<()> {
     let source = r#"(footprint Demo (layer F.Cu)
       (pad "1" thru_hole circle (at 0 0) (size 2 2) (drill 1) (layers "*.Cu")

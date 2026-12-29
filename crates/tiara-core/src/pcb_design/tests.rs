@@ -7,6 +7,7 @@ fn part(reference: &str, at: Point, net: &str) -> Package {
         value: "1k".into(),
         footprint: "Fixture:Contact".into(),
         fpl: None,
+        graphics: Vec::new(),
         at: Some(at),
         rotation: 0,
         pads: vec![Land {
@@ -32,6 +33,7 @@ pub(super) fn pair() -> Layout {
         height: 12.0,
         parts: vec![part("R1", [2.0, 6.0], "A"), part("R2", [18.0, 6.0], "A")],
         tracks: Vec::new(),
+        legends: Vec::new(),
     }
 }
 

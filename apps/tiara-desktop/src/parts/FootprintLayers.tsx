@@ -24,7 +24,7 @@ function polygon(path:Point[], arcs?:number[])
   return d + "Z";
 }
 
-function Mark({drawing,margin=0}:{drawing:Drawing; margin?:number})
+export function Mark({drawing,margin=0}:{drawing:Drawing; margin?:number})
 {
   const {kind, points:p, width, fill, dash} = drawing;
   const [a,b,c,d] = p;
@@ -32,7 +32,9 @@ function Mark({drawing,margin=0}:{drawing:Drawing; margin?:number})
   const props = { fill: fill ? "currentColor" : "none", stroke: "currentColor", strokeWidth:weight,
     strokeLinecap:"round",strokeLinejoin:"round",
     strokeDasharray:dash === "dash" ? [6*weight,3*weight].join(" ")
-      : dash === "dot" ? [weight,2*weight].join(" ") : undefined } as const;
+      : dash === "dot" ? [weight,2*weight].join(" ")
+      : dash === "dash_dot" ? [6,3,1,3].map(n => n*weight).join(" ")
+      : dash === "dash_dot_dot" ? [6,3,1,3,1,3].map(n => n*weight).join(" ") : undefined } as const;
   switch (kind)
   {
     case "arc": return <path {...props} fill="none" d={arcPath(a,b,c)} />;

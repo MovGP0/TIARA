@@ -52,7 +52,7 @@ fn index(reader: impl Read) -> Result<Index, String> {
         serde_json::from_slice(&line).map_err(|why| format!("Invalid PCB project: {why}"))?;
     if !matches!(
         (header.format.as_str(), header.startup),
-        ("TIARA-PCB-1", None) | ("TIARA-PCB-2", Some(_))
+        ("TIARA-PCB-1", None) | ("TIARA-PCB-2" | "TIARA-PCB-3", Some(_))
     ) || header.schematic.trim().is_empty()
     {
         return Err("Unsupported TIARA PCB project version or missing schematic name.".into());
@@ -221,7 +221,13 @@ pub(super) fn encode(
 
 fn serialize(stem: &str, layout: &Layout, startup: Startup) -> Result<Vec<u8>, String> {
     let header = Index {
-        format: "TIARA-PCB-2".into(),
+        // Keep plain electrical boards readable by version 2 editors.
+        format: if has_artwork(layout) {
+            "TIARA-PCB-3"
+        } else {
+            "TIARA-PCB-2"
+        }
+        .into(),
         schematic: stem.to_owned(),
         startup: Some(startup),
     };
@@ -266,6 +272,7 @@ impl From<LegacyLayout> for Layout {
             width: old.width,
             height: old.height,
             parts: old.parts,
+            legends: Vec::new(),
             rules: Rules::default(),
             tracks: old
                 .tracks
@@ -279,6 +286,10 @@ impl From<LegacyLayout> for Layout {
                 .collect(),
         }
     }
+}
+
+fn has_artwork(layout: &Layout) -> bool {
+    !layout.legends.is_empty() || layout.parts.iter().any(|part| !part.graphics.is_empty())
 }
 
 fn parse(bytes: &[u8]) -> Result<(Index, Layout), String> {
@@ -299,6 +310,9 @@ fn parse(bytes: &[u8]) -> Result<(Index, Layout), String> {
         serde_json::from_slice::<LegacyLayout>(body).map(Layout::from)
     }
     .map_err(|e| format!("Invalid board layout: {e}"))?;
+    if (header.format == "TIARA-PCB-3") != has_artwork(&layout) {
+        return Err("Board artwork does not match the PCB project version.".into());
+    }
     Ok((header, layout))
 }
 

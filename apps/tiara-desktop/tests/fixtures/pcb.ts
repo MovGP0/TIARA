@@ -27,7 +27,7 @@ function fixture(): Layout
 }
 
 type Scenario = "ready" | "macro" | "empty" | "stale" | "catalog" | "many" | "rules" | "tracks"
-  | "topola" | "topola-error" | "topola-back" | "topola-limit";
+  | "topola" | "topola-error" | "topola-back" | "topola-limit" | "artwork";
 
 export async function setup(page: Page, scenario: Scenario = "ready")
 {
@@ -47,6 +47,25 @@ export async function setup(page: Page, scenario: Scenario = "ready")
     footprints: [{ name: "Connector:Header_1x02", ready: true }, { name: "Passive:R_1206", ready: false }],
   };
   if (scenario === "tracks") { layout.tracks = structuredClone(routes); }
+  if (scenario === "artwork")
+  {
+    layout.parts[2].graphics = [
+      { layer: "F.Fab", drawing: { kind: "rect", points: [[-1.6, -0.8], [1.6, 0.8]], width: 0.1, fill: false, dash: "solid" } },
+      { layer: "F.SilkS", drawing: { kind: "line", points: [[-1, -1.1], [1, -1.1]], width: 0.15, fill: false, dash: "solid" } },
+    ];
+    layout.rules = { layers: 2, clearance: 0.2, grid: 0.25, width: 0.25, classes: [], nets: [] };
+    layout.tracks = [
+      ...structuredClone(routes.slice(0, 4)),
+      { net: "GND", layer: "back", width: 0.25, points: [[5, 14], [9, 18], [41, 18]] },
+      { net: "GND", layer: "back", width: 0.25, points: [[41, 18], [45, 14]] },
+    ];
+    layout.legends = [
+      { text: "Front silk", layer: "frontSilk", at: [12, 3], height: 1.8, rotation: 0, mirrored: false },
+      { text: "Back silk", layer: "backSilk", at: [12, 22], height: 1.8, rotation: 0, mirrored: true },
+      { text: "Front assembly", layer: "frontAssembly", at: [36, 3], height: 1.5, rotation: 0, mirrored: false },
+      { text: "Back assembly", layer: "backAssembly", at: [36, 22], height: 1.5, rotation: 0, mirrored: true },
+    ];
+  }
   if (scenario.startsWith("topola"))
   {
     view.topolaAvailable = true;
@@ -188,6 +207,15 @@ export async function setup(page: Page, scenario: Scenario = "ready")
             const board = structuredClone(state.layout!);
             switch (edit.kind)
             {
+              case "legend":
+                if (!edit.legend.text.trim() || edit.legend.at[0] > board.width || edit.legend.at[1] > board.height)
+                {
+                  throw new Error("Invalid board text or position.");
+                }
+                board.legends ??= [];
+                board.legends[edit.index ?? board.legends.length] = edit.legend;
+                break;
+              case "removeLegend": board.legends!.splice(edit.index, 1); break;
               case "place": Object.assign(board.parts.find(part => part.reference === edit.reference)!, { at: edit.at, rotation: edit.rotation }); break;
               case "resize":
                 if (edit.width < 47) { throw new Error("J2 would fall outside the board."); }

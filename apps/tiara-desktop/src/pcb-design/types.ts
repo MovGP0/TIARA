@@ -8,6 +8,7 @@ export interface Land
 export interface Package
 {
   reference: string; value: string; footprint: string; at: Point | null; rotation: number; pads: Land[];
+  graphics?: import("../parts/footprintDrawing").Geometry["graphics"];
   fpl?: { origin: "installation" | "catalog" | "session"; library: string; record: number } | null;
 }
 export interface Rules
@@ -20,8 +21,18 @@ export interface Rules
   nets: { net: string; class: string | null; width: number | null }[];
 }
 export type Layer = "front" | "back";
+export type LegendLayer = "frontSilk" | "backSilk" | "frontAssembly" | "backAssembly";
+export interface Legend
+{
+  text: string;
+  at: Point;
+  layer: LegendLayer;
+  height: number;
+  rotation: number;
+  mirrored: boolean;
+}
 export interface Track { net: string; width: number; points: Point[]; layer?: Layer }
-export interface Layout { width: number; height: number; parts: Package[]; tracks: Track[]; rules?: Rules }
+export interface Layout { width: number; height: number; parts: Package[]; tracks: Track[]; rules?: Rules; legends?: Legend[] }
 export interface Setup
 {
   width: number; height: number; unit: "mm" | "inch"; template: boolean; autoPlace: boolean; autoRoute: boolean;
@@ -62,6 +73,8 @@ export interface PcbView
 }
 
 export type Edit =
+  | { kind: "legend"; index: number | null; legend: Legend }
+  | { kind: "removeLegend"; index: number }
   | { kind: "place"; reference: string; at: Point | null; rotation: number }
   | { kind: "autoPlace" | "autoRoute" | "clearTracks" }
   | { kind: "route"; net: string; points: Point[] }

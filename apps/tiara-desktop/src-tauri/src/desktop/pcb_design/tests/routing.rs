@@ -7,6 +7,7 @@ fn contact(reference: &str, at: Point, net: Option<&str>) -> Package {
         value: String::new(),
         footprint: "Test:Contact".into(),
         fpl: None,
+        graphics: Vec::new(),
         at: Some(at),
         rotation: 0,
         pads: vec![Land {
@@ -25,7 +26,7 @@ fn contact(reference: &str, at: Point, net: Option<&str>) -> Package {
     }
 }
 
-fn board() -> Layout {
+pub(super) fn board() -> Layout {
     Layout {
         width: 30.,
         height: 20.,
@@ -46,6 +47,7 @@ fn board() -> Layout {
             contact("X1", [15., 9.85], None),
         ],
         tracks: Vec::new(),
+        legends: Vec::new(),
     }
 }
 

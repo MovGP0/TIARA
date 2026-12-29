@@ -1,5 +1,6 @@
 use super::*;
 use tiara_format_kicad_footprint::Footprints;
+use tiara_format_ports::Import;
 
 pub(super) fn linked(dir: &Path) -> Test<Session> {
     let path = dir.join("circuit.tsm");

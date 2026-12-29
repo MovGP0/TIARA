@@ -1,0 +1,31 @@
+.workbench-dialog.pcb-text-dialog { width: min(440px, calc(100vw - 28px)); font-size: 12px; }
+.pcb-text-dialog > form { display: flex; flex-direction: column; max-height: calc(100dvh - 42px); }
+.pcb-text-dialog .dialog-fields { min-height: 0; overflow: auto; display: grid; gap: 14px; }
+.pcb-text-dialog :is(header, footer, .dialog-error) { flex-shrink: 0; }
+.pcb-text-dialog .dialog-error { overflow: auto; max-height: 62px; overflow-wrap: anywhere; }
+.pcb-text-dialog label { display: grid; gap: 5px; flex: 1; min-width: 0; }
+.pcb-text-dialog :is(select,input:not([type=checkbox],[type=radio])) {
+  color: var(--text); background: var(--sheet); border: 1px solid var(--line); padding: 6px; border-radius: 4px;
+  font: inherit; width: 100%; min-width: 0; box-sizing: border-box;
+}
+.pcb-text-dialog fieldset fieldset { border-radius: 6px; border: 1px solid var(--line); padding: 12px; min-width: 0; margin: 0; }
+.pcb-text-dialog fieldset legend { font-weight: 600; padding: 0 5px; }
+.pcb-text-dialog .pcb-text-check, .pcb-text-layers label { display: flex; align-items: center; gap: 6px; }
+.pcb-text-dialog input:is([type=checkbox],[type=radio]), .pcb-inspector .pcb-text-layers input[type=checkbox] {
+  margin: 0; width: auto; accent-color: var(--accent);
+}
+.pcb-text-dialog .pcb-row + .pcb-row { margin-top: 12px; }
+.pcb-text-dialog small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
+.pcb-text-layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px 4px; font-size: 11.5px; margin-bottom: 12px; }
+.pcb-text-inspector .pcb-row, .pcb-text-placement .pcb-row { flex-wrap: wrap; }
+.pcb-text-inspector .pcb-row button { flex: 1; }
+.pcb-text-placement p { font-weight: 600; overflow-wrap: anywhere; }
+.pcb-svg.text { cursor: crosshair; }
+.pcb-svg.select [data-legend] { cursor: pointer; }
+.pcb-svg [data-text-layer=frontSilk] { color: #fffce9; }
+.pcb-svg [data-text-layer=backSilk] { color: #97d8ff; }
+.pcb-svg [data-text-layer=frontAssembly] { color: #ffc687; }
+.pcb-svg [data-text-layer=backAssembly] { color: #e4b4ff; }
+.pcb-svg [data-legend][data-active=true], .pcb-svg.select [data-legend]:hover { color: #ffea80; }
+.pcb-svg [data-text-preview] { opacity: 0.85; }
+.pcb-legend-list[pointer-events=none] { opacity: 0.35; }

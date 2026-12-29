@@ -11,6 +11,7 @@ use tiara_core::macro_file;
 use tiara_format_ports::Export;
 
 mod autosave;
+mod legends;
 mod migration;
 mod routing;
 mod templates;
@@ -116,7 +117,14 @@ fn pcb_design_ipc_owns_the_layout_and_saves_verified_connections() -> Test {
     let setup = schematic.with_extension("json");
     let board = schematic.with_extension("tpc");
     let package = dir.path().join("R_0805.kicad_mod");
-    fs::write(&package, MODULE)?;
+    let ink = r#"
+        (fp_rect (start -1.6 -0.8) (end 1.6 0.8) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab"))
+        (fp_line (start -1 -1.1) (end 1 -1.1) (width 0.15) (layer "F.SilkS"))
+        (fp_circle (center 0 0) (end 2 0) (width 0.2) (layer "F.CrtYd"))"#;
+    let body = MODULE
+        .strip_suffix(')')
+        .ok_or("missing footprint terminator")?;
+    fs::write(&package, format!("{body}{ink})"))?;
     fs::write(&board, template()?)?;
     fs::copy(&board, dir.path().join("backup-autosave.tpc"))?;
     let fixture = crate::desktop::pcb_export::tests::pcb_project_fixture();
@@ -163,6 +171,15 @@ fn pcb_design_ipc_owns_the_layout_and_saves_verified_connections() -> Test {
     assert!(!setup.exists() && !file.exists());
     let wizard = invoke(open.clone())?;
     let saved = exercise_wizard(&invoke, &wizard, &setup, &file, &output)?;
+    let graphics = &saved["layout"]["parts"][0]["graphics"];
+    assert_eq!(graphics.as_array().ok_or("missing artwork")?.len(), 2);
+    assert_eq!(graphics[0]["layer"], "F.Fab");
+    assert_eq!(graphics[1]["layer"], "F.SilkS");
+    assert_eq!(graphics[0]["drawing"]["points"][0], json!([-1.6, -0.8]));
+    let export = fs::read_to_string(&output)?;
+    assert!(export.contains("(fp_rect ") && export.contains("(fp_line "));
+    assert!(!export.contains("(fp_circle "));
+    assert!(fs::read_to_string(&file)?.starts_with(r#"{"format":"TIARA-PCB-3""#));
     let state = window.state::<Mutex<Workspace>>();
     assert_eq!(
         serde_json::to_value(state.lock().map_err(|_| "lock failed")?.snapshot())?,

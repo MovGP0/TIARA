@@ -148,8 +148,8 @@ impl Expansion {
         if let Source::Block { ports, .. } | Source::Schematic { ports } = &interface.source {
             return self.block(body, ports, &ordered, bindings);
         }
-        if matches!(interface.source, Source::Vhdl { .. }) {
-            return Err("Use Digital Timing Analysis for VHDL macros.".into());
+        if interface.source.is_hdl() {
+            return Err("Use Digital Timing Analysis for HDL macros.".into());
         }
         let selected = spice_model(interface)?;
         let mut overrides = parameters::placement(body.macro_parameters(), bindings)?;

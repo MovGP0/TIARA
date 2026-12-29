@@ -109,6 +109,7 @@ interface Props
   onPictureProperties?: (id: number) => void;
   onTitleBlockProperties?: (id: number) => void;
   onEditSymbol?: (id: number) => void;
+  onEditHdl?: () => void;
   onTextProperties?: (id: number) => void;
   onTextLink?: (id: number, destination: string) => void;
   controller?: Ref<SchematicHandle>;
@@ -120,7 +121,7 @@ interface Props
   autoWire?: boolean | null;
 }
 
-export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onExamPart, onProbe, onPinSelect, onNetLabel, onPictureProperties, onTitleBlockProperties, onEditSymbol, onTextProperties, onTextLink, controller, display, initialCamera, fitOnResize, onCameraChange, page, autoWire = true }: Props)
+export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onExamPart, onProbe, onPinSelect, onNetLabel, onPictureProperties, onTitleBlockProperties, onEditSymbol, onEditHdl, onTextProperties, onTextLink, controller, display, initialCamera, fitOnResize, onCameraChange, page, autoWire = true }: Props)
 {
   const ref = useRef<SVGSVGElement>(null);
   const gridId = useId().replaceAll(":", "");
@@ -662,6 +663,13 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       onDoubleClick={(event) =>
       {
         if (document.access !== "edit" || tool !== "select" || (event.target as Element).closest("[data-equation-link]")) { return; }
+        if (onEditHdl && enabled && plainClick(event))
+        {
+          // Pointer capture during a component gesture can retarget the click to the sheet.
+          const hit = event.currentTarget.ownerDocument.elementFromPoint(event.clientX, event.clientY);
+          const part = hit?.closest("[data-part-id]");
+          if (part && Number(part.getAttribute("data-part-id")) === document.selected[0]) { onEditHdl(); return; }
+        }
         if ((event.target as Element).closest("[data-net-label-id]"))
         {
           const target = labelTarget(document, event.target as Element, snap(worldPoint(screenPoint(event), camera)));

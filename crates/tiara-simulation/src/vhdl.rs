@@ -4,35 +4,12 @@
 //! nets are private to each instance. Delays belong to signal assignments,
 //! so intermediate gates within an expression have zero delay.
 
-use std::collections::{BTreeMap, VecDeque};
-use tiara_circuit::logic_gate::Logic;
+pub use crate::hdl::{Design, Gate, Port};
+use std::collections::BTreeMap;
 use tiara_format_vhdl::{Mode, Unit};
 use tiara_hdl_syntax::{Language, group, tokens};
 
 mod expressions;
-
-#[derive(Debug)]
-pub struct Design {
-    pub entity: String,
-    pub ports: Vec<Port>,
-    pub nets: usize,
-    pub gates: Vec<Gate>,
-    pub constants: Vec<(usize, bool)>,
-}
-
-#[derive(Debug)]
-pub struct Port {
-    pub name: String,
-    pub input: bool,
-}
-
-#[derive(Debug)]
-pub struct Gate {
-    pub logic: Logic,
-    pub inputs: Vec<usize>,
-    pub output: usize,
-    pub delay_ps: u64,
-}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Scalar {
@@ -271,31 +248,7 @@ impl<'s> Parser<'s, '_> {
         if let Some((name, _)) = self.names.iter().find(|&(_, id)| !self.driven[*id]) {
             return Err(format!("Signal '{name}' has no driver."));
         }
-        let mut consumers = vec![Vec::new(); self.design.nets];
-        let mut remaining = vec![0; self.design.nets];
-        for gate in &self.design.gates {
-            for &input in &gate.inputs {
-                consumers[input].push(gate.output);
-                remaining[gate.output] += 1;
-            }
-        }
-        let mut ready: VecDeque<_> = remaining
-            .iter()
-            .enumerate()
-            .filter_map(|(id, &n)| (n == 0).then_some(id))
-            .collect();
-        while let Some(net) = ready.pop_front() {
-            for &output in &consumers[net] {
-                remaining[output] -= 1;
-                if remaining[output] == 0 {
-                    ready.push_back(output);
-                }
-            }
-        }
-        if let Some((name, _)) = self.names.iter().find(|&(_, id)| remaining[*id] > 0) {
-            return Err(format!("Signal '{name}' depends on a combinational loop."));
-        }
-        Ok(())
+        self.design.verify_acyclic(&self.names)
     }
 }
 

@@ -92,17 +92,17 @@ impl Sheet {
     /// # Errors
     /// Rejects an ineligible owner, unsafe pin changes and unavailable source data.
     pub fn edit_macro_properties(&mut self, id: Id, edit: Edit) -> Result<(), String> {
-        self.edit_macro_properties_with_vhdl(id, edit, None)
+        self.edit_macro_properties_with_hdl(id, edit, None)
     }
 
-    /// Replace a compiled VHDL body and properties in one undo step.
+    /// Replace a compiled HDL body and properties in one undo step.
     /// # Errors
     /// Rejects incompatible port edits and changes to locked or stale instances.
-    pub fn edit_macro_properties_with_vhdl(
+    pub fn edit_macro_properties_with_hdl(
         &mut self,
         id: Id,
         edit: Edit,
-        vhdl: Option<std::sync::Arc<str>>,
+        hdl: Option<std::sync::Arc<str>>,
     ) -> Result<(), String> {
         if self.document.selection.len() != 1
             || !self.document.is_selected(id)
@@ -125,19 +125,8 @@ impl Sheet {
             part.value.clone_from(&edit.name);
         }
         interface.name = edit.name;
-        if let Some(replacement) = vhdl {
-            let Source::Vhdl { entity, source } = &interface.source else {
-                return Err("Only a VHDL macro can accept replacement VHDL source.".into());
-            };
-            if interface.vhdl_ports(entity, source)?
-                != interface.vhdl_ports(entity, &replacement)?
-            {
-                return Err("The VHDL port directions changed. Create a new macro.".into());
-            }
-            interface.source = Source::Vhdl {
-                entity: entity.clone(),
-                source: replacement,
-            };
+        if let Some(replacement) = hdl {
+            interface.replace_hdl(replacement)?;
         }
         if edit.embed {
             let Source::Spice { link, embedded, .. } = &mut interface.source else {

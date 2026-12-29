@@ -1,4 +1,5 @@
-use super::{Gate, Logic, Parser, Scalar};
+use super::{Gate, Parser, Scalar};
+use crate::logic_gate::Logic;
 
 impl<'s> Parser<'s, '_> {
     pub(super) fn assignment(&mut self) -> Result<(), String> {

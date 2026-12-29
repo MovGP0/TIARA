@@ -3,6 +3,7 @@ import { Dialog } from "../shared/Dialog";
 import { SourceCode } from "../shared/SourceCode";
 import { SymbolPreview } from "../Symbol";
 import type { ModelPreview } from "../types";
+import { hdlNames } from "./types";
 import type { MacroPin, MacroRequest, MacroShape, MacroSource, MacroSpec, WizardProps } from "./types";
 import "./macro-wizard.css";
 
@@ -20,7 +21,7 @@ function generatedPins(terminals: string[], inputs?: boolean[]): MacroPin[]
 {
   const pins = terminals.map((name, terminal) => ({ name, terminal }));
   // Block symbols visit the right edge before the left. Keep the port index
-  // from the entity even when input and output declarations are interleaved.
+  // even when input and output declarations are interleaved.
   return inputs ? pins.sort((a, b) => Number(inputs[a.terminal]) - Number(inputs[b.terminal])) : pins;
 }
 
@@ -71,12 +72,13 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
 
   const entry = source?.choices[choice];
   const terminals = entry?.terminals ?? [];
-  const inputs = source?.vhdlInputs;
+  const hdl = source?.vhdlInputs ? "vhdl" : source?.verilogInputs ? "verilog" : undefined;
+  const inputs = source?.vhdlInputs ?? source?.verilogInputs;
   const excerpt = useMemo(() => {
     if (!source || source.schematic || !entry) return "";
-    if (source.vhdlInputs) return source.text;
+    if (hdl) return source.text;
     return source.text.split(/\r\n?|\n/).slice(Math.max(0, entry.line - 1), Math.max(entry.line, entry.endLine)).join("\n");
-  }, [source, entry]);
+  }, [source, entry, hdl]);
   const embedded = !!source && (source.schematic || source.mustEmbed || (source.canEmbed && embed));
   const url = address.trim();
   const addressValid = web && validAddress(url);
@@ -99,7 +101,8 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
     if (!generated) { return ""; }
     const key = pin.name.trim().toLowerCase();
     if (!key) { return "Enter a pin name."; }
-    return pins.findIndex((other) => other.name.trim().toLowerCase() === key) !== index ? "Pin names must be unique." : "";
+    if (pins.findIndex(other => other.name.trim().toLowerCase() === key) === index) { return ""; }
+    return hdl === "verilog" ? "Use a unique pin label. TIARA ignores case in labels. The Verilog port stays unchanged." : "Pin names must be unique.";
   });
   const permutation = pins.length === terminals.length && new Set(pins.map((pin) => pin.terminal)).size === terminals.length
     && pins.every((pin) => pin.terminal >= 0 && pin.terminal < terminals.length);
@@ -121,7 +124,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
     setName(chosen?.name ?? "");
     setShape(null);
     setSearch("");
-    setPins(chosen ? generatedPins(chosen.terminals, next.vhdlInputs) : []);
+    setPins(chosen ? generatedPins(chosen.terminals, next.vhdlInputs ?? next.verilogInputs) : []);
     setShapes(null);
     setPreview(null);
   }
@@ -199,7 +202,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
   {
     setShape(next);
     if (!next) { setPins(generatedPins(terminals, inputs)); return; }
-    const key = (name: string) => inputs ? name.toLowerCase() : name;
+    const key = (name: string) => hdl === "vhdl" ? name.toLowerCase() : name;
     const byName = new Map(terminals.map((terminal, index) => [key(terminal), index]));
     const matches = next.pins.map(pin => byName.get(key(pin)));
     const matchNames = !matches.includes(undefined) && new Set(matches).size === terminals.length;
@@ -258,7 +261,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
         </button>
       </div>;
     }
-    if (!source) { return <p className="macro-wizard-note">Browse for a VHDL design (.vhd or .vhdl), SPICE model, ZIP or TIARA draft (.tsm).
+    if (!source) { return <p className="macro-wizard-note">Browse for a VHDL design (.vhd or .vhdl), Verilog module (.v), SPICE model, ZIP or TIARA draft (.tsm).
       You can also use the current circuit with named Macro Pins or block terminals, or download a SPICE model.</p>; }
     return <>
       {!!source.members?.length && <label className="macro-wizard-stack">File in ZIP
@@ -277,7 +280,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
             {source.choices.map((item, index) =>
               <option key={index} value={index}>{item.name} ({item.terminals.length} terminal{item.terminals.length === 1 ? "" : "s"})</option>)}
           </select></label>
-        : entry && <p className="macro-wizard-note">{inputs ? "VHDL entity" : "Model"} <strong>{entry.name}</strong></p>}
+        : entry && <p className="macro-wizard-note">{hdl === "vhdl" ? "VHDL entity" : hdl === "verilog" ? "Verilog module" : "Model"} <strong>{entry.name}</strong></p>}
       {entry && <>
         <label className="dialog-field">Macro name
           <input aria-label="Macro name" value={name} spellCheck={false} aria-invalid={!!nameError || undefined}
@@ -293,12 +296,12 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
             aria-describedby={`${id}-embed`} onChange={(event) => setEmbed(event.target.checked)} />Embed source in the document</label>
         <p id={`${id}-embed`} className="macro-wizard-hint">{source.current ? "The macro includes a copy of this sheet, including unsaved edits."
           : source.schematic ? "Schematic macros are always embedded."
-          : inputs ? "TIARA saves a copy of the VHDL code in the macro. Use Edit Macro Properties to change a placed instance."
+          : hdl ? `TIARA saves a copy of the ${hdlNames[hdl]} code in the macro. Use Edit Macro Properties to change a placed instance.`
           : source.mustEmbed ? "TIARA embeds the selected SPICE file. You can use this macro offline without the original download or ZIP."
           : !source.canEmbed ? "This source can only be linked." : embedded ? "A copy of the entire source file is stored in the macro." : "The macro links to the library file."}</p>
         {!source.schematic && <figure className="macro-wizard-excerpt">
           <figcaption>Lines {entry.line}–{entry.endLine}{entry.defaults && <> · Parameters <code>{entry.defaults}</code></>}</figcaption>
-          <SourceCode language={inputs ? "vhdl" : "spice"} aria-label="Source excerpt" tabIndex={0}>{excerpt}</SourceCode>
+          <SourceCode language={hdl ?? "spice"} aria-label="Source excerpt" tabIndex={0}>{excerpt}</SourceCode>
         </figure>}
       </>}
     </>;
@@ -346,7 +349,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
         : <>{generated && "Move a row to change the symbol layout. "}Choosing another terminal swaps the two connections.</>}</p>
       <div className="macro-wizard-pins">
       <table aria-label="Pin mapping">
-        <thead><tr><th scope="col">#</th><th scope="col">Pin</th><th scope="col">{inputs ? "VHDL port" : "Terminal"}</th>{generated && <th scope="col"><span className="macro-wizard-hidden">Order</span></th>}</tr></thead>
+        <thead><tr><th scope="col">#</th><th scope="col">Pin</th><th scope="col">{hdl ? `${hdlNames[hdl]} port` : "Terminal"}</th>{generated && <th scope="col"><span className="macro-wizard-hidden">Order</span></th>}</tr></thead>
         <tbody>{pins.map((pin, row) =>
         {
           const label = `Pin ${row + 1}`;
@@ -373,7 +376,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
       </div>
       {!source?.schematic && <details className="macro-wizard-excerpt" open>
         <summary>Source declaration</summary>
-        <SourceCode language={inputs ? "vhdl" : "spice"} className={inputs ? "macro-vhdl" : undefined} aria-label="Source excerpt" tabIndex={0}>{excerpt}</SourceCode>
+        <SourceCode language={hdl ?? "spice"} className={hdl ? "macro-hdl" : undefined} aria-label="Source excerpt" tabIndex={0}>{excerpt}</SourceCode>
       </details>}
       <p className="macro-wizard-limit">{source?.schematic ? "Check each pin against the original schematic terminals before saving."
         : "Save the macro to a separate TIARA draft (.tsm) for placement."}</p>
@@ -387,7 +390,8 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
       {preview?.data ? <div className="model-symbol-preview"><SymbolPreview part={preview.data.part} symbol={preview.data.symbol} native={false} /></div>
         : <div className="macro-wizard-placeholder" />}
       <p className={preview?.error && !stale ? "macro-wizard-problem" : "macro-wizard-hint"} role="status">
-        {!specKey ? "Fix the problems above to update the preview." : stale ? "Updating preview…" : preview?.error ||
+        {step === 1 && !pinsValid ? "Choose Next to give each pin a unique label and see the preview."
+          : !specKey ? "Fix the problems above to update the preview." : stale ? "Updating preview…" : preview?.error ||
           (shape ? `${shape.device} · ${libraryName(shape)}` : "Generated symbol")}</p>
     </aside>;
   }

@@ -1846,6 +1846,7 @@ impl Sheet {
                     interface.source,
                     crate::macro_interface::Source::Spice { .. }
                         | crate::macro_interface::Source::Vhdl { .. }
+                        | crate::macro_interface::Source::Verilog { .. }
                 )
             })
         {

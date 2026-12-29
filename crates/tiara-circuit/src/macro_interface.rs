@@ -20,7 +20,14 @@ pub struct SpiceLink {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Source {
     /// Self-contained design unit. Opening a document never reads a source path.
-    Vhdl { entity: String, source: Arc<str> },
+    Vhdl {
+        entity: String,
+        source: Arc<str>,
+    },
+    Verilog {
+        module: String,
+        source: Arc<str>,
+    },
     Spice {
         library: PathBuf,
         model: String,
@@ -31,7 +38,10 @@ pub enum Source {
         embedded: Option<Arc<str>>,
     },
     /// Editable hierarchical block with counts in top, right, bottom, left order.
-    Block { ports: Vec<Id>, counts: [usize; 4] },
+    Block {
+        ports: Vec<Id>,
+        counts: [usize; 4],
+    },
     Schematic {
         /// IDs on the inner sheet, in terminal declaration order.
         ports: Vec<Id>,
@@ -66,6 +76,13 @@ pub struct Interface {
 
 fn valid_name(name: &str) -> bool {
     !name.trim().is_empty() && name.chars().count() <= 128 && !name.chars().any(char::is_control)
+}
+
+impl Source {
+    #[must_use]
+    pub const fn is_hdl(&self) -> bool {
+        matches!(self, Self::Vhdl { .. } | Self::Verilog { .. })
+    }
 }
 
 impl Interface {
@@ -117,10 +134,7 @@ impl Interface {
         }
     }
 
-    /// # Errors
-    /// Reports incomplete or ambiguous pin associations before a macro is
-    /// saved, restored or offered for placement.
-    pub fn validate(&self, body: &Document) -> Result<(), &'static str> {
+    fn validate_pins(&self) -> Result<BTreeSet<String>, &'static str> {
         if !valid_name(&self.name) || self.device.as_ref().is_some_and(|s| !valid_name(s)) {
             return Err("Choose a valid macro and symbol name.");
         }
@@ -130,7 +144,12 @@ impl Interface {
         }
         let mut names = BTreeSet::new();
         for name in &self.terminals {
-            if !valid_name(name) || !names.insert(name.to_ascii_lowercase()) {
+            let key = if matches!(self.source, Source::Verilog { .. }) {
+                name.clone()
+            } else {
+                name.to_ascii_lowercase()
+            };
+            if !valid_name(name) || !names.insert(key) {
                 return Err("The macro requires unique, nonempty source terminal names.");
             }
         }
@@ -144,7 +163,22 @@ impl Interface {
                 return Err("Assign each source terminal exactly once.");
             }
         }
+        Ok(names)
+    }
+
+    /// # Errors
+    /// Reports incomplete or ambiguous pin associations before a macro is
+    /// saved, restored or offered for placement.
+    pub fn validate(&self, body: &Document) -> Result<(), &'static str> {
+        let mut names = self.validate_pins()?;
+        let count = self.terminals.len();
         match &self.source {
+            Source::Verilog { module, source } => {
+                if !body.parts().is_empty() || !body.wires().is_empty() {
+                    return Err("A Verilog macro cannot also contain schematic components.");
+                }
+                self.verilog_ports(module, source)?;
+            }
             Source::Vhdl { entity, source } => {
                 if !body.parts().is_empty() || !body.wires().is_empty() {
                     return Err("A VHDL macro cannot also contain schematic components.");
@@ -222,7 +256,35 @@ impl Interface {
         Ok(())
     }
 
-    pub(crate) fn vhdl_ports(
+    fn verilog_ports(
+        &self,
+        module: &str,
+        source: &str,
+    ) -> Result<Vec<tiara_format_verilog::Direction>, &'static str> {
+        use tiara_format_verilog::{Design, Direction};
+        if !valid_name(module) || source.len() > 256 * 1024 || source.contains('\0') {
+            return Err("Use a named Verilog module and up to 256 KiB of source.");
+        }
+        let design = Design::parse(source.as_bytes()).map_err(|_| "Invalid Verilog design.")?;
+        let [unit] = design.modules() else {
+            return Err("A Verilog macro needs exactly one module.");
+        };
+        if !design.includes().is_empty()
+            || unit.analog
+            || unit
+                .ports
+                .iter()
+                .any(|port| port.electrical || port.direction == Direction::InOut)
+        {
+            return Err("Use a standalone digital Verilog module with input and output ports.");
+        }
+        if module != unit.name || !unit.ports.iter().map(|p| &p.name).eq(&self.terminals) {
+            return Err("Verilog module or port order differs from the saved macro interface.");
+        }
+        Ok(unit.ports.iter().map(|p| p.direction).collect())
+    }
+
+    fn vhdl_ports(
         &self,
         entity: &str,
         source: &str,
@@ -250,6 +312,33 @@ impl Interface {
             return Err("VHDL entity or port order differs from the saved macro interface.");
         }
         Ok(ports.iter().map(|p| p.mode).collect())
+    }
+
+    pub(crate) fn replace_hdl(&mut self, replacement: Arc<str>) -> Result<(), &'static str> {
+        self.source = match &self.source {
+            Source::Vhdl { entity, source } => {
+                if self.vhdl_ports(entity, source)? != self.vhdl_ports(entity, &replacement)? {
+                    return Err("The VHDL port directions changed. Create a new macro.");
+                }
+                Source::Vhdl {
+                    entity: entity.clone(),
+                    source: replacement,
+                }
+            }
+            Source::Verilog { module, source } => {
+                if self.verilog_ports(module, source)?
+                    != self.verilog_ports(module, &replacement)?
+                {
+                    return Err("The Verilog port directions changed. Create a new macro.");
+                }
+                Source::Verilog {
+                    module: module.clone(),
+                    source: replacement,
+                }
+            }
+            _ => return Err("Only an HDL macro can accept replacement HDL source."),
+        };
+        Ok(())
     }
 
     fn validate_link(

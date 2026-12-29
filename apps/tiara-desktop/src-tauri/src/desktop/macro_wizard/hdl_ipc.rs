@@ -15,19 +15,24 @@ type Checked<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
 const INVERTER: &str = "entity Cell is port (D: in bit; Q: out bit); end Cell;
 architecture rtl of Cell is begin Q <= not D after 2 ns; end rtl;";
+const VERILOG: &str = "module Cell(input D, output Q); assign Q = ~D; endmodule";
 
-// Substitute native file selection only. The source must be self-contained
+// Substitute native file selection only. Each source must be self-contained
 // after Save, even when both files have been removed from the computer.
-fn placed() -> Checked<(Workspace, u32)> {
+fn placed(language: &str, code: &str) -> Checked<(Workspace, u32)> {
     let dir = tempfile::tempdir()?;
-    let path = dir.path().join("Cell.vhdl");
-    fs::write(&path, INVERTER)?;
+    let path = dir.path().join(if language == "verilog" {
+        "Cell.v"
+    } else {
+        "Cell.vhdl"
+    });
+    fs::write(&path, code)?;
     let mut workspace = Workspace::default();
     workspace.new_document(false);
     let editor = workspace.active_mut();
     let owner = editor.wizard_context(&editor.interactive_owner())?;
     let draft = serde_json::to_value(editor.start_wizard(owner, Loaded::read(&path)?)?)?;
-    assert_eq!(draft["vhdlInputs"], json!([true, false]));
+    assert_eq!(draft[format!("{language}Inputs")], json!([true, false]));
     assert_eq!(draft["mustEmbed"], true);
     let spec = serde_json::from_value(json!({
         "token":draft["token"],"choice":0,"name":"Cell","embed":true,"device":null,
@@ -45,7 +50,36 @@ fn placed() -> Checked<(Workspace, u32)> {
 
 #[test]
 fn vhdl_edit_recompiles_keeps_the_interface_and_is_one_undo_operation() -> Checked {
-    let (workspace, id) = placed()?;
+    edit(
+        "vhdl",
+        INVERTER,
+        &INVERTER.replace("2 ns", "7 ns"),
+        &[
+            INVERTER.replace("not D", "Missing"),
+            INVERTER.replace("Cell", "Different"),
+            INVERTER.replace("D: in bit; Q: out bit", "Q: out bit; D: in bit"),
+            INVERTER.replace("Q: out", "Q: buffer"),
+        ],
+    )
+}
+
+#[test]
+fn verilog_edit_checks_module_and_language_before_commit_and_undo() -> Checked {
+    edit(
+        "verilog",
+        VERILOG,
+        &VERILOG.replace("~D", "D"),
+        &[
+            VERILOG.replace("~D", "Missing"),
+            VERILOG.replace("Cell", "cell"),
+            VERILOG.replace("input D, output Q", "output Q, input D"),
+            VERILOG.replace('D', "d"),
+        ],
+    )
+}
+
+fn edit(language: &str, original: &str, edited: &str, invalid_programs: &[String]) -> Checked {
+    let (workspace, id) = placed(language, original)?;
     let owner = workspace.active().interactive_owner();
     let app = test::mock_builder()
         .manage(Mutex::new(workspace))
@@ -76,43 +110,49 @@ fn vhdl_edit_recompiles_keeps_the_interface_and_is_one_undo_operation() -> Check
     };
     let begin = || invoke("begin_macro_properties", json!({"owner":owner,"id":id}));
     let draft = begin()?;
-    assert_eq!(draft["storage"], "vhdl");
-    assert_eq!(draft["vhdl"], INVERTER);
+    assert_eq!(draft["storage"], language);
+    assert_eq!(draft[language], original);
+    let other = if language == "vhdl" {
+        "verilog"
+    } else {
+        "vhdl"
+    };
+    assert!(draft.get(other).is_none());
     let request = |text: &str| {
         json!({"spec":{
             "token":draft["token"],"name":draft["name"],"label":"IC",
-            "parameters":"","embed":false,"device":null,"vhdl":text
+            "parameters":"","embed":false,"device":null,(language):text
         }})
     };
-    for invalid in [
-        INVERTER.replace("not D", "Missing"),
-        INVERTER.replace("Cell", "Different"),
-        INVERTER.replace("D: in bit; Q: out bit", "Q: out bit; D: in bit"),
-        INVERTER.replace("Q: out", "Q: buffer"),
-    ] {
+    let mut mixed = request(edited);
+    mixed["spec"][other] = json!(edited);
+    assert!(invoke("commit_macro_properties", mixed.clone()).is_err());
+    mixed["spec"][language] = Value::Null;
+    assert!(invoke("commit_macro_properties", mixed).is_err());
+    for invalid in invalid_programs {
         assert!(
-            invoke("preview_macro_properties", request(&invalid)).is_err(),
+            invoke("preview_macro_properties", request(invalid)).is_err(),
             "{invalid}"
         );
         assert!(
-            invoke("commit_macro_properties", request(&invalid)).is_err(),
+            invoke("commit_macro_properties", request(invalid)).is_err(),
             "{invalid}"
         );
     }
-    let edited = INVERTER.replace("2 ns", "7 ns");
-    let preview = invoke("preview_macro_properties", request(&edited))?;
+    let preview = invoke("preview_macro_properties", request(edited))?;
     assert_eq!(preview["part"]["pins"], draft["preview"]["part"]["pins"]);
-    let after = invoke("commit_macro_properties", request(&edited))?;
+    let after = invoke("commit_macro_properties", request(edited))?;
     assert_eq!(after["parts"][0]["id"], id);
-    assert!(invoke("commit_macro_properties", request(INVERTER)).is_err());
+    assert_eq!(after["symbols"][0]["hdlSource"], language);
+    assert!(invoke("commit_macro_properties", request(original)).is_err());
     let saved = begin()?;
-    assert_eq!(saved["vhdl"], edited);
+    assert_eq!(saved[language], edited);
     assert_eq!(saved["label"], "IC");
     with_workspace(&app.state::<Mutex<Workspace>>(), |w| {
         w.active_mut().edit(Edit::Undo {})
     })?;
     let previous = begin()?;
-    assert_eq!(previous["vhdl"], INVERTER);
+    assert_eq!(previous[language], original);
     assert_eq!(previous["label"], draft["label"]);
     Ok(())
 }

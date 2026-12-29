@@ -2,7 +2,7 @@
 //! instance, the current hierarchy level and the unchanged project.
 use super::{
     Document, Editor, ModelPreview, NEXT, Ordering, Origin, STALE, Session, Shape, Snapshot,
-    Source, Stage,
+    Source, Stage, hdl::Language,
 };
 use crate::editor::selected_unlocked_component;
 use serde::{Deserialize, Serialize};
@@ -25,6 +25,7 @@ mod tests;
 enum Storage {
     Block,
     Vhdl,
+    Verilog,
     Schematic,
     Embedded,
     Linked,
@@ -43,6 +44,8 @@ pub struct Draft {
     #[serde(skip_serializing_if = "Option::is_none")]
     vhdl: Option<Arc<str>>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    verilog: Option<Arc<str>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     spice: Option<String>,
     shape: String,
     shapes: Vec<Shape>,
@@ -58,8 +61,22 @@ pub struct Spec {
     parameters: String,
     embed: bool,
     vhdl: Option<Arc<str>>,
+    verilog: Option<Arc<str>>,
     device: Option<String>,
     library: Option<String>,
+}
+
+impl Spec {
+    fn replacement(&self, current: &Source) -> Result<Option<Arc<str>>, String> {
+        let (language, text) = match (Language::embedded(current), &self.vhdl, &self.verilog) {
+            (_, None, None) => return Ok(None),
+            (Some((Language::Vhdl, _)), Some(text), None) => (Language::Vhdl, text),
+            (Some((Language::Verilog, _)), None, Some(text)) => (Language::Verilog, text),
+            _ => return Err("Supply only the source language of the selected macro.".into()),
+        };
+        language.compile(text)?;
+        Ok(Some(Arc::clone(text)))
+    }
 }
 
 fn alternatives(symbols: &SymbolLibrary, interface: &Interface) -> Vec<Shape> {
@@ -68,9 +85,7 @@ fn alternatives(symbols: &SymbolLibrary, interface: &Interface) -> Vec<Shape> {
     }
     let pins: Vec<_> = interface.pins.iter().map(|p| p.name.clone()).collect();
     let mut shapes = Vec::new();
-    if (interface.device.is_some() || interface.layout.is_some())
-        && !matches!(interface.source, Source::Vhdl { .. })
-    {
+    if (interface.device.is_some() || interface.layout.is_some()) && !interface.source.is_hdl() {
         shapes.push(Shape {
             device: String::new(),
             library: None,
@@ -113,6 +128,11 @@ impl Editor {
             Source::Vhdl { entity, .. } => {
                 (format!("VHDL · {entity}"), Storage::Vhdl, String::new())
             }
+            Source::Verilog { module, .. } => (
+                format!("Verilog · {module}"),
+                Storage::Verilog,
+                String::new(),
+            ),
             Source::Spice {
                 library,
                 model,
@@ -162,6 +182,10 @@ impl Editor {
                 Source::Vhdl { source, .. } => Some(Arc::clone(source)),
                 _ => None,
             },
+            verilog: match &interface.source {
+                Source::Verilog { source, .. } => Some(Arc::clone(source)),
+                _ => None,
+            },
             shape,
             shapes: alternatives(&self.symbols, interface),
             preview,
@@ -185,16 +209,17 @@ impl Editor {
         if spec.library.is_some() && spec.device.as_deref().is_none_or(str::is_empty) {
             return Err("Choose a device in the selected library.".into());
         }
+        let original = self
+            .sheet
+            .document()
+            .macro_body(id)
+            .and_then(Document::macro_interface)
+            .ok_or(STALE)?;
+        let replacement = spec.replacement(&original.source)?;
         let shape = if let Some(name) = &spec.device {
-            let mut interface = self
-                .sheet
-                .document()
-                .macro_body(id)
-                .and_then(Document::macro_interface)
-                .ok_or(STALE)?
-                .clone();
-            if name.is_empty() && matches!(interface.source, Source::Vhdl { .. }) {
-                return Err("Keep the VHDL layout or choose a matching library symbol.".into());
+            let mut interface = original.clone();
+            if name.is_empty() && interface.source.is_hdl() {
+                return Err("Keep the HDL layout or choose a matching library symbol.".into());
             }
             if !name.is_empty() {
                 super::shapes::check(
@@ -221,11 +246,8 @@ impl Editor {
         } else {
             None
         };
-        if let Some(source) = &spec.vhdl {
-            tiara_simulation::vhdl::compile(source)?;
-        }
         let mut candidate = self.sheet.clone();
-        candidate.edit_macro_properties_with_vhdl(
+        candidate.edit_macro_properties_with_hdl(
             id,
             Edit {
                 name: spec.name.trim().to_owned(),
@@ -234,7 +256,7 @@ impl Editor {
                 embed: spec.embed,
                 shape,
             },
-            spec.vhdl.clone(),
+            replacement,
         )?;
         let body = candidate.document().macro_body(id).ok_or(STALE)?;
         // Generated block drawings are cached by name. Do not retain every

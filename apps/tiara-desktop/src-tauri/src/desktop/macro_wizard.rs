@@ -5,13 +5,13 @@ mod download;
 #[path = "macro_download_ipc.rs"]
 mod download_ipc;
 #[cfg(all(test, feature = "ipc-tests"))]
+mod hdl_ipc;
+#[cfg(all(test, feature = "ipc-tests"))]
 #[path = "linked_spice_ipc.rs"]
 mod linked_ipc;
 #[cfg(all(test, feature = "ipc-tests"))]
 #[path = "macro_properties_ipc.rs"]
 mod properties_ipc;
-#[cfg(all(test, feature = "ipc-tests"))]
-mod vhdl_ipc;
 use super::{EditorState, with_editor, with_snapshot, with_workspace};
 use crate::editor::macro_wizard::block::{BlockDraft, BlockSpec, SymbolDraft};
 use crate::editor::macro_wizard::properties;
@@ -216,12 +216,13 @@ pub async fn browse_macro_source(
     let Some(file) = rfd::AsyncFileDialog::new()
         .set_title("Choose a macro source")
         .add_filter(
-            "VHDL designs, SPICE models, ZIP archives and TIARA drafts",
+            "Verilog and VHDL designs, SPICE models, ZIP archives and TIARA drafts",
             &[
-                "vhd", "vhdl", "lib", "mod", "cir", "sp", "spice", "sub", "zip", "tsm",
+                "v", "vhd", "vhdl", "lib", "mod", "cir", "sp", "spice", "sub", "zip", "tsm",
             ],
         )
         .add_filter("VHDL designs", &["vhd", "vhdl"])
+        .add_filter("Verilog designs", &["v"])
         .pick_file()
         .await
     else {

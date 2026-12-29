@@ -5,9 +5,9 @@ use super::{
     BTreeMap, BTreeSet, Delay, Gate, Network, TimedGate, Wired, digital, fixed_source,
     hierarchy::Scope, title,
 };
-use crate::vhdl::{Design, compile};
+use crate::hdl::{Design, Language};
 use tiara_circuit::{
-    macro_interface::{Interface, Source},
+    macro_interface::Interface,
     schematic_document::{Document, Part},
 };
 
@@ -47,16 +47,19 @@ pub(super) fn instantiate(
             let Some(interface) = body.macro_interface() else {
                 continue;
             };
-            let Source::Vhdl { source, .. } = &interface.source else {
+            let Some((language, source)) = Language::embedded(&interface.source) else {
                 continue;
             };
             let prefix = format!("{}{}", scope.path, title(part));
-            if !designs.contains_key(source) {
-                let design = compile(source).map_err(|why| format!("{prefix}: {why}"))?;
-                designs.insert(source, design);
-            }
+            let design = match designs.entry((language, source)) {
+                std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
+                std::collections::btree_map::Entry::Vacant(entry) => {
+                    let compiled = language.compile(source);
+                    entry.insert(compiled.map_err(|why| format!("{prefix}: {why}"))?)
+                }
+            };
             group
-                .add(scope, part, body, interface, &designs[source])
+                .add(scope, part, body, interface, design)
                 .map_err(|why| format!("{prefix}: {why}"))?;
         }
     }
@@ -80,10 +83,10 @@ impl Instances<'_> {
         self.remaining = self
             .remaining
             .checked_sub(design.nets)
-            .ok_or("The expanded design exceeds 100,000 VHDL signals.")?;
+            .ok_or("The expanded design exceeds 100,000 HDL signals.")?;
         interface.validate(body)?;
         if !interface.matches_pins(&part.pins) || design.ports.len() != part.pins.len() {
-            return Err("The VHDL symbol no longer matches its saved pins.".into());
+            return Err("The HDL symbol no longer matches its saved pins.".into());
         }
         let mut nets = Vec::with_capacity(design.nets);
         for (port, pin) in design

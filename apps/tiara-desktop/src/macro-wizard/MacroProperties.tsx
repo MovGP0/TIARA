@@ -3,7 +3,7 @@ import { Dialog } from "../shared/Dialog";
 import { SourceCode, SourceEditor } from "../shared/SourceCode";
 import { SymbolPreview } from "../Symbol";
 import type { ModelPreview } from "../types";
-import type { MacroPropertiesDraft, MacroPropertiesSpec } from "./types";
+import { hdlNames, type MacroPropertiesDraft, type MacroPropertiesSpec } from "./types";
 import "./macro-wizard.css";
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
 
 const storageNames = {
   linked: "Linked SPICE file", embedded: "Embedded SPICE model", unresolved: "Unresolved source",
-  schematic: "Embedded schematic", block: "Schematic block", vhdl: "Embedded VHDL",
+  schematic: "Embedded schematic", block: "Schematic block", vhdl: "Embedded VHDL", verilog: "Embedded Verilog",
 };
 
 interface Preview {
@@ -26,10 +26,10 @@ interface Preview {
 
 export function MacroProperties({ draft, onPreview, onApply, onCancel }: Props)
 {
-  const vhdl = draft.storage === "vhdl";
+  const hdl = draft.storage === "vhdl" || draft.storage === "verilog" ? draft.storage : undefined;
   const [fields, setFields] = useState<MacroPropertiesSpec>({
     token: draft.token, name: draft.name, label: draft.label, parameters: draft.parameters, device: null, embed: false,
-    ...(vhdl ? { vhdl: draft.vhdl } : {}),
+    ...(hdl ? { [hdl]: draft[hdl] } : {}),
   });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -38,7 +38,7 @@ export function MacroProperties({ draft, onPreview, onApply, onCancel }: Props)
   const current = preview?.spec === spec ? preview : undefined;
   const nameError = !spec.name ? "Enter a macro name." : "";
   const prefixError = !/^[a-zA-Z]{1,128}$/.test(spec.label) ? "Use up to 128 letters A–Z for the default prefix." : "";
-  const sourceError = vhdl && !fields.vhdl?.trim() ? "Enter the VHDL source." : "";
+  const sourceError = hdl && !fields[hdl]?.trim() ? `Enter the ${hdlNames[hdl]} source.` : "";
   const valid = !nameError && !prefixError && !sourceError;
   const spice = draft.storage === "linked" || draft.storage === "embedded";
   const editableParameters = spice && !!draft.defaults.trim();
@@ -79,7 +79,7 @@ export function MacroProperties({ draft, onPreview, onApply, onCancel }: Props)
     <div className="macro-wizard-split">
       <div className="macro-wizard-page">
         <h3 className="macro-wizard-title">{draft.preview.part.label} · {storageNames[draft.storage]}</h3>
-        {!vhdl && draft.source && <p className="macro-wizard-hint">{draft.source}</p>}
+        {!hdl && draft.source && <p className="macro-wizard-hint">{draft.source}</p>}
         {draft.storage === "linked" && <label className="macro-wizard-check">
           <input type="checkbox" checked={fields.embed} onChange={event => edit({ embed: event.target.checked })} />
           Embed a copy and remove the file link
@@ -104,15 +104,16 @@ export function MacroProperties({ draft, onPreview, onApply, onCancel }: Props)
             {draft.shapes.map((shape, index) => <option key={index} value={index}>{shape.library && `${shape.library} / `}{shape.device || "Automatic"}</option>)}
           </select>
         </label>
-        {vhdl && <>
-          <label className="macro-wizard-stack">VHDL source
-            <SourceEditor language="vhdl" rows={12} value={fields.vhdl ?? ""}
-              aria-invalid={!!sourceError || !!current?.error} onChange={event => edit({ vhdl: event.target.value })} />
+        {hdl && <>
+          <label className="macro-wizard-stack">{hdlNames[hdl]} source
+            <SourceEditor language={hdl} rows={12} value={fields[hdl] ?? ""}
+              aria-invalid={!!sourceError || !!current?.error} onChange={event => edit({ [hdl]: event.target.value })} />
           </label>
-          <p className="macro-wizard-hint">Keep the entity name, port names, directions and order. Apply updates only this instance.
+          <p className="macro-wizard-hint">Keep the {hdl === "vhdl" ? "entity" : "module"} name, port names, directions and order.
+            {hdl === "verilog" && " Verilog names are case-sensitive."} Apply updates only this instance.
             Run Digital Timing Analysis to see the new waveforms.</p>
         </>}
-        {!vhdl && (spice || draft.defaults || draft.parameters) && <>
+        {!hdl && (spice || draft.defaults || draft.parameters) && <>
           <label className="macro-wizard-stack">SPICE defaults
             <SourceEditor language="spice" rows={2} value={draft.defaults} readOnly placeholder="No default parameters" />
           </label>
@@ -133,7 +134,7 @@ export function MacroProperties({ draft, onPreview, onApply, onCancel }: Props)
         </div> : <div className="macro-wizard-placeholder" />}
         <p className="macro-wizard-hint" role="status">{!valid || current?.error ? "Preview unavailable"
           : current?.data ? `${current.data.part.label} · ${spec.name} · ${current.data.part.pins.length} pins`
-          : vhdl ? "Checking VHDL…" : "Updating preview…"}</p>
+          : hdl ? `Checking ${hdlNames[hdl]}…` : "Updating preview…"}</p>
       </aside>
     </div>
   </Dialog>;

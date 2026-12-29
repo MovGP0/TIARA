@@ -19,6 +19,30 @@ const right = 858;
 const top = 14;
 const laneHeight = 42;
 
+// The timing writer stores black text and a blue pen on white paper.
+// Only those defaults follow the screen theme. Preserve custom inks.
+const defaultText = (font?: AxisFont) => font?.color === "#000000" || undefined;
+
+function tickPositions(ticks: { fraction: number; label: string }[], font: AxisFont)
+{
+  // Keep the grid at its exact time coordinate. Fit the last caption inside
+  // the view box and reserve space for it before placing intermediate labels.
+  const context = document.createElement("canvas").getContext("2d");
+  if (context) context.font = `${font.italic ? "italic" : "normal"} ${font.bold ? "bold" : "normal"} ${font.sizePoints}pt ${font.family}`;
+  const positions = ticks.map(({ fraction, label }) => {
+    const half = (context?.measureText(label).width ?? label.length * 8) / 2;
+    const gridX = left + fraction * (right - left);
+    return { label, gridX, center: Math.min(gridX, width - half - 3), half };
+  });
+  const last = positions.at(-1);
+  let end = 0;
+  return positions.map(({ label, gridX, center, half }, i) => {
+    const fits = center - half >= end && (!last || i === positions.length - 1 || center + half + 4 <= last.center - last.half);
+    if (fits) end = center + half + 4;
+    return { label, gridX, center, fits };
+  });
+}
+
 function eventIndex(events: DigitalEvent[], time: number): number
 {
   let low = 0;
@@ -71,11 +95,12 @@ function Waveform({ lane, display, style, stateFont, selected, y, lower, upper, 
   }
   const path = commands.join(" ");
   const width = style.lineWidth || 1 / window.devicePixelRatio;
-  return <g className="digital-waveform" aria-label={display.members.length ? `${style.title} (${display.members.join(", ")})` : style.title} style={{ color: style.color ?? undefined }}>
+  return <g className="digital-waveform" data-timing-default={style.color?.toLowerCase() === "#0048a0" || undefined}
+    aria-label={display.members.length ? `${style.title} (${display.members.join(", ")})` : style.title} style={{ color: style.color ?? undefined }}>
     <path d={path} fill="none" stroke={style.lineStyle === "clear" ? "none" : "currentColor"} strokeWidth={width} strokeDasharray={dashes[style.lineStyle]} vectorEffect={style.lineWidth === 0 ? "non-scaling-stroke" : undefined} />
     {selected && style.lineStyle !== "clear" && <path d={path} className="result-selection" strokeWidth={width + 2} />}
     {labels.map(({ position, value }, index) => <text key={index} x={position} y={bus ? y + 4 : y - 4}
-      textAnchor="middle" style={stateFont && fontStyle(stateFont)}>{value}</text>)}
+      textAnchor="middle" data-timing-default={defaultText(stateFont)} style={stateFont && fontStyle(stateFont)}>{value}</text>)}
   </g>;
 }
 
@@ -94,6 +119,7 @@ export function DigitalResults({ plot, mode, state, cursors = false, onCursors, 
   const [lower, upper] = digitalDomain(plot, axis, state?.adjust[0]);
   const first = forward(lower, axis);
   const span = forward(upper, axis) - first;
+  const ticks = useMemo(() => tickPositions(axisTicks(first, forward(upper, axis), axis), axis.numberFont), [first, upper, axis]);
   const positions = state?.digitalCursors ?? { active: "a" };
   const cursor = positions.active;
   const svg = useRef<SVGSVGElement>(null);
@@ -135,15 +161,15 @@ export function DigitalResults({ plot, mode, state, cursors = false, onCursors, 
         }
       }}>
       <defs><clipPath id={clip}><rect x={left} y={top} width={right - left} height={bottom - top} /></clipPath></defs>
-      {axisTicks(first, forward(upper, axis), axis).map(({ fraction, label }, index) =>
+      {ticks.map(({ gridX, label, center, fits }, index) =>
       {
-        const position = left + fraction * (right - left);
-        return <g key={index}>{grid && <line className="digital-grid" x1={position} x2={position} y1={top} y2={bottom} />}
-          {axes && <text data-axis-tick="x" x={position} y={bottom + 16} textAnchor={fraction > 0.95 ? "end" : "middle"}
+        return <g key={index}>{grid && <line className="digital-grid" x1={gridX} x2={gridX} y1={top} y2={bottom} />}
+          {axes && fits && <text data-axis-tick="x" x={center} y={bottom + 16} textAnchor="middle" data-timing-default={defaultText(axis.numberFont)}
             style={fontStyle(axis.numberFont)}>{label}</text>}</g>;
       })}
       {axes && <><line className="digital-grid" x1={left} x2={right} y1={bottom} y2={bottom} />
-        <text data-axis-title="x" x={(left + right) / 2} y={bottom + 34} textAnchor="middle" style={fontStyle(axis.axisFont)} onDoubleClick={onEditAxis}>{axis.title || "Time"}</text></>}
+        <text data-axis-title="x" x={(left + right) / 2} y={bottom + 34} textAnchor="middle" data-timing-default={defaultText(axis.axisFont)}
+          style={fontStyle(axis.axisFont)} onDoubleClick={onEditAxis}>{axis.title || "Time"}</text></>}
       {lanes.map((lane, index) =>
       {
         const y = top + (index + 0.5) * laneHeight;
@@ -152,7 +178,7 @@ export function DigitalResults({ plot, mode, state, cursors = false, onCursors, 
         const caption = formatting?.axisFont ?? lane.captionFont;
         const edit = formatting && onEditLane ? () => onEditLane(index) : undefined;
         return <g key={index} className={`color-${index % 8}`}>
-          <text x={left - 8} y={y + 4} textAnchor="end" style={caption && fontStyle(caption)}
+          <text x={left - 8} y={y + 4} textAnchor="end" data-timing-default={defaultText(caption)} style={caption && fontStyle(caption)}
             data-lane-axis={lane.yAxis} role={edit && "button"} tabIndex={edit ? 0 : undefined}
             aria-label={edit && `Axis properties for lane ${index + 1}, ${style.title}`}
             onDoubleClick={edit} onKeyDown={event =>

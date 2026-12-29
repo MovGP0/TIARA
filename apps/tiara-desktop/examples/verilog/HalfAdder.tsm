@@ -1,0 +1,54 @@
+{
+  "format": "TIARA macro",
+  "version": 51,
+  "name": "HalfAdder",
+  "label": "",
+  "parameters": "",
+  "circuit": {
+    "parts": [],
+    "wires": [],
+    "shapes": [],
+    "notes": [],
+    "next_id": 0,
+    "macro_interface": {
+      "name": "HalfAdder",
+      "source": {
+        "Verilog": {
+          "module": "HalfAdder",
+          "source": "`timescale 1ns/1ps\nmodule HalfAdder(input A, output S,\n                 input B, output C);\n  assign #3 S = A ^ B;\n  assign #2 C = A & B;\nendmodule\n"
+        }
+      },
+      "terminals": [
+        "A",
+        "S",
+        "B",
+        "C"
+      ],
+      "pins": [
+        {
+          "name": "S",
+          "terminal": 1
+        },
+        {
+          "name": "C",
+          "terminal": 3
+        },
+        {
+          "name": "A",
+          "terminal": 0
+        },
+        {
+          "name": "B",
+          "terminal": 2
+        }
+      ],
+      "device": null,
+      "layout": [
+        0,
+        2,
+        0,
+        2
+      ]
+    }
+  }
+}

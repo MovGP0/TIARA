@@ -533,8 +533,8 @@ fn validate_inputs(
     Ok(())
 }
 
+mod hdl;
 mod hierarchy;
-mod vhdl;
 
 #[derive(Default)]
 struct Network {
@@ -742,7 +742,7 @@ fn run(
             .add_scope(scope, class_of, ideal, changes)
             .map_err(|why| format!("{}{why}", scope.path))?;
     }
-    let outputs = vhdl::instantiate(&mut network, &scopes, last_net, ideal)?;
+    let outputs = hdl::instantiate(&mut network, &scopes, last_net, ideal)?;
     let Network {
         gates,
         registers,
@@ -782,7 +782,7 @@ fn output_lanes(
     gates: &[TimedGate],
     registers: &[Register],
     nets: &Waveforms,
-    outputs: &vhdl::Outputs,
+    outputs: &hdl::Outputs,
 ) -> Result<Vec<Lane>, String> {
     if probes.is_empty() {
         let pins = registers

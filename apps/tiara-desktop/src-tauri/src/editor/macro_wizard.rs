@@ -20,6 +20,7 @@ mod active_tests;
 mod archive;
 #[path = "block_wizard.rs"]
 pub mod block;
+mod hdl;
 pub mod ibis;
 pub mod linked;
 #[cfg(test)]
@@ -28,7 +29,6 @@ pub mod linked_tests;
 mod packaged;
 pub mod properties;
 mod shapes;
-mod vhdl;
 
 const STALE: &str = "The schematic or macro selection changed. Choose the macro again.";
 static NEXT: AtomicU64 = AtomicU64::new(1);
@@ -56,6 +56,8 @@ pub struct Draft {
     current: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     vhdl_inputs: Option<Vec<bool>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    verilog_inputs: Option<Vec<bool>>,
     #[serde(flatten)]
     package: PackageSelection,
 }
@@ -152,7 +154,7 @@ enum Input {
     // DocumentContext already owns a snapshot of the active hierarchy level.
     Current,
     Schematic(Capture, Box<Document>),
-    Vhdl(Capture, Vec<bool>),
+    Hdl(Capture, hdl::Language, Vec<bool>),
     Spice(Capture),
     Download { name: String, text: Arc<str> },
     Archive(Box<packaged::Bundle>),
@@ -163,7 +165,7 @@ impl Input {
         match self {
             Self::Current | Self::Download { .. } => None,
             Self::Archive(bundle) => bundle.file.as_ref(),
-            Self::Schematic(file, _) | Self::Spice(file) | Self::Vhdl(file, _) => Some(file),
+            Self::Schematic(file, _) | Self::Spice(file) | Self::Hdl(file, ..) => Some(file),
         }
     }
 }
@@ -234,11 +236,11 @@ impl SavedMacro {
             return Err("The macro name or designator does not match the saved interface.".into());
         }
         // Never follow a library path supplied by an imported document.
-        if let Source::Vhdl { source, .. } = &interface.source {
+        if let Some((language, source)) = hdl::Language::embedded(&interface.source) {
             if !saved.parameters.is_empty() {
-                return Err("A VHDL macro cannot have SPICE parameters.".into());
+                return Err("An HDL macro cannot have SPICE parameters.".into());
             }
-            tiara_simulation::vhdl::compile(source)?;
+            language.compile(source)?;
         }
         if let Source::Spice {
             defaults, embedded, ..
@@ -268,7 +270,10 @@ impl Loaded {
             return Self::local_archive(path);
         }
         if super::has_extension(path, "vhd") || super::has_extension(path, "vhdl") {
-            return Self::vhdl(path);
+            return Self::hdl(path, hdl::Language::Vhdl);
+        }
+        if super::has_extension(path, "v") {
+            return Self::hdl(path, hdl::Language::Verilog);
         }
         let file = Capture::read(path, library::MAX_BYTES)?;
         let bytes = &file.bytes;
@@ -298,7 +303,7 @@ impl Loaded {
             }
             _ => {
                 return Err(
-                    "Choose a VHDL design, SPICE library, SPICE deck, ZIP or TIARA schematic draft (.tsm)."
+                    "Choose a Verilog or VHDL design, SPICE library, SPICE deck, ZIP or TIARA schematic draft (.tsm)."
                         .into(),
                 );
             }
@@ -329,17 +334,14 @@ impl Loaded {
         let (body, source) = match &self.input {
             Input::Current => schematic_body(current),
             Input::Schematic(_, inner) => schematic_body(inner),
-            Input::Vhdl(file, inputs) => {
+            Input::Hdl(file, language, inputs) => {
                 if !spec.embed {
-                    return Err("VHDL macros must embed their source.".into());
+                    return Err("HDL macros must embed their source.".into());
                 }
                 if spec.device.is_none() {
-                    layout = Some(vhdl::layout(inputs, &spec.pins)?);
+                    layout = Some(hdl::layout(inputs, &spec.pins)?);
                 }
-                let source = Source::Vhdl {
-                    entity: choice.name.clone(),
-                    source: vhdl::text(file)?.into(),
-                };
+                let source = language.embed(choice.name.clone(), hdl::text(file)?.into());
                 (Document::default(), source)
             }
             input => {

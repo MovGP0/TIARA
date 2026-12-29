@@ -137,9 +137,9 @@ fn bindings(
     })?;
     let ports = match &interface.source {
         Source::Schematic { ports } | Source::Block { ports, .. } => ports,
-        Source::Vhdl { .. } => {
+        Source::Vhdl { .. } | Source::Verilog { .. } => {
             return Err(format!(
-                "{} is a VHDL model without a physical PCB assignment.",
+                "{} is a digital HDL model without a physical PCB assignment.",
                 part.label
             ));
         }

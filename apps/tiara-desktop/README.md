@@ -320,7 +320,7 @@ The file keeps the component, footprint, unit and pin swaps. Reopening it
 looks up the pad labels in your current PCB library. An unavailable library
 leaves the labels blank and preserves the selection for later use.
 
-### Component code and VHDL timing
+### Component code and HDL timing
 
 In the library manager, edit a component's properties using names such as
 `VHDL`, `Verilog source` or `SPICE model` for offline syntax highlighting.
@@ -333,6 +333,13 @@ to build a reusable [half adder](examples/vhdl/HalfAdder.tsm). Open
 for `800n` to check two instances combined with an OR gate. See the
 [VHDL walkthrough](https://github.com/MovGP0/TIARA/wiki/Editor-vhdl-macros)
 for port mapping, per-instance edits and supported combinational logic.
+
+Try [CompareAdders.tsm](examples/verilog/CompareAdders.tsm) with the same
+end time to compare Verilog and VHDL on shared inputs. Double-click an HDL
+instance to edit its embedded code. The wizard accepts a standalone
+[Verilog module](examples/verilog/HalfAdder.v), with scalar ports, continuous
+assignments and logic gate primitives. The [Verilog walkthrough](https://github.com/MovGP0/TIARA/wiki/Editor-verilog-macros)
+shows how to compare the timed outputs and change a single propagation delay.
 
 ### Keeping digital timing in a macro
 

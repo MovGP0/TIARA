@@ -53,7 +53,7 @@ impl Input {
         match self {
             Self::Archive(bundle) => bundle.name.clone(),
             Self::Download { name, .. } => name.clone(),
-            Self::Spice(file) | Self::Schematic(file, _) | Self::Vhdl(file, _) => {
+            Self::Spice(file) | Self::Schematic(file, _) | Self::Hdl(file, ..) => {
                 file.path.display().to_string()
             }
             Self::Current => "Current circuit".into(),
@@ -129,7 +129,7 @@ impl Loaded {
         let mut members = Vec::new();
         let bytes = match &self.input {
             Input::Spice(source) => source.bytes.as_slice(),
-            Input::Vhdl(source, _) => super::vhdl::text(source)?.as_bytes(),
+            Input::Hdl(source, ..) => super::hdl::text(source)?.as_bytes(),
             Input::Download { text, .. } => text.as_bytes(),
             Input::Archive(bundle) => {
                 members = bundle.models.names();
@@ -155,13 +155,17 @@ impl Loaded {
             schematic: matches!(self.input, Input::Current | Input::Schematic(..)),
             current: matches!(self.input, Input::Current),
             vhdl_inputs: match &self.input {
-                Input::Vhdl(_, inputs) => Some(inputs.clone()),
+                Input::Hdl(_, super::hdl::Language::Vhdl, inputs) => Some(inputs.clone()),
+                _ => None,
+            },
+            verilog_inputs: match &self.input {
+                Input::Hdl(_, super::hdl::Language::Verilog, inputs) => Some(inputs.clone()),
                 _ => None,
             },
             package: super::PackageSelection {
                 must_embed: matches!(
                     self.input,
-                    Input::Archive(_) | Input::Download { .. } | Input::Vhdl(..)
+                    Input::Archive(_) | Input::Download { .. } | Input::Hdl(..)
                 ),
                 members,
                 member: self.input.member(),

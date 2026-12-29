@@ -129,6 +129,7 @@ export interface PartSymbol
   /** Physical pads in electrical pin order. Empty slots are unmapped. */
   packagePads?: string[][];
   symbolEditor?: "block" | "macro" | null;
+  hdlSource?: "vhdl" | "verilog";
   available: boolean;
   bounds: Bounds;
   primitives: NativePrimitive[];

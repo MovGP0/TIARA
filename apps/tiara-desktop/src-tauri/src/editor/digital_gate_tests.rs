@@ -166,6 +166,93 @@ fn adder_row(word: u32) -> [bool; 14] {
 }
 
 #[test]
+fn verilog_and_vhdl_share_inputs_but_keep_independent_delayed_outputs() -> Result<(), String> {
+    use tiara_circuit::{macro_interface::Source, schematic_document::macro_properties::Edit};
+    let library = ComponentLibrary::at(None);
+    let mut editor = Editor::default();
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/verilog");
+    let source =
+        std::fs::read_to_string(folder.join("HalfAdder.v")).map_err(|why| why.to_string())?;
+    let saved = tiara_core::macro_file::read(&folder.join("HalfAdder.tsm"))
+        .map_err(|why| why.to_string())?;
+    let interface = saved.circuit.macro_interface().ok_or("no interface")?;
+    let Source::Verilog { source: text, .. } = &interface.source else {
+        return Err("Missing Verilog".into());
+    };
+    assert_eq!(text.replace("\r\n", "\n"), source.replace("\r\n", "\n"));
+    let opened = editor.open(&folder.join("CompareAdders.tsm"))?;
+    for language in ["verilog", "vhdl"] {
+        assert_eq!(
+            opened
+                .symbols
+                .iter()
+                .filter(|s| s.available && s.hdl_source == Some(language))
+                .count(),
+            2
+        );
+    }
+    let dir = tempfile::tempdir().map_err(|why| why.to_string())?;
+    let path = dir.path().join("Reopened.tsm");
+    editor.save(&path)?;
+    editor.open(&path)?;
+    let sheet = editor.sheet.document();
+    let id = sheet
+        .parts()
+        .iter()
+        .find(|p| p.label == "U4")
+        .ok_or("Missing U4")?
+        .id;
+    assert_eq!(
+        sheet.macro_body(id).and_then(|b| b.macro_interface()),
+        Some(interface)
+    );
+    let ideal = diagram(&mut editor, &library, "800n", true)?;
+    let timed = delayed(&mut editor, &library, "800n", 800e-9)?;
+    for traces in [&ideal, &timed] {
+        for output in ["Sum", "Carry"] {
+            let edges = &traces[&format!("{output}_Verilog")];
+            assert_eq!(edges, &traces[&format!("{output}_VHDL")]);
+            for word in 0..8_u64 {
+                let count = word.count_ones();
+                let high = if output == "Sum" {
+                    count % 2 == 1
+                } else {
+                    count >= 2
+                };
+                let end = edges.partition_point(|edge| edge.at_ps <= word * 100_000 + 90_000);
+                assert_eq!(
+                    edges[end - 1].level,
+                    if high { High } else { Low },
+                    "{output}, {word:03b}"
+                );
+            }
+        }
+    }
+    assert_eq!(ideal["Sum_Verilog"][1].at_ps, 100_000);
+    assert_eq!(timed["Sum_Verilog"][1].at_ps, 106_000);
+    assert_eq!(timed["Carry_Verilog"][1].at_ps, 317_000);
+    // Change only U4. U5 keeps its original delay, and U1/U2 keep their VHDL.
+    editor.sheet.select(id, false);
+    editor.sheet.edit_macro_properties_with_hdl(
+        id,
+        Edit {
+            name: interface.name.clone(),
+            label: "U".into(),
+            parameters: String::new(),
+            embed: false,
+            shape: None,
+        },
+        Some(source.replace("#3", "#5.125").into()),
+    )?;
+    let changed = diagram(&mut editor, &library, "800n", false)?;
+    assert_eq!(changed["Sum_Verilog"][1].at_ps, 108_125);
+    assert_eq!(changed["Sum_VHDL"], timed["Sum_VHDL"]);
+    editor.sheet.undo();
+    assert_eq!(diagram(&mut editor, &library, "800n", false)?, timed);
+    Ok(())
+}
+
+#[test]
 fn vhdl_full_adder_runs_both_instances_and_a_discrete_or_after_reopening() -> Result<(), String> {
     let library = ComponentLibrary::at(None);
     let mut editor = Editor::default();

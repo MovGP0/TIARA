@@ -164,6 +164,8 @@ pub struct PartSymbol {
     pub available: bool,
     #[serde(rename = "symbolEditor", skip_serializing_if = "Option::is_none")]
     pub symbol_editor: Option<&'static str>,
+    #[serde(rename = "hdlSource", skip_serializing_if = "Option::is_none")]
+    pub hdl_source: Option<&'static str>,
     /// Parallel to the saved pins. Unmapped pins have an empty pad list.
     #[serde(rename = "packagePads", skip_serializing_if = "Vec::is_empty")]
     pub package_pads: Vec<Vec<String>>,
@@ -213,6 +215,11 @@ pub(super) fn project_catalogue(document: &Document, symbols: &SymbolLibrary) ->
             let matching = drawing.filter(|drawing| drawing.pins == part.pins);
             let mut result = project_part(part.id.number(), None, matching, &part.pins);
             result.name.clone_from(name);
+            result.hdl_source = interface.and_then(|i| match i.source {
+                tiara_circuit::macro_interface::Source::Vhdl { .. } => Some("vhdl"),
+                tiara_circuit::macro_interface::Source::Verilog { .. } => Some("verilog"),
+                _ => None,
+            });
             if let Some(interface) = interface
                 && matching.is_some() && interface.device.is_none() && part.kind == "Macro"
             {
@@ -339,6 +346,7 @@ fn project_part(
             .to_owned(),
         available: false,
         symbol_editor: None,
+        hdl_source: None,
         package_pads: Vec::new(),
         bounds: Bounds {
             left: -3.5,

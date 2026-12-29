@@ -1815,8 +1815,8 @@ export function Workbench()
   const propertiesEditable = editable && document.selected.length === 1 && selectedParts.length === 1 && !selectedParts[0].locked;
   const editableMacro = tsmEditable && propertiesEditable && document.interactiveOwner && !wizardOwner &&
     selectedParts[0].kind === "Macro" && !selectedParts[0].hidden;
-  const symbolEditor = editableMacro
-    ? document.symbols.find((s) => s.id === selectedParts[0].id && s.available)?.symbolEditor : undefined;
+  const macroSymbol = editableMacro ? document.symbols.find(s => s.id === selectedParts[0].id) : undefined;
+  const symbolEditor = macroSymbol?.available ? macroSymbol.symbolEditor : undefined;
   const componentOwner = document.interactiveOwner;
   const examBlock = document.macroDepth ? "Return to the main sheet to manage exam versions."
     : document.format !== "tsm" || document.access !== "edit" || !componentOwner ? "Exam Manager requires an editable TIARA draft (.tsm)." : undefined;
@@ -2421,7 +2421,10 @@ export function Workbench()
       void rulesOperation(async () => setAutoWire(await bridge.toggleAutoWire())).catch((reason) => setError(String(reason)));
     } },
     mnOpenMacro: { disabled: !editable || !selectedParts.length,
-      run: () => { void enterMacroScope().catch((reason) => setError(String(reason))); } },
+      run: () => {
+        if (macroSymbol?.hdlSource) { void openMacroProperties(); }
+        else { void enterMacroScope().catch((reason) => setError(String(reason))); }
+      } },
     mnCloseMacro: { hidden: !document.macroDepth, disabled: !editable || !document.macroDepth,
       run: () => { void leaveMacroScope().catch((reason) => setError(String(reason))); } },
     mnERC: { disabled: !available, run: () => { void recheckRules().catch((reason) => setError(String(reason))); } },
@@ -2871,7 +2874,9 @@ export function Workbench()
             onClose={() => { setTool("select"); schematic.current?.focus(); }} />}
           {steps.panel}
           {liveMeters?.length ? <LiveImpedances readings={liveMeters} /> : null}
-          <Schematic onEditSymbol={symbolEditor ? openBlockWizard : undefined} key={document.documentId ?? "preview"} document={document} logicMarkers={digitalStates ? steps.markers : undefined} tool={tool} enabled={available} controller={schematic} display={{ ...display, wireIds: wireIds === true }}
+          <Schematic onEditSymbol={symbolEditor ? openBlockWizard : undefined}
+            onEditHdl={macroSymbol?.hdlSource ? openMacroProperties : undefined}
+            key={document.documentId ?? "preview"} document={document} logicMarkers={digitalStates ? steps.markers : undefined} tool={tool} enabled={available} controller={schematic} display={{ ...display, wireIds: wireIds === true }}
             meterValues={liveMeters && new Map(liveMeters.map((reading) => [reading.id, meterValue(reading)]))}
             pendingPicture={tool === "pastePicture" && clipboardPlacement?.type === "pastePicture" && clipboardPlacement.owner === document.interactiveOwner ? clipboardPlacement.preview : undefined}
             pendingMacro={tool === "placeMacro" && pendingMacro?.owner === document.interactiveOwner ? pendingMacro?.preview : undefined}

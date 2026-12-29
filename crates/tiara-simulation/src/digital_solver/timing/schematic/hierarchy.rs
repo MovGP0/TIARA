@@ -22,7 +22,9 @@ impl<'a> Scope<'a> {
         let ports = match &interface.source {
             Source::Block { ports, .. } | Source::Schematic { ports } => ports,
             Source::Spice { .. } => return Err("SPICE macros cannot run in digital timing".into()),
-            Source::Vhdl { .. } => return Err("A VHDL instance has no inner sheet".into()),
+            Source::Vhdl { .. } | Source::Verilog { .. } => {
+                return Err("An HDL instance has no inner sheet".into());
+            }
         };
         let outer = part
             .pins
@@ -83,7 +85,7 @@ pub(super) fn scopes(document: &Document) -> Result<(Vec<Scope<'_>>, u32), Strin
             };
             if body
                 .macro_interface()
-                .is_some_and(|interface| matches!(interface.source, Source::Vhdl { .. }))
+                .is_some_and(|interface| interface.source.is_hdl())
             {
                 continue;
             }

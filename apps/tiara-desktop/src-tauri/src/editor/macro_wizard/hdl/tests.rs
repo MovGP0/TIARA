@@ -14,17 +14,37 @@ end rtl;";
 
 #[test]
 fn vhdl_interleaved_ports_keep_their_declaration_indices_after_save_and_insert() -> Checked {
+    roundtrip("VhD", ADDER, ["A", "S", "B", "C"])
+}
+
+#[test]
+fn verilog_case_sensitive_ports_survive_reordering_and_insertion() -> Checked {
+    let source = "module PairSum(input A, output S, input a, output C);
+        assign S = A ^ a;
+        assign C = A & a;
+        endmodule";
+    roundtrip("V", source, ["A", "S", "a", "C"])
+}
+
+fn roundtrip(extension: &str, code: &str, ports: [&str; 4]) -> Checked {
     let dir = tempfile::tempdir()?;
-    let path = dir.path().join("Pair.VhD");
+    let path = dir.path().join("Pair").with_extension(extension);
     let target = dir.path().join("Pair.tsm");
-    fs::write(&path, format!("\u{feff}{ADDER}"))?;
+    fs::write(&path, format!("\u{feff}{code}"))?;
     let mut editor = Editor::default();
     let owner = editor.interactive_owner();
     let draft = editor.start_wizard(editor.wizard_context(&owner)?, Loaded::read(&path)?)?;
-    assert_eq!(draft.text, ADDER);
+    assert_eq!(draft.text, code);
     assert!(draft.can_embed && draft.package.must_embed && !draft.schematic);
-    assert_eq!(draft.choices[0].terminals, ["A", "S", "B", "C"]);
-    assert_eq!(draft.vhdl_inputs, Some(vec![true, false, true, false]));
+    assert_eq!(draft.choices[0].terminals, ports);
+    let inputs = Some(vec![true, false, true, false]);
+    if extension == "V" {
+        assert_eq!(draft.verilog_inputs, inputs);
+        assert!(draft.vhdl_inputs.is_none());
+    } else {
+        assert_eq!(draft.vhdl_inputs, inputs);
+        assert!(draft.verilog_inputs.is_none());
+    }
     let mut spec = Spec {
         token: draft.token,
         choice: 0,
@@ -59,7 +79,7 @@ fn vhdl_interleaved_ports_keep_their_declaration_indices_after_save_and_insert()
     fs::write(&path, "changed")?;
     assert!(editor.save_wizard(&spec, &target).is_err());
     assert!(!target.exists());
-    fs::write(&path, format!("\u{feff}{ADDER}"))?;
+    fs::write(&path, format!("\u{feff}{code}"))?;
     editor.save_wizard(&spec, &target)?;
     fs::remove_file(&path)?;
     let first = editor.place_wizard(&spec.token, Point::default())?;
@@ -71,9 +91,15 @@ fn vhdl_interleaved_ports_keep_their_declaration_indices_after_save_and_insert()
         interface.in_terminal_order(&[10, 20, 30, 40])?,
         [&40, &10, &30, &20]
     );
-    assert!(
-        matches!(&interface.source, Source::Vhdl{entity,source} if entity=="PairSum" && source.as_ref()==ADDER)
-    );
+    match &interface.source {
+        Source::Vhdl { entity, source } if extension == "VhD" => {
+            assert_eq!((entity.as_str(), source.as_ref()), ("PairSum", code));
+        }
+        Source::Verilog { module, source } if extension == "V" => {
+            assert_eq!((module.as_str(), source.as_ref()), ("PairSum", code));
+        }
+        _ => return Err("unexpected HDL source".into()),
+    }
     let placement = editor.start_insert_macro(editor.wizard_context(&owner)?, saved)?;
     let second = editor.place_wizard(&placement.token, Point::new(80, 0))?;
     assert_eq!(second.parts[1].pins, preview.part.pins);
@@ -122,5 +148,19 @@ fn vhdl_rejects_bad_files_before_preview_and_invalid_code_in_imported_macros() -
     assert!(text.contains("A xor B"));
     fs::write(&target, text.replace("A xor B", "Missing"))?;
     assert!(SavedMacro::read(&target).is_err());
+    Ok(())
+}
+
+#[test]
+fn verilog_rejects_unresolved_nets_and_mismatched_language_extensions() -> Checked {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("Cell.v");
+    for bad in [
+        ADDER,
+        "module Cell(input D, output Q); assign Q = missing; endmodule",
+    ] {
+        fs::write(&path, bad)?;
+        assert!(Loaded::read(&path).is_err());
+    }
     Ok(())
 }

@@ -58,6 +58,7 @@ fn declarations<'s>(
     mut mode: Option<Direction>,
     names: &mut Vec<&'s str>,
     specs: &mut BTreeMap<&'s str, Port>,
+    remaining: &mut usize,
 ) -> Result<()> {
     let mut qualifiers = String::new();
     for mut item in fields(words, ",")? {
@@ -78,6 +79,12 @@ fn declarations<'s>(
             qualifiers = item[..item.len() - 1].join(" ");
         }
         if let Some(direction) = mode {
+            // A packed dimension or type applies to every subsequent name.
+            // Bound the expanded text across the file before cloning it.
+            *remaining = remaining
+                .checked_sub(qualifiers.len())
+                .and_then(|n| n.checked_sub(name.len()))
+                .ok_or_else(|| invalid("Expanded Verilog ports exceed 8 MiB"))?;
             let port = Port {
                 name: name.to_owned(),
                 direction,
@@ -92,7 +99,7 @@ fn declarations<'s>(
     Ok(())
 }
 
-fn module(words: &[&str]) -> Result<Module> {
+fn module(words: &[&str], remaining: &mut usize) -> Result<Module> {
     let name = identifier(words.first(), Verilog)?.to_owned();
     let mut rest = &words[1..];
     let mut parameters = Vec::new();
@@ -105,7 +112,7 @@ fn module(words: &[&str]) -> Result<Module> {
     let mut specs = BTreeMap::new();
     if rest.starts_with(&["("]) {
         let (ports, after) = group(rest)?;
-        declarations(ports, None, &mut names, &mut specs)?;
+        declarations(ports, None, &mut names, &mut specs, remaining)?;
         rest = after;
     }
     rest = rest
@@ -128,7 +135,13 @@ fn module(words: &[&str]) -> Result<Module> {
             continue;
         }
         if let Some(mode) = direction(first) {
-            declarations(&statement[1..], Some(mode), &mut Vec::new(), &mut specs)?;
+            declarations(
+                &statement[1..],
+                Some(mode),
+                &mut Vec::new(),
+                &mut specs,
+                remaining,
+            )?;
         } else if first == "electrical" {
             electrical.extend_from_slice(&statement[1..]);
         } else if first == "parameter" {
@@ -163,11 +176,12 @@ fn module(words: &[&str]) -> Result<Module> {
 impl Design {
     /// # Errors
     /// Requires UTF-8, paired module boundaries and resolvable simple interfaces.
-    /// No preprocessor directives are expanded.
+    /// Expanded port text is limited to 8 MiB. No directives are expanded.
     pub fn parse(bytes: &[u8]) -> Result<Self> {
         let source = std::str::from_utf8(bytes).map_err(|_| invalid("Expected UTF-8 Verilog"))?;
         let words = tokens(source, Verilog)?;
         let mut modules = Vec::new();
+        let mut remaining = 8 * 1024 * 1024;
         let mut includes = Vec::new();
         let mut start = None;
         for (i, &word) in words.iter().enumerate() {
@@ -181,7 +195,7 @@ impl Design {
                     let begin = start
                         .take()
                         .ok_or_else(|| invalid("Unexpected endmodule"))?;
-                    modules.push(module(&words[begin..i])?);
+                    modules.push(module(&words[begin..i], &mut remaining)?);
                 }
                 "\x60include" => {
                     let path = words
@@ -233,6 +247,21 @@ mod tests {
         assert_eq!(d.modules()[1].ports[0].direction, Direction::Output);
         Ok(())
     }
+    #[test]
+    fn shared_dimensions_cannot_expand_without_limit() {
+        let names = (0..1024)
+            .map(|i| format!("p{i}"))
+            .collect::<Vec<_>>()
+            .join(",");
+        let source = format!(
+            "module m(input [{}:0] {names}); endmodule",
+            "W".repeat(8192)
+        );
+        assert!(
+            Design::parse(source.as_bytes()).is_err_and(|why| why.to_string().contains("8 MiB"))
+        );
+    }
+
     #[test]
     fn rejects_inconsistent_interfaces() {
         for s in [

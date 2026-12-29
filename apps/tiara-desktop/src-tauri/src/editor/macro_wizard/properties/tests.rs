@@ -19,6 +19,7 @@ fn spec(draft: &Draft) -> Spec {
         parameters: draft.parameters.clone(),
         embed: false,
         vhdl: draft.vhdl.clone(),
+        verilog: draft.verilog.clone(),
         device: None,
         library: None,
     }

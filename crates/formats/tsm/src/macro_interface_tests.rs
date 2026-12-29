@@ -30,6 +30,84 @@ fn definition() -> Interface {
 }
 
 #[test]
+fn verilog_uses_version_51_and_preserves_case_sensitive_connections()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::{Export, Import, Tsm};
+    use tiara_circuit::schematic_document::{Point, Sheet, macro_properties::Edit};
+    let mut interface = definition();
+    let source = "module Buf(input a, output A); assign A = a; endmodule";
+    interface.terminals[1] = "A".into();
+    interface.source = Source::Verilog {
+        module: "Buf".into(),
+        source: source.into(),
+    };
+    interface.layout = Some([0, 1, 0, 1]);
+    let tiara_circuit::device_catalogue::Symbol::Block(block) = interface.symbol() else {
+        return Err("Missing block".into());
+    };
+    let mut sheet = Sheet::default();
+    let body = Document::default().with_macro_interface(interface.clone())?;
+    let id = sheet.place_macro(body, block.drawing()?.pins, Point::default())?;
+    sheet.select(id, false);
+    assert!(!sheet.enter_macro());
+    let mut bytes = Vec::new();
+    Tsm.export(
+        &Macro {
+            circuit: sheet.project_document(),
+            ..Macro::default()
+        },
+        &mut bytes,
+    )?;
+    let saved = Tsm.import(&bytes)?;
+    assert_eq!(
+        saved
+            .circuit
+            .macro_body(id)
+            .and_then(Document::macro_interface),
+        Some(&interface)
+    );
+    let mut json: serde_json::Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(json["version"], 51);
+    json["version"] = 50.into();
+    assert!(Tsm.import(&serde_json::to_vec(&json)?).is_err());
+    let edit = || Edit {
+        name: "Buffer".into(),
+        label: "U".into(),
+        parameters: String::new(),
+        shape: None,
+        embed: false,
+    };
+    let previous = sheet.project_document();
+    for bad in [
+        source.replace("Buf", "buf"),
+        source.replace("input a", "output a"),
+        source.replace("output A", "output y"),
+        source.replace("input a, output A", "output A, input a"),
+        format!("\x60include \"other.v\"\n{source}"),
+        format!("{source}\n{source}"),
+    ] {
+        assert!(
+            sheet
+                .edit_macro_properties_with_hdl(id, edit(), Some(bad.into()))
+                .is_err()
+        );
+        assert_eq!(sheet.project_document(), previous);
+    }
+    let changed = source.replace("= a", "= ~a");
+    sheet.edit_macro_properties_with_hdl(id, edit(), Some(changed.clone().into()))?;
+    let edited = sheet
+        .document()
+        .macro_body(id)
+        .and_then(Document::macro_interface)
+        .ok_or("missing interface")?;
+    assert_eq!(edited.pins, interface.pins);
+    assert!(matches!(&edited.source, Source::Verilog { source, .. } if source.as_ref() == changed));
+    sheet.undo();
+    assert_eq!(sheet.project_document(), previous);
+    Ok(())
+}
+
+#[test]
 fn vhdl_requires_version_50_and_checks_the_embedded_port_declaration()
 -> Result<(), Box<dyn std::error::Error>> {
     use crate::{Export, Import, Tsm};
@@ -86,7 +164,7 @@ fn vhdl_requires_version_50_and_checks_the_embedded_port_declaration()
     let previous = sheet.project_document();
     assert!(
         sheet
-            .edit_macro_properties_with_vhdl(
+            .edit_macro_properties_with_hdl(
                 id,
                 edit(),
                 Some(source.replace("a:in", "a:out").into())
@@ -94,7 +172,7 @@ fn vhdl_requires_version_50_and_checks_the_embedded_port_declaration()
             .is_err()
     );
     assert_eq!(sheet.project_document(), previous);
-    sheet.edit_macro_properties_with_vhdl(
+    sheet.edit_macro_properties_with_hdl(
         id,
         edit(),
         Some(source.replace("<= a", "<= not a").into()),

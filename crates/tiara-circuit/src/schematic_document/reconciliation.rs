@@ -64,8 +64,8 @@ impl<'a> Block<'a> {
         if matches!(interface.source, Source::Spice { .. }) {
             return Err("SPICE macros have no editable schematic.");
         }
-        if matches!(interface.source, Source::Vhdl { .. }) {
-            return Err("Edit the VHDL source in Macro Properties.");
+        if interface.source.is_hdl() {
+            return Err("Edit the HDL source in Macro Properties.");
         }
         if self.host.kind != "Macro" || !interface.matches_pins(&self.host.pins) {
             return Err("Invalid block symbol.");

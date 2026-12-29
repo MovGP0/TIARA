@@ -60,7 +60,7 @@
 .macro-wizard-order { vertical-align: middle; }
 .macro-wizard-excerpt summary { cursor: pointer; color: var(--muted); font-size: 11px; margin-bottom: 5px; }
 .macro-wizard-split .macro-wizard-excerpt pre { max-height: 100px; }
-.macro-wizard-split .macro-wizard-excerpt pre.macro-vhdl { max-height: min(200px, 23vh); }
+.macro-wizard-split .macro-wizard-excerpt pre.macro-hdl { max-height: min(200px, 23vh); }
 .macro-wizard-limit { font-size: 11px; color: var(--muted); line-height: 1.45; margin: 10px 0 0; }
 .macro-properties .dialog-field input { flex: 0 1 55%; }
 .macro-properties textarea { padding: 7px 9px; color: var(--text); background: var(--sheet); border: 1px solid var(--line); border-radius: 5px; font: 12px monospace; resize: vertical; }

@@ -1,3 +1,4 @@
+mod combo;
 mod dividers;
 mod edge;
 mod modular;

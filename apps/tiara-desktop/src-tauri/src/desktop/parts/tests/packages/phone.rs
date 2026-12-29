@@ -71,7 +71,12 @@ const JACKS: &[(&str, &str, bool, bool)] = &[
     ("NSJ8HL", "S* T*", true, true),
 ];
 
-fn check_jack(body: &Drawing, poles: &str, suffix: &str, ground: bool) -> Result<(), String> {
+pub(super) fn check_jack(
+    body: &Drawing,
+    poles: &str,
+    suffix: &str,
+    ground: bool,
+) -> Result<(), String> {
     let labels: Vec<_> = body
         .artwork
         .graphics

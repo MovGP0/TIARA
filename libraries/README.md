@@ -21,6 +21,12 @@ The **IEC 60617** alternative uses telephone contacts (03-03-12 and 03-03-13). T
 
 A normal contact such as TN touches its matching spring when the jack is empty. The drawing shows that mechanical state. TIARA keeps T and TN as distinct wiring terminals. On dual jacks the suffix identifies the unit, and a shared G terminal appears only on unit A. Check the specific part before bonding G to S.
 
+## Combination and loudspeaker connectors
+
+On an XLR and phone combo, unit A shows the XLR insert around the jack opening. Unit B shows the phone contacts. The NCJ10FI normal contact GN touches G at rest. The NCJ6FA footprint has two T pads for a single tip terminal.
+
+On speakON parts the inset identifies the polarity pairs. Read the male view from 1+ at the top, then follow the pairs counterclockwise. The socket view mirrors the pin view. The polarity diagram is schematic. Use the manufacturer drawing for drilling. A TS mark on an NLJ2 indicates the shared phone opening. It adds no extra electrical terminals.
+
 ## XLR and Phoenix connectors
 
 In KiCad's Connector_Audio library, choose **IEC 60617 socket** or **IEC 60617 pin** for the generic XLR connectors. The XLR6 alternatives show the [5+1 insert](https://www.neutrik.com/media/8427/download/nc6md-lx-2.pdf?v=1) with contact 6 in the centre. Check the insert layout before selecting a six-pole footprint. On switched parts, unit B shows N touching NC with the connector unmated. A Neutrik part with a fixed contact type has a single **IEC 60617** alternative. Look into the keyed opening with the latch at the top. The miniature shows the mating face. The surrounding terminals keep their original wiring positions.

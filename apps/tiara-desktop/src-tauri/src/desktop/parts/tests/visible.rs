@@ -2,7 +2,8 @@ use super::{Asset, Fixture, files, placement};
 use std::path::Path;
 use tiara_circuit::{library_symbol, netlist, schematic_document::Point};
 
-// Expected physical pad groups, including the hidden thermal pad on TLV6208x.
+// Commas join pads at one wire site. Plus joins separate sites on the
+// same internal net. Spaces separate nets.
 // Rejected drawings name the first conflicting pair instead.
 struct Case {
     name: &'static str,
@@ -118,7 +119,7 @@ const CASES: &[(&str, &[Case])] = &[
         &[case(
             "EPC2053",
             1,
-            "5,6,7,8 2,3,4 13,14,15,16 10,11,12,9 21,22,23,24 17,18,19,20 25,26,27,28",
+            "5,6,7,8+13,14,15,16+21,22,23,24 2,3,4+10,11,12,9+17,18,19,20+25,26,27,28",
         )],
     ),
     (
@@ -130,6 +131,21 @@ const CASES: &[(&str, &[Case])] = &[
         ],
     ),
 ];
+
+fn check_erc(doc: &tiara_circuit::schematic_document::Document, groups: &str, name: &str) {
+    let erc = tiara_core::rules_check::schematic_of(doc);
+    assert_eq!(
+        erc.connectivity_source.len(),
+        groups.split_whitespace().count(),
+        "{name}"
+    );
+    assert!(
+        erc.connectivity_source
+            .iter()
+            .all(|node| node.pins.len() == 1),
+        "{name}"
+    );
+}
 
 #[test]
 fn shared_visible_leads_wire_every_pad_and_keep_source_visibility() -> Result<(), String> {
@@ -170,7 +186,10 @@ fn shared_visible_leads_wire_every_pad_and_keep_source_visibility() -> Result<()
             assert_eq!(expected, body.pins.iter().collect::<Vec<_>>(), "{name}");
             let places = part.pin_places();
             let mut checked = vec![];
-            for group in groups.split_whitespace() {
+            let sites = groups
+                .split_whitespace()
+                .flat_map(|net| net.split('+').map(move |site| (site, net)));
+            for (group, net) in sites {
                 let numbers: Vec<_> = group.split(',').collect();
                 let from = places
                     .iter()
@@ -193,9 +212,12 @@ fn shared_visible_leads_wire_every_pad_and_keep_source_visibility() -> Result<()
                 let to = [(1, 0), (-1, 0), (0, 1), (0, -1)]
                     .map(|(x, y)| Point::new(from.x + x, from.y + y))
                     .into_iter()
-                    .find(|end| !places.iter().any(|(_, p)| p == end) && !checked.contains(end))
+                    .find(|end| {
+                        !places.iter().any(|(_, p)| p == end)
+                            && !checked.iter().any(|(_, pt)| pt == end)
+                    })
                     .ok_or("no free space")?;
-                checked.push(to);
+                checked.push((net, to));
                 editor.edit(crate::Edit::Wire { from, to })?;
             }
             editor.save(&path)?;
@@ -203,23 +225,20 @@ fn shared_visible_leads_wire_every_pad_and_keep_source_visibility() -> Result<()
                 .map_err(|why| why.to_string())?
                 .circuit;
             assert_eq!(library_symbol::embedded(&doc.parts()[0]), Some(body));
-            for (group, end) in groups.split_whitespace().zip(checked) {
+            for (group, end) in checked {
                 let net = netlist::net_at(&doc, end).ok_or("wire missing")?;
-                let expected: Vec<_> = group.split(',').map(|n| (part.id, n.to_owned())).collect();
-                assert_eq!(net.pins, expected, "{name}");
+                let mut expected: Vec<_> = group
+                    .split([',', '+'])
+                    .map(|n| (part.id, n.to_owned()))
+                    .collect();
+                let mut actual = net.pins;
+                if group.contains('+') {
+                    expected.sort_unstable_by(|a, b| a.1.cmp(&b.1));
+                    actual.sort_unstable_by(|a, b| a.1.cmp(&b.1));
+                }
+                assert_eq!(actual, expected, "{name}");
             }
-            let erc = tiara_core::rules_check::schematic_of(&doc);
-            assert_eq!(
-                erc.connectivity_source.len(),
-                groups.split_whitespace().count(),
-                "{name}"
-            );
-            assert!(
-                erc.connectivity_source
-                    .iter()
-                    .all(|node| node.pins.len() == 1),
-                "{name}"
-            );
+            check_erc(&doc, groups, name);
         }
     }
     Ok(())

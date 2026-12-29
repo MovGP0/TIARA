@@ -801,3 +801,64 @@ fn six_pin_power_fets_keep_bonded_drains_polarity_and_esd() -> Result<(), String
     }
     Ok(())
 }
+
+fn verify_power_pad_groups(
+    model: &str,
+    gate: &str,
+    sources: &[&str],
+    drains: &[&str],
+) -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = fixture.0.join("fet.tsm");
+    let items = library("Transistors")?;
+    let body = verify_bonded_styles(find(&items, model)?, 1, &path, &[sources, drains])?;
+    assert_eq!(body.pins.len(), 1 + sources.len() + drains.len(), "{model}");
+    check(&body, gate, "G", "passive")?;
+    for pad in sources {
+        check(&body, pad, "S", "passive")?;
+    }
+    for pad in drains {
+        let exposed = model.starts_with("CSD") && *pad == "9";
+        check(&body, pad, if exposed { "EP" } else { "D" }, "passive")?;
+    }
+    let doc = tiara_core::macro_file::read(&path)
+        .map_err(|why| why.to_string())?
+        .circuit;
+    assert_eq!(netlist::nets(&doc).len(), 3, "{model}");
+    assert!(netlist::loose_pins(&doc).is_empty(), "{model}");
+    Ok(())
+}
+
+#[test]
+fn ti_exposed_pad_keeps_its_name_and_bonds_to_the_drain() -> Result<(), String> {
+    for model in ["CSD17308Q3", "CSD17577Q3A"] {
+        verify_power_pad_groups(model, "4", &["1", "2", "3"], &["5", "6", "7", "8", "9"])?;
+    }
+    Ok(())
+}
+
+// Pads are listed in the text order used by the net comparison.
+#[test]
+fn epc2053_groups_every_stacked_source_and_drain_pad() -> Result<(), String> {
+    verify_power_pad_groups(
+        "EPC2053",
+        "1",
+        &[
+            "10", "11", "12", "17", "18", "19", "2", "20", "25", "26", "27", "28", "3", "4", "9",
+        ],
+        &[
+            "13", "14", "15", "16", "21", "22", "23", "24", "5", "6", "7", "8",
+        ],
+    )
+}
+
+#[test]
+fn epc2218_and_fdbl0240n100_separate_the_gate_from_the_sources() -> Result<(), String> {
+    verify_power_pad_groups("EPC2218", "1", &["2", "4", "6", "8"], &["3", "5", "7"])?;
+    verify_power_pad_groups(
+        "FDBL0240N100",
+        "1",
+        &["2", "3", "4", "5", "6", "7", "8"],
+        &["9"],
+    )
+}

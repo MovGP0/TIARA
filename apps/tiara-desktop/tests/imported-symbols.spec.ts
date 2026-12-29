@@ -54,8 +54,10 @@ test.beforeEach(async ({ page }) =>
           const row = rows.find(row => row.id === args.id);
           if (!row) { throw new Error("Stale symbol ID"); }
           calls.push(row.id);
-          return { library: row.library, footprint_id: null, links: [], asset: { kind: "symbol", data: {
-            name: row.name, fields: [], artwork, body_styles: ["Standard", "Alternate"], simulation: null,
+          const video = row.name === "Amp 0" && Reflect.get(window, "videoFixture");
+          return { library: row.library, footprint_id: null, links: [], iecReference: video ? "XGA" : undefined, asset: { kind: "symbol", data: {
+            name: video ? "DVI-D_Dual_Link" : row.name, fields: video ? [{name: "Reference", value: "J?"}] : [], artwork,
+            body_styles: ["Standard", "Alternate", ...(video ? ["IEC 60617"] : [])], simulation: null,
             pins: [1,2].flatMap(unit => [
               { ...pin, unit, name: "A", number: String(2*unit-1) },
               { ...pin, unit, name: "Y", number: String(2*unit), electrical: "output", position_nm: [4000000,0], angle: 180 },
@@ -151,6 +153,23 @@ test.beforeEach(async ({ page }) =>
   }, { empty: emptySnapshot, analysis: emptyAnalysis });
   await page.goto("/");
   await expect(page.getByLabel("Component group")).toHaveValue("*");
+});
+
+test("IEC preview uses the new placement reference in both library views", async ({ page }) =>
+{
+  await page.evaluate(() => Reflect.set(window, "videoFixture", true));
+  const panel = page.getByLabel("Component library panel");
+  await panel.getByRole("button", { name: /Amp 0.*Logic/ }).click();
+  const preview = panel.getByRole("img", { name: "Symbol preview" });
+  await expect(preview.getByText("J?", { exact: true })).toBeVisible();
+  await panel.getByLabel("Body style").selectOption({ label: "IEC 60617" });
+  await expect(preview.getByText("XGA?", { exact: true })).toBeVisible();
+  await panel.getByRole("button", { name: "Inspect…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Library manager" });
+  const inspected = dialog.getByRole("img", { name: "Symbol preview" });
+  await expect(inspected.getByText("XGA?", { exact: true })).toBeVisible();
+  await dialog.getByLabel("Body style").selectOption({ label: "Alternate" });
+  await expect(inspected.getByText("J?", { exact: true })).toBeVisible();
 });
 
 test("page saved symbols, filter in the database and place the selected unit and style", async ({ page }) =>

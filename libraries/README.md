@@ -9,6 +9,12 @@ These data files retain their upstream licences independently of the TIARA appli
 | [KiCad Libraries contributors](https://gitlab.com/kicad/libraries/kicad-symbols/-/tree/63659d9742145fe38f5a04081971d3ca3944c313) | 10.0.9 | 22,937 symbols in 223 libraries and `Simulation_SPICE.sp`, [CC BY-SA 4.0 with KiCad design exception](kicad/LICENSE.md) |
 | [CERN KiCad libraries](https://gitlab.com/ohwr/cern-kicad-libs/-/tree/4195920508ceb0670d11939a9a8e62dadd9b35bd) | 41959205 | 8,377 symbols in 29 libraries, [© 2024–2025 CERN](cern/.reuse/dep5), [CERN-OHL-P-2.0](cern/LICENSES/CERN-OHL-P-2.0.txt) |
 
+## IEC reference designators in TIARA
+
+Choose **IEC 60617** in the Parts Library to preview the EN IEC 81346-2:2019 reference for a reviewed connector. A generic D-sub shows `X?`, a VGA signal connector shows `XGA?` and a host receptacle with separate signal and supply contacts such as SFP shows `XZA?`. An active AFBR optical converter shows `TFD?`. TIARA replaces the question mark with a number on placement. Existing schematics keep their references.
+
+The original KiCad `Reference` field is shared across body styles. The Properties list shows that source field. Standard and other styles keep the source prefix. The IEC defaults currently cover the reviewed `J` symbols. Unclassified parts retain their original prefix. A reference code does not establish a safe operating voltage.
+
 ## CERN audio and LEMO connectors
 
 Select **IEC 60617** to distinguish female sockets (open arcs, 03-03-01) from male pins (solid bars, 03-03-03). The XLR face shows the latch at the top. Pin 1 is on the right on [NC3FD](https://www.neutrik.com/media/11073/download/st-nc3fd-v.pdf?v=1) and on the left on [NC3MD](https://www.neutrik.com/media/8390/download/nc3md-v-3.pdf?v=1). G is a separate shell terminal. The [NL4MD](https://www.neutrik.com/media/8492/download/nl4md-v-3.pdf?v=1) diagram marked **PCB** shows the component side of the board. The two positive contacts are above and below the centre.

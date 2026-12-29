@@ -228,12 +228,23 @@ function pinBox(group: SVGGElement, number: string)
   return new DOMRect(start.x,start.y,end.x-start.x,end.y-start.y);
 }
 
-export function SymbolPreview({ symbol, unit, style, focus, reset }: {
-  symbol: SymbolPart; unit: number; style: number; focus?: string; reset?: () => void;
+function previewReference(symbol: SymbolPart, style: number, iecReference?: string)
+{
+  const raw = symbol.fields.find(f => f.name === "Reference")?.value.trim();
+  if (!raw || raw.startsWith("#") || raw === "~" || symbol.power) { return ""; }
+  if (!/^[a-zA-Z]+\??$/.test(raw)) { return raw; }
+  const prefix = symbol.body_styles[style-1] === "IEC 60617" && iecReference ? iecReference : raw;
+  return prefix.replace(/\?$/, "") + "?";
+}
+
+export function SymbolPreview({ symbol, unit, style, iecReference, focus, reset }: {
+  symbol: SymbolPart; unit: number; style: number; iecReference?: string; focus?: string; reset?: () => void;
 })
 {
   const group = useRef<SVGGElement>(null);
   const [box,setBox] = useState("0 0 1 1");
+  const [label,setLabel] = useState<{ x: number; y: number; size: number }>();
+  const reference = previewReference(symbol, style, iecReference);
   const pins = schematicPins(symbol,unit,style);
   const graphics = symbol.artwork.graphics.filter(g => visible(g,unit,style));
   useLayoutEffect(() =>
@@ -243,10 +254,15 @@ export function SymbolPreview({ symbol, unit, style, focus, reset }: {
     const target = focus && pinBox(group.current,anchor ? anchor.number : focus);
     const { x,y,width,height } = target || group.current.getBBox();
     const pad = Math.max(target ? units(3000000) : units(1000000), Math.max(width,height) * 0.05);
-    setBox([x-pad,y-pad,width+2*pad,height+2*pad].join(" "));
-  }, [symbol,unit,style,focus]);
+    const size = reference && !target ? Math.max(units(1800000), Math.max(width,height) * 0.075) : 0;
+    const span = Math.max(width, size * reference.length);
+    const top = size * 1.2;
+    setLabel(size ? { x: x+width/2, y: y-pad, size } : undefined);
+    setBox([x+(width-span)/2-pad,y-pad-top,span+2*pad,height+2*pad+top].join(" "));
+  }, [symbol,unit,style,focus,reference]);
   if (!pins.length && !graphics.length) { return null; }
   return <figure><svg role="img" aria-label="Symbol preview" viewBox={box}>
     <g ref={group}><LibraryDrawing pins={pins} artwork={{ ...symbol.artwork, graphics }} /></g>
+    {label && <text x={label.x} y={label.y} fontSize={label.size} textAnchor="middle" fill="currentColor" stroke="none">{reference}</text>}
   </svg><figcaption>{focus ? <>Pin {focus}<button type="button" onClick={reset}>Show whole symbol</button></> : "Symbol preview · mm"}</figcaption></figure>;
 }

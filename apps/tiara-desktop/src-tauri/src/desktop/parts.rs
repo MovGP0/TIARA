@@ -8,6 +8,7 @@ mod native;
 pub(super) mod pcb_component;
 pub(super) mod pcb_footprints;
 mod persistence;
+mod reference;
 pub(super) mod resources;
 mod simulation;
 mod store;
@@ -193,6 +194,8 @@ pub struct Page {
 }
 #[derive(Serialize)]
 pub struct Detail {
+    #[serde(rename = "iecReference", skip_serializing_if = "Option::is_none")]
+    iec_reference: Option<&'static str>,
     #[serde(rename = "editableFootprint")]
     editable_footprint: bool,
     #[serde(rename = "boardFootprint")]
@@ -510,6 +513,10 @@ impl Catalogue {
             }
         };
         Detail {
+            iec_reference: match &item.asset {
+                Asset::Symbol(component) => reference::iec_prefix(component),
+                _ => None,
+            },
             editable_footprint: item.footprint_source.is_some(),
             board_footprint: item
                 .footprint_source
@@ -946,6 +953,7 @@ fn configured_placement(
     let pin_names = all.map(|p| p.name.clone()).collect();
     let mut artwork = component.artwork.clone();
     artwork.graphics.retain(|g| selected(g.unit, g.style));
+    let fields = reference::placement_fields(component, &style_name);
     let body = Drawing {
         style,
         style_name,
@@ -983,11 +991,7 @@ fn configured_placement(
             drawing,
             numbers: pins.clone(),
             pin_names,
-            fields: component
-                .fields
-                .iter()
-                .map(|f| (f.name.clone(), f.value.clone()))
-                .collect(),
+            fields,
             exclude_from_sim: component.exclude_from_sim,
             include_in_bom: component.include_in_bom,
             on_board: component.on_board,

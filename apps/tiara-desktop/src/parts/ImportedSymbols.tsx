@@ -18,19 +18,21 @@ const pageSize = 100;
 export function SavedPreview({ id, library, available, canPlace, onCancel, onManage, onPlace }: Actions & { id: number; library?: SavedLibrary })
 {
   const [symbol, setSymbol] = useState<SymbolPart>();
+  const [iecReference, setIecReference] = useState<string>();
   const [unit, setUnit] = useState(1);
   const [style, setStyle] = useState(1);
   const [error, setError] = useState("");
   useEffect(() =>
   {
     let active = true;
-    void partsLibrary.detail(id).then(({ asset }) =>
+    void partsLibrary.detail(id).then(({ asset, iecReference }) =>
     {
       if (!active) { return; }
       if (asset.kind !== "symbol") { throw new Error("This symbol is no longer available."); }
       const first = symbolUnits(asset.data)[0];
       setUnit(first);
       setStyle(unitStyles(asset.data, first)[0] ?? 1);
+      setIecReference(iecReference);
       setSymbol(asset.data);
     }).catch(why => { if (active) { setError(String(why)); } });
     return () => { active = false; };
@@ -44,7 +46,7 @@ export function SavedPreview({ id, library, available, canPlace, onCancel, onMan
   const selection = { id, unit, style };
   return <section className="model-details imported-preview" aria-label="Component details">
     <strong>{symbol.name}</strong>
-    <SymbolPreview symbol={symbol} unit={unit} style={style} />
+    <SymbolPreview symbol={symbol} unit={unit} style={style} iecReference={iecReference} />
     {units.length > 1 && <label className="library-filter">Unit<select value={unit} onChange={event =>
     {
       onCancel();

@@ -103,7 +103,7 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
     {styles.length > 1 && <label>Body style <select value={style} onChange={(e) => { setFocus(undefined); setStyle(Number(e.target.value)); }}>
       {styles.map((name,i) => <option key={i} value={i+1} disabled={!available.includes(i+1)}>{name}</option>)}
     </select></label>}
-    {symbol ? <SymbolPreview symbol={symbol} unit={unit} style={style} focus={focus} reset={() => setFocus(undefined)} /> : footprint &&
+    {symbol ? <SymbolPreview symbol={symbol} unit={unit} style={style} iecReference={detail.iecReference} focus={focus} reset={() => setFocus(undefined)} /> : footprint &&
       <AssemblyPreview id={id} footprint={footprint} rotation={detail.geometry?.rotate}>
         <FootprintPreview footprint={footprint} geometry={detail.geometry} />
       </AssemblyPreview>}

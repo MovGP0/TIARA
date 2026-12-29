@@ -79,6 +79,7 @@ mod persistent;
 mod positive_power_regulators;
 mod power;
 mod recom_ac;
+mod reference;
 mod rohm_ldo;
 mod semiconductor;
 mod serial_interfaces;

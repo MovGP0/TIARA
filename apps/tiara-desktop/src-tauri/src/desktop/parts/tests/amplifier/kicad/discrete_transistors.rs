@@ -12,7 +12,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
             "Transistor_BJT",
             ["NPN", "PNP"],
             &["BEC", "BCE", "CEB", "CBE", "EBC", "ECB", "BCEC", "ECBC"][..],
-            &["BC547", "BC557"][..],
+            &["BC547", "BC557", "BFR92", "BC240"][..],
         ),
         (
             "Transistor_FET",
@@ -62,6 +62,22 @@ fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String>
 fn check(component: &Component, name: &str) {
     // The last item lists the roles of pads 1, 2, ... in order.
     let (kind, roles) = match name {
+        "BFR92" => {
+            assert_eq!(component.field("Footprint"), "Package_TO_SOT_SMD:SOT-23");
+            assert!(
+                component
+                    .field("Datasheet")
+                    .ends_with("/PHILIPS/BFR92.html")
+            );
+            assert_eq!(component.field("ki_fp_filters"), "SOT?23*");
+            assert!(component.field("Description").ends_with("SOT-23"));
+            assert_eq!(component.field("Sim.Pins"), "1=B 2=E 3=C");
+            ("Q_NPN", "BEC")
+        }
+        "BC240" => {
+            assert!(component.field("Datasheet").is_empty());
+            ("Q_NPN", "CEB")
+        }
         "BC557" => ("Q_PNP", "CBE"),
         "DMP3099L" => ("Q_PMOS", "GSD"),
         "BC547" => ("Q_NPN", "CBE"),

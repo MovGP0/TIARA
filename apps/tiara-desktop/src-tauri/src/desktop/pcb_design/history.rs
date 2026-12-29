@@ -42,6 +42,7 @@ pub(super) struct Saved {
 
 pub(super) struct Design {
     pub layout: Layout,
+    pub proposal: Option<super::topola::Proposal>,
     pub saved: Option<Saved>,
     pub copied_from: Option<PathBuf>,
     undo: VecDeque<Frame>,
@@ -52,6 +53,7 @@ impl Design {
     pub(super) const fn new(layout: Layout) -> Self {
         Self {
             layout,
+            proposal: None,
             saved: None,
             copied_from: None,
             undo: VecDeque::new(),
@@ -88,12 +90,45 @@ impl Design {
             return Err(why);
         }
         if before != Frame::capture(&self.layout) {
-            self.redo.clear();
-            if self.undo.len() >= 32 {
-                self.undo.pop_front();
-            }
-            self.undo.push_back(before);
+            self.record(before);
         }
+        Ok(())
+    }
+
+    fn record(&mut self, before: Frame) {
+        self.redo.clear();
+        if self.undo.len() >= 32 {
+            self.undo.pop_front();
+        }
+        self.undo.push_back(before);
+    }
+
+    pub(super) fn routes(&mut self, nets: Option<&[String]>) -> Result<(), String> {
+        use std::collections::BTreeSet;
+        let proposal = self
+            .proposal
+            .as_ref()
+            .ok_or("No pending routing preview.")?;
+        if let Some(nets) = nets {
+            let selected: BTreeSet<_> = nets.iter().collect();
+            let offered: BTreeSet<_> = proposal.tracks.iter().map(|track| &track.net).collect();
+            if selected.is_empty() || selected.len() != nets.len() || !selected.is_subset(&offered)
+            {
+                return Err("Choose one or more nets from the current proposal.".into());
+            }
+            // Each net is independent. Retain every segment of each accepted
+            // net together. The webview never supplies copper geometry.
+            let before = Frame::capture(&self.layout);
+            self.layout.tracks.extend(
+                proposal
+                    .tracks
+                    .iter()
+                    .filter(|track| selected.contains(&track.net))
+                    .cloned(),
+            );
+            self.record(before);
+        }
+        self.proposal = None;
         Ok(())
     }
 

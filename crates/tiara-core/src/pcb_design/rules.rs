@@ -152,6 +152,34 @@ impl Rules {
 }
 
 impl Layout {
+    pub(super) fn routing_selection<'a>(
+        &self,
+        layer: Layer,
+        nets: &'a [String],
+    ) -> Result<BTreeSet<&'a str>, String> {
+        self.validate()?;
+        self.rules.check_layer(layer)?;
+        let names: BTreeSet<_> = self
+            .parts
+            .iter()
+            .flat_map(|part| &part.pads)
+            .filter_map(|pad| pad.net.as_deref())
+            .collect();
+        let selected: BTreeSet<_> = nets.iter().map(String::as_str).collect();
+        if selected.is_empty() || selected.len() != nets.len() || !selected.is_subset(&names) {
+            return Err("Select one or more distinct nets on this board.".into());
+        }
+        Ok(selected)
+    }
+
+    /// Add routes for selected nets on a single face, retaining existing copper.
+    /// # Errors
+    /// Refuses unplaced parts, invalid selections and searches exceeding the routing budget.
+    pub fn route_selected(&mut self, layer: Layer, nets: &[String]) -> Result<(), String> {
+        let selected = self.routing_selection(layer, nets)?;
+        super::routing::selected(self, layer, &selected)
+    }
+
     pub(super) fn apply_rules(&mut self, rules: &Rules, resize: bool) -> Result<(), String> {
         let nets = self
             .parts

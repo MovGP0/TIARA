@@ -53,7 +53,7 @@
 .workbench-dialog.pcb-board[open] { display: flex; flex-direction: column; }
 .pcb-board h2 span { margin-left: 12px; }
 .pcb-board .pcb-controls { display: flex; flex-direction: column; min-height: 0; flex: 1; }
-.pcb-toolbar { display: flex; flex-wrap: wrap; align-items: center; padding: 9px 14px; gap: 5px; border-bottom: 1px solid var(--line); }
+.pcb-board .pcb-toolbar { display: flex; flex-wrap: wrap; align-items: center; padding: 9px 14px; gap: 5px; border-bottom: 1px solid var(--line); }
 .pcb-toolbar i { height: 18px; margin: 0 4px; border-left: 1px solid var(--line); }
 .pcb-main { display: grid; grid-template-columns: minmax(0, 1fr) 274px; min-height: 0; flex: 1; }
 .pcb-inspector { width: 100%; overflow: auto; border-left: 1px solid var(--line); }
@@ -61,6 +61,9 @@
 .pcb-inspector h3 { margin-bottom: 12px; }
 .pcb-inspector button { margin-top: 8px; }
 .pcb-inspector .pcb-row > button { margin-top: 0; }
+.pcb-inspector select[aria-label="Select track"], .pcb-manual-route select, .pcb-manual-route .pcb-size { margin-top: 8px; }
+.pcb-manual-route input { box-sizing: border-box; }
+.pcb-manual-route button { width: 100%; }
 .pcb-template-summary { margin-top: 6px; border: 1px solid var(--line); border-radius: 5px;
   padding: 8px 10px; background: var(--sheet); font-size: 11.5px; display: grid; gap: 4px;
   max-height: 95px; overflow: auto; overflow-wrap: anywhere; }

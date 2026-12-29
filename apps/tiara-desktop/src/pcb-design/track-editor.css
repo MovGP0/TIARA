@@ -1,0 +1,33 @@
+.workbench-dialog.pcb-track-editor { width: min(940px, calc(100vw - 32px)); font-size: 12px; }
+.pcb-track-editor > form { display: flex; flex-direction: column; max-height: calc(100dvh - 42px); }
+.pcb-track-editor :is(header, footer, .dialog-error) { flex-shrink: 0; }
+.pcb-track-editor .dialog-error { max-height: 72px; overflow: auto; overflow-wrap: anywhere; }
+.pcb-track-editor .dialog-fields { padding: 14px 18px; overflow: auto; min-height: 0; display: grid; gap: 12px; }
+.pcb-track-editor small { color: var(--muted); line-height: 1.5; font-size: 11.5px; }
+.bend-heading { display: flex; gap: 14px; align-items: baseline; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bend-heading strong { color: var(--text); overflow-wrap: anywhere; font-weight: 600; }
+.bend-heading span:last-child { margin-left: auto; }
+.bend-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 216px; gap: 18px; }
+.bend-preview { position: relative; border-radius: 6px; overflow: hidden; min-height: clamp(320px, 52vh, 500px); background: #10191f; }
+.bend-preview svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; outline-offset: -2px; }
+.bend-preview svg:active { cursor: grabbing; }
+.bend-preview [data-bend] { cursor: move; }
+.bend-preview [data-segment] { cursor: crosshair; }
+.bend-preview [data-segment]:hover { stroke: #ffffff30; }
+.bend-preview [data-bend]:hover { stroke: #fff; fill: #10191f; }
+.bend-preview .pcb-zoom button { font-size: 12px; padding: 4px 8px; }
+.bend-tools { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bend-tools label { display: grid; gap: 5px; min-width: 0; }
+.bend-tools > div { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+.bend-tools select, .bend-tools input[type=number], .bend-tools button { font: inherit; padding: 7px; border-radius: 4px; border: 1px solid var(--line); }
+.bend-tools select, .bend-tools input[type=number] {
+  min-width: 0; width: 100%; background: var(--sheet); color: var(--text); font-variant-numeric: tabular-nums;
+}
+.bend-tools hr { border: 0; border-top: 1px solid var(--line); width: 100%; margin: 4px 0; }
+.bend-tools label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 7px; }
+.bend-tools input[type=checkbox] { margin: 0; accent-color: var(--accent); }
+@media (max-width: 690px) {
+  .bend-workspace { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .bend-preview { min-height: 235px; }
+  .bend-heading { flex-wrap: wrap; gap: 8px; }
+}

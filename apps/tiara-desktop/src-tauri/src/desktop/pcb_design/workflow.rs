@@ -64,6 +64,8 @@ impl Session {
             setup: self.setup,
             template: self.template.clone(),
             layout: design.map(|d| d.layout.clone()),
+            topola_available: super::topola::program().is_some(),
+            proposal: design.and_then(|d| d.proposal.clone()),
             issues: design.map_or_else(Vec::new, |d| d.layout.issues()),
             dirty: design.is_some_and(Design::dirty),
             can_undo: design.is_some_and(Design::can_undo),
@@ -112,6 +114,8 @@ impl Session {
             }
             Action::Start { project, setup } => self.start(project, setup, prefs, state)?,
             Action::Edit { edit } => self.design()?.edit(&edit)?,
+            Action::AcceptRoutes { nets } => self.design()?.routes(Some(&nets))?,
+            Action::DiscardRoutes => self.design()?.routes(None)?,
             Action::Undo => self.design()?.undo()?,
             Action::Redo => self.design()?.redo()?,
             Action::SaveTemplate => return self.save_template(selected()?, state).map(Some),
@@ -120,7 +124,10 @@ impl Session {
                     .save(path, matches!(action, Action::Export), state)
                     .map(Some);
             }
-            Action::Open { .. } | Action::Close => {
+            Action::Open { .. }
+            | Action::Close
+            | Action::Topola { .. }
+            | Action::PreviewRoutes { .. } => {
                 return Err("Invalid PCB session request.".into());
             }
         }

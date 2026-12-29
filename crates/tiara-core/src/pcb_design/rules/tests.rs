@@ -32,7 +32,12 @@ fn class_inheritance_overrides_and_existing_copper_round_trip() -> Test {
     layout.apply(&Edit::AutoRoute)?;
     assert_eq!(layout.tracks.len(), 1);
     assert!(25.0_f64.mul_add(-0.0254, layout.tracks[0].width).abs() < 1e-10);
-    assert!(12.5_f64.mul_add(-0.0254, layout.rules.width_for("other")).abs() < 1e-10);
+    assert!(
+        12.5_f64
+            .mul_add(-0.0254, layout.rules.width_for("other"))
+            .abs()
+            < 1e-10
+    );
     let previous = layout.tracks.clone();
     rules.nets[0].width = Some(0.9);
     layout.apply(&Edit::Rules {

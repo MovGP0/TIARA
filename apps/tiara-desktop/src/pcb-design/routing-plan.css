@@ -1,0 +1,31 @@
+.pcb-route-preview dl { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 14px 0; }
+.pcb-route-preview dt { color: var(--muted); }
+.pcb-route-preview dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.pcb-route-preview .pcb-row button { flex: 1; }
+.pcb-route-preview h3::before { content: ""; width: 10px; height: 3px; border-radius: 2px; background: #59f5e3; align-self: center; }
+.pcb-route-preview h3 span { margin-left: auto; }
+.pcb-route-preview section + section h3::before { display: none; }
+.pcb-route-preview label { cursor: pointer; }
+.pcb-route-preview .pcb-net-picker { margin: 14px 0; }
+.pcb-route-preview .pcb-net-picker input[type=checkbox] { width: auto; }
+.pcb-inspector .pcb-net-picker .pcb-row button { flex: 0; padding: 5px 8px; }
+.workbench-dialog.pcb-route-plan { width: min(460px, calc(100vw - 32px)); font-size: 12px; }
+.pcb-route-plan > form { display: flex; flex-direction: column; max-height: calc(100dvh - 42px); }
+.pcb-route-plan .dialog-fields { min-height: 0; overflow: auto; }
+.pcb-route-plan :is(header, footer, .dialog-error) { flex-shrink: 0; }
+.pcb-route-plan .dialog-error { overflow: auto; max-height: 68px; overflow-wrap: anywhere; }
+.pcb-route-plan h3 { margin: 16px 0 4px; font-size: 12px; }
+.pcb-route-plan p, .pcb-route-plan small { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 8px 0 0; }
+.pcb-route-plan .pcb-net-picker { margin: 12px 0; }
+.pcb-route-plan .pcb-row { justify-content: space-between; }
+.pcb-route-plan .dialog-fields button { padding: 5px 10px; white-space: nowrap; border: 1px solid var(--line); font-size: 12px; }
+.pcb-route-plan :is(select,input[type=search]) { color: var(--text); border: 1px solid var(--line); background: var(--sheet); padding: 6px; border-radius: 4px; font: inherit; }
+.pcb-net-picker strong { margin-right: auto; font-weight: 400; }
+.pcb-net-picker input[type=search] { margin-top: 8px; width: 100%; }
+.pcb-net-list { max-height: min(30vh, 240px); overflow: auto; border: 1px solid var(--line); border-radius: 6px; margin-top: 8px; background: var(--sheet); }
+.pcb-net-list label { display: flex; align-items: center; gap: 8px; padding: 8px 10px; overflow-wrap: anywhere; cursor: pointer; }
+.pcb-net-list label + label { border-top: 1px solid var(--line); }
+.pcb-net-list label:hover { background: var(--accent-soft); }
+.pcb-net-list input { accent-color: var(--accent); margin: 0; }
+.pcb-net-list label span { color: var(--muted); margin-left: auto; white-space: nowrap; }
+.pcb-net-list :is(small,button) { margin: 10px; display: block; }

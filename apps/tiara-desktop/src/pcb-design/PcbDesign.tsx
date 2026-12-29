@@ -34,6 +34,17 @@ export function PcbDesign({ initial, onClose }: { initial: PcbView; onClose: () 
   function close()
   {
     if (pending.current) { return; }
+    if (view.proposal)
+    {
+      // Saving is unavailable until the preview has been resolved.
+      void send({ kind: "discardRoutes" }).then(next =>
+      {
+        if (!next || next.proposal) { return; }
+        if (next.dirty) { setConfirm(true); }
+        else { void send({ kind: "close" }, next); }
+      });
+      return;
+    }
     if (view.dirty) { setConfirm(true); }
     else { void send({ kind: "close" }); }
   }

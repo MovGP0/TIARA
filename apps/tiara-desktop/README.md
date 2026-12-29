@@ -135,6 +135,47 @@ startup choices, routing defaults and classes. **Save** keeps assignments
 and copper in the `.tiara-pcb` project. TIARA reads the original front-only
 project format and writes version 2. Use **Save as…** to retain the older file.
 
+### Preview and refine routes
+
+Leave **Autorouting** off in the wizard for manual control. Place all parts,
+highlight a net if desired and click **Auto-route**. Choose a face and the
+nets to attempt. **Preview routes** shows new copper in cyan. Uncheck any
+nets you want to route yourself. **Apply** adds the checked tracks in one
+undo step. **Discard** or **Esc** drops the preview. To adjust a track,
+select it and choose **Edit bends…**. Drag points or enter exact X and Y
+coordinates. TIARA checks junctions and clearances before applying the edit.
+Use **Select track…** to pick overlapping traces by face and endpoints.
+In **Route**, you can choose start and end pads by name, enter exact bend
+coordinates and review the dashed path before clicking **Finish track**.
+
+**Topola…** uses the same preview with an optional, separately built
+[Topola CLI](https://codeberg.org/topola/topola). Build the tested revision
+in a separate folder with Git and Cargo.
+
+```sh
+git clone https://codeberg.org/topola/topola.git
+cd topola
+git checkout --detach 2d92f8d9231f4ed96f8e80936d4cc69a828d3d97
+cargo build -p topola-cli
+```
+
+Set `TIARA_TOPOLA` to the absolute path of the trusted executable
+(`target/debug/topola.exe` on Windows or `target/debug/topola` on Unix)
+before launching TIARA. To run the live integration test, also set
+`TIARA_TEST_TOPOLA=1` and run the following from the TIARA workspace.
+
+```sh
+cargo test -p tiara-desktop --features ipc-tests --lib external_topola_routes
+```
+
+Choose an empty routing face for Topola. The built-in router can extend
+existing copper. TIARA exchanges temporary Specctra design and session files
+with generated identifiers. The adapter limits boards to 1,024 pads,
+execution to 30 seconds and output to 4 MiB. It can reserve extra space
+around noncircular pads. Unsupported geometry, vias, wrong layers or widths,
+and disconnected or unsafe returned tracks are rejected. Inspect **Problems**
+after applying and verify the exported layout in KiCad.
+
 ### Viewing and exporting Gerber artwork
 
 Choose **Open Gerber** beside **Open circuit**. Select up to 16 Gerber or

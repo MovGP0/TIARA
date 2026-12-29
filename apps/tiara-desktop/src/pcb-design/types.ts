@@ -33,6 +33,15 @@ export interface FootprintAssignment
   issue?: string | null;
   choices?: { id: number; label: string }[];
 }
+export interface Proposal
+{
+  engine: "builtin" | "topola";
+  tracks: Track[];
+  layer: Layer;
+  length: number;
+  nets: number;
+  issues: string[];
+}
 export interface PcbView
 {
   session: string;
@@ -43,6 +52,8 @@ export interface PcbView
   setup: Setup;
   template: { name: string; width: number; height: number; rules?: Rules; autoPlace?: boolean; autoRoute?: boolean } | null;
   layout: Layout | null;
+  topolaAvailable?: boolean;
+  proposal?: Proposal | null;
   issues: string[];
   dirty: boolean;
   canUndo: boolean;
@@ -55,12 +66,16 @@ export type Edit =
   | { kind: "autoPlace" | "autoRoute" | "clearTracks" }
   | { kind: "route"; net: string; points: Point[] }
   | { kind: "routeOn"; net: string; points: Point[]; layer: Layer }
+  | { kind: "reshape"; index: number; points: Point[] }
   | { kind: "rules"; rules: Rules; resize: boolean }
   | { kind: "removeTrack"; index: number }
   | { kind: "resize"; width: number; height: number };
 
 export type Request =
   | { kind: "openProject" | "browse" | "undo" | "redo" | "save" | "saveAs" | "saveTemplate" | "export" | "close" }
+  | { kind: "topola" | "previewRoutes"; layer: Layer; nets: string[] }
+  | { kind: "acceptRoutes"; nets: string[] }
+  | { kind: "discardRoutes" }
   | { kind: "footprint"; name: string }
   | { kind: "selectFootprint"; name: string; id: number }
   | ({ kind: "start"; project: number | null } & Setup)

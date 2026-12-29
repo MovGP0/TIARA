@@ -342,6 +342,16 @@ pub(super) fn analyze<'a>(
 }
 
 pub(super) fn issues(layout: &Layout) -> Vec<String> {
+    inspect(layout, true)
+}
+
+// Other nets may still be unrouted when a routing proposal covers just
+// the selected nets. Geometry, widths and track endpoints remain mandatory.
+pub(super) fn routing_issues(layout: &Layout) -> Vec<String> {
+    inspect(layout, false)
+}
+
+fn inspect(layout: &Layout, include_unrouted: bool) -> Vec<String> {
     let mut report = Report::default();
     let widths = layout.rules.widths();
     for (index, track) in layout.tracks.iter().enumerate() {
@@ -365,7 +375,7 @@ pub(super) fn issues(layout: &Layout) -> Vec<String> {
     match analyze(layout, &items, &mut report) {
         Ok(networks) => {
             for (name, groups) in networks {
-                if groups.len() > 1 {
+                if include_unrouted && groups.len() > 1 {
                     report.warn(format!(
                         "Unrouted net {name}: {} separate copper islands.",
                         groups.len()

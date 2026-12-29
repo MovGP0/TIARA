@@ -13,9 +13,11 @@ mod routing;
 mod rules;
 #[cfg(test)]
 mod tests;
+mod topola;
 
 pub use fpl::{Face, FplSource, Stack, fpl_footprint};
 pub use rules::{BoardTemplate, Layer, NetClass, NetRule, Rules};
+pub use topola::Topola;
 
 pub type Point = [f64; 2];
 pub const TRACK_WIDTH: f64 = 0.25;
@@ -103,6 +105,10 @@ pub enum Edit {
     },
     RemoveTrack {
         index: usize,
+    },
+    Reshape {
+        index: usize,
+        points: Vec<Point>,
     },
     #[serde(deserialize_with = "empty_edit")]
     ClearTracks,
@@ -336,6 +342,7 @@ impl Layout {
                 routing::manual_on(self, net, points, *layer)?;
             }
             Edit::Rules { rules, resize } => self.apply_rules(rules, *resize)?,
+            Edit::Reshape { index, points } => routing::reshape(self, *index, points)?,
             Edit::RemoveTrack { index } => {
                 if *index >= self.tracks.len() {
                     return Err("Unknown PCB track.".into());

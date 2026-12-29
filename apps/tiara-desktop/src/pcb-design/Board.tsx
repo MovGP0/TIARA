@@ -3,8 +3,11 @@ import { useModal, trapFocus } from "../shared/modal";
 import { Canvas, type Tool } from "./Canvas";
 import { padCenter, xy } from "./geometry";
 import { NetEditor } from "./NetEditor";
+import { RoutePreview, RoutingPlan, topolaStatus } from "./RoutingPlan";
+import { RouteControls } from "./RouteControls";
+import { TrackEditor } from "./TrackEditor";
 import { defaults, format, trackWidth } from "./rules";
-import type { DesignProps, Edit, Land, Layer, Layout, Package, Point } from "./types";
+import type { DesignProps, Edit, Land, Layer, Layout, Package, Point, Proposal } from "./types";
 
 const origins = { installation: "Installation", catalog: "User catalog", session: "Session" };
 
@@ -36,8 +39,14 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
   const [net, setNet] = useState("");
   const [track, setTrack] = useState<number>();
   const [draft, setDraft] = useState<Point[]>([]);
+  const [endPad, setEndPad] = useState<Point>();
   const [hint, setHint] = useState("");
   const [editing, setEditing] = useState(false);
+  const [editingTrack, setEditingTrack] = useState(false);
+  const [plan, setPlan] = useState<Proposal["engine"]>();
+  const [requested, setRequested] = useState<string[]>([]);
+  const [accepted, setAccepted] = useState(() => new Set(view.proposal?.tracks.map(t => t.net)));
+  const proposal = view.proposal;
   const [layer, setLayer] = useState<Layer>("front");
   const rules = layout.rules ?? defaults;
   const copper = rules.layers > 1 ? layer : "front";
@@ -46,6 +55,7 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
   const unplaced = layout.parts.filter(part => !part.at).length;
   const nets = [...new Set(layout.parts.flatMap(part => part.pads.flatMap(pad => pad.net ? [pad.net] : [])))].sort();
   const routing = draft.length > 0;
+  const unavailable = topolaStatus(layout, copper, !!view.topolaAvailable, routing);
   const instruction = tool === "select" ? "Drag parts to move. Select a pad to highlight its net. Drag the board to pan."
     : tool === "place" ? "Click the board to place " + reference + ". Esc cancels."
       : routing ? "Click to add a bend or select a second pad on " + net + ". Esc cancels."
@@ -53,11 +63,28 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
 
   function mode(value: Tool)
   {
-    setTool(value); setTrack(undefined); setDraft([]); setHint("");
+    setTool(value); setTrack(undefined); setDraft([]); setEndPad(undefined); setHint("");
   }
   function select(part: Package)
   {
     mode(part.at ? "select" : "place"); setReference(part.reference); setNet("");
+  }
+  function selectTrack(index: number)
+  {
+    mode("select");
+    const item = layout.tracks[index];
+    if (item) { setTrack(index); setNet(item.net); setLayer(item.layer ?? "front"); }
+  }
+  async function propose(side: Layer, names: string[])
+  {
+    if (!plan || proposal || busy) { return; }
+    const result = await send({ kind: plan === "topola" ? "topola" : "previewRoutes", layer: side, nets: names });
+    if (result?.proposal)
+    {
+      mode("select"); setNet(""); setLayer(result.proposal.layer);
+      setAccepted(new Set(result.proposal.tracks.map(track => track.net)));
+      setRequested(names); setPlan(undefined);
+    }
   }
   async function edit(change: Edit)
   {
@@ -105,25 +132,31 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
   }
   function history(kind: "undo" | "redo")
   {
-    if (kind === "undo" && routing) { setHint(""); setDraft(draft.slice(0, -1)); return; }
+    if (kind === "undo" && routing)
+    {
+      if (draft.length === 1) { setEndPad(undefined); }
+      setHint(""); setDraft(draft.slice(0, -1)); return;
+    }
     if (routing || !(kind === "undo" ? view.canUndo : view.canRedo)) { return; }
     void send({ kind }).then(next => { if (next) { mode("select"); } });
   }
   function escape()
   {
-    if (busy) { return; }
+    if (busy || editingTrack || editing || plan) { return; }
+    if (proposal) { void send({ kind: "discardRoutes" }); return; }
     if (tool !== "select") { mode("select"); }
     else { close(); }
   }
   function keyboard(event: React.KeyboardEvent<HTMLDialogElement>)
   {
     event.stopPropagation();
+    if (editingTrack || editing || plan) { return; }
     trapFocus(event, ref.current!);
     if (event.key === "Escape") { event.preventDefault(); if (!event.repeat) { escape(); } return; }
     if (event.key === "F4" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey)
     {
       event.preventDefault();
-      if (!busy && !routing && !event.repeat) { setEditing(true); }
+      if (!busy && !routing && !proposal && !event.repeat) { setEditing(true); }
       return;
     }
     if (event.key === "F5") { event.preventDefault(); }
@@ -132,7 +165,7 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
     if (event.target instanceof HTMLInputElement && (key === "z" || key === "y")) { return; }
     if (!["p", "n", "o", "s", "z", "y"].includes(key)) { return; }
     event.preventDefault();
-    if (busy || event.repeat) { return; }
+    if (busy || proposal || event.repeat) { return; }
     if (key === "s" && !routing) { void send({ kind: event.shiftKey ? "saveAs" : "save" }); }
     if (key === "y" || key === "z") { history(key === "y" || event.shiftKey ? "redo" : "undo"); }
   }
@@ -144,7 +177,7 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
       <button aria-label="Close PCB Design" onClick={close} disabled={busy}>×</button>
     </header>
     <fieldset className="pcb-controls" disabled={busy}>
-      <div className="pcb-toolbar">
+      <fieldset className="pcb-toolbar" disabled={!!proposal}>
         <button data-command="select" aria-pressed={tool === "select"} onClick={() => mode("select")}>Select</button>
         <button aria-pressed={tool === "route"} onClick={() => mode(tool === "route" ? "select" : "route")}>Route</button>
         <i />
@@ -153,19 +186,24 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
         <i />
         <button disabled={routing} title="Edit board rules and net widths (F4)" aria-keyshortcuts="F4" onClick={() => setEditing(true)}>Net Editor…</button>
         <button disabled={routing || !unplaced} title="Place remaining components" onClick={() => void edit({ kind: "autoPlace" })}>Auto-place</button>
-        <button disabled={routing || !!unplaced} title="Keep existing copper and route remaining nets" onClick={() => void edit({ kind: "autoRoute" })}>Auto-route</button>
+        <button disabled={routing || !!unplaced} title="Keep existing copper and preview routes for selected nets" onClick={() => setPlan("builtin")}>Auto-route</button>
+        <button disabled={!!unavailable} title={unavailable || "Preview external Topola routes on the selected face"}
+          onClick={() => setPlan("topola")}>Topola…</button>
         <button disabled={routing || !layout.tracks.length} onClick={() => void edit({ kind: "clearTracks" })}>Clear tracks</button>
         <span className="toolbar-spacer" />
         <button disabled={routing} onClick={() => void send({ kind: "save" })}>Save</button>
         <button disabled={routing} onClick={() => void send({ kind: "saveAs" })}>Save as…</button>
         <button disabled={routing} className="primary" onClick={() => void send({ kind: "export" })}>Export KiCad…</button>
-      </div>
+      </fieldset>
       <div className="pcb-main">
-        <Canvas key={layout.width + "/" + layout.height} layout={layout} selected={selected} track={track} tool={tool} net={net}
-          draft={draft} layer={copper} busy={busy} onPad={onPad} onPart={select} onPoint={onPoint} onMove={place}
-          onTrack={index => { mode("select"); setTrack(index); setNet(layout.tracks[index].net); }} />
-        <div className="pcb-inspector">
-          <section>
+        <Canvas key={layout.width + "/" + layout.height} layout={layout} proposal={proposal} accepted={accepted} selected={proposal ? undefined : selected}
+          track={track} tool={tool} net={net} draft={draft} endPad={endPad} layer={proposal?.layer ?? copper} busy={busy}
+          onPad={onPad} onPart={select} onPoint={onPoint} onMove={place}
+          onTrack={selectTrack} />
+        {proposal ? <RoutePreview proposal={proposal} send={send} net={net} setNet={setNet}
+          selected={accepted} change={setAccepted} requested={requested} />
+          : <div className="pcb-inspector">
+          <section hidden={routing}>
             <h3>Board <span>mm</span></h3>
             <fieldset disabled={routing}>
               <Size key={layout.width + "/" + layout.height} layout={layout} resize={(width, height) => void edit({ kind: "resize", width, height })} />
@@ -174,7 +212,7 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
               <small>Includes size, routing defaults and classes. Net assignments stay in this project.</small>
             </fieldset>
           </section>
-          <section>
+          <section hidden={routing}>
             <h3>Components <span>{layout.parts.length - unplaced} of {layout.parts.length} placed</span></h3>
             <select aria-label="Component" value={reference} disabled={routing} onChange={event => select(layout.parts[event.target.selectedIndex])}>
               {layout.parts.map(part => <option key={part.reference} value={part.reference}>
@@ -206,21 +244,36 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
             </select>
             <small>{format(trackWidth(rules, net))} mm trace · {format(rules.clearance)} mm clearance</small>
             {copper === "back" && <small>Back routes connect plated through-hole pads.</small>}
+            {view.topolaAvailable && unavailable && !routing && <small>{unavailable}</small>}
+            {tool === "route" ? <RouteControls key={copper + "/" + net + "/" + routing} layout={layout} layer={copper} net={net}
+              draft={draft} onPad={onPad} onPoint={onPoint} onEnd={setEndPad} /> : !!layout.tracks.length &&
+              <select aria-label="Select track" value={track ?? ""} onChange={event => selectTrack(event.target.value === "" ? -1 : Number(event.target.value))}>
+                <option value="">Select track…</option>
+                {layout.tracks.map((item, index) => (!net || net === item.net) &&
+                  <option key={index} value={index}>{item.net} · {item.layer === "back" ? "Back" : "Front"} · #{index + 1} · {xy(item.points[0])} → {xy(item.points[item.points.length - 1])}</option>)}
+              </select>}
             {selectedTrack && <small>Selected track · {selectedTrack.layer === "back" ? "Back" : "Front"} · {format(selectedTrack.width)} mm</small>}
-            {track !== undefined && layout.tracks[track] &&
-              <button onClick={() => void edit({ kind: "removeTrack", index: track })}>Remove selected track</button>}
+            {track !== undefined && selectedTrack && <>
+              <button onClick={() => setEditingTrack(true)}>Edit bends…</button>
+              <button onClick={() => void edit({ kind: "removeTrack", index: track })}>Remove selected track</button>
+            </>}
             {routing && <button onClick={() => mode("select")}>Cancel route</button>}
           </section>
           <section>
             <h3>Problems <span>{view.issues.length}</span></h3>
             {view.issues.length ? <ul>{view.issues.map((issue, index) => <li key={index}>{issue}</li>)}</ul> : <small>No reported problems.</small>}
           </section>
-        </div>
+        </div>}
       </div>
     </fieldset>
-    {error && !editing && <p className="dialog-error" role="alert">{error}</p>}
-    <footer><span role="status">{hint || instruction}</span><span>{busy ? "Working…" : view.message}</span></footer>
+    {error && !editing && !editingTrack && !plan && <p className="dialog-error" role="alert">{error}</p>}
+    <footer><span role="status">{proposal ? "Review the proposed routes. Esc discards them." : hint || instruction}</span>
+      <span>{busy ? "Working…" : view.message}</span></footer>
   </dialog>
+  {plan && <RoutingPlan layout={layout} engine={plan} initial={copper} highlighted={net} busy={busy} error={error}
+    cancel={() => setPlan(undefined)} preview={(layer, names) => void propose(layer, names)} />}
+  {editingTrack && track !== undefined && selectedTrack &&
+    <TrackEditor layout={layout} index={track} busy={busy} error={error} send={send} onClose={() => setEditingTrack(false)} />}
   {editing && <NetEditor rules={rules} nets={nets} tracks={layout.tracks} busy={busy} error={error}
     cancel={() => setEditing(false)} apply={(rules, resize) => void edit({ kind: "rules", rules, resize })} />}</>;
 }

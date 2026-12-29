@@ -12,6 +12,7 @@ use tiara_format_ports::Export;
 
 mod autosave;
 mod migration;
+mod routing;
 mod templates;
 
 type Test<T = ()> = Result<T, Box<dyn std::error::Error>>;

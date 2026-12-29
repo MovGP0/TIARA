@@ -1,18 +1,21 @@
 import { memo, useId, useRef, useState, type PointerEvent } from "react";
 import { padBounds, rotate, snap, xy } from "./geometry";
 import { defaults, trackWidth } from "./rules";
-import type { Land, Layer, Layout, Package, Point } from "./types";
+import type { Land, Layer, Layout, Package, Point, Proposal } from "./types";
 
 export type Tool = "select" | "place" | "route";
 interface Props
 {
   layout: Layout;
+  proposal?: Proposal | null;
+  accepted: Set<string>;
   layer: Layer;
   selected?: Package;
   tool: Tool;
   net: string;
   track?: number;
   draft: Point[];
+  endPad?: Point;
   busy: boolean;
   onPart: (part: Package) => void;
   onPad: (part: Package, pad: Land) => void;
@@ -30,7 +33,7 @@ interface Gesture
   scale: number;
 }
 
-function Pad({ pad, part, layer, highlight, onPad }: {
+export function Pad({ pad, part, layer, highlight, onPad }: {
   pad: Land; part: Package; layer: Layer; highlight: boolean; onPad: Props["onPad"];
 })
 {
@@ -88,7 +91,17 @@ const PackageGraphic = memo(function PackageGraphic({ part, at, active, extent, 
   </g>;
 });
 
-export function Canvas({ layout, selected, tool, net, layer, track, draft, busy, onPart, onPad, onTrack, onPoint, onMove }: Props)
+const ProposedCopper = memo(function ProposedCopper({ proposal, net, accepted }: Pick<Props, "proposal" | "net" | "accepted">)
+{
+  return <>{proposal?.tracks.map((trace, index) => accepted.has(trace.net) &&
+    <polyline key={index} data-proposed-track={index} data-net={trace.net}
+      points={trace.points.join(" ")} fill="none" strokeWidth={trace.width} strokeLinejoin="round" strokeLinecap="round"
+      stroke={!net || net === trace.net ? "#59f5e3" : "#59f5e346"}>
+      <title>{trace.net} · Proposed · {trace.width} mm</title>
+    </polyline>)}</>;
+});
+
+export function Canvas({ layout, proposal, accepted, selected, tool, net, layer, track, draft, endPad, busy, onPart, onPad, onTrack, onPoint, onMove }: Props)
 {
   const { width, height, parts } = layout;
   const rules = layout.rules ?? defaults;
@@ -116,7 +129,7 @@ export function Canvas({ layout, selected, tool, net, layer, track, draft, busy,
     ignoreClick.current = false;
     if (busy || gesture.current || (event.button !== 0 && event.button !== 1)) { return; }
     const ref = (event.target as Element).closest("[data-package]")?.getAttribute("data-package");
-    const part = event.button === 0 && tool === "select" && ref ? parts.find(item => item.reference === ref) : undefined;
+    const part = !proposal && event.button === 0 && tool === "select" && ref ? parts.find(item => item.reference === ref) : undefined;
     if (!part && event.button !== 1 && tool !== "select") { return; }
     const scale = svg.current!.getScreenCTM()!.a;
     gesture.current = { part, pan, scale, start: [event.clientX, event.clientY], id: event.pointerId };
@@ -143,8 +156,9 @@ export function Canvas({ layout, selected, tool, net, layer, track, draft, busy,
     if (!drag || drag.id !== event.pointerId) { return; }
     gesture.current = undefined;
     setPreview(undefined);
-    if (!busy && event.type === "pointerup" && drag.part && drag.at) { onMove(drag.part, drag.at); }
+    if (!busy && !proposal && event.type === "pointerup" && drag.part && drag.at) { onMove(drag.part, drag.at); }
   }
+  const endpoint = cursor ?? endPad;
   return <div className="pcb-canvas">
     <svg ref={svg} aria-label="PCB layout" className={"pcb-svg " + tool}
       viewBox={[width / 2 - viewport[0] / 2 + pan[0], height / 2 - viewport[1] / 2 + pan[1], ...viewport].join(" ")}
@@ -153,7 +167,7 @@ export function Canvas({ layout, selected, tool, net, layer, track, draft, busy,
       onPointerLeave={() => { if (!ignoreClick.current) { gesture.current = undefined; } setCursor(undefined); }}
       onClickCapture={event =>
       {
-        if (busy || ignoreClick.current) { event.stopPropagation(); }
+        if (busy || proposal || ignoreClick.current) { event.stopPropagation(); }
         else if (tool === "place") { event.stopPropagation(); onPoint(point(event)); }
       }}
       onClick={event => onPoint(point(event))}>
@@ -163,10 +177,11 @@ export function Canvas({ layout, selected, tool, net, layer, track, draft, busy,
       <rect width={width} height={height} fill="#123d38" stroke="#80ccb0" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       <rect width={width} height={height} fill={"url(#" + grid + ")"} />
       <Copper layout={layout} net={net} layer={layer} track={track} tool={tool} onTrack={onTrack} />
+      <ProposedCopper proposal={proposal} net={net} accepted={accepted} />
       {parts.map(part => <PackageGraphic key={part.reference} part={part} extent={extent} net={net} layer={layer} tool={tool}
         at={part === preview?.part ? preview.at : tool === "place" && selected === part && cursor ? cursor : part.at}
         active={selected === part || preview?.part === part} onPart={onPart} onPad={onPad} />)}
-      {!!draft.length && <polyline points={(cursor ? [...draft, cursor] : draft).join(" ")} stroke="#ffe879" strokeWidth={trackWidth(rules, net)}
+      {!!draft.length && <polyline points={(endpoint ? [...draft, endpoint] : draft).join(" ")} stroke="#ffe879" strokeWidth={trackWidth(rules, net)}
         strokeDasharray="0.5 0.3" fill="none" pointerEvents="none" />}
     </svg>
     <div className="pcb-zoom">

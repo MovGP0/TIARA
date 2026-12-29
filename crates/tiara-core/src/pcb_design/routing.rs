@@ -5,7 +5,7 @@ use super::{
     geometry::{Shape, length},
 };
 use std::cmp::Reverse;
-use std::collections::BinaryHeap;
+use std::collections::{BTreeSet, BinaryHeap};
 
 #[cfg(test)]
 mod tests;
@@ -48,6 +48,23 @@ impl<'a> Router<'a> {
         Ok(!self.obstacles.iter().any(|&(other, shape)| {
             other != Some(trace.net) && swept.blocks(shape, self.layout.rules.clearance)
         }))
+    }
+
+    fn check_track(&mut self, track: &Track) -> Result<(), String> {
+        track.validate()?;
+        let profile = Trace {
+            net: &track.net,
+            width: track.width,
+        };
+        for pair in track.points.windows(2) {
+            if !self.clear(profile, pair[0], pair[1])? {
+                return Err(format!(
+                    "Track on {} violates board edge or copper clearance. Add a waypoint.",
+                    track.net
+                ));
+            }
+        }
+        Ok(())
     }
 
     fn find(
@@ -236,26 +253,104 @@ pub(super) fn manual_on(
     if (items.len() + unplaced).saturating_add(points.len()) > MAX_SHAPES + 1 {
         return Err("Track would exceed the PCB segment limit.".into());
     }
-    let trace = Trace {
-        net,
-        width: layout.rules.width_for(net),
-    };
     let candidate = Track {
         net: net.to_owned(),
-        width: trace.width,
+        width: layout.rules.width_for(net),
         layer,
         points: points.to_vec(),
     };
-    candidate.validate()?;
-    let mut router = Router::new(layout, &items, layer);
-    for pair in points.windows(2) {
-        if !router.clear(trace, pair[0], pair[1])? {
+    Router::new(layout, &items, layer).check_track(&candidate)?;
+    layout.tracks.push(candidate);
+    Ok(())
+}
+
+fn segments(track: &Track) -> Vec<Shape> {
+    track
+        .points
+        .windows(2)
+        .map(|p| Shape::segment(p[0], p[1], track.width))
+        .collect()
+}
+
+// Check each former contact individually. A count of connected islands
+// would miss a lost branch if the edit simultaneously connected a new one.
+fn preserve_junctions(layout: &Layout, index: usize, edited: &Track) -> Result<(), String> {
+    let before = segments(&layout.tracks[index]);
+    let after = segments(edited);
+    let mut budget = 30_000_000_usize;
+    let mut keep = |others: &[Shape]| -> Result<(), String> {
+        budget = budget
+            .checked_sub((before.len() + after.len()) * others.len())
+            .ok_or("Too many copper contacts to safely reshape this track.")?;
+        let touches = |path: &[Shape]| {
+            path.iter().any(|a| {
+                others
+                    .iter()
+                    .any(|b| a.bounds.near(b.bounds, EPS) && a.gap(*b) <= EPS)
+            })
+        };
+        if touches(&before) && !touches(&after) {
             return Err(format!(
-                "Track on {net} violates board edge or copper clearance. Add a waypoint."
+                "Keep the existing pad and track junctions on {} connected.",
+                edited.net
             ));
         }
+        Ok(())
+    };
+    for package in &layout.parts {
+        let Some(at) = package.at else { continue };
+        for pad in &package.pads {
+            if pad.net.as_ref() != Some(&edited.net)
+                || (edited.layer == Layer::Back && pad.drill.is_none())
+            {
+                continue;
+            }
+            let face = match edited.layer {
+                Layer::Front => None,
+                Layer::Back => pad.stack.as_ref().map(|stack| &stack.back),
+            };
+            keep(&[Shape::contour(at, package.rotation, pad, face)])?;
+        }
     }
-    layout.tracks.push(candidate);
+    for (i, other) in layout.tracks.iter().enumerate() {
+        if i == index || other.net != edited.net || other.layer != edited.layer {
+            continue;
+        }
+        // A crossing may move across a bend of the other polyline. Ends
+        // already terminating on the edited trace must stay attached.
+        keep(&segments(other))?;
+        for end in [other.points[0], other.points[other.points.len() - 1]] {
+            keep(&[Shape::segment(end, end, other.width)])?;
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn reshape(layout: &mut Layout, index: usize, points: &[Point]) -> Result<(), String> {
+    let track = layout.tracks.get(index).ok_or("Unknown PCB track.")?;
+    if points.first() != track.points.first() || points.last() != track.points.last() {
+        return Err("Track endpoints must remain fixed when editing bends.".into());
+    }
+    let items = checks::copper(layout);
+    let unplaced: usize = layout
+        .parts
+        .iter()
+        .filter(|p| p.at.is_none())
+        .map(|p| p.pads.len())
+        .sum();
+    let other_shapes = items.len() + unplaced - (track.points.len() - 1);
+    if other_shapes.saturating_add(points.len()) > MAX_SHAPES + 1 {
+        return Err("Track would exceed the PCB segment limit.".into());
+    }
+    let edited = Track {
+        net: track.net.clone(),
+        width: track.width,
+        layer: track.layer,
+        points: points.to_vec(),
+    };
+    Router::new(layout, &items, edited.layer).check_track(&edited)?;
+    preserve_junctions(layout, index, &edited)?;
+    layout.tracks[index] = edited;
     Ok(())
 }
 
@@ -310,17 +405,42 @@ const fn group(groups: &[usize], index: usize) -> usize {
 }
 
 pub(super) fn auto(layout: &mut Layout) -> Result<(), String> {
+    route(layout, None)
+}
+
+pub(super) fn selected(
+    layout: &mut Layout,
+    layer: Layer,
+    nets: &BTreeSet<&str>,
+) -> Result<(), String> {
+    route(layout, Some((layer, nets)))
+}
+
+fn route(layout: &mut Layout, selection: Option<(Layer, &BTreeSet<&str>)>) -> Result<(), String> {
     if layout.parts.iter().any(|part| part.at.is_none()) {
         return Err("Place all packages before routing.".into());
     }
     let items = checks::copper(layout);
-    let networks = checks::analyze(layout, &items, &mut checks::Report::default())?;
+    let mut networks = checks::analyze(layout, &items, &mut checks::Report::default())?;
+    if let Some((layer, nets)) = selection {
+        networks.retain(|net, groups| {
+            if !nets.contains(net) {
+                return false;
+            }
+            for sites in groups.values_mut() {
+                sites.retain(|site| site.layer.is_none_or(|side| side == layer));
+            }
+            groups.values().all(|sites| !sites.is_empty())
+        });
+    }
     let (links, count) = candidates(&networks)?;
     let mut groups: Vec<_> = (0..count).collect();
-    let mut routers = vec![(Layer::Front, Router::new(layout, &items, Layer::Front))];
-    if layout.rules.layers >= 2 {
-        routers.push((Layer::Back, Router::new(layout, &items, Layer::Back)));
-    }
+    let mut routers: Vec<_> = [Layer::Front, Layer::Back]
+        .into_iter()
+        .filter(|&layer| layer == Layer::Front || layout.rules.layers >= 2)
+        .filter(|&layer| selection.is_none_or(|(side, _)| side == layer))
+        .map(|layer| (layer, Router::new(layout, &items, layer)))
+        .collect();
     let widths = layout.rules.widths();
     let mut shapes = items.len();
     let mut additions = Vec::new();

@@ -26,6 +26,7 @@ mod recovery;
 mod settings;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod tests;
+mod topola;
 mod workflow;
 
 pub struct Store(pub(super) Mutex<Option<Session>>, PathBuf);
@@ -123,6 +124,18 @@ enum Action {
     Save,
     SaveAs,
     SaveTemplate,
+    Topola {
+        layer: tiara_core::pcb_design::Layer,
+        nets: Vec<String>,
+    },
+    PreviewRoutes {
+        layer: tiara_core::pcb_design::Layer,
+        nets: Vec<String>,
+    },
+    AcceptRoutes {
+        nets: Vec<String>,
+    },
+    DiscardRoutes,
     Export,
     Close,
 }
@@ -141,6 +154,10 @@ struct PackageStatus {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Independent IPC flags for file status, undo, redo and optional router availability"
+)]
 pub struct View {
     session: String,
     revision: u32,
@@ -150,6 +167,8 @@ pub struct View {
     setup: Setup,
     template: Option<Template>,
     layout: Option<Layout>,
+    topola_available: bool,
+    proposal: Option<topola::Proposal>,
     issues: Vec<String>,
     dirty: bool,
     can_undo: bool,
@@ -173,10 +192,30 @@ impl Request {
         let mut slot = store.lock()?;
         let current = self.current(&mut slot)?;
         let stem = || current.source.suggested_name();
+        if current
+            .design
+            .as_ref()
+            .is_some_and(|design| design.proposal.is_some())
+            && !matches!(
+                self.action,
+                Action::AcceptRoutes { .. } | Action::DiscardRoutes | Action::Close
+            )
+        {
+            return Err("Apply or discard the routing preview first.".into());
+        }
         let picker = match (&self.action, &current.design) {
-            (Action::Close, _)
-            | (Action::Start { .. }, None)
-            | (Action::Edit { .. } | Action::Undo | Action::Redo, Some(_)) => None,
+            (
+                Action::Topola { .. }
+                | Action::PreviewRoutes { .. }
+                | Action::AcceptRoutes { .. }
+                | Action::DiscardRoutes
+                | Action::Edit { .. }
+                | Action::Undo
+                | Action::Redo,
+                Some(_),
+            )
+            | (Action::Close, _)
+            | (Action::Start { .. }, None) => None,
             (Action::Browse, None) => Some(Picker::Template),
             (Action::SelectFootprint { name, .. }, None)
                 if current.footprints.contains_key(name) =>
@@ -282,6 +321,12 @@ fn dispatch<R: tauri::Runtime>(
     request: Request,
     path: Option<PathBuf>,
 ) -> Result<Option<View>, String> {
+    if matches!(
+        request.action,
+        Action::Topola { .. } | Action::PreviewRoutes { .. }
+    ) {
+        return topola::preview(window, &request).map(Some);
+    }
     let store = window.state::<Store>();
     let state = window.state::<Mutex<Workspace>>();
     let mut slot = store.lock()?;

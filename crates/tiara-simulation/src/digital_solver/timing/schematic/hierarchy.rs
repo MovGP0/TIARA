@@ -22,6 +22,7 @@ impl<'a> Scope<'a> {
         let ports = match &interface.source {
             Source::Block { ports, .. } | Source::Schematic { ports } => ports,
             Source::Spice { .. } => return Err("SPICE macros cannot run in digital timing".into()),
+            Source::Vhdl { .. } => return Err("A VHDL instance has no inner sheet".into()),
         };
         let outer = part
             .pins
@@ -63,7 +64,7 @@ impl<'a> Scope<'a> {
     }
 }
 
-pub(super) fn scopes(document: &Document) -> Result<Vec<Scope<'_>>, String> {
+pub(super) fn scopes(document: &Document) -> Result<(Vec<Scope<'_>>, u32), String> {
     let connections = Connections::new(document)?;
     let mut next = connections.pins.values().copied().max().unwrap_or_default();
     let mut scopes = vec![Scope {
@@ -80,6 +81,12 @@ pub(super) fn scopes(document: &Document) -> Result<Vec<Scope<'_>>, String> {
             let Some(body) = parent.macro_body(part.id) else {
                 continue;
             };
+            if body
+                .macro_interface()
+                .is_some_and(|interface| matches!(interface.source, Source::Vhdl { .. }))
+            {
+                continue;
+            }
             if depths[index] >= 32 || scopes.len() >= 4096 {
                 return Err(format!(
                     "{}{} exceeds the digital hierarchy limit",
@@ -95,5 +102,5 @@ pub(super) fn scopes(document: &Document) -> Result<Vec<Scope<'_>>, String> {
         }
         index += 1;
     }
-    Ok(scopes)
+    Ok((scopes, next))
 }

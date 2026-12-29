@@ -25,6 +25,7 @@ tiara-obss.workspace = true
 tiara-format-asc.workspace = true
 tiara-format-analysis-parameters.workspace = true
 tiara-format-tsc.workspace = true
+tiara-format-vhdl.workspace = true
 tiara-format-webench-archive.workspace = true
 tiara-signals.workspace = true
 tiara-format-pwl.workspace = true

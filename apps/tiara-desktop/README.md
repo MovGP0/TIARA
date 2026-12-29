@@ -320,6 +320,20 @@ The file keeps the component, footprint, unit and pin swaps. Reopening it
 looks up the pad labels in your current PCB library. An unavailable library
 leaves the labels blank and preserves the selection for later use.
 
+### Component code and VHDL timing
+
+In the library manager, edit a component's properties using names such as
+`VHDL`, `Verilog source` or `SPICE model` for offline syntax highlighting.
+See [component code](https://github.com/MovGP0/TIARA/wiki/Editor-component-code)
+for recognized fields and preview limits.
+
+Use **Tools → New Macro Wizard** with [HalfAdder.vhd](examples/vhdl/HalfAdder.vhd)
+to build a reusable [half adder](examples/vhdl/HalfAdder.tsm). Open
+[FullAdder.tsm](examples/vhdl/FullAdder.tsm) and run **Digital Timing Analysis**
+for `800n` to check two instances combined with an OR gate. See the
+[VHDL walkthrough](https://github.com/MovGP0/TIARA/wiki/Editor-vhdl-macros)
+for port mapping, per-instance edits and supported combinational logic.
+
 ### Keeping digital timing in a macro
 
 Select the circuit, including its inputs, output probes, grounds and wires.

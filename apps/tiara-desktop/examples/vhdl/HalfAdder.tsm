@@ -1,0 +1,54 @@
+{
+  "format": "TIARA macro",
+  "version": 50,
+  "name": "HalfAdder",
+  "label": "",
+  "parameters": "",
+  "circuit": {
+    "parts": [],
+    "wires": [],
+    "shapes": [],
+    "notes": [],
+    "next_id": 0,
+    "macro_interface": {
+      "name": "HalfAdder",
+      "source": {
+        "Vhdl": {
+          "entity": "HalfAdder",
+          "source": "entity HalfAdder is\n  port (A : in bit; S : out bit;\n        B : in bit; C : out bit);\nend HalfAdder;\n\narchitecture rtl of HalfAdder is\nbegin\n  S <= A xor B after 3 ns;\n  C <= A and B after 2 ns;\nend rtl;\n"
+        }
+      },
+      "terminals": [
+        "A",
+        "S",
+        "B",
+        "C"
+      ],
+      "pins": [
+        {
+          "name": "S",
+          "terminal": 1
+        },
+        {
+          "name": "C",
+          "terminal": 3
+        },
+        {
+          "name": "A",
+          "terminal": 0
+        },
+        {
+          "name": "B",
+          "terminal": 2
+        }
+      ],
+      "device": null,
+      "layout": [
+        0,
+        2,
+        0,
+        2
+      ]
+    }
+  }
+}

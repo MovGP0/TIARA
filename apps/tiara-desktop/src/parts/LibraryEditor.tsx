@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { partsLibrary } from "../bridge";
 import { Dialog } from "../shared/Dialog";
+import { SourceEditor } from "../shared/SourceCode";
+import { sourceLanguage } from "../shared/syntax";
 import { readOnlyFormat } from "./symbolSelection";
 import type { Field, LibraryChange, LibraryEdit, Page, Row, SavedLibrary, SymbolDefinition } from "./types";
 import "./parts.css";
@@ -79,11 +81,15 @@ function Properties({ fields, onChange }: { fields: Field[]; onChange: (fields: 
     <p>Only properties defined on this component are listed. Use KiCad source to edit the drawing, pins or inheritance.</p>
     <div className="symbol-fields">
       <strong>Property</strong><strong>Value</strong><span />
-      {fields.map((field, index) => <div key={index}>
-        <input aria-label={`Property name ${index+1}`} value={field.name} onChange={event => update(index, { name: event.target.value })} />
-        <textarea rows={1} aria-label={`Property value ${index+1}`} value={field.value} onChange={event => update(index, { value: event.target.value })} />
-        <button type="button" aria-label={`Remove property ${index+1}`} onClick={() => onChange(fields.filter((_, i) => i !== index))}>×</button>
-      </div>)}
+      {fields.map((field, index) => {
+        const language = sourceLanguage(field.name, field.value);
+        return <div key={index}>
+          <input aria-label={`Property name ${index+1}`} value={field.name} onChange={event => update(index, { name: event.target.value })} />
+          <SourceEditor language={language} rows={language ? 6 : 1} aria-label={`Property value ${index+1}`}
+            value={field.value} onChange={event => update(index, { value: event.target.value })} />
+          <button type="button" aria-label={`Remove property ${index+1}`} onClick={() => onChange(fields.filter((_, i) => i !== index))}>×</button>
+        </div>;
+      })}
     </div>
     <button type="button" onClick={() => onChange([...fields, { name: "", value: "" }])}>Add property</button>
   </>;

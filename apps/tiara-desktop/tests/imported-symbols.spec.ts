@@ -56,7 +56,7 @@ test.beforeEach(async ({ page }) =>
           calls.push(row.id);
           const video = row.name === "Amp 0" && Reflect.get(window, "videoFixture");
           return { library: row.library, footprint_id: null, links: [], iecReference: video ? "XGA" : undefined, asset: { kind: "symbol", data: {
-            name: video ? "DVI-D_Dual_Link" : row.name, fields: video ? [{name: "Reference", value: "J?"}] : [], artwork,
+            name: video ? "DVI-D_Dual_Link" : row.name, fields: video ? [{name: "Reference", value: "J?"}] : definitions.get(row.name)?.fields ?? [], artwork,
             body_styles: ["Standard", "Alternate", ...(video ? ["IEC 60617"] : [])], simulation: null,
             pins: [1,2].flatMap(unit => [
               { ...pin, unit, name: "A", number: String(2*unit-1) },
@@ -330,6 +330,100 @@ test("edit properties, guard unsaved changes and export the new revision", async
   expect(await page.evaluate(() => Reflect.get(window, "edits")[1].edit)).toEqual({
     action: "replace", id: 3_001_100, text: source,
   });
+});
+
+test("component source highlighting preserves all three languages through editing, saving and inspection", async ({ page }) =>
+{
+  const panel = page.getByLabel("Component library panel");
+  await panel.getByLabel("Find components").fill("gate");
+  await panel.getByRole("button", { name: /Dual gate.*Logic/ }).click();
+  await panel.getByRole("button", { name: "Library manager" }).click();
+  const manager = page.getByRole("dialog", { name: "Library manager" });
+  await manager.getByText("Edit library…").click();
+  const editor = page.getByRole("dialog", { name: "Edit library" });
+  const field = (n: number) => editor.getByRole("textbox", { name: "Property value " + n, exact: true });
+  const name = (n: number) => editor.getByLabel("Property name " + n, { exact: true });
+  const languages = ["verilog", "vhdl", "spice"];
+  const fields = [
+    { name: "Reference", value: "U" },
+    { name: "Verilog source", value: "module gate2(input a, b, output y);\n  assign y = a & b; // two inputs\nendmodule" },
+    { name: "VHDL", value: "-- Propagation delay\ny <= a and b after 2 ns;" },
+    { name: "SPICE model", value: ".SUBCKT Buffer A Y\nE1 Y 0 A 0 1\nR1 Y 0 10k\n.ENDS Buffer" },
+  ];
+  await expect(field(1)).toHaveValue("U");
+  for (const [index, language] of languages.entries())
+  {
+    if (index > 0) { await editor.getByText("Add property").click(); }
+    const row = fields[index + 1];
+    await name(index + 2).fill(row.name);
+    await field(index + 2).fill(row.value);
+    const pre = editor.locator(`.source-editor pre[data-language="${language}"]`);
+    await expect(pre).toHaveAttribute("aria-hidden", "true");
+    await expect(pre).toHaveJSProperty("textContent", row.value);
+    await expect(pre.locator("[data-token]").first()).toBeVisible();
+  }
+  await expect(editor.locator("pre[data-language]")).toHaveCount(3);
+  const verilog = editor.locator('pre[data-language="verilog"]');
+  const vhdl = editor.locator('pre[data-language="vhdl"]');
+  const spice = editor.locator('pre[data-language="spice"]');
+  await expect(verilog.locator('[data-token="keyword"]').first()).toHaveText("module");
+  await expect(verilog.locator('[data-token="comment"]')).toHaveText("// two inputs");
+  await expect(vhdl.locator('[data-token="number"]').first()).toContainText("2");
+  await expect(spice.locator('[data-token="directive"]').first()).toContainText(".SUBCKT");
+  await expect(spice.locator('[data-token="device"]').last()).toHaveText("R1");
+  await expect(spice.locator('[data-token="number"]').last()).toHaveText("10k");
+  expect(await verilog.locator('[data-token="keyword"]').first().evaluate(span => getComputedStyle(span).color))
+    .not.toBe(await verilog.evaluate(pre => getComputedStyle(pre).color));
+  if (process.env.TIARA_MACRO_SCREENSHOTS)
+  {
+    await page.setViewportSize({ width: 1440, height: 1080 });
+    await field(1).focus();
+    await editor.screenshot({ path: process.env.TIARA_MACRO_SCREENSHOTS + "/syntax-metadata.png" });
+  }
+
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(verilog).toBeHidden();
+  await expect(field(2)).toHaveValue(fields[1].value);
+  expect(await field(2).evaluate(input => getComputedStyle(input).webkitTextFillColor)).not.toBe("rgba(0, 0, 0, 0)");
+  await page.emulateMedia({ forcedColors: "none" });
+  await expect(verilog).toBeVisible();
+  // An untyped property can still contain a recognizable design.
+  await name(2).fill("Implementation");
+  await expect(verilog).toHaveJSProperty("textContent", fields[1].value);
+  await name(2).fill(fields[1].name);
+  fields[1].value = fields[1].value.replace("endmodule", '  initial $display("<em>A & B</em>");\nendmodule\n');
+  await field(2).fill(fields[1].value);
+  await expect(verilog.locator('[data-token="string"]')).toHaveText('"<em>A & B</em>"');
+  await expect(verilog.locator("em")).toHaveCount(0);
+  await field(2).press("ControlOrMeta+a");
+  await expect(field(2)).toHaveJSProperty("selectionStart", 0);
+  await expect(field(2)).toHaveJSProperty("selectionEnd", fields[1].value.length);
+  await editor.getByText("Save changes").click();
+  await expect(editor).toHaveCount(0);
+  expect(await page.evaluate(() => Reflect.get(window, "edits")[0].edit.fields)).toEqual(fields);
+  for (const [index, language] of languages.entries())
+  {
+    const readOnly = manager.locator(`pre[data-language="${language}"]`);
+    await expect(readOnly).toHaveJSProperty("textContent", fields[index+1].value);
+    await expect(readOnly.locator("em")).toHaveCount(0);
+    await expect(readOnly.locator("[data-token]").first()).toBeVisible();
+    // Exercise the copy handler across token boundaries without changing
+    // the desktop clipboard. Chromium drops the last newline by default.
+    const copied = await readOnly.evaluate(pre =>
+    {
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      const selection = window.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+      const clipboardData = new DataTransfer();
+      const event = new ClipboardEvent("copy", { bubbles: true, cancelable: true, clipboardData });
+      return pre.dispatchEvent(event) ? selection.toString() : clipboardData.getData("text/plain");
+    });
+    expect(copied).toBe(fields[index+1].value);
+  }
+  await manager.getByText("Edit library…").click();
+  for (const [index, row] of fields.entries()) { await expect(field(index+1)).toHaveValue(row.value); }
 });
 
 test("create, duplicate and delete components, then rename a saved library", async ({ page }) =>

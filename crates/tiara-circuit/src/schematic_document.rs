@@ -1845,6 +1845,7 @@ impl Sheet {
                 matches!(
                     interface.source,
                     crate::macro_interface::Source::Spice { .. }
+                        | crate::macro_interface::Source::Vhdl { .. }
                 )
             })
         {

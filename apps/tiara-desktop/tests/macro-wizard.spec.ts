@@ -78,17 +78,23 @@ const save = (page: Page) => page.getByRole("button", { name: "Save and place…
 test("default nodes follow the selected model and stay out of symbol pin assignments", async ({ page }) =>
 {
   await open(page);
+  const excerpt = page.getByLabel("Source excerpt");
+  await expect(excerpt).toHaveAttribute("data-language", "spice");
+  await expect(excerpt.locator('[data-token="directive"]').first()).toHaveText(".subckt");
+  await expect(excerpt).toHaveJSProperty("textContent", ".subckt Buf in out OPTIONAL: VDD=$G_DPWR VSS=$G_DGND params: gain=2\n.ends");
   const optional = page.getByText("Optional terminal defaults");
   await expect(optional).toContainText("VDD=$G_DPWR, VSS=$G_DGND");
   await expect(page.locator("figcaption")).toContainText("Parameters gain=2");
   const model = page.getByLabel("Model", { exact: true });
   await model.selectOption("1");
+  await expect(excerpt).toHaveJSProperty("textContent", ".subckt Pair p n\n.ends");
   await expect(optional).toHaveCount(0);
   await expect(page.locator("figcaption")).not.toContainText("gain=2");
   await model.selectOption("0");
   await expect(optional).toContainText("VDD=$G_DPWR");
   await next(page);
   await next(page);
+  await expect(excerpt.locator('[data-token="directive"]').last()).toHaveText(".ends");
   await expect(page.getByLabel(/^Pin \d+ terminal$/)).toHaveCount(2);
   await expect(page.getByLabel("Pin 1 terminal").locator("option")).toHaveCount(2);
 });

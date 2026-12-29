@@ -30,6 +30,84 @@ fn definition() -> Interface {
 }
 
 #[test]
+fn vhdl_requires_version_50_and_checks_the_embedded_port_declaration()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::{Export, Import, Tsm};
+    use tiara_circuit::schematic_document::{Point, Sheet, WireKind, macro_properties::Edit};
+    let mut interface = definition();
+    let source = "entity Buf is port(a:in bit; b:out bit); end; architecture logic of Buf is begin b <= a; end;";
+    interface.source = Source::Vhdl {
+        entity: "Buf".into(),
+        source: source.into(),
+    };
+    interface.layout = Some([0, 1, 0, 1]);
+    let tiara_circuit::device_catalogue::Symbol::Block(block) = interface.symbol() else {
+        return Err("Missing block".into());
+    };
+    let pins = block.drawing()?.pins;
+    let output = pins[0].offset;
+    let mut sheet = Sheet::default();
+    let body = Document::default().with_macro_interface(interface.clone())?;
+    let id = sheet.place_macro(body, pins, Point::default())?;
+    sheet.draw_wire(output, Point::new(output.x + 30, output.y), WireKind::Wire);
+    sheet.select(id, false);
+    assert!(!sheet.enter_macro());
+    let mut bytes = Vec::new();
+    Tsm.export(
+        &Macro {
+            circuit: sheet.project_document(),
+            ..Macro::default()
+        },
+        &mut bytes,
+    )?;
+    let loaded = Tsm.import(&bytes)?;
+    assert_eq!(
+        loaded
+            .circuit
+            .macro_body(id)
+            .and_then(Document::macro_interface),
+        Some(&interface)
+    );
+    let mut json: serde_json::Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(json["version"], 50);
+    json["version"] = 49.into();
+    assert!(Tsm.import(&serde_json::to_vec(&json)?).is_err());
+    json["version"] = 50.into();
+    json["circuit"]["macro_bodies"][0][1]["macro_interface"]["terminals"] =
+        serde_json::json!(["b", "a"]);
+    assert!(Tsm.import(&serde_json::to_vec(&json)?).is_err());
+    let edit = || Edit {
+        name: "WideBufferName".into(),
+        label: "U".into(),
+        parameters: String::new(),
+        shape: None,
+        embed: false,
+    };
+    let previous = sheet.project_document();
+    assert!(
+        sheet
+            .edit_macro_properties_with_vhdl(
+                id,
+                edit(),
+                Some(source.replace("a:in", "a:out").into())
+            )
+            .is_err()
+    );
+    assert_eq!(sheet.project_document(), previous);
+    sheet.edit_macro_properties_with_vhdl(
+        id,
+        edit(),
+        Some(source.replace("<= a", "<= not a").into()),
+    )?;
+    let moved = sheet.document().parts()[0].pins[0].offset;
+    assert_ne!(moved, output);
+    assert_eq!(sheet.document().wires()[0].from, moved);
+    sheet.undo();
+    assert_eq!(sheet.project_document(), previous);
+    Ok(())
+}
+
+#[test]
 fn named_macro_symbols_preserve_the_library_and_require_version_47()
 -> Result<(), Box<dyn std::error::Error>> {
     use crate::{Export, Import, Tsm};

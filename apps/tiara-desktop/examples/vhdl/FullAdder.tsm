@@ -1,0 +1,688 @@
+{
+  "format": "TIARA macro",
+  "version": 50,
+  "name": "FullAdder",
+  "label": "",
+  "parameters": "",
+  "circuit": {
+    "parts": [
+      {
+        "id": 1,
+        "kind": "Macro",
+        "at": {
+          "x": 18,
+          "y": 14
+        },
+        "rotation": "None",
+        "mirrored": false,
+        "label": "U1",
+        "hidden": false,
+        "locked": false,
+        "pins": [
+          {
+            "name": "S",
+            "offset": {
+              "x": 19,
+              "y": 6
+            },
+            "facing": "Right"
+          },
+          {
+            "name": "C",
+            "offset": {
+              "x": 19,
+              "y": 9
+            },
+            "facing": "Right"
+          },
+          {
+            "name": "A",
+            "offset": {
+              "x": -2,
+              "y": 6
+            },
+            "facing": "Left"
+          },
+          {
+            "name": "B",
+            "offset": {
+              "x": -2,
+              "y": 9
+            },
+            "facing": "Left"
+          }
+        ],
+        "value": "HalfAdder"
+      },
+      {
+        "id": 2,
+        "kind": "Macro",
+        "at": {
+          "x": 45,
+          "y": 11
+        },
+        "rotation": "None",
+        "mirrored": false,
+        "label": "U2",
+        "hidden": false,
+        "locked": false,
+        "pins": [
+          {
+            "name": "S",
+            "offset": {
+              "x": 19,
+              "y": 6
+            },
+            "facing": "Right"
+          },
+          {
+            "name": "C",
+            "offset": {
+              "x": 19,
+              "y": 9
+            },
+            "facing": "Right"
+          },
+          {
+            "name": "A",
+            "offset": {
+              "x": -2,
+              "y": 6
+            },
+            "facing": "Left"
+          },
+          {
+            "name": "B",
+            "offset": {
+              "x": -2,
+              "y": 9
+            },
+            "facing": "Left"
+          }
+        ],
+        "value": "HalfAdder"
+      },
+      {
+        "id": 3,
+        "kind": "PSG",
+        "at": {
+          "x": 5,
+          "y": 20
+        },
+        "rotation": "None",
+        "mirrored": false,
+        "label": "A",
+        "hidden": false,
+        "locked": false,
+        "pins": [
+          {
+            "name": "1",
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "facing": "Right"
+          }
+        ],
+        "value": ""
+      },
+      {
+        "id": 4,
+        "kind": "PSG",
+        "at": {
+          "x": 5,
+          "y": 23
+        },
+        "rotation": "None",
+        "mirrored": false,
+        "label": "B",
+        "hidden": false,
+        "locked": false,
+        "pins": [
+          {
+            "name": "1",
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "facing": "Right"
+          }
+        ],
+        "value": ""
+      },
+      {
+        "id": 5,
+        "kind": "PSG",
+        "at": {
+          "x": 5,
+          "y": 9
+        },
+        "rotation": "None",
+        "mirrored": false,
+        "label": "Cin",
+        "hidden": false,
+        "locked": false,
+        "pins": [
+          {
+            "name": "1",
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "facing": "Right"
+          }
+        ],
+        "value": ""
+      },
+      {
+        "id": 6,
+        "kind": "OR",
+        "at": {
+          "x": 75,
+          "y": 28
+        },
+        "rotation": "None",
+        "mirrored": false,
+        "label": "U3",
+        "hidden": false,
+        "locked": false,
+        "pins": [
+          {
+            "name": "1",
+            "offset": {
+              "x": -3,
+              "y": -2
+            },
+            "facing": "Left"
+          },
+          {
+            "name": "2",
+            "offset": {
+              "x": -3,
+              "y": 2
+            },
+            "facing": "Left"
+          },
+          {
+            "name": "3",
+            "offset": {
+              "x": 3,
+              "y": 0
+            },
+            "facing": "Right"
+          }
+        ],
+        "value": "SN7432"
+      },
+      {
+        "id": 7,
+        "kind": "Output",
+        "at": {
+          "x": 85,
+          "y": 17
+        },
+        "rotation": "None",
+        "mirrored": false,
+        "label": "Sum",
+        "hidden": false,
+        "locked": false,
+        "pins": [
+          {
+            "name": "1",
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "facing": "Left"
+          }
+        ],
+        "value": ""
+      },
+      {
+        "id": 8,
+        "kind": "Output",
+        "at": {
+          "x": 85,
+          "y": 28
+        },
+        "rotation": "None",
+        "mirrored": false,
+        "label": "Carry",
+        "hidden": false,
+        "locked": false,
+        "pins": [
+          {
+            "name": "1",
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "facing": "Left"
+          }
+        ],
+        "value": ""
+      }
+    ],
+    "wires": [
+      {
+        "id": 9,
+        "from": {
+          "x": 5,
+          "y": 20
+        },
+        "to": {
+          "x": 16,
+          "y": 20
+        },
+        "kind": "Wire"
+      },
+      {
+        "id": 10,
+        "from": {
+          "x": 5,
+          "y": 23
+        },
+        "to": {
+          "x": 16,
+          "y": 23
+        },
+        "kind": "Wire"
+      },
+      {
+        "id": 11,
+        "from": {
+          "x": 5,
+          "y": 9
+        },
+        "to": {
+          "x": 41,
+          "y": 9
+        },
+        "kind": "Wire"
+      },
+      {
+        "id": 12,
+        "from": {
+          "x": 41,
+          "y": 9
+        },
+        "to": {
+          "x": 41,
+          "y": 17
+        },
+        "kind": "Wire"
+      },
+      {
+        "id": 13,
+        "from": {
+          "x": 41,
+          "y": 17
+        },
+        "to": {
+          "x": 43,
+          "y": 17
+        },
+        "kind": "Wire"
+      },
+      {
+        "id": 14,
+        "from": {
+          "x": 37,
+          "y": 20
+        },
+        "to": {
+          "x": 43,
+          "y": 20
+        },
+        "kind": "Wire"
+      },
+      {
+        "id": 15,
+        "from": {
+          "x": 37,
+          "y": 23
+        },
+        "to": {
+          "x": 40,
+          "y": 23
+        },
+        "kind": "Wire"
+      },
+      {
+        "id": 16,
+        "from": {
+          "x": 40,
+          "y": 23
+        },
+        "to": {
+          "x": 40,
+          "y": 30
+        },
+        "kind": "Wire"
+      },
+      {
+        "id": 17,
+        "from": {
+          "x": 40,
+          "y": 30
+        },
+        "to": {
+          "x": 72,
+          "y": 30
+        },
+        "kind": "Wire"
+      },
+      {
+        "id": 18,
+        "from": {
+          "x": 64,
+          "y": 20
+        },
+        "to": {
+          "x": 68,
+          "y": 20
+        },
+        "kind": "Wire"
+      },
+      {
+        "id": 19,
+        "from": {
+          "x": 68,
+          "y": 20
+        },
+        "to": {
+          "x": 68,
+          "y": 26
+        },
+        "kind": "Wire"
+      },
+      {
+        "id": 20,
+        "from": {
+          "x": 68,
+          "y": 26
+        },
+        "to": {
+          "x": 72,
+          "y": 26
+        },
+        "kind": "Wire"
+      },
+      {
+        "id": 21,
+        "from": {
+          "x": 64,
+          "y": 17
+        },
+        "to": {
+          "x": 85,
+          "y": 17
+        },
+        "kind": "Wire"
+      },
+      {
+        "id": 22,
+        "from": {
+          "x": 78,
+          "y": 28
+        },
+        "to": {
+          "x": 85,
+          "y": 28
+        },
+        "kind": "Wire"
+      }
+    ],
+    "shapes": [],
+    "notes": [],
+    "next_id": 22,
+    "macro_bodies": [
+      [
+        1,
+        {
+          "parts": [],
+          "wires": [],
+          "shapes": [],
+          "notes": [],
+          "next_id": 0,
+          "macro_interface": {
+            "name": "HalfAdder",
+            "source": {
+              "Vhdl": {
+                "entity": "HalfAdder",
+                "source": "entity HalfAdder is\n  port (A : in bit; S : out bit;\n        B : in bit; C : out bit);\nend HalfAdder;\n\narchitecture rtl of HalfAdder is\nbegin\n  S <= A xor B after 3 ns;\n  C <= A and B after 2 ns;\nend rtl;\n"
+              }
+            },
+            "terminals": [
+              "A",
+              "S",
+              "B",
+              "C"
+            ],
+            "pins": [
+              {
+                "name": "S",
+                "terminal": 1
+              },
+              {
+                "name": "C",
+                "terminal": 3
+              },
+              {
+                "name": "A",
+                "terminal": 0
+              },
+              {
+                "name": "B",
+                "terminal": 2
+              }
+            ],
+            "device": null,
+            "layout": [
+              0,
+              2,
+              0,
+              2
+            ]
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "parts": [],
+          "wires": [],
+          "shapes": [],
+          "notes": [],
+          "next_id": 0,
+          "macro_interface": {
+            "name": "HalfAdder",
+            "source": {
+              "Vhdl": {
+                "entity": "HalfAdder",
+                "source": "entity HalfAdder is\n  port (A : in bit; S : out bit;\n        B : in bit; C : out bit);\nend HalfAdder;\n\narchitecture rtl of HalfAdder is\nbegin\n  S <= A xor B after 3 ns;\n  C <= A and B after 2 ns;\nend rtl;\n"
+              }
+            },
+            "terminals": [
+              "A",
+              "S",
+              "B",
+              "C"
+            ],
+            "pins": [
+              {
+                "name": "S",
+                "terminal": 1
+              },
+              {
+                "name": "C",
+                "terminal": 3
+              },
+              {
+                "name": "A",
+                "terminal": 0
+              },
+              {
+                "name": "B",
+                "terminal": 2
+              }
+            ],
+            "device": null,
+            "layout": [
+              0,
+              2,
+              0,
+              2
+            ]
+          }
+        }
+      ]
+    ],
+    "native_classes": [
+      [
+        3,
+        1713
+      ],
+      [
+        4,
+        1713
+      ],
+      [
+        5,
+        1713
+      ],
+      [
+        6,
+        1516
+      ]
+    ]
+  },
+  "digitalModels": [
+    {
+      "path": [
+        3
+      ],
+      "grid": [
+        5,
+        20
+      ],
+      "class": 1713,
+      "model": {
+        "type": "pulse",
+        "data": {
+          "rows": [
+            [
+              0.0,
+              0
+            ],
+            [
+              1e-07,
+              1
+            ],
+            [
+              2e-07,
+              0
+            ],
+            [
+              3e-07,
+              1
+            ],
+            [
+              4e-07,
+              0
+            ],
+            [
+              5e-07,
+              1
+            ],
+            [
+              6e-07,
+              0
+            ],
+            [
+              7e-07,
+              1
+            ]
+          ],
+          "repeatFrom": 0
+        }
+      }
+    },
+    {
+      "path": [
+        4
+      ],
+      "grid": [
+        5,
+        23
+      ],
+      "class": 1713,
+      "model": {
+        "type": "pulse",
+        "data": {
+          "rows": [
+            [
+              0.0,
+              0
+            ],
+            [
+              2e-07,
+              1
+            ],
+            [
+              4e-07,
+              0
+            ],
+            [
+              6e-07,
+              1
+            ]
+          ],
+          "repeatFrom": 0
+        }
+      }
+    },
+    {
+      "path": [
+        5
+      ],
+      "grid": [
+        5,
+        9
+      ],
+      "class": 1713,
+      "model": {
+        "type": "pulse",
+        "data": {
+          "rows": [
+            [
+              0.0,
+              0
+            ],
+            [
+              4e-07,
+              1
+            ]
+          ],
+          "repeatFrom": 0
+        }
+      }
+    },
+    {
+      "path": [
+        6
+      ],
+      "grid": [
+        75,
+        28
+      ],
+      "class": 1516,
+      "model": {
+        "type": "gate",
+        "data": {
+          "number": "SN7432"
+        }
+      }
+    }
+  ]
+}

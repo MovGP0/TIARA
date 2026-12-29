@@ -4,6 +4,8 @@ export interface MacroSource {
   token: string;
   file: string;
   text: string;
+  /** One flag per scalar port, in VHDL declaration order. */
+  vhdlInputs?: boolean[];
   choices: MacroChoice[];
   canEmbed: boolean;
   mustEmbed: boolean;
@@ -22,15 +24,17 @@ export interface MacroPropertiesSpec {
   name: string;
   label: string;
   parameters: string;
+  vhdl?: string;
   embed: boolean;
   /** null keeps the current symbol, an empty string requests an automatic symbol. */
   device: string | null;
   library?: string | null;
 }
 export interface MacroPropertiesDraft extends Omit<MacroPropertiesSpec, "embed" | "device"> {
+  spice?: string;
   defaults: string;
   source: string;
-  storage: "linked" | "embedded" | "unresolved" | "schematic" | "block";
+  storage: "linked" | "embedded" | "unresolved" | "schematic" | "block" | "vhdl";
   shape: string;
   shapes: MacroShape[];
   preview: ModelPreview;

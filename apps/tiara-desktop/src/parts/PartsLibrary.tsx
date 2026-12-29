@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { partsLibrary } from "../bridge";
 import { Dialog } from "../shared/Dialog";
+import { SourceCode } from "../shared/SourceCode";
+import { sourceLanguage } from "../shared/syntax";
 import { libraryLabel, readOnlyFormat, symbolPlacement, symbolUnits, unitStyles, type SymbolSelection } from "./symbolSelection";
 import { schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
 import type { Detail, Page, Pad, LocalModel, LibraryChange, SavedLibrary, Row } from "./types";
@@ -24,9 +26,14 @@ import { PinFunctions, previewFunctions, type Assignments } from "./PinFunctions
 import { HttpLibrary } from "./HttpLibrary";
 import "./parts.css";
 
-function Values({ entries }: { entries: [string, string][] })
+function Values({ entries, metadata }: { entries: [string, string][]; metadata?: "simulation" | "properties" })
 {
-  return <dl>{entries.map(([key, value], i) => <div key={i}><dt>{key}</dt><dd>{value || "—"}</dd></div>)}</dl>;
+  return <dl>{entries.map(([key, value], i) => {
+    const language = metadata && value && (metadata === "simulation" && key === "parameters" ? "spice" : sourceLanguage(key, value));
+    return <div key={i}><dt>{key}</dt><dd>{language
+      ? <SourceCode className="parts-definition" language={language} tabIndex={0}>{value}</SourceCode>
+      : value || "—"}</dd></div>;
+  })}</dl>;
 }
 
 const dimension = (value: number) => String(Number(value.toFixed(5)));
@@ -116,7 +123,7 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
     {footprint && <p>{[footprint.description, footprint.layer, footprint.tags].filter(Boolean).join(" · ")}</p>}
     {symbol && <FootprintCheck id={id} detail={detail} open={open} />}
     {(symbol || footprint) && !!detail.resources?.length && <EmbeddedFiles id={id} files={detail.resources} />}
-    {symbol?.simulation && <><h4>SPICE assignment</h4><Values entries={Object.entries(symbol.simulation).filter(([,v]) => v !== "")} /></>}
+    {symbol?.simulation && <><h4>SPICE assignment</h4><Values metadata="simulation" entries={Object.entries(symbol.simulation).filter(([,v]) => v !== "")} /></>}
     {footprint?.models.map((m,i) => <div key={i}><h4>3D model {i+1}</h4>
       <Values entries={[["File", m.path], ["Offset (mm)", m.offset_mm.join(", ")], ["Scale", m.scale.join(", ")], ["Rotation (°)", m.rotation_deg.join(", ")], ["Opacity", m.visible ? String(m.opacity) : "Hidden"]]} />
       <InspectModel footprint={id} index={i} path={m.path} />
@@ -128,7 +135,7 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
       return <div key={i} className="parts-link">{path}<p>{status}</p>
         {variable && variable !== "KIPRJMOD" && <button type="button" onClick={() => assign(variable)}>Set {variable} folder…</button>}</div>;
     })}
-    {fields.length > 0 && <><h4>Properties</h4><Values entries={fields.map(f => [f.name, f.value])} /></>}
+    {fields.length > 0 && <><h4>Properties</h4><Values metadata="properties" entries={fields.map(f => [f.name, f.value])} /></>}
     {pins && <><h4>Pins ({pins.length})</h4><Values entries={pins.map(p => [p.number, [p.name,p.electrical,p.shape,p.hidden ? "hidden" : "",p.position_nm.map(v => v/1000000).join(", ") + " mm"].filter(Boolean).join(" · ")])} /></>}
     {footprint && <><h4>Pads ({footprint.pads.length})</h4><Values entries={footprint.pads.map(p => [p.number || "Unnumbered", padDescription(p)])} /></>}
   </>;
@@ -440,7 +447,7 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
             </div>
             {"definition" in model ? <details>
               <summary>Subcircuit definitions saved in the draft</summary>
-              <pre className="parts-definition">{model.definition}</pre>
+              <SourceCode language="spice" className="parts-definition">{model.definition}</SourceCode>
             </details> : <>
               <p>The draft will store the model values. Symbol parameters take precedence.</p>
               <details><summary>File parameters ({Object.keys(model.values).length})</summary>

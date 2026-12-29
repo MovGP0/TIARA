@@ -19,6 +19,8 @@ pub struct SpiceLink {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Source {
+    /// Self-contained design unit. Opening a document never reads a source path.
+    Vhdl { entity: String, source: Arc<str> },
     Spice {
         library: PathBuf,
         model: String,
@@ -143,6 +145,12 @@ impl Interface {
             }
         }
         match &self.source {
+            Source::Vhdl { entity, source } => {
+                if !body.parts().is_empty() || !body.wires().is_empty() {
+                    return Err("A VHDL macro cannot also contain schematic components.");
+                }
+                self.vhdl_ports(entity, source)?;
+            }
             Source::Spice {
                 library,
                 model,
@@ -212,6 +220,36 @@ impl Interface {
             }
         }
         Ok(())
+    }
+
+    pub(crate) fn vhdl_ports(
+        &self,
+        entity: &str,
+        source: &str,
+    ) -> Result<Vec<tiara_format_vhdl::Mode>, &'static str> {
+        use tiara_format_vhdl::{Design, Unit};
+        if !valid_name(entity) || source.len() > 256 * 1024 || source.contains('\0') {
+            return Err("Use a named VHDL entity and up to 256 KiB of source.");
+        }
+        let design = Design::parse(source.as_bytes()).map_err(|_| "Invalid VHDL design.")?;
+        let [
+            Unit::Entity { name, ports, .. },
+            Unit::Architecture { entity: target, .. },
+        ] = design.units()
+        else {
+            return Err("A VHDL macro needs one entity followed by its architecture.");
+        };
+        if !entity.eq_ignore_ascii_case(name)
+            || !name.eq_ignore_ascii_case(target)
+            || self.terminals.len() != ports.len()
+            || !ports
+                .iter()
+                .zip(&self.terminals)
+                .all(|(port, saved)| port.name.eq_ignore_ascii_case(saved))
+        {
+            return Err("VHDL entity or port order differs from the saved macro interface.");
+        }
+        Ok(ports.iter().map(|p| p.mode).collect())
     }
 
     fn validate_link(

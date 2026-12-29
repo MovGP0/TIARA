@@ -26,6 +26,8 @@ tiara-circuit.workspace = true
 tiara-formats.workspace = true
 tiara-format-csv.workspace = true
 tiara-format-ports.workspace = true
+tiara-format-vhdl.workspace = true
+tiara-hdl-syntax.workspace = true
 
 tiara-format-spice-library.workspace = true
 

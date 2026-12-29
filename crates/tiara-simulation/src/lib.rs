@@ -37,3 +37,4 @@ pub mod symbolic;
 pub mod temperature;
 mod transient_storage;
 mod transient_timing;
+pub mod vhdl;

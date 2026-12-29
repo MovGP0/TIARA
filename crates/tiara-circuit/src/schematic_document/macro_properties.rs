@@ -92,6 +92,18 @@ impl Sheet {
     /// # Errors
     /// Rejects an ineligible owner, unsafe pin changes and unavailable source data.
     pub fn edit_macro_properties(&mut self, id: Id, edit: Edit) -> Result<(), String> {
+        self.edit_macro_properties_with_vhdl(id, edit, None)
+    }
+
+    /// Replace a compiled VHDL body and properties in one undo step.
+    /// # Errors
+    /// Rejects incompatible port edits and changes to locked or stale instances.
+    pub fn edit_macro_properties_with_vhdl(
+        &mut self,
+        id: Id,
+        edit: Edit,
+        vhdl: Option<std::sync::Arc<str>>,
+    ) -> Result<(), String> {
         if self.document.selection.len() != 1
             || !self.document.is_selected(id)
             || self.document.native_source().is_some()
@@ -113,6 +125,20 @@ impl Sheet {
             part.value.clone_from(&edit.name);
         }
         interface.name = edit.name;
+        if let Some(replacement) = vhdl {
+            let Source::Vhdl { entity, source } = &interface.source else {
+                return Err("Only a VHDL macro can accept replacement VHDL source.".into());
+            };
+            if interface.vhdl_ports(entity, source)?
+                != interface.vhdl_ports(entity, &replacement)?
+            {
+                return Err("The VHDL port directions changed. Create a new macro.".into());
+            }
+            interface.source = Source::Vhdl {
+                entity: entity.clone(),
+                source: replacement,
+            };
+        }
         if edit.embed {
             let Source::Spice { link, embedded, .. } = &mut interface.source else {
                 return Err("Only linked SPICE macros can be embedded.".into());
@@ -123,7 +149,18 @@ impl Sheet {
                 .ok_or("Resolve the SPICE library before embedding this macro.")?;
             *embedded = Some(snapshot);
         }
-        if let Some(shape) = edit.shape {
+        // The name is part of the generated symbol. A wider name can move
+        // its right edge even when the user kept the original layout.
+        if edit.shape.is_none()
+            && interface.layout.is_some()
+            && let crate::device_catalogue::Symbol::Block(block) = interface.symbol()
+            && let pins = block.drawing()?.pins
+            && pins != part.pins
+        {
+            part.pins = pins;
+            let mapping = (0..part.pins.len()).map(Some).collect::<Vec<_>>();
+            next.route_symbol_wires(&self.document, id, &mapping)?;
+        } else if let Some(shape) = edit.shape {
             // Both pin numbers and names are addressable by virtual labels.
             if matches!(interface.source, Source::Block { .. })
                 || !shape

@@ -73,7 +73,7 @@ impl PreparedTiming {
             let mode = if self.ideal {
                 "ideal components"
             } else {
-                "TTL propagation delays"
+                "model propagation delays"
             };
             page.summary = format!("{} signals, {mode}", result.lanes.len());
         }

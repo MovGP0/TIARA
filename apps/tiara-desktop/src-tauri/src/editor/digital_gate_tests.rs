@@ -166,6 +166,63 @@ fn adder_row(word: u32) -> [bool; 14] {
 }
 
 #[test]
+fn vhdl_full_adder_runs_both_instances_and_a_discrete_or_after_reopening() -> Result<(), String> {
+    let library = ComponentLibrary::at(None);
+    let mut editor = Editor::default();
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/vhdl");
+    let source =
+        std::fs::read_to_string(folder.join("HalfAdder.vhd")).map_err(|why| why.to_string())?;
+    let saved = tiara_core::macro_file::read(&folder.join("HalfAdder.tsm"))
+        .map_err(|why| why.to_string())?;
+    let interface = saved.circuit.macro_interface().ok_or("no interface")?;
+    assert!(
+        matches!(&interface.source,tiara_circuit::macro_interface::Source::Vhdl{source:text,..} if text.trim().replace("\r\n","\n")==source.trim().replace("\r\n","\n"))
+    );
+    let opened = editor.open(&folder.join("FullAdder.tsm"))?;
+    assert_eq!(opened.symbols.len(), 6);
+    for symbol in &opened.symbols {
+        assert!(symbol.available, "{}: {:?}", symbol.name, symbol.notices);
+    }
+    let file = tempfile::tempdir().map_err(|why| why.to_string())?;
+    let path = file.path().join("Reopened.tsm");
+    editor.save(&path)?;
+    editor.open(&path)?;
+    let sheet = editor.sheet.document();
+    let bodies = sheet
+        .parts()
+        .iter()
+        .filter_map(|part| sheet.macro_body(part.id))
+        .collect::<Vec<_>>();
+    assert_eq!(bodies.len(), 2);
+    assert!(
+        bodies
+            .iter()
+            .all(|body| body.macro_interface() == Some(interface))
+    );
+    let ideal = diagram(&mut editor, &library, "800n", true)?;
+    let timed = delayed(&mut editor, &library, "800n", 800e-9)?;
+    for word in 0..8_u64 {
+        let count = word.count_ones();
+        for (name, high) in [("Sum", count % 2 == 1), ("Carry", count >= 2)] {
+            for trace in [&ideal, &timed] {
+                let edges = &trace[name];
+                let end = edges.partition_point(|edge| edge.at_ps <= word * 100_000 + 90_000);
+                assert_eq!(
+                    edges[end - 1].level,
+                    if high { High } else { Low },
+                    "{name}, input {word:03b}"
+                );
+            }
+        }
+    }
+    assert_eq!(ideal["Sum"][1].at_ps, 100_000);
+    assert_eq!(timed["Sum"][1].at_ps, 100_000 + 2 * 3_000);
+    assert_eq!(timed["Carry"][1].at_ps, 300_000 + 2_000 + 15_000);
+    assert_eq!(timed["Carry"][2].at_ps, 400_000 + 2_000 + 22_000);
+    Ok(())
+}
+
+#[test]
 fn digital_xor_matches_logic_and_adder_and_delays_both_edges() -> Result<(), String> {
     let library = ComponentLibrary::at(None);
     let mut editor = fixture_editor();

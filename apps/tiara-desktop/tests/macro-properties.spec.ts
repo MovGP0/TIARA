@@ -68,6 +68,7 @@ async function open(page: Page, options: Options = {})
             if (error === "begin") { throw new Error("The macro is no longer selected."); }
             return { token: "edit-1", name: "Buffer", label: "U", defaults, parameters: defaults ? "GAIN=2" : "",
               storage, source: spice ? "models/buffer.lib" : "", shape: "Buffer",
+              spice: storage === "embedded" ? ".SUBCKT Buffer IN OUT\nR1 IN OUT 1k\n.ENDS Buffer" : undefined,
               shapes: spice ? [{ device: "", pins: ["IN", "OUT"] }, { device: "Amplifier", pins: ["IN", "OUT"] }] : [],
               preview: { part: part(1), symbol: symbol(1) } };
           case "preview_macro_properties":
@@ -131,6 +132,7 @@ test("Tools stages and previews one macro before applying its name, symbol, stor
   await expect(editor.getByLabel("SPICE defaults")).toHaveValue("GAIN=1 OFFSET=0");
   await expect(editor.getByLabel("SPICE defaults")).not.toBeEditable();
   await expect(editor.getByLabel("Parameter overrides")).toHaveValue("GAIN=2");
+  await expect(editor.locator("summary", { hasText: "SPICE source" })).toHaveCount(0);
   await editor.getByLabel("Macro name").fill(" LineDriver ");
   await editor.getByLabel("Default prefix").fill("AMP");
   await expect(editor).toContainText("This instance keeps U1.");
@@ -175,7 +177,13 @@ for (const storage of ["block", "schematic", "unresolved", "embedded"] as const)
     const editor = dialog(page);
     await expect(editor).toBeVisible();
     await expect(editor.getByRole("checkbox")).toHaveCount(0);
-    if (storage === "embedded") { await expect(editor.getByLabel("Parameter overrides")).toBeEditable(); }
+    if (storage === "embedded") {
+      await expect(editor.getByLabel("Parameter overrides")).toBeEditable();
+      await editor.locator("summary", { hasText: "SPICE source" }).click();
+      const code = editor.getByLabel("SPICE source", { exact: true });
+      await expect(code.locator('[data-token="device"]')).toHaveText("R1");
+      await expect(code.locator('[data-token="number"]')).toHaveText("1k");
+    }
     else
     {
       if (storage === "unresolved")

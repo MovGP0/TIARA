@@ -18,6 +18,7 @@ fn spec(draft: &Draft) -> Spec {
         label: draft.label.clone(),
         parameters: draft.parameters.clone(),
         embed: false,
+        vhdl: draft.vhdl.clone(),
         device: None,
         library: None,
     }
@@ -33,7 +34,9 @@ fn macro_properties_export_reuses_the_default_prefix_and_overrides_only_on_new_p
     let target = editor.spice_target(&owner, id)?;
     editor.apply_spice_refresh(target.read(&library)?)?;
     fs::remove_file(library)?;
-    let mut request = spec(&editor.begin_macro_properties(&owner, id)?);
+    let linked = editor.begin_macro_properties(&owner, id)?;
+    assert!(linked.spice.is_none());
+    let mut request = spec(&linked);
     request.embed = true;
     request.name = "Divider A".into();
     request.label = "DIV".into();
@@ -60,6 +63,12 @@ fn macro_properties_export_reuses_the_default_prefix_and_overrides_only_on_new_p
     let again = editor.begin_macro_properties(&owner, placed.parts[1].id.number())?;
     assert_eq!(again.parameters, "high=5k");
     assert!(again.defaults.contains("high=3k"));
+    assert!(
+        again
+            .spice
+            .as_deref()
+            .is_some_and(|text| text.contains("high=3k"))
+    );
     assert!(matches!(again.storage, Storage::Embedded));
     Ok(())
 }

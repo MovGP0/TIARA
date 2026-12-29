@@ -534,6 +534,7 @@ fn validate_inputs(
 }
 
 mod hierarchy;
+mod vhdl;
 
 #[derive(Default)]
 struct Network {
@@ -724,7 +725,7 @@ fn run(
     changes: &Waveforms,
     after: Option<u64>,
 ) -> Result<TimingResult, String> {
-    let mut scopes = hierarchy::scopes(document)?;
+    let (mut scopes, last_net) = hierarchy::scopes(document)?;
     let grounds: BTreeSet<_> = scopes
         .iter()
         .flat_map(|s| s.connections.grounds.iter().copied())
@@ -741,6 +742,7 @@ fn run(
             .add_scope(scope, class_of, ideal, changes)
             .map_err(|why| format!("{}{why}", scope.path))?;
     }
+    let outputs = vhdl::instantiate(&mut network, &scopes, last_net, ideal)?;
     let Network {
         gates,
         registers,
@@ -765,7 +767,7 @@ fn run(
             return Err(format!("{label} has no independent driver on N{net}"));
         }
     }
-    let lanes = output_lanes(probes, &gates, &registers, &nets)?;
+    let lanes = output_lanes(probes, &gates, &registers, &nets, &outputs)?;
     Ok(TimingResult {
         end_ps,
         nets,
@@ -780,16 +782,26 @@ fn output_lanes(
     gates: &[TimedGate],
     registers: &[Register],
     nets: &Waveforms,
+    outputs: &vhdl::Outputs,
 ) -> Result<Vec<Lane>, String> {
     if probes.is_empty() {
         let pins = registers
             .iter()
             .flat_map(|part| part.outputs.into_iter().flatten());
-        for net in gates.iter().map(|gate| gate.wired.output).chain(pins) {
+        for net in gates
+            .iter()
+            .map(|gate| gate.wired.output)
+            .chain(pins)
+            .filter(|net| !outputs.internal.contains(net))
+        {
             probes.push((
                 net,
                 Lane {
-                    name: format!("N{net}"),
+                    name: outputs
+                        .labels
+                        .get(&net)
+                        .cloned()
+                        .unwrap_or_else(|| format!("N{net}")),
                     net,
                 },
             ));

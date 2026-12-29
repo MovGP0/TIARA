@@ -137,6 +137,12 @@ fn bindings(
     })?;
     let ports = match &interface.source {
         Source::Schematic { ports } | Source::Block { ports, .. } => ports,
+        Source::Vhdl { .. } => {
+            return Err(format!(
+                "{} is a VHDL model without a physical PCB assignment.",
+                part.label
+            ));
+        }
         Source::Spice { .. } => {
             return Err(format!(
                 "{} is a SPICE model without a physical PCB assignment.",

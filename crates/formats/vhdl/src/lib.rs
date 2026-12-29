@@ -57,7 +57,24 @@ pub struct Design {
 fn keyword(word: Option<&&str>, key: &str) -> bool {
     word.is_some_and(|s| s.eq_ignore_ascii_case(key))
 }
-fn parse_ports(words: &[&str]) -> Result<Vec<Port>> {
+
+// Each declared name owns a copy of the complete subtype and default.
+// Charge all copies before joining tokens or allocating individual ports.
+const INTERFACE_BYTES: usize = 8 * 1024 * 1024;
+const TOO_LARGE: &str = "Expanded VHDL interfaces exceed 8 MiB";
+
+fn interface_text(words: &[&str], copies: usize, remaining: &mut usize) -> Result<String> {
+    let spaces = words.len().saturating_sub(1);
+    *remaining = words
+        .iter()
+        .try_fold(spaces, |size, word| size.checked_add(word.len()))
+        .and_then(|bytes| bytes.checked_mul(copies))
+        .and_then(|total| remaining.checked_sub(total))
+        .ok_or_else(|| invalid(TOO_LARGE))?;
+    Ok(words.join(" "))
+}
+
+fn parse_ports(words: &[&str], remaining: &mut usize) -> Result<Vec<Port>> {
     let mut ports = Vec::new();
     let mut seen = std::collections::BTreeSet::new();
     for declaration in fields(words, ";")? {
@@ -84,8 +101,13 @@ fn parse_ports(words: &[&str]) -> Result<Vec<Port>> {
         if ty.is_empty() || names.is_empty() {
             return Err(invalid("Incomplete VHDL port"));
         }
-        for part in fields(names, ",")? {
+        let names = fields(names, ",")?;
+        let subtype = interface_text(ty, names.len(), remaining)?;
+        for part in names {
             let name = identifier(part.first(), Vhdl)?;
+            *remaining = remaining
+                .checked_sub(name.len())
+                .ok_or_else(|| invalid(TOO_LARGE))?;
             let key = if name.starts_with('\\') {
                 name.to_owned()
             } else {
@@ -97,7 +119,7 @@ fn parse_ports(words: &[&str]) -> Result<Vec<Port>> {
             ports.push(Port {
                 name: name.to_owned(),
                 mode: mode.unwrap_or(Mode::In),
-                subtype_and_default: ty.join(" "),
+                subtype_and_default: subtype.clone(),
             });
         }
     }
@@ -142,6 +164,7 @@ fn finish(rest: &[&str], kind: &str, name: &str) -> Result<usize> {
 
 fn units(mut words: &[&str]) -> Result<Vec<Unit>> {
     let mut items = Vec::new();
+    let mut remaining = INTERFACE_BYTES;
     while !words.is_empty() {
         let key = words[0].to_ascii_lowercase();
         let kind = key.as_str();
@@ -171,9 +194,9 @@ fn units(mut words: &[&str]) -> Result<Vec<Unit>> {
             "entity" => {
                 let generics = fields(clause(&mut tail, "generic")?, ";")?
                     .into_iter()
-                    .map(|g| g.join(" "))
-                    .collect();
-                let ports = parse_ports(clause(&mut tail, "port")?)?;
+                    .map(|g| interface_text(g, 1, &mut remaining))
+                    .collect::<Result<_>>()?;
+                let ports = parse_ports(clause(&mut tail, "port")?, &mut remaining)?;
                 Unit::Entity {
                     name: name.to_owned(),
                     generics,
@@ -199,7 +222,8 @@ fn units(mut words: &[&str]) -> Result<Vec<Unit>> {
 }
 impl Design {
     /// # Errors
-    /// Requires UTF-8 and recognized design unit headers and boundaries.
+    /// Requires UTF-8, recognized design unit headers and boundaries and at
+    /// most 8 MiB of expanded generic and port text across all entities.
     pub fn parse(bytes: &[u8]) -> Result<Self> {
         let source = std::str::from_utf8(bytes).map_err(|_| invalid("Expected UTF-8 VHDL"))?;
         Ok(Self {
@@ -245,6 +269,27 @@ mod tests {
         assert_eq!(ports[2].mode, Mode::Out);
         Ok(())
     }
+    #[test]
+    fn shared_subtypes_are_bounded_across_the_file_without_limiting_pin_count() -> Result<()> {
+        let names = (0..1024)
+            .map(|i| format!("p{i}"))
+            .collect::<Vec<_>>()
+            .join(",");
+        let entity = |name: &str, width: usize| {
+            format!(
+                "entity {name} is port ({names}: in {}); end;",
+                "t".repeat(width)
+            )
+        };
+        let first = entity("first", 4096);
+        let design = Design::parse(first.as_bytes())?;
+        assert!(matches!(design.units(), [Unit::Entity { ports, .. }] if ports.len() == 1024));
+        for source in [entity("large", 8192), first + &entity("second", 4096)] {
+            assert!(Design::parse(source.as_bytes()).is_err_and(|e| e.to_string() == TOO_LARGE));
+        }
+        Ok(())
+    }
+
     #[test]
     fn rejects_damaged_interfaces() {
         for s in [

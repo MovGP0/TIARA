@@ -8724,6 +8724,7 @@ dependencies = [
  "tiara-format-tld",
  "tiara-format-tlr",
  "tiara-format-tsc",
+ "tiara-format-vhdl",
  "tiara-format-webench-archive",
  "tiara-formats",
  "tiara-obss",
@@ -9770,8 +9771,10 @@ dependencies = [
  "tiara-format-spice",
  "tiara-format-spice-library",
  "tiara-format-tina-spice",
+ "tiara-format-vhdl",
  "tiara-format-xyce",
  "tiara-formats",
+ "tiara-hdl-syntax",
  "tiara-signals",
  "tiara-text",
 ]

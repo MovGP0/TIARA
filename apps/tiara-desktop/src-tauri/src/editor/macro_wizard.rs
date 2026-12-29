@@ -28,6 +28,7 @@ pub mod linked_tests;
 mod packaged;
 pub mod properties;
 mod shapes;
+mod vhdl;
 
 const STALE: &str = "The schematic or macro selection changed. Choose the macro again.";
 static NEXT: AtomicU64 = AtomicU64::new(1);
@@ -53,6 +54,8 @@ pub struct Draft {
     can_embed: bool,
     schematic: bool,
     current: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    vhdl_inputs: Option<Vec<bool>>,
     #[serde(flatten)]
     package: PackageSelection,
 }
@@ -149,6 +152,7 @@ enum Input {
     // DocumentContext already owns a snapshot of the active hierarchy level.
     Current,
     Schematic(Capture, Box<Document>),
+    Vhdl(Capture, Vec<bool>),
     Spice(Capture),
     Download { name: String, text: Arc<str> },
     Archive(Box<packaged::Bundle>),
@@ -159,7 +163,7 @@ impl Input {
         match self {
             Self::Current | Self::Download { .. } => None,
             Self::Archive(bundle) => bundle.file.as_ref(),
-            Self::Schematic(file, _) | Self::Spice(file) => Some(file),
+            Self::Schematic(file, _) | Self::Spice(file) | Self::Vhdl(file, _) => Some(file),
         }
     }
 }
@@ -175,6 +179,12 @@ pub(super) fn read_bytes(path: &Path, limit: usize) -> Result<Vec<u8>, String> {
         .read_to_end(&mut bytes)
         .map_err(|e| e.to_string())?;
     if bytes.len() > limit {
+        if limit < 1024 * 1024 {
+            return Err(format!(
+                "This macro file exceeds the {} KiB limit.",
+                limit / 1024
+            ));
+        }
         return Err(format!(
             "This macro file exceeds the {} MiB limit.",
             limit / (1024 * 1024)
@@ -224,6 +234,12 @@ impl SavedMacro {
             return Err("The macro name or designator does not match the saved interface.".into());
         }
         // Never follow a library path supplied by an imported document.
+        if let Source::Vhdl { source, .. } = &interface.source {
+            if !saved.parameters.is_empty() {
+                return Err("A VHDL macro cannot have SPICE parameters.".into());
+            }
+            tiara_simulation::vhdl::compile(source)?;
+        }
         if let Source::Spice {
             defaults, embedded, ..
         } = &interface.source
@@ -250,6 +266,9 @@ impl Loaded {
     pub(crate) fn read(path: &Path) -> Result<Self, String> {
         if super::has_extension(path, "zip") {
             return Self::local_archive(path);
+        }
+        if super::has_extension(path, "vhd") || super::has_extension(path, "vhdl") {
+            return Self::vhdl(path);
         }
         let file = Capture::read(path, library::MAX_BYTES)?;
         let bytes = &file.bytes;
@@ -279,7 +298,7 @@ impl Loaded {
             }
             _ => {
                 return Err(
-                    "Choose a SPICE library, SPICE deck, ZIP or TIARA schematic draft (.tsm)."
+                    "Choose a VHDL design, SPICE library, SPICE deck, ZIP or TIARA schematic draft (.tsm)."
                         .into(),
                 );
             }
@@ -306,9 +325,23 @@ impl Loaded {
             return Err("Choose a file-safe macro name without spaces.".into());
         }
         let choice = self.choices.get(spec.choice).ok_or(STALE)?;
+        let mut layout = None;
         let (body, source) = match &self.input {
             Input::Current => schematic_body(current),
             Input::Schematic(_, inner) => schematic_body(inner),
+            Input::Vhdl(file, inputs) => {
+                if !spec.embed {
+                    return Err("VHDL macros must embed their source.".into());
+                }
+                if spec.device.is_none() {
+                    layout = Some(vhdl::layout(inputs, &spec.pins)?);
+                }
+                let source = Source::Vhdl {
+                    entity: choice.name.clone(),
+                    source: vhdl::text(file)?.into(),
+                };
+                (Document::default(), source)
+            }
             input => {
                 let (name, embedded) = input.spice_source(spec.embed)?;
                 (
@@ -333,7 +366,7 @@ impl Loaded {
             pins: spec.pins.clone(),
             device: spec.device.clone(),
             library: spec.library.clone(),
-            layout: None,
+            layout,
         };
         Ok(Macro {
             name: spec.name.clone(),

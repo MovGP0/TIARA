@@ -7,6 +7,8 @@ use tiara_circuit::ddb_graphics::{ShapeMode, TextRange};
 use tiara_circuit::schematic_document::{Document, Part, Pin};
 use tiara_circuit::symbol_library::{SymbolDrawing, SymbolLibrary, stock_symbol_for_native_tag};
 
+mod digital;
+
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct LocalPoint {
     pub x: f64,
@@ -184,6 +186,11 @@ pub(super) fn project_catalogue(document: &Document, symbols: &SymbolLibrary) ->
         .iter()
         .filter_map(|part| {
             if let Some(class) = document.native_component_class(part.id) {
+                if symbols.cached_native_drawing(class).is_none_or(|drawing| drawing.pins != part.pins)
+                    && let Some(symbol) = digital::draft(part, document, class)
+                {
+                    return Some(symbol);
+                }
                 return Some(project_native_part(part, Some(class), symbols));
             }
             if part.kind == "BlockPin" {

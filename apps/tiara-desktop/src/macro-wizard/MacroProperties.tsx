@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Dialog } from "../shared/Dialog";
+import { SourceCode, SourceEditor } from "../shared/SourceCode";
 import { SymbolPreview } from "../Symbol";
 import type { ModelPreview } from "../types";
 import type { MacroPropertiesDraft, MacroPropertiesSpec } from "./types";
@@ -14,7 +15,7 @@ interface Props {
 
 const storageNames = {
   linked: "Linked SPICE file", embedded: "Embedded SPICE model", unresolved: "Unresolved source",
-  schematic: "Embedded schematic", block: "Schematic block",
+  schematic: "Embedded schematic", block: "Schematic block", vhdl: "Embedded VHDL",
 };
 
 interface Preview {
@@ -25,8 +26,10 @@ interface Preview {
 
 export function MacroProperties({ draft, onPreview, onApply, onCancel }: Props)
 {
+  const vhdl = draft.storage === "vhdl";
   const [fields, setFields] = useState<MacroPropertiesSpec>({
     token: draft.token, name: draft.name, label: draft.label, parameters: draft.parameters, device: null, embed: false,
+    ...(vhdl ? { vhdl: draft.vhdl } : {}),
   });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,7 +38,8 @@ export function MacroProperties({ draft, onPreview, onApply, onCancel }: Props)
   const current = preview?.spec === spec ? preview : undefined;
   const nameError = !spec.name ? "Enter a macro name." : "";
   const prefixError = !/^[a-zA-Z]{1,128}$/.test(spec.label) ? "Use up to 128 letters A–Z for the default prefix." : "";
-  const valid = !nameError && !prefixError;
+  const sourceError = vhdl && !fields.vhdl?.trim() ? "Enter the VHDL source." : "";
+  const valid = !nameError && !prefixError && !sourceError;
   const spice = draft.storage === "linked" || draft.storage === "embedded";
   const editableParameters = spice && !!draft.defaults.trim();
 
@@ -69,13 +73,13 @@ export function MacroProperties({ draft, onPreview, onApply, onCancel }: Props)
   }
 
   return <Dialog title="Edit Macro Properties" className="macro-wizard macro-properties" initialFocus='input[aria-label="Macro name"]'
-    busy={busy} error={error || nameError || prefixError || current?.error || ""} helpAvailable={false} showHelp={false}
+    busy={busy} error={error || nameError || prefixError || sourceError || current?.error || ""} helpAvailable={false} showHelp={false}
     submitDisabled={!valid || !current?.data} submitLabel="Apply" onSubmit={() => void apply()} onCancel={onCancel}
     actions={current?.error && <button type="button" onClick={() => setPreview(null)}>Retry preview</button>}>
     <div className="macro-wizard-split">
       <div className="macro-wizard-page">
         <h3 className="macro-wizard-title">{draft.preview.part.label} · {storageNames[draft.storage]}</h3>
-        {draft.source && <p className="macro-wizard-hint">{draft.source}</p>}
+        {!vhdl && draft.source && <p className="macro-wizard-hint">{draft.source}</p>}
         {draft.storage === "linked" && <label className="macro-wizard-check">
           <input type="checkbox" checked={fields.embed} onChange={event => edit({ embed: event.target.checked })} />
           Embed a copy and remove the file link
@@ -100,23 +104,36 @@ export function MacroProperties({ draft, onPreview, onApply, onCancel }: Props)
             {draft.shapes.map((shape, index) => <option key={index} value={index}>{shape.library && `${shape.library} / `}{shape.device || "Automatic"}</option>)}
           </select>
         </label>
-        {(spice || draft.defaults || draft.parameters) && <>
+        {vhdl && <>
+          <label className="macro-wizard-stack">VHDL source
+            <SourceEditor language="vhdl" rows={12} value={fields.vhdl ?? ""}
+              aria-invalid={!!sourceError || !!current?.error} onChange={event => edit({ vhdl: event.target.value })} />
+          </label>
+          <p className="macro-wizard-hint">Keep the entity name, port names, directions and order. Apply updates only this instance.
+            Run Digital Timing Analysis to see the new waveforms.</p>
+        </>}
+        {!vhdl && (spice || draft.defaults || draft.parameters) && <>
           <label className="macro-wizard-stack">SPICE defaults
-            <textarea rows={2} value={draft.defaults} readOnly placeholder="No default parameters" />
+            <SourceEditor language="spice" rows={2} value={draft.defaults} readOnly placeholder="No default parameters" />
           </label>
           <label className="macro-wizard-stack">Parameter overrides
-            <textarea rows={2} value={fields.parameters} readOnly={!editableParameters} spellCheck={false}
+            <SourceEditor language="spice" rows={2} value={fields.parameters} readOnly={!editableParameters}
               onChange={event => edit({ parameters: event.target.value })} />
           </label>
           {editableParameters && <p className="macro-wizard-hint">Enter assignments such as GAIN=2 for this instance. Clear them to use the source defaults.</p>}
         </>}
+        {draft.spice && <details className="macro-wizard-excerpt">
+          <summary>SPICE source</summary>
+          <SourceCode language="spice" aria-label="SPICE source" tabIndex={0}>{draft.spice}</SourceCode>
+        </details>}
       </div>
       <aside className="macro-wizard-preview" aria-label="Macro symbol preview" aria-busy={valid && !current}>
         {current?.data ? <div className="model-symbol-preview">
           <SymbolPreview part={current.data.part} symbol={current.data.symbol} native={false} />
         </div> : <div className="macro-wizard-placeholder" />}
         <p className="macro-wizard-hint" role="status">{!valid || current?.error ? "Preview unavailable"
-          : current?.data ? `${current.data.part.label} · ${spec.name} · ${current.data.part.pins.length} pins` : "Updating preview…"}</p>
+          : current?.data ? `${current.data.part.label} · ${spec.name} · ${current.data.part.pins.length} pins`
+          : vhdl ? "Checking VHDL…" : "Updating preview…"}</p>
       </aside>
     </div>
   </Dialog>;

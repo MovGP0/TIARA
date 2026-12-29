@@ -53,7 +53,9 @@ impl Input {
         match self {
             Self::Archive(bundle) => bundle.name.clone(),
             Self::Download { name, .. } => name.clone(),
-            Self::Spice(file) | Self::Schematic(file, _) => file.path.display().to_string(),
+            Self::Spice(file) | Self::Schematic(file, _) | Self::Vhdl(file, _) => {
+                file.path.display().to_string()
+            }
             Self::Current => "Current circuit".into(),
         }
     }
@@ -127,6 +129,7 @@ impl Loaded {
         let mut members = Vec::new();
         let bytes = match &self.input {
             Input::Spice(source) => source.bytes.as_slice(),
+            Input::Vhdl(source, _) => super::vhdl::text(source)?.as_bytes(),
             Input::Download { text, .. } => text.as_bytes(),
             Input::Archive(bundle) => {
                 members = bundle.models.names();
@@ -151,8 +154,15 @@ impl Loaded {
             can_embed: model_text(bytes).is_ok(),
             schematic: matches!(self.input, Input::Current | Input::Schematic(..)),
             current: matches!(self.input, Input::Current),
+            vhdl_inputs: match &self.input {
+                Input::Vhdl(_, inputs) => Some(inputs.clone()),
+                _ => None,
+            },
             package: super::PackageSelection {
-                must_embed: matches!(self.input, Input::Archive(_) | Input::Download { .. }),
+                must_embed: matches!(
+                    self.input,
+                    Input::Archive(_) | Input::Download { .. } | Input::Vhdl(..)
+                ),
                 members,
                 member: self.input.member(),
             },

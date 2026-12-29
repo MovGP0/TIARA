@@ -6,6 +6,7 @@ use super::{
 };
 use crate::editor::selected_unlocked_component;
 use serde::{Deserialize, Serialize};
+use std::sync::Arc;
 use tiara_circuit::{
     device_catalogue::Symbol,
     macro_interface::Interface,
@@ -23,6 +24,7 @@ mod tests;
 #[serde(rename_all = "lowercase")]
 enum Storage {
     Block,
+    Vhdl,
     Schematic,
     Embedded,
     Linked,
@@ -38,6 +40,10 @@ pub struct Draft {
     defaults: String,
     source: String,
     storage: Storage,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    vhdl: Option<Arc<str>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    spice: Option<String>,
     shape: String,
     shapes: Vec<Shape>,
     preview: ModelPreview,
@@ -51,6 +57,7 @@ pub struct Spec {
     label: String,
     parameters: String,
     embed: bool,
+    vhdl: Option<Arc<str>>,
     device: Option<String>,
     library: Option<String>,
 }
@@ -61,7 +68,9 @@ fn alternatives(symbols: &SymbolLibrary, interface: &Interface) -> Vec<Shape> {
     }
     let pins: Vec<_> = interface.pins.iter().map(|p| p.name.clone()).collect();
     let mut shapes = Vec::new();
-    if interface.device.is_some() || interface.layout.is_some() {
+    if (interface.device.is_some() || interface.layout.is_some())
+        && !matches!(interface.source, Source::Vhdl { .. })
+    {
         shapes.push(Shape {
             device: String::new(),
             library: None,
@@ -101,6 +110,9 @@ impl Editor {
                 String::new(),
             ),
             Source::Schematic { .. } => ("Schematic".to_owned(), Storage::Schematic, String::new()),
+            Source::Vhdl { entity, .. } => {
+                (format!("VHDL · {entity}"), Storage::Vhdl, String::new())
+            }
             Source::Spice {
                 library,
                 model,
@@ -135,6 +147,21 @@ impl Editor {
             defaults,
             source,
             storage,
+            spice: match &interface.source {
+                Source::Spice { embedded, .. } => embedded.as_ref().map(|text| {
+                    let end = text.floor_char_boundary(256 * 1024);
+                    if end < text.len() {
+                        format!("{}\n* … preview truncated", &text[..end])
+                    } else {
+                        text.to_string()
+                    }
+                }),
+                _ => None,
+            },
+            vhdl: match &interface.source {
+                Source::Vhdl { source, .. } => Some(Arc::clone(source)),
+                _ => None,
+            },
             shape,
             shapes: alternatives(&self.symbols, interface),
             preview,
@@ -166,6 +193,9 @@ impl Editor {
                 .and_then(Document::macro_interface)
                 .ok_or(STALE)?
                 .clone();
+            if name.is_empty() && matches!(interface.source, Source::Vhdl { .. }) {
+                return Err("Keep the VHDL layout or choose a matching library symbol.".into());
+            }
             if !name.is_empty() {
                 super::shapes::check(
                     &mut self.symbols,
@@ -191,8 +221,11 @@ impl Editor {
         } else {
             None
         };
+        if let Some(source) = &spec.vhdl {
+            tiara_simulation::vhdl::compile(source)?;
+        }
         let mut candidate = self.sheet.clone();
-        candidate.edit_macro_properties(
+        candidate.edit_macro_properties_with_vhdl(
             id,
             Edit {
                 name: spec.name.trim().to_owned(),
@@ -201,6 +234,7 @@ impl Editor {
                 embed: spec.embed,
                 shape,
             },
+            spec.vhdl.clone(),
         )?;
         let body = candidate.document().macro_body(id).ok_or(STALE)?;
         // Generated block drawings are cached by name. Do not retain every

@@ -460,7 +460,8 @@ fn package_bonds(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
 }
 
 fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
-    esp::bonds(name)
+    discrete_transistors::bonds(name)
+        .or_else(|| esp::bonds(name))
         .or_else(|| espressif_mcu::bonds(name))
         .or_else(|| energy::bonds(name))
         .or_else(|| magnetic::bonds(name))

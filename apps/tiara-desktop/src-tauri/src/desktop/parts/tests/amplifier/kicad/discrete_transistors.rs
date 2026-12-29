@@ -12,7 +12,17 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
             "Transistor_BJT",
             ["NPN", "PNP"],
             &["BEC", "BCE", "CEB", "CBE", "EBC", "ECB", "BCEC", "ECBC"][..],
-            &["BC547", "BC557", "BFR92", "BC240"][..],
+            &[
+                "BC547",
+                "BC557",
+                "BFR92",
+                "BC240",
+                "BCP53",
+                "BCP56",
+                "PBSS301PZ",
+                "PZT3904",
+                "PZT3906",
+            ][..],
         ),
         (
             "Transistor_FET",
@@ -52,6 +62,7 @@ fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String>
     super::check_libraries(
         [("Transistor_BJT", 182), ("Transistor_FET", 89)],
         |component, name, style| {
+            check_bond(component, name, style);
             if style == IEC_STYLE {
                 check(component, name);
             }
@@ -78,6 +89,8 @@ fn check(component: &Component, name: &str) {
             assert!(component.field("Datasheet").is_empty());
             ("Q_NPN", "CEB")
         }
+        "BCP53" | "PBSS301PZ" | "PZT3906" => ("Q_PNP", "BCEC"),
+        "BCP56" | "PZT3904" => ("Q_NPN", "BCEC"),
         "BC557" => ("Q_PNP", "CBE"),
         "DMP3099L" => ("Q_PMOS", "GSD"),
         "BC547" => ("Q_NPN", "CBE"),
@@ -316,4 +329,86 @@ fn check_relay_driver(component: &Component) {
         pair.sort_unstable();
         assert_eq!(pair, &[-1, 1]);
     }
+}
+
+const TAB_BOND: &[&[&str]] = &[&["2", "4"]];
+
+/// Collector or drain leads joined to the mounting tab inside the package.
+pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
+    matches!(
+        name,
+        "Q_NPN_BCEC"
+            | "Q_PNP_BCEC"
+            | "Q_NPN_ECBC"
+            | "Q_PNP_ECBC"
+            | "Q_NMOS_GDSD"
+            | "Q_PMOS_GDSD"
+            | "Q_NMOS_SDGD"
+            | "Q_PMOS_SDGD"
+            | "BCP53"
+            | "BCP56"
+            | "PBSS301PZ"
+            | "PZT3904"
+            | "PZT3906"
+    )
+    .then_some(TAB_BOND)
+}
+
+fn check_bond(component: &Component, name: &str, style: u16) {
+    let bonded = bonds(name).is_some();
+    // A Kelvin source on pad 2 must never join the drain on pad 4.
+    if !bonded && !matches!(name, "Q_NMOS_GSSD" | "IPT60R055CM8") {
+        return;
+    }
+    if bonded && !name.starts_with("Q_") {
+        assert_eq!(
+            component.field("Footprint"),
+            "Package_TO_SOT_SMD:SOT-223",
+            "{name}"
+        );
+        assert_eq!(component.field("ki_fp_filters"), "SOT?223", "{name}");
+    }
+    if bonded {
+        let terminal = if name.contains("MOS") { "D" } else { "C" };
+        for number in ["2", "4"] {
+            assert!(
+                component
+                    .pins
+                    .iter()
+                    .any(|p| p.number == number && p.name == terminal && p.electrical == "passive"),
+                "{name} {number}"
+            );
+        }
+    }
+    let expected = if bonded { "2,4" } else { "" };
+    assert_eq!(component.field("TIARA_Bonds"), expected, "{name}");
+    assert_eq!(
+        has_tab_link(component, name, style),
+        bonded,
+        "{name} style {style} tab link"
+    );
+}
+
+/// Check the drawn segment independently of terminal names and netlist bonds.
+fn has_tab_link(component: &Component, name: &str, style: u16) -> bool {
+    let pad = |number: &str| {
+        component
+            .pins
+            .iter()
+            .find(|p| p.number == number && (p.style == 0 || p.style == style))
+            .unwrap_or_else(|| panic!("{name} pad {number}"))
+    };
+    let [a, b] = [pad("2"), pad("4")].map(|p| {
+        let [x, y] = p.position_nm;
+        match p.angle {
+            0 => [x + p.length_nm, y],
+            270 => [x, y - p.length_nm],
+            _ => panic!("{name} unexpected lead angle"),
+        }
+    });
+    component.artwork.graphics.iter().any(|graphic| {
+        graphic.style == style
+            && matches!(&graphic.geometry, Geometry::Polyline { points }
+                    if points.windows(2).any(|s| s == [a, b] || s == [b, a]))
+    })
 }

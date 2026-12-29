@@ -69804,6 +69804,17 @@
 				)
 			)
 		)
+		(property "TIARA_Bonds" "2,4"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(symbol "Q_NMOS_GDSD_0_1"
 			(polyline
 				(pts
@@ -71241,6 +71252,17 @@
 			)
 		)
 		(property "ki_keywords" "transistor NMOS N-MOS N-MOSFET"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TIARA_Bonds" "2,4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73914,6 +73936,17 @@
 				)
 			)
 		)
+		(property "TIARA_Bonds" "2,4"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(symbol "Q_PMOS_GDSD_0_1"
 			(polyline
 				(pts
@@ -75278,6 +75311,17 @@
 			)
 		)
 		(property "ki_keywords" "transistor PMOS P-MOS P-MOSFET"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TIARA_Bonds" "2,4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -39120,7 +39120,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://rohmfs.rohm.com/en/products/databook/datasheet/discrete/transistor/digital/emh3t2r-e.pdf"
+		(property "Datasheet" "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/digital/emh3t2r-e.pdf"
 			(at 3.81 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39131,7 +39131,7 @@
 				)
 			)
 		)
-		(property "Description" "0.1A Ic, 50V Vce, Dual NPN Input Resistor Transistors, SOT-563"
+		(property "Description" "0.1A Ic, 50V Vceo, Dual NPN Input Resistor Transistors, R1 = 4.7kohms, no R2, SOT-563"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39142,7 +39142,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual NPN Transistor"
+		(property "ki_keywords" "Dual NPN Transistor BRT Digital"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39849,7 +39849,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://rohmfs.rohm.com/en/products/databook/datasheet/discrete/transistor/digital/emh3t2r-e.pdf"
+		(property "Datasheet" "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/digital/imh3at110-e.pdf"
 			(at 3.81 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39860,7 +39860,7 @@
 				)
 			)
 		)
-		(property "Description" "0.1A Ic, 50V Vce, Dual NPN Input Resistor Transistors, SOT-457"
+		(property "Description" "0.1A Ic, 50V Vceo, Dual NPN Input Resistor Transistors, R1 = 4.7kohms, no R2, SOT-457"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39871,7 +39871,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual NPN Transistor"
+		(property "ki_keywords" "Dual NPN Transistor BRT Digital"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42708,7 +42708,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual PNP Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 40V, R1 = 10kohms, R2 = 10kohms, SOT-363"
+		(property "Description" "Dual PNP Bias Resistor Transistors, Ic 100mA, Vceo 50V, Vin(fwd) 40V, R1 = 10kohms, R2 = 10kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42789,7 +42789,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual PNP Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 40V, R1 = 22kohms, R2 = 22kohms, SOT-363"
+		(property "Description" "Dual PNP Bias Resistor Transistors, Ic 100mA, Vceo 50V, Vin(fwd) 40V, R1 = 22kohms, R2 = 22kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42870,7 +42870,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual PNP Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 40V, R1 = 47kohms, R2 = 47kohms, SOT-363"
+		(property "Description" "Dual PNP Bias Resistor Transistors, Ic 100mA, Vceo 50V, Vin(fwd) 40V, R1 = 47kohms, R2 = 47kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42951,7 +42951,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual PNP Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 40V, R1 = 10kohms, R2 = 47kohms, SOT-363"
+		(property "Description" "Dual PNP Bias Resistor Transistors, Ic 100mA, Vceo 50V, Vin(fwd) 40V, R1 = 10kohms, R2 = 47kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43021,7 +43021,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/DTC114ED-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/dtc114ed-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43032,7 +43032,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual NPN Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 40V, R1 = 10kohms, R2 = 10kohms, SOT-363"
+		(property "Description" "Dual NPN Bias Resistor Transistors, Ic 100mA, Vceo 50V, Vin(fwd) 40V, R1 = 10kohms, R2 = 10kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43113,7 +43113,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual NPN Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 40V, R1 = 22kohms, R2 = 22kohms, SOT-363"
+		(property "Description" "Dual NPN Bias Resistor Transistors, Ic 100mA, Vceo 50V, Vin(fwd) 40V, R1 = 22kohms, R2 = 22kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43194,7 +43194,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual NPN Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 40V, R1 = 47kohms, R2 = 47kohms, SOT-363"
+		(property "Description" "Dual NPN Bias Resistor Transistors, Ic 100mA, Vceo 50V, Vin(fwd) 40V, R1 = 47kohms, R2 = 47kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43275,7 +43275,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual NPN Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 40V, R1 = 10kohms, R2 = 47kohms, SOT-363"
+		(property "Description" "Dual NPN Bias Resistor Transistors, Ic 100mA, Vceo 50V, Vin(fwd) 40V, R1 = 10kohms, R2 = 47kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43356,7 +43356,7 @@
 				)
 			)
 		)
-		(property "Description" "Complementary Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 40V, R1 = 10kohms, R2 = 10kohms, SOT-363"
+		(property "Description" "Complementary Bias Resistor Transistors (A NPN, B PNP), Ic 100mA, Vceo 50V, Vin(fwd) 40V, R1 = 10kohms, R2 = 10kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43437,7 +43437,7 @@
 				)
 			)
 		)
-		(property "Description" "Complementary Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 40V, R1 = 22kohms, R2 = 22kohms, SOT-363"
+		(property "Description" "Complementary Bias Resistor Transistors (A NPN, B PNP), Ic 100mA, Vceo 50V, Vin(fwd) 40V, R1 = 22kohms, R2 = 22kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43518,7 +43518,7 @@
 				)
 			)
 		)
-		(property "Description" "Complementary Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 40V, R1 = 47kohms, R2 = 47kohms, SOT-363"
+		(property "Description" "Complementary Bias Resistor Transistors (A NPN, B PNP), Ic 100mA, Vceo 50V, Vin(fwd) 40V, R1 = 47kohms, R2 = 47kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43599,7 +43599,7 @@
 				)
 			)
 		)
-		(property "Description" "Complementary Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 40V, R1 = 10kohms, R2 = 47kohms, SOT-363"
+		(property "Description" "Complementary Bias Resistor Transistors (A NPN, B PNP), Ic 100mA, Vceo 50V, Vin(fwd) 40V, R1 = 10kohms, R2 = 47kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43680,7 +43680,7 @@
 				)
 			)
 		)
-		(property "Description" "Complementary Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 10V, R1 = 1kohms, R2 = 1kohms, SOT-363"
+		(property "Description" "Complementary Bias Resistor Transistors (A NPN, B PNP), Ic 100mA, Vceo 50V, Vin(fwd) 10V, R1 = 1kohms, R2 = 1kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43761,7 +43761,7 @@
 				)
 			)
 		)
-		(property "Description" "Complementary Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 12V, R1 = 2.2kohms, R2 = 2.2kohms, SOT-363"
+		(property "Description" "Complementary Bias Resistor Transistors (A NPN, B PNP), Ic 100mA, Vceo 50V, Vin(fwd) 12V, R1 = 2.2kohms, R2 = 2.2kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43842,7 +43842,7 @@
 				)
 			)
 		)
-		(property "Description" "Complementary Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 30V, R1 = 4.7kohms, R2 = 4.7kohms, SOT-363"
+		(property "Description" "Complementary Bias Resistor Transistors (A NPN, B PNP), Ic 100mA, Vceo 50V, Vin(fwd) 30V, R1 = 4.7kohms, R2 = 4.7kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43923,7 +43923,7 @@
 				)
 			)
 		)
-		(property "Description" "Complementary Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 30V, R1 = 4.7kohms, R2 = 47kohms, SOT-363"
+		(property "Description" "Complementary Bias Resistor Transistors (A NPN, B PNP), Ic 100mA, Vceo 50V, Vin(fwd) 30V, R1 = 4.7kohms, R2 = 47kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44004,7 +44004,7 @@
 				)
 			)
 		)
-		(property "Description" "Complementary Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 40V, R1 = 22kohms, R2 = 47kohms, SOT-363"
+		(property "Description" "Complementary Bias Resistor Transistors (A NPN, B PNP), Ic 100mA, Vceo 50V, Vin(fwd) 40V, R1 = 22kohms, R2 = 47kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44085,7 +44085,7 @@
 				)
 			)
 		)
-		(property "Description" "Complementary Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 12V, R1 = 2.2kohms, R2 = 47kohms, SOT-363"
+		(property "Description" "Complementary Bias Resistor Transistors (A NPN, B PNP), Ic 100mA, Vceo 50V, Vin(fwd) 12V, R1 = 2.2kohms, R2 = 47kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44166,7 +44166,7 @@
 				)
 			)
 		)
-		(property "Description" "Complementary Bias Resistor Transistors, Ic 100mA, Vce 50V, Vin(fwd) 40V, R1 = 100kohms, R2 = 100kohms, SOT-363"
+		(property "Description" "Complementary Bias Resistor Transistors (A NPN, B PNP), Ic 100mA, Vceo 50V, Vin(fwd) 40V, R1 = 100kohms, R2 = 100kohms, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46203,6 +46203,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Q_Dual_NPN_NPN_BRT_E1B1C2E2B2C1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -46266,7 +46267,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT BRT prebiased digital transistor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46407,18 +46408,125 @@
 				)
 			)
 		)
-		(symbol "Q_Dual_NPN_NPN_BRT_E1B1C2E2B2C1_1_1"
-			(circle
-				(center 0 0)
-				(radius 2.8194)
+		(symbol "Q_Dual_NPN_NPN_BRT_E1B1C2E2B2C1_0_2"
+			(polyline
+				(pts
+					(xy -4.445 0) (xy -0.635 0)
+				)
 				(stroke
-					(width 0.254)
+					(width 0.2)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -2.54 -0.508)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.032) (xy -2.54 -2.54) (xy 1.27 -2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 1.905) (xy -0.635 -1.905)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 0.635) (xy 1.27 2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 -0.635) (xy 1.27 -2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -6.35 0.3175)
+				(end -4.445 -0.3175)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -2.794 -0.508)
+				(end -2.286 -2.032)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -2.54 0)
+				(radius 0.22)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.27 -2.54)
+				(radius 0.22)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Q_Dual_NPN_NPN_BRT_E1B1C2E2B2C1_1_0"
 			(pin passive line
 				(at 1.27 -5.08 90)
 				(length 2.54)
@@ -46474,7 +46582,7 @@
 				)
 			)
 		)
-		(symbol "Q_Dual_NPN_NPN_BRT_E1B1C2E2B2C1_2_1"
+		(symbol "Q_Dual_NPN_NPN_BRT_E1B1C2E2B2C1_1_1"
 			(circle
 				(center 0 0)
 				(radius 2.8194)
@@ -46486,6 +46594,22 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "Q_Dual_NPN_NPN_BRT_E1B1C2E2B2C1_1_2"
+			(polyline
+				(pts
+					(xy -0.234 -1.672) (xy 0.635 -1.905) (xy 0.402 -1.036)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Q_Dual_NPN_NPN_BRT_E1B1C2E2B2C1_2_0"
 			(pin passive line
 				(at 1.27 5.08 270)
 				(length 2.54)
@@ -46541,9 +46665,37 @@
 				)
 			)
 		)
+		(symbol "Q_Dual_NPN_NPN_BRT_E1B1C2E2B2C1_2_1"
+			(circle
+				(center 0 0)
+				(radius 2.8194)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Q_Dual_NPN_NPN_BRT_E1B1C2E2B2C1_2_2"
+			(polyline
+				(pts
+					(xy -0.234 -1.672) (xy 0.635 -1.905) (xy 0.402 -1.036)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_Dual_NPN_NPN_BRT_No_R2_C1B2E2C2B1E1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -46607,7 +46759,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT BRT prebiased digital transistor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46691,18 +46843,68 @@
 				)
 			)
 		)
-		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_C1B2E2C2B1E1_1_1"
-			(circle
-				(center 0 0)
-				(radius 2.8194)
+		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_C1B2E2C2B1E1_0_2"
+			(polyline
+				(pts
+					(xy -4.445 0) (xy -0.635 0)
+				)
 				(stroke
-					(width 0.254)
+					(width 0.2)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -0.635 1.905) (xy -0.635 -1.905)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 0.635) (xy 1.27 2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 -0.635) (xy 1.27 -2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -6.35 0.3175)
+				(end -4.445 -0.3175)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_C1B2E2C2B1E1_1_0"
 			(pin passive line
 				(at 1.27 5.08 270)
 				(length 2.54)
@@ -46758,7 +46960,7 @@
 				)
 			)
 		)
-		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_C1B2E2C2B1E1_2_1"
+		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_C1B2E2C2B1E1_1_1"
 			(circle
 				(center 0 0)
 				(radius 2.8194)
@@ -46770,6 +46972,22 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_C1B2E2C2B1E1_1_2"
+			(polyline
+				(pts
+					(xy -0.234 -1.672) (xy 0.635 -1.905) (xy 0.402 -1.036)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_C1B2E2C2B1E1_2_0"
 			(pin input line
 				(at -8.89 0 0)
 				(length 2.54)
@@ -46825,9 +47043,37 @@
 				)
 			)
 		)
+		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_C1B2E2C2B1E1_2_1"
+			(circle
+				(center 0 0)
+				(radius 2.8194)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_C1B2E2C2B1E1_2_2"
+			(polyline
+				(pts
+					(xy -0.234 -1.672) (xy 0.635 -1.905) (xy 0.402 -1.036)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_Dual_NPN_NPN_BRT_No_R2_E1B1C2E2B2C1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -46891,7 +47137,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT BRT prebiased digital transistor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46975,18 +47221,68 @@
 				)
 			)
 		)
-		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_E1B1C2E2B2C1_1_1"
-			(circle
-				(center 0 0)
-				(radius 2.8194)
+		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_E1B1C2E2B2C1_0_2"
+			(polyline
+				(pts
+					(xy -4.445 0) (xy -0.635 0)
+				)
 				(stroke
-					(width 0.254)
+					(width 0.2)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -0.635 1.905) (xy -0.635 -1.905)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 0.635) (xy 1.27 2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 -0.635) (xy 1.27 -2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -6.35 0.3175)
+				(end -4.445 -0.3175)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_E1B1C2E2B2C1_1_0"
 			(pin passive line
 				(at 1.27 -5.08 90)
 				(length 2.54)
@@ -47042,7 +47338,7 @@
 				)
 			)
 		)
-		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_E1B1C2E2B2C1_2_1"
+		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_E1B1C2E2B2C1_1_1"
 			(circle
 				(center 0 0)
 				(radius 2.8194)
@@ -47054,6 +47350,22 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_E1B1C2E2B2C1_1_2"
+			(polyline
+				(pts
+					(xy -0.234 -1.672) (xy 0.635 -1.905) (xy 0.402 -1.036)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_E1B1C2E2B2C1_2_0"
 			(pin passive line
 				(at 1.27 5.08 270)
 				(length 2.54)
@@ -47106,6 +47418,33 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_E1B1C2E2B2C1_2_1"
+			(circle
+				(center 0 0)
+				(radius 2.8194)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Q_Dual_NPN_NPN_BRT_No_R2_E1B1C2E2B2C1_2_2"
+			(polyline
+				(pts
+					(xy -0.234 -1.672) (xy 0.635 -1.905) (xy 0.402 -1.036)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -48322,6 +48661,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Q_Dual_NPN_PNP_BRT_E1B1C2E2B2C1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -48385,7 +48725,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT BRT prebiased digital transistor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48514,12 +48854,13 @@
 				)
 			)
 		)
-		(symbol "Q_Dual_NPN_PNP_BRT_E1B1C2E2B2C1_1_1"
-			(circle
-				(center 0 0)
-				(radius 2.8194)
+		(symbol "Q_Dual_NPN_PNP_BRT_E1B1C2E2B2C1_0_2"
+			(polyline
+				(pts
+					(xy -4.445 0) (xy -0.635 0)
+				)
 				(stroke
-					(width 0.254)
+					(width 0.2)
 					(type default)
 				)
 				(fill
@@ -48528,8 +48869,89 @@
 			)
 			(polyline
 				(pts
-					(xy 0 -1.778) (xy 0.508 -1.27) (xy 1.016 -2.286) (xy 0 -1.778)
+					(xy -2.54 0) (xy -2.54 -0.508)
 				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.032) (xy -2.54 -2.54) (xy 1.27 -2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 1.905) (xy -0.635 -1.905)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 0.635) (xy 1.27 2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 -0.635) (xy 1.27 -2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -6.35 0.3175)
+				(end -4.445 -0.3175)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -2.794 -0.508)
+				(end -2.286 -2.032)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -2.54 0)
+				(radius 0.22)
 				(stroke
 					(width 0)
 					(type default)
@@ -48538,6 +48960,19 @@
 					(type outline)
 				)
 			)
+			(circle
+				(center 1.27 -2.54)
+				(radius 0.22)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Q_Dual_NPN_PNP_BRT_E1B1C2E2B2C1_1_0"
 			(pin passive line
 				(at 1.27 -5.08 90)
 				(length 2.54)
@@ -48593,7 +49028,7 @@
 				)
 			)
 		)
-		(symbol "Q_Dual_NPN_PNP_BRT_E1B1C2E2B2C1_2_1"
+		(symbol "Q_Dual_NPN_PNP_BRT_E1B1C2E2B2C1_1_1"
 			(circle
 				(center 0 0)
 				(radius 2.8194)
@@ -48607,7 +49042,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.016 -1.778) (xy 0.508 -2.286) (xy 0 -1.27) (xy 1.016 -1.778)
+					(xy 0 -1.778) (xy 0.508 -1.27) (xy 1.016 -2.286) (xy 0 -1.778)
 				)
 				(stroke
 					(width 0)
@@ -48617,6 +49052,22 @@
 					(type outline)
 				)
 			)
+		)
+		(symbol "Q_Dual_NPN_PNP_BRT_E1B1C2E2B2C1_1_2"
+			(polyline
+				(pts
+					(xy -0.234 -1.672) (xy 0.635 -1.905) (xy 0.402 -1.036)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Q_Dual_NPN_PNP_BRT_E1B1C2E2B2C1_2_0"
 			(pin passive line
 				(at 1.27 5.08 270)
 				(length 2.54)
@@ -48669,6 +49120,45 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "Q_Dual_NPN_PNP_BRT_E1B1C2E2B2C1_2_1"
+			(circle
+				(center 0 0)
+				(radius 2.8194)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.778) (xy 0.508 -2.286) (xy 0 -1.27) (xy 1.016 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Q_Dual_NPN_PNP_BRT_E1B1C2E2B2C1_2_2"
+			(polyline
+				(pts
+					(xy 0.233 -2.139) (xy 0 -1.27) (xy 0.869 -1.503)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -49534,6 +50024,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Q_Dual_PNP_NPN_BRT_E1B1C2E2B2C1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -49597,7 +50088,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT BRT prebiased digital transistor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49726,12 +50217,13 @@
 				)
 			)
 		)
-		(symbol "Q_Dual_PNP_NPN_BRT_E1B1C2E2B2C1_1_1"
-			(circle
-				(center 0 0)
-				(radius 2.8194)
+		(symbol "Q_Dual_PNP_NPN_BRT_E1B1C2E2B2C1_0_2"
+			(polyline
+				(pts
+					(xy -4.445 0) (xy -0.635 0)
+				)
 				(stroke
-					(width 0.254)
+					(width 0.2)
 					(type default)
 				)
 				(fill
@@ -49740,8 +50232,89 @@
 			)
 			(polyline
 				(pts
-					(xy 1.016 -1.778) (xy 0.508 -2.286) (xy 0 -1.27) (xy 1.016 -1.778)
+					(xy -2.54 0) (xy -2.54 -0.508)
 				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.032) (xy -2.54 -2.54) (xy 1.27 -2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 1.905) (xy -0.635 -1.905)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 0.635) (xy 1.27 2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 -0.635) (xy 1.27 -2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -6.35 0.3175)
+				(end -4.445 -0.3175)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -2.794 -0.508)
+				(end -2.286 -2.032)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -2.54 0)
+				(radius 0.22)
 				(stroke
 					(width 0)
 					(type default)
@@ -49750,6 +50323,19 @@
 					(type outline)
 				)
 			)
+			(circle
+				(center 1.27 -2.54)
+				(radius 0.22)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Q_Dual_PNP_NPN_BRT_E1B1C2E2B2C1_1_0"
 			(pin passive line
 				(at 1.27 -5.08 90)
 				(length 2.54)
@@ -49805,7 +50391,7 @@
 				)
 			)
 		)
-		(symbol "Q_Dual_PNP_NPN_BRT_E1B1C2E2B2C1_2_1"
+		(symbol "Q_Dual_PNP_NPN_BRT_E1B1C2E2B2C1_1_1"
 			(circle
 				(center 0 0)
 				(radius 2.8194)
@@ -49819,7 +50405,7 @@
 			)
 			(polyline
 				(pts
-					(xy 0 -1.778) (xy 0.508 -1.27) (xy 1.016 -2.286) (xy 0 -1.778)
+					(xy 1.016 -1.778) (xy 0.508 -2.286) (xy 0 -1.27) (xy 1.016 -1.778)
 				)
 				(stroke
 					(width 0)
@@ -49829,6 +50415,22 @@
 					(type outline)
 				)
 			)
+		)
+		(symbol "Q_Dual_PNP_NPN_BRT_E1B1C2E2B2C1_1_2"
+			(polyline
+				(pts
+					(xy 0.233 -2.139) (xy 0 -1.27) (xy 0.869 -1.503)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Q_Dual_PNP_NPN_BRT_E1B1C2E2B2C1_2_0"
 			(pin passive line
 				(at 1.27 5.08 270)
 				(length 2.54)
@@ -49884,9 +50486,49 @@
 				)
 			)
 		)
+		(symbol "Q_Dual_PNP_NPN_BRT_E1B1C2E2B2C1_2_1"
+			(circle
+				(center 0 0)
+				(radius 2.8194)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.778) (xy 0.508 -1.27) (xy 1.016 -2.286) (xy 0 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Q_Dual_PNP_NPN_BRT_E1B1C2E2B2C1_2_2"
+			(polyline
+				(pts
+					(xy -0.234 -1.672) (xy 0.635 -1.905) (xy 0.402 -1.036)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_Dual_PNP_PNP_BRT_E1B1C2E2B2C1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -49950,7 +50592,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT BRT prebiased digital transistor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50091,18 +50733,125 @@
 				)
 			)
 		)
-		(symbol "Q_Dual_PNP_PNP_BRT_E1B1C2E2B2C1_1_1"
-			(circle
-				(center 0 0)
-				(radius 2.8194)
+		(symbol "Q_Dual_PNP_PNP_BRT_E1B1C2E2B2C1_0_2"
+			(polyline
+				(pts
+					(xy -4.445 0) (xy -0.635 0)
+				)
 				(stroke
-					(width 0.254)
+					(width 0.2)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -2.54 -0.508)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.032) (xy -2.54 -2.54) (xy 1.27 -2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 1.905) (xy -0.635 -1.905)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 0.635) (xy 1.27 2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 -0.635) (xy 1.27 -2.54)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -6.35 0.3175)
+				(end -4.445 -0.3175)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -2.794 -0.508)
+				(end -2.286 -2.032)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -2.54 0)
+				(radius 0.22)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.27 -2.54)
+				(radius 0.22)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Q_Dual_PNP_PNP_BRT_E1B1C2E2B2C1_1_0"
 			(pin passive line
 				(at 1.27 -5.08 90)
 				(length 2.54)
@@ -50158,7 +50907,7 @@
 				)
 			)
 		)
-		(symbol "Q_Dual_PNP_PNP_BRT_E1B1C2E2B2C1_2_1"
+		(symbol "Q_Dual_PNP_PNP_BRT_E1B1C2E2B2C1_1_1"
 			(circle
 				(center 0 0)
 				(radius 2.8194)
@@ -50170,6 +50919,22 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "Q_Dual_PNP_PNP_BRT_E1B1C2E2B2C1_1_2"
+			(polyline
+				(pts
+					(xy 0.233 -2.139) (xy 0 -1.27) (xy 0.869 -1.503)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Q_Dual_PNP_PNP_BRT_E1B1C2E2B2C1_2_0"
 			(pin passive line
 				(at 1.27 5.08 270)
 				(length 2.54)
@@ -50222,6 +50987,33 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "Q_Dual_PNP_PNP_BRT_E1B1C2E2B2C1_2_1"
+			(circle
+				(center 0 0)
+				(radius 2.8194)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Q_Dual_PNP_PNP_BRT_E1B1C2E2B2C1_2_2"
+			(polyline
+				(pts
+					(xy 0.233 -2.139) (xy 0 -1.27) (xy 0.869 -1.503)
+				)
+				(stroke
+					(width 0.2)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -67805,7 +68597,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://rohmfs.rohm.com/en/products/databook/datasheet/discrete/transistor/digital/emh3t2r-e.pdf"
+		(property "Datasheet" "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/digital/umh3ntn-e.pdf"
 			(at 3.81 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67816,7 +68608,7 @@
 				)
 			)
 		)
-		(property "Description" "0.1A Ic, 50V Vce, Dual NPN Input Resistor Transistors, SOT-363"
+		(property "Description" "0.1A Ic, 50V Vceo, Dual NPN Input Resistor Transistors, R1 = 4.7kohms, no R2, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67827,7 +68619,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual NPN Transistor"
+		(property "ki_keywords" "Dual NPN Transistor BRT Digital"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

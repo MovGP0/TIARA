@@ -1,12 +1,25 @@
 use super::{Component, Geometry, check_mosfet};
 
 pub(in super::super) fn is_dual_fet(name: &str) -> bool {
-    name.starts_with("Q_Dual_NMOS_")
+    super::is_so8_pair(name)
+        || name.starts_with("Q_Dual_NMOS_")
         || name.starts_with("Q_Dual_PMOS_")
         || matches!(name, "DMC2053UVT" | "DMC3071LVT")
 }
 
+pub(in super::super) fn has_dual_drains(name: &str) -> bool {
+    super::is_so8_pair(name)
+        || matches!(
+            name,
+            "Q_Dual_NMOS_S1G1S2G2D2D2D1D1" | "Q_Dual_PMOS_S1G1S2G2D2D2D1D1"
+        )
+}
+
 pub(super) fn check(component: &Component, name: &str) {
+    if super::is_so8_pair(name) {
+        super::so8::check(component, name);
+        return;
+    }
     // Package pins in numerical order, including both leads of each
     // independent drain on the eight-pin pairs.
     let complementary = name.starts_with("DMC") || name.starts_with("Q_Dual_NMOS_PMOS_");

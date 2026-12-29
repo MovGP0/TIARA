@@ -4,6 +4,7 @@ mod digital;
 mod dual;
 mod dual_fet;
 mod networks;
+mod so8;
 mod special;
 
 use tiara_parts::{
@@ -78,7 +79,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 216)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 241)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -89,7 +90,8 @@ fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String>
 }
 
 pub(super) use avalanche::is_avalanche;
-pub(super) use dual_fet::is_dual_fet;
+pub(super) use dual_fet::{has_dual_drains, is_dual_fet};
+use so8::is_so8_pair;
 
 pub(super) fn is_dual(name: &str) -> bool {
     dual::parent(name).is_some() || matches!(name, "MAT02" | "SSM2210" | "SSM2220")
@@ -247,7 +249,11 @@ fn unit_pin<'a>(component: &'a Component, name: &str, role: &str, unit: u16) -> 
     component
         .pins
         .iter()
-        .find(|p| p.unit == unit && p.name == role && matches!(p.style, 0 | IEC_STYLE))
+        .find(|p| {
+            p.unit == unit
+                && (p.name == role || (is_so8_pair(name) && p.name.starts_with(role)))
+                && matches!(p.style, 0 | IEC_STYLE)
+        })
         .unwrap_or_else(|| panic!("{name} pin {role}"))
 }
 
@@ -328,7 +334,7 @@ fn check_mosfet(component: &Component, name: &str, unit: u16, polarity: i32) {
     assert!(
         lines.iter().any(|line| {
             matches!(*line, [from, to, rest @ ..]
-                if avalanche::valid_hook(name, *to, rest)
+                if avalanche::valid_hook(name, unit, *to, rest)
                     && from[1] == apex[1]
                     && to[1] == apex[1]
                     && from[0].min(to[0]) < apex[0]

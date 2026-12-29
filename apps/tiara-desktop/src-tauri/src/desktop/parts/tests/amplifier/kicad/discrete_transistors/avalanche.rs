@@ -60,8 +60,8 @@ pub(in super::super) fn is_avalanche(name: &str) -> bool {
 
 // The hook on the drain side distinguishes the avalanche diode from the
 // plain cathode bar on the other MOSFETs.
-pub(super) fn valid_hook(name: &str, end: Point, rest: &[Point]) -> bool {
-    if is_avalanche(name) {
+pub(super) fn valid_hook(name: &str, unit: u16, end: Point, rest: &[Point]) -> bool {
+    if is_avalanche(name) || super::so8::avalanche(name, unit) {
         matches!(rest, [hook] if hook[0] == end[0] && hook[1].signum() == end[1].signum() && hook[1].abs() < end[1].abs())
     } else {
         rest.is_empty()

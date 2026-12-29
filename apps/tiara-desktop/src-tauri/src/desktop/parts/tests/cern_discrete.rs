@@ -929,3 +929,45 @@ fn quad_transistors_bond_each_collector_pair_in_both_layouts() -> Result<(), Str
     }
     Ok(())
 }
+
+#[test]
+fn dual_so8_drains_remain_paired_with_their_own_gate_and_source() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = fixture.0.join("dual-so8.tsm");
+    let items = library("Transistors")?;
+    for model in [
+        "IRF8910",
+        "IRF9910",
+        "CSD88537ND",
+        "FDS89141",
+        "FDS9926A",
+        "FDS9945",
+    ] {
+        let item = find(&items, model)?;
+        for unit in [1, 2] {
+            let (gate, source, drains) = if (unit == 1) == (model == "CSD88537ND") {
+                ("2", "1", ["7", "8"])
+            } else {
+                ("4", "3", ["5", "6"])
+            };
+            let body = verify_bonded_styles(item, unit, &path, &[&drains])?;
+            assert_eq!(body.pins.len(), 4, "{model} unit {unit}");
+            check(&body, gate, "G", "passive")?;
+            check(&body, source, "S", "passive")?;
+            for pad in drains {
+                check(&body, pad, "D", "passive")?;
+            }
+            let mut cathode = vec![[5_842_000, 1_710_000], [6_858_000, 1_710_000]];
+            if !matches!(model, "FDS9926A" | "FDS9945") {
+                cathode.push([6_858_000, 1_456_000]);
+            }
+            assert!(
+                body.artwork.graphics.iter().any(|g| {
+                    matches!(&g.geometry, Geometry::Polyline { points } if *points == cathode)
+                }),
+                "{model} unit {unit} cathode"
+            );
+        }
+    }
+    Ok(())
+}

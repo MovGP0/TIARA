@@ -276,7 +276,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         "W5100" | "W5500" | "W5100S-L" | "W5100S-Q" | "W6100-L" | "W6100-Q" => {
             return ethernet::wiznet::connected_pads(name);
         }
-        "Q_Dual_NMOS_S1G1S2G2D2D2D1D1" | "Q_Dual_PMOS_S1G1S2G2D2D2D1D1" => {
+        _ if discrete_transistors::has_dual_drains(name) => {
             return if unit == 1 {
                 &[&["7", "8"]]
             } else {

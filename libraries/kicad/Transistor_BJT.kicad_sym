@@ -3928,7 +3928,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline_Wide"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3941,7 +3941,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BC516-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bc516-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3953,7 +3953,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1A Ic, 30V Vce, Darlington PNP Transistor, TO-92"
+		(property "Description" "1A Ic, 30V Vceo, Darlington PNP Transistor, TO-92, onsemi BC516-D27Z discontinued"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3964,7 +3964,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "PNP Darlington Darl Transistor"
+		(property "ki_keywords" "PNP Darlington Darl Transistor discontinued"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4012,7 +4012,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline_Wide"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4025,7 +4025,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BC517-D74Z-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/bc517-d74z-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4037,7 +4037,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1A Ic, 30V Vce, Darlington NPN Transistor, TO-92"
+		(property "Description" "1.2A Ic, 30V Vceo, Darlington NPN Transistor, TO-92, onsemi BC517-D74Z not recommended for new designs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4048,7 +4048,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "NPN Darlington Darl Transistor"
+		(property "ki_keywords" "NPN Darlington Darl Transistor NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8607,7 +8607,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BCV29_49.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bcv29-bcv49-ds-en.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8618,7 +8618,7 @@
 				)
 			)
 		)
-		(property "Description" "NPN Darlington transistor, 30Vce, 500mA, SOT-89"
+		(property "Description" "Infineon NPN Darlington transistor, 30V Vceo, 500mA, SOT-89, 1=B, 2=C, 3=E"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8688,7 +8688,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BCV29_49.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bcv29-bcv49-ds-en.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8699,7 +8699,7 @@
 				)
 			)
 		)
-		(property "Description" "NPN Darlington transistor, 60Vce, 500mA, SOT-89"
+		(property "Description" "Infineon NPN Darlington transistor, 60V Vceo, 500mA, SOT-89, 1=B, 2=C, 3=E"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12093,7 +12093,16 @@
 		(embedded_fonts no)
 	)
 	(symbol "BDW93"
-		(extends "Q_NPN_Darlington_BCE")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -12129,7 +12138,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BDW93C-D.pdf"
+		(property "Datasheet" "https://www.bourns.com/docs/technical-documents/obsolete-parts/bdw93-bdw93a-bdw93b-bdw93c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12141,7 +12150,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "12A Ic, 45V Vce, Power Darlington NPN Transistor, TO-220"
+		(property "Description" "12A Ic, 45V Vceo, Power Darlington NPN Transistor, parallel diode, TO-220, obsolete and not recommended for new designs (Bourns)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12152,7 +12161,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Darlington NPN Transistor"
+		(property "ki_keywords" "Darlington NPN Transistor obsolete NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12174,10 +12183,333 @@
 				)
 			)
 		)
+		(symbol "BDW93_0_1"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.635 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 1.905) (xy 0.635 -1.905)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 2.54 1.905) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 0)
+				(radius 2.8194)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "BDW93_1_0"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "BDW93_1_1"
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.635) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "BDW93_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.889 -1.041) (xy -0.381 -1.143) (xy -0.483 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.905 -2.311) (xy 2.413 -2.413) (xy 2.311 -1.905)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.27) (xy 3.81 1.27) (xy 3.81 -0.125)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.145) (xy 3.81 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.21 -1.145) (xy 4.41 -1.145) (xy 3.81 -0.125) (xy 3.21 -1.145)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.21 -0.125) (xy 4.41 -0.125)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -2.54)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "BDW93A"
-		(extends "Q_NPN_Darlington_BCE")
+		(extends "BDW93")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -12213,7 +12545,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BDW93C-D.pdf"
+		(property "Datasheet" "https://www.bourns.com/docs/technical-documents/obsolete-parts/bdw93-bdw93a-bdw93b-bdw93c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12225,7 +12557,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "12A Ic, 60V Vce, Power Darlington NPN Transistor, TO-220"
+		(property "Description" "12A Ic, 60V Vceo, Power Darlington NPN Transistor, parallel diode, TO-220, obsolete and not recommended for new designs (Bourns)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12236,7 +12568,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Darlington NPN Transistor"
+		(property "ki_keywords" "Darlington NPN Transistor obsolete NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12261,7 +12593,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "BDW93B"
-		(extends "Q_NPN_Darlington_BCE")
+		(extends "BDW93")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -12297,7 +12629,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BDW93C-D.pdf"
+		(property "Datasheet" "https://www.bourns.com/docs/technical-documents/obsolete-parts/bdw93-bdw93a-bdw93b-bdw93c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12309,7 +12641,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "12A Ic, 80V Vce, Power Darlington NPN Transistor, TO-220"
+		(property "Description" "12A Ic, 80V Vceo, Power Darlington NPN Transistor, parallel diode, TO-220, obsolete and not recommended for new designs (Bourns)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12320,7 +12652,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Darlington NPN Transistor"
+		(property "ki_keywords" "Darlington NPN Transistor obsolete NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12345,7 +12677,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "BDW93C"
-		(extends "Q_NPN_Darlington_BCE")
+		(extends "BDW93")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -12381,7 +12713,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BDW93C-D.pdf"
+		(property "Datasheet" "https://www.bourns.com/docs/technical-documents/obsolete-parts/bdw93-bdw93a-bdw93b-bdw93c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12393,7 +12725,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "12A Ic, 100V Vce, Power Darlington NPN Transistor, TO-220"
+		(property "Description" "12A Ic, 100V Vceo, Power Darlington NPN Transistor, parallel diode, TO-220, obsolete and not recommended for new designs (Bourns)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12404,7 +12736,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Darlington NPN Transistor"
+		(property "ki_keywords" "Darlington NPN Transistor obsolete NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12429,7 +12761,16 @@
 		(embedded_fonts no)
 	)
 	(symbol "BDW94"
-		(extends "Q_PNP_Darlington_BCE")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -12465,7 +12806,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.bourns.com/data/global/pdfs/bdw94.pdf"
+		(property "Datasheet" "https://www.bourns.com/docs/technical-documents/obsolete-parts/bdw94-bdw94a-bdw94b-bdw94c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12477,7 +12818,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "12A Ic, 45V Vce, Power Darlington PNP Transistor, TO-220"
+		(property "Description" "12A Ic, 45V Vceo, Power Darlington PNP Transistor, parallel diode, TO-220, obsolete and not recommended for new designs (Bourns)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12488,7 +12829,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Darlington PNP Transistor"
+		(property "ki_keywords" "Darlington PNP Transistor obsolete NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12510,10 +12851,333 @@
 				)
 			)
 		)
+		(symbol "BDW94_0_1"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.635 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 1.905) (xy 0.635 -1.905)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 2.54 1.905) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.635) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 0)
+				(radius 2.8194)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.286 -1.778) (xy 1.778 -2.286) (xy 1.27 -1.27) (xy 2.286 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "BDW94_1_0"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "BDW94_1_1"
+		)
+		(symbol "BDW94_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.381 -0.737) (xy -0.889 -0.635) (xy -0.787 -1.143)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.413 -2.007) (xy 1.905 -1.905) (xy 2.007 -2.413)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.27) (xy 3.81 1.27) (xy 3.81 -0.125)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.145) (xy 3.81 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.21 -0.125) (xy 4.41 -0.125) (xy 3.81 -1.145) (xy 3.21 -0.125)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.21 -1.145) (xy 4.41 -1.145)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -2.54)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "BDW94A"
-		(extends "Q_PNP_Darlington_BCE")
+		(extends "BDW94")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -12549,7 +13213,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.bourns.com/data/global/pdfs/bdw94.pdf"
+		(property "Datasheet" "https://www.bourns.com/docs/technical-documents/obsolete-parts/bdw94-bdw94a-bdw94b-bdw94c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12561,7 +13225,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "12A Ic, 60V Vce, Power Darlington PNP Transistor, TO-220"
+		(property "Description" "12A Ic, 60V Vceo, Power Darlington PNP Transistor, parallel diode, TO-220, obsolete and not recommended for new designs (Bourns)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12572,7 +13236,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Darlington PNP Transistor"
+		(property "ki_keywords" "Darlington PNP Transistor obsolete NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12597,7 +13261,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "BDW94B"
-		(extends "Q_PNP_Darlington_BCE")
+		(extends "BDW94")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -12633,7 +13297,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.bourns.com/data/global/pdfs/bdw94.pdf"
+		(property "Datasheet" "https://www.bourns.com/docs/technical-documents/obsolete-parts/bdw94-bdw94a-bdw94b-bdw94c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12645,7 +13309,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "12A Ic, 80V Vce, Power Darlington PNP Transistor, TO-220"
+		(property "Description" "12A Ic, 80V Vceo, Power Darlington PNP Transistor, parallel diode, TO-220, obsolete and not recommended for new designs (Bourns)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12656,7 +13320,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Darlington PNP Transistor"
+		(property "ki_keywords" "Darlington PNP Transistor obsolete NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12681,7 +13345,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "BDW94C"
-		(extends "Q_PNP_Darlington_BCE")
+		(extends "BDW94")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -12717,7 +13381,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.bourns.com/data/global/pdfs/bdw94.pdf"
+		(property "Datasheet" "https://www.bourns.com/docs/technical-documents/obsolete-parts/bdw94-bdw94a-bdw94b-bdw94c.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12729,7 +13393,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "12A Ic, 100V Vce, Power Darlington PNP Transistor, TO-220"
+		(property "Description" "12A Ic, 100V Vceo, Power Darlington PNP Transistor, parallel diode, TO-220, obsolete and not recommended for new designs (Bourns)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12740,7 +13404,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Darlington PNP Transistor"
+		(property "ki_keywords" "Darlington PNP Transistor obsolete NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52524,6 +53188,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Q_NPN_Darlington_BCE"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -52588,7 +53253,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52648,43 +53313,7 @@
 				)
 			)
 		)
-		(symbol "Q_NPN_Darlington_BCE_1_1"
-			(polyline
-				(pts
-					(xy 0.635 0.635) (xy 2.54 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -0.635) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
+		(symbol "Q_NPN_Darlington_BCE_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -52740,9 +53369,169 @@
 				)
 			)
 		)
+		(symbol "Q_NPN_Darlington_BCE_1_1"
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.635) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Q_NPN_Darlington_BCE_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.889 -1.041) (xy -0.381 -1.143) (xy -0.483 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.905 -2.311) (xy 2.413 -2.413) (xy 2.311 -1.905)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_NPN_Darlington_BCEC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -52807,7 +53596,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TIARA_Bonds" "2,4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52879,43 +53679,7 @@
 				)
 			)
 		)
-		(symbol "Q_NPN_Darlington_BCEC_1_1"
-			(polyline
-				(pts
-					(xy 0.635 0.635) (xy 2.54 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -0.635) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
+		(symbol "Q_NPN_Darlington_BCEC_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -52970,10 +53734,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 5.08 5.08 270)
 				(length 2.54)
-				(name "C2"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -52989,9 +53753,192 @@
 				)
 			)
 		)
+		(symbol "Q_NPN_Darlington_BCEC_1_1"
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.635) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Q_NPN_Darlington_BCEC_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.889 -1.041) (xy -0.381 -1.143) (xy -0.483 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.905 -2.311) (xy 2.413 -2.413) (xy 2.311 -1.905)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 5.08 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 2.54)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_NPN_Darlington_BEC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -53056,7 +54003,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53116,43 +54063,7 @@
 				)
 			)
 		)
-		(symbol "Q_NPN_Darlington_BEC_1_1"
-			(polyline
-				(pts
-					(xy 0.635 0.635) (xy 2.54 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -0.635) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
+		(symbol "Q_NPN_Darlington_BEC_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -53208,9 +54119,169 @@
 				)
 			)
 		)
+		(symbol "Q_NPN_Darlington_BEC_1_1"
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.635) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Q_NPN_Darlington_BEC_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.889 -1.041) (xy -0.381 -1.143) (xy -0.483 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.905 -2.311) (xy 2.413 -2.413) (xy 2.311 -1.905)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_NPN_Darlington_CBE"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -53275,7 +54346,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53335,43 +54406,7 @@
 				)
 			)
 		)
-		(symbol "Q_NPN_Darlington_CBE_1_1"
-			(polyline
-				(pts
-					(xy 0.635 0.635) (xy 2.54 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -0.635) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
+		(symbol "Q_NPN_Darlington_CBE_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -53427,9 +54462,169 @@
 				)
 			)
 		)
+		(symbol "Q_NPN_Darlington_CBE_1_1"
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.635) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Q_NPN_Darlington_CBE_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.889 -1.041) (xy -0.381 -1.143) (xy -0.483 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.905 -2.311) (xy 2.413 -2.413) (xy 2.311 -1.905)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_NPN_Darlington_CEB"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -53494,7 +54689,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53554,43 +54749,7 @@
 				)
 			)
 		)
-		(symbol "Q_NPN_Darlington_CEB_1_1"
-			(polyline
-				(pts
-					(xy 0.635 0.635) (xy 2.54 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -0.635) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
+		(symbol "Q_NPN_Darlington_CEB_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -53646,9 +54805,169 @@
 				)
 			)
 		)
+		(symbol "Q_NPN_Darlington_CEB_1_1"
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.635) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Q_NPN_Darlington_CEB_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.889 -1.041) (xy -0.381 -1.143) (xy -0.483 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.905 -2.311) (xy 2.413 -2.413) (xy 2.311 -1.905)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_NPN_Darlington_EBC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -53713,7 +55032,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53773,43 +55092,7 @@
 				)
 			)
 		)
-		(symbol "Q_NPN_Darlington_EBC_1_1"
-			(polyline
-				(pts
-					(xy 0.635 0.635) (xy 2.54 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -0.635) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
+		(symbol "Q_NPN_Darlington_EBC_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -53865,9 +55148,169 @@
 				)
 			)
 		)
+		(symbol "Q_NPN_Darlington_EBC_1_1"
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.635) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Q_NPN_Darlington_EBC_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.889 -1.041) (xy -0.381 -1.143) (xy -0.483 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.905 -2.311) (xy 2.413 -2.413) (xy 2.311 -1.905)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_NPN_Darlington_ECB"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -53932,7 +55375,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53992,43 +55435,7 @@
 				)
 			)
 		)
-		(symbol "Q_NPN_Darlington_ECB_1_1"
-			(polyline
-				(pts
-					(xy 0.635 0.635) (xy 2.54 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -0.635) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
+		(symbol "Q_NPN_Darlington_ECB_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -54084,9 +55491,169 @@
 				)
 			)
 		)
+		(symbol "Q_NPN_Darlington_ECB_1_1"
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.635) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Q_NPN_Darlington_ECB_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.889 -1.041) (xy -0.381 -1.143) (xy -0.483 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.905 -2.311) (xy 2.413 -2.413) (xy 2.311 -1.905)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_NPN_Darlington_ECBC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -54151,7 +55718,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TIARA_Bonds" "2,4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54223,43 +55801,7 @@
 				)
 			)
 		)
-		(symbol "Q_NPN_Darlington_ECBC_1_1"
-			(polyline
-				(pts
-					(xy 0.635 0.635) (xy 2.54 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -0.635) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
+		(symbol "Q_NPN_Darlington_ECBC_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -54314,10 +55856,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 5.08 5.08 270)
 				(length 2.54)
-				(name "C2"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54330,6 +55872,188 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "Q_NPN_Darlington_ECBC_1_1"
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.635) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Q_NPN_Darlington_ECBC_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.889 -1.041) (xy -0.381 -1.143) (xy -0.483 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.905 -2.311) (xy 2.413 -2.413) (xy 2.311 -1.905)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 5.08 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 2.54)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
@@ -57605,6 +59329,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Q_PNP_Darlington_BCE"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -57669,7 +59394,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57765,7 +59490,7 @@
 				)
 			)
 		)
-		(symbol "Q_PNP_Darlington_BCE_1_1"
+		(symbol "Q_PNP_Darlington_BCE_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -57821,9 +59546,133 @@
 				)
 			)
 		)
+		(symbol "Q_PNP_Darlington_BCE_1_1"
+		)
+		(symbol "Q_PNP_Darlington_BCE_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.381 -0.737) (xy -0.889 -0.635) (xy -0.787 -1.143)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.413 -2.007) (xy 1.905 -1.905) (xy 2.007 -2.413)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_PNP_Darlington_BCEC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -57888,7 +59737,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TIARA_Bonds" "2,4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57996,7 +59856,7 @@
 				)
 			)
 		)
-		(symbol "Q_PNP_Darlington_BCEC_1_1"
+		(symbol "Q_PNP_Darlington_BCEC_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -58070,9 +59930,156 @@
 				)
 			)
 		)
+		(symbol "Q_PNP_Darlington_BCEC_1_1"
+		)
+		(symbol "Q_PNP_Darlington_BCEC_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.381 -0.737) (xy -0.889 -0.635) (xy -0.787 -1.143)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.413 -2.007) (xy 1.905 -1.905) (xy 2.007 -2.413)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 5.08 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 2.54)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_PNP_Darlington_BEC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -58137,7 +60144,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58233,7 +60240,7 @@
 				)
 			)
 		)
-		(symbol "Q_PNP_Darlington_BEC_1_1"
+		(symbol "Q_PNP_Darlington_BEC_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -58289,9 +60296,133 @@
 				)
 			)
 		)
+		(symbol "Q_PNP_Darlington_BEC_1_1"
+		)
+		(symbol "Q_PNP_Darlington_BEC_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.381 -0.737) (xy -0.889 -0.635) (xy -0.787 -1.143)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.413 -2.007) (xy 1.905 -1.905) (xy 2.007 -2.413)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_PNP_Darlington_CBE"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -58356,7 +60487,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58452,7 +60583,7 @@
 				)
 			)
 		)
-		(symbol "Q_PNP_Darlington_CBE_1_1"
+		(symbol "Q_PNP_Darlington_CBE_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -58508,9 +60639,133 @@
 				)
 			)
 		)
+		(symbol "Q_PNP_Darlington_CBE_1_1"
+		)
+		(symbol "Q_PNP_Darlington_CBE_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.381 -0.737) (xy -0.889 -0.635) (xy -0.787 -1.143)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.413 -2.007) (xy 1.905 -1.905) (xy 2.007 -2.413)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_PNP_Darlington_CEB"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -58575,7 +60830,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58671,7 +60926,7 @@
 				)
 			)
 		)
-		(symbol "Q_PNP_Darlington_CEB_1_1"
+		(symbol "Q_PNP_Darlington_CEB_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -58727,9 +60982,133 @@
 				)
 			)
 		)
+		(symbol "Q_PNP_Darlington_CEB_1_1"
+		)
+		(symbol "Q_PNP_Darlington_CEB_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.381 -0.737) (xy -0.889 -0.635) (xy -0.787 -1.143)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.413 -2.007) (xy 1.905 -1.905) (xy 2.007 -2.413)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_PNP_Darlington_EBC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -58794,7 +61173,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58890,7 +61269,7 @@
 				)
 			)
 		)
-		(symbol "Q_PNP_Darlington_EBC_1_1"
+		(symbol "Q_PNP_Darlington_EBC_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -58946,9 +61325,133 @@
 				)
 			)
 		)
+		(symbol "Q_PNP_Darlington_EBC_1_1"
+		)
+		(symbol "Q_PNP_Darlington_EBC_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.381 -0.737) (xy -0.889 -0.635) (xy -0.787 -1.143)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.413 -2.007) (xy 1.905 -1.905) (xy 2.007 -2.413)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_PNP_Darlington_ECB"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -59013,7 +61516,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59109,7 +61612,7 @@
 				)
 			)
 		)
-		(symbol "Q_PNP_Darlington_ECB_1_1"
+		(symbol "Q_PNP_Darlington_ECB_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -59165,9 +61668,133 @@
 				)
 			)
 		)
+		(symbol "Q_PNP_Darlington_ECB_1_1"
+		)
+		(symbol "Q_PNP_Darlington_ECB_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.381 -0.737) (xy -0.889 -0.635) (xy -0.787 -1.143)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.413 -2.007) (xy 1.905 -1.905) (xy 2.007 -2.413)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Q_PNP_Darlington_ECBC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -59232,7 +61859,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT"
+		(property "ki_keywords" "BJT Darlington"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TIARA_Bonds" "2,4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59340,7 +61978,7 @@
 				)
 			)
 		)
-		(symbol "Q_PNP_Darlington_ECBC_1_1"
+		(symbol "Q_PNP_Darlington_ECBC_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -59411,6 +62049,152 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "Q_PNP_Darlington_ECBC_1_1"
+		)
+		(symbol "Q_PNP_Darlington_ECBC_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.254 1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -0.254) (xy -0.254 -1.27) (xy 1.524 -1.27)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.016) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.381 -0.737) (xy -0.889 -0.635) (xy -0.787 -1.143)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.413 -2.007) (xy 1.905 -1.905) (xy 2.007 -2.413)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 5.08 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.27)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 2.54)
+				(radius 0.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
@@ -61217,6 +64001,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TIP120"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -61261,7 +64046,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/TIP120-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/tip120-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61273,7 +64058,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5A Ic, 60V Vce, Silicon Darlington Power NPN Transistor, TO-220"
+		(property "Description" "5A Ic, 60V Vceo, Silicon Darlington Power NPN Transistor, integrated base-emitter resistors and collector-emitter diode, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61626,7 +64411,7 @@
 				)
 			)
 		)
-		(symbol "TIP120_1_1"
+		(symbol "TIP120_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 3.81)
@@ -61682,6 +64467,337 @@
 				)
 			)
 		)
+		(symbol "TIP120_1_1"
+		)
+		(symbol "TIP120_1_2"
+			(polyline
+				(pts
+					(xy -1.27 0) (xy -0.762 0)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.254 1.016) (xy -0.762 1.016) (xy -0.762 -2.1) (xy -0.5135 -2.1)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.254 0.254) (xy -0.254 1.778)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.254 1.397) (xy 0.635 2.286) (xy 2.54 2.286)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.254 0.635) (xy 0.635 -0.254) (xy 1.27 -0.254)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.016) (xy 1.27 0.508)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0.127) (xy 2.159 1.016) (xy 2.54 1.016)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -0.635) (xy 2.159 -1.524) (xy 2.54 -1.524)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.413) (xy 2.54 1.016)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.254) (xy 0.635 -2.1)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -0.5135 -1.95)
+				(end 0.3865 -2.25)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.3865 -2.1) (xy 1.1375 -2.1)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.1375 -1.95)
+				(end 2.0375 -2.25)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0375 -2.1) (xy 2.54 -2.1)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.286 0.375) (xy 0.406 -0.025) (xy 0.006 0.095)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.81 -0.895) (xy 1.93 -1.295) (xy 1.53 -1.175)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.016) (xy 3.556 1.016) (xy 3.556 0.146)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.556 -0.654) (xy 3.556 -1.524) (xy 2.54 -1.524)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.096 -0.654) (xy 4.016 -0.654) (xy 3.556 0.146) (xy 3.096 -0.654)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.096 0.146) (xy 4.016 0.146)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -0.762 0)
+				(radius 0.13)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 0.635 -0.254)
+				(radius 0.13)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 0.635 -2.1)
+				(radius 0.13)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 2.286)
+				(radius 0.13)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 1.016)
+				(radius 0.13)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.524)
+				(radius 0.13)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -2.1)
+				(radius 0.13)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "TIP121"
@@ -61721,7 +64837,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/TIP120-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/tip120-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61733,7 +64849,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5A Ic, 80V Vce, Silicon Darlington Power NPN Transistor, TO-220"
+		(property "Description" "5A Ic, 80V Vceo, Silicon Darlington Power NPN Transistor, integrated base-emitter resistors and collector-emitter diode, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61805,7 +64921,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/TIP120-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/tip120-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61817,7 +64933,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5A Ic, 100V Vce, Silicon Darlington Power NPN Transistor, TO-220"
+		(property "Description" "5A Ic, 100V Vceo, Silicon Darlington Power NPN Transistor, integrated base-emitter resistors and collector-emitter diode, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61853,6 +64969,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TIP125"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -61897,7 +65014,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/TIP120-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/tip120-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61909,7 +65026,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5A Ic, 60V Vce, Silicon Darlington Power PNP Transistor, TO-220"
+		(property "Description" "5A Ic, 60V Vceo, Silicon Darlington Power PNP Transistor, integrated base-emitter resistors and collector-emitter diode, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62262,7 +65379,7 @@
 				)
 			)
 		)
-		(symbol "TIP125_1_1"
+		(symbol "TIP125_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 3.81)
@@ -62318,6 +65435,337 @@
 				)
 			)
 		)
+		(symbol "TIP125_1_1"
+		)
+		(symbol "TIP125_1_2"
+			(polyline
+				(pts
+					(xy -1.27 0) (xy -0.762 0)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.254 1.016) (xy -0.762 1.016) (xy -0.762 -2.1) (xy -0.5135 -2.1)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.254 0.254) (xy -0.254 1.778)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.254 1.397) (xy 0.635 2.286) (xy 2.54 2.286)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.254 0.635) (xy 0.635 -0.254) (xy 1.27 -0.254)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.016) (xy 1.27 0.508)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0.127) (xy 2.159 1.016) (xy 2.54 1.016)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -0.635) (xy 2.159 -1.524) (xy 2.54 -1.524)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.413) (xy 2.54 1.016)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.524) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.254) (xy 0.635 -2.1)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -0.5135 -1.95)
+				(end 0.3865 -2.25)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.3865 -2.1) (xy 1.1375 -2.1)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.1375 -1.95)
+				(end 2.0375 -2.25)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.0375 -2.1) (xy 2.54 -2.1)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.486 0.175) (xy 0.086 0.295) (xy 0.206 -0.105)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.01 -1.095) (xy 1.61 -0.975) (xy 1.73 -1.375)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.016) (xy 3.556 1.016) (xy 3.556 0.146)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.556 -0.654) (xy 3.556 -1.524) (xy 2.54 -1.524)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.096 0.146) (xy 4.016 0.146) (xy 3.556 -0.654) (xy 3.096 0.146)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.096 -0.654) (xy 4.016 -0.654)
+				)
+				(stroke
+					(width 0.13)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -0.762 0)
+				(radius 0.13)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 0.635 -0.254)
+				(radius 0.13)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 0.635 -2.1)
+				(radius 0.13)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 2.286)
+				(radius 0.13)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 1.016)
+				(radius 0.13)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.524)
+				(radius 0.13)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -2.1)
+				(radius 0.13)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "TIP126"
@@ -62357,7 +65805,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/TIP120-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/tip120-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62369,7 +65817,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5A Ic, 80V Vce, Silicon Darlington Power PNP Transistor, TO-220"
+		(property "Description" "5A Ic, 80V Vceo, Silicon Darlington Power PNP Transistor, integrated base-emitter resistors and collector-emitter diode, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62441,7 +65889,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/TIP120-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/tip120-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62453,7 +65901,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5A Ic, 100V Vce, Silicon Darlington Power PNP Transistor, TO-220"
+		(property "Description" "5A Ic, 100V Vceo, Silicon Darlington Power PNP Transistor, integrated base-emitter resistors and collector-emitter diode, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

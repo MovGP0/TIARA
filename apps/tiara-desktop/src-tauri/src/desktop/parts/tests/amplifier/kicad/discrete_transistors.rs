@@ -2,6 +2,7 @@ mod avalanche;
 mod darlington;
 mod digital;
 mod dual;
+mod dual_fet;
 mod networks;
 mod special;
 
@@ -42,6 +43,16 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
                 "DMP3099L",
                 "IPT60R055CM8",
                 "DMN61D8LQ",
+                "Q_Dual_NMOS_G1S2G2D2S1D1",
+                "Q_Dual_NMOS_S1G1D2S2G2D1",
+                "Q_Dual_NMOS_S1G1S2G2D2D1",
+                "Q_Dual_NMOS_S1G1S2G2D2D2D1D1",
+                "Q_Dual_PMOS_G1S2G2D2S1D1",
+                "Q_Dual_PMOS_S1G1D2S2G2D1",
+                "Q_Dual_PMOS_S1G1S2G2D2D2D1D1",
+                "Q_Dual_NMOS_PMOS_G1S2G2D2S1D1",
+                "DMC2053UVT",
+                "DMC3071LVT",
             ][..],
         ),
     ] {
@@ -67,7 +78,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 206)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 216)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -78,6 +89,7 @@ fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String>
 }
 
 pub(super) use avalanche::is_avalanche;
+pub(super) use dual_fet::is_dual_fet;
 
 pub(super) fn is_dual(name: &str) -> bool {
     dual::parent(name).is_some() || matches!(name, "MAT02" | "SSM2210" | "SSM2220")
@@ -156,6 +168,7 @@ fn check(component: &Component, name: &str) {
         "BCP56" | "PZT3904" => ("Q_NPN", "BCEC"),
         "BC557" => ("Q_PNP", "CBE"),
         _ if is_avalanche(name) => ("Q_NMOS", "SSSGD"),
+        _ if is_dual_fet(name) => return dual_fet::check(component, name),
         "DMP3099L" => ("Q_PMOS", "GSD"),
         "BC547" => ("Q_NPN", "CBE"),
         "2N7002" => ("Q_NMOS", "GSD"),
@@ -180,8 +193,8 @@ fn check(component: &Component, name: &str) {
     match kind {
         "Q_NPN" => check_bipolar(component, name, 1),
         "Q_PNP" => check_bipolar(component, name, -1),
-        "Q_NMOS" => check_mosfet(component, name, 1),
-        "Q_PMOS" => check_mosfet(component, name, -1),
+        "Q_NMOS" => check_mosfet(component, name, 1, 1),
+        "Q_PMOS" => check_mosfet(component, name, 1, -1),
         _ => check_relay_driver(component),
     }
 }
@@ -227,6 +240,14 @@ fn pin<'a>(component: &'a Component, name: &str, role: &str) -> &'a Terminal {
         .pins
         .iter()
         .find(|p| p.name == role && matches!(p.style, 0 | IEC_STYLE))
+        .unwrap_or_else(|| panic!("{name} pin {role}"))
+}
+
+fn unit_pin<'a>(component: &'a Component, name: &str, role: &str, unit: u16) -> &'a Terminal {
+    component
+        .pins
+        .iter()
+        .find(|p| p.unit == unit && p.name == role && matches!(p.style, 0 | IEC_STYLE))
         .unwrap_or_else(|| panic!("{name} pin {role}"))
 }
 
@@ -279,14 +300,14 @@ fn check_bipolar(component: &Component, name: &str, polarity: i32) {
     );
 }
 
-fn check_mosfet(component: &Component, name: &str, polarity: i32) {
-    let lines = iec_lines(component);
+fn check_mosfet(component: &Component, name: &str, unit: u16, polarity: i32) {
+    let lines = iec_unit_lines(component, unit);
     let (tip, direction) = open_arrow(&lines, name);
     assert_eq!(tip[1], 0, "{name} arrow is centred");
     // The channel lies to the left of the arrow.
     assert_eq!(direction, [-polarity, 0], "{name} substrate arrow");
 
-    check_gate_and_source(component, name, &lines);
+    check_gate_and_source(component, name, unit, &lines);
     check_enhancement_channel(&lines, tip[0], name);
 
     // The body diode conducts towards the drain only in N-channel parts.
@@ -302,7 +323,7 @@ fn check_mosfet(component: &Component, name: &str, polarity: i32) {
     let [(apex, forward)] = diodes.as_slice() else {
         panic!("{name} needs one body diode, found {}", diodes.len());
     };
-    let drain = pin(component, name, "D").position_nm[1].signum();
+    let drain = unit_pin(component, name, "D", unit).position_nm[1].signum();
     assert_eq!(*forward, polarity * drain, "{name} body diode");
     assert!(
         lines.iter().any(|line| {
@@ -333,12 +354,12 @@ fn check_enhancement_channel(lines: &[&[Point]], arrow_x: i32, name: &str) {
     assert_eq!(segments, 3, "{name} enhancement channel");
 }
 
-fn check_gate_and_source(component: &Component, name: &str, lines: &[&[Point]]) {
-    let source = pin(component, name, "S");
+fn check_gate_and_source(component: &Component, name: &str, unit: u16, lines: &[&[Point]]) {
+    let source = unit_pin(component, name, "S", unit);
     let [x, y] = source.position_nm;
     let inner = y - y.signum() * source.length_nm;
     let start = |role| {
-        let p = pin(component, name, role);
+        let p = unit_pin(component, name, role, unit);
         [p.position_nm[0] + p.length_nm, p.position_nm[1]]
     };
     assert!(

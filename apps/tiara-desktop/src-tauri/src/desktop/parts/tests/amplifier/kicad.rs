@@ -155,6 +155,7 @@ fn check_libraries<const N: usize>(
             let name = item.name.as_str();
             assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
             let units = match name {
+                _ if lib == "Transistor_FET" && discrete_transistors::is_dual_fet(name) => 2,
                 _ if lib == "Transistor_BJT" && discrete_transistors::is_dual(name) => 2,
                 "HD44780UxxxFS" => 12,
                 "ATSAMA5D21" => 10,
@@ -274,6 +275,13 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     match name {
         "W5100" | "W5500" | "W5100S-L" | "W5100S-Q" | "W6100-L" | "W6100-Q" => {
             return ethernet::wiznet::connected_pads(name);
+        }
+        "Q_Dual_NMOS_S1G1S2G2D2D2D1D1" | "Q_Dual_PMOS_S1G1S2G2D2D2D1D1" => {
+            return if unit == 1 {
+                &[&["7", "8"]]
+            } else {
+                &[&["5", "6"]]
+            };
         }
         _ if discrete_transistors::is_avalanche(name) => return &[&["1", "2", "3"]],
         "320S14-U" => return &[&["4", "11"]],

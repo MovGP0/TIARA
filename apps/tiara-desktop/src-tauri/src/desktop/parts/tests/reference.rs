@@ -73,11 +73,93 @@ fn iec_reference_uses_the_selected_style_only_for_new_placements() -> Result<(),
 
 #[test]
 fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String> {
-    let mut names = std::collections::BTreeSet::new();
-    for line in include_str!("../iec-connectors.tsv").lines() {
-        let (prefix, name) = line.split_once('\t').ok_or("missing column")?;
-        assert!(matches!(prefix, "X" | "XGA" | "XZA" | "TFD"));
-        assert!(!name.trim().is_empty() && names.insert(name), "{name}");
+    for (table, codes) in [
+        (
+            include_str!("../iec-connectors.tsv"),
+            ["X", "XGA", "XZA", "TFD"],
+        ),
+        (
+            include_str!("../iec-devices.tsv"),
+            ["KEB", "TFA", "TFC", "BAB"],
+        ),
+    ] {
+        let mut names = std::collections::BTreeSet::new();
+        for line in table.lines() {
+            let (prefix, name) = line.split_once('\t').ok_or("missing column")?;
+            assert!(codes.contains(&prefix));
+            assert!(!name.trim().is_empty() && names.insert(name), "{name}");
+        }
     }
+    Ok(())
+}
+
+#[test]
+fn iec_reference_covers_named_styles_on_integrated_circuits() -> Result<(), String> {
+    let f = Fixture::new()?;
+    let mut editor = crate::Editor::default();
+    let mut labels = Vec::new();
+    let mut x = 10;
+    for (name, description, prefix, standard, iec) in [
+        (
+            "STM32F103C8Tx",
+            "Arm Cortex-M3 MCU",
+            Some("KEB"),
+            "U1",
+            "KEB1",
+        ),
+        ("AD797", "Operational amplifier", Some("TFA"), "U2", "TFA1"),
+        (
+            "ADL5303ACP",
+            "Logarithmic converter",
+            Some("TFC"),
+            "U3",
+            "TFC1",
+        ),
+        ("TS881xCx", "Comparator", Some("BAB"), "U4", "BAB1"),
+        ("MC6800", "8-bit microprocessor", Some("KEB"), "U5", "KEB2"),
+        ("STM32_Unknown", "Unreviewed Cortex MCU", None, "U6", "U7"),
+        ("Not_AD797", "Synthetic part", None, "U8", "U9"),
+    ] {
+        let file = format!("{name}.kicad_sym");
+        let text = format!(
+            r#"(kicad_symbol_lib(version 20251024)
+            (symbol "{name}"(body_styles "Standard" "IEC 60617")
+              (property "Reference" "U")
+              (property "Value" "{name}")
+              (property "Description" "{description}")
+              (symbol "{name}_1_0"
+                (pin passive line(at -5.08 0 0)(length 2.54)(name "A")(number "1")))))"#
+        );
+        f.write(&file, &text)?;
+        let items = files::load(&f.0.join(&file), None)?;
+        let item = items.first().ok_or("missing item")?;
+        let detail = Catalogue::default().detail_item(item);
+        assert_eq!(detail.iec_reference, prefix, "{name}");
+        let Asset::Symbol(symbol) = detail.asset else {
+            return Err(format!("missing symbol {name}"));
+        };
+        assert_eq!(iec_prefix(&symbol), prefix, "{name}");
+        assert_eq!(symbol.field("Reference"), "U", "{name}");
+
+        for (style, expected) in [(1, standard), (2, iec)] {
+            let placed = editor.place_model(&placement(item, 1, style)?, Point::new(x, 10))?;
+            let label = &placed.parts.last().ok_or("missing part")?.label;
+            assert_eq!(label, expected, "{name} style {style}");
+            labels.push(expected);
+            x += 10;
+        }
+    }
+
+    let path = f.0.join("ic-references.tsm");
+    editor.save(&path)?;
+    let opened = crate::Editor::default().open(&path)?;
+    assert_eq!(
+        opened
+            .parts
+            .iter()
+            .map(|p| p.label.as_str())
+            .collect::<Vec<_>>(),
+        labels
+    );
     Ok(())
 }

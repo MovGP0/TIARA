@@ -13,7 +13,9 @@ These data files retain their upstream licences independently of the TIARA appli
 
 Choose **IEC 60617** in the Parts Library to preview the EN IEC 81346-2:2019 reference for a reviewed connector. A generic D-sub shows `X?`, a VGA signal connector shows `XGA?` and a host receptacle with separate signal and supply contacts such as SFP shows `XZA?`. An active AFBR optical converter shows `TFD?`. TIARA replaces the question mark with a number on placement. Existing schematics keep their references.
 
-The original KiCad `Reference` field is shared across body styles. The Properties list shows that source field. Standard and other styles keep the source prefix. The IEC defaults currently cover the reviewed `J` symbols. Unclassified parts retain their original prefix. A reference code does not establish a safe operating voltage.
+Reviewed STM32 devices and CPUs use `KEB?`. Linear amplifiers use `TFA?`. The logarithmic converters ADL5303 and LOG114 use `TFC?`, and the TS881 voltage comparators use `BAB?`.
+
+The original KiCad `Reference` field is shared across body styles. The Properties list shows that source field. Standard and other styles keep the source prefix. Unclassified parts retain their original prefix. A reference code does not establish a safe operating voltage.
 
 ## CERN audio and LEMO connectors
 

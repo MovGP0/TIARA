@@ -1,25 +1,36 @@
 //! Reference defaults for new placements. The library's shared fields stay intact.
+use std::{collections::HashMap, sync::LazyLock};
+
 use super::Component;
 
 const IEC_STYLE: &str = "IEC 60617";
 
-/// EN IEC 81346-2:2019. A connector shell alone doesn't establish its function.
+type Prefixes = HashMap<&'static str, &'static str>;
+
+fn index(table: &'static str) -> Prefixes {
+    table
+        .lines()
+        .filter_map(|row| row.split_once('\t'))
+        .map(|(code, name)| (name, code))
+        .collect()
+}
+
+static CONNECTORS: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-connectors.tsv")));
+static DEVICES: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-devices.tsv")));
+
+/// EN IEC 81346-2:2019 designators are based on the function of each component.
 /// Keep unreviewed symbols and already annotated references unchanged.
 pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
-    if component.power.is_some()
-        || !matches!(component.field("Reference"), "J" | "J?")
-        || !component.body_styles.iter().any(|name| name == IEC_STYLE)
-    {
+    if component.power.is_some() || !component.body_styles.iter().any(|name| name == IEC_STYLE) {
         return None;
     }
     let name = component.name.as_str();
-    if name.starts_with("Conn_") || name.starts_with("Connector ") {
-        return Some("X");
+    match component.field("Reference") {
+        "J" | "J?" if name.starts_with("Conn_") || name.starts_with("Connector ") => Some("X"),
+        "J" | "J?" => CONNECTORS.get(name).copied(),
+        "U" | "U?" => DEVICES.get(name).copied(),
+        _ => None,
     }
-    include_str!("iec-connectors.tsv").lines().find_map(|line| {
-        let (prefix, symbol) = line.split_once('\t')?;
-        (symbol == name).then_some(prefix)
-    })
 }
 
 pub(super) fn placement_fields(component: &Component, style: &str) -> Vec<(String, String)> {

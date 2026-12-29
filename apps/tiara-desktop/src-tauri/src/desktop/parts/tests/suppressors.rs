@@ -131,3 +131,48 @@ fn check_drawing(body: &Drawing, bidirectional: bool, array: bool) {
         );
     }
 }
+
+/// ST CD00000725, electrical characteristics, VRM column (not typical VBR).
+#[test]
+fn suppressor_descriptions_follow_the_standoff_and_package_tables() -> Result<(), String> {
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../libraries/kicad/Diode.kicad_sym");
+    let items = files::load(&path, None)?;
+    for (name, value) in [
+        ("SM6T6V8A", " 5.8Vrwm,"),
+        ("SM6T7V5A", " 6.4Vrwm,"),
+        ("SM6T10A", " 8.55Vrwm,"),
+        ("SM6T12A", " 10.2Vrwm,"),
+        ("SM6T15A", " 12.8Vrwm,"),
+        ("SM6T18A", " 15.3Vrwm,"),
+        ("SM6T22A", " 18.8Vrwm,"),
+        ("SM6T24A", " 20.5Vrwm,"),
+        ("SM6T27A", " 23.1Vrwm,"),
+        ("SM6T30A", " 25.6Vrwm,"),
+        ("SM6T33A", " 28.2Vrwm,"),
+        ("SM6T36A", " 30.8Vrwm,"),
+        ("SM6T39A", " 33.3Vrwm,"),
+        ("SM6T56A", " 47.6Vrwm,"),
+        ("SM6T68A", " 58.1Vrwm,"),
+        ("SM6T75A", " 64.1Vrwm,"),
+        ("SM6T100A", " 85.5Vrwm,"),
+        ("SM6T150A", " 128Vrwm,"),
+        ("SM6T200A", " 171Vrwm,"),
+        ("SM6T220A", " 188Vrwm,"),
+        ("1.5SMCxxA", "SMC (DO-214AB)"),
+        ("1.5SMCxxCA", "SMC (DO-214AB)"),
+    ] {
+        let item = items.iter().find(|it| it.name == name).ok_or(name)?;
+        let Asset::Symbol(symbol) = &item.asset else {
+            return Err(name.to_owned());
+        };
+        let description = symbol.field("Description");
+        assert!(description.contains(value), "{name} {description}");
+        if name.starts_with("SM6T") {
+            assert!(symbol.field("Datasheet").contains("CD00000725"), "{name}");
+        } else {
+            assert_eq!(symbol.field("Footprint"), "Diode_SMD:D_SMC");
+        }
+    }
+    Ok(())
+}

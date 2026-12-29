@@ -484,7 +484,7 @@
 				)
 			)
 		)
-		(property "Description" "1500W unidirectional TVS diode, SMC (DO-201AB)"
+		(property "Description" "1500W unidirectional TVS diode, SMC (DO-214AB)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -563,7 +563,7 @@
 				)
 			)
 		)
-		(property "Description" "1500W bidirectional TVS diode, SMC (DO-201AB)"
+		(property "Description" "1500W bidirectional TVS diode, SMC (DO-214AB)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53241,7 +53241,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53252,7 +53252,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 100Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 85.5Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53320,7 +53320,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53331,7 +53331,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 10Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 8.55Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53399,7 +53399,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53410,7 +53410,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 12Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 10.2Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53478,7 +53478,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53489,7 +53489,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 150Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 128Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53557,7 +53557,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53568,7 +53568,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 15Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 12.8Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53636,7 +53636,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53647,7 +53647,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 18Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 15.3Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53715,7 +53715,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53726,7 +53726,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 200Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 171Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53794,7 +53794,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53805,7 +53805,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 220Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 188Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53873,7 +53873,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53884,7 +53884,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 22Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 18.8Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53952,7 +53952,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53963,7 +53963,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 24Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 20.5Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54031,7 +54031,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54042,7 +54042,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 27Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 23.1Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54110,7 +54110,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54121,7 +54121,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 30Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 25.6Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54189,7 +54189,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54200,7 +54200,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 33Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 28.2Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54268,7 +54268,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54279,7 +54279,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 36Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 30.8Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54347,7 +54347,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54358,7 +54358,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 39Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 33.3Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54426,7 +54426,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54437,7 +54437,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 56Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 47.6Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54505,7 +54505,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54516,7 +54516,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 68Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 58.1Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54596,7 +54596,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54607,7 +54607,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 6.8Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 5.8Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54783,7 +54783,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54794,7 +54794,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 75Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 64.1Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54862,7 +54862,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/sm6t.pdf"
+		(property "Datasheet" "https://www.st.com/content/ccc/resource/technical/document/datasheet/6f/2d/a6/9e/56/51/48/15/CD00000725.pdf/files/CD00000725.pdf/jcr%3Acontent/translations/en.CD00000725.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54873,7 +54873,7 @@
 				)
 			)
 		)
-		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 7.5Vrwm, DO-214AA"
+		(property "Description" "600W unidirectional Transil Transient Voltage Suppressor, 6.4Vrwm, DO-214AA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

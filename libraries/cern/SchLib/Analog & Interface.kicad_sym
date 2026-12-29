@@ -1148221,7 +1148221,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.nxp.com/docs/en/data-sheet/PCA9510A.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1148239,7 +1148239,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "PCA9510AD_1_0"
+		(symbol "PCA9510AD_1_1"
 			(rectangle
 				(start 20.32 0)
 				(end 0 -17.78)
@@ -1148252,7 +1148252,7 @@
 					(type background)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "SDAIN"
@@ -1148270,7 +1148270,7 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "SCLIN"
@@ -1148324,7 +1148324,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "SDAOUT"
@@ -1148342,7 +1148342,7 @@
 					)
 				)
 			)
-			(pin output clock
+			(pin bidirectional line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "SCLOUT"
@@ -1148360,7 +1148360,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "READY"
@@ -1148385,6 +1148385,291 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PCA9510AD_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -17.78)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 20.32 -7.62)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -12.7) (xy 20.32 -12.7)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I2C"
+				(at 9.15 -10.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.92 -2.54) (xy 11.4 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.68 -2.02) (xy 8.92 -2.54) (xy 9.68 -3.06)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -2.02) (xy 11.4 -2.54) (xy 10.64 -3.06)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.92 -5.08) (xy 11.4 -5.08)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.68 -4.56) (xy 8.92 -5.08) (xy 9.68 -5.6)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -4.56) (xy 11.4 -5.08) (xy 10.64 -5.6)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.35 -10.16) (xy 13 -9.51) (xy 13.65 -10.16) (xy 13 -10.81) (xy 12.35 -10.16)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.35 -10.81) (xy 13.65 -10.81)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SDAIN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SCLIN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "EN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "SDAOUT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "SCLOUT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "READY"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -1148431,7 +1148716,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.nxp.com/docs/en/data-sheet/PCA9513A_PCA9514A.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1148449,7 +1148734,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "PCA9513A_1_0"
+		(symbol "PCA9513A_1_1"
 			(rectangle
 				(start 20.32 0)
 				(end 0 -17.78)
@@ -1148462,7 +1148747,7 @@
 					(type background)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "SDAIN"
@@ -1148480,7 +1148765,7 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "SCLIN"
@@ -1148534,7 +1148819,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "SDAOUT"
@@ -1148552,7 +1148837,7 @@
 					)
 				)
 			)
-			(pin output clock
+			(pin bidirectional line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "SCLOUT"
@@ -1148570,7 +1148855,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "READY"
@@ -1148595,6 +1148880,291 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PCA9513A_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -17.78)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 20.32 -7.62)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -12.7) (xy 20.32 -12.7)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I2C"
+				(at 9.15 -10.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.92 -2.54) (xy 11.4 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.68 -2.02) (xy 8.92 -2.54) (xy 9.68 -3.06)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -2.02) (xy 11.4 -2.54) (xy 10.64 -3.06)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.92 -5.08) (xy 11.4 -5.08)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.68 -4.56) (xy 8.92 -5.08) (xy 9.68 -5.6)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -4.56) (xy 11.4 -5.08) (xy 10.64 -5.6)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.35 -10.16) (xy 13 -9.51) (xy 13.65 -10.16) (xy 13 -10.81) (xy 12.35 -10.16)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.35 -10.81) (xy 13.65 -10.81)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SDAIN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SCLIN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "EN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "SDAOUT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "SCLOUT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "READY"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -1148641,7 +1149211,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.nxp.com/docs/en/data-sheet/PCA9515.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1148659,7 +1149229,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "PCA9515_1_0"
+		(symbol "PCA9515_1_1"
 			(rectangle
 				(start 20.32 0)
 				(end 0 -17.78)
@@ -1148690,7 +1149260,7 @@
 					)
 				)
 			)
-			(pin bidirectional clock
+			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "SCL0"
@@ -1148729,7 +1149299,7 @@
 			(pin power_in line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "GND"
+				(name "VCC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1148762,7 +1149332,7 @@
 					)
 				)
 			)
-			(pin bidirectional clock
+			(pin bidirectional line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "SCL1"
@@ -1148780,7 +1149350,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "NC"
@@ -1148805,6 +1149375,267 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PCA9515_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -17.78)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 20.32 -7.62)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -12.7) (xy 20.32 -12.7)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I2C"
+				(at 10.16 -10.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.92 -2.54) (xy 11.4 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.68 -2.02) (xy 8.92 -2.54) (xy 9.68 -3.06)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -2.02) (xy 11.4 -2.54) (xy 10.64 -3.06)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.92 -5.08) (xy 11.4 -5.08)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.68 -4.56) (xy 8.92 -5.08) (xy 9.68 -5.6)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -4.56) (xy 11.4 -5.08) (xy 10.64 -5.6)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SDA0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SCL0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "EN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "SDA1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "SCL1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -1148851,7 +1149682,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.nxp.com/docs/en/data-sheet/PCA9517A.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1148869,7 +1149700,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "PCA9517AD_1_0"
+		(symbol "PCA9517AD_1_1"
 			(rectangle
 				(start 20.32 0)
 				(end 0 -20.32)
@@ -1148900,7 +1149731,7 @@
 					)
 				)
 			)
-			(pin bidirectional clock
+			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "SCLA"
@@ -1148972,7 +1149803,7 @@
 					)
 				)
 			)
-			(pin bidirectional clock
+			(pin bidirectional line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "SCLB"
@@ -1149015,6 +1149846,267 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PCA9517AD_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -20.32)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 20.32 -7.62)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -12.7) (xy 20.32 -12.7)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I2C"
+				(at 10.16 -10.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.92 -2.54) (xy 11.4 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.68 -2.02) (xy 8.92 -2.54) (xy 9.68 -3.06)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -2.02) (xy 11.4 -2.54) (xy 10.64 -3.06)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.92 -5.08) (xy 11.4 -5.08)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.68 -4.56) (xy 8.92 -5.08) (xy 9.68 -5.6)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -4.56) (xy 11.4 -5.08) (xy 10.64 -5.6)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SDAA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SCLA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "EN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VCCA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "SDAB"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "SCLB"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "VCCB"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -1206564,7 +1207656,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.nxp.com/docs/en/data-sheet/SC18IM700.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1206582,7 +1207674,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "SC18IM700_1_0"
+		(symbol "SC18IM700_1_1"
 			(rectangle
 				(start 17.78 0)
 				(end 0 -30.48)
@@ -1206721,7 +1207813,7 @@
 					)
 				)
 			)
-			(pin output clock
+			(pin open_collector line
 				(at 22.86 -5.08 180)
 				(length 5.08)
 				(name "SCL"
@@ -1206872,6 +1207964,743 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SC18IM700_1_2"
+			(rectangle
+				(start 0 0)
+				(end 17.78 -30.48)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 17.78 -7.62)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "UART"
+				(at 8.38 -2.54 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "I2C"
+				(at 8.38 -5.08 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.82 -3.81) (xy 9.94 -3.81)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.86 -2.54) (xy 6.1 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.36 -2.02) (xy 6.1 -2.54) (xy 5.36 -3.06)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.86 -5.08) (xy 6.1 -5.08)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.6 -4.56) (xy 3.86 -5.08) (xy 4.6 -5.6)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.76 -2.54) (xy 13.24 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.52 -2.02) (xy 10.76 -2.54) (xy 11.52 -3.06)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.48 -2.02) (xy 13.24 -2.54) (xy 12.48 -3.06)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.35 -5.08) (xy 12 -4.43) (xy 12.65 -5.08) (xy 12 -5.73) (xy 11.35 -5.08)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.35 -5.73) (xy 12.65 -5.73)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.41 -10.16) (xy 10.89 -10.16)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.17 -9.64) (xy 8.41 -10.16) (xy 9.17 -10.68)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.13 -9.64) (xy 10.89 -10.16) (xy 10.13 -10.68)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.41 -12.7) (xy 10.89 -12.7)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.17 -12.18) (xy 8.41 -12.7) (xy 9.17 -13.22)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.13 -12.18) (xy 10.89 -12.7) (xy 10.13 -13.22)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.41 -15.24) (xy 10.89 -15.24)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.17 -14.72) (xy 8.41 -15.24) (xy 9.17 -15.76)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.13 -14.72) (xy 10.89 -15.24) (xy 10.13 -15.76)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.41 -17.78) (xy 10.89 -17.78)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.17 -17.26) (xy 8.41 -17.78) (xy 9.17 -18.3)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.13 -17.26) (xy 10.89 -17.78) (xy 10.13 -18.3)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.41 -20.32) (xy 10.89 -20.32)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.17 -19.8) (xy 8.41 -20.32) (xy 9.17 -20.84)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.13 -19.8) (xy 10.89 -20.32) (xy 10.13 -20.84)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.41 -22.86) (xy 10.89 -22.86)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.17 -22.34) (xy 8.41 -22.86) (xy 9.17 -23.38)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.13 -22.34) (xy 10.89 -22.86) (xy 10.13 -23.38)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.41 -25.4) (xy 10.89 -25.4)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.17 -24.88) (xy 8.41 -25.4) (xy 9.17 -25.92)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.13 -24.88) (xy 10.89 -25.4) (xy 10.13 -25.92)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.41 -27.94) (xy 10.89 -27.94)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.17 -27.42) (xy 8.41 -27.94) (xy 9.17 -28.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.13 -27.42) (xy 10.89 -27.94) (xy 10.13 -28.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "RX"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "TX"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input input_low
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{WKUP}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input input_low
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "~{RST}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "SDA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 22.86 -5.08 180)
+				(length 5.08)
+				(name "SCL"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "GPIO0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -12.7 180)
+				(length 5.08)
+				(name "GPIO1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -15.24 180)
+				(length 5.08)
+				(name "GPIO2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -17.78 180)
+				(length 5.08)
+				(name "GPIO3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -20.32 180)
+				(length 5.08)
+				(name "GPIO4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -22.86 180)
+				(length 5.08)
+				(name "GPIO5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -25.4 180)
+				(length 5.08)
+				(name "GPIO6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -27.94 180)
+				(length 5.08)
+				(name "GPIO7"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -1353540,7 +1355369,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tca9509.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1353558,7 +1355387,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "TCA9509_1_0"
+		(symbol "TCA9509_1_1"
 			(rectangle
 				(start 20.32 0)
 				(end 0 -17.78)
@@ -1353589,7 +1355418,7 @@
 					)
 				)
 			)
-			(pin bidirectional clock
+			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "SCLA"
@@ -1353704,6 +1355533,267 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TCA9509_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -17.78)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 20.32 -7.62)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -11.43) (xy 20.32 -11.43)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I2C"
+				(at 10.16 -10.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.92 -2.54) (xy 11.4 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.68 -2.02) (xy 8.92 -2.54) (xy 9.68 -3.06)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -2.02) (xy 11.4 -2.54) (xy 10.64 -3.06)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.92 -5.08) (xy 11.4 -5.08)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.68 -4.56) (xy 8.92 -5.08) (xy 9.68 -5.6)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -4.56) (xy 11.4 -5.08) (xy 10.64 -5.6)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SDAA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SCLA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "EN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VCCA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "SDAB"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "SCLB"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "VCCB"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -1353750,7 +1355840,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tca9517.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1353768,7 +1355858,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "TCA9517_1_0"
+		(symbol "TCA9517_1_1"
 			(rectangle
 				(start 20.32 0)
 				(end 0 -17.78)
@@ -1353799,7 +1355889,7 @@
 					)
 				)
 			)
-			(pin bidirectional clock
+			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "SCLA"
@@ -1353926,6 +1356016,267 @@
 				)
 			)
 		)
+		(symbol "TCA9517_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -17.78)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 20.32 -7.62)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -11.43) (xy 20.32 -11.43)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I2C"
+				(at 10.16 -10.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.92 -2.54) (xy 11.4 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.68 -2.02) (xy 8.92 -2.54) (xy 9.68 -3.06)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -2.02) (xy 11.4 -2.54) (xy 10.64 -3.06)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.92 -5.08) (xy 11.4 -5.08)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.68 -4.56) (xy 8.92 -5.08) (xy 9.68 -5.6)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -4.56) (xy 11.4 -5.08) (xy 10.64 -5.6)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SDAA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SCLA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "EN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VCCA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "SDAB"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "SCLB"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "VCCB"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "TCA9517 [alt]"
@@ -1353960,7 +1356311,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tca9517.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1353978,7 +1356329,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "TCA9517 [alt]_1_0"
+		(symbol "TCA9517 [alt]_1_1"
 			(rectangle
 				(start 20.32 0)
 				(end 0 -17.78)
@@ -1354124,6 +1356475,267 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TCA9517 [alt]_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -17.78)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 20.32 -5.08)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -12.7) (xy 20.32 -12.7)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "I2C"
+				(at 10.16 -15.24 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.92 -7.62) (xy 11.4 -7.62)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.68 -7.1) (xy 8.92 -7.62) (xy 9.68 -8.14)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -7.1) (xy 11.4 -7.62) (xy 10.64 -8.14)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.92 -10.16) (xy 11.4 -10.16)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.68 -9.64) (xy 8.92 -10.16) (xy 9.68 -10.68)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -9.64) (xy 11.4 -10.16) (xy 10.64 -10.68)
+				)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VCCB"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SDA_B"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "SCL_B"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "EN"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VCCA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "SDA_A"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "SCL_A"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)

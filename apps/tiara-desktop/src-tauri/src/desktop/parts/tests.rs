@@ -80,6 +80,7 @@ mod power;
 mod recom_ac;
 mod rohm_ldo;
 mod semiconductor;
+mod serial_interfaces;
 mod simulation_binding;
 mod sot89_regulators;
 mod sot_regulators;

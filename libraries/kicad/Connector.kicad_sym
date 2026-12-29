@@ -350159,6 +350159,10 @@
 		(embedded_fonts no)
 	)
 	(symbol "DVI-D_Dual_Link"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 1.524)
+		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -350239,14 +350243,14 @@
 				)
 			)
 		)
-		(symbol "DVI-D_Dual_Link_0_0"
+		(symbol "DVI-D_Dual_Link_1_0"
 			(polyline
 				(pts
 					(xy -1.27 15.24) (xy 4.318 15.24) (xy 6.858 13.97) (xy 6.858 -7.874) (xy 4.318 -9.144) (xy -1.27 -9.144)
 					(xy -1.27 15.24)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.3048)
 					(type solid)
 				)
 				(fill
@@ -350268,19 +350272,6 @@
 					(font
 						(size 1.27 1.27)
 					)
-				)
-			)
-		)
-		(symbol "DVI-D_Dual_Link_1_1"
-			(rectangle
-				(start -10.16 27.94)
-				(end 10.16 -25.4)
-				(stroke
-					(width 0.254)
-					(type solid)
-				)
-				(fill
-					(type background)
 				)
 			)
 			(rectangle
@@ -350464,7 +350455,7 @@
 					(xy 2.794 13.462) (xy 2.794 9.906)
 				)
 				(stroke
-					(width 0.127)
+					(width 0.254)
 					(type solid)
 				)
 				(fill
@@ -350595,6 +350586,19 @@
 					(justify top)
 				)
 			)
+		)
+		(symbol "DVI-D_Dual_Link_1_1"
+			(rectangle
+				(start -10.16 27.94)
+				(end 10.16 -25.4)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin passive line
 				(at -12.7 22.86 0)
 				(length 2.54)
@@ -350637,7 +350641,7 @@
 				(name "D2/4S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -350685,7 +350689,7 @@
 					)
 				)
 			)
-			(pin passive clock
+			(pin passive line
 				(at -12.7 -12.7 0)
 				(length 2.54)
 				(name "DDCCL"
@@ -350703,7 +350707,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -12.7 -15.24 0)
 				(length 2.54)
 				(name "DDCIO"
@@ -350782,7 +350786,7 @@
 				(name "D1/3S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -350830,7 +350834,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 0 30.48 270)
 				(length 2.54)
 				(name "+5V"
@@ -350848,13 +350852,13 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 5.08 -27.94 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -350926,7 +350930,7 @@
 				(name "D0/5S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -350980,7 +350984,7 @@
 				(name "CKS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -350992,7 +350996,7 @@
 					)
 				)
 			)
-			(pin passive clock
+			(pin passive line
 				(at -12.7 -5.08 0)
 				(length 2.54)
 				(name "CK+"
@@ -351010,7 +351014,7 @@
 					)
 				)
 			)
-			(pin passive clock
+			(pin passive line
 				(at -12.7 -7.62 0)
 				(length 2.54)
 				(name "CK-"
@@ -351034,7 +351038,7 @@
 				(name "SH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -351047,9 +351051,764 @@
 				)
 			)
 		)
+		(symbol "DVI-D_Dual_Link_1_2"
+			(rectangle
+				(start -10.16 27.94)
+				(end 10.16 -25.4)
+				(stroke
+					(width 0.1524)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 23.43)
+				(mid -10.16 22.86)
+				(end -9.59 22.29)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 25.97)
+				(mid -10.16 25.4)
+				(end -9.59 24.83)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -5.65 -24.83)
+				(mid -5.08 -25.4)
+				(end -4.51 -24.83)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 8.19)
+				(mid -10.16 7.62)
+				(end -9.59 7.05)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 10.73)
+				(mid -10.16 10.16)
+				(end -9.59 9.59)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 -12.13)
+				(mid -10.16 -12.7)
+				(end -9.59 -13.27)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 -14.67)
+				(mid -10.16 -15.24)
+				(end -9.59 -15.81)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 18.35)
+				(mid -10.16 17.78)
+				(end -9.59 17.21)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 20.89)
+				(mid -10.16 20.32)
+				(end -9.59 19.75)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -3.11 -24.83)
+				(mid -2.54 -25.4)
+				(end -1.97 -24.83)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 3.11)
+				(mid -10.16 2.54)
+				(end -9.59 1.97)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 5.65)
+				(mid -10.16 5.08)
+				(end -9.59 4.51)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0.57 27.37)
+				(mid 0 27.94)
+				(end -0.57 27.37)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 4.51 -24.83)
+				(mid 5.08 -25.4)
+				(end 5.65 -24.83)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 -17.21)
+				(mid -10.16 -17.78)
+				(end -9.59 -18.35)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 13.27)
+				(mid -10.16 12.7)
+				(end -9.59 12.13)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 15.81)
+				(mid -10.16 15.24)
+				(end -9.59 14.67)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.57 -24.83)
+				(mid 0 -25.4)
+				(end 0.57 -24.83)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 -1.97)
+				(mid -10.16 -2.54)
+				(end -9.59 -3.11)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 0.57)
+				(mid -10.16 0)
+				(end -9.59 -0.57)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 1.97 -24.83)
+				(mid 2.54 -25.4)
+				(end 3.11 -24.83)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 -4.51)
+				(mid -10.16 -5.08)
+				(end -9.59 -5.65)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 -7.05)
+				(mid -10.16 -7.62)
+				(end -9.59 -8.19)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 7.62 -25)
+				(radius 0.4)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -12.7 22.86 0)
+				(length 2.54)
+				(name "D2-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 25.4 0)
+				(length 2.54)
+				(name "D2+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -27.94 90)
+				(length 2.54)
+				(name "D2/4S"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 7.62 0)
+				(length 2.54)
+				(name "D4-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 10.16 0)
+				(length 2.54)
+				(name "D4+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 -12.7 0)
+				(length 2.54)
+				(name "DDCCL"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 -15.24 0)
+				(length 2.54)
+				(name "DDCIO"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -10.16 -10.16 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 17.78 0)
+				(length 2.54)
+				(name "D1-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 20.32 0)
+				(length 2.54)
+				(name "D1+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -27.94 90)
+				(length 2.54)
+				(name "D1/3S"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(name "D3-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 5.08 0)
+				(length 2.54)
+				(name "D3+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 30.48 270)
+				(length 2.54)
+				(name "+5V"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -27.94 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 -17.78 0)
+				(length 2.54)
+				(name "HPD"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 12.7 0)
+				(length 2.54)
+				(name "D0-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 15.24 0)
+				(length 2.54)
+				(name "D0+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -27.94 90)
+				(length 2.54)
+				(name "D0/5S"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 -2.54 0)
+				(length 2.54)
+				(name "D5-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 0 0)
+				(length 2.54)
+				(name "D5+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -27.94 90)
+				(length 2.54)
+				(name "CKS"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 -5.08 0)
+				(length 2.54)
+				(name "CK+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 -7.62 0)
+				(length 2.54)
+				(name "CK-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -27.94 90)
+				(length 2.54)
+				(name "SH"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "SH"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "DVI-I_Dual_Link"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 1.524)
+		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -351066,7 +351825,7 @@
 			)
 		)
 		(property "Value" "DVI-I_Dual_Link"
-			(at 7.62 36.83 0)
+			(at 10.16 36.83 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -351130,14 +351889,14 @@
 				)
 			)
 		)
-		(symbol "DVI-I_Dual_Link_0_0"
+		(symbol "DVI-I_Dual_Link_1_0"
 			(polyline
 				(pts
 					(xy -1.27 22.86) (xy 4.318 22.86) (xy 6.858 21.59) (xy 6.858 -0.254) (xy 4.318 -1.524) (xy -1.27 -1.524)
 					(xy -1.27 22.86)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.3048)
 					(type solid)
 				)
 				(fill
@@ -351161,21 +351920,6 @@
 					)
 				)
 			)
-		)
-		(symbol "DVI-I_Dual_Link_0_1"
-			(rectangle
-				(start -10.16 35.56)
-				(end 10.16 -35.56)
-				(stroke
-					(width 0.254)
-					(type solid)
-				)
-				(fill
-					(type background)
-				)
-			)
-		)
-		(symbol "DVI-I_Dual_Link_1_1"
 			(rectangle
 				(start 0.254 15.748)
 				(end 1.27 14.732)
@@ -351269,7 +352013,7 @@
 					(xy 1.016 19.304) (xy 4.572 19.304)
 				)
 				(stroke
-					(width 0.127)
+					(width 0.254)
 					(type solid)
 				)
 				(fill
@@ -351391,7 +352135,7 @@
 					(xy 2.794 21.082) (xy 2.794 17.526)
 				)
 				(stroke
-					(width 0.127)
+					(width 0.254)
 					(type solid)
 				)
 				(fill
@@ -351580,6 +352324,19 @@
 					(justify top)
 				)
 			)
+		)
+		(symbol "DVI-I_Dual_Link_1_1"
+			(rectangle
+				(start -10.16 35.56)
+				(end 10.16 -35.56)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin passive line
 				(at -12.7 30.48 0)
 				(length 2.54)
@@ -351622,7 +352379,7 @@
 				(name "D2/4S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -351670,7 +352427,7 @@
 					)
 				)
 			)
-			(pin passive clock
+			(pin passive line
 				(at -12.7 -22.86 0)
 				(length 2.54)
 				(name "DDCCL"
@@ -351688,7 +352445,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -12.7 -25.4 0)
 				(length 2.54)
 				(name "DDCIO"
@@ -351766,7 +352523,7 @@
 				(name "D1/3S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -351814,7 +352571,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 0 38.1 270)
 				(length 2.54)
 				(name "+5V"
@@ -351832,13 +352589,13 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 2.54 -38.1 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -351910,7 +352667,7 @@
 				(name "D0/5S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -351964,7 +352721,7 @@
 				(name "CKS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -351976,7 +352733,7 @@
 					)
 				)
 			)
-			(pin passive clock
+			(pin passive line
 				(at -12.7 2.54 0)
 				(length 2.54)
 				(name "CK+"
@@ -351994,7 +352751,7 @@
 					)
 				)
 			)
-			(pin passive clock
+			(pin passive line
 				(at -12.7 0 0)
 				(length 2.54)
 				(name "CK-"
@@ -352084,13 +352841,13 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 5.08 -38.1 90)
 				(length 2.54)
 				(name "GNDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -352108,7 +352865,7 @@
 				(name "SH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -352116,6 +352873,918 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DVI-I_Dual_Link_1_2"
+			(rectangle
+				(start -10.16 35.56)
+				(end 10.16 -35.56)
+				(stroke
+					(width 0.1524)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 31.05)
+				(mid -10.16 30.48)
+				(end -9.59 29.91)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 33.59)
+				(mid -10.16 33.02)
+				(end -9.59 32.45)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -8.19 -34.99)
+				(mid -7.62 -35.56)
+				(end -7.05 -34.99)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 15.81)
+				(mid -10.16 15.24)
+				(end -9.59 14.67)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 18.35)
+				(mid -10.16 17.78)
+				(end -9.59 17.21)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 -22.29)
+				(mid -10.16 -22.86)
+				(end -9.59 -23.43)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 -24.83)
+				(mid -10.16 -25.4)
+				(end -9.59 -25.97)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 -17.21)
+				(mid -10.16 -17.78)
+				(end -9.59 -18.35)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 25.97)
+				(mid -10.16 25.4)
+				(end -9.59 24.83)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 28.51)
+				(mid -10.16 27.94)
+				(end -9.59 27.37)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -5.65 -34.99)
+				(mid -5.08 -35.56)
+				(end -4.51 -34.99)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 10.73)
+				(mid -10.16 10.16)
+				(end -9.59 9.59)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 13.27)
+				(mid -10.16 12.7)
+				(end -9.59 12.13)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0.57 34.99)
+				(mid 0 35.56)
+				(end -0.57 34.99)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 1.97 -34.99)
+				(mid 2.54 -35.56)
+				(end 3.11 -34.99)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 -27.37)
+				(mid -10.16 -27.94)
+				(end -9.59 -28.51)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 20.89)
+				(mid -10.16 20.32)
+				(end -9.59 19.75)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 23.43)
+				(mid -10.16 22.86)
+				(end -9.59 22.29)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -3.11 -34.99)
+				(mid -2.54 -35.56)
+				(end -1.97 -34.99)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 5.65)
+				(mid -10.16 5.08)
+				(end -9.59 4.51)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 8.19)
+				(mid -10.16 7.62)
+				(end -9.59 7.05)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.57 -34.99)
+				(mid 0 -35.56)
+				(end 0.57 -34.99)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 3.11)
+				(mid -10.16 2.54)
+				(end -9.59 1.97)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 0.57)
+				(mid -10.16 0)
+				(end -9.59 -0.57)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 -4.51)
+				(mid -10.16 -5.08)
+				(end -9.59 -5.65)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 -7.05)
+				(mid -10.16 -7.62)
+				(end -9.59 -8.19)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 -9.59)
+				(mid -10.16 -10.16)
+				(end -9.59 -10.73)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -9.59 -14.67)
+				(mid -10.16 -15.24)
+				(end -9.59 -15.81)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 4.51 -34.99)
+				(mid 5.08 -35.56)
+				(end 5.65 -34.99)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 7.62 -35.16)
+				(radius 0.4)
+				(stroke
+					(width 0.2032)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -12.7 30.48 0)
+				(length 2.54)
+				(name "D2-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 33.02 0)
+				(length 2.54)
+				(name "D2+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 -38.1 90)
+				(length 2.54)
+				(name "D2/4S"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 15.24 0)
+				(length 2.54)
+				(name "D4-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 17.78 0)
+				(length 2.54)
+				(name "D4+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 -22.86 0)
+				(length 2.54)
+				(name "DDCCL"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 -25.4 0)
+				(length 2.54)
+				(name "DDCIO"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 -17.78 0)
+				(length 2.54)
+				(name "VSYNC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 25.4 0)
+				(length 2.54)
+				(name "D1-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 27.94 0)
+				(length 2.54)
+				(name "D1+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -38.1 90)
+				(length 2.54)
+				(name "D1/3S"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 10.16 0)
+				(length 2.54)
+				(name "D3-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 12.7 0)
+				(length 2.54)
+				(name "D3+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 38.1 270)
+				(length 2.54)
+				(name "+5V"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -38.1 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 -27.94 0)
+				(length 2.54)
+				(name "HPD"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 20.32 0)
+				(length 2.54)
+				(name "D0-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 22.86 0)
+				(length 2.54)
+				(name "D0+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -38.1 90)
+				(length 2.54)
+				(name "D0/5S"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 5.08 0)
+				(length 2.54)
+				(name "D5-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 7.62 0)
+				(length 2.54)
+				(name "D5+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -38.1 90)
+				(length 2.54)
+				(name "CKS"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(name "CK+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 0 0)
+				(length 2.54)
+				(name "CK-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 -5.08 0)
+				(length 2.54)
+				(name "Red"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "C1"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 -7.62 0)
+				(length 2.54)
+				(name "Green"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "C2"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 -10.16 0)
+				(length 2.54)
+				(name "Blue"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "C3"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 -15.24 0)
+				(length 2.54)
+				(name "HSYNC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "C4"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -38.1 90)
+				(length 2.54)
+				(name "GNDA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "C5"
+					(effects
+						(font
+							(size 0.9 0.9)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -38.1 90)
+				(length 2.54)
+				(name "SH"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "SH"
+					(effects
+						(font
+							(size 0.9 0.9)
 						)
 					)
 				)

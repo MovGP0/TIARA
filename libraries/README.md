@@ -9,6 +9,16 @@ These data files retain their upstream licences independently of the TIARA appli
 | [KiCad Libraries contributors](https://gitlab.com/kicad/libraries/kicad-symbols/-/tree/63659d9742145fe38f5a04081971d3ca3944c313) | 10.0.9 | 22,937 symbols in 223 libraries and `Simulation_SPICE.sp`, [CC BY-SA 4.0 with KiCad design exception](kicad/LICENSE.md) |
 | [CERN KiCad libraries](https://gitlab.com/ohwr/cern-kicad-libs/-/tree/4195920508ceb0670d11939a9a8e62dadd9b35bd) | 41959205 | 8,377 symbols in 29 libraries, [© 2024–2025 CERN](cern/.reuse/dep5), [CERN-OHL-P-2.0](cern/LICENSES/CERN-OHL-P-2.0.txt) |
 
+## DVI sockets
+
+The DVI-D and DVI-I dual-link symbols show the same numbered connector face in Standard and IEC 60617. Use the blade to orient the drawing. DVI-I has four extra analogue contacts around the blade. Pin 8 carries VSYNC on DVI-I and has no electrical connection on DVI-D. The IEC drawing uses open arcs for socket contacts and a separate ring for the shell. The face is a visual aid. Only the terminals at the edge connect to wires.
+
+## CERN I²C buffers and UART bridge
+
+**Check existing PCA9515 schematics before refreshing the library.** Pin 8 was incorrectly labelled GND. Connect it to VCC and keep pin 4 on ground. Leave pin 1 unconnected. Verify the nets and rerun ERC. [NXP PCA9515 pin table](https://www.nxp.com/docs/en/data-sheet/PCA9515.pdf#page=3)
+
+In the Alternate style, paired arrows indicate bidirectional SCL and SDA paths. The IN and OUT suffixes on the hot-swap buffers identify the bus segments. On the SC18IM700, SCL is an open-drain output. RESET and WAKEUP use KiCad’s native active-low input style.
+
 ## CERN D-sub connectors
 
 **Before updating a 26-contact D-sub**, check the full layout name. The older `Connector D-sub 26 Female [alt]` and `Connector D-sub 26 Male [alt]` each had 44 signal pins and two mounting pins. Review every wire on 27–46. In the corrected drawings, 1–26 keep their positions, 27 and 28 move to the two mounting contacts and 29–46 disappear. Update the footprint assignment and verify the nets before routing.

@@ -1,5 +1,5 @@
 //! Native picker paths define the only folder from which drafts are linked.
-use super::{Picked, Prepared};
+use super::{Format, Picked, Prepared};
 use std::path::{Path, PathBuf};
 use tiara_core::lesson::{TaskSet, linked_path};
 
@@ -52,20 +52,34 @@ pub(super) fn load(path: &Path) -> Result<Prepared, String> {
     Ok(Prepared::Load(folder, set))
 }
 
-pub(super) fn save(mut set: TaskSet, base: &Path, chosen: &Path) -> Result<Prepared, String> {
+fn destination(chosen: &Path, extension: &str) -> Result<PathBuf, String> {
     let mut path = chosen.to_owned();
     if path.extension().is_none() {
-        path.set_extension("tiara-exam");
+        path.set_extension(extension);
         if path.exists() {
-            return Err("Select the existing .tiara-exam file to confirm replacement.".into());
+            return Err(format!(
+                "Select the existing .{extension} file to confirm replacement."
+            ));
         }
     }
     if !path
         .extension()
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("tiara-exam"))
+        .is_some_and(|ext| ext.eq_ignore_ascii_case(extension))
     {
-        return Err("Choose a task set filename ending in .tiara-exam.".into());
+        return Err(format!("Choose a filename ending in .{extension}."));
     }
+    Ok(path)
+}
+
+pub(super) fn export(format: Format, chosen: &Path) -> Result<Prepared, String> {
+    Ok(Prepared::Export {
+        format,
+        path: destination(chosen, format.extension())?,
+    })
+}
+
+pub(super) fn save(mut set: TaskSet, base: &Path, chosen: &Path) -> Result<Prepared, String> {
+    let path = destination(chosen, "tiara-exam")?;
     let folder = directory(&path)?;
     for task in &mut set.tasks {
         task.file = relative(&folder, &linked_path(base, &task.file)?)?;

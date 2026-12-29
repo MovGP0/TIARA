@@ -9,6 +9,7 @@ use tiara_circuit::schematic_document::{Document, exam};
 
 use crate::macro_file;
 
+pub mod interpreter;
 pub mod session;
 
 const FORMAT: &str = "TIARA task set";

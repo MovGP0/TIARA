@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Dialog } from "../shared/Dialog";
 import type { Snapshot } from "../types";
 import { LessonCircuit } from "./LessonCircuit";
+import { StudentInterpreter } from "./StudentInterpreter";
 import { units } from "./Author";
 import type { Send } from "./Lessons";
 import type { Answer, StudentView } from "./types";
@@ -117,15 +118,21 @@ function AnswerFields({ view, sheet, answer, change }: FieldsProps)
 
 interface Props
 {
-  view: StudentView; sheet: Snapshot; measurements?: string; elapsed: number; send: Send; finish: () => void;
+  view: StudentView; sheet: Snapshot; measurements?: string; elapsed: number; send: Send; finish: () => void; supervise: () => void;
 }
 
-export function Student({ view, sheet, measurements, elapsed, send, finish }: Props)
+export function Student({ view, sheet, measurements, elapsed, send, finish, supervise }: Props)
 {
   const [drafts, setDrafts] = useState<Record<number, Answer | undefined>>({});
+  const [programs, setPrograms] = useState<Record<number, string>>({});
   const { current, tasks, mode, student, title } = view;
   const answer = drafts[current] ?? initial(view);
   const task = tasks[current];
+
+  function changeAnswer(next?: Answer)
+  {
+    setDrafts(previous => ({ ...previous, [current]: next }));
+  }
 
   return <>
     <header>
@@ -168,20 +175,24 @@ export function Student({ view, sheet, measurements, elapsed, send, finish }: Pr
         <form onSubmit={event =>
         {
           event.preventDefault();
-          if (complete(answer)) { send({ type: "submit", answer }, () => setDrafts({ ...drafts, [current]: undefined })); }
+          if (complete(answer)) { send({ type: "submit", answer }, () => changeAnswer()); }
         }}>
-          <AnswerFields view={view} sheet={sheet} answer={answer} change={next => setDrafts({ ...drafts, [current]: next })} />
+          <AnswerFields view={view} sheet={sheet} answer={answer} change={changeAnswer} />
           <button className="primary" disabled={!complete(answer)}>Submit answer</button>
         </form>
         {task.submitted && <p role="status" className={drafts[current] || mode === "exam" ? "" : view.feedback ? "lesson-correct" : "lesson-cost"}>
           {drafts[current] ? "Submit to replace your previous answer."
             : mode === "exam" || view.feedback === null ? "Answer submitted." : view.feedback ? "Correct." : "Incorrect. Try again."}
         </p>}
+        {(view.kind === "dc" || view.kind === "ac") && <StudentInterpreter key={`interpreter-${current}`} kind={view.kind}
+          source={programs[current] ?? ""} change={source => setPrograms(previous => ({ ...previous, [current]: source }))}
+          send={send} changeAnswer={changeAnswer} />}
         <Advisor key={current} view={view} send={send} />
       </section>
     </div>
     <footer><small>Only your last submitted answer for each task counts.</small>
       <span className="toolbar-spacer" />
+      <button onClick={supervise}>Supervisor</button>
       <button onClick={finish}>Finish session</button>
     </footer>
   </>;

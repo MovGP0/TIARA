@@ -44,7 +44,7 @@ fn draft() -> Result<Document, String> {
     Ok(sheet.project_document())
 }
 
-fn start(mode: Mode) -> Result<Session, String> {
+pub(super) fn start(mode: Mode) -> Result<Session, String> {
     let task = |name: &str, points, kind| Task {
         name: name.into(),
         prompt: format!("Solve {name}"),

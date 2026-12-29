@@ -23,6 +23,19 @@ pub async fn lesson(
     let folder = with_workspace(&state, |workspace| {
         workspace.lesson_folder(&owner, token.as_deref(), &action)
     })?;
+    if let Command::Control(Control::Interpret { source }) = action {
+        let (ac, bindings) = with_workspace(&state, |workspace| {
+            workspace.lesson_inputs(&owner, token.as_deref())
+        })?;
+        let prepared = tauri::async_runtime::spawn_blocking(move || {
+            Prepared::interpret(&source, ac, &bindings)
+        })
+        .await
+        .map_err(|why| why.to_string())??;
+        return with_workspace(&state, |workspace| {
+            workspace.finish_lesson_action(&owner, token.as_deref(), prepared)
+        });
+    }
     let base = folder.as_deref();
     let choice = match &action {
         Command::Control(Control::Browse) => {
@@ -39,6 +52,15 @@ pub async fn lesson(
                 .save_file()
                 .await,
         ),
+        Command::Control(Control::Export { format }) => {
+            let ext = format.extension();
+            Some(
+                picker(base, "Export class results", ext)
+                    .set_file_name(format!("Results.{ext}"))
+                    .save_file()
+                    .await,
+            )
+        }
         _ => None,
     };
     if matches!(choice, Some(None)) {

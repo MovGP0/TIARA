@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 use std::hash::{BuildHasher, RandomState};
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use tiara_circuit::schematic_document::{
@@ -11,6 +12,8 @@ use tiara_circuit::schematic_document::{
 };
 
 use super::{Kind, Task, TaskSet, is_valid_unit};
+
+pub mod class;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -117,7 +120,7 @@ pub struct Session {
 #[derive(Debug)]
 struct Problem {
     task: Task,
-    document: Document,
+    document: Arc<Document>,
     choices: Vec<String>,
     labels: BTreeMap<u32, String>,
     expected: Answer,
@@ -139,16 +142,13 @@ impl Session {
         student: String,
         mode: Mode,
     ) -> Result<Self, String> {
-        let name = student.trim();
-        if name.is_empty() || name.chars().count() > 100 || name.chars().any(char::is_control) {
-            return Err("Enter a student name of 1 to 100 characters.".into());
-        }
+        let name = student_name(&student)?;
         set.validate(&documents)?;
         let mut problems = set
             .tasks
             .into_iter()
             .zip(documents)
-            .map(|(task, document)| Problem::new(task, document))
+            .map(|(task, document)| Problem::new(task, Arc::new(document)))
             .collect::<Result<Vec<_>, _>>()?;
         problems
             .first_mut()
@@ -260,20 +260,32 @@ impl Session {
         if !self.finished {
             return None;
         }
+        Some(self.grades())
+    }
+
+    fn grades(&self) -> Report {
         let tasks: Vec<_> = self.problems.iter().map(Problem::grade).collect();
-        Some(Report {
+        Report {
             title: self.title.clone(),
             student: self.student.clone(),
             mode: self.mode,
             possible: tasks.iter().map(|g| g.points).sum(),
             earned: tasks.iter().map(|g| g.earned).sum(),
             tasks,
-        })
+        }
     }
 }
 
+fn student_name(student: &str) -> Result<&str, String> {
+    let name = student.trim();
+    if name.is_empty() || name.chars().count() > 100 || name.chars().any(char::is_control) {
+        return Err("Enter a student name of 1 to 100 characters.".into());
+    }
+    Ok(name)
+}
+
 impl Problem {
-    fn new(task: Task, document: Document) -> Result<Self, String> {
+    fn new(task: Task, document: Arc<Document>) -> Result<Self, String> {
         let version = document
             .exam()
             .version(task.version)

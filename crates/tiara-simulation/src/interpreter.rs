@@ -8,6 +8,8 @@ type Names = BTreeMap<String, Complex64>;
 mod number;
 use number::{checked, complex_binary, complex_builtin, display, real};
 
+mod assessment;
+pub use assessment::{AssessmentResult, run_assessment};
 mod bindings;
 mod calculus;
 mod circuit;
@@ -78,6 +80,7 @@ struct Statement<'a> {
 
 enum StatementKind<'a> {
     Assign(String, Expr<'a>),
+    Assessment(assessment::Request<'a>),
     Output(String, Expr<'a>),
     If(Expr<'a>, Block<'a>, Block<'a>),
     While(Expr<'a>, Block<'a>),
@@ -117,6 +120,7 @@ struct Frame {
     locals: Names,
     result: String,
     depth: usize,
+    assessment: Option<AssessmentResult>,
 }
 
 /// Run a program without a drawing destination, or evaluate an expression. Bare
@@ -151,9 +155,6 @@ const START: Token<'static> = Token {
 };
 
 fn compile(source: &str, evaluate: bool) -> Result<Program<'_>> {
-    if source.len() > MAX_SOURCE {
-        return Err(START.error("Interpreter source exceeds 65,536 UTF-8 bytes."));
-    }
     parser::compile(source, evaluate)
 }
 
@@ -253,6 +254,7 @@ impl<'a> Runtime<'a> {
             }
             self.step(at)?;
             match &statement.kind {
+                StatementKind::Assessment(request) => self.assess(at, request, frame)?,
                 StatementKind::Assign(name, expr) => {
                     let value = self.value(expr, frame)?;
                     self.assign(frame, name, value, at)?;
@@ -389,6 +391,7 @@ impl<'a> Runtime<'a> {
                 .collect(),
             result: name.clone(),
             depth: depth + 1,
+            assessment: None,
         };
         self.execute(&function.body, &mut frame)?;
         frame

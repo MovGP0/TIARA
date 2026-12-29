@@ -56,6 +56,88 @@ fn a_delayed_file_picker_cannot_attach_to_a_different_tab_or_overwrite_a_reset()
 }
 
 #[test]
+fn class_exports_require_a_current_teacher_view_and_successful_write() -> Checked {
+    let dir = tempfile::tempdir()?;
+    let mut workspace = Workspace::default();
+    let (owner, token) = open(&mut workspace)?;
+    let set = TaskSet::decode(&fs::read(source().join("Divider.tiara-exam"))?)?;
+    let code = String::from("teacher-code");
+    let run = Run::new(
+        &set,
+        &source(),
+        "Ada".into(),
+        session::Mode::Exam,
+        code.clone(),
+    )?;
+    let apply = |w: &mut Workspace, t: &str, p: Prepared| -> Checked<Reply> {
+        w.finish_lesson_action(&owner, Some(t), p)?
+            .ok_or_else(|| "no reply".into())
+    };
+    let start = apply(&mut workspace, &token, Prepared::Start(set, Box::new(run)))?;
+    let student = apply(
+        &mut workspace,
+        &start.token,
+        Prepared::Immediate(Command::Student(session::Action::Select { index: 2 })),
+    )?;
+    let export = Command::Control(Control::Export {
+        format: Format::Json,
+    });
+    assert!(
+        workspace
+            .lesson_folder(&owner, Some(&student.token), &export)
+            .is_err()
+    );
+    let (ac, bindings) = workspace.lesson_inputs(&owner, Some(&student.token))?;
+    let delayed = Prepared::interpret("Submit(5 [mA])", ac, &bindings)?;
+    let class = apply(
+        &mut workspace,
+        &student.token,
+        Prepared::Immediate(Command::Teacher(Teacher::Supervise { code })),
+    )?;
+    assert!(apply(&mut workspace, &student.token, delayed).is_err());
+    assert!(workspace.lesson_inputs(&owner, Some(&class.token)).is_err());
+    workspace.lesson_folder(&owner, Some(&class.token), &export)?;
+    let path = dir.path().join("report");
+    assert!(files::export(Format::Csv, &path.with_extension("tsm")).is_err());
+    // The writer creates missing directories. An ordinary file blocks that.
+    let blocker = dir.path().join("file");
+    fs::write(&blocker, b"preserve")?;
+    let bad = blocker.join("results.csv");
+    assert!(
+        apply(
+            &mut workspace,
+            &class.token,
+            files::export(Format::Csv, &bad)?
+        )
+        .is_err()
+    );
+    assert_eq!(fs::read(blocker)?, b"preserve");
+    let json = Prepared::prepare(export, None, Some(&path))?;
+    let saved = apply(&mut workspace, &class.token, json)?;
+    assert!(matches!(saved.stage,Stage::Supervisor{roster} if roster.exported));
+    let snapshot: serde_json::Value =
+        serde_json::from_slice(&fs::read(path.with_extension("json"))?)?;
+    assert_eq!(snapshot["students"][0]["report"]["tasks"][2]["attempts"], 0);
+    assert!(files::export(Format::Json, &path).is_err());
+    assert!(
+        apply(
+            &mut workspace,
+            &class.token,
+            files::export(Format::Csv, &path)?
+        )
+        .is_err()
+    );
+    assert!(!path.with_extension("csv").exists());
+    apply(
+        &mut workspace,
+        &saved.token,
+        files::export(Format::Csv, &path)?,
+    )?;
+    assert!(fs::read_to_string(path.with_extension("csv"))?.contains("Ada"));
+    Ok(())
+}
+
+#[test]
 fn saving_to_a_parent_rebases_links_and_invalid_writes_are_atomic() -> Checked {
     let directory = tempfile::tempdir()?;
     let folder = directory.path().join("circuits");

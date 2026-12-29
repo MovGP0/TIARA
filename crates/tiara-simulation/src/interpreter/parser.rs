@@ -1,4 +1,5 @@
 //! Source spans stay with the program so diagnostics also work inside calls.
+use super::assessment::Request;
 use super::calculus::Calculus;
 use super::{
     Block, Expr, Function, Operation, Program, Result, Statement, StatementKind, Token, finite,
@@ -87,6 +88,7 @@ fn tokens(source: &str) -> Result<Vec<Token<'_>>> {
 struct Parser<'s> {
     tokens: Vec<Token<'s>>,
     at: usize,
+    assessment: bool,
 }
 
 pub(super) fn identifier(text: &str) -> bool {
@@ -94,9 +96,21 @@ pub(super) fn identifier(text: &str) -> bool {
 }
 
 pub(super) fn compile(source: &str, evaluate: bool) -> Result<Program<'_>> {
+    parse_source(source, evaluate, false)
+}
+
+pub(super) fn compile_assessment(source: &str) -> Result<Program<'_>> {
+    parse_source(source, false, true)
+}
+
+fn parse_source(source: &str, evaluate: bool, assessment: bool) -> Result<Program<'_>> {
+    if source.len() > super::MAX_SOURCE {
+        return Err(super::START.error("Interpreter source exceeds 65,536 UTF-8 bytes."));
+    }
     let mut parser = Parser {
         tokens: tokens(source)?,
         at: 0,
+        assessment,
     };
     parser.separators();
     let mut functions = BTreeMap::new();
@@ -273,6 +287,51 @@ impl<'s> Parser<'s> {
         Ok(StatementKind::Draw(expr, label.text.to_owned()))
     }
 
+    // Keep unit spelling and case. A Unicode prefix or ohm sign may be
+    // tokenized separately, but a comment or space cannot join two units.
+    fn quantity(&mut self) -> Result<(Expr<'s>, String)> {
+        let value = self.expression(false)?;
+        self.require("[")?;
+        let first = self.current();
+        let mut unit = String::new();
+        let mut column = first.column;
+        while !self.take("]") {
+            let token = self.current();
+            if matches!(token.text, "" | "\n")
+                || token.column != column
+                || !token.text.chars().all(|c| c.is_alphabetic() || c == '°')
+            {
+                return Err(token.error("Expected a single unit followed by ']'."));
+            }
+            unit.push_str(token.text);
+            column += token.text.chars().count();
+            self.at += 1;
+        }
+        if unit.is_empty() {
+            return Err(first.error("Enter a unit between '[' and ']'."));
+        }
+        Ok((value, unit))
+    }
+
+    fn assessment_request(&mut self) -> Result<StatementKind<'s>> {
+        let name = self.current();
+        self.at += 1;
+        self.require("(")?;
+        let value = self.quantity()?;
+        let phase = if name.is("result2") || name.is("submit2") {
+            self.require(",")?;
+            Some(self.quantity()?)
+        } else {
+            None
+        };
+        self.require(")")?;
+        Ok(StatementKind::Assessment(Request {
+            value,
+            phase,
+            submit: name.is("submit") || name.is("submit2"),
+        }))
+    }
+
     fn statement(&mut self, depth: usize) -> Result<Statement<'s>> {
         let start = self.current();
         if depth >= MAX_NESTING {
@@ -282,6 +341,14 @@ impl<'s> Parser<'s> {
             StatementKind::Group(self.group(depth + 1)?)
         } else if self.take("sys") {
             self.system()?
+        } else if self.assessment
+            && (start.is("result")
+                || start.is("result2")
+                || start.is("submit")
+                || start.is("submit2"))
+            && self.tokens[self.at + 1].text == "("
+        {
+            self.assessment_request()?
         } else if start.is("draw") && self.tokens[self.at + 1].text == "(" {
             self.at += 1;
             self.draw()?

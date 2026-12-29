@@ -4,6 +4,7 @@ import { Dialog } from "../shared/Dialog";
 import { trapFocus, useModal } from "../shared/modal";
 import { Author } from "./Author";
 import { Student } from "./Student";
+import { Supervisor } from "./Supervisor";
 import { Results, Unlock } from "./Results";
 import type { LessonAction, LessonState, Mode, TaskSet } from "./types";
 import "./lessons.css";
@@ -24,6 +25,8 @@ export function Lessons({ owner, close }: { owner: string; close: () => void })
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState<Confirm>();
   const [setup, setSetup] = useState(false);
+  const [access, setAccess] = useState(false);
+  const [code, setCode] = useState("");
 
   async function send(action: LessonAction, accept?: (reply: LessonState) => void)
   {
@@ -37,6 +40,8 @@ export function Lessons({ owner, close }: { owner: string; close: () => void })
       if (action.type === "close") { close(); return; }
       if (!reply) { return; } // A dismissed native file picker leaves the draft intact.
       setState(reply);
+      setAccess(false);
+      setCode("");
       if (action.type === "start") { setDraft(emptySet); }
       if (reply.stage === "author" && action.type !== "browse")
       {
@@ -98,11 +103,21 @@ export function Lessons({ owner, close }: { owner: string; close: () => void })
       {setup && <Setup set={draft} cancel={cancel} send={send} />}
       {state?.stage === "student" && state.view && state.sheet &&
         <Student view={state.view} sheet={state.sheet} elapsed={state.elapsed ?? 0} measurements={state.measurements}
-          send={send} finish={() => request("finish")} />}
+          send={send} finish={() => request("finish")} supervise={() => { setError(""); setAccess(true); }} />}
+      {state?.stage === "supervisor" && state.roster && <Supervisor roster={state.roster} send={send} />}
       {state?.stage === "finished" && <Unlock send={send} />}
-      {state?.stage === "report" && state.report && <Results report={state.report} elapsed={state.elapsed ?? 0} send={send} />}
+      {state?.stage === "report" && state.report && <Results report={state.report} elapsed={state.elapsed ?? 0} send={send}
+        classSize={state.classSize ?? 1} />}
     </fieldset>
-    {error && <p className="dialog-error" role="alert">{error}</p>}
+    {error && !access && <p className="dialog-error" role="alert">{error}</p>}
+    {access && <Dialog title="Supervisor access" busy={busy} error={error} showHelp={false} helpAvailable={false}
+      initialFocus="input" submitLabel="Class overview"
+      onCancel={() => { setCode(""); setAccess(false); setError(""); }}
+      onSubmit={() => { void send({ type: "supervise", code }); setCode(""); }}>
+      <label className="dialog-field">Supervisor code<input type="password" autoComplete="off" maxLength={64}
+        required value={code} onChange={event => setCode(event.target.value)} /></label>
+      <p>The timer pauses when you enter the class overview. Only submitted answers are kept.</p>
+    </Dialog>}
     {confirm && <Dialog title={confirm === "finish" ? "Finish this session?" : "Discard unsaved changes?"}
       busy={false} error="" showHelp={false} helpAvailable={false} initialFocus="footer button"
       submitLabel={confirm === "finish" ? "Finish session" : "Discard"}

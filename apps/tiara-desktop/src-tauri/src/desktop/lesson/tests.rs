@@ -76,8 +76,9 @@ fn lesson_handles_handover_fault_measurements_grading_and_an_independent_retry()
     let ac = invoke(&current_answer, json!({"type":"select","index":3}))?;
     let solved = invoke(
         &ac,
-        json!({"type":"submit","answer":{"type":"ac","value":10.0/2.0,"phase":360,"unit":"V"}}),
+        json!({"type":"interpret","source":"Submit2(5 [V], 360 [deg])"}),
     )?;
+    assert!(solved["view"]["feedback"].is_null());
     assert!(invoke(&solved, json!({"type":"review","code":"teacher-code"})).is_err());
     let finished = invoke(&solved, json!({"type":"finish"}))?;
     assert_eq!(finished["stage"], "finished");
@@ -97,9 +98,76 @@ fn lesson_handles_handover_fault_measurements_grading_and_an_independent_retry()
         json!({"type":"submit","answer":{"type":"dc","value":2.5,"unit":"V"}}),
     )?;
     assert_eq!(wrong["view"]["feedback"], false);
+    check_class(&wrong, &invoke)?;
     let current = with_workspace(&state, |w| Ok(w.snapshot()))?;
     assert_eq!(current.document_id, original.document_id);
     assert_eq!(current.modified, original.modified);
+    Ok(())
+}
+
+fn check_class(wrong: &Value, invoke: &impl Fn(&Value, Value) -> Result<Value, String>) -> Checked {
+    let program = |source: &str| json!({"type":"interpret","source":source});
+    let draft = invoke(
+        wrong,
+        program("current := V1 / (R1 + R2)\nResult(current [A])"),
+    )?;
+    assert_eq!(
+        draft["interpreted"],
+        json!({"submit":false,"answer":{"type":"dc","value":10.0/2000.0,"unit":"A"}})
+    );
+    assert_eq!(draft["view"]["answer"], wrong["view"]["answer"]);
+    for source in [
+        "Submit(5 [bogus])",
+        "Submit2(5 [V],0 [rad])",
+        "Submit(1 [A]); bad := 1/0",
+        "Submit(current [A])",
+    ] {
+        assert!(invoke(&draft, program(source)).is_err(), "{source}");
+    }
+    let dc = invoke(&draft, program("Submit(V1 / (R1 + R2) [A])"))?;
+    assert_eq!(dc["view"]["feedback"], true);
+    let ac = invoke(&dc, json!({"type":"select","index":3}))?;
+    let preview = invoke(&ac, program("Result2(5000 [mV],0 [rad])"))?;
+    assert!(preview["view"]["answer"].is_null());
+    let solved = invoke(
+        &preview,
+        program("Submit2(V1 * R2 / (R1 + R2) [V],0 [rad])"),
+    )?;
+    assert_eq!(solved["view"]["feedback"], true);
+    assert_eq!(
+        solved["interpreted"]["answer"],
+        preview["interpreted"]["answer"]
+    );
+    let pause = json!({"type":"supervise","code":"teacher-code"});
+    for forbidden in [
+        json!({"type":"supervise","code":"wrong"}),
+        json!({"type":"roster"}),
+        json!({"type":"export","format":"csv"}),
+    ] {
+        assert!(invoke(&solved, forbidden).is_err());
+    }
+    let class = invoke(&solved, pause.clone())?;
+    assert_eq!(class["stage"], "supervisor");
+    let tasks = &class["roster"]["students"][0]["report"]["tasks"];
+    assert_eq!(tasks[2]["attempts"], 2);
+    assert_eq!(tasks[3]["attempts"], 1);
+    assert!(invoke(&class, program("Submit2(1 [V],0 [rad])")).is_err());
+    let enrolled = invoke(&class, json!({"type":"enroll","student":"Grace"}))?;
+    let fresh = invoke(&enrolled, json!({"type":"resume","index":1}))?;
+    assert!(invoke(&solved, pause.clone()).is_err());
+    assert_eq!(fresh["view"]["student"], "Grace");
+    assert!(fresh["roster"].is_null() && fresh["view"]["answer"].is_null());
+    assert!(!fresh.to_string().contains("Ada"));
+    assert!(invoke(&fresh, program("Submit(5 [V])")).is_err());
+    let paused = invoke(&fresh, pause)?;
+    let finalized = invoke(&paused, json!({"type":"finalize","index":0}))?;
+    assert_eq!(finalized["roster"]["students"][0]["status"], "finished");
+    assert_eq!(finalized["roster"]["students"][1]["status"], "paused");
+    assert!(invoke(&finalized, json!({"type":"resume","index":0})).is_err());
+    assert_eq!(
+        invoke(&finalized, json!({"type":"back"}))?["stage"],
+        "author"
+    );
     Ok(())
 }
 

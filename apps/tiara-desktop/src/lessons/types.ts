@@ -21,6 +21,11 @@ export interface Grade
   correct: boolean; answer: Answer | null; expected: Answer; choices: string[]; labels: Record<string, string>;
 }
 export interface Report { title: string; student: string; mode: Mode; earned: number; possible: number; tasks: Grade[] }
+export interface StudentProgress
+{
+  status: "ready" | "paused" | "finished"; elapsed: number; current: number; visited: boolean[]; report: Report;
+}
+export interface Roster { title: string; mode: Mode; students: StudentProgress[]; active: number; exported: boolean }
 export type LessonAction =
   | { type: "open" | "close" | "load" | "browse" | "reset" | "finish" | "back" }
   | { type: "save"; set: TaskSet }
@@ -28,12 +33,21 @@ export type LessonAction =
   | { type: "select"; index: number }
   | { type: "reveal"; index: number; confirm: boolean }
   | { type: "submit"; answer: Answer }
+  | { type: "interpret"; source: string }
+  | { type: "supervise"; code: string }
+  | { type: "roster" }
+  | { type: "enroll"; student: string }
+  | { type: "resume" | "finalize"; index: number }
+  | { type: "export"; format: "csv" | "json" }
   | { type: "review"; code: string };
 
 export interface LessonState
 {
   token: string;
-  stage: "author" | "student" | "finished" | "report";
+  stage: "author" | "student" | "finished" | "report" | "supervisor";
+  roster?: Roster;
+  interpreted?: { answer: Answer; submit: boolean };
+  classSize?: number;
   folder?: string;
   set?: TaskSet;
   picked?: { file: string; versions: number[] };

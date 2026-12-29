@@ -16,6 +16,7 @@ tiara-format-verilog-a.workspace = true
 tiara-format-verilog-ams.workspace = true
 tiara-format-ipr.workspace = true
 tiara-format-exa.workspace = true
+tiara-format-csv.workspace = true
 tiara-format-ini.workspace = true
 tiara-format-analysis-parameters.workspace = true
 tiara-format-tdr.workspace = true

@@ -125,9 +125,11 @@ Choose **Task sets → Open…** in Exam Manager and select
 questions against the [linked draft](examples/training/Divider.tsm).
 The [task set guide](https://github.com/MovGP0/TIARA/wiki/Editor-task-sets)
 explains training feedback, exam handover and the local supervisor report.
-Keep both files in the same folder and with the supervisor. They contain
-the answer key. The report stays in memory until you return to the task
-set or close TIARA.
+Students can [use the Interpreter](https://github.com/MovGP0/TIARA/wiki/Editor-lesson-interpreter)
+to calculate DC and AC answers. Teachers can [switch students and export results](https://github.com/MovGP0/TIARA/wiki/Editor-lesson-supervision)
+on one computer. Keep both example files together and keep graded exercises
+and exports private because they contain the answer key. Export before
+returning to the task set or closing TIARA to keep a copy of the results.
 
 ### Reconcile schematic blocks
 

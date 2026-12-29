@@ -1,0 +1,41 @@
+.lesson-dialog[data-stage="supervisor"] { width: min(1120px, calc(100vw - 32px)); }
+.lesson-dialog .supervisor { grid-template-columns: minmax(230px, 24%) minmax(0, 1fr); }
+.supervisor .lesson-sidebar .lesson-pad { padding-bottom: 12px; }
+.supervisor .lesson-row > input { min-width: 90px; }
+.supervisor .lesson-task-list { max-height: 47vh; }
+.supervisor .lesson-task-list li button
+{
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 6px;
+  padding: 11px 18px;
+}
+.supervisor .lesson-task-list li small { grid-column: 1 / -1; margin: 0; }
+.supervisor .lesson-task-list li button { border-top: 1px solid var(--line); border-bottom: 0; }
+.supervisor .lesson-task-list li:last-child button { border-bottom: 1px solid var(--line); }
+.supervisor-state { font-size: 12px; color: var(--muted); }
+.supervisor-state[data-state="finished"] { color: var(--wire); }
+.supervisor-state[data-state="paused"] { color: var(--warning); }
+.supervisor-detail { grid-template-columns: minmax(0, 1fr); }
+.supervisor-detail h3 { font-size: 17px; }
+.supervisor-detail .lesson-score { margin-left: auto; }
+.supervisor-detail .lesson-table { max-height: 44vh; }
+.supervisor-detail thead { position: sticky; top: 0; }
+.supervisor-detail .lesson-table th:nth-child(-n+3),
+.supervisor-detail .lesson-table td:nth-child(-n+3) { min-width: 100px; }
+.supervisor-detail .lesson-row { font-variant-numeric: tabular-nums; }
+.supervisor-detail .lesson-row + .lesson-row { margin-top: -6px; }
+.supervisor-controls { padding-top: 12px; border-top: 1px solid var(--line); }
+.supervisor-controls small { flex: 1; min-width: 150px; }
+.supervisor-footer small { flex: 1; min-width: 160px; }
+@media (max-width: 990px)
+{
+  .lesson-dialog .supervisor { grid-template-columns: minmax(0, 1fr); }
+  .supervisor .lesson-sidebar .lesson-pad { grid-template-columns: auto minmax(180px, 280px); align-items: center; justify-content: space-between; }
+  .supervisor .lesson-task-list { display: flex; max-height: 140px; }
+  .supervisor .lesson-task-list li { flex: 1; min-width: 180px; }
+  .supervisor .lesson-task-list li button { height: 100%; }
+}
+@media (max-width: 480px)
+{
+  .supervisor .lesson-sidebar .lesson-pad { grid-template-columns: minmax(0, 1fr); }
+}

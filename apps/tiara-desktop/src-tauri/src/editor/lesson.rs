@@ -7,6 +7,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 use tiara_circuit::schematic_document::{Document, Sheet};
+use tiara_core::interpreter::Bindings;
+use tiara_core::lesson::interpreter::{Output, evaluate_bound};
+use tiara_core::lesson::session::class::{Class, Display, Format, Phase, Roster, Teacher};
 use tiara_core::lesson::{Kind, TaskSet, session};
 
 mod files;
@@ -19,6 +22,7 @@ static NEXT_REVISION: AtomicU64 = AtomicU64::new(1);
 pub enum Command {
     Control(Control),
     Student(session::Action),
+    Teacher(Teacher),
 }
 
 #[derive(Deserialize)]
@@ -37,8 +41,11 @@ pub enum Control {
         mode: session::Mode,
         code: String,
     },
-    Review {
-        code: String,
+    Interpret {
+        source: String,
+    },
+    Export {
+        format: Format,
     },
     Back,
     Close,
@@ -47,6 +54,8 @@ pub enum Control {
 #[derive(Serialize)]
 pub struct Reply {
     token: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    interpreted: Option<Output>,
     #[serde(flatten)]
     stage: Stage,
 }
@@ -73,8 +82,13 @@ enum Stage {
         elapsed: u64,
     },
     Report {
+        #[serde(rename = "classSize")]
+        class_size: usize,
         elapsed: u64,
         report: session::Report,
+    },
+    Supervisor {
+        roster: Roster,
     },
 }
 
@@ -127,18 +141,14 @@ impl Circuit {
 }
 
 pub struct Run {
-    session: session::Session,
+    group: Class,
     circuits: Vec<Circuit>,
-    started: Instant,
-    handed_in: Option<u64>,
-    code: String,
-    reviewing: bool,
 }
 
 impl std::fmt::Debug for Run {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Run")
-            .field("started", &self.started)
+            .field("phase", &self.group.phase())
             .finish_non_exhaustive()
     }
 }
@@ -151,52 +161,42 @@ impl Run {
         mode: session::Mode,
         code: String,
     ) -> Result<Self, String> {
-        if !(4..=64).contains(&code.chars().count())
-            || code.chars().any(|c| c.is_control() || c.is_whitespace())
-        {
-            return Err("Choose a supervisor code of 4 to 64 characters without spaces.".into());
-        }
         let documents = set.load(folder)?;
         let circuits = documents
             .iter()
             .zip(&set.tasks)
             .map(|(document, task)| Circuit::new(document, task))
             .collect::<Result<_, _>>()?;
+        let session = session::Session::new(set.clone(), documents, student, mode)?;
         Ok(Self {
-            session: session::Session::new(set.clone(), documents, student, mode)?,
+            group: Class::new(session, code, Instant::now())?,
             circuits,
-            started: Instant::now(),
-            handed_in: None,
-            code,
-            reviewing: false,
         })
     }
 
     fn view(&self) -> Stage {
-        if let Some(elapsed) = self.handed_in {
-            if self.reviewing
-                && let Some(report) = self.session.report()
-            {
-                return Stage::Report { elapsed, report };
+        match self.group.display(Instant::now()) {
+            Display::Student { view, elapsed } => {
+                let circuit = &self.circuits[view.current];
+                Stage::Student {
+                    view,
+                    sheet: Arc::clone(&circuit.sheet),
+                    measurements: circuit.measurements.clone(),
+                    elapsed,
+                }
             }
-            return Stage::Finished { elapsed };
+            Display::Finished { elapsed } => Stage::Finished { elapsed },
+            Display::Report {
+                elapsed,
+                report,
+                count,
+            } => Stage::Report {
+                elapsed,
+                report,
+                class_size: count,
+            },
+            Display::Supervisor(roster) => Stage::Supervisor { roster },
         }
-        let circuit = &self.circuits[self.session.current()];
-        Stage::Student {
-            view: self.session.view(),
-            sheet: Arc::clone(&circuit.sheet),
-            measurements: circuit.measurements.clone(),
-            elapsed: self.started.elapsed().as_secs(),
-        }
-    }
-
-    fn submit(&mut self, action: session::Action) -> Result<(), String> {
-        let finish = matches!(action, session::Action::Finish);
-        self.session.apply(action)?;
-        if finish {
-            self.handed_in = Some(self.started.elapsed().as_secs());
-        }
-        Ok(())
     }
 }
 
@@ -211,9 +211,18 @@ pub enum Prepared {
         bytes: Vec<u8>,
     },
     Start(TaskSet, Box<Run>),
+    Interpreted(Output),
+    Export {
+        format: Format,
+        path: PathBuf,
+    },
 }
 
 impl Prepared {
+    pub(crate) fn interpret(source: &str, ac: bool, bindings: &Bindings) -> Result<Self, String> {
+        evaluate_bound(source, ac, bindings).map(Self::Interpreted)
+    }
+
     pub(crate) fn prepare(
         command: Command,
         folder: Option<&Path>,
@@ -224,6 +233,8 @@ impl Prepared {
         match command {
             Command::Control(Control::Browse) => files::pick(folder, path()?),
             Command::Control(Control::Load) => files::load(path()?),
+            Command::Control(Control::Export { format }) => files::export(format, path()?),
+            Command::Control(Control::Interpret { .. }) => Err(STALE.into()),
             Command::Control(Control::Save { set }) => files::save(set, base()?, path()?),
             Command::Control(Control::Start {
                 set,
@@ -255,12 +266,21 @@ impl Classroom {
                     | Control::Start { .. }
                     | Control::Close,
                 ),
-            ) => Ok(()),
-            (Some(run), Command::Student(_)) if run.handed_in.is_none() => Ok(()),
-            (Some(run), Command::Control(Control::Review { .. })) if run.handed_in.is_some() => {
+            )
+            | (Some(_), Command::Teacher(_)) => Ok(()),
+            (Some(run), Command::Student(_) | Command::Control(Control::Interpret { .. }))
+                if run.group.phase() == Phase::Student =>
+            {
                 Ok(())
             }
-            (Some(run), Command::Control(Control::Back | Control::Close)) if run.reviewing => {
+            (Some(run), Command::Control(Control::Export { .. }))
+                if run.group.phase() == Phase::Supervisor =>
+            {
+                Ok(())
+            }
+            (Some(run), Command::Control(Control::Back | Control::Close))
+                if run.group.can_end() =>
+            {
                 Ok(())
             }
             _ => Err("That action is unavailable during this exercise.".into()),
@@ -296,14 +316,34 @@ impl Classroom {
                 self.run = Some(*run);
             }
             Prepared::Immediate(Command::Student(action)) => {
-                self.run.as_mut().ok_or(STALE)?.submit(action)?;
+                self.run
+                    .as_mut()
+                    .ok_or(STALE)?
+                    .group
+                    .student(action, Instant::now())?;
             }
-            Prepared::Immediate(Command::Control(Control::Review { code })) => {
-                let run = self.run.as_mut().ok_or(STALE)?;
-                if run.code != code {
-                    return Err("Incorrect supervisor code.".into());
+            Prepared::Immediate(Command::Teacher(action)) => {
+                self.run
+                    .as_mut()
+                    .ok_or(STALE)?
+                    .group
+                    .teacher(action, Instant::now())?;
+            }
+            Prepared::Export { format, path } => {
+                let group = &mut self.run.as_mut().ok_or(STALE)?.group;
+                let bytes = group.export(format)?;
+                tiara_formats::atomic_file::write(&path, &bytes).map_err(|why| why.to_string())?;
+                group.mark_exported();
+            }
+            Prepared::Interpreted(output) => {
+                if output.submit {
+                    self.run.as_mut().ok_or(STALE)?.group.student(
+                        session::Action::Submit {
+                            answer: output.answer,
+                        },
+                        Instant::now(),
+                    )?;
                 }
-                run.reviewing = true;
             }
             Prepared::Immediate(Command::Control(Control::Back)) => self.run = None,
             Prepared::Immediate(_) => return Err(STALE.into()),
@@ -327,6 +367,7 @@ impl Classroom {
         );
         Reply {
             token: self.token.clone(),
+            interpreted: None,
             stage,
         }
     }
@@ -360,6 +401,19 @@ impl Workspace {
         Ok(classroom.folder.clone())
     }
 
+    pub(crate) fn lesson_inputs(
+        &self,
+        owner: &str,
+        token: Option<&str>,
+    ) -> Result<(bool, Bindings), String> {
+        self.check_lesson_owner(owner)?;
+        let room = self.active().lesson.as_ref().ok_or(STALE)?;
+        if token != Some(room.token.as_str()) {
+            return Err(STALE.into());
+        }
+        room.run.as_ref().ok_or(STALE)?.group.inputs()
+    }
+
     pub(crate) fn finish_lesson_action(
         &mut self,
         owner: &str,
@@ -367,7 +421,7 @@ impl Workspace {
         prepared: Prepared,
     ) -> Result<Option<Reply>, String> {
         self.check_lesson_owner(owner)?;
-        if let Prepared::Save { path, .. } = &prepared {
+        if let Prepared::Save { path, .. } | Prepared::Export { path, .. } = &prepared {
             self.protect_output_path(path)?;
         }
         let slot = &mut self.active_mut().lesson;
@@ -389,8 +443,14 @@ impl Workspace {
             *slot = None;
             return Ok(None);
         }
+        let interpreted = match &prepared {
+            Prepared::Interpreted(output) => Some(output.clone()),
+            _ => None,
+        };
         let picked = classroom.apply(prepared)?;
-        Ok(Some(classroom.reply(picked)))
+        let mut reply = classroom.reply(picked);
+        reply.interpreted = interpreted;
+        Ok(Some(reply))
     }
 }
 

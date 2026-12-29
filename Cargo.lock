@@ -8746,6 +8746,7 @@ dependencies = [
  "tiara-format-altium-archive",
  "tiara-format-altium-schematic",
  "tiara-format-analysis-parameters",
+ "tiara-format-csv",
  "tiara-format-dgb",
  "tiara-format-dsg",
  "tiara-format-exa",

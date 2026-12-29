@@ -43,7 +43,30 @@ function describe(answer: Answer | null, task: Grade)
 
 const points = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 
-export function Results({ report, elapsed, send }: { report: Report; elapsed: number; send: Send })
+export function GradeTable({ report }: { report: Report })
+{
+  const { tasks } = report;
+  return (
+    <div className="lesson-table" tabIndex={0}>
+      <table aria-label="Task results">
+        <thead><tr><th>Task</th><th>Last answer</th><th>Expected</th><th>Attempts</th><th>Hints</th><th>Penalty</th><th>Score</th></tr></thead>
+        <tbody>{tasks.map((task, index) => <tr key={index}>
+          <th scope="row">{index + 1}. {task.name}</th>
+          <td>{describe(task.answer, task)}
+            {task.answer && <small className={task.correct ? "lesson-correct" : "lesson-cost"}>
+              {task.correct ? "Correct" : "Incorrect"}
+            </small>}
+          </td>
+          <td>{describe(task.expected, task)}</td>
+          <td>{task.attempts}</td><td>{task.hints}</td><td>{task.penalty}%</td>
+          <td><strong>{points.format(task.earned)} / {task.points}</strong></td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
+
+export function Results({ report, elapsed, send, classSize }: { report: Report; elapsed: number; send: Send; classSize: number })
 {
   const { title, mode, student, earned, possible, tasks } = report;
   return <>
@@ -56,26 +79,12 @@ export function Results({ report, elapsed, send }: { report: Report; elapsed: nu
         <span className="lesson-muted">· {duration(elapsed)}</span>
         <strong className="lesson-score">{points.format(earned)} / {possible} points</strong>
       </div>
-      <div className="lesson-table" tabIndex={0}>
-        <table aria-label="Task results">
-          <thead><tr><th>Task</th><th>Last answer</th><th>Expected</th><th>Attempts</th><th>Hints</th><th>Penalty</th><th>Score</th></tr></thead>
-          <tbody>{tasks.map((task, index) => <tr key={index}>
-            <th scope="row">{index + 1}. {task.name}</th>
-            <td>{describe(task.answer, task)}
-              {task.answer && <small className={task.correct ? "lesson-correct" : "lesson-cost"}>
-                {task.correct ? "Correct" : "Incorrect"}
-              </small>}
-            </td>
-            <td>{describe(task.expected, task)}</td>
-            <td>{task.attempts}</td><td>{task.hints}</td><td>{task.penalty}%</td>
-            <td><strong>{points.format(task.earned)} / {task.points}</strong></td>
-          </tr>)}</tbody>
-        </table>
-      </div>
+      <GradeTable report={report} />
     </div>
-    <footer><small>Returning to the task set dismisses this local report.</small>
+    <footer><small>Export results from the class overview before ending the class.</small>
       <span className="toolbar-spacer" />
-      <button className="primary" data-lesson-focus onClick={() => send({ type: "back" })}>Back to task set</button>
+      <button className="primary" data-lesson-focus onClick={() => send({ type: "roster" })}>Class overview</button>
+      {classSize === 1 && <button onClick={() => send({ type: "back" })}>Back to task set</button>}
     </footer>
   </>;
 }

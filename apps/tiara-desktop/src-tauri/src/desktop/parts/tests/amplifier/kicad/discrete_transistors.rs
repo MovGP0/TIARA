@@ -1,3 +1,4 @@
+mod avalanche;
 mod darlington;
 mod digital;
 mod dual;
@@ -66,7 +67,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 89)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 206)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -75,6 +76,8 @@ fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String>
         },
     )
 }
+
+pub(super) use avalanche::is_avalanche;
 
 pub(super) fn is_dual(name: &str) -> bool {
     dual::parent(name).is_some() || matches!(name, "MAT02" | "SSM2210" | "SSM2220")
@@ -152,6 +155,7 @@ fn check(component: &Component, name: &str) {
         "BCP53" | "PBSS301PZ" | "PZT3906" => ("Q_PNP", "BCEC"),
         "BCP56" | "PZT3904" => ("Q_NPN", "BCEC"),
         "BC557" => ("Q_PNP", "CBE"),
+        _ if is_avalanche(name) => ("Q_NMOS", "SSSGD"),
         "DMP3099L" => ("Q_PMOS", "GSD"),
         "BC547" => ("Q_NPN", "CBE"),
         "2N7002" => ("Q_NMOS", "GSD"),
@@ -302,8 +306,9 @@ fn check_mosfet(component: &Component, name: &str, polarity: i32) {
     assert_eq!(*forward, polarity * drain, "{name} body diode");
     assert!(
         lines.iter().any(|line| {
-            matches!(**line, [from, to]
-                if from[1] == apex[1]
+            matches!(*line, [from, to, rest @ ..]
+                if avalanche::valid_hook(name, *to, rest)
+                    && from[1] == apex[1]
                     && to[1] == apex[1]
                     && from[0].min(to[0]) < apex[0]
                     && from[0].max(to[0]) > apex[0])
@@ -340,7 +345,12 @@ fn check_gate_and_source(component: &Component, name: &str, lines: &[&[Point]]) 
         lines
             .iter()
             .any(|line| matches!(**line, [lead, _, bend, gate]
-        if lead == start("G") && bend[1] == inner && gate == [0, inner] && bend[0] < gate[0])),
+        if lead == start("G") && bend[1] == inner &&
+            if is_avalanche(name) {
+                gate[0] == bend[0] && gate[1].signum() == -inner.signum() && (1_460_000..inner.abs()).contains(&gate[1].abs())
+            } else {
+                gate == [0, inner] && bend[0] < gate[0]
+            })),
         "{name} gate enters at the source end"
     );
     assert!(

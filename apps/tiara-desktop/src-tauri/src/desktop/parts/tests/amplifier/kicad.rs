@@ -275,6 +275,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         "W5100" | "W5500" | "W5100S-L" | "W5100S-Q" | "W6100-L" | "W6100-Q" => {
             return ethernet::wiznet::connected_pads(name);
         }
+        _ if discrete_transistors::is_avalanche(name) => return &[&["1", "2", "3"]],
         "320S14-U" => return &[&["4", "11"]],
         "EA_DOGL128X-6" | "EA_DOGM128X-6" => return &[&["26", "33"]],
         "OLED-128O064D" => return &[&["1", "30"]],

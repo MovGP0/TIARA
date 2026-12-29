@@ -214,8 +214,44 @@
 					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 0.025) (xy -5.575 3.275) (xy -1.735 3.275) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 0.025) (xy -5.575 0.025)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "4P2C"
-				(at -3.175 1.27 0)
+				(at -3.175 -1.675 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -733,8 +769,44 @@
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 0.025) (xy -5.575 3.275) (xy -1.735 3.275) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 0.025) (xy -5.575 0.025)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "4P2C"
-				(at -3.175 1.27 0)
+				(at -3.175 -1.675 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -1108,8 +1180,68 @@
 					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 0.025) (xy -5.575 3.275) (xy -1.735 3.275) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 0.025) (xy -5.575 0.025)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 2.625) (xy -5.095 2.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.675) (xy -5.095 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "4P4C"
-				(at -3.175 1.27 0)
+				(at -3.175 -1.675 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -1771,8 +1903,68 @@
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 0.025) (xy -5.575 3.275) (xy -1.735 3.275) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 0.025) (xy -5.575 0.025)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 2.625) (xy -5.095 2.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.675) (xy -5.095 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "4P4C"
-				(at -3.175 1.27 0)
+				(at -3.175 -1.675 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -2242,8 +2434,44 @@
 					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 -0.625) (xy -5.575 3.925) (xy -1.735 3.925) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 -0.625) (xy -5.575 -0.625)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "6P2C"
-				(at -3.175 1.27 0)
+				(at -3.175 -2.325 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -2833,8 +3061,44 @@
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 -0.625) (xy -5.575 3.925) (xy -1.735 3.925) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 -0.625) (xy -5.575 -0.625)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "6P2C"
-				(at -3.175 1.27 0)
+				(at -3.175 -2.325 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -3232,8 +3496,68 @@
 					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 -0.625) (xy -5.575 3.925) (xy -1.735 3.925) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 -0.625) (xy -5.575 -0.625)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 2.625) (xy -5.095 2.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.675) (xy -5.095 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "6P4C"
-				(at -3.175 1.27 0)
+				(at -3.175 -2.325 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -3967,8 +4291,68 @@
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 -0.625) (xy -5.575 3.925) (xy -1.735 3.925) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 -0.625) (xy -5.575 -0.625)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 2.625) (xy -5.095 2.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.675) (xy -5.095 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "6P4C"
-				(at -3.175 1.27 0)
+				(at -3.175 -2.325 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -4510,8 +4894,92 @@
 					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 -0.625) (xy -5.575 3.925) (xy -1.735 3.925) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 -0.625) (xy -5.575 -0.625)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 3.275) (xy -5.095 3.275)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 2.625) (xy -5.095 2.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.675) (xy -5.095 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.025) (xy -5.095 0.025)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "6P6C"
-				(at -3.175 1.27 0)
+				(at -3.175 -2.325 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -5389,8 +5857,92 @@
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 -0.625) (xy -5.575 3.925) (xy -1.735 3.925) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 -0.625) (xy -5.575 -0.625)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 3.275) (xy -5.095 3.275)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 2.625) (xy -5.095 2.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.675) (xy -5.095 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.025) (xy -5.095 0.025)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "6P6C"
-				(at -3.175 1.27 0)
+				(at -3.175 -2.325 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -6028,8 +6580,68 @@
 					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 -1.275) (xy -5.575 4.575) (xy -1.735 4.575) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 -1.275) (xy -5.575 -1.275)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 2.625) (xy -5.095 2.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.675) (xy -5.095 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "8P4C"
-				(at -3.175 1.27 0)
+				(at -3.175 -2.975 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -6835,8 +7447,68 @@
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 -1.275) (xy -5.575 4.575) (xy -1.735 4.575) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 -1.275) (xy -5.575 -1.275)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 2.625) (xy -5.095 2.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.675) (xy -5.095 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "8P4C"
-				(at -3.175 1.27 0)
+				(at -3.175 -2.975 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -7438,8 +8110,116 @@
 					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 -1.275) (xy -5.575 4.575) (xy -1.735 4.575) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 -1.275) (xy -5.575 -1.275)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 3.925) (xy -5.095 3.925)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 3.275) (xy -5.095 3.275)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 2.625) (xy -5.095 2.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.675) (xy -5.095 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.025) (xy -5.095 0.025)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 -0.625) (xy -5.095 -0.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "8P8C"
-				(at -3.175 1.27 0)
+				(at -3.175 -2.975 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -8551,8 +9331,116 @@
 					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 -1.275) (xy -5.575 4.575) (xy -1.735 4.575) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 -1.275) (xy -5.575 -1.275)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 3.925) (xy -5.095 3.925)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 3.275) (xy -5.095 3.275)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 2.625) (xy -5.095 2.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.675) (xy -5.095 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.025) (xy -5.095 0.025)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 -0.625) (xy -5.095 -0.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "8P8C"
-				(at -3.175 1.27 0)
+				(at -3.175 -2.975 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -10198,8 +11086,116 @@
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 -1.275) (xy -5.575 4.575) (xy -1.735 4.575) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 -1.275) (xy -5.575 -1.275)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 3.925) (xy -5.095 3.925)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 3.275) (xy -5.095 3.275)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 2.625) (xy -5.095 2.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.675) (xy -5.095 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.025) (xy -5.095 0.025)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 -0.625) (xy -5.095 -0.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "8P8C"
-				(at -3.175 1.27 0)
+				(at -3.175 -2.975 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -12105,8 +13101,116 @@
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 -1.275) (xy -5.575 4.575) (xy -1.735 4.575) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 -1.275) (xy -5.575 -1.275)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 3.925) (xy -5.095 3.925)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 3.275) (xy -5.095 3.275)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 2.625) (xy -5.095 2.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.675) (xy -5.095 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.025) (xy -5.095 0.025)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 -0.625) (xy -5.095 -0.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "8P8C"
-				(at -3.175 1.27 0)
+				(at -3.175 -2.975 0)
 				(effects
 					(font
 						(size 1.016 1.016)
@@ -13694,8 +14798,116 @@
 					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy -5.575 -1.275) (xy -5.575 4.575) (xy -1.735 4.575) (xy -1.735 2.85) (xy -1.255 2.85) (xy -1.255 2.37) (xy -0.775 2.37) (xy -0.775 0.93) (xy -1.255 0.93) (xy -1.255 0.45) (xy -1.735 0.45) (xy -1.735 -1.275) (xy -5.575 -1.275)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 3.925) (xy -5.095 3.925)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 3.275) (xy -5.095 3.275)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 2.625) (xy -5.095 2.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.975) (xy -5.095 1.975)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 1.325) (xy -5.095 1.325)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.675) (xy -5.095 0.675)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 0.025) (xy -5.095 0.025)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.575 -0.625) (xy -5.095 -0.625)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(text "8P8C"
-				(at -3.175 1.27 0)
+				(at -3.175 -2.975 0)
 				(effects
 					(font
 						(size 1.016 1.016)

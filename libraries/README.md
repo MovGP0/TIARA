@@ -13,6 +13,10 @@ These data files retain their upstream licences independently of the TIARA appli
 
 The DVI-D and DVI-I dual-link symbols show the same numbered connector face in Standard and IEC 60617. Use the blade to orient the drawing. DVI-I has four extra analogue contacts around the blade. Pin 8 carries VSYNC on DVI-I and has no electrical connection on DVI-D. The IEC drawing uses open arcs for socket contacts and a separate ring for the shell. The face is a visual aid. Only the terminals at the edge connect to wires.
 
+## Modular jacks
+
+Choose **IEC 60617** to see a miniature socket with its latch on the right. The caption gives the number of positions and contacts. For example, 6P4C has six positions and four contacts. The inset illustrates the contact count. For RJ variants, especially RJ38 and RJ48, use the part datasheet to map the numbered terminals to the physical positions. The shield and any LED terminals remain separate.
+
 ## CERN I²C buffers and UART bridge
 
 **Check existing PCA9515 schematics before refreshing the library.** Pin 8 was incorrectly labelled GND. Connect it to VCC and keep pin 4 on ground. Leave pin 1 unconnected. Verify the nets and rerun ERC. [NXP PCA9515 pin table](https://www.nxp.com/docs/en/data-sheet/PCA9515.pdf#page=3)

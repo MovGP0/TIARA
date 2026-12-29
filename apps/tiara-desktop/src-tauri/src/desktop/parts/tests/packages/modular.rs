@@ -31,13 +31,60 @@ fn terminal(body: &Drawing, number: &str, position: [i32; 2], angle: i32) -> Res
     Ok(())
 }
 
-fn jack(body: &Drawing, unit: u16, positions: i32, count: i32, shield: bool) -> Result<(), String> {
-    let label = format!("{positions}P{count}C");
+// The inset faces the viewer with the latch on the right. Empty positions
+// occupy the same pitch as contacts, even on a partially populated jack.
+fn check_face(body: &Drawing, positions: i32, count: i32) {
+    const CENTER: i32 = 1_650_000;
+    const HALF_PITCH: i32 = 325_000;
+    const WALL: i32 = -5_575_000;
+    let top = CENTER + (positions + 1) * HALF_PITCH;
+    let bottom = 2 * CENTER - top;
+    assert!(line(
+        body,
+        &[
+            [WALL, bottom],
+            [WALL, top],
+            [-1_735_000, top],
+            [-1_735_000, 2_850_000],
+            [-1_255_000, 2_850_000],
+            [-1_255_000, 2_370_000],
+            [-775_000, 2_370_000],
+            [-775_000, 930_000],
+            [-1_255_000, 930_000],
+            [-1_255_000, 450_000],
+            [-1_735_000, 450_000],
+            [-1_735_000, bottom],
+            [WALL, bottom],
+        ]
+    ));
     let art = &body.artwork.graphics;
+    let mut strokes = art.iter().filter(|g| {
+        matches!(&g.geometry, Geometry::Polyline { points }
+        if matches!(points.as_slice(), [[WALL, _], _]))
+    });
+    assert_eq!(i32::try_from(strokes.clone().count()), Ok(count));
+    assert!(strokes.all(|g| g.stroke.width_nm == 254_000));
+    let caption = format!("{positions}P{count}C");
     assert!(
         art.iter()
-            .any(|g| matches!(&g.geometry,Geometry::Text{label:t} if t.value==label))
+            .any(|g| matches!(&g.geometry, Geometry::Text { label }
+        if label.value == caption && label.at == [-3_175_000, bottom - 1_700_000]
+            && label.size_nm == [1_016_000; 2] && label.justify.is_empty()))
     );
+    for slot in 0..positions {
+        let offset = 2 * slot + 1 - positions;
+        let y = CENTER + offset * HALF_PITCH;
+        assert_eq!(
+            line(body, &[[WALL, y], [WALL + 480_000, y]]),
+            offset.abs() < count,
+            "{positions}P{count}C slot {slot}"
+        );
+    }
+}
+
+fn jack(body: &Drawing, unit: u16, positions: i32, count: i32, shield: bool) -> Result<(), String> {
+    check_face(body, positions, count);
+    let art = &body.artwork.graphics;
     assert_eq!(
         i32::try_from(
             art.iter()

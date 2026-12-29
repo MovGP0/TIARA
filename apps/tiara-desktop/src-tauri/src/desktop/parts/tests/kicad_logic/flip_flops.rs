@@ -14,6 +14,7 @@ fn package(name: &str) -> Option<(&'static str, &'static str)> {
             "C ~S ~R J VCC C ~S ~R J ~Q Q K GND ~Q Q K",
             "1111322222223111",
         ),
+        "74LS78" => ("C ~S J VCC ~R ~S K Q ~Q J GND ~Q Q K", "11131222223111"),
         "74LS107" => ("J ~Q Q K Q ~Q GND J C ~R K C ~R VCC", "11112232222113"),
         "74LS109" => (
             "~R J ~K C ~S Q ~Q GND ~Q Q ~S C ~K J ~R VCC",
@@ -42,7 +43,7 @@ pub(super) fn check(body: &Drawing, name: &str, unit: u16) {
     assert_eq!(pads.split_whitespace().count(), units.len());
     let falling = matches!(
         name,
-        "74LS73" | "74LS76" | "74LS107" | "74LS112" | "74LS113" | "74LS114"
+        "74LS73" | "74LS76" | "74LS78" | "74LS107" | "74LS112" | "74LS113" | "74LS114"
     );
     let iec = body.style_name == "IEC 60617";
     let mut count = 0;
@@ -75,6 +76,31 @@ pub(super) fn check(body: &Drawing, name: &str, unit: u16) {
             _ => "line",
         };
         assert_eq!(pin.shape, shape, "{name} pad {number}");
+        if matches!(name, "74LS78" | "74LS114") {
+            let at = match expected {
+                "C" => [-3, 0],
+                "J" => [-3, 1],
+                "K" => [-3, -1],
+                "~S" => [0, 3],
+                "~R" => [0, -3],
+                "Q" => [3, 1],
+                "~Q" => [3, -1],
+                "GND" => [0, -4],
+                "VCC" => [0, 4],
+                _ => panic!("unexpected JK terminal {expected}"),
+            };
+            assert_eq!(
+                pin.position_nm,
+                at.map(|v| v * 2_540_000),
+                "{name} pad {number}"
+            );
+            if shape.starts_with("inverted") {
+                assert!(
+                    pin.length_nm >= 4_064_000,
+                    "{name} pad {number} number clearance"
+                );
+            }
+        }
         if iec && role == "input" {
             let mark = match label {
                 "D" => "1D",
@@ -89,8 +115,16 @@ pub(super) fn check(body: &Drawing, name: &str, unit: u16) {
         }
     }
     assert_eq!(body.pins.len(), count);
-    if name == "74LS114" && unit == 2 && iec {
-        assert!(has_mark(body, "C1 (13)") && has_mark(body, "R (1)"));
+    if unit == 2 {
+        let (clock, clear) = match (name, iec) {
+            ("74LS78", false) => ("C (1)", "~{R} (5)"),
+            ("74LS78", true) => ("C1 (1)", "R (5)"),
+            ("74LS114", false) => ("C (13)", "~{R} (1)"),
+            ("74LS114", true) => ("C1 (13)", "R (1)"),
+            _ => return,
+        };
+        assert!(has_mark(body, clock), "{name} missing {clock}");
+        assert!(has_mark(body, clear), "{name} missing {clear}");
     }
 }
 

@@ -5,6 +5,7 @@ mod counters;
 mod decoder_pinouts;
 mod decoders;
 mod flip_flops;
+mod gate_metadata;
 mod gate_pinouts;
 mod gates;
 mod interfaces;
@@ -34,7 +35,7 @@ use tiara_circuit::{library_symbol, schematic_document::Point};
 use tiara_parts::drawing::{Drawing, Geometry};
 
 const REVIEWED_LIBRARIES: &[(&str, usize)] = &[
-    ("74xx", 273),
+    ("74xx", 274),
     ("74xx_IEEE", 179),
     ("74xGxx", 174),
     ("4xxx", 52),

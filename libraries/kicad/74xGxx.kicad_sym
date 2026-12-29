@@ -48,7 +48,7 @@
 				)
 			)
 		)
-		(property "Description" "Single NAND Gate, Low-Voltage CMOS"
+		(property "Description" "Single 2-input NAND gate, CMOS-level inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59,7 +59,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NAND LVC CMOS"
+		(property "ki_keywords" "Single Gate NAND AHC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -129,7 +129,7 @@
 				)
 			)
 		)
-		(property "Description" "Single NOR Gate, Low-Voltage CMOS"
+		(property "Description" "Single 2-input NOR gate, CMOS-level inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -140,7 +140,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOR LVC CMOS"
+		(property "ki_keywords" "Single Gate NOR AHC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -210,7 +210,7 @@
 				)
 			)
 		)
-		(property "Description" "Single NOT Gate, Low-Voltage CMOS"
+		(property "Description" "Single NOT gate, CMOS-level input"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -221,7 +221,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOT LVC CMOS"
+		(property "ki_keywords" "Single Gate NOT AHC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -291,7 +291,7 @@
 				)
 			)
 		)
-		(property "Description" "Single AND Gate, Low-Voltage CMOS"
+		(property "Description" "Single 2-input AND gate, CMOS-level inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -302,7 +302,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate AND LVC CMOS"
+		(property "ki_keywords" "Single Gate AND AHC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -616,7 +616,7 @@
 				)
 			)
 		)
-		(property "Description" "Single OR Gate, Low-Voltage CMOS"
+		(property "Description" "Single 2-input OR gate, CMOS-level inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -627,7 +627,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate OR LVC CMOS"
+		(property "ki_keywords" "Single Gate OR AHC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1023,7 +1023,7 @@
 				)
 			)
 		)
-		(property "Description" "Single XOR Gate, Low-Voltage CMOS"
+		(property "Description" "Single 2-input XOR gate, CMOS-level inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1034,7 +1034,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate XOR LVC CMOS"
+		(property "ki_keywords" "Single Gate XOR AHC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1104,7 +1104,7 @@
 				)
 			)
 		)
-		(property "Description" "74AHC1G04, Single NOT Gate, Low-Voltage CMOS"
+		(property "Description" "Single unbuffered inverter, AHC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1115,7 +1115,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOT LVC CMOS"
+		(property "ki_keywords" "single inverter NOT unbuffered AHC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1185,7 +1185,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual NAND Gate, High-speed Si-gate CMOS"
+		(property "Description" "Dual 2-input NAND gate, CMOS-level inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1196,7 +1196,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual Gate NAND LVC CMOS"
+		(property "ki_keywords" "Dual Gate NAND AHC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1266,7 +1266,7 @@
 				)
 			)
 		)
-		(property "Description" "Single NAND Gate, Low-Voltage CMOS"
+		(property "Description" "Single 2-input NAND gate, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1277,7 +1277,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NAND LVC CMOS"
+		(property "ki_keywords" "Single Gate NAND AHCT CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1347,7 +1347,7 @@
 				)
 			)
 		)
-		(property "Description" "Single NOR Gate, Low-Voltage CMOS"
+		(property "Description" "Single 2-input NOR gate, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1358,7 +1358,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOR LVC CMOS"
+		(property "ki_keywords" "Single Gate NOR AHCT CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1428,7 +1428,7 @@
 				)
 			)
 		)
-		(property "Description" "Single NOT Gate, Low-Voltage CMOS"
+		(property "Description" "Single NOT gate, TTL-compatible input"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1439,7 +1439,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOT LVC CMOS"
+		(property "ki_keywords" "Single Gate NOT AHCT CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1509,7 +1509,7 @@
 				)
 			)
 		)
-		(property "Description" "Single AND Gate, Low-Voltage CMOS"
+		(property "Description" "Single 2-input AND gate, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1520,7 +1520,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate AND LVC CMOS"
+		(property "ki_keywords" "Single Gate AND AHCT CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1834,7 +1834,7 @@
 				)
 			)
 		)
-		(property "Description" "Single OR Gate, Low-Voltage CMOS"
+		(property "Description" "Single 2-input OR gate, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1845,7 +1845,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate OR LVC CMOS"
+		(property "ki_keywords" "Single Gate OR AHCT CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1915,7 +1915,7 @@
 				)
 			)
 		)
-		(property "Description" "Single XOR Gate, Low-Voltage CMOS"
+		(property "Description" "Single 2-input XOR gate, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1926,7 +1926,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate XOR LVC CMOS"
+		(property "ki_keywords" "Single Gate XOR AHCT CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2077,7 +2077,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual NAND Gate, TTL input High-speed Si-gate CMOS"
+		(property "Description" "Dual 2-input NAND gate, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2088,7 +2088,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual Gate NAND LVC CMOS"
+		(property "ki_keywords" "Dual Gate NAND AHCT CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2169,7 +2169,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NAND LVC CMOS"
+		(property "ki_keywords" "Single Gate NAND AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2250,7 +2250,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOR LVC CMOS"
+		(property "ki_keywords" "Single Gate NOR AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2331,7 +2331,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOT LVC CMOS"
+		(property "ki_keywords" "Single Gate NOT AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2574,7 +2574,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate AND LVC CMOS"
+		(property "ki_keywords" "Single Gate AND AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3224,7 +3224,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate OR LVC CMOS"
+		(property "ki_keywords" "Single Gate OR AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3985,7 +3985,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate XOR LVC CMOS"
+		(property "ki_keywords" "Single Gate XOR AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4055,7 +4055,7 @@
 				)
 			)
 		)
-		(property "Description" "74AUC1G04, Single NOT Gate, Low-Voltage CMOS"
+		(property "Description" "Single unbuffered inverter, AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4066,7 +4066,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOT LVC CMOS"
+		(property "ki_keywords" "single inverter NOT unbuffered AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4147,7 +4147,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual Gate NAND LVC CMOS"
+		(property "ki_keywords" "Dual Gate NAND AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4228,7 +4228,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual Gate NOR LVC CMOS"
+		(property "ki_keywords" "Dual Gate NOR AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4309,7 +4309,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual Gate NOT LVC CMOS"
+		(property "ki_keywords" "Dual Gate NOT AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4552,7 +4552,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual Gate AND LVC CMOS"
+		(property "ki_keywords" "Dual Gate AND AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4957,7 +4957,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual Gate OR LVC CMOS"
+		(property "ki_keywords" "Dual Gate OR AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5038,7 +5038,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual Buffer LVC CMOS"
+		(property "ki_keywords" "Dual Buffer AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5443,7 +5443,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual Gate XOR LVC CMOS"
+		(property "ki_keywords" "Dual Gate XOR AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5513,7 +5513,7 @@
 				)
 			)
 		)
-		(property "Description" "74AUC2G04, Dual NOT Gate, Low-Voltage CMOS"
+		(property "Description" "Dual unbuffered inverter, AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5524,7 +5524,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual Gate NOT LVC CMOS"
+		(property "ki_keywords" "dual inverter NOT unbuffered AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5605,7 +5605,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NAND LVC CMOS"
+		(property "ki_keywords" "Single Gate NAND AUP CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5686,7 +5686,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOR LVC CMOS"
+		(property "ki_keywords" "Single Gate NOR AUP CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5767,7 +5767,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOT LVC CMOS"
+		(property "ki_keywords" "Single Gate NOT AUP CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6010,7 +6010,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate AND LVC CMOS"
+		(property "ki_keywords" "Single Gate AND AUP CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6498,7 +6498,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate OR LVC CMOS"
+		(property "ki_keywords" "Single Gate OR AUP CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6579,7 +6579,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate Buff LVC CMOS"
+		(property "ki_keywords" "Single Gate Buff AUP CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7297,7 +7297,7 @@
 				)
 			)
 		)
-		(property "Description" "74AUP1G04, Single NOT Gate, Low-Voltage CMOS"
+		(property "Description" "Single unbuffered inverter, AUP CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7308,7 +7308,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOT LVC CMOS"
+		(property "ki_keywords" "single inverter NOT unbuffered AUP CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23125,7 +23125,7 @@
 				)
 			)
 		)
-		(property "Description" "74LVC1G04, Single NOT Gate, Low-Voltage CMOS"
+		(property "Description" "Single unbuffered inverter, LVC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23136,7 +23136,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOT LVC CMOS"
+		(property "ki_keywords" "single inverter NOT unbuffered LVC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23211,7 +23211,7 @@
 				)
 			)
 		)
-		(property "Description" "Single Inverter Gate, SOT-553"
+		(property "Description" "Single unbuffered inverter, LVC CMOS, SOT-553"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23222,7 +23222,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "inverter cmos"
+		(property "ki_keywords" "single inverter NOT unbuffered LVC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33818,7 +33818,7 @@
 				)
 			)
 		)
-		(property "Description" "74LVC2G04, Dual NOT Gate, Low-Voltage CMOS"
+		(property "Description" "Dual unbuffered inverter, LVC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33829,7 +33829,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual Gate NOT LVC CMOS"
+		(property "ki_keywords" "dual inverter NOT unbuffered LVC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37301,7 +37301,7 @@
 				)
 			)
 		)
-		(property "Description" "74LVC3G04, Triple NOT Gate, Low-Voltage CMOS"
+		(property "Description" "Triple unbuffered inverter, LVC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37312,7 +37312,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Triple Gate NOT LVC CMOS"
+		(property "ki_keywords" "triple inverter NOT unbuffered LVC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37964,7 +37964,7 @@
 				)
 			)
 		)
-		(property "Description" "High-Speed Logic Inverter, SOT-353"
+		(property "Description" "Single unbuffered inverter, TinyLogic ULP-A CMOS, SOT-353"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37975,7 +37975,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "inverter"
+		(property "ki_keywords" "single inverter NOT unbuffered TinyLogic ULP-A CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

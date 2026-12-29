@@ -2,6 +2,7 @@ mod darlington;
 mod digital;
 mod dual;
 mod networks;
+mod special;
 
 use tiara_parts::{
     Component, Terminal,
@@ -65,7 +66,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 387), ("Transistor_FET", 89)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 89)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -129,6 +130,9 @@ fn check(component: &Component, name: &str) {
     // The last item lists the roles of pads 1, 2, ... in order.
     let (kind, roles) = match name {
         "MAT02" | "SSM2210" | "SSM2220" => return check_matched_pair(component, name),
+        "2N2646" | "2N2647" => return special::unijunction(component, name),
+        "320S14-U" => return special::quad(component),
+        "Q_PNP_ACAB" => return special::composite(component),
         "BFR92" => {
             assert_eq!(component.field("Footprint"), "Package_TO_SOT_SMD:SOT-23");
             assert!(

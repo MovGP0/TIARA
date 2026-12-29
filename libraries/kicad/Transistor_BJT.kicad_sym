@@ -87,6 +87,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "2N2646"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -118,7 +119,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-18-3"
+		(property "Footprint" "TIARA:TO-18-3_UJT"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -131,7 +132,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.bucek.name/pdf/2n2646,2647.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/326/2N2646_2N2647.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143,7 +144,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "Unijunction Transistor, TO-18"
+		(property "Description" "N-base unijunction transistor, 35V interbase, standoff ratio 0.56-0.75 at 10V, TO-18 UJT, pads 1=B2 2=E 3=B1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -154,7 +155,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "UJT"
+		(property "ki_keywords" "UJT silicon Central Semiconductor"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -165,7 +166,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?18*"
+		(property "ki_fp_filters" "TO?18?3?UJT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -249,7 +250,69 @@
 				)
 			)
 		)
-		(symbol "2N2646_1_1"
+		(symbol "2N2646_0_2"
+			(polyline
+				(pts
+					(xy 0 -3.175) (xy 0 0.635)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 2.54 0) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.51 -1.0775) (xy -0.59 -0.975) (xy -1.06 -0.1775)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "2N2646_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -331,7 +394,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-18-3"
+		(property "Footprint" "TIARA:TO-18-3_UJT"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -344,7 +407,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.bucek.name/pdf/2n2646,2647.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/326/2N2646_2N2647.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -356,7 +419,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "Unijunction Transistor, TO-18"
+		(property "Description" "N-base unijunction transistor, 35V interbase, standoff ratio 0.68-0.82 at 10V, TO-18 UJT, pads 1=B2 2=E 3=B1, discontinued (Central Semiconductor)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -367,7 +430,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "UJT"
+		(property "ki_keywords" "UJT silicon Central Semiconductor EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -378,7 +441,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?18*"
+		(property "ki_fp_filters" "TO?18?3?UJT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1484,6 +1547,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "320S14-U"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -1536,7 +1600,7 @@
 				)
 			)
 		)
-		(property "Description" "4 Matched PNP Transistors, hfe=75, SOIC-14"
+		(property "Description" "Matched quad PNP transistor array, -36V Vceo, 30mA Ic, typical hfe 75, common substrate on 4 and 11, SOIC-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1557,7 +1621,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "dual pair pnp matched transistors"
+		(property "ki_keywords" "THAT quad PNP transistor array matched"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1568,7 +1632,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x8.7mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?14?3.9x8.7mm?P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1592,6 +1656,8 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "320S14-U_0_0"
 			(pin passive line
 				(at 7.62 0 180)
 				(length 2.54)
@@ -1627,6 +1693,92 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "320S14-U_0_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.635 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 1.905) (xy 0.635 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.635) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.905 -1.27) (xy 1.016 -1.016) (xy 1.27 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.27) (xy 2.54 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 5.08 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -1702,6 +1854,8 @@
 					(type outline)
 				)
 			)
+		)
+		(symbol "320S14-U_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -1829,6 +1983,8 @@
 					(type outline)
 				)
 			)
+		)
+		(symbol "320S14-U_2_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -1956,6 +2112,8 @@
 					(type outline)
 				)
 			)
+		)
+		(symbol "320S14-U_3_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -2083,6 +2241,8 @@
 					(type outline)
 				)
 			)
+		)
+		(symbol "320S14-U_4_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -68048,6 +68208,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Q_PNP_ACAB"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -68100,7 +68261,7 @@
 				)
 			)
 		)
-		(property "Description" "PNP transistor, all/cathodes/are/beautiful"
+		(property "Description" "PNP transistor with diode, 1 anode, 2 shared cathode and collector, 3 emitter (A), 4 base"
 			(at 0 -13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68111,7 +68272,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BJT ACAB"
+		(property "ki_keywords" "BJT ACAB PNP diode common collector cathode"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68266,7 +68427,116 @@
 				)
 			)
 		)
-		(symbol "Q_PNP_ACAB_1_1"
+		(symbol "Q_PNP_ACAB_0_2"
+			(polyline
+				(pts
+					(xy -2.54 3.81) (xy 2.54 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 2.413) (xy -2.54 5.207) (xy 0 3.81) (xy -2.54 2.413)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.413) (xy 0 5.207)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -1.905) (xy 2.54 0) (xy 2.54 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.905 -1.905) (xy 1.905 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -0.635 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.778 -0.254) (xy -1.27 -1.27) (xy -2.286 -0.762)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -3.81) (xy 0 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 3.81)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Q_PNP_ACAB_1_0"
 			(pin passive line
 				(at -5.08 3.81 0)
 				(length 2.54)

@@ -166,7 +166,7 @@ fn check_libraries<const N: usize>(
                 _ if name.starts_with("EPM1270") || name.starts_with("EPM2210") => 2,
                 "INA2180AxxDSG" | "INA2180AxxDGK" => 3,
                 _ if name.starts_with("INA4180") => 5,
-                "ADA4940-2" | "AD813" | "HV5622PG" => 4,
+                "320S14-U" | "ADA4940-2" | "AD813" | "HV5622PG" => 4,
                 "AD8231" | "REF200AU" => 3,
                 "ADA4938-1" | "ADA4940-1xCP" | "THS4551xRGT" | "PCA8886" => 2,
                 _ => 1,
@@ -275,6 +275,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         "W5100" | "W5500" | "W5100S-L" | "W5100S-Q" | "W6100-L" | "W6100-Q" => {
             return ethernet::wiznet::connected_pads(name);
         }
+        "320S14-U" => return &[&["4", "11"]],
         "EA_DOGL128X-6" | "EA_DOGM128X-6" => return &[&["26", "33"]],
         "OLED-128O064D" => return &[&["1", "30"]],
         _ if intel::is_embedded(name) => return &[&["26", "60"]],

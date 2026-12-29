@@ -4,6 +4,7 @@ mod modular;
 mod switches_and_semiconductors;
 mod usb;
 mod valves;
+mod xlr;
 use super::{Fixture, files, placement, select_package};
 use crate::{Edit, Editor};
 use serde_json::{Value, json};

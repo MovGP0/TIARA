@@ -15,6 +15,14 @@ Select **IEC 60617** to distinguish female sockets (open arcs, 03-03-01) from ma
 
 **Check old LEMO_ECG.2B.542.CLN [alt] schematics before refreshing.** The previous alternate layout had two extra pins, 11 and 12, with no corresponding footprint pads. Identify those wires before replacing the part. Pads 1–10 keep their wiring positions. Pad 9 occurs twice in the PCB drawing and has one electrical terminal. Pin 10 is the shield. The inherited signal names come from CERN. Confirm the cable assignment before wiring. [LEMO part specification](https://www.lemo.com/pdf/ECG.2B.542.CLN.pdf)
 
+## XLR and Phoenix connectors
+
+In KiCad's Connector_Audio library, choose **IEC 60617 socket** or **IEC 60617 pin** for the generic XLR connectors. The XLR6 alternatives show the [5+1 insert](https://www.neutrik.com/media/8427/download/nc6md-lx-2.pdf?v=1) with contact 6 in the centre. Check the insert layout before selecting a six-pole footprint. On switched parts, unit B shows N touching NC with the connector unmated. A Neutrik part with a fixed contact type has a single **IEC 60617** alternative. Look into the keyed opening with the latch at the top. The miniature shows the mating face. The surrounding terminals keep their original wiring positions.
+
+SH means the mating connector shell. **1 = SH + panel** identifies a bond between pin 1, the shell and the front panel. On parts with a separate G terminal, **SH** indicates a shell connection and **SH + panel** includes the front panel. For NC3FAH2-DA, NC3FAV2-DA, NC3FBH2-DA, NC3FBV2-DA, NC5FAH-DA and NC5FAV-DA, the assigned footprints have a G pad but the product descriptions suggest a bond to pin 1. Confirm continuity before connecting G.
+
+[NC3MAFH-PH](https://www.neutrik.com/en/product/nc3mafh-ph) and [NC3MAMH-PH](https://www.neutrik.com/en/product/nc3mamh-ph) accept a Phoenix MSTB plug. The rectangular face shows the contact count. The female and male designations distinguish PCB layouts.
+
 ## DVI sockets
 
 The DVI-D and DVI-I dual-link symbols show the same numbered connector face in Standard and IEC 60617. Use the blade to orient the drawing. DVI-I has four extra analogue contacts around the blade. Pin 8 carries VSYNC on DVI-I and has no electrical connection on DVI-D. The IEC drawing uses open arcs for socket contacts and a separate ring for the shell. The face is a visual aid. Only the terminals at the edge connect to wires.

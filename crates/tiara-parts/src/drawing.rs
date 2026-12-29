@@ -159,37 +159,9 @@ impl Drawing {
     /// have their own connection semantics and cannot disambiguate aliases.
     #[must_use]
     pub fn repeated_pads(&self) -> Option<BTreeSet<&str>> {
-        let mut first = BTreeMap::new();
-        let mut repeated = BTreeSet::new();
-        for pin in self.pins.iter().chain(&self.supplies) {
-            let number = pin.number.as_str();
-            let Some(anchor) = first.insert(number, pin) else {
-                continue;
-            };
-            if self.package.is_some()
-                || self.power.is_some()
-                || !self.supplies.is_empty()
-                || pin.name != anchor.name
-                || pin.shape != anchor.shape
-                || [anchor, pin]
-                    .iter()
-                    .any(|p| p.electrical != "passive" || p.hidden || !p.functions.is_empty())
-            {
-                return None;
-            }
-            repeated.insert(number);
-        }
-        if !repeated.is_empty()
-            && (self.has_stacks()
-                || self
-                    .bonds
-                    .iter()
-                    .flatten()
-                    .any(|pad| repeated.contains(pad.as_str())))
-        {
-            return None;
-        }
-        Some(repeated)
+        let repeated = repeated_pads(&self.pins, &self.supplies, &self.bonds)?;
+        (repeated.is_empty() || (self.package.is_none() && self.power.is_none()))
+            .then_some(repeated)
     }
 
     /// A one-pad device may expose the same passive contact at several sites.
@@ -202,10 +174,7 @@ impl Drawing {
     /// A stack retains every source pad but occupies one physical endpoint.
     #[must_use]
     pub fn has_stacks(&self) -> bool {
-        let mut positions = BTreeSet::new();
-        self.pins
-            .iter()
-            .any(|pin| pin.hidden || !positions.insert(pin.position_nm))
+        has_stacks(&self.pins)
     }
 
     /// The first visible pad represents the lead for electrical rules.
@@ -379,6 +348,49 @@ impl Drawing {
             [min, max]
         }
     }
+}
+
+/// Only identical fixed passive contacts at distinct sites can share a pad.
+/// Apply the same rule to the schematic and the footprint pairing.
+pub(crate) fn repeated_pads<'a>(
+    pins: &'a [Terminal],
+    supplies: &'a [Terminal],
+    bonds: &[Vec<String>],
+) -> Option<BTreeSet<&'a str>> {
+    let mut first = BTreeMap::new();
+    let mut repeated = BTreeSet::new();
+    for pin in pins.iter().chain(supplies) {
+        let number = pin.number.as_str();
+        let Some(anchor) = first.insert(number, pin) else {
+            continue;
+        };
+        if !supplies.is_empty()
+            || pin.name != anchor.name
+            || pin.shape != anchor.shape
+            || [anchor, pin]
+                .iter()
+                .any(|p| p.electrical != "passive" || p.hidden || !p.functions.is_empty())
+        {
+            return None;
+        }
+        repeated.insert(number);
+    }
+    if !repeated.is_empty()
+        && (has_stacks(pins)
+            || bonds
+                .iter()
+                .flatten()
+                .any(|pad| repeated.contains(pad.as_str())))
+    {
+        return None;
+    }
+    Some(repeated)
+}
+
+fn has_stacks(pins: &[Terminal]) -> bool {
+    let mut positions = BTreeSet::new();
+    pins.iter()
+        .any(|pin| pin.hidden || !positions.insert(pin.position_nm))
 }
 
 /// Most pins a single unit may carry before a grid is refused.

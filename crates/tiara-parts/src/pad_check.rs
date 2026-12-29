@@ -78,6 +78,21 @@ impl Component {
         Ok(external)
     }
 
+    // A repeated site can be verified without selecting a drawing only if
+    // all styles share the same pins on a single unit.
+    fn repeats_fixed_contacts(&self) -> bool {
+        self.power.is_none()
+            && self.package_bonds.is_empty()
+            && self.pins.iter().all(|pin| pin.unit == 1 && pin.style == 0)
+            && self.artwork.graphics.iter().all(|g| g.unit <= 1)
+            && crate::drawing::repeated_pads(&self.pins, &[], &self.bonds).is_some_and(|repeated| {
+                !self
+                    .field("TIARA_ExternalPins")
+                    .split(',')
+                    .any(|pad| repeated.contains(pad.trim()))
+            })
+    }
+
     /// Match exact pad identifiers. Alternative drawings of the same physical
     /// pin contribute one number, as do shared pins of a multi-unit device.
     #[must_use]
@@ -86,6 +101,7 @@ impl Component {
         let mut terminals = BTreeMap::new();
         let mut seen = BTreeSet::new();
         let mut ambiguous = BTreeSet::new();
+        let mut repeats_allowed = None;
         for pin in &self.pins {
             let number = pin.number.as_str();
             if number.trim().is_empty() {
@@ -95,7 +111,8 @@ impl Component {
             let reserved = pin.electrical == "no_connect";
             let previous = terminals.insert(number, reserved);
             if previous.is_some_and(|nc| nc != reserved)
-                || !seen.insert((number, pin.unit, pin.style))
+                || (!seen.insert((number, pin.unit, pin.style))
+                    && !*repeats_allowed.get_or_insert_with(|| self.repeats_fixed_contacts()))
                 || number.trim() != number
                 || number.chars().any(char::is_control)
             {

@@ -211,3 +211,122 @@ fn distar_corner_holes_cannot_map_the_display_header() -> Result<(), String> {
     assert!(db.detail(symbol)?.footprint_id.is_none());
     Ok(())
 }
+
+/// The first drain land precedes the other pads, the rest follow them.
+fn drain_footprint(lands: usize) -> Result<tiara_parts::Footprint, String> {
+    use std::fmt::Write as _;
+    let f = Fixture::new()?;
+    let mut pads = String::new();
+    let numbers = ["D", "1", "2", "3", "4"]
+        .into_iter()
+        .chain(std::iter::repeat_n("D", lands - 1));
+    for (x, number) in numbers.enumerate() {
+        write!(
+            pads,
+            r#"(pad "{number}" smd rect (at {x} 0) (size 0.5 0.5) (layers "F.Cu"))"#
+        )
+        .map_err(|why| why.to_string())?;
+    }
+    f.write(
+        "Sockets.pretty/Drain.kicad_mod",
+        &format!(r#"(footprint "Drain" (layer "F.Cu"){pads})"#),
+    )?;
+    let mut db = Catalogue::default();
+    let package = db.add(files::load(
+        &f.0.join("Sockets.pretty/Drain.kicad_mod"),
+        None,
+    )?)?;
+    let Asset::Footprint(fp) = db.detail(package)?.asset else {
+        return Err("Missing synthetic drain footprint".into());
+    };
+    Ok(fp)
+}
+
+#[test]
+fn cern_power_mosfets_map_every_drain_land() -> Result<(), String> {
+    let items = super::cern::library("Transistors")?;
+    for (name, count) in [
+        ("BSC014N03", 5),
+        ("BSC032NE2LS", 5),
+        ("BSC123N08", 5),
+        ("BSZ105N04NS G", 5),
+        ("SI7898DP", 5),
+        ("SIRC16DP", 5),
+        ("SQS481ENW", 7),
+        ("Si7120ADN", 7),
+    ] {
+        let Asset::Symbol(c) = &super::cern::find(&items, name)?.asset else {
+            return Err(name.into());
+        };
+        let fp = drain_footprint(count)?;
+        assert_eq!(c.pins.iter().filter(|p| p.number == "D").count(), 4);
+        let mapping = c.check_pads(&fp).mapping.ok_or(name)?;
+        assert_eq!(mapping.len(), 5);
+        let drain = mapping.iter().find(|g| g.number == "D").ok_or(name)?;
+        assert_eq!(
+            drain.indices,
+            std::iter::once(0).chain(5..count + 4).collect::<Vec<_>>(),
+            "{name}"
+        );
+        assert!(!drain.reserved);
+    }
+    Ok(())
+}
+
+#[test]
+fn ambiguous_drain_sites_prevent_pairing() -> Result<(), String> {
+    let items = super::cern::library("Transistors")?;
+    let Asset::Symbol(original) = &super::cern::find(&items, "SIRC16DP")?.asset else {
+        return Err("Missing transistor".into());
+    };
+    let fp = drain_footprint(5)?;
+    let mut original = original.clone();
+    original.pins.sort_by_key(|pin| pin.number != "D");
+    let changes: [fn(&mut tiara_parts::Component); 15] = [
+        |c| c.pins[4].hidden = true,
+        |c| c.pins[4].position_nm = c.pins[1].position_nm,
+        |c| c.artwork.graphics[0].unit = 2,
+        |c| c.pins[1].hidden = true,
+        |c| c.pins[1].position_nm = c.pins[3].position_nm,
+        |c| c.pins[1].name = "S".into(),
+        |c| c.pins[1].shape = "inverted".into(),
+        |c| c.pins[1].electrical = "output".into(),
+        |c| c.pins[4].unit = 2,
+        |c| c.pins[1].style = 1,
+        |c| {
+            c.pins[1].functions.push(tiara_parts::PinFunction {
+                name: "D".into(),
+                electrical: "passive".into(),
+                shape: "line".into(),
+            });
+        },
+        |c| c.power = Some(tiara_parts::drawing::PowerScope::Global),
+        |c| c.bonds.push(vec!["D".into(), "4".into()]),
+        |c| c.package_bonds = vec![vec![(1, "D".into()), (2, "D".into())]],
+        |c| {
+            c.fields.push(tiara_parts::Field {
+                name: "TIARA_ExternalPins".into(),
+                value: "D".into(),
+            });
+        },
+    ];
+    for (index, change) in changes.iter().enumerate() {
+        let mut c = original.clone();
+        change(&mut c);
+        let check = c.check_pads(&fp);
+        assert!(check.mapping.is_none(), "case {index}");
+        assert_eq!(check.ambiguous, ["D"], "case {index}");
+    }
+    let mut external = original;
+    external.fields.push(tiara_parts::Field {
+        name: "TIARA_ExternalPins".into(),
+        value: "D".into(),
+    });
+    let mut no_drain = fp;
+    no_drain.pads.retain(|p| p.number != "D");
+    let check = external.check_pads(&no_drain);
+    assert!(check.external_pin_error.is_none());
+    assert_eq!(check.ambiguous, ["D"]);
+    assert!(check.mapping.is_none());
+    Ok(())
+}

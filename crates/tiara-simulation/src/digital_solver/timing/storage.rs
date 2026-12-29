@@ -246,7 +246,7 @@ impl Memory {
     }
 }
 
-impl Schedule {
+impl Schedule<'_> {
     pub(super) fn settle_registers(
         &mut self,
         circuit: &Circuit<'_>,

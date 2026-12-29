@@ -1,11 +1,13 @@
 use serde_json::{Value, json};
 use std::sync::Mutex;
 use tauri::{
-    Manager, WebviewWindowBuilder,
+    Manager, WebviewWindow, WebviewWindowBuilder,
     ipc::{CallbackFn, InvokeBody},
-    test,
+    test::{self, MockRuntime},
     webview::InvokeRequest,
 };
+
+type Checked<T> = Result<T, Box<dyn std::error::Error>>;
 
 fn check_half_adder(plot: &Value) -> Result<(), String> {
     // The XOR and carry paths settle at different times after the same pulse.
@@ -88,29 +90,37 @@ fn edit_plot(
     Ok(())
 }
 
-#[test]
-fn digital_archive_ipc_preserves_all_edges_after_zoom_and_hide()
--> Result<(), Box<dyn std::error::Error>> {
-    let app = test::mock_builder()
-        .manage(Mutex::new(crate::Workspace::digital_archive_fixture()?))
-        .manage(Mutex::new(crate::ComponentLibrary::at(None)))
-        .invoke_handler(tauri::generate_handler![
-            super::run_digital_timing,
-            super::stage_result_archive_axis,
-            super::stage_result_archive_pens,
-            super::save_result_archive
-        ])
-        .build(test::mock_context(test::noop_assets()))?;
-    let window = WebviewWindowBuilder::new(&app, "main", tauri::WebviewUrl::default()).build()?;
-    let url = url::Url::parse("http://tauri.localhost")?;
-    let invoke = |cmd: &str, body| -> Result<Value, String> {
+struct Client {
+    app: tauri::App<MockRuntime>,
+    window: WebviewWindow<MockRuntime>,
+}
+
+impl Client {
+    fn new(workspace: crate::Workspace) -> Checked<Self> {
+        let app = test::mock_builder()
+            .manage(Mutex::new(workspace))
+            .manage(Mutex::new(crate::ComponentLibrary::at(None)))
+            .invoke_handler(tauri::generate_handler![
+                super::debug_hdl,
+                super::run_digital_timing,
+                super::stage_result_archive_axis,
+                super::stage_result_archive_pens,
+                super::save_result_archive
+            ])
+            .build(test::mock_context(test::noop_assets()))?;
+        let window =
+            WebviewWindowBuilder::new(&app, "main", tauri::WebviewUrl::default()).build()?;
+        Ok(Self { app, window })
+    }
+
+    fn invoke(&self, cmd: &str, body: Value) -> Result<Value, String> {
         test::get_ipc_response(
-            &window,
+            &self.window,
             InvokeRequest {
                 cmd: cmd.into(),
                 callback: CallbackFn(0),
                 error: CallbackFn(1),
-                url: url.clone(),
+                url: url::Url::parse("http://tauri.localhost").map_err(|why| why.to_string())?,
                 body: InvokeBody::Json(body),
                 headers: tauri::http::HeaderMap::new(),
                 invoke_key: test::INVOKE_KEY.to_owned(),
@@ -119,7 +129,13 @@ fn digital_archive_ipc_preserves_all_edges_after_zoom_and_hide()
         .map_err(|why| why.to_string())?
         .deserialize()
         .map_err(|why| why.to_string())
-    };
+    }
+}
+
+#[test]
+fn digital_archive_ipc_preserves_all_edges_after_zoom_and_hide() -> Checked<()> {
+    let client = Client::new(crate::Workspace::digital_archive_fixture()?)?;
+    let invoke = |cmd: &str, body| client.invoke(cmd, body);
     let status = invoke(
         "run_digital_timing",
         json!({"endTime": "1m", "ideal": false}),
@@ -136,7 +152,7 @@ fn digital_archive_ipc_preserves_all_edges_after_zoom_and_hide()
     let directory = tempfile::tempdir()?;
     let path = directory.path().join("half-adder.tdr");
     {
-        let state = app.state::<Mutex<crate::Workspace>>();
+        let state = client.app.state::<Mutex<crate::Workspace>>();
         let mut workspace = state.lock().map_err(|why| why.to_string())?;
         let prepared = workspace.active_mut().prepare_result_archive_save(id)?;
         workspace.finish_result_archive_save(&prepared, &path)?;
@@ -166,6 +182,149 @@ fn digital_archive_ipc_preserves_all_edges_after_zoom_and_hide()
         assert_eq!(plot["xRange"], json!([100e-6, 500e-6]));
         assert_eq!(plot["savedHidden"], json!([2]));
         assert_eq!(plot["digital"][2]["pen"]["lineWidth"], 5);
+    }
+    Ok(())
+}
+
+#[test]
+fn debug_hdl_publishes_plain_timing_without_hdl_and_rejects_another_document() -> Checked<()> {
+    let mut workspace = crate::Workspace::digital_archive_fixture()?;
+    let owner = workspace.active_mut().interactive_owner();
+    let client = Client::new(workspace)?;
+    let request = json!({"owner":owner, "endTime":"1m", "ideal":false});
+    let reply = client.invoke("debug_hdl", request.clone())?;
+    assert_eq!(reply.get("trace"), Some(&Value::Null));
+    check_half_adder(&reply["analysis"]["result"]["archive"]["plots"][0])?;
+    let state = client.app.state::<Mutex<crate::Workspace>>();
+    state
+        .lock()
+        .map_err(|why| why.to_string())?
+        .new_document(false);
+    let error = client
+        .invoke("debug_hdl", request)
+        .err()
+        .ok_or("Accepted the old owner")?;
+    assert!(error.contains("active circuit changed"), "{error}");
+    Ok(())
+}
+
+fn check_trace(trace: &Value) -> Checked<()> {
+    let modules = trace["modules"].as_array().ok_or("Missing HDL instances")?;
+    assert_eq!(modules.len(), 4);
+    for language in ["vhdl", "verilog"] {
+        assert_eq!(
+            modules
+                .iter()
+                .filter(|module| module["language"] == language)
+                .count(),
+            2
+        );
+    }
+    for module in modules {
+        for field in ["path", "name", "source"] {
+            assert!(
+                module[field].as_str().is_some_and(|s| !s.is_empty()),
+                "{field}"
+            );
+        }
+        let signals = module["signals"].as_array().ok_or("Missing signals")?;
+        assert!(!signals.is_empty());
+        for signal in signals {
+            assert!(
+                signal["name"].is_string() && signal["kind"].is_string() && signal["net"].is_u64()
+            );
+        }
+        let statements = module["statements"]
+            .as_array()
+            .ok_or("Missing statements")?;
+        assert!(!statements.is_empty());
+        for statement in statements {
+            assert!(statement["line"].is_u64() && statement["column"].is_u64());
+            assert!(
+                signals
+                    .iter()
+                    .any(|signal| signal["net"] == statement["net"])
+            );
+        }
+    }
+    let changes = trace["changes"].as_array().ok_or("Missing net changes")?;
+    assert!(!changes.is_empty());
+    for change in changes {
+        assert!(change["net"].is_u64() && change["value"].is_string());
+    }
+    let events = trace["events"].as_array().ok_or("Missing HDL events")?;
+    assert!(!events.is_empty());
+    for event in events {
+        let module = usize::try_from(event["module"].as_u64().ok_or("Missing event module")?)?;
+        let statement = usize::try_from(
+            event["statement"]
+                .as_u64()
+                .ok_or("Missing event statement")?,
+        )?;
+        assert!(modules[module]["statements"][statement].is_object());
+        let time = event["timePs"].as_u64().ok_or("Missing event time")?;
+        assert!(time <= 800_000);
+        let due = event.get("duePs").ok_or("Missing due time")?;
+        assert!(due.is_null() || due.as_u64().is_some_and(|ps| ps >= time));
+        assert!(event["delta"].is_u64() && event["value"].is_string());
+        assert!(
+            usize::try_from(event["cursor"].as_u64().ok_or("Missing cursor")?)? <= changes.len()
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn debug_hdl_captures_both_languages_without_changing_timing() -> Checked<()> {
+    let mut workspace = crate::Workspace::default();
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../examples/verilog/CompareAdders.tsm");
+    let editor = workspace.active_mut();
+    editor.open(&path)?;
+    let owner = editor.interactive_owner();
+    let client = Client::new(workspace)?;
+    for ideal in [false, true] {
+        let reply = client.invoke(
+            "debug_hdl",
+            json!({"owner":owner, "endTime":"800n", "ideal":ideal}),
+        )?;
+        assert_eq!(reply["trace"]["endPs"], 800_000);
+        assert_eq!(reply["trace"]["ideal"], ideal);
+        check_trace(&reply["trace"])?;
+        // The two Verilog half adders share source but have independent drivers.
+        // Find their first sum transitions by source location, irrespective of
+        // the order the scheduler visits unrelated gates at the same tick.
+        let trace = &reply["trace"];
+        let events = trace["events"].as_array().ok_or("Missing events")?;
+        let delay = if ideal { 0 } else { 3_000 };
+        for (path, stage) in [("U4#", 0), ("U5#", 1)] {
+            let event = events
+                .iter()
+                .find(|event| {
+                    let Some(module) = event["module"]
+                        .as_u64()
+                        .and_then(|i| usize::try_from(i).ok())
+                    else {
+                        return false;
+                    };
+                    let unit = &trace["modules"][module];
+                    unit["path"].as_str().is_some_and(|p| p.starts_with(path))
+                        && unit["statements"][0]["line"] == 4
+                        && event["statement"] == 0
+                        && event["timePs"] == 100_000 + stage * delay
+                })
+                .ok_or("No sum evaluation at expected time")?;
+            assert_eq!(event["delta"], if ideal { stage } else { 0 });
+            assert_eq!(event["value"], "1");
+            assert_eq!(event["duePs"], 100_000 + (stage + 1) * delay);
+        }
+        let ordinary = client.invoke(
+            "run_digital_timing",
+            json!({"endTime":"800n", "ideal":ideal}),
+        )?;
+        let lanes = &reply["analysis"]["result"]["archive"]["plots"][0]["digital"];
+        assert!(lanes.as_array().is_some_and(|lanes| !lanes.is_empty()));
+        assert_eq!(lanes, &ordinary["result"]["archive"]["plots"][0]["digital"]);
     }
     Ok(())
 }

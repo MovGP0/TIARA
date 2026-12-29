@@ -87,3 +87,22 @@ fn digital_timing_refuses_a_lane_without_a_stream() {
     result.nets.insert(9, Vec::new());
     assert_missing(&result);
 }
+
+#[test]
+fn debug_hdl_does_not_publish_after_document_switch_during_analysis() -> Result<(), String> {
+    let mut workspace = crate::Workspace::default();
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../examples/verilog/CompareAdders.tsm");
+    let editor = workspace.active_mut();
+    editor.open(&path)?;
+    let prepared =
+        editor.prepare_digital_timing(&crate::ComponentLibrary::at(None), "800n", true)?;
+    workspace.new_document(false);
+    // Even identical contents do not make a second document the owner.
+    let other = workspace.active_mut();
+    other.open(&path)?;
+    let ((owner, pages), trace) = prepared.execute_debug()?;
+    assert!(trace.is_some());
+    assert!(other.finish_result_archive(&owner, pages).is_err());
+    Ok(())
+}

@@ -3,11 +3,11 @@
 //! The module header fixes terminal order for both styles of port declaration.
 //! Internal wires, constants and expression nodes have instance-local IDs.
 
-use crate::hdl::{Design, Gate, Port};
+use crate::hdl::{Design, Gate, Locations, Port, Position, Signal};
 use std::collections::{BTreeMap, BTreeSet};
 use tiara_circuit::logic_gate::Logic;
 use tiara_format_verilog::{Direction, Module};
-use tiara_hdl_syntax::{Language, tokens};
+use tiara_hdl_syntax::Language;
 
 mod expressions;
 mod timing;
@@ -20,6 +20,9 @@ struct Parser<'s, 't> {
     instances: BTreeSet<&'s str>,
     unit_ps: u64,
     precision_ps: u64,
+    locations: Locations,
+    error_at: Option<Position>,
+    declarations: Vec<Position>,
 }
 
 /// Compile one combinational module to the shared gate network. In the
@@ -32,12 +35,17 @@ pub fn compile(source: &str) -> Result<Design, String> {
     if source.len() > 256 * 1024 {
         return Err("Verilog source exceeds 256 KiB.".into());
     }
-    let words = tokens(source, Language::Verilog).map_err(|why| format!("Verilog: {why}"))?;
+    let words = crate::hdl::tokens(source, Language::Verilog)?;
     if words.len() > 32_768 || words.iter().any(|w| w.len() > 128) {
         return Err("Verilog source exceeds 32768 tokens or 128 bytes per token.".into());
     }
-    let file = tiara_format_verilog::Design::parse(source.as_bytes())
-        .map_err(|why| format!("Verilog: {why}"))?;
+    let locations = Locations::new(source, &words);
+    let header = words.iter().position(|&w| w == "module").unwrap_or(0);
+    let file = tiara_format_verilog::Design::parse(source.as_bytes()).map_err(|why| {
+        locations
+            .at(&words[header..])
+            .diagnostic("Verilog", &why.to_string())
+    })?;
     let [module] = file.modules() else {
         return Err("Use one Verilog module per macro.".into());
     };
@@ -53,15 +61,22 @@ pub fn compile(source: &str) -> Result<Design, String> {
             nets: 0,
             gates: vec![],
             constants: vec![],
+            signals: vec![],
+            statements: vec![],
         },
         nets: BTreeMap::new(),
         instances: BTreeSet::new(),
         unit_ps: 1000,
         precision_ps: 1,
+        locations,
+        error_at: None,
+        declarations: Vec::new(),
     };
     parser.parse(module).map_err(|why| {
-        let line = source[..parser.offset()].split('\n').count();
-        format!("Verilog line {line}: {why}")
+        parser
+            .error_at
+            .unwrap_or_else(|| parser.locations.at(parser.words))
+            .diagnostic("Verilog", &why)
     })?;
     Ok(parser.design)
 }
@@ -112,26 +127,38 @@ impl<'s> Parser<'s, '_> {
         Ok(name)
     }
 
-    fn declare(&mut self, name: &str) -> Result<usize, String> {
+    fn declare(&mut self, name: &str, pos: Position) -> Result<usize, String> {
         let net = self.design.nets;
         if self.instances.contains(name) || self.nets.insert(name.to_owned(), net).is_some() {
+            self.error_at = Some(pos);
             return Err(format!("Duplicate declaration '{name}'."));
         }
+        self.declarations.push(pos);
+        self.design.signals.push(Signal {
+            name: name.to_owned(),
+            net,
+        });
         self.design.nets += 1;
         Ok(net)
     }
 
     fn signal(&mut self) -> Result<usize, String> {
+        self.error_at = Some(self.locations.at(self.words));
         let name = self.name()?;
-        self.nets
+        let net = self
+            .nets
             .get(name)
             .copied()
-            .ok_or_else(|| format!("Undeclared Verilog signal '{name}'."))
+            .ok_or_else(|| format!("Undeclared Verilog signal '{name}'."))?;
+        self.error_at = None;
+        Ok(net)
     }
 
     fn target(&mut self) -> Result<usize, String> {
+        let start = self.locations.at(self.words);
         let output = self.signal()?;
         if let Some(port) = self.design.ports.get(output).filter(|p| p.input) {
+            self.error_at = Some(start);
             return Err(format!("Cannot drive input '{}'.", port.name));
         }
         Ok(output)
@@ -161,11 +188,12 @@ impl<'s> Parser<'s, '_> {
                     port.name
                 ));
             }
+            let pos = self.locations.at(self.words);
             let name = self.name()?;
             if name != port.name {
                 return Err("Inconsistent Verilog port order.".into());
             }
-            self.declare(name)?;
+            self.declare(name, pos)?;
             self.design.ports.push(Port {
                 name: port.name.clone(),
                 input: port.direction == Direction::Input,
@@ -185,6 +213,7 @@ impl<'s> Parser<'s, '_> {
         }
         let ansi = self.header(module)?;
         while !self.take("endmodule") {
+            let mut start = self.locations.at(self.words);
             match self.peek() {
                 "input" | "output" if !ansi => {
                     self.words = &self.words[1..];
@@ -197,14 +226,17 @@ impl<'s> Parser<'s, '_> {
                 "wire" => {
                     self.take("wire");
                     loop {
+                        let pos = self.locations.at(self.words);
                         let name = self.name()?;
-                        let output = self.declare(name)?;
+                        let output = self.declare(name, pos)?;
                         if self.take("=") {
                             self.assign(output, 0)?;
+                            self.design.statements.push(start.statement(output));
                         }
                         if !self.take(",") {
                             break;
                         }
+                        start = self.locations.at(self.words);
                     }
                 }
                 "assign" => {
@@ -214,9 +246,11 @@ impl<'s> Parser<'s, '_> {
                         let output = self.target()?;
                         self.require("=")?;
                         self.assign(output, delay)?;
+                        self.design.statements.push(start.statement(output));
                         if !self.take(",") {
                             break;
                         }
+                        start = self.locations.at(self.words);
                     }
                 }
                 "and" | "or" | "xor" | "nand" | "nor" | "xnor" | "buf" | "not" => {
@@ -233,27 +267,12 @@ impl<'s> Parser<'s, '_> {
         if !self.words.is_empty() {
             return Err("Unexpected text after endmodule.".into());
         }
-        self.verify()
-    }
-
-    fn verify(&self) -> Result<(), String> {
-        let mut driven = vec![false; self.design.nets];
-        for gate in &self.design.gates {
-            if std::mem::replace(&mut driven[gate.output], true) {
-                let name = self
-                    .nets
-                    .iter()
-                    .find(|&(_, &n)| n == gate.output)
-                    .map_or("?", |(k, _)| k.as_str());
-                return Err(format!("Multiple drivers for '{name}'."));
-            }
-        }
-        for (name, &id) in &self.nets {
-            if !driven[id] && !self.design.ports.get(id).is_some_and(|p| p.input) {
-                return Err(format!("Signal '{name}' has no driver."));
-            }
-        }
-        self.design.verify_acyclic(&self.nets)
+        self.design
+            .verify_drivers(&self.declarations)
+            .map_err(|(pos, why)| {
+                self.error_at = Some(pos);
+                why
+            })
     }
 }
 

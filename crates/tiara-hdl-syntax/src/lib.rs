@@ -52,8 +52,20 @@ fn token_len(s: &str, vhdl: bool) -> Result<usize> {
 /// # Errors
 /// Rejects binary input and unfinished comments, quoted strings or escaped names.
 pub fn tokens(source: &str, language: Language) -> Result<Vec<&str>> {
-    if source.contains('\0') {
-        return Err(invalid("Binary HDL input"));
+    tokens_located(source, language).map_err(|(_, error)| error)
+}
+
+/// Tokenize as in [`tokens`] and retain the failing token's source offset.
+///
+/// # Errors
+/// Returns the byte index of the first invalid character or opening delimiter
+/// together with the lexical error. The index is a UTF-8 character boundary.
+pub fn tokens_located(
+    source: &str,
+    language: Language,
+) -> std::result::Result<Vec<&str>, (usize, Error)> {
+    if let Some(index) = source.find('\0') {
+        return Err((index, invalid("Binary HDL input")));
     }
     let vhdl = language == Language::Vhdl;
     let mut s = source.trim_start_matches('\u{feff}').trim_start();
@@ -64,10 +76,11 @@ pub fn tokens(source: &str, language: Language) -> Result<Vec<&str>> {
         } else if let Some(comment) = s.strip_prefix("/*") {
             s = comment
                 .split_once("*/")
-                .ok_or_else(|| invalid("Unterminated HDL comment"))?
+                .ok_or_else(|| (source.len() - s.len(), invalid("Unterminated HDL comment")))?
                 .1;
         } else {
-            let (word, rest) = s.split_at(token_len(s, vhdl)?);
+            let len = token_len(s, vhdl).map_err(|error| (source.len() - s.len(), error))?;
+            let (word, rest) = s.split_at(len);
             result.push(word);
             s = rest;
         }

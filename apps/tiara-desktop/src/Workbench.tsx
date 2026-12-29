@@ -993,6 +993,23 @@ export function Workbench()
   }
   const [dialog, setDialog] = useState<"dc" | "transient" | "ac" | "acNodal" | "acTime" | "network" | "multisine" | "temperature" | "series" | "spectrum" | "timing" | null>(null);
   const [timingEnd, setTimingEnd] = useState("");
+  function openDigitalTiming()
+  {
+    void rulesOperation(async () =>
+    {
+      setError(""); setTimingEnd(await bridge.openDigitalTiming()); setDialog("timing");
+    }).catch((reason) => setError(String(reason)));
+  }
+  function startInteractive()
+  {
+    if (hdlDebuggerEnabled && interactiveStatus?.mode === "digital" && document.symbols.some(symbol => symbol.hdlSource))
+    {
+      openDigitalTiming();
+      return;
+    }
+    setError("");
+    void interactiveController.start();
+  }
   const [seriesSource, setSeriesSource] = useState<SeriesSource | undefined>();
   function openSeries(source?: SeriesSource) { setSeriesSource(source); setDialog("series"); }
   function showAnalysisCurves(status: AnalysisStatus)
@@ -2245,11 +2262,7 @@ export function Workbench()
       setError("");
       void interactiveController.stop();
     } },
-    mnStartInteractive: { disabled: !interactiveCanStart, run: () =>
-    {
-      setError("");
-      void interactiveController.start();
-    } },
+    mnStartInteractive: { disabled: !interactiveCanStart, run: startInteractive },
     mnSetGlobalParameters: { disabled: !available || globalParameters !== null, run: () =>
     {
       void rulesOperation(async () => setGlobalParameters(await bridge.openGlobalParameters())).catch((reason) => setError(String(reason)));
@@ -2587,13 +2600,7 @@ export function Workbench()
     DCTransferCharacteristic: { disabled: !canRunDc, run: () => { void openAnalysis("dc"); } },
     TemperatureAnalysis1: { disabled: !draftNodal || !document.parts.length, run: () => { void openAnalysis("temperature"); } },
     Transient: { disabled: !canRunDc, run: () => { void openAnalysis("transient"); } },
-    DigitalTransient: { disabled: !available || !document.parts.length || interactiveActive, run: () =>
-    {
-      void rulesOperation(async () =>
-      {
-        setError(""); setTimingEnd(await bridge.openDigitalTiming()); setDialog("timing");
-      }).catch((reason) => setError(String(reason)));
-    } },
+    DigitalTransient: { disabled: !available || !document.parts.length || interactiveActive, run: openDigitalTiming },
     mnDigitalStepbyStep: { disabled: !available || !document.parts.length || !document.interactiveOwner || interactiveActive,
       checked: !!steps.panel, run: () => { setTool("select"); void steps.start(); } },
     FourierSeries: { disabled: !(analyzable || nativeEditable) || !document.parts.length, run: () => openSeries() },
@@ -2863,7 +2870,7 @@ export function Workbench()
                 }
                 else
                 {
-                  void interactiveController.start();
+                  startInteractive();
                 }
               }}><Icon name={interactiveActive ? "stop" : "run"} /><span>{interactiveActive ? "Stop" : "Interactive"} {interactiveName}</span></button>
             <fieldset className="interactive-mode-selector" disabled={!available} data-reference-control="ToolInteractModeSelect" title="Select interactive mode">
@@ -3175,6 +3182,7 @@ export function Workbench()
     }} />}
     {dialog === "acNodal" && <AcNodalDialog frequency={analysis.acNodalFrequency ?? ""} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptAcNodal} onCancel={() => setDialog(null)} onHelp={help} />}
     {dialog === "timing" && <DigitalTimingDialog initialEnd={timingEnd} helpAvailable={analysis.helpAvailable}
+      key={document.interactiveOwner} debugOwner={hdlDebuggerEnabled ? document.interactiveOwner : undefined}
       onClose={() => setDialog(null)} onResult={seriesDrawn} />}
     {dialog === "series" && <FourierSeriesDialog source={seriesSource} helpAvailable={analysis.helpAvailable} onHelp={bridge.openHelp} onClose={() => setDialog(null)} onDraw={seriesDrawn} />}
     {dialog === "spectrum" && <FrequencySpectrumDialog helpAvailable={analysis.helpAvailable} onHelp={bridge.openHelp} onClose={() => setDialog(null)} onResult={seriesDrawn} />}

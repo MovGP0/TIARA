@@ -35,7 +35,8 @@ async function open(page: Page, language: keyof typeof designs, firstError = fal
   await mockTauri(page, ({ empty, language, design, firstError, distinctCase }) =>
   {
     let code = distinctCase ? design.code.replaceAll(/\bB\b/g, "a") : design.code;
-    const error = `Line ${design.line}. Unknown ${design.name} signal X.`;
+    const column = design.code.split("\n")[design.line - 1].indexOf("B") + 1;
+    const error = `${design.name} line ${design.line}, column ${column}: Unknown signal X.`;
     const secondInput = distinctCase ? "a" : "B";
     const source: MacroSource = {
       token: "half", file: design.file, canEmbed: true, mustEmbed: true, schematic: false, current: false,
@@ -114,7 +115,7 @@ for (const language of ["vhdl", "verilog"] as const)
     const browse = dialog.getByRole("button", { name: "Browse…" });
     const next = dialog.getByRole("button", { name: "Next", exact: true });
     await browse.click();
-    await expect(dialog.getByRole("alert")).toContainText(`Line ${line}`);
+    await expect(dialog.getByRole("alert")).toContainText(`line ${line}`);
     await expect(next).toBeDisabled();
     await browse.click();
     await expect(dialog.getByLabel("Embed source")).toBeChecked();
@@ -199,7 +200,11 @@ for (const language of ["vhdl", "verilog"] as const)
     await expect(apply).toBeDisabled();
     const broken = code.replace(/(?:xor|\^) B/, missing) + `\n${comment} <b>Leave & keep</b>`;
     await source.fill(broken);
-    await expect(editor.getByRole("alert")).toContainText(`Line ${line}`);
+    await expect(editor.getByRole("alert")).toContainText(`line ${line}`);
+    await editor.getByRole("button", { name: `Go to line ${line},` }).click();
+    await expect(source).toBeFocused();
+    await expect(source).toHaveJSProperty("selectionStart", broken.indexOf("X"));
+    await expect(source).toHaveJSProperty("selectionEnd", broken.indexOf("X") + 1);
     await expect(source).toHaveValue(broken);
     await expect(backdrop).toHaveJSProperty("textContent", broken);
     await expect(backdrop.locator('[data-token="comment"]')).toHaveText(`${comment} <b>Leave & keep</b>`);

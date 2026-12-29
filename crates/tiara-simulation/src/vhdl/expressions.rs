@@ -3,14 +3,14 @@ use crate::logic_gate::Logic;
 
 impl<'s> Parser<'s, '_> {
     pub(super) fn assignment(&mut self) -> Result<(), String> {
+        let start = self.locations.at(self.words);
+        self.error_at = Some(start);
         let target = self.name()?;
         let output = self.lookup(target)?;
         if self.design.ports.get(output).is_some_and(|p| p.input) {
             return Err(format!("Cannot drive input port '{target}'."));
         }
-        if std::mem::replace(&mut self.driven[output], true) {
-            return Err(format!("Signal '{target}' has multiple drivers."));
-        }
+        self.error_at = None;
         if !self.source[self.offset()..].starts_with("<=") {
             return Err(format!("Expected '<=' after '{target}'."));
         }
@@ -20,6 +20,7 @@ impl<'s> Parser<'s, '_> {
         let value = self.expression(self.types[output], 0)?;
         let delay_ps = if self.take("after") { self.delay()? } else { 0 };
         self.require(";")?;
+        self.design.statements.push(start.statement(output));
         // A bare signal or literal needs its own driver. For a compound
         // expression, drive the assigned signal with the last operation.
         if self.design.gates.len() == before {
@@ -68,6 +69,7 @@ impl<'s> Parser<'s, '_> {
             self.design.constants.push((net, high));
             net
         } else {
+            self.error_at = Some(self.locations.at(self.words));
             let name = self.name()?;
             let net = self.lookup(name)?;
             if self.types[net] != ty {
@@ -75,6 +77,7 @@ impl<'s> Parser<'s, '_> {
                     "Signal '{name}' mixes bit and std_logic without conversion."
                 ));
             }
+            self.error_at = None;
             net
         };
         Ok(if negate {

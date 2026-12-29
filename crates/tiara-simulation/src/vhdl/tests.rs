@@ -1,5 +1,50 @@
 use super::*;
 
+#[test]
+fn cyclic_driver_points_to_the_assignment() {
+    assert!(
+        compile(&with_body("  z <= p xor z;"))
+            .is_err_and(|e| e.starts_with("VHDL line 3, column 3:") && e.contains("loop"))
+    );
+}
+
+#[test]
+fn debug_stops_use_character_columns_and_declared_spelling() -> Result<(), String> {
+    assert!(
+        compile("-- hello\r\n   \"unfinished")
+            .is_err_and(|e| e.starts_with("VHDL line 2, column 4: Unterminated HDL string"))
+    );
+    let source = "entity Pair is port (Z: out bit; A, B: in bit); end;\r\n\
+        architecture rtl of Pair is signal Stage: bit; begin\r\n  /* µ🙂 */ Stage <= A xor B;  Z <= NOT Stage;\r\nend;";
+    let design = compile(source)?;
+    let names = design
+        .signals
+        .iter()
+        .map(|s| (s.name.as_str(), s.net))
+        .collect::<Vec<_>>();
+    assert_eq!(names, [("Z", 0), ("A", 1), ("B", 2), ("Stage", 3)]);
+    let stops = design
+        .statements
+        .iter()
+        .map(|s| (s.line, s.column, s.output))
+        .collect::<Vec<_>>();
+    assert_eq!(stops, [(3, 12, 3), (3, 31, 0)]);
+    Ok(())
+}
+
+#[test]
+fn errors_identify_the_offending_token() {
+    let source = "entity Pair is port(A:in bit; Z:out bit); end;\narchitecture rtl of Pair is begin\n  Z <= A and Missing;\nend;";
+    assert!(
+        compile(source)
+            .is_err_and(|e| e.starts_with("VHDL line 3, column 14:") && e.contains("Missing"))
+    );
+    assert!(
+        compile(&source.replace("Missing", ";"))
+            .is_err_and(|e| e.starts_with("VHDL line 3, column 14:"))
+    );
+}
+
 const ENTITY: &str = "entity Pair is port (p, q : in bit; z : out bit); end entity Pair;";
 
 fn with_body(body: &str) -> String {

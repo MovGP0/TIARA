@@ -18,6 +18,7 @@ pub(super) struct Outputs {
 }
 
 struct Instances<'a> {
+    debug: Option<&'a mut super::super::Recorder>,
     network: &'a mut Network,
     last: u32,
     outputs: Outputs,
@@ -30,8 +31,10 @@ pub(super) fn instantiate(
     scopes: &[Scope<'_>],
     last: u32,
     ideal: bool,
+    debug: Option<&mut super::super::Recorder>,
 ) -> Result<Outputs, String> {
     let mut group = Instances {
+        debug,
         network,
         last,
         ideal,
@@ -112,6 +115,10 @@ impl Instances<'_> {
             let net = self.allocate()?;
             self.outputs.internal.insert(net);
             nets.push(net);
+        }
+        if let Some(debug) = &mut self.debug {
+            let path = format!("{}{}#{}", scope.path, title(part), part.id.number());
+            debug.module(path, &interface.source, design, &nets)?;
         }
         for &(output, high) in &design.constants {
             let level = if high {

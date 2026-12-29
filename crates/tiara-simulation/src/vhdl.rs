@@ -5,9 +5,10 @@
 //! so intermediate gates within an expression have zero delay.
 
 pub use crate::hdl::{Design, Gate, Port};
+use crate::hdl::{Locations, Position, Signal};
 use std::collections::BTreeMap;
 use tiara_format_vhdl::{Mode, Unit};
-use tiara_hdl_syntax::{Language, group, tokens};
+use tiara_hdl_syntax::{Language, group};
 
 mod expressions;
 
@@ -35,7 +36,9 @@ struct Parser<'s, 't> {
     design: Design,
     names: BTreeMap<String, usize>,
     types: Vec<Scalar>,
-    driven: Vec<bool>,
+    declarations: Vec<Position>,
+    locations: Locations,
+    error_at: Option<Position>,
 }
 
 /// Compile one VHDL entity and its architecture to a local digital network.
@@ -47,7 +50,7 @@ pub fn compile(source: &str) -> Result<Design, String> {
     if source.len() > 256 * 1024 {
         return Err("VHDL source exceeds 256 KiB.".into());
     }
-    let words = tokens(source, Language::Vhdl).map_err(|why| format!("VHDL: {why}"))?;
+    let words = crate::hdl::tokens(source, Language::Vhdl)?;
     if words.len() > 32_768 || words.iter().any(|word| word.len() > 128) {
         return Err("VHDL source exceeds 32768 tokens or 128 bytes per token.".into());
     }
@@ -60,16 +63,20 @@ pub fn compile(source: &str) -> Result<Design, String> {
             nets: 0,
             gates: Vec::new(),
             constants: Vec::new(),
+            signals: Vec::new(),
+            statements: Vec::new(),
         },
         names: BTreeMap::new(),
         types: Vec::new(),
-        driven: Vec::new(),
+        declarations: Vec::new(),
+        locations: Locations::new(source, &words),
+        error_at: None,
     };
     parser.parse().map_err(|why| {
-        let start = parser.offset();
-        let line = source[..start].lines().count()
-            + usize::from(start == 0 || source[..start].ends_with('\n'));
-        format!("VHDL line {line}: {why}")
+        parser
+            .error_at
+            .unwrap_or_else(|| parser.locations.at(parser.words))
+            .diagnostic("VHDL", &why)
     })?;
     Ok(parser.design)
 }
@@ -127,16 +134,19 @@ impl<'s> Parser<'s, '_> {
         }
         self.require("is")?;
         while self.take("signal") {
-            let mut names = vec![self.name()?];
-            while self.take(",") {
-                names.push(self.name()?);
+            let mut names = Vec::new();
+            loop {
+                names.push((self.locations.at(self.words), self.name()?));
+                if !self.take(",") {
+                    break;
+                }
             }
             self.require(":")?;
             let ty = Scalar::parse(self.peek())?;
             self.words = &self.words[1..];
             self.require(";")?;
-            for name in names {
-                self.declare(name, ty, false)?;
+            for (pos, name) in names {
+                self.declare(name, ty, pos)?;
             }
         }
         self.require("begin")?;
@@ -153,7 +163,12 @@ impl<'s> Parser<'s, '_> {
         if !self.words.is_empty() {
             return Err("Only one entity and architecture per macro are supported.".into());
         }
-        self.verify()
+        self.design
+            .verify_drivers(&self.declarations)
+            .map_err(|(pos, why)| {
+                self.error_at = Some(pos);
+                why
+            })
     }
 
     fn context(&mut self) -> Result<(), String> {
@@ -181,6 +196,7 @@ impl<'s> Parser<'s, '_> {
         self.require("is")?;
         self.require("port")?;
         // Bound declarator expansion before invoking the shared interface reader.
+        let mut port_words = self.words;
         let (ports, tail) = group(self.words).map_err(|why| why.to_string())?;
         if ports.iter().filter(|w| matches!(**w, "," | ";")).count() >= 512 {
             return Err("A VHDL macro can have at most 512 terminals.".into());
@@ -191,6 +207,7 @@ impl<'s> Parser<'s, '_> {
         self.take("entity");
         self.take(name);
         self.require(";")?;
+        self.error_at = Some(self.locations.at(port_words));
         let header = tiara_format_vhdl::Design::parse(&self.source.as_bytes()[..self.offset()])
             .map_err(|why| why.to_string())?;
         let [Unit::Entity { ports, .. }] = header.units() else {
@@ -198,6 +215,13 @@ impl<'s> Parser<'s, '_> {
         };
         self.design.entity = name.to_owned();
         for port in ports {
+            let at = port_words
+                .iter()
+                .position(|&w| w == port.name)
+                .ok_or("Missing VHDL port name.")?;
+            let pos = self.locations.at(&port_words[at..]);
+            self.error_at = Some(pos);
+            port_words = &port_words[at + 1..];
             valid_name(&port.name)?;
             let input = match port.mode {
                 Mode::In => true,
@@ -209,7 +233,7 @@ impl<'s> Parser<'s, '_> {
                     ));
                 }
             };
-            self.declare(&port.name, Scalar::parse(&port.subtype_and_default)?, input)?;
+            self.declare(&port.name, Scalar::parse(&port.subtype_and_default)?, pos)?;
             self.design.ports.push(Port {
                 name: port.name.clone(),
                 input,
@@ -218,20 +242,26 @@ impl<'s> Parser<'s, '_> {
         if self.design.ports.iter().all(|p| p.input) {
             return Err("Declare at least one output port.".into());
         }
+        self.error_at = None;
         Ok(())
     }
 
-    fn declare(&mut self, name: &str, ty: Scalar, input: bool) -> Result<(), String> {
+    fn declare(&mut self, name: &str, ty: Scalar, pos: Position) -> Result<(), String> {
         if self
             .names
             .insert(name.to_ascii_lowercase(), self.design.nets)
             .is_some()
         {
+            self.error_at = Some(pos);
             return Err(format!("Duplicate signal '{name}'."));
         }
+        self.design.signals.push(Signal {
+            name: name.to_owned(),
+            net: self.design.nets,
+        });
         self.design.nets += 1;
         self.types.push(ty);
-        self.driven.push(input);
+        self.declarations.push(pos);
         Ok(())
     }
 
@@ -240,15 +270,6 @@ impl<'s> Parser<'s, '_> {
             .get(&name.to_ascii_lowercase())
             .copied()
             .ok_or_else(|| format!("Unknown VHDL signal '{name}'."))
-    }
-
-    // Reject feedback even if an external input can reach it. Combinational
-    // macros must settle without assuming an initial state.
-    fn verify(&self) -> Result<(), String> {
-        if let Some((name, _)) = self.names.iter().find(|&(_, id)| !self.driven[*id]) {
-            return Err(format!("Signal '{name}' has no driver."));
-        }
-        self.design.verify_acyclic(&self.names)
     }
 }
 

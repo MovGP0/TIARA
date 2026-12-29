@@ -58,15 +58,31 @@ impl Editor {
     }
 }
 
+type TimingPages = (PreparedResultArchive, Vec<AnalysisRun>);
+
 impl PreparedTiming {
-    pub(crate) fn execute(self) -> Result<(PreparedResultArchive, Vec<AnalysisRun>), String> {
+    pub(crate) fn execute(self) -> Result<TimingPages, String> {
         let result = timing::analyze(
             &self.document,
             &|kind| self.classes.get(kind).cloned(),
             self.end,
             self.ideal,
         )?;
-        let bytes = encode(&result).map_err(|error| error.to_string())?;
+        self.pages(&result)
+    }
+
+    pub(crate) fn execute_debug(self) -> Result<(TimingPages, Option<timing::DebugTrace>), String> {
+        let (result, trace) = timing::analyze_debug(
+            &self.document,
+            &|kind| self.classes.get(kind).cloned(),
+            self.end,
+            self.ideal,
+        )?;
+        Ok((self.pages(&result)?, trace))
+    }
+
+    fn pages(self, result: &TimingResult) -> Result<TimingPages, String> {
+        let bytes = encode(result).map_err(|error| error.to_string())?;
         let mut pages = project_pages(None, bytes)?;
         for page in &mut pages {
             page.engine = "Built-in digital timing solver";

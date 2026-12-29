@@ -11,12 +11,15 @@ use PulseLevel::{DontCare as X, High, HighImpedance as Z, Low};
 use tiara_circuit::logic_gate::Logic;
 pub use tiara_circuit::pulse_level::PulseLevel;
 
+mod hdl_debug;
 mod schematic;
 mod stimulus;
 mod storage;
+pub use hdl_debug::DebugTrace;
+use hdl_debug::Recorder;
 pub(crate) use schematic::LAST_TICK;
 pub use schematic::{
-    Lane, TimingResult, analyze, analyze_with_inputs, picoseconds, step_sequence,
+    Lane, TimingResult, analyze, analyze_debug, analyze_with_inputs, picoseconds, step_sequence,
     step_sequence_with_mode,
 };
 use stimulus::Driver;
@@ -268,7 +271,8 @@ fn gate_level(logic: Logic, inputs: impl Iterator<Item = PulseLevel>) -> PulseLe
 }
 
 #[derive(Default)]
-struct Schedule {
+struct Schedule<'a> {
+    debug: Option<&'a mut Recorder>,
     memory: Vec<Memory>,
     events: Events,
     // At most one delayed transition per gate and one event per source.
@@ -282,7 +286,7 @@ struct Schedule {
     affected: BTreeSet<usize>,
 }
 
-impl Schedule {
+impl Schedule<'_> {
     fn advance(&mut self, index: usize, now: u64, end: u64) -> Result<(), String> {
         if let Some(next) = self.drivers[index].next_change(now)?
             && next.at_ps <= end
@@ -342,6 +346,9 @@ impl Schedule {
     }
 
     fn change(&mut self, circuit: &Circuit<'_>, at_ps: u64, net: u32, level: PulseLevel) {
+        if let Some(debug) = &mut self.debug {
+            debug.change(net, level);
+        }
         self.state.insert(net, level);
         if !self.sources.contains_key(&net) {
             self.transitions += 1;
@@ -431,6 +438,9 @@ impl Schedule {
             let gate = circuit.ordered[rank];
             let net = gate.wired.output;
             let level = self.evaluate(&gate.wired);
+            if let Some(debug) = &mut self.debug {
+                debug.evaluate(&gate.wired, now, level)?;
+            }
             self.drive(circuit, now, end, net, level, gate.delay);
         }
         Ok(())
@@ -468,6 +478,11 @@ impl Schedule {
             return false;
         }
         let delay = delay.towards(held, level);
+        if delay <= end - now
+            && let Some(debug) = &mut self.debug
+        {
+            debug.schedule(net, now, now + delay);
+        }
         if delay == 0 {
             self.change(circuit, now, net, level);
             return true;
@@ -485,6 +500,11 @@ impl Schedule {
     fn initialize_gates(&mut self, circuit: &Circuit<'_>) -> Result<(), String> {
         for gate in &circuit.ordered[..circuit.feedback_start] {
             let level = self.evaluate(&gate.wired);
+            if let Some(debug) = &mut self.debug {
+                debug.evaluate(&gate.wired, 0, level)?;
+                debug.schedule(gate.wired.output, 0, 0);
+                debug.change(gate.wired.output, level);
+            }
             self.state.insert(gate.wired.output, level);
         }
         for gate in &circuit.ordered[circuit.feedback_start..] {
@@ -531,7 +551,7 @@ fn run_drivers(
     end_ps: u64,
     after: Option<u64>,
 ) -> Result<(Waveforms, Option<u64>), String> {
-    run_network(gates, &[], drivers, end_ps, after)
+    run_network(gates, &[], drivers, end_ps, after, None)
 }
 
 fn run_network(
@@ -540,12 +560,14 @@ fn run_network(
     drivers: Vec<Driver>,
     end_ps: u64,
     after: Option<u64>,
+    debug: Option<&mut Recorder>,
 ) -> Result<(Waveforms, Option<u64>), String> {
     if end_ps == 0 {
         return Err("Digital end time must be positive".into());
     }
     let circuit = Circuit::connect(gates, registers, &drivers)?;
     let mut schedule = Schedule {
+        debug,
         memory: vec![Memory::UNKNOWN; registers.len()],
         record_after: after.unwrap_or_default(),
         ..Schedule::default()
@@ -564,6 +586,9 @@ fn run_network(
         .flat_map(|part| part.outputs.into_iter().flatten())
     {
         schedule.state.insert(net, X);
+    }
+    if let Some(debug) = &mut schedule.debug {
+        debug.start(&circuit, &schedule.state)?;
     }
     schedule.initialize_gates(&circuit)?;
     schedule.settle_registers(&circuit, 0, end_ps)?;

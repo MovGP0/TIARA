@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Dialog } from "../shared/Dialog";
 import { SourceCode, SourceEditor } from "../shared/SourceCode";
 import { SymbolPreview } from "../Symbol";
@@ -42,6 +42,24 @@ export function MacroProperties({ draft, onPreview, onApply, onCancel }: Props)
   const valid = !nameError && !prefixError && !sourceError;
   const spice = draft.storage === "linked" || draft.storage === "embedded";
   const editableParameters = spice && !!draft.defaults.trim();
+  const sourceLabel = useRef<HTMLLabelElement>(null);
+  const location = hdl && /(?:VHDL|Verilog) line (\d+), column (\d+):/.exec(error || current?.error || "");
+
+  function showDiagnostic()
+  {
+    const field = sourceLabel.current?.querySelector("textarea");
+    if (!field || !location) return;
+    const line = Number(location[1]) - 1;
+    const column = Number(location[2]) - 1;
+    // Textareas normalize CRLF and use UTF-16 offsets. The compiler counts Unicode characters.
+    const lines = field.value.split("\n");
+    const text = Array.from(lines[line] ?? "");
+    const start = lines.slice(0, line).reduce((offset, row) => offset + row.length + 1, 0)
+      + text.slice(0, column).join("").length;
+    field.focus();
+    field.setSelectionRange(start, start + (text[column]?.length ?? 0));
+    field.scrollTop = line * parseFloat(getComputedStyle(field).lineHeight) - field.clientHeight / 2;
+  }
 
   function edit(changes: Partial<MacroPropertiesSpec>)
   {
@@ -105,10 +123,11 @@ export function MacroProperties({ draft, onPreview, onApply, onCancel }: Props)
           </select>
         </label>
         {hdl && <>
-          <label className="macro-wizard-stack">{hdlNames[hdl]} source
+          <label ref={sourceLabel} className="macro-wizard-stack">{hdlNames[hdl]} source
             <SourceEditor language={hdl} rows={12} value={fields[hdl] ?? ""}
               aria-invalid={!!sourceError || !!current?.error} onChange={event => edit({ [hdl]: event.target.value })} />
           </label>
+          {location && <button type="button" onClick={showDiagnostic}>Go to line {location[1]}, column {location[2]}</button>}
           <p className="macro-wizard-hint">Keep the {hdl === "vhdl" ? "entity" : "module"} name, port names, directions and order.
             {hdl === "verilog" && " Verilog names are case-sensitive."} Apply updates only this instance.
             Run Digital Timing Analysis to see the new waveforms.</p>

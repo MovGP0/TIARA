@@ -341,6 +341,12 @@ instance to edit its embedded code. The wizard accepts a standalone
 assignments and logic gate primitives. The [Verilog walkthrough](https://github.com/MovGP0/TIARA/wiki/Editor-verilog-macros)
 shows how to compare the timed outputs and change a single propagation delay.
 
+Check **Analysis → Enable HDL Debugger** and rerun Digital Timing Analysis
+to step through the recorded VHDL and Verilog assignments. The
+[debugger walkthrough](https://github.com/MovGP0/TIARA/wiki/Editor-hdl-debugger)
+uses breakpoints and watches to explain the two 3 ns delays in the sum.
+Close the debugger to see the timing diagram.
+
 ### Keeping digital timing in a macro
 
 Select the circuit, including its inputs, output probes, grounds and wires.

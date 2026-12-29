@@ -100,6 +100,7 @@ impl Parser<'_, '_> {
     }
 
     pub(super) fn primitive(&mut self) -> Result<(), String> {
+        let mut start = self.locations.at(self.words);
         let kind = self.peek();
         self.words = &self.words[1..];
         let delay_ps = self.delay()?;
@@ -142,9 +143,11 @@ impl Parser<'_, '_> {
                 output,
                 delay_ps,
             });
+            self.design.statements.push(start.statement(output));
             if !self.take(",") {
                 break;
             }
+            start = self.locations.at(self.words);
         }
         Ok(())
     }

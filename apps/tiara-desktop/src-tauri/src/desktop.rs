@@ -1344,19 +1344,58 @@ async fn run_digital_timing(
     end_time: String,
     ideal: bool,
 ) -> Result<crate::AnalysisStatus, String> {
+    Ok(digital_timing(state, library, None, &end_time, ideal)
+        .await?
+        .analysis)
+}
+
+#[derive(serde::Serialize)]
+struct HdlDebug {
+    analysis: crate::AnalysisStatus,
+    trace: Option<tiara_simulation::digital_solver::timing::DebugTrace>,
+}
+
+#[tauri::command]
+async fn debug_hdl(
+    state: EditorState<'_>,
+    library: LibraryState<'_>,
+    owner: String,
+    end_time: String,
+    ideal: bool,
+) -> Result<HdlDebug, String> {
+    digital_timing(state, library, Some(&owner), &end_time, ideal).await
+}
+
+async fn digital_timing(
+    state: EditorState<'_>,
+    library: LibraryState<'_>,
+    debug_owner: Option<&str>,
+    end_time: &str,
+    ideal: bool,
+) -> Result<HdlDebug, String> {
     let prepared = with_library(&library, |library| {
         with_workspace(&state, |workspace| {
-            let prepared = workspace
-                .active_mut()
-                .prepare_digital_timing(library, &end_time, ideal)?;
+            let editor = workspace.active_mut();
+            if debug_owner.is_some_and(|owner| owner != editor.interactive_owner()) {
+                return Err("The active circuit changed. Reopen the HDL debugger.".into());
+            }
+            let prepared = editor.prepare_digital_timing(library, end_time, ideal)?;
             workspace.stop_interactive();
             Ok(prepared)
         })
     })?;
-    let (owner, pages) = tauri::async_runtime::spawn_blocking(move || prepared.execute())
-        .await
-        .map_err(|error| error.to_string())??;
-    with_editor(&state, |editor| editor.finish_result_archive(&owner, pages))
+    let debug = debug_owner.is_some();
+    let ((owner, pages), trace) = tauri::async_runtime::spawn_blocking(move || {
+        if debug {
+            prepared.execute_debug()
+        } else {
+            prepared.execute().map(|pages| (pages, None))
+        }
+    })
+    .await
+    .map_err(|error| error.to_string())??;
+    let analysis = with_editor(&state, |editor| editor.finish_result_archive(&owner, pages))?;
+    Ok(HdlDebug { analysis, trace })
 }
 
 #[tauri::command]
@@ -3424,6 +3463,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     symbolic_transient,
     digital_steps,
     run_digital_timing,
+    debug_hdl,
     open_digital_timing,
     help_digital_timing,
     algebraic_transfer,

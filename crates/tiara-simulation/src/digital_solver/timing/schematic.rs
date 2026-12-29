@@ -424,7 +424,32 @@ pub fn analyze_with_inputs(
             ));
         }
     }
-    run(document, class_of, end_ps, ideal, changes, None)
+    run(document, class_of, end_ps, ideal, changes, None, None)
+}
+
+/// Run digital timing and record source-level evaluations when HDL is present.
+///
+/// # Errors
+/// In addition to [`analyze`] failures, rejects untraceable feedback and
+/// runs that would exceed the debugger's recording budget.
+pub fn analyze_debug(
+    document: &Document,
+    class_of: &impl Fn(&str) -> Option<String>,
+    end_seconds: f64,
+    ideal: bool,
+) -> Result<(TimingResult, Option<super::DebugTrace>), String> {
+    let end_ps = picoseconds(end_seconds)?;
+    let mut recorder = super::Recorder::new(end_ps, ideal);
+    let result = run(
+        document,
+        class_of,
+        end_ps,
+        ideal,
+        &Waveforms::new(),
+        None,
+        Some(&mut recorder),
+    )?;
+    Ok((result, recorder.finish()?))
 }
 
 /// Simulate a page of digital steps from the specified tick (inclusive).
@@ -466,6 +491,7 @@ pub fn step_sequence_with_mode(
         ideal,
         changes,
         Some(start_ps),
+        None,
     )
 }
 
@@ -724,6 +750,7 @@ fn run(
     ideal: bool,
     changes: &Waveforms,
     after: Option<u64>,
+    mut debug: Option<&mut super::Recorder>,
 ) -> Result<TimingResult, String> {
     let (mut scopes, last_net) = hierarchy::scopes(document)?;
     let grounds: BTreeSet<_> = scopes
@@ -742,7 +769,7 @@ fn run(
             .add_scope(scope, class_of, ideal, changes)
             .map_err(|why| format!("{}{why}", scope.path))?;
     }
-    let outputs = hdl::instantiate(&mut network, &scopes, last_net, ideal)?;
+    let outputs = hdl::instantiate(&mut network, &scopes, last_net, ideal, debug.as_deref_mut())?;
     let Network {
         gates,
         registers,
@@ -761,7 +788,14 @@ fn run(
     {
         return Err(super::Error::NothingDigital.to_string());
     }
-    let (nets, next_ps) = run_network(&gates, &registers, sources, end_ps, after)?;
+    let (nets, next_ps) = run_network(
+        &gates,
+        &registers,
+        sources,
+        end_ps,
+        after,
+        debug.filter(|d| d.has_modules()),
+    )?;
     for (net, label) in board_pins {
         if !nets.contains_key(&net) {
             return Err(format!("{label} has no independent driver on N{net}"));

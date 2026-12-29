@@ -652,6 +652,11 @@ export async function prepareResultText(draft: ResultTextDraft): Promise<Equatio
 }
 export async function helpDigitalTiming(): Promise<void> { return requireNative("help_digital_timing"); }
 export async function openDigitalTiming(): Promise<string> { return requireNative("open_digital_timing"); }
+export interface HdlDebug { analysis: AnalysisStatus; trace: import("./hdl-debugger/types").DebugTrace | null }
+export async function debugHdl(owner: string, endTime: string, ideal: boolean): Promise<HdlDebug>
+{
+  return requireNative("debug_hdl", { owner, endTime, ideal });
+}
 export async function runDigitalTiming(endTime: string, ideal: boolean): Promise<AnalysisStatus>
 {
   return requireNative("run_digital_timing", { endTime, ideal });

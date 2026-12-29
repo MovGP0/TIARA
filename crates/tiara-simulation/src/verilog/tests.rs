@@ -1,5 +1,65 @@
 use super::*;
 
+#[test]
+fn driver_errors_point_to_the_assignment_or_declaration() {
+    assert!(
+        compile("// hello\r\n  /* unterminated")
+            .is_err_and(|e| e.starts_with("Verilog line 2, column 3: Unterminated HDL comment"))
+    );
+    let source = "module m(input a,output y);\n  assign y=a;\n  assign y=~a;\nendmodule";
+    assert!(compile(source).is_err_and(
+        |e| e.starts_with("Verilog line 3, column 3:") && e.contains("multiple drivers")
+    ));
+    assert!(
+        compile(&source.replace("assign y=~a;", "wire missing;"))
+            .is_err_and(|e| e.starts_with("Verilog line 3, column 8:") && e.contains("no driver"))
+    );
+}
+
+#[test]
+fn debug_stops_distinguish_shared_declarations_and_exclude_temporaries() -> Result<(), String> {
+    let source = "module m(output Y, input A,B, output Z,X,R);\r\n  /* 🌀 */ wire a = A ^ (~B & 1'b1), b = ~a;\r\n  assign Y = a, Z = b;  not i(X,Y), j(R,Z);\r\nendmodule";
+    let module = compile(source)?;
+    let names = module
+        .signals
+        .iter()
+        .map(|s| s.name.as_str())
+        .collect::<Vec<_>>();
+    assert_eq!(names, ["Y", "A", "B", "Z", "X", "R", "a", "b"]);
+    let b = module.signals[7].net;
+    assert!(b > 7);
+    let stops = module
+        .statements
+        .iter()
+        .map(|s| (s.line, s.column, s.output))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        stops,
+        [
+            (2, 11, 6),
+            (2, 37, b),
+            (3, 3, 0),
+            (3, 17, 3),
+            (3, 25, 4),
+            (3, 37, 5)
+        ]
+    );
+    Ok(())
+}
+
+#[test]
+fn diagnostic_positions_track_the_actual_bad_token() {
+    let source = "module m(input A,output Z);\r\n  /* µ */ assign Z = Missing;\r\nendmodule";
+    assert!(
+        compile(source)
+            .is_err_and(|e| e.starts_with("Verilog line 2, column 22:") && e.contains("Missing"))
+    );
+    assert!(
+        compile(&source.replace("Missing", ";"))
+            .is_err_and(|e| e.starts_with("Verilog line 2, column 22:"))
+    );
+}
+
 fn evaluate(design: &Design, inputs: &[bool]) -> Result<Vec<bool>, String> {
     let mut values = vec![None; design.nets];
     let mut input = inputs.iter();

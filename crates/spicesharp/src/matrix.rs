@@ -5,6 +5,7 @@ pub use program::MatrixExecution;
 
 /// Augmented MNA equations. Index zero is reserved for the reference node.
 /// Branch variables follow the node voltages.
+#[derive(Clone)]
 pub struct Matrix {
     rows: Vec<Vec<C>>,
     size: usize,

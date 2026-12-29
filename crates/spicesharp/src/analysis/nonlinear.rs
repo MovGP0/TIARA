@@ -193,6 +193,7 @@ impl<'a> Circuit<'a> {
             }
         }
         self.stamp_mutual(&mut matrix, drive);
+        constraints.load_parallel(&mut matrix, self, drive, stamps)?;
         matrix.solve(
             &constraints.labels,
             self.pivoting,
@@ -464,7 +465,6 @@ impl<'s, 'a> Constraints<'s, 'a> {
 
     fn matrix(&self, stamps: &Stamps<'_>) -> Result<Matrix, Error> {
         let mut matrix = Matrix::new(self.labels.len())?;
-        self.parallel.load(&mut matrix, stamps)?;
         for h in &self.holds {
             if matches!(h.terminal, Terminal::Bipolar { junction: 0, .. })
                 && self.parallel.contains(self.labels[h.row])

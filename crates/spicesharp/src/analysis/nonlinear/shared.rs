@@ -5,6 +5,8 @@ use super::{BTreeMap, C, Circuit, Drive, Element, Error, Hold, Matrix, Stamps, T
 use std::borrow::Cow;
 use std::collections::BTreeSet;
 
+mod collector;
+
 #[derive(Default)]
 pub(super) struct Groups<'a> {
     nodes: Vec<Group<'a>>,
@@ -139,13 +141,6 @@ impl<'a> Groups<'a> {
         self.members.contains(name)
     }
 
-    pub fn load(&self, matrix: &mut Matrix, stamps: &Stamps<'_>) -> Result<(), Error> {
-        for g in &self.nodes {
-            g.load(matrix, stamps)?;
-        }
-        Ok(())
-    }
-
     pub fn unsettled(&self, stamps: &Stamps<'_>, x: &[C]) -> Option<&'a str> {
         for g in &self.nodes {
             let v = (x[g.p] - x[g.n]).re;
@@ -185,7 +180,7 @@ const fn ordered(a: usize, b: usize) -> ((usize, usize), f64) {
 }
 
 impl Group<'_> {
-    fn load(&self, m: &mut Matrix, stamps: &Stamps<'_>) -> Result<(), Error> {
+    fn scale(&self, stamps: &Stamps<'_>) -> Result<f64, Error> {
         // The first branch is always a bipolar. Evaluate each shunt
         // at the same signed Newton voltage as its base junction.
         let first = &self.parts[0];
@@ -204,6 +199,18 @@ impl Group<'_> {
                 self.parts[0].name
             )));
         }
+        Ok(scale)
+    }
+
+    fn load(
+        &self,
+        m: &mut Matrix,
+        stamps: &Stamps<'_>,
+        rates: &BTreeMap<(usize, usize), collector::Rate>,
+    ) -> Result<(), Error> {
+        let scale = self.scale(stamps)?;
+        let first = &self.parts[0];
+        let bias = first.direction * stamps.bipolar[first.name].state.voltages()[0];
         m.add(self.rate, self.p, C::ONE);
         m.add(self.rate, self.n, -C::ONE);
         for b in &self.parts {
@@ -236,7 +243,11 @@ impl Group<'_> {
                     let [cap, cross] = s.base_caps;
                     let delta = polarity * (target - s.state.storage().0[0]);
                     let rhs = cross.mul_add(bc, cap.mul_add(be, delta));
-                    let base = if sign > 0. { self.p } else { self.n };
+                    let (base, emitter) = if sign > 0. {
+                        (self.p, self.n)
+                    } else {
+                        (self.n, self.p)
+                    };
                     let gain = sign * cross / scale;
                     m.add(self.rate, base, gain.into());
                     m.add(self.rate, collector, (-gain).into());
@@ -244,12 +255,8 @@ impl Group<'_> {
                     if bc_fixed || cross == 0. {
                         (rhs, cap, 0.)
                     } else {
-                        let rate = ce_rate.ok_or_else(|| {
-                            Error::InvalidValue(format!(
-                                "{}: unknown collector slope for shared BE charge",
-                                b.name
-                            ))
-                        })?;
+                        let rate = ce_rate
+                            .unwrap_or_else(|| rates[&(collector, emitter)].load(m, b.row, cross));
                         (rhs, cap + cross, -cross * rate)
                     }
                 }

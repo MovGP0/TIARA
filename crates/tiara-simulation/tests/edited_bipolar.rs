@@ -345,6 +345,37 @@ fn collector_edge_redistributes_charge_across_parallel_base_storage() {
 }
 
 #[test]
+fn collector_resistor_preserves_shared_charge_at_the_supply_step() {
+    for (family, sign) in [("NPN", 1.), ("PNP", -1.)] {
+        for grid in [".5n", "0"] {
+            let deck = format!(
+                "Loaded collector\nVb in 0 {}\nRb in b 1k\nC1 b 0 100f\nQ1 c b 0 amp\nRc supply c 15k\nVc supply 0 DC {sign} PULSE({sign} {} 1n 0 0 10n 20n)\n.model amp {family}(IS=1e-16 BF=100 BR=1 TF=1n XTF=2 VTF=1)\n.options GMIN=0\n.tran {grid} 2n 0 .1n\n.end",
+                0.6 * sign,
+                2. * sign
+            );
+            let t = run(&deck);
+            let k = t
+                .rows
+                .iter()
+                .position(|row| (row[0] - 1e-9).abs() < 1e-22)
+                .unwrap();
+            let base = t.column("V(b)").unwrap();
+            let collector = t.column("V(c)").unwrap();
+            let stored = |i: usize| node_charge(sign * base[i], sign * collector[i], &[2.], 1e-13);
+            close(stored(k), stored(0), 1e-9 * stored(0));
+            let b = sign * base[k];
+            assert!(b > sign * base[0]);
+            // Both junctions see the actual collector voltage after the resistor drop.
+            let vt = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
+            let c = sign * collector[k];
+            let current = 1e-16_f64.mul_add((b / vt).exp_m1(), -2e-16 * ((b - c) / vt).exp_m1());
+            close((2. - c) / 15_000., current, 1e-12);
+            close(-sign * t.column("I(Vc)").unwrap()[k], current, 1e-12);
+        }
+    }
+}
+
+#[test]
 fn ideal_base_source_with_a_shunt_still_refuses_the_charge_jump() {
     for (family, sign) in [("NPN", 1.), ("PNP", -1.)] {
         let deck = format!(

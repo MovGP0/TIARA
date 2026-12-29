@@ -628,10 +628,23 @@ After accepting the edge, use `old.at_edge(outgoing)` for each bipolar
 and the outgoing voltages for the parallel components. This preserves
 delayed transport history while allowing each branch to exchange charge.
 A bias-dependent transit time needs the collector-emitter slope to
-split the finite currents when BC is free. The solver reports an unknown
-slope if there is no ideal voltage path fixing that rate. Use
-`settle_waveforms` to supply the outgoing slopes on ramped rails.
-Caller-managed `bipolar_charge_edge` treats the supplied rails as fixed.
+split the finite currents when BC is free. If no ideal voltage path
+fixes that slope, the solver differentiates the circuit equations at
+the outgoing bias. For example, a collector resistor couples the
+collector slope to both the supply ramp and the base voltage slope.
+The [loaded collector tests](tests/parallel_charge/collector.rs) check
+the resulting branch currents against independent current balances for
+NPN and PNP transistors, including a separate diode with a resistive lead.
+
+Use `settle_waveforms` to supply the outgoing slopes of voltage and
+current sources. The edge solve also uses the current through a held
+capacitor, the voltage across a held inductor and the displacement
+current of a held diode. Caller-managed `bipolar_charge_edge` treats
+the supplied rails as fixed and holds only the selected junctions
+and their direct shunts. If the collector slope depends on a missing
+derivative, such as an incoming line wave or delayed transport, the
+solver reports an ambiguous collector slope. The transient keeps its
+previously accepted state.
 
 ### Bipolar temperature
 

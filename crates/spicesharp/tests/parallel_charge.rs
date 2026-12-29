@@ -1,4 +1,7 @@
 //! Total base charge at a collector step, including the first subsequent Euler interval.
+#[path = "parallel_charge/collector.rs"]
+mod collector;
+
 use spicesharp::{
     BipolarDynamics, BipolarModel, Circuit,
     Element::{Bipolar, Capacitor, DistributedLine, Voltage},

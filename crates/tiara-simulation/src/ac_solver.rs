@@ -147,7 +147,7 @@ pub fn ac_sweep_at(netlist: &Netlist, grid: &[f64]) -> Result<Table, Error> {
     {
         return Err(Error::DoesNotSettle);
     }
-    solve_grid(netlist, grid.iter().copied(), false)
+    solve_grid(netlist, grid, false)
 }
 
 /// Solves one AC frequency and reports voltage-branch currents.
@@ -231,16 +231,19 @@ fn solve_frequencies(
     }
     solve_grid(
         netlist,
-        frequencies(sweep, points, from, to),
+        &frequencies(sweep, points, from, to),
         include_currents,
     )
 }
 
 pub(crate) fn solve_grid(
     netlist: &Netlist,
-    grid: impl IntoIterator<Item = f64>,
+    grid: &[f64],
     include_currents: bool,
 ) -> Result<Table, Error> {
+    if crate::parallel::cancelled() {
+        return Err(Error::Cancelled);
+    }
     // Solve nonlinear input loads once at the DC operating point, before
     // evaluating any frequencies. The original source cards still drive AC.
     if let Some(model) = crate::editable_netlist::schematic_models(netlist)? {
@@ -251,36 +254,41 @@ pub(crate) fn solve_grid(
     let labels = crate::linear::labels(&parts);
     let linear = crate::linear::Linear::new(&parts, &labels, false)?;
     let sources = phasors(&parts, &labels, &driving)?;
-    let branches: Vec<_> = if include_currents {
-        voltage_branches(netlist).collect()
-    } else {
-        Vec::new()
-    };
+    // Both solvers use nodes_of's ordinals. Share one column layout across
+    // all workers, and only build the fallback matrix index if needed.
+    let fallback = std::sync::LazyLock::new(|| nodes_of(&parts));
+    let names = linear.as_ref().map_or_else(
+        || {
+            let mut names = vec![""; fallback.len()];
+            for (name, &index) in fallback.iter() {
+                names[index] = name;
+            }
+            names
+        },
+        |model| model.nodes.iter().map(String::as_str).collect::<Vec<_>>(),
+    );
+    let mut columns = vec!["frequency".to_owned()];
+    for name in &names {
+        columns.extend([format!("V({name})"), format!("P({name})")]);
+    }
+    let mut branch_count = 0;
+    if include_currents {
+        for name in voltage_branches(netlist) {
+            columns.extend([format!("Re(I({name}))"), format!("Im(I({name}))")]);
+            branch_count += 1;
+        }
+    }
 
-    let mut columns: Vec<String> = Vec::new();
-    let mut rows: Vec<Vec<f64>> = Vec::new();
-
-    for frequency in grid {
+    let rows = crate::parallel::map_ordered(grid, |frequency| -> Result<_, Error> {
         let solution = linear
             .as_ref()
             .map(|model| linear_response(model, frequency, &sources))
             .transpose()?
             .flatten();
-        let (names, answer) = match solution {
+        let answer = match solution {
             Some(values) => values,
-            None => at_frequency(&parts, &driving, frequency)?,
+            None => at_frequency(&parts, &driving, frequency, &fallback)?,
         };
-        if columns.is_empty() {
-            columns.push("frequency".to_owned());
-            for name in &names {
-                columns.push(format!("V({name})"));
-                columns.push(format!("P({name})"));
-            }
-            for name in &branches {
-                columns.push(format!("Re(I({name}))"));
-                columns.push(format!("Im(I({name}))"));
-            }
-        }
         let mut row = Vec::with_capacity(columns.len());
         row.push(frequency);
         let (voltages, currents) = answer.split_at(names.len());
@@ -288,11 +296,11 @@ pub(crate) fn solve_grid(
             row.push(value.size());
             row.push(value.angle());
         }
-        for value in currents.iter().take(branches.len()) {
+        for value in currents.iter().take(branch_count) {
             row.extend([value.real, value.imaginary]);
         }
-        rows.push(row);
-    }
+        Ok(row)
+    })?;
 
     Ok(Table { columns, rows })
 }
@@ -426,13 +434,11 @@ fn phasors<'a>(
     Ok(sources)
 }
 
-type FrequencySolution = (Vec<String>, Vec<Complex>);
-
 fn linear_response(
     model: &crate::linear::Linear<'_>,
     frequency: f64,
     sources: &[(&str, spicesharp::Complex64)],
-) -> Result<Option<FrequencySolution>, Error> {
+) -> Result<Option<Vec<Complex>>, Error> {
     let point = match model.circuit.ac(frequency, sources) {
         Ok(point) => point,
         // Small-signal bias checks can reject an AC-only connection, e.g.
@@ -448,27 +454,23 @@ fn linear_response(
             imaginary: value.im,
         })
         .collect();
-    Ok(Some((model.nodes.clone(), answer)))
+    Ok(Some(answer))
 }
 
-/// One frequency: the nodes in order, and what each answers with.
+/// One frequency in the same node order as the linear model.
 fn at_frequency(
     parts: &[Part],
     driving: &Excitations,
     frequency: f64,
-) -> Result<FrequencySolution, Error> {
+    nodes: &BTreeMap<String, usize>,
+) -> Result<Vec<Complex>, Error> {
     if !parts.iter().flat_map(ends_of).any(|name| name == GROUND) {
         return Err(Error::NoGround);
     }
 
-    let nodes = nodes_of(parts);
-    let matrix = frequency_matrix(parts, driving, frequency, &nodes)?;
+    let matrix = frequency_matrix(parts, driving, frequency, nodes)?;
     let size = matrix.len();
-    let answer = eliminate(matrix, size)?;
-    let mut by_number: Vec<(&String, &usize)> = nodes.iter().collect();
-    by_number.sort_by_key(|(_, at)| **at);
-    let names: Vec<String> = by_number.iter().map(|(name, _)| (*name).clone()).collect();
-    Ok((names, answer))
+    eliminate(matrix, size)
 }
 
 fn frequency_matrix(

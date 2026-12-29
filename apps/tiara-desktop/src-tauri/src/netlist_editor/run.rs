@@ -64,6 +64,11 @@ pub struct CompletedRun {
 }
 
 impl RunTicket {
+    #[cfg(feature = "desktop")]
+    pub(crate) const fn is_ac_sweep(&self) -> bool {
+        matches!(self.input, RunInput::Analysis(_, RunKind::Sweep(_)))
+    }
+
     pub(crate) fn solve(self) -> CompletedRun {
         let result = match &self.input {
             RunInput::Analysis(run, kind) => solve_analysis(run, kind),

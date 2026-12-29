@@ -86,6 +86,7 @@ import { FourierSeriesDialog } from "./fourier-series/FourierSeriesDialog";
 import { FrequencySpectrumDialog } from "./fourier-spectrum/FrequencySpectrumDialog";
 import type { SeriesSource } from "./fourier-series/types";
 import { RunResults } from "./analysis-results/RunResults";
+import { AnalysisProgress } from "./analysis-results/AnalysisProgress";
 import { ResultsWindow } from "./analysis-results/ResultsWindow";
 import type { AnalysisRun, AnalysisStatus, ResultPageAction } from "./analysis";
 import { ResultSession } from "./analysis-results/resultPlot";
@@ -268,6 +269,7 @@ export function Workbench()
   placementOwner.current = document.interactiveOwner;
   const [cursor, setCursor] = useState<Point>({ x: 0, y: 0 });
   const [busy, setBusy] = useState(false);
+  const [analysisRunId, setAnalysisRunId] = useState<string>();
   const running = useRef(false);
   const [workspaceRefresh, setWorkspaceRefresh] = useState(0);
   const handledWorkspaceRefresh = useRef(0);
@@ -1333,6 +1335,19 @@ export function Workbench()
     }
   }
 
+  async function solveAnalysis(request: AnalysisRequest)
+  {
+    if (request.type !== "acTransfer" && request.type !== "dcTransfer" && request.type !== "repeat")
+    {
+      return bridge.runAnalysis(request);
+    }
+    const runId = crypto.randomUUID();
+    // Keep fast solves and validation errors in the original dialog.
+    const timer = window.setTimeout(() => setAnalysisRunId(runId), 300);
+    try { return await bridge.runAnalysis(request, runId); }
+    finally { window.clearTimeout(timer); setAnalysisRunId(undefined); }
+  }
+
   async function runAnalysis(request: AnalysisRequest, openProbe = false): Promise<string | null>
   {
     if (running.current) { return "An analysis is already running"; }
@@ -1340,7 +1355,7 @@ export function Workbench()
     running.current = true; setBusy(true); setError("");
     try
     {
-      const result = await bridge.runAnalysis(request);
+      const result = await solveAnalysis(request);
       const useProbe = openProbe || (request.type === "repeat" && tool === "voltageProbe");
       const nativeSetupRun = document.format === "tsc" && (request.type === "transient" || request.type === "acTransfer" || request.type === "repeat");
       if (useProbe || nativeSetupRun)
@@ -3088,6 +3103,7 @@ export function Workbench()
         setTemperatureOptimization(null);
         schematic.current?.focus();
       }} />}
+    {analysisRunId && <AnalysisProgress key={analysisRunId} runId={analysisRunId} />}
     {fpgaFiles && <FpgaSaved files={fpgaFiles} onDismiss={() => setFpgaFiles(undefined)} />}
     {(error || document.notices.length > 0) && <div className="notice" role={error ? "alert" : "status"}><span>{error || document.notices.join(" ")}</span><button aria-label="Dismiss message" onClick={() => { setError(""); setDocument((current) => ({ ...current, notices: [] })); }}>×</button></div>}
     <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{toolName(tool) ?? (tool === "placeMacro" ? (pendingMacro?.block ? "Place block " : "Place macro ") + pendingMacro?.preview.part.value : tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("library:") || tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span>

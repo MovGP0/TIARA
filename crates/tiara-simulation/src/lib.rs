@@ -28,6 +28,7 @@ mod linear;
 pub mod multisine;
 pub mod noise;
 pub mod optimizer;
+pub mod parallel;
 pub mod proteus;
 pub mod run_results;
 pub mod simulator;

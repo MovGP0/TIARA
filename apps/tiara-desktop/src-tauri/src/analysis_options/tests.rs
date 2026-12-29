@@ -447,6 +447,103 @@ fn invalid_percent_keeps_the_dialog_and_corrected_accept_keeps_symmetric_prefere
 }
 
 #[test]
+fn analysis_threads_commit_only_after_ok_and_preserve_explicit_choices() {
+    let mut state = AnalysisOptionsState::default();
+    let initial = open(&mut state);
+    let available = available_threads();
+    assert_eq!(state.parallelism(), 0);
+    assert_eq!(initial.options.performance.maximum_threads, 0);
+    let values: Vec<_> = initial
+        .thread_choices
+        .iter()
+        .map(|item| item.value)
+        .collect();
+    assert_eq!(&values[..2], &[0, u16::MAX]);
+    assert!(values[2..].iter().copied().eq(1..=available));
+
+    let id = initial.session;
+    change(&mut state, &id, Message::MaximumThreadsChanged(1));
+    assert_eq!(state.parallelism(), 0);
+    assert!(accept(&mut state, &id, "50").committed);
+    let mut state = AnalysisOptionsState::new(state.preferences.clone());
+    assert_eq!(state.parallelism(), 1);
+    let id = open(&mut state).session;
+    let staged = change(&mut state, &id, Message::MaximumThreadsChanged(u16::MAX));
+    assert_eq!(staged.options.performance.maximum_threads, u16::MAX);
+    assert_eq!(state.parallelism(), 1);
+    state
+        .handle(AnalysisOptionsAction::Cancel { session: id }, false)
+        .unwrap();
+    let id = open(&mut state).session;
+    assert_eq!(state.parallelism(), 1);
+    change(&mut state, &id, Message::MaximumThreadsChanged(u16::MAX));
+    assert!(accept(&mut state, &id, "50").committed);
+    let mut state = AnalysisOptionsState::new(state.preferences.clone());
+    assert_eq!(state.parallelism(), u16::MAX);
+    let id = open(&mut state).session;
+    change(&mut state, &id, Message::AccelerationToggled(false));
+    assert!(accept(&mut state, &id, "50").committed);
+    assert_eq!(state.parallelism(), 1);
+    let info = open(&mut state);
+    assert_eq!(info.options.performance.maximum_threads, u16::MAX);
+    change(
+        &mut state,
+        &info.session,
+        Message::AccelerationToggled(true),
+    );
+    assert!(accept(&mut state, &info.session, "50").committed);
+    assert_eq!(state.parallelism(), u16::MAX);
+}
+
+#[test]
+fn analysis_threads_reject_disabled_and_invalid_requests_and_limit_saved_counts() {
+    let mut state = AnalysisOptionsState::default();
+    let session = open(&mut state).session;
+    let request = |value| {
+        serde_json::from_value::<AnalysisOptionsAction>(serde_json::json!({
+            "type": "change", "session": session,
+            "message": { "type": "maximumThreadsChanged", "value": value },
+        }))
+    };
+    for bad in [-1, 65_536] {
+        assert!(request(bad).is_err());
+    }
+    let available = i32::from(available_threads());
+    if available < i32::from(u16::MAX) - 1 {
+        assert!(
+            state
+                .handle(request(available + 1).unwrap(), false)
+                .is_err()
+        );
+    }
+    change(&mut state, &session, Message::AccelerationToggled(false));
+    assert!(state.handle(request(1).unwrap(), false).is_err());
+    let info = change(&mut state, &session, Message::AccelerationToggled(true));
+    assert_eq!(info.options.performance.maximum_threads, 0);
+    let info = state
+        .handle(request(available).unwrap(), false)
+        .unwrap()
+        .info
+        .unwrap();
+    let current = info.options.performance;
+    assert_eq!(i32::from(current.maximum_threads), available);
+    assert!(accept(&mut state, &session, "50").committed);
+    assert_eq!(i32::from(state.parallelism()), available);
+
+    let saved = PerformanceOptions {
+        maximum_threads: 7,
+        ..current
+    };
+    assert_eq!(saved.parallelism(3), 3);
+    assert_eq!(saved.parallelism(8), 7);
+    assert!(
+        thread_choices(7, 3)
+            .iter()
+            .any(|entry| entry.value == 7 && entry.label.contains("limited to 3"))
+    );
+}
+
+#[test]
 fn dependent_controls_order_reset_and_help_context_come_from_the_shared_model() {
     let mut state = AnalysisOptionsState::default();
     let info = open(&mut state);

@@ -3,6 +3,84 @@ import type { AdvancedInfo, AnalysisOptionsAction, AnalysisOptionsInfo } from ".
 import { emptySnapshot } from "../src/types";
 import { mockTauri } from "./fixtures/tauri";
 
+test("Analysis Options stages Max, Dynamic and fixed thread counts and restores the choice after acceleration is enabled", async ({ page }) =>
+{
+  await mockTauri(page, (document) =>
+  {
+    let saved: AnalysisOptionsInfo["options"]["performance"] = { acceleration: true, maximumThreads: 0 };
+    const info: AnalysisOptionsInfo = {
+      session: "options", options: { numericPrecision: 5, performance: { ...saved },
+        digital: { glitchControlEnabled: true }, erc: { applyRules: true, warnUnconnectedPins: true, checkUnconnectedWires: true } },
+      page: "analogSimulation", pages: [{ value: "analogSimulation", label: "Analog simulation" }],
+      integrationMethod: "trapezoidal", integrationMethods: [{ value: "trapezoidal", label: "Trapezoidal" }],
+      integrationOrders: [1, 2], integrationOrder: 2, delayModes: [{ value: "default", label: "Default" }], delayMode: "default",
+      nonlinearSolvers: [{ value: "newtonRaphson", label: "Newton-Raphson" }], nonlinearSolver: "newtonRaphson",
+      glitchControlText: "50%", glitchEditorEnabled: true, glitchToggleEnabled: true,
+      nonlinearPwlEnabled: false, accelerationControlsEnabled: true, ercGrid: [], ercColumns: [], ercRows: [],
+      threadChoices: [{ value: 0, label: "Max (4)" }, { value: 65535, label: "Dynamic" },
+        ...[1, 2, 3, 4].map(value => ({ value, label: String(value) }))],
+      helpAvailable: false, error: null, advanced: null, runtimeNotice: "",
+    };
+    Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
+    {
+      if (command === "analysis_options_dialog")
+      {
+        const request = args.action as AnalysisOptionsAction;
+        if (request.type === "open") { info.options.performance = { ...saved }; }
+        else if (request.type === "change" && request.session === info.session)
+        {
+          const message = request.message;
+          if (message.type === "accelerationToggled") { info.options.performance.acceleration = message.value; }
+          if (message.type === "maximumThreadsChanged") { info.options.performance.maximumThreads = message.value; }
+        }
+        else if (request.type === "accept" || request.type === "cancel")
+        {
+          if (request.type === "accept") { saved = { ...info.options.performance }; }
+          return { info: null, committed: request.type === "accept", document: null };
+        }
+        info.accelerationControlsEnabled = info.options.performance.acceleration;
+        return structuredClone({ info, committed: false, document: null });
+      }
+      if (command === "analysis_status") { return { sources: [], canRepeat: false, helpAvailable: false }; }
+      if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
+      return structuredClone(document);
+    } } });
+  }, emptySnapshot);
+  await page.goto("/");
+  const dialog = page.getByRole("dialog", { name: "Analysis Options" });
+  const threads = dialog.getByRole("combobox", { name: "Number of threads" });
+  const acceleration = dialog.getByRole("checkbox", { name: "Acceleration" });
+  const open = async () =>
+  {
+    await page.getByRole("menuitem", { name: "Analysis", exact: true }).click();
+    await page.locator('[data-command-id="AnalOptions"]').click();
+    await expect(dialog).toBeVisible();
+  };
+  await open();
+  await expect(threads.locator("option")).toHaveText(["Max (4)", "Dynamic", "1", "2", "3", "4"]);
+  await expect(threads).toHaveValue("0");
+  await threads.selectOption("3");
+  await acceleration.uncheck();
+  await expect(threads).toBeDisabled();
+  await expect(threads).toHaveValue("3");
+  await acceleration.check();
+  await expect(threads).toBeEnabled();
+  await expect(threads).toHaveValue("3");
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await open();
+  await expect(threads).toHaveValue("0");
+  await threads.selectOption({ label: "Dynamic" });
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await open();
+  await expect(threads).toHaveValue("65535");
+  if (process.env.TIARA_THREAD_SCREENSHOTS)
+  {
+    await dialog.locator(".analysis-option-groups").screenshot({ path: process.env.TIARA_THREAD_SCREENSHOTS + "/analysis-threads.png" });
+  }
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+});
+
 test("Advanced Options stages AVR folders and lets the HDL manager cancel or return search paths", async ({ page }) =>
 {
   await mockTauri(page, (document) =>

@@ -8,6 +8,15 @@ use crate::{
     spice_netlist::Sweep,
 };
 
+impl From<crate::parallel::Cancelled> for Diagnostic {
+    fn from(cancelled: crate::parallel::Cancelled) -> Self {
+        Self {
+            bytes: 0..0,
+            message: cancelled.into(),
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct AcResponse {
     pub table: Table,
@@ -115,7 +124,7 @@ impl Program {
             )?
         } else {
             // Preserve AC-only networks, including capacitive dividers.
-            let table = ac_solver::solve_grid(&self.netlist, grid.iter().copied(), true)
+            let table = ac_solver::solve_grid(&self.netlist, &grid, true)
                 .map_err(|why| problem(why.to_string()))?;
             split_currents(table, nodes.len(), &branches).map_err(problem)?
         };
@@ -149,27 +158,34 @@ impl Program {
         })?;
         let mut voltage = empty_table('V', nodes);
         let mut current = empty_table('I', branches);
-        for &frequency in grid {
+        let samples = crate::parallel::map_ordered(grid, |frequency| -> Result<_, Diagnostic> {
             let error = |why| {
                 let mut d = self.solve_error(&why);
                 d.message = format!("At {frequency} Hz: {}", d.message);
                 d
             };
             let point = circuit.ac(frequency, &drives).map_err(error)?;
-            let mut row = vec![frequency];
+            let mut row = Vec::with_capacity(voltage.columns.len());
+            row.push(frequency);
             for &name in nodes {
                 let value = point.voltage(name).map_err(error)?;
                 row.extend(magnitude_phase(value.re, value.im));
             }
-            voltage.rows.push(row);
+            let mut currents = Vec::new();
             if !branches.is_empty() {
-                let mut row = vec![frequency];
+                currents.reserve(current.columns.len());
+                currents.push(frequency);
                 for &name in branches {
                     let value = point.current(name).map_err(error)?;
-                    row.extend(magnitude_phase(value.re, value.im));
+                    currents.extend(magnitude_phase(value.re, value.im));
                 }
-                current.rows.push(row);
             }
+            Ok((row, currents))
+        })?;
+        if branches.is_empty() {
+            voltage.rows = samples.into_iter().map(|(row, _)| row).collect();
+        } else {
+            (voltage.rows, current.rows) = samples.into_iter().unzip();
         }
         Ok((voltage, current))
     }

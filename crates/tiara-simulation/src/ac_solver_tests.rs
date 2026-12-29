@@ -161,6 +161,47 @@ fn corner() -> f64 {
 }
 
 #[test]
+fn parallel_ac_keeps_linear_fallback_and_bound_tables_in_grid_order() {
+    use crate::parallel::with_workers;
+    use std::sync::{Arc, atomic::AtomicBool};
+
+    let grid: Vec<_> = (1..=97).map(|k| f64::from(k * k)).collect();
+    let cancel = Arc::new(AtomicBool::new(false));
+    for deck in [
+        a_low_pass(),
+        a_netlist(&["V1 in 0 AC 6", "C1 in out 2u", "C2 out 0 1u"]),
+        a_netlist(&[
+            "Vbias in 0 DC -2 AC 1",
+            "Rlimit in out 1k",
+            "D1 out 0 local",
+            ".MODEL local D(IS=1p CJO=1n M=0)",
+        ]),
+    ] {
+        let solve = || super::solve_grid(&deck, &grid, true);
+        let serial = with_workers(1, &cancel, solve).unwrap();
+        let parallel = with_workers(4, &cancel, solve).unwrap();
+        assert_eq!(parallel, serial);
+        assert_eq!(parallel.column("frequency").unwrap(), grid);
+    }
+    let response = with_workers(3, &cancel, || super::ac_sweep_at(&a_low_pass(), &grid)).unwrap();
+    for (hz, gain) in grid.iter().zip(response.column("V(2)").unwrap()) {
+        assert!((gain - 1.0 / (hz / corner()).hypot(1.0)).abs() < 1e-12);
+    }
+}
+
+#[test]
+fn parallel_ac_cancellation_returns_no_partial_result_and_leaves_later_runs_usable() {
+    let cancel = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true));
+    let deck = a_low_pass();
+    let solve = || ac_sweep(&deck, Sweep::Linear, 64, 10.0, 1000.0);
+    assert!(matches!(
+        crate::parallel::with_workers(3, &cancel, solve),
+        Err(Error::Cancelled)
+    ));
+    assert_eq!(solve().unwrap().rows.len(), 64);
+}
+
+#[test]
 fn a_low_pass_is_down_by_root_two_at_its_corner() {
     let at = corner();
     let table = ac_sweep(&a_low_pass(), Sweep::Linear, 1, at, at).unwrap();

@@ -114,7 +114,7 @@ test("DC dialog preserves all fields, nested settings and exact native request, 
   await page.getByRole("tab", { name: "Table", exact: true }).click();
   await expect(page.getByRole("table", { name: "Analysis values" })).toContainText("V(out) [I1=0.01]");
   const calls = await page.evaluate(() => (window as unknown as { __calls: unknown[] }).__calls);
-  expect(calls).toContainEqual({ command: "analysis_run", args: { request: { type: "dcTransfer", settings: {
+  expect(calls).toContainEqual({ command: "analysis_run", args: { runId: expect.any(String), request: { type: "dcTransfer", settings: {
     main: { start: "0", end: "5", points: "3", input: "V1", sweepType: "linear" },
     nested: { start: "1m", end: "10m", points: "2", input: "I1", sweepType: "logarithmic" }, hysteresis: false, fineDc: false,
   } } } });
@@ -177,7 +177,7 @@ test("transient accepts saved initial conditions after an invalid switch model r
   await page.locator('[data-command-id="RunLastSimulation"]').click();
   const calls = await page.evaluate(() => (window as unknown as { __calls: unknown[] }).__calls);
   expect(calls).toContainEqual({ command: "analysis_run", args: { request: { type: "transient", settings: { startDisplay: "0", endDisplay: "2m", startingPoint: "useInitialConditions", drawExcitation: false, useSwitchModel: false, integration: { method: "gear", order: 1 } } } } });
-  expect(calls).toContainEqual({ command: "analysis_run", args: { request: { type: "repeat" } } });
+  expect(calls).toContainEqual({ command: "analysis_run", args: { runId: expect.any(String), request: { type: "repeat" } } });
 });
 
 test("transient keeps a corrected maximum step and allows clearing it to automatic", async ({ page }) =>

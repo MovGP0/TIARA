@@ -117,16 +117,14 @@ async fn run_analysis(
     revision: u64,
     command: NetlistEditorCommand,
 ) -> Result<Option<NetlistEditorInfo>, String> {
-    let rules = if matches!(command, NetlistEditorCommand::Erc { .. }) {
-        Some(
-            app.state::<Mutex<crate::AnalysisOptionsState>>()
-                .lock()
-                .map_err(|_| "The Analysis Options lock failed.")?
-                .erc_options()
-                .clone(),
-        )
-    } else {
-        None
+    let (rules, preference) = {
+        let state = app.state::<Mutex<crate::AnalysisOptionsState>>();
+        let options = state
+            .lock()
+            .map_err(|_| "The Analysis Options lock failed.")?;
+        let rules = matches!(command, NetlistEditorCommand::Erc { .. })
+            .then(|| options.erc_options().clone());
+        (rules, options.parallelism())
     };
     let ticket = {
         let mut editor = state
@@ -138,9 +136,18 @@ async fn run_analysis(
         editor.prepare_analysis_command(session, revision, command, rules)?
     };
     // Never hold the editor or schematic lock during compilation or MNA.
-    let completed = tauri::async_runtime::spawn_blocking(move || ticket.solve())
-        .await
-        .map_err(|why| format!("Netlist analysis worker failed. {why}"))?;
+    let completed = tauri::async_runtime::spawn_blocking(move || {
+        if ticket.is_ac_sweep() {
+            let workers = crate::editor::analysis_workers::budget(preference);
+            tiara_simulation::parallel::with_workers(workers, &std::sync::Arc::default(), || {
+                ticket.solve()
+            })
+        } else {
+            ticket.solve()
+        }
+    })
+    .await
+    .map_err(|why| format!("Netlist analysis worker failed. {why}"))?;
     let mut editor = state
         .lock()
         .map_err(|_| "The Netlist Editor lock failed.")?;

@@ -103,6 +103,8 @@ impl OpenDocument {
 /// Keeps all per-document editor state together, including native save metadata.
 #[derive(Debug)]
 pub struct Workspace {
+    #[cfg(feature = "desktop")]
+    pub(crate) analysis_workers: super::analysis_workers::Workers,
     open: Vec<OpenDocument>,
     active: usize,
     packages: packages::Libraries,
@@ -141,6 +143,8 @@ impl PreparedSave {
 impl Default for Workspace {
     fn default() -> Self {
         Self {
+            #[cfg(feature = "desktop")]
+            analysis_workers: super::analysis_workers::Workers::default(),
             open: vec![OpenDocument {
                 editor: Editor::default(),
                 unnamed: "Noname".into(),

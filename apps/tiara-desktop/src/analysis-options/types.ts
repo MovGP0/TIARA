@@ -19,7 +19,7 @@ export interface AdvancedInfo
 export interface AnalysisOptionsInfo
 {
   session: string;
-  options: { numericPrecision: number; performance: { acceleration: boolean };
+  options: { numericPrecision: number; performance: { acceleration: boolean; maximumThreads?: number };
     digital: { glitchControlEnabled: boolean; generateSynthesizableCode?: boolean }; erc: ErcFlags };
   page: OptionsPage;
   pages: Choice<OptionsPage>[];
@@ -36,6 +36,7 @@ export interface AnalysisOptionsInfo
   glitchToggleEnabled: boolean;
   nonlinearPwlEnabled: boolean;
   accelerationControlsEnabled: boolean;
+  threadChoices?: Choice<number>[];
   ercGrid: string[][];
   ercColumns: string[];
   ercRows: string[];
@@ -50,7 +51,7 @@ export type OptionsMessage =
   | { type: "delayModeChanged"; value: DelayMode }
   | { type: "nonlinearSolverChanged"; value: NonlinearSolver }
   | { type: "integrationMethodChanged"; value: IntegrationMethod }
-  | { type: "integrationOrderChanged"; value: number }
+  | { type: "integrationOrderChanged" | "maximumThreadsChanged"; value: number }
   | { type: "ercCellDoubleClicked"; value: { row: number; column: number } }
   | { type: "ercKeyPressed"; value: { row: number; column: number; key: string } }
   | { type: "ercOptionsChanged"; value: ErcFlags }

@@ -56,7 +56,7 @@ impl Program {
 
     pub(crate) fn schematic_ac(
         &self,
-        grid: impl IntoIterator<Item = f64>,
+        grid: &[f64],
         include_currents: bool,
     ) -> Result<Table, Error> {
         let nodes = Self::checked_nodes(&self.elements, true).map_err(invalid)?;
@@ -74,10 +74,10 @@ impl Program {
                 branches.push(name);
             }
         }
-        let mut rows = Vec::new();
-        for frequency in grid {
+        let rows = crate::parallel::map_ordered(grid, |frequency| -> Result<_, Error> {
             let point = circuit.ac(frequency, &drives)?;
-            let mut row = vec![frequency];
+            let mut row = Vec::with_capacity(columns.len());
+            row.push(frequency);
             for &name in nodes.values() {
                 let voltage = point.voltage(name)?;
                 row.extend([voltage.norm(), voltage.arg().to_degrees()]);
@@ -86,8 +86,8 @@ impl Program {
                 let current = point.current(name)?;
                 row.extend([current.re, current.im]);
             }
-            rows.push(row);
-        }
+            Ok(row)
+        })?;
         Ok(Table { columns, rows })
     }
 }

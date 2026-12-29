@@ -1108,6 +1108,17 @@ pub(super) fn single_ac_point(frequency: f64) -> Analysis {
 }
 
 impl PreparedAnalysis {
+    #[cfg(feature = "desktop")]
+    pub(crate) const fn is_sweep(&self) -> bool {
+        matches!(
+            self.plan,
+            Plan::Ac(..)
+                | Plan::Dc(..)
+                | Plan::DcCommand(_)
+                | Plan::Single(Analysis::Ac { .. } | Analysis::DcSweep { .. })
+        )
+    }
+
     /// Captures the editor's presentation preference for this AC nodal run.
     #[must_use]
     pub const fn with_ac_base_function(mut self, basis: AcBaseFunction) -> Self {
@@ -1413,6 +1424,9 @@ impl PreparedAnalysis {
         let mut external = false;
         let mut voltage_solution_unavailable = false;
         let mut solve = |netlist: &Netlist| {
+            if tiara_simulation::parallel::cancelled() {
+                return Err(tiara_simulation::parallel::Cancelled.into());
+            }
             let nodal_result = match self.plan {
                 Plan::AcNodal { .. } | Plan::AcPhasor { .. } => {
                     frequency.map(|f| ac_solver::ac_nodal(netlist, f))
@@ -1438,6 +1452,9 @@ impl PreparedAnalysis {
             }
             match nodal_result.unwrap_or_else(|| built_in(netlist)) {
                 Ok(table) => Ok(table),
+                Err(dc_solver::Error::Cancelled) => {
+                    Err(tiara_simulation::parallel::Cancelled.into())
+                }
                 // A programmed generator has no external SPICE representation.
                 // Preserve the actual error, including the failing time and line.
                 Err(why) if netlist.programs.is_some() => Err(why.to_string()),
@@ -1659,6 +1676,9 @@ pub(super) fn external_table(
     why: &str,
     simulator: Option<&Simulator>,
 ) -> Result<Table, String> {
+    if tiara_simulation::parallel::cancelled() {
+        return Err(tiara_simulation::parallel::Cancelled.into());
+    }
     let Some(simulator) = simulator else {
         return Err(format!("{why}; no external simulator was found"));
     };

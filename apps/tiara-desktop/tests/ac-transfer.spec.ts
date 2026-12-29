@@ -78,7 +78,7 @@ test("AC defaults and all controls produce exact settings and real logarithmic d
   await expect(page.getByRole("img", { name: "Phase", exact: true })).toBeVisible();
   const points = (await page.getByRole("img", { name: "Bode amplitude" }).locator("polyline").getAttribute("points"))!.split(" ").map((point) => point.split(",").map(Number));
   expect(points[1][0]).toBeCloseTo((points[0][0] + points[2][0]) / 2);
-  expect(await page.evaluate(() => (window as unknown as { __calls: unknown[] }).__calls)).toContainEqual({ command: "analysis_run", args: { request: { type: "acTransfer", settings: {
+  expect(await page.evaluate(() => (window as unknown as { __calls: unknown[] }).__calls)).toContainEqual({ command: "analysis_run", args: { runId: expect.any(String), request: { type: "acTransfer", settings: {
     startFrequency: "10", endFrequency: "1k", points: "100", sweepType: "logarithmic", diagrams: ["bode"], loopGainOnly: false,
   } } } });
 });
@@ -105,7 +105,7 @@ test("AC retains the loop-gain preference after a missing probe and keeps diagra
   const points = (await page.getByRole("img", { name: "Amplitude", exact: true }).locator("polyline").getAttribute("points"))!.split(" ").map((point) => point.split(",").map(Number));
   expect((points[1][0] - points[0][0]) / (points[2][0] - points[0][0])).toBeCloseTo((100 - 10) / (1000 - 10));
   await page.keyboard.press("Control+Alt+l");
-  expect(await page.evaluate(() => (window as unknown as { __calls: unknown[] }).__calls)).toContainEqual({ command: "analysis_run", args: { request: { type: "repeat" } } });
+  expect(await page.evaluate(() => (window as unknown as { __calls: unknown[] }).__calls)).toContainEqual({ command: "analysis_run", args: { runId: expect.any(String), request: { type: "repeat" } } });
   await openAc(page);
   await dialog.getByLabel("Start frequency [Hz]").fill("123");
   await page.keyboard.press("Escape");

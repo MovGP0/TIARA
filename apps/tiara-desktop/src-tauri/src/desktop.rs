@@ -79,6 +79,7 @@ pub fn analysis_options_dialog(
     with_workspace(&workspace, |workspace| {
         let mut reply = options.handle(action, true)?;
         if reply.committed {
+            workspace.analysis_workers.preference = options.parallelism();
             workspace.configure_transient_integration(options.transient_integration()?);
             workspace.configure_analysis_erc(options.erc_options().clone());
             reply.document = Some(workspace.snapshot());
@@ -2126,12 +2127,20 @@ async fn result_archive_destination(previous: Option<&Path>, save_as: bool) -> O
 }
 
 #[tauri::command]
+pub fn cancel_analysis_run(state: EditorState<'_>, run_id: String) -> Result<bool, String> {
+    with_workspace(&state, |workspace| {
+        Ok(workspace.analysis_workers.cancel(&run_id))
+    })
+}
+
+#[tauri::command]
 pub async fn analysis_run(
     state: EditorState<'_>,
     preferences: PreferenceState<'_>,
     editor_preferences: EditorPreferenceState<'_>,
     library: LibraryState<'_>,
     request: crate::AnalysisRequest,
+    run_id: Option<String>,
 ) -> Result<crate::AnalysisRun, String> {
     let width = result_defaults(preferences)?.curve_width;
     if matches!(request, crate::AnalysisRequest::Repeat) {
@@ -2152,14 +2161,15 @@ pub async fn analysis_run(
         }
     }
     let basis = ac_base_function(editor_preferences.clone())?;
-    let prepared = with_workspace(&state, |workspace| {
+    let (prepared, control) = with_workspace(&state, |workspace| {
+        let control = workspace.analysis_workers.begin(run_id)?;
         workspace.stop_interactive();
         workspace
             .active_mut()
             .prepare_analysis_saving(request, |value| save_loop_gain(&editor_preferences, value))
-            .map(|prepared| prepared.with_ac_base_function(basis))
+            .map(|prepared| (prepared.with_ac_base_function(basis), control))
     })?;
-    execute_analysis(&state, prepared, width)
+    execute_analysis(&state, prepared, width, control)
         .await?
         .ok_or_else(|| "The analysis returned no result page.".into())
 }
@@ -2229,9 +2239,14 @@ async fn execute_analysis(
     state: &EditorState<'_>,
     prepared: crate::PreparedAnalysis,
     width: u8,
+    control: std::sync::Arc<crate::editor::analysis_workers::Run>,
 ) -> Result<Option<crate::AnalysisRun>, String> {
-    let (prepared, pages) = solve_analysis(prepared, width).await?;
-    with_editor(state, |editor| {
+    let (prepared, pages) = solve_analysis(prepared, width, Some(control.clone())).await?;
+    // Publication and cancellation take the same workspace lock. Drop the
+    // final run handle before releasing it so a late stop cannot succeed.
+    with_editor(state, move |editor| {
+        control.check()?;
+        drop(control);
         editor.finish_analysis_pages(&prepared, pages)
     })
 }
@@ -2239,9 +2254,13 @@ async fn execute_analysis(
 async fn solve_analysis(
     prepared: crate::PreparedAnalysis,
     width: u8,
+    control: Option<std::sync::Arc<crate::editor::analysis_workers::Run>>,
 ) -> Result<(crate::PreparedAnalysis, Vec<crate::AnalysisRun>), String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let mut pages = prepared.execute_pages()?;
+        let mut pages = match control {
+            Some(run) => run.execute(prepared.is_sweep(), || prepared.execute_pages())?,
+            None => prepared.execute_pages()?,
+        };
         for page in &mut pages {
             page.curve_width = width;
         }
@@ -2297,7 +2316,7 @@ async fn run_noise_analysis(
         workspace.stop_interactive();
         workspace.active_mut().prepare_analysis(request)
     })?;
-    let (prepared, pages) = solve_analysis(prepared, width).await?;
+    let (prepared, pages) = solve_analysis(prepared, width, None).await?;
     with_editor(&state, |editor| {
         editor.finish_analysis_pages(&prepared, pages)?;
         Ok(editor.analysis_status())
@@ -2350,12 +2369,13 @@ async fn run_batch_simulation(
     session: String,
 ) -> Result<crate::BatchReport, String> {
     let width = result_defaults(preferences)?.curve_width;
-    let mut batch = with_workspace(&state, |workspace| {
+    let (mut batch, control) = with_workspace(&state, |workspace| {
+        let control = workspace.analysis_workers.begin(None)?;
         let batch = workspace.active_mut().take_batch_simulation(&session)?;
         if !batch.requests.is_empty() {
             workspace.stop_interactive();
         }
-        Ok(batch)
+        Ok((batch, control))
     })?;
     let mut issues = Vec::new();
     for (analysis, request) in std::mem::take(&mut batch.requests) {
@@ -2364,7 +2384,7 @@ async fn run_batch_simulation(
             Ok(editor.prepare_batch_analysis(request))
         })?;
         let result = match prepared {
-            Ok(prepared) => execute_analysis(&state, prepared, width).await,
+            Ok(prepared) => execute_analysis(&state, prepared, width, control.clone()).await,
             Err(error) => Err(error),
         };
         if let Err(message) = result {
@@ -3168,6 +3188,7 @@ fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
         workspace.configure_faults(faults_enabled);
         workspace.configure_bom_headings(bom_headings);
         workspace.configure_rules(&rules_path);
+        workspace.analysis_workers.preference = analysis.parallelism();
         workspace.configure_transient_integration(analysis.transient_integration()?);
         workspace.configure_analysis_erc(analysis.erc_options().clone());
         workspace.configure_ltspice_import(&import_path);
@@ -3476,6 +3497,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     stage_result_archive_text,
     save_result_archive,
     analysis_run,
+    cancel_analysis_run,
     analysis_result_wav,
     export_result_wav,
     result_export::export_result,

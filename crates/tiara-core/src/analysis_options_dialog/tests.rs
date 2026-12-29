@@ -283,6 +283,7 @@ fn dependent_enablement_preserves_values() {
     let glitch_text = window.glitch_control_text.clone();
     window.synchronize_glitch_control(false);
     window.synchronize_acceleration_controls(false);
+    window.update(Message::MaximumThreadsChanged(3));
 
     assert!(!window.glitch_editor_enabled());
     assert_eq!(window.glitch_control_text, glitch_text);
@@ -318,6 +319,7 @@ fn update_routes_every_analysis_options_message() {
         Message::NonlinearSolverChanged(NonlinearSolver::PwlSearch),
     );
     update(&mut window, Message::AccelerationToggled(true));
+    update(&mut window, Message::MaximumThreadsChanged(4));
     update(
         &mut window,
         Message::IntegrationMethodChanged(IntegrationMethod::Gear),
@@ -349,6 +351,7 @@ fn update_routes_every_analysis_options_message() {
 
     assert_eq!(window.active_page(), OptionsPage::Erc);
     assert_eq!(window.glitch_control_text, "10%");
+    assert_eq!(window.working().performance.maximum_threads, 4);
     assert_eq!(window.selected_integration_order(), Some(3));
     assert!(window.advanced_options_requested());
     assert_eq!(window.pending_commit_events(), &[CommitEvent::Persisted]);

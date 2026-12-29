@@ -127,6 +127,7 @@ impl Default for TransientOptions {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PerformanceOptions {
     pub acceleration: bool,
+    /// Fixed worker count or one of the two automatic modes.
     pub maximum_threads: u16,
     pub matrix_compilation: bool,
     pub matrix_solver: u8,
@@ -134,11 +135,28 @@ pub struct PerformanceOptions {
     pub mosfet_pwl_level: u8,
 }
 
+impl PerformanceOptions {
+    pub const MAX_THREADS: u16 = 0;
+    pub const DYNAMIC_THREADS: u16 = u16::MAX;
+
+    /// Resolve a saved preference without changing it if fewer CPUs are now available.
+    #[must_use]
+    pub fn parallelism(&self, available: u16) -> u16 {
+        if !self.acceleration {
+            return 1;
+        }
+        match self.maximum_threads {
+            Self::MAX_THREADS | Self::DYNAMIC_THREADS => self.maximum_threads,
+            fixed => fixed.min(available.max(1)),
+        }
+    }
+}
+
 impl Default for PerformanceOptions {
     fn default() -> Self {
         Self {
             acceleration: true,
-            maximum_threads: 1,
+            maximum_threads: Self::MAX_THREADS,
             matrix_compilation: true,
             matrix_solver: 0,
             nonlinear_solver: 0,

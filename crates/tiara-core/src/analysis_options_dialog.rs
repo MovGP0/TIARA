@@ -284,6 +284,7 @@ pub enum Message {
     DelayModeChanged(DelayMode),
     NonlinearSolverChanged(NonlinearSolver),
     AccelerationToggled(bool),
+    MaximumThreadsChanged(u16),
     IntegrationMethodChanged(IntegrationMethod),
     IntegrationOrderChanged(u8),
     ErcOptionsChanged {
@@ -443,6 +444,11 @@ impl Window {
             Message::AccelerationToggled(checked) => {
                 self.synchronize_acceleration_controls(*checked);
             }
+            Message::MaximumThreadsChanged(value) => {
+                if self.acceleration_controls_enabled() {
+                    self.working.performance.maximum_threads = *value;
+                }
+            }
             Message::IntegrationMethodChanged(method) => {
                 self.rebuild_integration_orders(method.recovered_index());
             }
@@ -493,6 +499,7 @@ impl Window {
             | Message::DelayModeChanged(_)
             | Message::NonlinearSolverChanged(_)
             | Message::AccelerationToggled(_)
+            | Message::MaximumThreadsChanged(_)
             | Message::IntegrationMethodChanged(_)
             | Message::IntegrationOrderChanged(_)
             | Message::ErcOptionsChanged { .. } => {}

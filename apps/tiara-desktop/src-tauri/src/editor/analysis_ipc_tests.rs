@@ -71,8 +71,7 @@ fn ipc_draft_source_preview_uses_the_active_properties_session() -> Result<(), S
     Ok(())
 }
 
-#[test]
-fn ipc_linear_analysis_uses_the_built_in_rc_network_and_repeats() -> Result<(), String> {
+fn rc_network() -> Workspace {
     // The sample divider has two 1k resistors and a 10 V source.
     let mut workspace = Workspace::default();
     workspace.new_document(true);
@@ -85,8 +84,14 @@ fn ipc_linear_analysis_uses_the_built_in_rc_network_and_repeats() -> Result<(), 
         ],
         "1u",
     );
+    workspace
+}
+
+#[test]
+fn ipc_linear_analysis_uses_the_built_in_rc_network_and_repeats() -> Result<(), String> {
     let app = test::mock_builder()
-        .manage(Mutex::new(workspace))
+        .manage(Mutex::new(rc_network()))
+        .manage(Mutex::new(crate::AnalysisOptionsState::default()))
         .manage(Mutex::new(ComponentLibrary::default()))
         .manage(Mutex::new(ResultPreferences::new(
             tiara_core::user_settings::UserSettings::default(),
@@ -96,6 +101,8 @@ fn ipc_linear_analysis_uses_the_built_in_rc_network_and_repeats() -> Result<(), 
         ))))
         .invoke_handler(tauri::generate_handler![
             crate::desktop::analysis_run,
+            crate::desktop::analysis_options_dialog,
+            crate::desktop::cancel_analysis_run,
             crate::desktop::validate_result_print
         ])
         .build(test::mock_context(test::noop_assets()))
@@ -181,8 +188,69 @@ fn ipc_linear_analysis_uses_the_built_in_rc_network_and_repeats() -> Result<(), 
     assert!(invoke(json!({"type":"transient", "settings":limited})).is_err());
     let repeated = invoke(json!({"type":"repeat"}))?;
     assert_eq!(repeated["table"], fine["table"]);
+    check_thread_commands(&app, command)?;
     Ok(())
 }
+
+fn check_thread_commands(
+    app: &tauri::App<tauri::test::MockRuntime>,
+    command: impl Fn(&str, Value) -> Result<Value, String>,
+) -> Result<(), String> {
+    use tauri::Manager;
+    use tiara_simulation::analysis_request::{AcTransferSettings, Spacing};
+
+    let state = app.state::<Mutex<Workspace>>();
+    let workspace = || state.lock().map_err(|why| why.to_string());
+    let options = |action| command("analysis_options_dialog", json!({"action": action}));
+    let settings = AcTransferSettings {
+        start_frequency: "10".into(),
+        end_frequency: "1k".into(),
+        sweep_type: Spacing::Linear,
+        points: "31".into(),
+        ..AcTransferSettings::default()
+    };
+    let mut baseline = None;
+    for (index, value) in [1, 0, u16::MAX].into_iter().enumerate() {
+        let opened = options(json!({"type":"open"}))?;
+        let session = &opened["info"]["session"];
+        let change = |count| {
+            options(json!({
+                "type":"change", "session": session, "message":{"type":"maximumThreadsChanged","value": count}
+            }))
+        };
+        assert!(change(65_536).is_err());
+        change(u32::from(value))?;
+        let accepted = options(json!({"type":"accept","session":session,"glitch":"50"}))?;
+        assert_eq!(accepted["committed"], true);
+        assert_eq!(workspace()?.analysis_workers.preference, value);
+        let id = format!("sweep-{index}");
+        let run = command(
+            "analysis_run",
+            json!({
+                "runId":id, "request":{"type":"acTransfer","settings": settings}
+            }),
+        )?;
+        assert_eq!(run["engine"], "Built-in solver");
+        let wt = std::f64::consts::TAU * 1000.0 * 500.0 * 1e-6;
+        assert!((sample(&run, "V(2)")? - 5.0 / wt.hypot(1.0)).abs() < 1e-10);
+        let first = baseline.get_or_insert_with(|| run["table"].clone());
+        assert_eq!(*first, run["table"]);
+        assert_eq!(command("cancel_analysis_run", json!({"runId":id}))?, false);
+    }
+
+    let active = workspace()?.analysis_workers.begin(Some("busy".into()))?;
+    assert_eq!(
+        command("cancel_analysis_run", json!({"runId":"stale"}))?,
+        false
+    );
+    assert_eq!(
+        command("cancel_analysis_run", json!({"runId":"busy"}))?,
+        true
+    );
+    assert_eq!(active.check(), Err("Analysis cancelled.".into()));
+    Ok(())
+}
+
 fn frequency_ipc(
     workspace: Workspace,
     valid: &Value,

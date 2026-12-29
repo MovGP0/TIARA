@@ -592,7 +592,14 @@ export async function stageResultArchivePens(pageId: string, plot: number, curve
 {
   return requireNative("stage_result_archive_pens", { pageId, plot, curves, previous, presentation });
 }
-export async function runAnalysis(request: AnalysisRequest): Promise<AnalysisRun> { return requireNative("analysis_run", { request }); }
+export async function runAnalysis(request: AnalysisRequest, runId?: string): Promise<AnalysisRun>
+{
+  return requireNative("analysis_run", runId ? { request, runId } : { request });
+}
+export async function cancelAnalysisRun(runId: string): Promise<boolean>
+{
+  return requireNative("cancel_analysis_run", { runId });
+}
 export async function readResultWavAudio(pageId: string, selectedColumns: number[], sampleRevision?: string, plotIndex?: number): Promise<ArrayBuffer>
 {
   return requireNative("analysis_result_wav", { pageId, selectedColumns, sampleRevision, ...(plotIndex === undefined ? {} : { plotIndex }) });

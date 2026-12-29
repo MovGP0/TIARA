@@ -71,6 +71,8 @@ mod instruments;
 pub mod measurement_options;
 #[cfg(feature = "desktop")]
 pub use instruments::ipc as instrument_ipc;
+#[cfg(feature = "desktop")]
+pub mod analysis_workers;
 mod workspace;
 pub use instruments::{
     ImpedanceJob, ImpedanceReadings, ImpedanceReply, InstrumentChannel, InstrumentMode,

@@ -184,7 +184,7 @@ pub enum NewtonPhase {
 /// What can go wrong working a circuit out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
-    /// The caller stopped a continuous solve between integration steps.
+    /// The caller stopped a continuous solve or a multi-point analysis.
     Cancelled,
     /// A part this cannot do. The text names it.
     Beyond(String),
@@ -212,7 +212,7 @@ pub enum Error {
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Cancelled => f.write_str("transient solve cancelled"),
+            Self::Cancelled => f.write_str("Analysis cancelled."),
             Self::Beyond(what) => write!(f, "{what} is beyond the built-in solver"),
             Self::Unreadable(line) => write!(f, "this cannot be read: {line}"),
             Self::PwlDomain(what) | Self::ConflictingPresets(what) => f.write_str(what),
@@ -1281,27 +1281,27 @@ pub fn dc_sweep(
         });
     }
 
-    let mut columns: Vec<String> = Vec::new();
-    let mut rows: Vec<Vec<f64>> = Vec::new();
-
     if !source.starts_with(['V', 'v', 'I', 'i', 'R', 'r']) {
         return Err(Error::Beyond(source.to_owned()));
     }
-    let mut trial = netlist.clone();
-    for value in values {
-        trial.lines[which] = swept(&netlist.lines[which], value)?;
-        let table = operating_point(&trial)?;
-
-        if columns.is_empty() {
-            columns.push(source.to_owned());
-            columns.extend(table.columns.iter().cloned());
-        }
-        let mut row = Vec::with_capacity(columns.len());
-        row.push(value);
-        row.extend(table.rows.first().cloned().unwrap_or_default());
-        rows.push(row);
-    }
-
+    let headings = std::sync::OnceLock::new();
+    let rows = crate::parallel::map_with(
+        &values,
+        || netlist.clone(),
+        |trial, value| {
+            trial.lines[which] = swept(&netlist.lines[which], value)?;
+            let mut table = operating_point(trial)?;
+            let mut row = Vec::with_capacity(table.columns.len() + 1);
+            if value.to_bits() == values[0].to_bits() {
+                table.columns.insert(0, source.to_owned());
+                let _ = headings.set(table.columns);
+            }
+            row.push(value);
+            row.extend(table.rows.into_iter().next().unwrap_or_default());
+            Ok::<_, Error>(row)
+        },
+    )?;
+    let columns = headings.into_inner().unwrap_or_default();
     Ok(Table { columns, rows })
 }
 

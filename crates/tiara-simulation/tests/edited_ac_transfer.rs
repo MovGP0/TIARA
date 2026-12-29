@@ -6,6 +6,7 @@ use tiara_simulation::{
 };
 
 const RC: &str = "Low pass\nVsrc In 0 DC 0 AC 1\nR1 IN Out 1k\nC1 OUT 0 1u\n";
+const JUNCTION: &str = "Junction\nVB a 0 DC 5 AC 1\nR1 a k 10k\nD1 0 k DMod\n.model DMOD D(IS=1e-14 CJO=10p VJ=0.7 M=0.5 TT=0)\n";
 
 fn run(text: &str, fields: Option<&AcTransferSettings>) -> (AcResponse, Option<AcResponse>) {
     let AcTransfer::Results { voltages, currents } = compile(text)
@@ -51,10 +52,7 @@ fn directive_intervals_follow_tina_and_keep_the_signed_current_phasor() {
 
 #[test]
 fn reverse_biased_junction_uses_the_draft_capacitance_at_every_frequency() {
-    let (v, i) = run(
-        "Junction\nVB a 0 DC 5 AC 1\nR1 a k 10k\nD1 0 k DMod\n.model DMOD D(IS=1e-14 CJO=10p VJ=0.7 M=0.5 TT=0)\n.ac LIN 4 100k 100meg\n.end",
-        None,
-    );
+    let (v, i) = run(&format!("{JUNCTION}.ac LIN 4 100k 100meg\n.end"), None);
     assert_eq!(v.table.rows.len(), 5);
     let c = 1e-11 / (1.0_f64 + 5. / 0.7).sqrt();
     for (n, (row, current)) in (0..5).zip(v.table.rows.iter().zip(i.unwrap().table.rows)) {
@@ -65,6 +63,22 @@ fn reverse_biased_junction_uses_the_draft_capacitance_at_every_frequency() {
         assert!((row[4] + x.atan().to_degrees()).abs() < 1e-6);
         assert!((current[1] - x / x.hypot(1.) / 1e4).abs() < 2e-12);
     }
+}
+
+#[test]
+fn parallel_ac_transfer_preserves_bias_and_current_order_and_reports_cancellation() {
+    use std::sync::{Arc, atomic::AtomicBool};
+    use tiara_simulation::parallel::with_workers;
+
+    let text = format!("{JUNCTION}.ac LIN 70 100k 100meg\n.end");
+    let cancel = Arc::new(AtomicBool::new(false));
+    let (v, i) = run(&text, None);
+    let (vp, ip) = with_workers(4, &cancel, || run(&text, None));
+    assert_eq!(vp.table, v.table);
+    assert_eq!(ip.unwrap().table, i.unwrap().table);
+    let stopped = Arc::new(AtomicBool::new(true));
+    let cancelled = with_workers(4, &stopped, || compile(&text).unwrap().ac_transfer(None));
+    assert_eq!(cancelled.unwrap_err().message, "Analysis cancelled.");
 }
 
 #[test]

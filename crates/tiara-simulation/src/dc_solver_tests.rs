@@ -8,6 +8,33 @@ const TRAPEZOIDAL: TransientIntegration = TransientIntegration {
 };
 
 #[test]
+fn parallel_dc_sweep_preserves_order_values_and_cancellation() -> Result<(), Error> {
+    let circuit = a_netlist(&["V1 a 0 0", "R1 a b 2k", "R2 b 0 1k"]);
+    let sweep = || dc_sweep(&circuit, "V1", 6.0, -6.0, -0.5);
+    let serial = sweep()?;
+    let cancel = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    for count in [1, 2, 5] {
+        let parallel = crate::parallel::with_workers(count, &cancel, sweep)?;
+        assert_eq!(parallel.columns, serial.columns);
+        assert_eq!(parallel.rows, serial.rows);
+        let index = parallel
+            .columns
+            .iter()
+            .position(|v| v == "V(b)")
+            .ok_or(Error::DoesNotSettle)?;
+        for row in parallel.rows {
+            assert!((row[index] - row[0] / 3.0).abs() < 1e-10);
+        }
+    }
+    cancel.store(true, std::sync::atomic::Ordering::Release);
+    assert!(matches!(
+        crate::parallel::with_workers(4, &cancel, sweep),
+        Err(Error::Cancelled)
+    ));
+    Ok(())
+}
+
+#[test]
 fn schematic_model_sweep_preserves_independent_diode_laws() -> Result<(), Error> {
     let circuit = a_netlist(&[
         "I1 0 a 1m",

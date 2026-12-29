@@ -47,6 +47,9 @@ pub(super) fn execute(
     let mut any_external = false;
     let mut plot_points = 0_usize;
     for (name, deck) in &steps.cases {
+        if tiara_simulation::parallel::cancelled() {
+            return Err(tiara_simulation::parallel::Cancelled.into());
+        }
         let (table, external) =
             solve(transfer, deck, &engine).map_err(|why| format!("{name}: {why}"))?;
         validate_table(&table)?;
@@ -100,6 +103,9 @@ fn solve(
     }
     match built_in(deck) {
         Ok(table) => Ok((table, false)),
+        Err(tiara_simulation::dc_solver::Error::Cancelled) => {
+            Err(tiara_simulation::parallel::Cancelled.into())
+        }
         Err(tiara_simulation::dc_solver::Error::PwlDomain(reason)) => Err(reason),
         Err(why) => {
             let found = engine.get_or_init(Simulator::found);

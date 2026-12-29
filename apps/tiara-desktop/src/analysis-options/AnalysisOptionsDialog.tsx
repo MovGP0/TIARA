@@ -77,7 +77,6 @@ export function AnalysisOptionsDialog({ initial, onAction, onFolder, onHelp, onC
           </select></label>
           <OptionsSelect<NonlinearSolver> label="Nonlinear solver" value={info.nonlinearSolver} choices={info.nonlinearSolvers} onChange={(value) => change({ type: "nonlinearSolverChanged", value })} />
           <output className="dialog-hint">PWL controls {info.nonlinearPwlEnabled ? "enabled" : "disabled"}</output>
-          <label className="analysis-option-check"><input type="checkbox" checked={info.options.performance.acceleration} onChange={(event) => change({ type: "accelerationToggled", value: event.target.checked })} />Acceleration</label>
         </fieldset>
         <fieldset><legend>Digital simulation</legend>
           <OptionsSelect<DelayMode> label="Delay mode" value={info.delayMode} choices={info.delayModes} onChange={(value) => change({ type: "delayModeChanged", value })} />
@@ -86,6 +85,18 @@ export function AnalysisOptionsDialog({ initial, onAction, onFolder, onHelp, onC
           <label>Glitch control [%]<input aria-label="Glitch control" disabled={!info.glitchEditorEnabled} value={glitch} onChange={(event) => setGlitch(event.target.value)} /></label>
           <label className="analysis-option-check"><input type="checkbox" checked={info.options.digital.generateSynthesizableCode ?? false}
             onChange={event => change({ type: "synthesisToggled", value: event.target.checked })} />Generate synthesizable code</label>
+        </fieldset>
+        <fieldset><legend>Performance</legend>
+          <label className="analysis-option-check"><input type="checkbox" checked={info.options.performance.acceleration} onChange={(event) => change({ type: "accelerationToggled", value: event.target.checked })} />Acceleration</label>
+          {info.threadChoices && <>
+            <label>Number of threads<select disabled={!info.accelerationControlsEnabled} value={info.options.performance.maximumThreads}
+              onChange={(event) => change({ type: "maximumThreadsChanged", value: Number(event.target.value) })}>
+              {info.threadChoices.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+            </select></label>
+            <small className="dialog-hint">{info.accelerationControlsEnabled
+              ? "Max uses all available CPUs. Dynamic adjusts to system load."
+              : "Acceleration is off. Sweeps use one thread."}</small>
+          </>}
         </fieldset>
         <fieldset><legend>Miscellaneous</legend>
           <label>Numeric precision<input type="number" min={0} max={255} step={1} required value={precision}

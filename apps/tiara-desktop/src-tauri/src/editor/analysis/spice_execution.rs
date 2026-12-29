@@ -146,6 +146,9 @@ impl PreparedAnalysis {
     pub(super) fn solve_spice_ac_grid(&self, grid: &[f64]) -> TableAttempt {
         let (result, external) = match ac_solver::ac_sweep_at(&self.netlist, grid) {
             Ok(table) => (Ok(table), false),
+            Err(tiara_simulation::dc_solver::Error::Cancelled) => {
+                (Err(tiara_simulation::parallel::Cancelled.into()), false)
+            }
             Err(error) => {
                 let result = Simulator::found()
                     .ok_or_else(|| format!("{error}; no external simulator was found"))

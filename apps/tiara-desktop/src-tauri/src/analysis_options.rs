@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use tiara_core::advanced_analysis_options::{
     AdvancedOptions, AtmelStudioPathAdapter, Message as AdvancedMessage, Window as AdvancedWindow,
 };
-use tiara_core::analysis_options::{AnalysisOptions, ErcMatrix, ErcOptions};
+use tiara_core::analysis_options::{AnalysisOptions, ErcMatrix, ErcOptions, PerformanceOptions};
 use tiara_core::analysis_options_dialog::{
     AcceptOutcome, CommitEvent, DelayMode, ERC_COLUMN_HEADERS, ERC_ROW_HEADERS, IntegrationMethod,
     Message, NonlinearSolver, OptionsPage, Window,
@@ -25,7 +25,7 @@ static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
 const SETTINGS_KEY: &str = "Analysis.Options.v2";
 const LEGACY_SETTINGS_KEY: &str = "Analysis.Options.v1";
 pub const DEFAULT_NUMERIC_PRECISION: u8 = 5;
-const RUNTIME_NOTICE: &str = "ERC settings apply to circuit checks. Transient analyses inherit the integration method and order unless overridden. Other solver, digital timing, diagram and advanced runtime options are stored only.";
+const RUNTIME_NOTICE: &str = "ERC settings apply to circuit checks. Transient analyses inherit the integration method and order unless overridden. Thread settings apply to independent points in supported built-in sweeps. Other solver, digital timing, diagram and advanced runtime options are stored only.";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -64,6 +64,38 @@ fn choices<T: Copy + ToString>(values: &[T]) -> Vec<Choice<T>> {
         .collect()
 }
 
+pub fn available_threads() -> u16 {
+    let available = std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get);
+    u16::try_from(available)
+        .unwrap_or(u16::MAX)
+        .min(PerformanceOptions::DYNAMIC_THREADS - 1)
+}
+
+fn thread_choices(selected: u16, available: u16) -> Vec<Choice<u16>> {
+    let mut values = vec![
+        Choice {
+            value: PerformanceOptions::MAX_THREADS,
+            label: format!("Max ({available})"),
+        },
+        Choice {
+            value: PerformanceOptions::DYNAMIC_THREADS,
+            label: "Dynamic".into(),
+        },
+    ];
+    values.extend((1..=available).map(|value| Choice {
+        value,
+        label: value.to_string(),
+    }));
+    // Keep an existing preference visible when moving to a smaller computer.
+    if selected > available && selected != PerformanceOptions::DYNAMIC_THREADS {
+        values.push(Choice {
+            value: selected,
+            label: format!("{selected} (limited to {available})"),
+        });
+    }
+    values
+}
+
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[allow(
@@ -88,6 +120,7 @@ pub struct AnalysisOptionsInfo {
     pub glitch_toggle_enabled: bool,
     pub nonlinear_pwl_enabled: bool,
     pub acceleration_controls_enabled: bool,
+    pub thread_choices: Vec<Choice<u16>>,
     pub erc_grid: [[char; 9]; 9],
     pub erc_columns: [&'static str; 9],
     pub erc_rows: [&'static str; 9],
@@ -258,6 +291,15 @@ impl AnalysisOptionsState {
         self.live_numeric_precision
     }
 
+    /// Only accepted performance settings affect new analyses.
+    #[must_use]
+    pub fn parallelism(&self) -> u16 {
+        self.stored
+            .options
+            .performance
+            .parallelism(available_threads())
+    }
+
     /// # Errors
     /// Rejects stale tokens, parent edits during a child modal, and unsupported actions.
     pub fn handle(
@@ -286,6 +328,17 @@ impl AnalysisOptionsState {
                     return Err("Use the matching dialog command.".into());
                 }
                 let current = self.parent_mut(&session)?;
+                if let Message::MaximumThreadsChanged(value) = message {
+                    if !current.dialog.acceleration_controls_enabled() {
+                        return Err("Enable acceleration before changing the thread count.".into());
+                    }
+                    let available = available_threads();
+                    if value > available && value != PerformanceOptions::DYNAMIC_THREADS {
+                        return Err(format!(
+                            "Choose Max, Dynamic or a thread count from 1 to {available}."
+                        ));
+                    }
+                }
                 current.dialog.update(grid_message(message)?);
                 current.error = None;
             }
@@ -538,6 +591,10 @@ impl Session {
             glitch_toggle_enabled: self.dialog.glitch_toggle_enabled(),
             nonlinear_pwl_enabled: self.dialog.nonlinear_pwl_controls_enabled(),
             acceleration_controls_enabled: self.dialog.acceleration_controls_enabled(),
+            thread_choices: thread_choices(
+                self.dialog.working().performance.maximum_threads,
+                available_threads(),
+            ),
             erc_grid: *self.dialog.erc_grid(),
             erc_columns: ERC_COLUMN_HEADERS,
             erc_rows: ERC_ROW_HEADERS,

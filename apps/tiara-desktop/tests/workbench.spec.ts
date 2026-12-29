@@ -208,6 +208,7 @@ test("every reachable reference menu level retains item order and stays inside t
     const visible = entries.filter((item) => item.visible);
     const ids = await popup.locator(":scope > button").evaluateAll((items) => items.map((item) => item.getAttribute("data-command-id")));
     const expected = visible.filter((item) => !item.separator).map((item) => item.id);
+    if (rootId === "mnFile") { expected.push("recover-autosave"); }
     if (rootId === "View")
     {
       expected.push("sheet-black", "plot-black", "theme-light", "theme-dark", "theme-contrast");
@@ -344,7 +345,7 @@ test("a TSC can run DC from the toolbar, the Analysis menu, and the repeat short
   await page.keyboard.press("Control+Alt+l");
   await expect.poll(() => page.evaluate(() => (window as unknown as { __testCalls: { command: string; args: unknown }[] }).__testCalls
     .filter((call) => call.command === "analysis_run").map((call) => call.args))).toEqual([
-    { request: { type: "operatingPoint" } }, { request: { type: "operatingPoint" } }, { request: { type: "repeat" } },
+    { request: { type: "operatingPoint" } }, { request: { type: "operatingPoint" } }, { runId: expect.any(String), request: { type: "repeat" } },
   ]);
 });
 
@@ -400,7 +401,7 @@ test("native TSC transient uses saved settings, accepts a shortcut run and enabl
   expect(await page.evaluate(() => (window as unknown as { __testCalls: { command: string; args: unknown }[] }).__testCalls.filter((call) => call.command === "analysis_run"))).toEqual([
     { command: "analysis_run", args: { request: { type: "transient", settings: { ...saved, endDisplay: "0" } } } },
     { command: "analysis_run", args: { request: { type: "transient", settings: { ...saved, endDisplay: "30u", integration: { method: "trapezoidal", order: 1 } } } } },
-    { command: "analysis_run", args: { request: { type: "repeat" } } },
+    { command: "analysis_run", args: { runId: expect.any(String), request: { type: "repeat" } } },
   ]);
   await analysis.click();
   await page.locator('[data-command-id="Transient"]').click();

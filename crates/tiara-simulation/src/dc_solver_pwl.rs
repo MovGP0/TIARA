@@ -1,6 +1,6 @@
 //! DC and transient solutions for piecewise linear currents and voltage
 //! products. Keep companion sources fixed while resolving all branches.
-use super::{Circuit, Error, GROUND, Part, TRIES, Table, read_cards};
+use super::{Circuit, Error, GROUND, Part, TRIES, Table, read_bound_cards};
 use crate::spice_netlist::Netlist;
 use tiara_format_spice_library::body::CurrentTable;
 
@@ -287,7 +287,7 @@ pub(super) fn read(netlist: &Netlist) -> Result<Circuit, Error> {
             cards.push(line.clone());
         }
     }
-    let mut circuit = read_cards(&cards)?;
+    let mut circuit = read_bound_cards(&cards, netlist.programs.as_deref())?;
     if !circuit.nodesets.is_empty() {
         return Err(Error::Beyond("PWL bias with nodesets".into()));
     }

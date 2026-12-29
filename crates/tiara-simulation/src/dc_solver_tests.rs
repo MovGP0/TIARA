@@ -946,6 +946,62 @@ fn voltage(table: &crate::simulator::Table, node: &str) -> f64 {
     table.column(&format!("V({node})")).unwrap()[0]
 }
 
+fn program_deck(source: &str) -> Netlist {
+    let mut deck = a_netlist(&["Itest 0 out DC 0.001 AC 0 TIARA_SIGNAL", "R1 out 0 2k"]);
+    deck.programs = Some(std::sync::Arc::new(crate::spice_netlist::NativePrograms {
+        sources: [("Itest".into(), source.into())].into(),
+        inputs: tiara_circuit::schematic_document::values::SignalInputs::default(),
+    }));
+    deck
+}
+
+#[test]
+fn signal_program_current_bias_and_loaded_node_follow_each_solution_time() -> Result<(), Error> {
+    let deck = program_deck("Function Signal(t); Begin Signal:=t*t; End;");
+    let mut table = transient(&deck, 0.125, 1.)?;
+    crate::run_results::append_transient_excitation(
+        &deck,
+        &mut table,
+        Some(TransientInitialState::OperatingPoint),
+    )
+    .unwrap();
+    let volts = table.column("V(out)").unwrap();
+    let drive = table.column("Excitation I(Itest)").unwrap();
+    assert_eq!(table.rows.len(), 9);
+    for (i, row) in table.rows.iter().enumerate() {
+        let current = row[0].mul_add(row[0], 0.001);
+        assert!((drive[i] - current).abs() < 1e-14);
+        assert!(2000_f64.mul_add(-current, volts[i]).abs() < 1e-10);
+    }
+    Ok(())
+}
+
+#[test]
+fn signal_program_errors_identify_device_phase_and_location() {
+    for (source, phase) in [
+        ("Function Signal(t); Begin Signal:=; End;", "compile error"),
+        (
+            "Function Signal(t); Begin Signal:=1/(1-t); End;",
+            "evaluation at t=1e0",
+        ),
+    ] {
+        let message = transient(&program_deck(source), 0.125, 1.)
+            .unwrap_err()
+            .to_string();
+        for expected in ["Itest", "Signal(t)", phase, "line 1, column"] {
+            assert!(message.contains(expected), "{message}");
+        }
+    }
+    let mut detached = program_deck("");
+    detached.programs = None;
+    assert!(
+        transient(&detached, 0.125, 1.)
+            .unwrap_err()
+            .to_string()
+            .contains("Itest")
+    );
+}
+
 #[test]
 fn a_divider_of_two_equal_resistors_halves_the_voltage() {
     let table = operating_point(&a_netlist(&["V1 1 0 10", "R1 1 2 1k", "R2 2 0 1k"])).unwrap();

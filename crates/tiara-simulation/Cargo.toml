@@ -8,6 +8,8 @@ repository.workspace = true
 description = "Circuit analyses, solver backends, result tables and SPICE export"
 
 [dependencies]
+num-complex.workspace = true
+self_cell.workspace = true
 tiara-format-spice.workspace = true
 tiara-format-tina-spice.workspace = true
 tiara-format-pspice.workspace = true
@@ -26,6 +28,9 @@ tiara-format-csv.workspace = true
 tiara-format-ports.workspace = true
 
 tiara-format-spice-library.workspace = true
+
+[dev-dependencies]
+tiara-text.workspace = true
 
 [lints]
 workspace = true

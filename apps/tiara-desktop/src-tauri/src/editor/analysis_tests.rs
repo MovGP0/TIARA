@@ -2861,6 +2861,9 @@ mod wav_tests;
 #[path = "analysis/noise_source_tests.rs"]
 mod noise_source_tests;
 
+#[path = "analysis/program_source_tests.rs"]
+mod program_source_tests;
+
 #[path = "analysis/pwl_file_tests.rs"]
 mod pwl_file_tests;
 

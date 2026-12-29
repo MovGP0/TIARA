@@ -36,6 +36,16 @@ impl<'a> SignalProgram<'a> {
         Ok(Self(program))
     }
 
+    // Solver trial steps may be retried or evaluated out of order. Give each
+    // evaluation its own bounded runtime, retaining only the compiled syntax.
+    pub(crate) fn at(&self, time: f64, bindings: &Bindings) -> Result<f64> {
+        let options = Options::default();
+        let cancelled = AtomicBool::new(false);
+        let mut runtime = Runtime::new(&self.0, bindings, &options, &cancelled);
+        runtime.sampling = 1;
+        evaluate(&mut runtime, time)
+    }
+
     /// Return the signal level before DC bias at each time in seconds.
     ///
     /// # Errors
@@ -52,9 +62,7 @@ impl<'a> SignalProgram<'a> {
         runtime.sampling = 1;
         let mut points = Vec::new();
         for t in times {
-            runtime.step(SIGNAL)?;
-            let value = runtime.call(SIGNAL, &[finite(SIGNAL, t)?.into()], 0)?;
-            points.push([t, finite(SIGNAL, real(SIGNAL, value)?)?]);
+            points.push([t, evaluate(&mut runtime, t)?]);
         }
         Ok(points)
     }
@@ -88,4 +96,10 @@ impl<'a> SignalProgram<'a> {
         }
         Ok(result)
     }
+}
+
+fn evaluate(runtime: &mut Runtime<'_>, time: f64) -> Result<f64> {
+    runtime.step(SIGNAL)?;
+    let value = runtime.call(SIGNAL, &[finite(SIGNAL, time)?.into()], 0)?;
+    finite(SIGNAL, real(SIGNAL, value)?)
 }

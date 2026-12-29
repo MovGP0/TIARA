@@ -176,16 +176,20 @@ impl Circuit {
             .chain(limit)
             .reduce(f64::min)
     }
-    pub(super) fn line_start_jump(&self) -> bool {
-        !self.lines.is_empty()
-            && self.drives.iter().any(|(i, wave)| {
+    pub(super) fn line_start_jump(&self) -> Result<bool, Error> {
+        if !self.lines.is_empty() {
+            for (i, wave) in &self.drives {
                 let value = match self.parts[*i] {
                     Part::Voltage { volts, .. } => volts,
                     Part::Current { amps, .. } => amps,
-                    _ => return false,
+                    _ => continue,
                 };
-                wave.at(0.).to_bits() != value.to_bits()
-            })
+                if wave.checked_at(0., true)?.to_bits() != value.to_bits() {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
     }
 }
 #[derive(Clone, Copy, Debug, Default)]

@@ -5,6 +5,9 @@ use crate::global_parameters::{Bindings, GlobalParameterValidationError};
 use crate::schematic_file::NativeLinearModel;
 pub use crate::schematic_file::sources::GeneratorWaveform;
 
+mod signal_inputs;
+pub use signal_inputs::{SignalInput, SignalInputs};
+
 /// One evaluation context shared by the properties of a single sheet.
 pub struct SheetValues(Bindings);
 
@@ -38,6 +41,12 @@ impl SheetValues {
     /// # Errors
     /// Refuses unsupported models and invalid saved or edited properties.
     pub fn native(&self, part: &Part) -> Result<NativeValues, String> {
+        NativeValues::resolve(part, &self.0, None)
+    }
+}
+
+impl NativeValues {
+    fn resolve(part: &Part, globals: &Bindings, stepped: Option<f64>) -> Result<Self, String> {
         let model = part
             .native_linear_model
             .as_ref()
@@ -45,24 +54,24 @@ impl SheetValues {
             .as_ref()
             .map_err(|why| (*why).to_owned())?;
         match model {
-            NativeLinearModel::Passive(passive) => Ok(NativeValues {
-                nominal: passive.value_with(&part.value, &self.0, None)?,
-                parallel_resistance: passive.parallel_resistance(&self.0)?,
-                series_resistance: passive.series_resistance(&self.0)?,
-                ..NativeValues::default()
+            NativeLinearModel::Passive(passive) => Ok(Self {
+                nominal: passive.value_with(&part.value, globals, stepped)?,
+                parallel_resistance: passive.parallel_resistance(globals)?,
+                series_resistance: passive.series_resistance(globals)?,
+                ..Self::default()
             }),
             NativeLinearModel::DcSource(source) | NativeLinearModel::Generator(source) => {
-                Ok(NativeValues {
-                    nominal: source.value_with(&part.value, &self.0, None)?,
+                Ok(Self {
+                    nominal: source.value_with(&part.value, globals, stepped)?,
                     internal_resistance: source.resistance(),
                     signal: matches!(model, NativeLinearModel::Generator(_))
-                        .then(|| source.waveform(&self.0)),
-                    ..NativeValues::default()
+                        .then(|| source.waveform(globals)),
+                    ..Self::default()
                 })
             }
-            NativeLinearModel::Speaker(speaker) => Ok(NativeValues {
-                nominal: speaker.resistance(&part.value, &self.0)?,
-                ..NativeValues::default()
+            NativeLinearModel::Speaker(speaker) => Ok(Self {
+                nominal: speaker.resistance(&part.value, globals)?,
+                ..Self::default()
             }),
             _ => Err("no supported scalar property".into()),
         }

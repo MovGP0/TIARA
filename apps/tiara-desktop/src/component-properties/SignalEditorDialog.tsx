@@ -29,6 +29,8 @@ export const signalShapes: Record<GeneratorSignalKind, { label: string; fields: 
   square: { label: "Square", fields: [amplitude, frequency, ["Rise/fall time", "s"]], defaults: ["1", "50", "0"] },
   triangle: { label: "Triangle", fields: [amplitude, frequency], defaults: ["1", "50"] },
   cosine: { label: "Cosine", fields: periodic, defaults: ["1", "50", "0"] },
+  program: { label: "Interpreter program", fields: [],
+    defaults: [initialSignalProgram.source, initialSignalProgram.end, initialSignalProgram.subdivisions] },
   piecewiseLinear: { label: "Piecewise linear", fields: [], defaults: ["0 0\n1m 1\n2m 0\n", "0"] },
   wav: { label: "WAV file", fields: [], defaults: ["", "1", "0", "0", "0", "0"] },
   noise: { label: "Noise", fields: [], defaults: ["0", "1", "1u", "10MEG"] }
@@ -98,6 +100,21 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
   {
     setDrafts((previous) => ({ ...previous, piecewiseLinear: { kind: "piecewiseLinear", values: [text, repeat] } }));
     setFileError("");
+  }
+
+  function setProgramDraft(values: string[])
+  {
+    setDrafts(previous => ({ ...previous, program: { kind: "program", values } }));
+  }
+
+  function openProgram()
+  {
+    if (kind === "program")
+    {
+      const [source, end, subdivisions] = draft.values;
+      setProgram({ source, start: "0", end, subdivisions });
+    }
+    setEditingProgram(true);
   }
 
   function newPwl()
@@ -186,12 +203,13 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
           {Object.entries(signalShapes).map(([value, shape]) => <option key={value} value={value}>{shape.label}</option>)}
         </select>
       </label>
-      <button type="button" disabled={confirmNew} onClick={() => setEditingProgram(true)}>User defined…</button>
+      <button type="button" disabled={confirmNew} onClick={openProgram}>User defined…</button>
     </div>
     <div className="signal-preview" aria-busy={!current}>
       {preview ? <PreviewPlot preview={preview} /> : <p role="status">{current ? "Preview unavailable" : "Updating preview…"}</p>}
     </div>
-    {kind === "noise" ? <NoiseFields signal={draft} unit={unit}
+    {kind === "program" ? <ProgramFields values={draft.values} onChange={setProgramDraft} />
+      : kind === "noise" ? <NoiseFields signal={draft} unit={unit}
       onChange={(signal) => setDrafts((previous) => ({ ...previous, noise: signal }))} />
       : kind === "wav" ? <WavSignalFields session={session} values={draft.values} unit={unit} channels={preview?.wav_channels}
       setBusy={setFileBusy} setError={setFileError} onChange={(values) =>
@@ -247,6 +265,12 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
   {editingProgram && <InterpreterSignalDialog session={session} program={program} setProgram={setProgram}
     existingPwl={(kind === "piecewiseLinear" || !!drafts.piecewiseLinear) && !!pwl.values[0].trim()} onCancel={() => setEditingProgram(false)}
     renderPreview={points => <PreviewPlot preview={{ unit, points }} />}
+    onUseProgram={() =>
+    {
+      setProgramDraft([program.source, program.end, program.subdivisions]);
+      setKind("program");
+      setEditingProgram(false);
+    }}
     onAccept={text =>
     {
       // Start a fresh PWL draft so Save cannot overwrite a previously opened file.
@@ -269,6 +293,23 @@ export function SignalEditorDialog({ session, bias, initial, unit, helpAvailable
     if (font) { setSourceFont(font); }
     setFontError("");
   }} />}</>;
+}
+
+function ProgramFields({ values, onChange }: { values: string[]; onChange: (values: string[]) => void })
+{
+  const [source, duration, subdivisions] = values;
+  return <div className="pwl-fields">
+    <label>Signal(t) source
+      <textarea rows={5} wrap="off" spellCheck={false} value={source}
+        onChange={event => onChange([event.target.value, duration, subdivisions])} />
+    </label>
+    <div className="signal-fields">
+      <label>Preview duration [s]<input type="number" step="any" min="0" value={duration}
+        onChange={event => onChange([source, event.target.value, subdivisions])} /></label>
+      <label>Subdivisions<input type="number" min="1" value={subdivisions}
+        onChange={event => onChange([source, duration, event.target.value])} /></label>
+    </div>
+  </div>;
 }
 
 function NoiseFields({ signal, unit, onChange }: { signal: GeneratorSignal; unit: "V" | "A"; onChange: (signal: GeneratorSignal) => void })

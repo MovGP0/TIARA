@@ -1438,6 +1438,9 @@ impl PreparedAnalysis {
             }
             match nodal_result.unwrap_or_else(|| built_in(netlist)) {
                 Ok(table) => Ok(table),
+                // A programmed generator has no external SPICE representation.
+                // Preserve the actual error, including the failing time and line.
+                Err(why) if netlist.programs.is_some() => Err(why.to_string()),
                 Err(
                     dc_solver::Error::PwlDomain(reason)
                     | dc_solver::Error::ConflictingPresets(reason),

@@ -182,7 +182,7 @@ impl<'a> Islands<'a> {
                 if ports[0].0 == ports[1].0 {
                     continue;
                 }
-                let slope = wave.right_slope(at);
+                let slope = wave.right_slope(at)?;
                 for (id, sign) in ports {
                     if id != 0 {
                         matrix[id - 1][size] = (-sign).mul_add(slope, matrix[id - 1][size]);
@@ -287,6 +287,10 @@ pub(super) fn check_jump(circuit: &Circuit, at: f64) -> Result<(), Error> {
         .filter_map(|(index, wave)| {
             let part = &circuit.parts[*index];
             if !matches!(part, Part::Current { .. }) {
+                return None;
+            }
+            if matches!(wave, super::Waveform::Program(_)) {
+                // Programs have one value at each time, with no paired edge samples.
                 return None;
             }
             let delta = wave.at(at) - wave.approaching(at);

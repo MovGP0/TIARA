@@ -208,7 +208,7 @@ impl super::Circuit {
                 let slope = self
                     .drives
                     .binary_search_by_key(&index, |(key, _)| *key)
-                    .map_or(0., |i| self.drives[i].1.right_slope(at));
+                    .map_or(Ok(0.), |i| self.drives[i].1.right_slope(at))?;
                 slopes.add(from, to, slope, "voltage source slope")?;
             }
         }

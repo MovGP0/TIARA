@@ -71,7 +71,7 @@ export interface CatalogueIdentity
   model_pins: string[];
 }
 export interface ModelPreview { part: Part; symbol: PartSymbol }
-export type GeneratorSignalKind = "pulse" | "unitStep" | "trapezoidal" | "sine" | "square" | "triangle" | "cosine" | "piecewiseLinear" | "wav" | "noise";
+export type GeneratorSignalKind = "pulse" | "unitStep" | "trapezoidal" | "sine" | "square" | "triangle" | "cosine" | "program" | "piecewiseLinear" | "wav" | "noise";
 export interface GeneratorSignal { kind: GeneratorSignalKind; values: string[] }
 export interface PwlSourceFile { name: string; text: string }
 export interface WavSourceFile { path: string; absolute: boolean }

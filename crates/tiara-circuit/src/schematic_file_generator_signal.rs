@@ -25,6 +25,7 @@ pub enum GeneratorSignalKind {
     Square = 5,
     Triangle = 6,
     Cosine = 7,
+    Program = 8,
     PiecewiseLinear = 9,
     Wav = 10,
     Noise = 11,
@@ -59,6 +60,11 @@ impl GeneratorSignalKind {
                 "square wave rise/fall time",
             ],
             Self::Triangle => &["triangle wave amplitude", "triangle wave frequency"],
+            Self::Program => &[
+                "Signal(t) source",
+                "preview duration",
+                "preview subdivisions",
+            ],
             Self::PiecewiseLinear => &["piecewise-linear text", "repeat entire table"],
             Self::Wav => &[
                 "WAV path",
@@ -96,10 +102,10 @@ pub(super) enum Signal {
     },
     Square(Parameters<3>),
     Triangle(Parameters<2>),
+    Program(Result<super::program::Record, &'static str>),
     PiecewiseLinear(SavedPwl),
     Wav(SavedWav),
     Noise(SavedNoise),
-    Unsupported(u8),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -126,7 +132,7 @@ impl<const COUNT: usize> Parameters<COUNT> {
 
 impl Signal {
     pub(super) const fn is_editable(&self) -> bool {
-        !matches!(self, Self::Unsupported(_))
+        !matches!(self, Self::Program(Err(_)))
     }
 
     pub(super) fn editable(&self) -> Option<GeneratorSignal> {
@@ -138,6 +144,7 @@ impl Signal {
                 (parameters.kind, parameters.fields.as_slice())
             }
             Self::Trapezoidal(parameters) => (parameters.kind, parameters.fields.as_slice()),
+            Self::Program(record) => return Some(record.as_ref().ok()?.editable()),
             Self::PiecewiseLinear(pwl) => {
                 return Some(GeneratorSignal {
                     kind: GeneratorSignalKind::PiecewiseLinear,
@@ -146,7 +153,6 @@ impl Signal {
             }
             Self::Wav(wav) => return Some(wav.editable()),
             Self::Noise(noise) => return Some(noise.editable()),
-            Self::Unsupported(_) => return None,
         };
         Some(GeneratorSignal {
             kind,
@@ -198,6 +204,9 @@ pub(super) fn read_signal(version: u16, data: &[u8]) -> Result<(Signal, &[u8]), 
         };
         return Ok((values, tail));
     }
+    if mode == 8 {
+        return super::program::read(version, data).ok_or(INCOMPLETE);
+    }
     if mode == 9 {
         let (options, list) = data.split_at_checked(4).ok_or(INCOMPLETE)?;
         let legacy_repeat = i32::from_le_bytes(options.try_into().map_err(|_| INCOMPLETE)?);
@@ -225,13 +234,7 @@ pub(super) fn read_signal(version: u16, data: &[u8]) -> Result<(Signal, &[u8]), 
         let (noise, tail) = SavedNoise::read(data).ok_or(INCOMPLETE)?;
         return Ok((Signal::Noise(noise), tail));
     }
-    let tail = match mode {
-        8 => {
-            after_line_table(data).and_then(|tail| tail.get(if version > 0x22 { 16 } else { 0 }..))
-        }
-        _ => return Err("its native generator waveform code is unsupported"),
-    };
-    Ok((Signal::Unsupported(mode), tail.ok_or(INCOMPLETE)?))
+    Err("its native generator waveform code is unsupported")
 }
 
 fn read_wav(version: u16, data: &[u8]) -> Option<(Signal, &[u8])> {
@@ -333,6 +336,9 @@ pub(super) fn edit(
             names.len()
         ));
     }
+    if requested.kind == GeneratorSignalKind::Program {
+        return super::program::write(version, original, &requested.values);
+    }
     if requested.kind == GeneratorSignalKind::PiecewiseLinear {
         let repeat = requested.values[1]
             .parse::<i32>()
@@ -380,9 +386,24 @@ fn write_pwl(text: &str, repeat: i32, original: &[u8]) -> Result<Vec<u8>, String
     let mode = GeneratorSignalKind::PiecewiseLinear as u8;
     let mut bytes = vec![mode];
     bytes.extend(repeat.to_le_bytes());
+    let rows = original
+        .strip_prefix(&[mode])
+        .and_then(|rest| rest.get(4..));
+    write_line_table(&mut bytes, "PWL", text.lines(), rows)?;
+    Ok(bytes)
+}
+
+// FUN_01d32040 reads a line count and then counted ANSI text with an
+// accompanying object index for each line. Keep each matching row verbatim.
+pub(super) fn write_line_table<'a>(
+    bytes: &mut Vec<u8>,
+    kind: &str,
+    lines: impl Iterator<Item = &'a str> + Clone,
+    original: Option<&[u8]>,
+) -> Result<(), String> {
     let mut saved_rows = HashMap::<&[u8], VecDeque<&[u8]>>::new();
-    if original.first() == Some(&mode) {
-        let (count, mut rows) = count(original.get(5..).ok_or(INCOMPLETE)?).ok_or(INCOMPLETE)?;
+    if let Some(data) = original {
+        let (count, mut rows) = count(data).ok_or(INCOMPLETE)?;
         for _ in 0..count {
             let (line, tail) = ansi(rows).ok_or(INCOMPLETE)?;
             let tail = tail.get(4..).ok_or(INCOMPLETE)?;
@@ -393,11 +414,18 @@ fn write_pwl(text: &str, repeat: i32, original: &[u8]) -> Result<Vec<u8>, String
         }
     }
 
-    let rows = i32::try_from(text.lines().count()).map_err(|_| "Too many PWL rows.")?;
+    let rows =
+        i32::try_from(lines.clone().count()).map_err(|_| format!("Too many {kind} rows."))?;
     bytes.extend(rows.to_le_bytes());
-    for (index, line) in text.lines().enumerate() {
-        let encoded = super::pwl::encode_line(line)
-            .map_err(|why| format!("PWL line {}: {why}", index + 1))?;
+    for (index, line) in lines.enumerate() {
+        let encoded = super::pwl::encode_line(line).map_err(|why| {
+            let reason = if kind == "PWL" {
+                why
+            } else {
+                "The text cannot be stored in Windows-1252."
+            };
+            format!("{kind} line {}: {reason}", index + 1)
+        })?;
         if let Some(raw) = saved_rows
             .get_mut(encoded.as_slice())
             .and_then(VecDeque::pop_front)
@@ -405,7 +433,7 @@ fn write_pwl(text: &str, repeat: i32, original: &[u8]) -> Result<Vec<u8>, String
             bytes.extend_from_slice(raw);
         } else {
             let length = u8::try_from(encoded.len() + 1)
-                .map_err(|_| format!("PWL line {} exceeds 254 bytes.", index + 1))?;
+                .map_err(|_| format!("{kind} line {} exceeds 254 bytes.", index + 1))?;
             bytes.push(length);
             bytes.extend(encoded);
             bytes.push(0);
@@ -414,7 +442,7 @@ fn write_pwl(text: &str, repeat: i32, original: &[u8]) -> Result<Vec<u8>, String
             bytes.extend(0_i32.to_le_bytes());
         }
     }
-    Ok(bytes)
+    Ok(())
 }
 
 fn encode_field(version: u16, value: &str, bindings: &Bindings) -> Result<(f64, Vec<u8>), String> {
@@ -442,26 +470,12 @@ fn encode_field(version: u16, value: &str, bindings: &Bindings) -> Result<(f64, 
     Ok((number, expression))
 }
 
-// FUN_01d32040 reads a line count and then counted ANSI text with an
-// accompanying object index for each line.
-fn after_line_table(data: &[u8]) -> Option<&[u8]> {
-    let (count, mut tail) = count(data)?;
-    for _ in 0..count {
-        tail = after_ansi(tail)?.get(4..)?;
-    }
-    Some(tail)
-}
-
-fn after_ansi(data: &[u8]) -> Option<&[u8]> {
-    ansi(data).map(|(_, tail)| tail)
-}
-
-fn ansi(data: &[u8]) -> Option<(&[u8], &[u8])> {
+pub(super) fn ansi(data: &[u8]) -> Option<(&[u8], &[u8])> {
     let (&length, tail) = data.split_first()?;
     tail.split_at_checked(usize::from(length))
 }
 
-fn count(data: &[u8]) -> Option<(usize, &[u8])> {
+pub(super) fn count(data: &[u8]) -> Option<(usize, &[u8])> {
     let (prefix, tail) = data.split_at_checked(4)?;
     let size = i32::from_le_bytes(prefix.try_into().ok()?);
     Some((usize::try_from(size).ok()?, tail))

@@ -1,7 +1,7 @@
 use std::sync::atomic::AtomicBool;
 
 use tiara_circuit::global_parameters::{GlobalParameterRow, GlobalParameters};
-use tiara_circuit::schematic_document::values::NativeValues;
+use tiara_circuit::schematic_document::values::SignalInputs;
 use tiara_circuit::schematic_document::{Point, Sheet};
 use tiara_circuit::schematic_file::{
     GeneratorSignal, GeneratorSignalKind, new_document, place_stock,
@@ -130,24 +130,14 @@ fn draft_source_keeps_explicit_dc_ac_and_time_domain_parameters_separate() {
 }
 
 #[test]
-fn resistance_suffixes_identify_only_the_saved_losses() {
+fn captured_draft_source_is_independent_of_later_edits() {
+    let mut sheet = Sheet::default();
+    let id = sheet.place("V", Point::new(0, 0));
+    sheet.set_properties(id, "Drive".into(), "DC 1 AC 3 90".into());
+    let saved = SignalInputs::from_document(sheet.document());
+    sheet.set_value(id, "DC 5 AC 6 45");
     let mut bindings = Bindings::default();
-    bindings.native_fields(
-        "C1",
-        &NativeValues {
-            nominal: 1e-6,
-            parallel_resistance: Some(2200.),
-            ..NativeValues::default()
-        },
-    );
-    bindings.native_fields(
-        "L1",
-        &NativeValues {
-            nominal: 1e-3,
-            series_resistance: Some(5.),
-            ..NativeValues::default()
-        },
-    );
+    bindings.bind_inputs(&saved);
     let read = |name: &str| {
         bindings
             .symbols()
@@ -155,8 +145,8 @@ fn resistance_suffixes_identify_only_the_saved_losses() {
             .find(|symbol| symbol.name == name)
             .and_then(|symbol| symbol.value)
     };
-    assert_eq!(read("C1RPar"), Some(2200.));
-    assert_eq!(read("L1RSer"), Some(5.));
-    assert_eq!(read("C1RSer"), None);
-    assert_eq!(read("L1RPar"), None);
+    assert_eq!(read("Drive"), Some(1.));
+    assert_eq!(read("DriveA"), Some(3.));
+    assert_eq!(read("Drivephase"), Some(90.));
+    assert_eq!(evaluate(&sheet, "DriveA"), Ok("6".into()));
 }

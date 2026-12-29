@@ -214,8 +214,8 @@ impl Stepper<'_, '_> {
                 .circuit
                 .drives
                 .iter()
-                .map(|(i, wave)| (self.names[*i].as_str(), wave.approaching(next)))
-                .collect();
+                .map(|(i, wave)| Ok((self.names[*i].as_str(), wave.checked_at(next, false)?)))
+                .collect::<Result<_, Error>>()?;
             let point = self.state.step(next, &overrides)?;
             if jump {
                 self.state.restart();

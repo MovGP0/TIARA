@@ -739,6 +739,7 @@ fn external_simulator_refuses_unmapped_native_waveforms_before_writing_a_deck() 
         program: "no-engine-required".into(),
     };
     for (clause, shape) in [
+        ("TIARA_SIGNAL", "Signal(t) program"),
         ("TIARA_STEP(1u 3 4)", "unit step"),
         ("TIARA_PULSE(1u 3 4)", "pulse"),
         (

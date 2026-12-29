@@ -439,11 +439,18 @@ impl Circuit {
         if let Some(missing) = netlist.wanting.first() {
             return Err(Error::Beyond(missing.clone()));
         }
-        read_cards(&netlist.lines)
+        read_bound_cards(&netlist.lines, netlist.programs.as_deref())
     }
 }
 
 fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
+    read_bound_cards(lines, None)
+}
+
+fn read_bound_cards(
+    lines: &[String],
+    programs: Option<&crate::spice_netlist::NativePrograms>,
+) -> Result<Circuit, Error> {
     let mut parts = Vec::with_capacity(lines.len());
     let mut drives = Vec::new();
     let mut saved_storage = Vec::new();
@@ -497,7 +504,7 @@ fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
         }
 
         let number = if matches!(first, 'V' | 'I') {
-            let source = independent_source::read(line)?;
+            let source = independent_source::read_with_programs(line, programs)?;
             if let Some(waveform) = source.waveform {
                 drives.push((parts.len(), waveform));
             }
@@ -1950,7 +1957,7 @@ fn integrate(
     if !circuit.mosfets.is_empty() && matches!(integration.history, StepHistory::Trapezoidal) {
         circuit.start_mos_segment(history, at)?;
     }
-    let devices = companion(circuit, integration, history, next);
+    let devices = companion(circuit, integration, history, next)?;
     let table = if circuit.has_models() {
         bound::solve(circuit, &devices, history, bound::Mode::Step(integration)).map_err(|why| {
             match why {
@@ -2045,7 +2052,7 @@ fn transient_start(
     };
     // A nonzero source edge at t=0 launches a wave against the DC prehistory.
     let table = if initial_state == crate::spice_netlist::TransientInitialState::OperatingPoint
-        && circuit.line_start_jump()
+        && circuit.line_start_jump()?
     {
         solve_at_fixed_storage(circuit, &mut history, 0., &[])?
     } else {
@@ -2354,7 +2361,7 @@ fn solve_at_fixed_storage(
 ) -> Result<Table, Error> {
     let mut parts = circuit.parts.clone();
     for (index, wave) in &circuit.drives {
-        set_source_value(&mut parts[*index], wave.at(at));
+        set_source_value(&mut parts[*index], wave.checked_at(at, true)?);
     }
     let devices = fixed_storage(&parts, history, presets, circuit)?;
     if let Some(table) = cutset::resolve(circuit, &devices, history, at)? {
@@ -2440,13 +2447,13 @@ fn companion(
     integration: IntegrationStep,
     history: &TransientHistory,
     at: f64,
-) -> Vec<Part> {
+) -> Result<Vec<Part>, Error> {
     let mut standing = Vec::with_capacity(circuit.parts.len());
     let mut drives = circuit.drives.iter().peekable();
     for (which, part) in circuit.parts.iter().enumerate() {
         if let Some((_, wave)) = drives.next_if(|(index, _)| *index == which) {
             let mut active = part.clone();
-            set_source_value(&mut active, wave.approaching(at));
+            set_source_value(&mut active, wave.checked_at(at, false)?);
             standing.push(active);
             continue;
         }
@@ -2493,7 +2500,7 @@ fn companion(
             other => standing.push(other.clone()),
         }
     }
-    standing
+    Ok(standing)
 }
 
 fn set_source_value(part: &mut Part, value: f64) {

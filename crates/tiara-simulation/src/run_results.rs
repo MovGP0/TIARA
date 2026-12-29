@@ -122,7 +122,8 @@ pub fn append_transient_excitation(
             return Err(format!("Duplicate transient excitation for {name}."));
         }
         let sample = if let Some(initial) = built_in_initial {
-            let source = independent_source::read(line).map_err(|error| error.to_string())?;
+            let source = independent_source::read_with_programs(line, netlist.programs.as_deref())
+                .map_err(|error| error.to_string())?;
             ExcitationSamples::Waveform {
                 waveform: source
                     .waveform
@@ -164,7 +165,7 @@ pub fn append_transient_excitation(
         for (name, sample) in &drives {
             data.push(
                 sample
-                    .at(row)
+                    .at(row)?
                     .filter(|sample| sample.is_finite())
                     .ok_or_else(|| format!("Missing or non-finite transient sample for {name}."))?,
             );
@@ -189,28 +190,34 @@ enum ExcitationSamples {
 }
 
 impl ExcitationSamples {
-    fn at(&self, row: &[f64]) -> Option<f64> {
+    fn at(&self, row: &[f64]) -> Result<Option<f64>, String> {
         let terminal =
             |column: Option<usize>| column.map_or(Some(0.0), |index| row.get(index).copied());
-        match self {
+        Ok(match self {
             Self::Waveform {
                 waveform,
                 initial_dc,
             } => {
-                let time = *row.first()?;
+                let Some(&time) = row.first() else {
+                    return Ok(None);
+                };
                 Some(
                     if time == 0.0
                         && let Some(dc) = initial_dc
                     {
                         *dc
                     } else {
-                        waveform.at(time)
+                        waveform
+                            .checked_at(time, true)
+                            .map_err(|why| why.to_string())?
                     },
                 )
             }
-            Self::Voltage(positive, negative) => Some(terminal(*positive)? - terminal(*negative)?),
+            Self::Voltage(positive, negative) => terminal(*positive)
+                .zip(terminal(*negative))
+                .map(|(a, b)| a - b),
             Self::Current(index) => row.get(*index).copied(),
-        }
+        })
     }
 }
 

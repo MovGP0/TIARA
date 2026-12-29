@@ -96,6 +96,59 @@ fn transient_request(step: f64, duration: f64) -> Analysis {
     }
 }
 
+#[test]
+fn original_signal_programs_drive_am_and_fm_at_solver_times() {
+    for mode in ["AM", "FM"] {
+        let Some(document) = example(&format!("User Excitations/{mode}.TSC")) else {
+            return;
+        };
+        let step = 1.25e-7;
+        let duration = 2.5e-6;
+        let deck = native_transient(&document, mode, transient_request(step, duration)).unwrap();
+        let name = deck
+            .programs
+            .as_ref()
+            .unwrap()
+            .sources
+            .keys()
+            .next()
+            .unwrap();
+        let card = deck
+            .lines
+            .iter()
+            .find(|line| line.starts_with(&format!("{name} ")))
+            .unwrap();
+        let mut words = card.split_whitespace().skip(1);
+        let from = words.next().unwrap();
+        let to = words.next().unwrap();
+        let table = transient(&deck, step, duration).unwrap();
+        let terminal = |node: &str| {
+            if node == "0" {
+                vec![0.; table.rows.len()]
+            } else {
+                table.column(&format!("V({node})")).unwrap()
+            }
+        };
+        let positive = terminal(from);
+        let negative = terminal(to);
+        assert!(table.rows.len() >= 20);
+        for (i, row) in table.rows.iter().enumerate() {
+            let phase = std::f64::consts::TAU * 1e5 * row[0];
+            let carrier = 10. * phase;
+            let expected = if mode == "AM" {
+                carrier.sin() * 0.5_f64.mul_add(phase.sin(), 1.)
+            } else {
+                4_f64.mul_add(phase.sin(), carrier).sin()
+            };
+            let actual = positive[i] - negative[i];
+            assert!(
+                (actual - expected).abs() < 1e-10,
+                "{mode} {row:?}: {actual} vs {expected}"
+            );
+        }
+    }
+}
+
 // An example folder can be supplied without the installation's meter
 // symbols. Bridge the missing series meter only in that case, in memory.
 // Keep the original source, its pins, all loads and their values intact.

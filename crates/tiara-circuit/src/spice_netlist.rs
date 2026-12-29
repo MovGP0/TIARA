@@ -112,6 +112,9 @@ pub const NATIVE_PULSE_CLAUSE: &str = "TIARA_PULSE";
 pub const NATIVE_TRAPEZOID_CLAUSE: &str = "TIARA_TRAPEZOID";
 /// Built-in PWL source clause for native jumps and shifted repeat cycles.
 pub const NATIVE_PWL_CLAUSE: &str = "TIARA_PWL";
+/// A reference to the deck's typed Interpreter inputs. The source text
+/// never becomes executable SPICE, even if it contains newlines.
+pub const NATIVE_SIGNAL_CLAUSE: &str = "TIARA_SIGNAL";
 /// Internal startup-only voltage constraint used by native Initial Condition parts.
 pub const NATIVE_INITIAL_VOLTAGE: &str = ".TIARA_INITIAL";
 /// Internal convergence hint used by native Nodeset parts.
@@ -238,6 +241,13 @@ impl Analysis {
     }
 }
 
+/// One immutable circuit snapshot shared by all programmed sources in a run.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NativePrograms {
+    pub sources: BTreeMap<String, String>,
+    pub inputs: crate::schematic_document::values::SignalInputs,
+}
+
 /// A circuit as a simulator is given it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Netlist {
@@ -250,6 +260,7 @@ pub struct Netlist {
     /// Generated source references excluded from excitation plots. These
     /// sources remain present in both the electrical solve and SPICE export.
     pub hidden_excitations: BTreeSet<String>,
+    pub programs: Option<std::sync::Arc<NativePrograms>>,
     /// The parts that were written without something they need.
     ///
     /// A netlist that is missing a value is still a netlist, and saying so
@@ -503,15 +514,14 @@ fn compile(
     let mut lines = Vec::new();
     let mut wanting = connection_errors(document, &nets, options.editor_supplies_directives);
     let excitation = native::Excitation::new(analysis.as_ref(), transfer_input);
-    let environment = native::Environment {
+    let mut environment = native::Environment::new(
         document,
-        references: element_references(document),
-        ambient,
         excitation,
-        bindings: &bindings,
-        stepped: case.map(|case| &case.components),
-        source_directory: options.source_directory,
-    };
+        &bindings,
+        ambient,
+        case,
+        options.source_directory,
+    );
     let mut names = draft_references(document, &environment.references);
     let mut instances = Vec::new();
 
@@ -561,7 +571,7 @@ fn compile(
                 &numbers,
                 &mut names,
                 &mut lines,
-                &environment,
+                &mut environment,
             ) {
                 wanting.push(reason);
             }
@@ -594,6 +604,7 @@ fn compile(
         lines,
         catalogue,
         hidden_excitations: hidden_excitations(document, &environment.references),
+        programs: environment.into_programs(),
         wanting,
         asking: analysis,
     }
@@ -973,6 +984,9 @@ pub fn native_generator_preview_source_in(
     source_directory: Option<&Path>,
 ) -> Result<(String, [f64; 2], &'static str), String> {
     let preview = native_generator_preview(document, id, bias, signal, source_directory)?;
+    if preview.program.is_some() {
+        return Err("Signal(t) needs a bound Interpreter program.".into());
+    }
     Ok((preview.line, preview.window, preview.unit))
 }
 
@@ -982,6 +996,8 @@ pub struct NativeGeneratorPreview {
     pub window: [f64; 2],
     pub unit: &'static str,
     pub wav_channels: Option<u16>,
+    /// Program source, DC level and requested preview interval count.
+    pub program: Option<(String, f64, u32)>,
 }
 
 /// Prepares a draft source and any WAV channel metadata for a preview.

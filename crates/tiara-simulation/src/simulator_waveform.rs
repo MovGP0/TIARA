@@ -19,6 +19,7 @@ pub(super) fn native_shape(line: &str) -> Option<&'static str> {
     fields.into_iter().skip(3).find_map(|field| {
         match line[field].split('(').next()?.to_ascii_uppercase().as_str() {
             NATIVE_UNIT_STEP_CLAUSE => Some("unit step"),
+            crate::spice_netlist::NATIVE_SIGNAL_CLAUSE => Some("Signal(t) program"),
             NATIVE_PULSE_CLAUSE => Some("pulse"),
             NATIVE_TRAPEZOID_CLAUSE => Some("general waveform"),
             NATIVE_PWL_CLAUSE => Some("piecewise-linear waveform with native timing"),
@@ -51,7 +52,12 @@ pub(super) fn translate(
     let [_, from, to, ..] = fields.as_slice() else {
         return Err(unsupported());
     };
-    if line.to_ascii_uppercase().contains(NATIVE_PWL_CLAUSE) {
+    if line.to_ascii_uppercase().contains(NATIVE_PWL_CLAUSE)
+        || netlist
+            .programs
+            .as_ref()
+            .is_some_and(|p| p.sources.contains_key(name))
+    {
         return Err(unsupported());
     }
     let source = independent_source::read(line)

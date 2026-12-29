@@ -11,12 +11,15 @@ use crate::global_parameters::{Bindings, GlobalParameterRow};
 
 #[path = "schematic_file_generator_noise.rs"]
 mod noise;
+#[path = "schematic_file_generator_program.rs"]
+mod program;
 #[path = "schematic_file_generator_pwl.rs"]
 mod pwl;
 #[path = "schematic_file_generator_signal.rs"]
 mod signal;
 #[path = "schematic_file_generator_wav.rs"]
 mod wav;
+pub use program::SavedProgram;
 pub use pwl::{Pwl, PwlOptions, SavedPwl, decode_pwl_text, encode_pwl_text};
 use signal::Signal;
 pub use signal::{GeneratorSignal, GeneratorSignalKind};
@@ -40,8 +43,10 @@ pub(super) const fn is_generator(tag: u16) -> bool {
 
 pub(super) fn nominal_offset(tag: u16, version: u16, header: &[u8]) -> Option<usize> {
     let first = match tag {
-        0x020e | 0x0210 => 0x36,
-        0x020f => 0x2a,
+        // Earlier revisions have additional property-count and orientation
+        // migrations. Do not locate a scalar by guessing their offsets.
+        0x020e | 0x020f => 0x1a,
+        0x0210 => 0x36,
         0x0211 => 0x21,
         _ => return None,
     };
@@ -115,6 +120,7 @@ pub enum GeneratorWaveform {
         amplitude: f64,
         frequency: f64,
     },
+    Program(SavedProgram),
     PiecewiseLinear(SavedPwl),
     Wav(SavedWav),
     Noise(noise::NoiseWaveform),
@@ -283,9 +289,8 @@ impl Model {
             }
             Some(Signal::Wav(wav)) => Ok(GeneratorWaveform::Wav(wav.clone())),
             Some(Signal::Noise(noise)) => Ok(GeneratorWaveform::Noise(noise.waveform()?)),
-            Some(Signal::Unsupported(mode)) => Err(format!(
-                "its native generator waveform code {mode} is unsupported"
-            )),
+            Some(Signal::Program(Ok(record))) => Ok(GeneratorWaveform::Program(record.waveform()?)),
+            Some(Signal::Program(Err(why))) => Err((*why).into()),
             None => Err("its native generator waveform is unavailable".into()),
         }
     }
@@ -329,9 +334,16 @@ pub(super) fn read_model(tag: u16, version: u16, header: &[u8]) -> Result<Model,
     } else {
         tail
     };
-    let (resistance, tail) = if generator && version < 0x34 {
-        // The pre-0x34 reader initializes generator property 2 from defaults.
+    let resistance_version = if generator { 0x34 } else { 0x22 };
+    let (resistance, tail) = if version < resistance_version {
+        // FUN_01cf7770 supplies defaults without consuming the resistance
+        // field for property 1 on DC sources and property 2 on generators.
         (None, tail)
+    } else if tag == 0x020e && version < 0x26 {
+        // The current-source migration consumes an obsolete double but
+        // initializes the resistance and selector from defaults. Preserve
+        // those bytes on disk, even when they are not a valid resistance.
+        (None, tail.get(8..).ok_or(layout)?)
     } else {
         read_resistance(version, tail, matches!(tag, 0x020e | 0x0210), layout)?
     };

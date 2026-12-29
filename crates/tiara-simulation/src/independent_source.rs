@@ -11,8 +11,11 @@ use crate::spice_netlist::{
 mod advanced;
 #[path = "independent_source_periodic.rs"]
 mod periodic;
+#[path = "independent_source_program.rs"]
+mod program;
 use advanced::Analytic;
 use periodic::PeriodicLinear;
+pub use program::{biased, read_with_programs};
 
 /// Numeric properties of a draft source, as interpreted by the solver.
 #[derive(Debug, Clone, Copy)]
@@ -58,6 +61,7 @@ pub struct Excitation {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Waveform {
+    Program(std::sync::Arc<program::ProgramDrive>),
     Pwl(LinearPwl),
     RepeatingPwl {
         prefix: LinearPwl,
@@ -161,12 +165,13 @@ impl Waveform {
 
     // Current cutsets need the right derivative at the actual boundary.
     // Avoid differencing across a jump or choosing an arbitrary time step.
-    pub(crate) fn right_slope(&self, time: f64) -> f64 {
-        match self {
+    pub(crate) fn right_slope(&self, time: f64) -> Result<f64, Error> {
+        Ok(match self {
+            Self::Program(program) => return Err(program.derivative_error()),
             Self::TwoLevels { .. } => 0.,
             Self::Sinusoidal(tone) => {
                 if time < tone.delay {
-                    return 0.;
+                    return Ok(0.);
                 }
                 let elapsed = time - tone.delay;
                 let angle = TAU.mul_add((tone.frequency * elapsed).fract(), tone.phase);
@@ -180,7 +185,14 @@ impl Waveform {
                     (self.approaching(end) - self.at(time)) / (end - time)
                 })
             }
+        })
+    }
+
+    pub(crate) fn checked_at(&self, time: f64, right_limit: bool) -> Result<f64, Error> {
+        if let Self::Program(program) = self {
+            return program.at(time);
         }
+        Ok(self.value_at(time, right_limit))
     }
 
     pub fn approaching(&self, time: f64) -> f64 {
@@ -201,6 +213,7 @@ impl Waveform {
 
     fn value_at(&self, time: f64, right_limit: bool) -> f64 {
         match *self {
+            Self::Program(ref program) => program.at(time).unwrap_or(f64::NAN),
             Self::Pwl(ref points) => points.sample(time, right_limit),
             Self::RepeatingPwl {
                 ref prefix,
@@ -233,6 +246,7 @@ impl Waveform {
 
     pub fn next_breakpoint(&self, time: f64) -> Option<f64> {
         match self {
+            Self::Program(_) => None,
             Self::Pwl(points) => points.next_breakpoint(time),
             Self::RepeatingPwl { prefix, cycle } => prefix
                 .next_breakpoint(time)
@@ -281,6 +295,7 @@ impl Waveform {
             Self::Pwl(_) | Self::RepeatingPwl { .. } | Self::Sinusoidal(_) | Self::Analytic(_) => {
                 self.at(0.0)
             }
+            Self::Program(_) => unreachable!("programs have an explicit DC value"),
             Self::Periodic(ref shape) => shape.baseline(),
             Self::TwoLevels { low, .. } => low,
         }
@@ -372,6 +387,7 @@ pub fn read(line: &str) -> Result<Excitation, Error> {
             | "AC"
             | "PWL"
             | NATIVE_PWL_CLAUSE
+            | crate::spice_netlist::NATIVE_SIGNAL_CLAUSE
             | "PULSE"
             | "EXP"
             | "SFAM"
@@ -670,6 +686,7 @@ fn time_waveform(name: &str) -> bool {
     matches!(
         name,
         NATIVE_UNIT_STEP_CLAUSE
+            | crate::spice_netlist::NATIVE_SIGNAL_CLAUSE
             | NATIVE_PULSE_CLAUSE
             | NATIVE_PWL_CLAUSE
             | NATIVE_TRAPEZOID_CLAUSE

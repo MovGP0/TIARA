@@ -46,7 +46,38 @@ pub fn preview_in(
         window: [start, end],
         unit,
         wav_channels,
+        program,
     } = spice_netlist::native_generator_preview(document, id, bias, signal, source_directory)?;
+    if let Some((source, bias, subdivisions)) = program {
+        let name = line.split_whitespace().next().unwrap_or_default();
+        let mut bindings = crate::interpreter::Bindings::default();
+        bindings.bind_circuit(document);
+        let error = |why: crate::interpreter::Diagnostic| {
+            format!(
+                "{name}: Signal(t) at line {}, column {}: {}",
+                why.line, why.column, why.message
+            )
+        };
+        let mut points = crate::interpreter::SignalProgram::compile(&source)
+            .map_err(error)?
+            .preview(
+                start,
+                end,
+                subdivisions,
+                &bindings,
+                &std::sync::atomic::AtomicBool::new(false),
+            )
+            .map_err(error)?;
+        for [time, value] in &mut points {
+            *value = independent_source::biased(name, *time, bias, *value)
+                .map_err(|why| why.to_string())?;
+        }
+        return Ok(GeneratorPreview {
+            unit,
+            points,
+            wav_channels,
+        });
+    }
     sample(&line, [start, end], unit, wav_channels, None)
 }
 

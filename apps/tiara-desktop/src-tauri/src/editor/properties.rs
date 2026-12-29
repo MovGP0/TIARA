@@ -109,6 +109,26 @@ pub enum ValueEditor {
     Potentiometer { resistance: String, wiper: String },
 }
 
+// A rename or change of waveform can remove a variable that existed in
+// the preview. Check the candidate sheet before accepting the edit.
+fn validate_program(
+    document: &Document,
+    id: tiara_circuit::schematic_document::Id,
+    signal: Option<&GeneratorSignal>,
+) -> Result<(), String> {
+    if let Some(signal) = signal
+        && signal.kind == schematic_file::GeneratorSignalKind::Program
+    {
+        let part = document
+            .parts()
+            .iter()
+            .find(|p| p.id == id)
+            .ok_or("The generator is unavailable.")?;
+        generator_preview::preview(document, id, &part.value, signal)?;
+    }
+    Ok(())
+}
+
 fn draft_track(document: &Document, part: &Part) -> bool {
     document.native_component_class(part.id).is_none() && spice_netlist::is_potentiometer(part)
 }
@@ -532,6 +552,7 @@ impl Editor {
                 if !applied {
                     return Err("The component properties cannot be changed.".into());
                 }
+                validate_program(candidate.document(), id, generator_signal)?;
             }
         }
         if materials

@@ -19,10 +19,11 @@ interface Props
   existingPwl: boolean;
   onCancel: () => void;
   onAccept: (text: string) => void;
+  onUseProgram: () => void;
   renderPreview: (points: Samples) => ReactNode;
 }
 
-export function InterpreterSignalDialog({ session, program, setProgram, existingPwl, onCancel, onAccept, renderPreview }: Props)
+export function InterpreterSignalDialog({ session, program, setProgram, existingPwl, onCancel, onAccept, onUseProgram, renderPreview }: Props)
 {
   const editor = useRef<HTMLTextAreaElement>(null);
   const [symbols, setSymbols] = useState<InterpreterSymbol[]>();
@@ -89,8 +90,11 @@ export function InterpreterSignalDialog({ session, program, setProgram, existing
 
   return <><Dialog title="User defined signal" className="interpreter-signal" initialFocus="textarea"
     busy={busy} error={error} showHelp={false} helpAvailable={false}
-    actions={<button type="button" disabled={busy} onClick={() => void test()}>Test</button>}
-    submitLabel="Use samples as PWL" submitDisabled={!samples} onCancel={onCancel} onSubmit={useSamples}>
+    actions={<>
+      <button type="button" disabled={busy} onClick={() => void test()}>Test</button>
+      <button type="button" disabled={busy || !samples} onClick={useSamples}>Use samples as PWL</button>
+    </>}
+    submitLabel="Use program" submitDisabled={!samples || Number(program.start) !== 0} onCancel={onCancel} onSubmit={onUseProgram}>
     <div className="signal-program">
       <div>
         <label>Interpreter program
@@ -115,7 +119,7 @@ export function InterpreterSignalDialog({ session, program, setProgram, existing
           <InterpreterSymbols symbols={symbols} onInsert={insert} /> : <p>Loading symbols…</p>}
       </aside>
     </div>
-    <p>The generator stores only the samples as a piecewise linear waveform. The program lasts until you close the Signal Editor.</p>
+    <p>Start at 0 s to save the editable Signal(t) program. Use samples as PWL saves a fixed table for the tested interval.</p>
   </Dialog>
   {confirm && <Dialog title="Replace PWL draft?" busy={false} error="" showHelp={false} helpAvailable={false}
     initialFocus="footer button[type=button]" onCancel={() => setConfirm(false)} onSubmit={useSamples} submitLabel="Replace">

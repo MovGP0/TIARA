@@ -670,6 +670,65 @@ fn native_generator_invalid_signal_and_fault_are_reported_separately() {
 }
 
 #[test]
+fn legacy_dc_source_defaults_preserve_io_and_fault_boundaries() {
+    // Revision 0x21 has a 3-byte pose/package header, counted module,
+    // five common bytes and eleven fixed two-byte indices.
+    let mut body = vec![0, 0, 0, 1, 0];
+    body.extend([0; 27]);
+    body.extend((-2.25_f64).to_le_bytes());
+    for tag in [0x020e, 0x020f] {
+        for (io, fault, expected) in [(0, 1, ComponentFault::Open), (1, 2, ComponentFault::Short)] {
+            let mut fields = body.clone();
+            fields.extend([io, fault]);
+            let model = sources::read_model(tag, 0x21, &fields).unwrap();
+            assert_eq!(model.resistance(), None);
+            assert_eq!(model.fault(), expected);
+            assert_eq!(model.analysis_input(), io == 0);
+            assert!(sources::read_model(tag, 0x22, &fields).is_err());
+            assert!(sources::read_model(tag, 0x19, &fields).is_err());
+            fields.push(0);
+            assert!(sources::read_model(tag, 0x21, &fields).is_err());
+        }
+    }
+}
+
+#[test]
+fn legacy_dc_edit_retains_the_retired_current_resistance_and_flags() {
+    let mut container = decode_container(&example(POWER)).unwrap();
+    let original = container
+        .records
+        .iter_mut()
+        .find(|r| r.tag == 0x020e)
+        .unwrap();
+    let (_, start) = component_label(original.version, &original.data).unwrap();
+    original.version = 0x22;
+    original.data.truncate(start);
+    original.data.extend([0, 0, 0, 1, 0]);
+    original.data.extend([0; 27]);
+    let nominal = original.data.len();
+    original.data.extend(0.001_f64.to_le_bytes());
+    original.data.extend((-987.5_f64).to_le_bytes());
+    original.data.extend([1, 2]);
+    let mut expected = original.data.clone();
+    expected[nominal..nominal + 8].copy_from_slice(&(-0.002_f64).to_le_bytes());
+    let bytes = encode_container(&container).unwrap();
+    let mut sheet = Sheet::holding(decode(&bytes).unwrap());
+    let source = sheet
+        .document()
+        .parts()
+        .iter()
+        .find(|p| p.kind == "IS")
+        .unwrap();
+    assert_eq!(source.component_fault(), Some(ComponentFault::Short));
+    sheet.set_value(source.id, "-0.002");
+    let (bytes, _) = checked::encode(sheet.document()).unwrap();
+    let saved = decode_container(&bytes).unwrap();
+    let record = saved.records.iter().find(|r| r.tag == 0x020e).unwrap();
+    assert_eq!(record.version, 0x22);
+    assert_eq!(record.data, expected);
+}
+
+#[test]
 fn source_fault_modes_are_independent_of_input_selection_and_revision() {
     for (name, tag, version) in [
         (POWER, 0x020e, 0x42),
@@ -1009,7 +1068,7 @@ fn generator_record_signal_range(record: &super::NativeRecord) -> std::ops::Rang
 }
 
 #[test]
-fn native_unknown_generator_mode_is_named_and_cannot_turn_into_a_flat_trace() {
+fn empty_native_signal_program_allows_dc_but_reports_the_source_for_transient() {
     use crate::spice_netlist::{Analysis, native_operating_point, native_transient};
     use crate::symbol_library::SymbolLibrary;
 
@@ -1020,8 +1079,7 @@ fn native_unknown_generator_mode_is_named_and_cannot_turn_into_a_flat_trace() {
         .find(|r| r.tag == 0x0211)
         .unwrap();
     let range = generator_record_signal_range(record);
-    // Code 8 has a counted line table and 16 bytes of parameters. It can
-    // be skipped for DC, but its transfer law has not been recovered.
+    // Code 8 has a counted line table and 16 bytes of preview parameters.
     let mut signal = [0; 21];
     signal[0] = 8;
     record.data.splice(range, signal);
@@ -1036,9 +1094,9 @@ fn native_unknown_generator_mode_is_named_and_cannot_turn_into_a_flat_trace() {
         stop: "20u".into(),
         start: "0".into(),
     };
-    let error = native_transient(&doc, "Unknown waveform", analysis).unwrap_err();
+    let error = native_transient(&doc, "Missing program", analysis).unwrap_err();
     assert!(
-        error.contains("V_Source:") && error.contains("waveform code 8 is unsupported"),
+        error.contains("V_Source:") && error.contains("Signal(t)"),
         "{error}"
     );
     assert_eq!(checked::encode(&doc).unwrap().0, bytes);

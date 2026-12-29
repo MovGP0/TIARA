@@ -72,12 +72,14 @@ async function start(page: Page, mode = "single")
         : { kind: "ChargedCapacitor", label: "C1", value: "1u" });
       storageStartup = { enabled: true, value: legacy ? "0.005" : "6" };
     }
-    if (["generator", "current-generator", "wav-playback", "manual-font"].includes(mode))
+    if (["generator", "current-generator", "program", "wav-playback", "manual-font"].includes(mode))
     {
       state.format = "tsc";
       Object.assign(state.parts[0], { kind: mode === "current-generator" ? "IG" : "VG", label: "Drive", value: "0" });
       generatorSignal = mode === "wav-playback"
         ? { kind: "wav", values: ["<embedded>", "1", "0", "0", "0", "1"] }
+        : mode === "program"
+        ? { kind: "program", values: ["Function Signal(t);\nBegin\n  Signal := sin(2*pi*50000*t);\nEnd;", "0.00002", "100"] }
         : { kind: "sine", values: ["1", "200", "-90"] };
     }
     const calls: { command: string; args: Record<string, unknown> }[] = [];
@@ -150,6 +152,23 @@ async function start(page: Page, mode = "single")
       if (command === "preview_component_signal")
       {
         const signal = args.generatorSignal as GeneratorSignal;
+        if (signal.kind === "program")
+        {
+          const [source, duration, count] = signal.values;
+          if (source === "broken") { throw new Error("Drive: define Function Signal(t)."); }
+          const subdivisions = Number(count);
+          if (!Number.isInteger(subdivisions) || subdivisions < 1)
+          {
+            throw new Error("Drive: Signal(t) preview subdivisions must be a positive 32-bit integer.");
+          }
+          const frequency = source.includes("50000") ? 50000 : 1000;
+          const points = Array.from({ length: subdivisions + 1 }, (_, index) =>
+          {
+            const time = Number(duration) * index / subdivisions;
+            return [time, Number(args.bias) + Math.sin(2 * Math.PI * frequency * time)];
+          });
+          return { unit: mode === "current-generator" ? "A" : "V", points };
+        }
         if (signal.kind === "piecewiseLinear")
         {
           if (signal.values[0].includes("missing")) { throw new Error("Cannot read FILE missing.pwl"); }
@@ -1066,6 +1085,102 @@ test("PWL Options preserve explicit repeats and Escape leaves the text unchanged
   await expect(options).toHaveCount(0);
   await expect(source).toHaveValue(original);
   await expect(editor.getByLabel("Repeat entire table")).not.toBeChecked();
+});
+
+test("Signal Editor reopens and edits a saved generator program without sampling it to PWL", async ({ page }) =>
+{
+  await start(page, "program");
+  const edit = page.getByRole("button", { name: "Edit component properties" });
+  await edit.click();
+  const properties = page.getByRole("dialog", { name: "Properties of VG", exact: true });
+  const link = properties.getByRole("button", { name: "Edit signal" });
+  await expect(link).toHaveText("Interpreter program…");
+  await properties.getByLabel("DC level").fill("0.5");
+  await link.click();
+  const editor = page.getByRole("dialog", { name: "Signal Editor", exact: true });
+  const waveform = editor.getByRole("combobox", { name: "Waveform", exact: true });
+  const source = editor.getByLabel("Signal(t) source");
+  const duration = editor.getByLabel("Preview duration [s]");
+  const subdivisions = editor.getByLabel("Subdivisions");
+  const plot = editor.getByRole("img", { name: "Waveform preview in V" });
+  const ok = editor.getByRole("button", { name: "OK", exact: true });
+  const saved = "Function Signal(t);\nBegin\n  Signal := sin(2*pi*50000*t);\nEnd;";
+  await expect(waveform).toHaveValue("program");
+  await expect(source).toHaveValue(saved);
+  await expect(duration).toHaveValue("0.00002");
+  await expect(subdivisions).toHaveValue("100");
+  await expect(plot).toContainText("1.5 V");
+  await expect(plot).toContainText("-0.5 V");
+  const screenshots = process.env.TIARA_SIGNAL_SCREENSHOTS;
+  if (screenshots) { await editor.screenshot({ path: join(screenshots, "signal-program.png") }); }
+  await source.fill("broken");
+  await expect(editor.getByRole("alert")).toContainText("Drive: define Function Signal(t)");
+  await expect(plot).toHaveCount(0);
+  await expect(ok).toBeDisabled();
+  const updated = saved.replace("50000", "1000");
+  await source.fill(updated);
+  await duration.fill("0.002");
+  await subdivisions.fill("0");
+  await expect(editor.getByRole("alert")).toContainText("Drive: Signal(t) preview subdivisions must be a positive");
+  await expect(ok).toBeDisabled();
+  await subdivisions.fill("200");
+  await waveform.selectOption("sine");
+  await waveform.selectOption("program");
+  await editor.getByRole("button", { name: "User defined…" }).click();
+  const dialog = page.getByRole("dialog", { name: "User defined signal", exact: true });
+  await expect(dialog.getByLabel("Interpreter program")).toHaveValue(updated);
+  await expect(dialog.getByLabel("End [s]")).toHaveValue("0.002");
+  await expect(dialog.getByLabel("Subdivisions")).toHaveValue("200");
+  await dialog.getByLabel("Interpreter program").fill("discard me");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(source).toHaveValue(updated);
+  await expect(plot).toContainText("0.002 s");
+  await ok.click();
+  expect((await calls(page)).some(call => call.command === "apply_component_properties")).toBe(false);
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(properties).toHaveCount(0);
+  expect(await calls(page)).toContainEqual({ command: "apply_component_properties", args: {
+    session: "owned-session", label: "Drive", value: "0.5", generatorSignal: { kind: "program", values: [updated, "0.002", "200"] },
+  } });
+  await edit.click();
+  await link.click();
+  await expect(source).toHaveValue(updated);
+  await expect(duration).toHaveValue("0.002");
+  await expect(subdivisions).toHaveValue("200");
+});
+
+test("Signal Editor offers a tested program starting at zero for a current generator", async ({ page }) =>
+{
+  await start(page, "current-generator");
+  await page.getByRole("button", { name: "Edit component properties" }).click();
+  const properties = page.getByRole("dialog", { name: "Properties of IG", exact: true });
+  const link = properties.getByRole("button", { name: "Edit signal" });
+  await link.click();
+  const editor = page.getByRole("dialog", { name: "Signal Editor", exact: true });
+  await editor.getByRole("button", { name: "User defined…" }).click();
+  const dialog = page.getByRole("dialog", { name: "User defined signal", exact: true });
+  const use = dialog.getByRole("button", { name: "Use program" });
+  const run = dialog.getByRole("button", { name: "Test", exact: true });
+  const startTime = dialog.getByLabel("Start [s]");
+  const template = await dialog.getByLabel("Interpreter program").inputValue();
+  await expect(use).toBeDisabled();
+  await startTime.fill("0.0001");
+  await run.click();
+  await expect(dialog.getByRole("button", { name: "Use samples as PWL" })).toBeEnabled();
+  await expect(use).toBeDisabled();
+  await startTime.fill("0");
+  await expect(use).toBeDisabled();
+  await run.click();
+  await expect(use).toBeEnabled();
+  const screenshots = process.env.TIARA_SIGNAL_SCREENSHOTS;
+  if (screenshots) { await dialog.screenshot({ path: join(screenshots, "signal-program-test.png") }); }
+  await use.click();
+  await expect(editor.getByRole("combobox", { name: "Waveform", exact: true })).toHaveValue("program");
+  await expect(editor.getByLabel("Signal(t) source")).toHaveValue(template);
+  await expect(editor.getByRole("img", { name: "Waveform preview in A" })).toContainText("1 A");
+  await editor.getByRole("button", { name: "Cancel" }).click();
+  await expect(link).toHaveText("Sine…");
+  expect((await calls(page)).some(call => call.command === "apply_component_properties")).toBe(false);
 });
 
 test("Signal Editor tests user defined excitation and only stages confirmed PWL samples", async ({ page }) =>

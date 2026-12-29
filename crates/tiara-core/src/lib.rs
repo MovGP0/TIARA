@@ -66,7 +66,7 @@ pub mod icon_strip;
 pub mod import_from_picture;
 pub mod integer_text;
 pub mod interactive_options;
-pub mod interpreter;
+pub use tiara_simulation::interpreter;
 pub mod jumping_routines;
 pub mod largest_routines;
 pub mod logic_analyzer;

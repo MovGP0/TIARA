@@ -29,6 +29,7 @@ impl<'a> Excitation<'a> {
 }
 
 pub(super) struct Environment<'a> {
+    programs: BTreeMap<String, String>,
     pub(super) document: &'a Document,
     pub(super) references: BTreeMap<Id, String>,
     pub(super) ambient: f64,
@@ -38,7 +39,41 @@ pub(super) struct Environment<'a> {
     pub(super) source_directory: Option<&'a Path>,
 }
 
-impl Environment<'_> {
+impl<'a> Environment<'a> {
+    pub(super) fn new(
+        document: &'a Document,
+        excitation: Excitation<'a>,
+        bindings: &'a Bindings,
+        ambient: f64,
+        case: Option<&'a crate::schematic_file::parameter_steps::Case>,
+        source_directory: Option<&'a Path>,
+    ) -> Self {
+        Self {
+            programs: BTreeMap::new(),
+            document,
+            references: super::element_references(document),
+            ambient,
+            excitation,
+            bindings,
+            stepped: case.map(|case| &case.components),
+            source_directory,
+        }
+    }
+
+    pub(super) fn into_programs(self) -> Option<std::sync::Arc<super::NativePrograms>> {
+        if self.programs.is_empty() {
+            return None;
+        }
+        Some(std::sync::Arc::new(super::NativePrograms {
+            sources: self.programs,
+            inputs: crate::schematic_document::values::SignalInputs::capture(
+                self.document,
+                self.bindings,
+                self.stepped,
+            ),
+        }))
+    }
+
     fn element(&self, class: u16, part: &Part) -> Result<(char, &str), String> {
         let kind = element_kind(class).ok_or_else(|| format!(
             "{} is a native component (class 0x{class:04X}); its simulation and terminal mapping are not supported yet",
@@ -70,16 +105,16 @@ impl Environment<'_> {
         generator: bool,
         model: &sources::Model,
         dc: f64,
-    ) -> Result<String, String> {
+    ) -> Result<(String, Option<String>), String> {
         let waveform = || model.waveform(self.bindings);
         match (generator, self.excitation) {
             (_, Excitation::Transfer(input)) => {
                 let amplitude = u8::from(id == input);
-                Ok(format!("DC {dc:e} AC {amplitude}"))
+                Ok((format!("DC {dc:e} AC {amplitude}"), None))
             }
             (false, Excitation::Saved(_))
             | (_, Excitation::Saved(Some(Analysis::OperatingPoint))) => {
-                Ok(format!("DC {dc:e} AC 0"))
+                Ok((format!("DC {dc:e} AC 0"), None))
             }
             (
                 _,
@@ -87,12 +122,19 @@ impl Environment<'_> {
                     Analysis::Transient { stop, .. } | Analysis::TransientConfigured { stop, .. },
                 )),
             ) => {
+                let waveform = waveform()?;
+                if let GeneratorWaveform::Program(program) = waveform {
+                    return Ok((
+                        format!("DC {dc:e} AC 0 {}", super::NATIVE_SIGNAL_CLAUSE),
+                        Some(program.source),
+                    ));
+                }
                 let transient =
-                    transient_clause(&waveform()?, dc, Some(stop), self.source_directory, id)?;
-                Ok(format!("DC {dc:e} AC 0{transient}"))
+                    transient_clause(&waveform, dc, Some(stop), self.source_directory, id)?;
+                Ok((format!("DC {dc:e} AC 0{transient}"), None))
             }
             (_, Excitation::Saved(Some(Analysis::Ac { .. }))) => {
-                ac_excitation(&waveform()?, dc).map_err(str::to_owned)
+                Ok((ac_excitation(&waveform()?, dc)?, None))
             }
             _ => Err("its native generator waveform is unsupported for this deck".into()),
         }
@@ -134,7 +176,7 @@ pub(super) fn append(
     numbers: &BTreeMap<u32, String>,
     names: &mut BTreeSet<String>,
     lines: &mut Vec<String>,
-    environment: &Environment<'_>,
+    environment: &mut Environment<'_>,
 ) -> Result<(), String> {
     if super::native_ground(class) {
         return if part.pins.len() == 1 {
@@ -199,7 +241,7 @@ pub(super) fn append(
             let dc = model
                 .value_with(&part.value, environment.bindings, stepped)
                 .map_err(|reason| fail(&reason))?;
-            let excitation = environment
+            let (excitation, program) = environment
                 .source_excitation(part.id, matches!(class, 0x0210 | 0x0211), model, dc)
                 .map_err(|why| fail(&why))?;
             append_source(
@@ -211,6 +253,10 @@ pub(super) fn append(
                 names,
                 lines,
             )?;
+            if let Some(source) = program {
+                let reference = name.to_owned();
+                environment.programs.insert(reference, source);
+            }
         }
         _ => return Err(fail("its native class and electrical model disagree")),
     }
@@ -580,6 +626,19 @@ pub(super) fn preview_source(
         .with_signal(signal, rows, source_directory)
         .and_then(|model| model.waveform(&bindings))
         .map_err(annotate)?;
+    if let GeneratorWaveform::Program(program) = waveform {
+        let source = reference(part, if unit == "V" { 'V' } else { 'I' });
+        return Ok(super::NativeGeneratorPreview {
+            line: format!(
+                "{source} preview 0 DC {dc:e} {}",
+                super::NATIVE_SIGNAL_CLAUSE
+            ),
+            window: [0.0, program.duration],
+            unit,
+            wav_channels: None,
+            program: Some((program.source, dc, program.subdivisions)),
+        });
+    }
     let (window, transient, wav_channels) = if let GeneratorWaveform::Wav(wav) = &waveform {
         let (clause, duration, channels) =
             wav.preview_clause(source_directory, dc).map_err(annotate)?;
@@ -608,6 +667,7 @@ pub(super) fn preview_source(
         window,
         unit,
         wav_channels,
+        program: None,
     })
 }
 
@@ -637,6 +697,7 @@ fn preview_window(waveform: &GeneratorWaveform) -> [f64; 2] {
             ]
         }
         GeneratorWaveform::Noise(noise) => noise.preview_window(),
+        GeneratorWaveform::Program(program) => [0.0, program.duration],
         GeneratorWaveform::Pulse { .. }
         | GeneratorWaveform::PiecewiseLinear(_)
         | GeneratorWaveform::Wav(_) => [0.0, DEFAULT_SPAN],
@@ -651,6 +712,9 @@ fn transient_clause(
     id: Id,
 ) -> Result<String, String> {
     let (clause, amplitude, seconds, overflow) = match *waveform {
+        GeneratorWaveform::Program(_) => {
+            return Err("Signal(t) needs a bound Interpreter program".into());
+        }
         GeneratorWaveform::Sinusoidal {
             amplitude,
             frequency,

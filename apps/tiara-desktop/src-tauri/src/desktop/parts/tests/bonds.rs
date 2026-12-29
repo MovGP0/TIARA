@@ -111,6 +111,59 @@ fn amplifier_feedback_is_a_single_output_even_when_wired_only_at_fb() -> Result<
 }
 
 #[test]
+fn bonded_passive_stacks_keep_one_erc_contact_and_every_land() -> Result<(), String> {
+    let f = Fixture::new()?;
+    f.write(
+        "drain.kicad_sym",
+        r#"(kicad_symbol_lib(version 20260101)
+        (symbol "Drain" (property "TIARA_Bonds" "1,2,3,4") (symbol "Drain_1_1"
+            (pin passive line(at -5.08 0 0)(length 2.54)(name "D")(number "1"))
+            (pin passive line(at -5.08 0 0)(length 2.54)(name "D")(number "2"))
+            (pin passive line(at 5.08 0 180)(length 2.54)(name "D")(number "3"))
+            (pin passive line(at 5.08 0 180)(length 2.54)(name "D")(number "4")))))"#,
+    )?;
+    let item = placement(&files::load(&f.0.join("drain.kicad_sym"), None)?[0], 1, 1)?;
+    for (number, dx) in [("1", -2), ("3", 2)] {
+        let mut editor = Editor::default();
+        let state = editor.place_model(&item, Point::new(40, 40))?;
+        let part = &state.parts[0];
+        let from = pad(part, number)?;
+        editor.edit(Edit::Wire {
+            from,
+            to: Point::new(from.x + dx, from.y),
+        })?;
+        let doc = save(&mut editor, &f.0.join("drain.tsm"))?;
+        let net = netlist::net_at(&doc, from).ok_or("lost drain")?;
+        assert_eq!(net.pins.len(), 4);
+        for n in ["1", "2", "3", "4"] {
+            assert!(net.pins.contains(&(part.id, n.into())));
+        }
+        let nodes = rules_check::schematic_of(&doc).connectivity_source;
+        assert_eq!(nodes.len(), 1);
+        assert_eq!(nodes[0].pins.len(), 1);
+        let body = tiara_circuit::library_symbol::embedded(&doc.parts()[0]).ok_or("symbol")?;
+        for index in 0..4 {
+            let mut partial = body.clone();
+            partial.bonds[0].remove(index);
+            assert!(!partial.valid_connections());
+        }
+        let mut invalid = body.clone();
+        invalid.bonds[0].swap(0, 1);
+        assert!(!invalid.valid_connections());
+        let mut invalid = body.clone();
+        invalid.pins[3].hidden = true;
+        assert!(!invalid.valid_connections());
+        let mut invalid = body.clone();
+        invalid.pins[3].electrical = "input".into();
+        assert!(!invalid.valid_connections());
+        let mut invalid = body.clone();
+        invalid.bonds[0].push("1".into());
+        assert!(!invalid.valid_connections());
+    }
+    Ok(())
+}
+
+#[test]
 fn feedback_reaches_every_stacked_output_pad_from_either_side() -> Result<(), String> {
     use tiara_core::electrical_rules::PinElectricalType;
 

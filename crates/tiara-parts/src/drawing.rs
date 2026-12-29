@@ -283,6 +283,8 @@ impl Drawing {
         self.bonds.iter().all(|group| {
             let mut first = None;
             group.len() >= 2
+                // ERC skips companions and all but the first pad of a bond.
+                && !self.is_stack_companion(&group[0])
                 && group.iter().all(|number| {
                     used.insert(number)
                         && self
@@ -297,6 +299,13 @@ impl Drawing {
                                     && self.pins.iter().all(|q| {
                                         q.position_nm != p.position_nm
                                             || q.number == p.number
+                                            // Every member of a passive stack must be listed.
+                                            // Each listed pin must pass can_bond_to.
+                                            || (anchor.electrical == "passive"
+                                                && !q.hidden
+                                                && q.unit == p.unit
+                                                && q.style == p.style
+                                                && group.contains(&q.number))
                                             || (p.number == anchor.number
                                                 && p.electrical == "output"
                                                 && q.hidden

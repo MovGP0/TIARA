@@ -1,3 +1,5 @@
+mod dual;
+
 use tiara_parts::{
     Component, Terminal,
     drawing::{Geometry, Point},
@@ -60,7 +62,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 182), ("Transistor_FET", 89)],
+        [("Transistor_BJT", 228), ("Transistor_FET", 89)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -68,6 +70,10 @@ fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String>
             }
         },
     )
+}
+
+pub(super) fn is_dual(name: &str) -> bool {
+    dual::parent(name).is_some()
 }
 
 fn check(component: &Component, name: &str) {
@@ -167,10 +173,15 @@ fn pin<'a>(component: &'a Component, name: &str, role: &str) -> &'a Terminal {
 }
 
 fn iec_lines(component: &Component) -> Vec<&[Point]> {
+    iec_unit_lines(component, 1)
+}
+
+fn iec_unit_lines(component: &Component, unit: u16) -> Vec<&[Point]> {
     component
         .artwork
         .graphics
         .iter()
+        .filter(|graphic| graphic.unit == 0 || graphic.unit == unit)
         .filter_map(|graphic| match &graphic.geometry {
             Geometry::Polyline { points } if graphic.style == IEC_STYLE => Some(points.as_slice()),
             _ => None,

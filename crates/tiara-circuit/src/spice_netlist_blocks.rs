@@ -55,18 +55,26 @@ impl Wiring {
             .collect();
         let mut bound = BTreeMap::new();
         for (&id, &node) in ports.iter().zip(ordered) {
-            let pin = body
+            // Interface::validate checked each ID against the sheet's visible
+            // macro ports. A registry Macro Pin has a user-facing label and
+            // a separate electrical pin name, unlike a generated BlockPin.
+            let port = body
                 .parts()
                 .iter()
-                .find(|p| p.id == id && !p.hidden && p.kind == "BlockPin")
+                .find(|p| p.id == id && !p.hidden)
                 .ok_or("Missing inner block terminal.")?;
-            let label = &pin.label;
+            let label = &port.label;
+            let [pin] = port.pins.as_slice() else {
+                return Err(format!(
+                    "Block terminal {label} needs exactly one electrical pin."
+                ));
+            };
             let net = nets
                 .iter()
                 .find(|net| {
                     net.pins
                         .iter()
-                        .any(|(part, name)| *part == id && name == label)
+                        .any(|(part, name)| *part == id && name == &pin.name)
                 })
                 .ok_or_else(|| format!("Block terminal {label} has no inner wire."))?;
             if let Some(first) = bound.insert(net.number, label) {

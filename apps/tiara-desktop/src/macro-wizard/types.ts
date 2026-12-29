@@ -1,11 +1,29 @@
 import type { ModelPreview } from "../types";
 export interface MacroChoice { name: string; terminals: string[]; optionalTerminals: [string, string][]; defaults: string; line: number; endLine: number }
-export interface MacroSource { token: string; file: string; text: string; choices: MacroChoice[]; canEmbed: boolean; schematic: boolean }
-export interface MacroShape { device: string; pins: string[] }
+export interface MacroSource { token: string; file: string; text: string; choices: MacroChoice[]; canEmbed: boolean; schematic: boolean; current: boolean }
+export interface MacroShape { device: string; pins: string[]; library?: string | null; functions?: string[] }
+export interface MacroPropertiesSpec {
+  token: string;
+  name: string;
+  label: string;
+  parameters: string;
+  embed: boolean;
+  /** null keeps the current symbol, an empty string requests an automatic symbol. */
+  device: string | null;
+  library?: string | null;
+}
+export interface MacroPropertiesDraft extends Omit<MacroPropertiesSpec, "embed" | "device"> {
+  defaults: string;
+  source: string;
+  storage: "linked" | "embedded" | "unresolved" | "schematic" | "block";
+  shape: string;
+  shapes: MacroShape[];
+  preview: ModelPreview;
+}
 export interface MacroPin { name: string; terminal: number }
-export interface MacroSpec { token: string; choice: number; name: string; embed: boolean; device: string | null; pins: MacroPin[] }
+export interface MacroSpec { token: string; choice: number; name: string; embed: boolean; device: string | null; library?: string | null; pins: MacroPin[] }
 export interface WizardProps {
-  onBrowse: () => Promise<MacroSource | null>;
+  onSource: (source: "file" | "current") => Promise<MacroSource | null>;
   onShapes: (token: string, choice: number) => Promise<MacroShape[]>;
   onPreview: (spec: MacroSpec) => Promise<ModelPreview>;
   onFinish: (spec: MacroSpec) => Promise<boolean>;

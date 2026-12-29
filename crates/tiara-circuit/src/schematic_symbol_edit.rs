@@ -97,8 +97,20 @@ impl Document {
         }
         body.macro_interface = Some(interface.into());
         part.pins = drawing.pins;
-        let reroute = wire_moves(self, part, &mapping)?;
-        for wire in &mut next.wires {
+        next.route_symbol_wires(self, id, &mapping)?;
+        next.validate_macro_interfaces()?;
+        Ok(next)
+    }
+
+    pub(super) fn route_symbol_wires(
+        &mut self,
+        before: &Self,
+        id: Id,
+        mapping: &[Option<usize>],
+    ) -> Result<(), &'static str> {
+        let part = self.parts.iter().find(|p| p.id == id).ok_or(UNSUPPORTED)?;
+        let reroute = wire_moves(before, part, mapping)?;
+        for wire in &mut self.wires {
             let from = reroute.get(&wire.from).copied().unwrap_or(wire.from);
             let to = reroute.get(&wire.to).copied().unwrap_or(wire.to);
             if from == to && wire.from != wire.to {
@@ -107,8 +119,7 @@ impl Document {
             wire.from = from;
             wire.to = to;
         }
-        next.validate_macro_interfaces()?;
-        Ok(next)
+        Ok(())
     }
 }
 

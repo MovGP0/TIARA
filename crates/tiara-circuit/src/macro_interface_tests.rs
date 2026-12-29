@@ -22,8 +22,42 @@ fn definition() -> Interface {
                 terminal: 0,
             },
         ],
+        library: None,
         device: None,
         layout: None,
+    }
+}
+
+#[test]
+fn named_macro_libraries_require_plain_stems_and_an_exclusive_device() {
+    let mut interface = definition();
+    let body = Document::default();
+    interface.library = Some("Acme".into());
+    assert!(interface.validate(&body).is_err());
+    interface.device = Some("Buffer".into());
+    assert!(interface.validate(&body).is_ok());
+    interface.layout = Some([0, 1, 0, 1]);
+    assert!(interface.validate(&body).is_err());
+    interface.layout = None;
+    for name in [
+        "",
+        " ",
+        " Acme",
+        "Acme.",
+        ".",
+        "..",
+        "Devices",
+        "vendor.DDB",
+        "../vendor",
+        r"converters\vendor",
+        r"C:\vendor",
+        "automatic:[]",
+        "macro:vendor",
+        "block:{}",
+        "a\nb",
+    ] {
+        interface.library = Some(name.into());
+        assert!(interface.validate(&body).is_err(), "{name:?}");
     }
 }
 

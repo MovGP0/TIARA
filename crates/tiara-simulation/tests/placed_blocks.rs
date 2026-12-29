@@ -103,7 +103,11 @@ fn verify(sheet: &Sheet, points: &[(Point, f64)]) -> Checked<Vec<String>> {
 
 #[test]
 fn loaded_dividers_remain_distinct_on_all_export_targets() -> Checked<()> {
-    let (sheet, [mid, out]) = cascade(&divider()?)?;
+    verify_cascade(&divider()?)
+}
+
+fn verify_cascade(body: &Document) -> Checked<()> {
+    let (sheet, [mid, out]) = cascade(body)?;
     let shunt = 1000. * 2000. / (1000. + 2000.);
     let tap = 10. * shunt / (1000. + shunt);
     let lines = verify(&sheet, &[(mid, tap), (out, tap * 0.5)])?;
@@ -132,6 +136,99 @@ fn loaded_dividers_remain_distinct_on_all_export_targets() -> Checked<()> {
                 "{target}: {export} vs {original}"
             );
         }
+    }
+    Ok(())
+}
+
+// Wrap a generated block in a sheet whose external Macro Pins have
+// different declaration and visual orders. Each actual pin is called P.
+fn schematic_divider(pin_count: usize, fault: &str) -> Checked<Document> {
+    use tiara_circuit::{component_registry::Identity, device_catalogue::Symbol};
+
+    let mut sheet = Sheet::default();
+    let inside = place(&mut sheet, divider()?, Point::new(30, 30))?;
+    let names = ["IN", "OUT", "REF"];
+    let mut ports = Vec::new();
+    let points = [
+        inside[2].moved(-8, 0),
+        inside[0].moved(8, 0),
+        inside[1].moved(0, 8),
+    ];
+    for (i, label) in names.iter().enumerate() {
+        let id = sheet.place_registry(
+            Identity {
+                id: "id_component_macro_pin".into(),
+                name: "Macro Pin".into(),
+                code: 58,
+                handler: "TMacroPin".into(),
+                library: "AnaComps.dll".into(),
+                symbol: Symbol::Default("58".into()),
+                designator: "Pin".into(),
+            },
+            points[i],
+            (0..if i == 0 { pin_count } else { 1 })
+                .map(|_| Pin::new("P", Point::new(0, 0)))
+                .collect(),
+        );
+        assert!(sheet.set_properties(id, (*label).into(), String::new()));
+        ports.push(id);
+    }
+    let pins = [1, 2, 0]
+        .into_iter()
+        .enumerate()
+        .map(|(i, terminal)| {
+            match (terminal, fault) {
+                (0, "missing") => (),
+                (0, "stub") => wire(&mut sheet, points[0], points[0].moved(2, 0)),
+                _ => wire(&mut sheet, points[terminal], inside[i]),
+            }
+            PinBinding {
+                name: names[terminal].into(),
+                terminal,
+            }
+        })
+        .collect();
+    if fault == "short" {
+        wire(&mut sheet, points[0], points[1]);
+    }
+    Ok(sheet.project_document().with_macro_interface(Interface {
+        name: "Wrapped".into(),
+        source: Source::Schematic { ports },
+        terminals: names.map(str::to_owned).to_vec(),
+        pins,
+        library: None,
+        device: None,
+        layout: Some([0, 1, 1, 1]),
+    })?)
+}
+
+#[test]
+fn schematic_ports_bind_nested_dividers_in_terminal_order_for_dc_and_export() -> Checked<()> {
+    verify_cascade(&schematic_divider(1, "")?)?;
+    // The active sheet can also be the inside of a block.
+    let body = divider()?;
+    let mut interface = body.macro_interface().ok_or("missing interface")?.clone();
+    interface.source = Source::Schematic {
+        ports: body.macro_ports().into_iter().map(|(id, _)| id).collect(),
+    };
+    interface.layout = Some([0, 1, 1, 1]);
+    verify_cascade(&body.with_macro_interface(interface)?)
+}
+
+#[test]
+fn malformed_schematic_ports_are_named_before_export() -> Checked<()> {
+    for (count, fault, message) in [
+        (0, "", "IN needs exactly one electrical pin"),
+        (2, "", "IN needs exactly one electrical pin"),
+        (1, "missing", "IN has no inner wire"),
+        (1, "stub", "IN has no inner component"),
+        (1, "short", "IN and OUT are shorted"),
+    ] {
+        let (sheet, _) = cascade(&schematic_divider(count, fault)?)?;
+        let why = placed_macro_cards(sheet.document())
+            .err()
+            .ok_or("accepted a faulty port")?;
+        assert!(why.contains(message), "{why}");
     }
     Ok(())
 }
@@ -195,6 +292,7 @@ fn nested_spice_and_ground_inside_an_editable_block() -> Checked<()> {
                 terminal,
             })
             .to_vec(),
+        library: None,
         device: None,
         layout: None,
     })?;

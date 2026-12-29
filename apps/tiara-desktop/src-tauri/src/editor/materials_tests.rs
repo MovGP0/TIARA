@@ -68,7 +68,7 @@ fn custom_headings_follow_reopened_designs_and_invalidate_old_exports() -> Resul
             .starts_with(b"#\tQuantity\tLabel\tParameter 2\tBin\t\r\n1.\t")
     );
     let fixture = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/divider.tsc");
-    for mut tab in [workspace, crate::Workspace::default()] {
+    for tab in [&mut workspace, &mut crate::Workspace::default()] {
         let reopened = crate::EditorPreferences::read(&path.0);
         tab.configure_bom_headings(reopened.bom_headings());
         tab.open(&fixture)?;

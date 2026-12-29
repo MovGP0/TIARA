@@ -671,14 +671,18 @@ and copy only `icon.ico`, `icon.png` and `icon.icns` into `src-tauri/icons`.
 
 1. Choose **File → New TIARA macro** to work on an editable draft. On a
    draft sheet, choose **Tools → New Macro Wizard** or press **Ctrl+Shift+M**.
-2. Browse to a local SPICE library or deck (`.lib`, `.mod`, `.cir`, `.sp`,
-   `.spice` or `.sub`) or a TIARA `.tsm` schematic with labeled Macro Pin
-   components. Select a model if the file declares several subcircuits.
-   For an example, use the `Spice/UA741.CIR` file from the TINA examples.
+2. Choose **Use current circuit** to capture the active sheet, including
+   unsaved changes. Each visible Macro Pin or inner block terminal needs a
+   unique name and one electrical pin. Alternatively, browse to a TIARA
+   `.tsm` schematic with these terminals or a SPICE library or deck (`.lib`,
+   `.mod`, `.cir`, `.sp`, `.spice` or `.sub`). Select a model if the file
+   declares several subcircuits.
 3. Give the macro a name without spaces. SPICE models link to the original
    file by default. **Embed source** includes the entire UTF-8 library in
    the saved macro and the containing draft. Schematic bodies are embedded.
-4. Choose a generated symbol or an available matching device. Check the
+4. Choose a generated symbol or search installed and migrated DDB symbols
+   by function, library or device. Only symbols with a matching pin count
+   are listed. Functions come from the component registry and catalogue. Check the
    terminal list against the source. Rename or move generated pins to
    change their appearance. Choosing a different terminal swaps the two
    connections. The electrical declaration order stays intact.
@@ -686,10 +690,12 @@ and copy only `icon.ico`, `icon.png` and `icon.icns` into `src-tauri/icons`.
    sheet or press **Enter** to place one instance. **Esc** abandons placement
    and leaves the saved file on disk. Undo removes the instance in one step.
 
-TIARA saves mappings in version 10 drafts. The wizard supports local files
-up to 8 MiB. It refuses stale sources, ambiguous declarations, encrypted
-libraries and native TINA binary macros. Native `.tsc` placement, web
-downloads, and simulation of imported subcircuits remain unavailable.
+TIARA saves terminal mappings from TSM version 10 onward. A named DDB
+other than DEVICES requires version 47 and the corresponding library on
+the target computer. The wizard supports local files up to 8 MiB. It
+refuses stale sources, ambiguous declarations, encrypted libraries and
+native TINA binary macros. Use a draft for placement. Supported SPICE
+subcircuits can be simulated after embedding or resolving their source.
 
 ### Insert a saved macro
 
@@ -701,6 +707,18 @@ switch tools to cancel. Choose the command again for another instance.
 The instance keeps its own body and pin mapping when you save the draft.
 Linked SPICE libraries remain linked. If the file has no saved terminal
 mapping, use **Tools → New Macro Wizard** to assign its Macro Pins first.
+
+### Edit macro properties
+
+Select one unlocked macro in a draft and choose **Tools → Edit Macro
+Properties…**. You can rename its definition, choose a compatible shape,
+embed a resolved link and override declared SPICE parameters. Only that
+instance changes. An accepted edit is one undo step.
+
+On the main sheet, select the macro and choose **Tools → Export Macro…**
+to save the definition for reuse. The prefix applies to future placements.
+Existing addresses keep working. A custom prefix or parameter overrides
+require TSM version 46 or later.
 
 ### Create a hierarchical block
 
@@ -717,8 +735,12 @@ mapping, use **Tools → New Macro Wizard** to assign its Macro Pins first.
 
 Drafts containing blocks require at least version 11. **Export Macro** from the
 inner sheet saves a reusable block for **Insert → Macro**. This command
-supports rectangular symbols on TIARA drafts. Hierarchical simulation
-and native TSC placement are still unavailable.
+supports rectangular symbols on TIARA drafts. The simulator and SPICE
+content exporter follow saved terminal assignments into nested blocks and
+schematic macros. Each external terminal needs one electrical pin and an
+internal connection. Scalar stock R, L, C, V, I and ground components are
+supported. Buses, shorted external ports and unsupported models raise an
+error. Native TSC placement is unavailable.
 
 ### Edit a placed symbol
 

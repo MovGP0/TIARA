@@ -27,6 +27,7 @@ fn divider(body: Option<&str>, header: &str) -> Result<Document> {
                 terminal,
             })
             .to_vec(),
+        library: None,
         device: None,
         layout: None,
     })?)

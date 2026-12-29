@@ -130,7 +130,10 @@ impl Editor {
         // Drafting a name can produce many intermediate symbols. Cache only the placed one.
         let preview = Self::resolve_preview(&mut SymbolLibrary::at(None), body.clone())?;
         if stage {
-            self.wizard.as_mut().ok_or(STALE)?.stage = Stage::Placement { body, check: None };
+            self.wizard.as_mut().ok_or(STALE)?.stage = Stage::Placement {
+                body: Box::new(body),
+                check: None,
+            };
         }
         Ok(preview)
     }

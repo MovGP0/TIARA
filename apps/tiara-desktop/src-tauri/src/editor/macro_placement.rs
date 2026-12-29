@@ -73,6 +73,7 @@ mod tests {
                     terminal: 0,
                 },
             ],
+            library: None,
             device: None,
             layout: None,
         })?;

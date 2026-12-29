@@ -29,9 +29,83 @@ fn begin(editor: &mut Editor, path: &Path) -> Result<Spec, String> {
         choice: 0,
         name: "Buffer".into(),
         embed: true,
+        library: None,
         device: None,
         pins,
     })
+}
+
+#[test]
+fn named_macro_shapes_keep_their_function_source_and_pin_order()
+-> Result<(), Box<dyn std::error::Error>> {
+    use std::collections::BTreeMap;
+    use tiara_circuit::{
+        device_catalogue::{Catalogue, read_line},
+        schematic_document::block::BlockSymbol,
+        symbol_library::SymbolLibrary,
+    };
+
+    let path = temp("shape-source.lib");
+    let out = temp("shape-mapping.tsm");
+    fs::write(&path, LIBRARY)?;
+    let mut editor = Editor::default();
+    let mut spec = begin(&mut editor, &path)?;
+    let drawing = BlockSymbol {
+        name: "Buffer".into(),
+        pins: vec!["Y".into(), "A".into()],
+        counts: [0, 1, 0, 1],
+    }
+    .drawing()?;
+    let mut wrong = drawing.clone();
+    wrong.pins.pop();
+    let mut shorted = drawing.clone();
+    shorted.pins[1].offset = shorted.pins[0].offset;
+    editor.symbols = SymbolLibrary::holding(
+        "Logic",
+        BTreeMap::from([
+            ("Buf".into(), drawing.clone()),
+            ("Other".into(), wrong),
+            ("Short".into(), shorted),
+        ]),
+    );
+    let mut shapes = editor.wizard_shapes(&spec.token, 0)?;
+    let catalogue = Catalogue::holding(vec![
+        read_line("SUBCKT X A B Logic:Buf [Amplifier]", "Example").ok_or("example")?,
+        read_line("SUBCKT Y A B Other:Buf [Switch]", "Example").ok_or("other")?,
+    ]);
+    crate::ComponentLibrary::holding_catalogue(catalogue).describe_macro_shapes(&mut shapes);
+    assert_eq!(shapes.len(), 1);
+    let shape = &shapes[0];
+    assert_eq!(shape.functions, ["Amplifier"]);
+    assert_eq!(shape.pins, ["Y", "A"]);
+    spec.device = Some(shape.device.clone());
+    spec.library = Some("Other".into());
+    for (pin, name) in spec.pins.iter_mut().zip(&shape.pins) {
+        pin.name.clone_from(name);
+    }
+    assert!(editor.wizard_preview(&spec).is_err());
+    spec.library.clone_from(&shape.library);
+    spec.device = Some("Short".into());
+    assert!(editor.save_wizard(&spec, &out).is_err());
+    spec.device = Some(shape.device.clone());
+    let preview = editor.wizard_preview(&spec)?;
+    assert_eq!(preview.part.pins, drawing.pins);
+    editor.save_wizard(&spec, &out)?;
+    let saved = SavedMacro::read(&out)?;
+    let interface = saved.body.macro_interface().ok_or("missing interface")?;
+    assert_eq!(interface.pins[0].terminal, 1);
+    assert!(
+        matches!(interface.symbol(), Symbol::Stored { library, device }
+        if library.eq_ignore_ascii_case("Logic") && device == "Buf")
+    );
+    let placement =
+        editor.start_insert_macro(editor.wizard_context(&editor.interactive_owner())?, saved)?;
+    assert_eq!(placement.preview.part.pins, preview.part.pins);
+    let placed = editor.place_wizard(&placement.token, Point::new(0, 0))?;
+    assert_eq!(placed.parts[0].pins, preview.part.pins);
+    fs::remove_file(path)?;
+    fs::remove_file(out)?;
+    Ok(())
 }
 
 #[test]

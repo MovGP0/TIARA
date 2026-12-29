@@ -116,6 +116,7 @@ impl BlockSymbol {
             terminals: self.pins,
             source: Source::Block { ports, counts },
             pins: bindings,
+            library: None,
             device: None,
             layout: None,
         })

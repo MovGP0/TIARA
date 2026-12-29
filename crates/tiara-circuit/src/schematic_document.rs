@@ -41,6 +41,7 @@ pub use packages::{FootprintChange, FootprintReplacement, FootprintRow};
 pub mod block;
 #[path = "schematic_bom.rs"]
 mod bom;
+pub mod macro_properties;
 #[path = "schematic_symbol_edit.rs"]
 mod symbol_edit;
 #[path = "schematic_text_appearance.rs"]
@@ -1002,6 +1003,8 @@ pub struct Document {
     title_blocks: Vec<TitleBlock>,
     #[serde(skip_serializing_if = "Option::is_none")]
     macro_interface: Option<Arc<crate::macro_interface::Interface>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    macro_defaults: Option<Arc<macro_properties::Defaults>>,
     /// Each instance owns its circuit. Copies must not share editable bodies.
     #[serde(
         serialize_with = "serialize_macro_bodies",
@@ -1249,6 +1252,7 @@ impl Document {
     pub fn same_contents(&self, other: &Self) -> bool {
         self.parts == other.parts
             && self.macro_interface == other.macro_interface
+            && self.macro_defaults == other.macro_defaults
             && self.generator_matching == other.generator_matching
             && self.global_parameters == other.global_parameters
             && self.spice_commands == other.spice_commands
@@ -1421,6 +1425,9 @@ impl Document {
     /// # Errors
     /// Reports invalid terminal assignments or a symbol with mismatched pins.
     pub fn validate_macro_interfaces(&self) -> Result<(), &'static str> {
+        if let Some(defaults) = &self.macro_defaults {
+            defaults.validate(self)?;
+        }
         if let Some(interface) = self.macro_interface() {
             interface.validate(self)?;
         }
@@ -2373,8 +2380,13 @@ impl Sheet {
         if !interface.matches_pins(&pins) {
             return Err("The macro pins do not match the selected symbol.");
         }
-        let id =
-            self.place_pinned_with_designator("Macro", at, pins, interface.name.clone(), Some("U"));
+        let id = self.place_pinned_with_designator(
+            "Macro",
+            at,
+            pins,
+            interface.name.clone(),
+            Some(body.macro_label()),
+        );
         self.document.macro_bodies.insert(id, body);
         Ok(id)
     }

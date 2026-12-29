@@ -27,6 +27,22 @@ pub use native::native_fallback;
 /// What the library holding the numbered devices is called.
 pub const DEFAULT_LIBRARY: &str = "DEVICES";
 
+// Disk libraries are single stems. Generated drawings use colon-separated
+// cache keys and must never be selectable as a DDB through a saved draft.
+pub(crate) fn valid_library_stem(stem: &str) -> bool {
+    !stem.is_empty()
+        && stem.trim() == stem
+        && !stem.starts_with('.')
+        && !stem.ends_with('.')
+        && stem.chars().count() <= 128
+        && !stem
+            .chars()
+            .any(|c| c.is_control() || r#"<>:"/\|?*"#.contains(c))
+        && !Path::new(stem)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("ddb"))
+}
+
 /// Verified stock identities. Registry component codes name the DDB devices;
 /// neither the TSC tag nor a nearby device number is a substitute for this ID.
 #[must_use]
@@ -321,23 +337,82 @@ impl SymbolLibrary {
         self.read.contains_key(&library.to_ascii_lowercase())
     }
 
+    /// Discover DDB stems without decoding their contents. Preserve the
+    /// installed spelling when a migrated library shares the same name.
+    #[must_use]
+    pub fn library_names(&self) -> Vec<String> {
+        let mut names = BTreeMap::from([(
+            DEFAULT_LIBRARY.to_ascii_lowercase(),
+            DEFAULT_LIBRARY.to_owned(),
+        )]);
+        for root in [&self.installation, &self.user_catalogue]
+            .into_iter()
+            .flatten()
+        {
+            let Ok(entries) = std::fs::read_dir(root) else {
+                continue;
+            };
+            for entry in entries.flatten() {
+                if let Some(name) = ddb_stem(&entry).filter(|s| valid_library_stem(s)) {
+                    names.entry(name.to_ascii_lowercase()).or_insert(name);
+                }
+            }
+        }
+        for (key, table) in &self.read {
+            if !table.is_empty() && valid_library_stem(key) {
+                names.entry(key.clone()).or_insert_with(|| key.clone());
+            }
+        }
+        names.into_values().collect()
+    }
+
+    /// Search across libraries without retaining every decoded drawing.
+    /// Existing cached tables are borrowed. Other tables live for one visit.
+    pub fn visit_libraries(&self, mut visit: impl FnMut(&str, &BTreeMap<String, SymbolDrawing>)) {
+        for name in self.library_names() {
+            if let Some(table) = self.read.get(&name.to_ascii_lowercase()) {
+                visit(&name, table);
+            } else {
+                let table = load_drawings(
+                    [self.installation.as_deref(), self.user_catalogue.as_deref()],
+                    &name,
+                );
+                visit(&name, &table);
+            }
+        }
+    }
+
     /// The drawings for one library, reading the two roots on first use.
     pub fn drawings_in(&mut self, library: &str) -> &BTreeMap<String, SymbolDrawing> {
         let key = library.to_ascii_lowercase();
         self.read.entry(key).or_insert_with(|| {
-            let mut table = BTreeMap::new();
-            for root in [&self.installation, &self.user_catalogue]
-                .into_iter()
-                .flatten()
-            {
-                if let Some(file) = file_for(root, library) {
-                    for (device, drawing) in read_drawings(&file) {
-                        table.entry(device).or_insert(drawing);
-                    }
-                }
-            }
-            table
+            load_drawings(
+                [self.installation.as_deref(), self.user_catalogue.as_deref()],
+                library,
+            )
         })
+    }
+}
+
+fn load_drawings(roots: [Option<&Path>; 2], library: &str) -> BTreeMap<String, SymbolDrawing> {
+    let mut table = BTreeMap::new();
+    for root in roots.into_iter().flatten() {
+        if let Some(file) = file_for(root, library) {
+            for (device, drawing) in read_drawings(&file) {
+                table.entry(device).or_insert(drawing);
+            }
+        }
+    }
+    table
+}
+
+fn ddb_stem(entry: &std::fs::DirEntry) -> Option<String> {
+    let name = entry.file_name();
+    let path = Path::new(&name);
+    if path.extension()?.eq_ignore_ascii_case("ddb") && entry.file_type().ok()?.is_file() {
+        Some(path.file_stem()?.to_str()?.to_owned())
+    } else {
+        None
     }
 }
 
@@ -350,16 +425,8 @@ impl SymbolLibrary {
 pub fn file_for(installation: &Path, library: &str) -> Option<PathBuf> {
     let entries = std::fs::read_dir(installation).ok()?;
     for entry in entries.flatten() {
-        let path = entry.path();
-        if !path
-            .extension()
-            .is_some_and(|it| it.eq_ignore_ascii_case("ddb"))
-        {
-            continue;
-        }
-        let stem = path.file_stem()?.to_string_lossy().to_string();
-        if stem.eq_ignore_ascii_case(library) {
-            return Some(path);
+        if ddb_stem(&entry).is_some_and(|stem| stem.eq_ignore_ascii_case(library)) {
+            return Some(entry.path());
         }
     }
     None

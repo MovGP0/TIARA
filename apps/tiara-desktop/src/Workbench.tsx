@@ -30,6 +30,8 @@ import { BlockWizard, type BlockSpec } from "./block-wizard/BlockWizard";
 import { IbisDialog } from "./ibis/IbisDialog";
 import type { IbisDraft, IbisSelection } from "./ibis/types";
 import { MacroWizard } from "./macro-wizard/MacroWizard";
+import { MacroProperties } from "./macro-wizard/MacroProperties";
+import type { MacroPropertiesDraft, MacroPropertiesSpec } from "./macro-wizard/types";
 import { TitleBlockDialog } from "./title-block/TitleBlock";
 import { PicturePropertiesDialog } from "./picture-properties/PicturePropertiesDialog";
 import { drawingTools, toolName } from "./drawingTools";
@@ -463,6 +465,7 @@ export function Workbench()
   }
   const [ibisDraft, setIbisDraft] = useState<IbisDraft>();
   const [wizardOwner, setWizardOwner] = useState<string>();
+  const [macroDraft, setMacroDraft] = useState<MacroPropertiesDraft>();
   const [blockDraft, setBlockDraft] = useState<{ token: string; name: string; editing?: { spec: BlockSpec; kind: "macro" | "block" }; preview: (spec: BlockSpec) => Promise<import("./types").ModelPreview> }>();
   const wizardToken = useRef<string | null>(null);
   const [pendingMacro, setPendingMacro] = useState<{ owner: string; token: string; preview: import("./types").ModelPreview; block?: boolean }>();
@@ -470,7 +473,7 @@ export function Workbench()
   {
     const token = wizardToken.current;
     wizardToken.current = null;
-    setWizardOwner(undefined); setBlockDraft(undefined); setIbisDraft(undefined); setPendingMacro(undefined);
+    setWizardOwner(undefined); setBlockDraft(undefined); setIbisDraft(undefined); setMacroDraft(undefined); setPendingMacro(undefined);
     if (token) { void bridge.discardMacroWizard(token).catch((reason) => setError(String(reason))); }
   }
   useEffect(() =>
@@ -482,10 +485,10 @@ export function Workbench()
       if (tool === "placeMacro") { setTool("select"); }
     }
   }, [wizardOwner, pendingMacro, document.interactiveOwner, tool]);
-  async function browseMacro()
+  async function loadMacroSource(kind: "file" | "current")
   {
     if (!wizardOwner) { return null; }
-    const source = await bridge.browseMacroSource(wizardOwner);
+    const source = await (kind === "current" ? bridge.currentMacroSource(wizardOwner) : bridge.browseMacroSource(wizardOwner));
     if (source && placementOwner.current !== wizardOwner)
     {
       await bridge.discardMacroWizard(source.token);
@@ -500,6 +503,43 @@ export function Workbench()
     const preview = await bridge.saveNewMacro(spec);
     if (!preview) { return false; }
     return stageMacro(wizardOwner, { token: spec.token, preview });
+  }
+  async function openMacroProperties()
+  {
+    const owner = document.interactiveOwner;
+    if (!editableMacro || !owner) { return; }
+    setError("");
+    try
+    {
+      await rulesOperation(async () =>
+      {
+        const draft = await bridge.beginMacroProperties(owner, selectedParts[0].id);
+        if (placementOwner.current !== owner)
+        {
+          await bridge.discardMacroWizard(draft.token);
+          throw new Error("The active sheet changed. Reopen Edit Macro Properties.");
+        }
+        if (pendingMacro) { discardWizard(); }
+        setTool("select");
+        wizardToken.current = draft.token;
+        setMacroDraft(draft);
+        setWizardOwner(owner);
+      });
+    }
+    catch (reason) { setError(String(reason)); }
+  }
+  async function applyMacroProperties(spec: MacroPropertiesSpec)
+  {
+    if (!wizardOwner || wizardOwner !== placementOwner.current || spec.token !== wizardToken.current)
+    {
+      throw new Error("This session expired. Reopen Edit Macro Properties.");
+    }
+    const snapshot = await rulesOperation(() => bridge.commitMacroProperties(spec));
+    if (wizardOwner !== placementOwner.current || spec.token !== wizardToken.current) { return; }
+    wizardToken.current = null;
+    setWizardOwner(undefined); setMacroDraft(undefined);
+    setDocument(snapshot); setNetlist(""); setTool("select");
+    requestAnimationFrame(() => schematic.current?.focus());
   }
   async function openBlockWizard(editId?: number)
   {
@@ -1713,8 +1753,9 @@ export function Workbench()
   }
   const selectedParts = document.parts.filter((part) => document.selected.includes(part.id));
   const propertiesEditable = editable && document.selected.length === 1 && selectedParts.length === 1 && !selectedParts[0].locked;
-  const symbolEditor = tsmEditable && propertiesEditable && document.interactiveOwner && !wizardOwner &&
-    selectedParts[0].kind === "Macro" && !selectedParts[0].hidden
+  const editableMacro = tsmEditable && propertiesEditable && document.interactiveOwner && !wizardOwner &&
+    selectedParts[0].kind === "Macro" && !selectedParts[0].hidden;
+  const symbolEditor = editableMacro
     ? document.symbols.find((s) => s.id === selectedParts[0].id && s.available)?.symbolEditor : undefined;
   const componentOwner = document.interactiveOwner;
   const pcbDesignBlock = document.macroDepth ? "Return to the main sheet to design a PCB."
@@ -2264,7 +2305,7 @@ export function Workbench()
         if (componentOwner) { void exportPcb(componentOwner).catch((reason) => setError(String(reason))); }
       }
     },
-    mnExportMacro: { disabled: !editable || !document.macroDepth,
+    mnExportMacro: { disabled: !editable || (!document.macroDepth && !editableMacro),
       run: () => { void exportMacro().catch((reason) => setError(String(reason))); } },
     mnImportBan: { disabled: !available, run: () => { void backAnnotate().catch((reason) => setError(String(reason))); } },
     mnAutoRepeat: { checked: autoRepeat, disabled: !available, run: () => setAutoRepeat((repeat) => !repeat) },
@@ -2279,6 +2320,7 @@ export function Workbench()
     mnERC: { disabled: !available, run: () => { void recheckRules().catch((reason) => setError(String(reason))); } },
     mnExit: { disabled: !available, run: () => { void bridge.closeApplication().catch((reason) => setError(String(reason))); } },
     mnEditSymbol: { disabled: !symbolEditor, run: () => void openBlockWizard(selectedParts[0]?.id) },
+    mnEditMacroProperties: { disabled: !editableMacro, run: () => void openMacroProperties() },
     mnEditAttributes: { disabled: !propertiesEditable && !titleEditable && !picturePropertiesEditable && !textPropertiesEditable && !markerEditable, run: () =>
     {
       if (titleEditable && selectedTitle) { void openTitleBlock(selectedTitle.id); }
@@ -2934,7 +2976,9 @@ export function Workbench()
       onPlace={finishBlock} onCancel={discardWizard} />}
     {wizardOwner && ibisDraft && <IbisDialog key={ibisDraft.token} draft={ibisDraft} inspect={bridge.inspectIbisReceiver}
       place={placeIbis} cancel={discardWizard} />}
-    {wizardOwner && !blockDraft && !ibisDraft && <MacroWizard onBrowse={browseMacro} onShapes={bridge.macroShapes}
+    {wizardOwner && macroDraft && <MacroProperties key={macroDraft.token} draft={macroDraft}
+      onPreview={bridge.previewMacroProperties} onApply={applyMacroProperties} onCancel={discardWizard} />}
+    {wizardOwner && !macroDraft && !blockDraft && !ibisDraft && <MacroWizard onSource={loadMacroSource} onShapes={bridge.macroShapes}
       onPreview={bridge.previewMacro} onFinish={finishMacro} onCancel={discardWizard} />}
     {titleDraft && <TitleBlockDialog key={titleDraft.token} block={titleDraft.block} busy={busy} error={titleError}
       onCommit={commitTitle} onClose={cancelTitle} />}

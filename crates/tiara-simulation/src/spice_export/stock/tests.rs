@@ -743,6 +743,7 @@ fn content_expands_permuted_macro_pins_and_preserves_target_storage_rules() {
                 },
             ],
             layout: None,
+            library: None,
             device: None,
         })
         .unwrap();

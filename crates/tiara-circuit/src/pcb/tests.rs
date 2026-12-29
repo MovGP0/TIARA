@@ -305,6 +305,7 @@ fn repeated_macro_instances_bind_ports_in_declared_order_and_never_share_local_i
                 terminal: 0,
             },
         ],
+        library: None,
         device: None,
         layout: None,
     })?;
@@ -404,6 +405,7 @@ fn repeated_power_module(tiara_ground: bool) -> Test<Sheet> {
             name: "P".into(),
             terminal: 0,
         }],
+        library: None,
         device: None,
         layout: None,
     })?;

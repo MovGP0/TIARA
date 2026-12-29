@@ -61,6 +61,28 @@ impl<'a> Defaults<'a> {
     }
 }
 
+// Like X-card arguments, evaluate each expression in the caller's scope.
+// bind() checks the keys against the public header before adding .PARAM locals.
+pub(super) fn placement(text: &str, globals: &Bindings) -> Result<Names, String> {
+    let mut assignments = Defaults::default();
+    assignments.parse(text)?;
+    let mut values = Names::new();
+    for (name, value) in assignments.0 {
+        let value = match value {
+            DefaultValue::Number(value) => value,
+            DefaultValue::Expression(expr) => {
+                expression::subcircuit_resolving(expr, &mut |id| globals.resolve(id))
+                    .map_err(|why| format!("Parameter {name}: {why}"))?
+            }
+        };
+        if name == "TR_MODE" && !matches!(value, 0.0 | 1.0) {
+            return Err("TR_Mode must be a binary model parameter (0 or 1).".into());
+        }
+        values.insert(name, value);
+    }
+    Ok(values)
+}
+
 pub(super) fn check_mode(defaults: &str) -> Result<(), String> {
     let mut formal = Defaults::default();
     formal.parse(defaults)?;

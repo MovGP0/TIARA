@@ -191,6 +191,7 @@ fn draft(child: Option<&Document>, root: bool) -> Test<Document> {
                 terminal: 0,
             },
         ],
+        library: None,
         device: None,
         layout: None,
     })?)

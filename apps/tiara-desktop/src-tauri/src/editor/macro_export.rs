@@ -2,7 +2,9 @@ use std::path::{Path, PathBuf};
 
 use tiara_core::macro_file::{self, Macro};
 
-use super::{Editor, context::DocumentContext, has_extension};
+use super::{
+    Editor, context::DocumentContext, has_extension, selected_ids, selected_unlocked_component,
+};
 
 #[derive(Debug)]
 pub struct PreparedMacroExport {
@@ -10,16 +12,36 @@ pub struct PreparedMacroExport {
     what: Macro,
     source: DocumentContext,
     source_file: Option<PathBuf>,
+    selected: Option<u32>,
 }
 
 impl Editor {
     /// Captures the active scope before the native save picker opens.
     /// # Errors
-    /// Export is available only inside a macro or selected-part scope.
+    /// Requires an open scope or a single selected macro with a definition.
     pub fn prepare_macro_export(&self) -> Result<PreparedMacroExport, String> {
-        if !self.sheet.inside_macro() {
-            return Err("Enter a macro before exporting its circuit.".into());
-        }
+        let document = self.sheet.document();
+        let (circuit, selected) = if self.sheet.inside_macro() {
+            (document, None)
+        } else {
+            let missing = "Enter a macro or select one TIARA macro before exporting.";
+            let selection = selected_ids(document);
+            let &[id] = selection.as_slice() else {
+                return Err(missing.into());
+            };
+            let part = selected_unlocked_component(document, id)?;
+            if self.native_file || part.kind != "Macro" || part.hidden {
+                return Err(missing.into());
+            }
+            let body = document.macro_body(part.id).ok_or(missing)?;
+            if !body
+                .macro_interface()
+                .is_some_and(|interface| interface.matches_pins(&part.pins))
+            {
+                return Err("The macro has no matching terminal mapping.".into());
+            }
+            (body, Some(id))
+        };
         let name = self
             .path
             .as_ref()
@@ -28,19 +50,24 @@ impl Editor {
                 || "Macro".into(),
                 |name| name.to_string_lossy().into_owned(),
             );
+        let interface = circuit.macro_interface();
         Ok(PreparedMacroExport {
-            suggested_name: format!("{name}.tsm"),
+            suggested_name: selected
+                .map_or_else(|| format!("{name}.tsm"), |id| format!("Macro-{id}.tsm")),
             what: Macro {
-                name: self
-                    .sheet
-                    .document()
-                    .macro_interface()
-                    .map_or(name, |interface| interface.name.clone()),
-                circuit: self.sheet.document().clone(),
-                ..Macro::default()
+                name: interface.map_or(name, |i| i.name.clone()),
+                circuit: circuit.clone(),
+                label: interface.map_or_else(String::new, |_| circuit.macro_label().to_owned()),
+                parameters: match interface.map(|i| &i.source) {
+                    Some(tiara_circuit::macro_interface::Source::Spice { defaults, .. }) => {
+                        defaults.clone()
+                    }
+                    _ => String::new(),
+                },
             },
             source: DocumentContext::capture(self),
             source_file: self.path.clone(),
+            selected,
         })
     }
 
@@ -56,7 +83,12 @@ impl Editor {
         let Some(destination) = destination else {
             return Ok(None);
         };
-        if self.path != prepared.source_file || !prepared.source.is_current(self) {
+        if self.path != prepared.source_file
+            || !prepared.source.is_current(self)
+            || prepared
+                .selected
+                .is_some_and(|id| selected_ids(self.sheet.document()) != [id])
+        {
             return Err("The macro or project changed. Start Export Macro again.".into());
         }
         let path = macro_file::with_extension(destination);

@@ -204,6 +204,7 @@ fn feedback_circuit(probes: &str) -> Result<Editor, String> {
                 terminal,
             })
             .collect(),
+        library: None,
         device: None,
         layout: None,
     })?;

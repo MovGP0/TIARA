@@ -8,13 +8,15 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use tiara_circuit::{
     macro_interface::{Interface, PinBinding, Source},
     schematic_document::{Document, Point},
-    symbol_library::DEFAULT_LIBRARY,
 };
 use tiara_core::macro_file::{self, Macro};
 use tiara_core::macro_wizard::{MacroSource, source_page_complete};
 use tiara_format_ports::ImportMapper;
 use tiara_format_spice_library::{self as library, mapper::Signatures};
 
+mod active;
+#[cfg(test)]
+mod active_tests;
 #[path = "block_wizard.rs"]
 pub mod block;
 pub mod ibis;
@@ -22,6 +24,8 @@ pub mod linked;
 #[cfg(test)]
 #[path = "macro_wizard/linked_tests.rs"]
 pub mod linked_tests;
+pub mod properties;
+mod shapes;
 
 const STALE: &str = "The schematic or macro selection changed. Choose the macro again.";
 static NEXT: AtomicU64 = AtomicU64::new(1);
@@ -46,11 +50,14 @@ pub struct Draft {
     choices: Vec<Choice>,
     can_embed: bool,
     schematic: bool,
+    current: bool,
 }
 
 #[derive(Debug, Serialize)]
 pub struct Shape {
-    device: String,
+    pub(crate) device: String,
+    pub(crate) library: Option<String>,
+    pub(crate) functions: Vec<String>,
     pins: Vec<String>,
 }
 
@@ -62,6 +69,7 @@ pub struct Spec {
     pub name: String,
     embed: bool,
     device: Option<String>,
+    library: Option<String>,
     pins: Vec<PinBinding>,
 }
 
@@ -76,10 +84,11 @@ pub struct Session {
 enum Stage {
     Block,
     SymbolEdit(tiara_circuit::schematic_document::Id),
+    Properties(tiara_circuit::schematic_document::Id),
     Wizard(Loaded),
     Ibis(Box<ibis::Loaded>),
     Placement {
-        body: Document,
+        body: Box<Document>,
         // A linked wizard source or the .tsm selected for insertion.
         check: Option<Capture>,
     },
@@ -89,9 +98,11 @@ impl Session {
     fn source(&self) -> Result<&Loaded, String> {
         match &self.stage {
             Stage::Wizard(source) => Ok(source),
-            Stage::Ibis(_) | Stage::Block | Stage::SymbolEdit(_) | Stage::Placement { .. } => {
-                Err(STALE.into())
-            }
+            Stage::Ibis(_)
+            | Stage::Block
+            | Stage::SymbolEdit(_)
+            | Stage::Properties(_)
+            | Stage::Placement { .. } => Err(STALE.into()),
         }
     }
 }
@@ -116,9 +127,25 @@ struct Capture {
 
 #[derive(Debug)]
 pub struct Loaded {
-    file: Capture,
+    input: Input,
     choices: Vec<Choice>,
-    schematic: Option<Document>,
+}
+
+#[derive(Debug)]
+enum Input {
+    // DocumentContext already owns a snapshot of the active hierarchy level.
+    Current,
+    Schematic(Capture, Box<Document>),
+    Spice(Capture),
+}
+
+impl Input {
+    const fn file(&self) -> Option<&Capture> {
+        match self {
+            Self::Current => None,
+            Self::Schematic(file, _) | Self::Spice(file) => Some(file),
+        }
+    }
 }
 
 fn read_bytes(path: &Path, limit: usize) -> Result<Vec<u8>, String> {
@@ -176,7 +203,7 @@ impl SavedMacro {
             "This draft has no saved terminal mapping. Use Tools > New Macro Wizard first.",
         )?;
         if (!saved.name.is_empty() && saved.name != interface.name)
-            || (!saved.label.is_empty() && saved.label != "U")
+            || (!saved.label.is_empty() && saved.label != body.macro_label())
         {
             return Err("The macro name or designator does not match the saved interface.".into());
         }
@@ -212,13 +239,9 @@ impl Loaded {
             .and_then(|s| s.to_str())
             .unwrap_or_default()
             .to_ascii_lowercase();
-        let (choices, schematic) = match ext.as_str() {
+        let (choices, input) = match ext.as_str() {
             "tsm" => {
                 let draft = macro_file::decode(bytes).map_err(|e| e.to_string())?;
-                let ports = draft.circuit.macro_ports();
-                if ports.is_empty() {
-                    return Err("The draft has no Macro Pin components. Label each external terminal with a Macro Pin.".into());
-                }
                 let name = if draft.name.trim().is_empty() {
                     path.file_stem()
                         .unwrap_or_default()
@@ -228,15 +251,8 @@ impl Loaded {
                     draft.name
                 };
                 (
-                    vec![Choice {
-                        name,
-                        terminals: ports.into_iter().map(|(_, label)| label).collect(),
-                        optional_terminals: Vec::new(),
-                        defaults: draft.parameters,
-                        line: 0,
-                        end_line: 0,
-                    }],
-                    Some(draft.circuit),
+                    vec![Choice::schematic(&draft.circuit, name, draft.parameters)?],
+                    Input::Schematic(file, Box::new(draft.circuit)),
                 )
             }
             "lib" | "mod" | "cir" | "sp" | "spice" | "sub" => {
@@ -254,7 +270,7 @@ impl Loaded {
                         end_line: record.end_line,
                     })
                     .collect();
-                (choices, None)
+                (choices, Input::Spice(file))
             }
             _ => {
                 return Err(
@@ -267,51 +283,55 @@ impl Loaded {
                 "No top-level .SUBCKT declarations were found. Choose another source.".into(),
             );
         }
-        Ok(Self {
-            file,
-            choices,
-            schematic,
-        })
+        Ok(Self { input, choices })
     }
 
-    fn definition(&self, spec: &Spec) -> Result<Macro, String> {
-        if !source_page_complete(
-            &spec.name,
-            MacroSource::FromFile,
-            &self.file.path.to_string_lossy(),
-        ) || spec
-            .name
-            .chars()
-            .any(|c| c.is_whitespace() || c.is_control() || r#"<>:"/\|?*"#.contains(c))
+    fn definition(&self, spec: &Spec, current: &Document) -> Result<Macro, String> {
+        let complete = self.input.file().map_or_else(
+            || source_page_complete(&spec.name, MacroSource::CurrentCircuit, ""),
+            |file| {
+                source_page_complete(
+                    &spec.name,
+                    MacroSource::FromFile,
+                    &file.path.to_string_lossy(),
+                )
+            },
+        );
+        if !complete
+            || spec
+                .name
+                .chars()
+                .any(|c| c.is_whitespace() || c.is_control() || r#"<>:"/\|?*"#.contains(c))
         {
             return Err("Choose a file-safe macro name without spaces.".into());
         }
         let choice = self.choices.get(spec.choice).ok_or(STALE)?;
-        let (body, source) = if let Some(inner) = &self.schematic {
-            let ports = inner.macro_ports().into_iter().map(|(id, _)| id).collect();
-            (inner.clone(), Source::Schematic { ports })
-        } else {
-            let embedded = if spec.embed {
-                Some(Arc::from(
-                    str::from_utf8(&self.file.bytes)
-                        .map_err(|_| "Only UTF-8 models can be embedded.")?,
-                ))
-            } else {
-                None
-            };
-            (
-                Document::default(),
-                Source::Spice {
-                    library: self.file.path.clone(),
-                    link: (!spec.embed).then(|| tiara_circuit::macro_interface::SpiceLink {
-                        optional_terminals: choice.optional_terminals.clone(),
-                        snapshot: None,
-                    }),
-                    model: choice.name.clone(),
-                    defaults: choice.defaults.clone(),
-                    embedded,
-                },
-            )
+        let (body, source) = match &self.input {
+            Input::Current => schematic_body(current),
+            Input::Schematic(_, inner) => schematic_body(inner),
+            Input::Spice(file) => {
+                let embedded = if spec.embed {
+                    Some(Arc::from(
+                        str::from_utf8(&file.bytes)
+                            .map_err(|_| "Only UTF-8 models can be embedded.")?,
+                    ))
+                } else {
+                    None
+                };
+                (
+                    Document::default(),
+                    Source::Spice {
+                        library: file.path.clone(),
+                        link: (!spec.embed).then(|| tiara_circuit::macro_interface::SpiceLink {
+                            optional_terminals: choice.optional_terminals.clone(),
+                            snapshot: None,
+                        }),
+                        model: choice.name.clone(),
+                        defaults: choice.defaults.clone(),
+                        embedded,
+                    },
+                )
+            }
         };
         let interface = Interface {
             name: spec.name.clone(),
@@ -319,15 +339,21 @@ impl Loaded {
             terminals: choice.terminals.clone(),
             pins: spec.pins.clone(),
             device: spec.device.clone(),
+            library: spec.library.clone(),
             layout: None,
         };
         Ok(Macro {
             name: spec.name.clone(),
-            label: "U".into(),
+            label: body.macro_label().to_owned(),
             parameters: choice.defaults.clone(),
             circuit: body.with_macro_interface(interface)?,
         })
     }
+}
+
+fn schematic_body(inner: &Document) -> (Document, Source) {
+    let ports = inner.macro_ports().into_iter().map(|(id, _)| id).collect();
+    (inner.clone(), Source::Schematic { ports })
 }
 
 pub struct Origin(DocumentContext);
@@ -357,7 +383,7 @@ impl Editor {
             token: token.clone(),
             context,
             stage: Stage::Placement {
-                body: saved.body,
+                body: Box::new(saved.body),
                 check: Some(saved.file),
             },
         });
@@ -373,18 +399,26 @@ impl Editor {
             return Err(STALE.into());
         }
         let token = format!("wizard-{}", NEXT.fetch_add(1, Ordering::Relaxed));
-        let schematic = loaded.schematic.is_some();
+        let spice = match &loaded.input {
+            Input::Spice(file) => Some(file.bytes.as_slice()),
+            _ => None,
+        };
         let draft = Draft {
             token: token.clone(),
-            file: loaded.file.path.display().to_string(),
-            text: if schematic {
-                String::new()
-            } else {
-                String::from_utf8_lossy(&loaded.file.bytes).into_owned()
+            file: match loaded.input.file() {
+                Some(file) => file.path.display().to_string(),
+                None => format!(
+                    "Current circuit · {}",
+                    loaded.choices.first().ok_or(STALE)?.name
+                ),
             },
+            text: spice.map_or_else(String::new, |bytes| {
+                String::from_utf8_lossy(bytes).into_owned()
+            }),
             choices: loaded.choices.clone(),
-            can_embed: schematic || str::from_utf8(&loaded.file.bytes).is_ok(),
-            schematic,
+            can_embed: spice.is_none_or(|bytes| str::from_utf8(bytes).is_ok()),
+            schematic: spice.is_none(),
+            current: matches!(loaded.input, Input::Current),
         };
         self.wizard = Some(Session {
             token,
@@ -401,11 +435,7 @@ impl Editor {
             .ok_or_else(|| STALE.to_owned())
     }
 
-    pub(crate) fn wizard_shapes(
-        &mut self,
-        token: &str,
-        choice: usize,
-    ) -> Result<Vec<Shape>, String> {
+    pub(crate) fn wizard_shapes(&self, token: &str, choice: usize) -> Result<Vec<Shape>, String> {
         let count = self
             .wizard_for(token)?
             .source()?
@@ -414,53 +444,54 @@ impl Editor {
             .ok_or(STALE)?
             .terminals
             .len();
-        Ok(self
-            .symbols
-            .drawings_in(DEFAULT_LIBRARY)
-            .iter()
-            .filter(|(_, drawing)| drawing.pins.len() == count && !drawing.figures.is_empty())
-            .filter_map(|(name, drawing)| {
-                let pins: Vec<_> = drawing.pins.iter().map(|p| p.name.clone()).collect();
-                let mut unique = std::collections::BTreeSet::new();
-                pins.iter()
-                    .all(|p| !p.trim().is_empty() && unique.insert(p.to_ascii_lowercase()))
-                    .then(|| Shape {
-                        device: name.clone(),
-                        pins,
-                    })
-            })
-            .collect())
+        Ok(shapes::choices(&self.symbols, count))
+    }
+
+    fn check_shape(&mut self, spec: &Spec) -> Result<(), String> {
+        if let Some(device) = &spec.device {
+            shapes::check(
+                &mut self.symbols,
+                spec.library.as_deref(),
+                device,
+                spec.pins.len(),
+            )?;
+        }
+        Ok(())
     }
 
     pub(crate) fn wizard_preview(&mut self, spec: &Spec) -> Result<ModelPreview, String> {
-        let body = self
-            .wizard_for(&spec.token)?
+        let session = self.wizard_for(&spec.token)?;
+        let body = session
             .source()?
-            .definition(spec)?
+            .definition(spec, session.context.document())?
             .circuit;
+        self.check_shape(spec)?;
         self.preview_macro_body(body)
     }
 
     pub(crate) fn save_wizard(&mut self, spec: &Spec, path: &Path) -> Result<ModelPreview, String> {
         let session = self.wizard_for(&spec.token)?;
         let source = session.source()?;
-        source.file.verify()?;
-        if !super::has_extension(path, "tsm")
-            || output_path::same_destination(&source.file.path, path)?
-        {
+        if let Some(file) = source.input.file() {
+            file.verify()?;
+            if output_path::same_destination(&file.path, path)? {
+                return Err("Save the macro to a separate .tsm file.".into());
+            }
+        }
+        if !super::has_extension(path, "tsm") {
             return Err("Save the macro to a separate .tsm file.".into());
         }
         self.protect_output_path(path)?;
-        let what = source.definition(spec)?;
-        let check = if !spec.embed && source.schematic.is_none() {
-            Some(source.file.clone())
-        } else {
-            None
+        let what = source.definition(spec, session.context.document())?;
+        let check = match &source.input {
+            Input::Spice(file) if !spec.embed => Some(file.clone()),
+            _ => None,
         };
+        self.check_shape(spec)?;
         let preview = self.preview_macro_body(what.circuit.clone())?;
         macro_file::write(path, &what).map_err(|e| e.to_string())?;
         self.wizard.as_mut().ok_or(STALE)?.stage = Stage::Placement {
-            body: what.circuit,
+            body: Box::new(what.circuit),
             check,
         };
         Ok(preview)
@@ -474,7 +505,7 @@ impl Editor {
         if let Some(file) = check {
             file.verify()?;
         }
-        let snapshot = self.place_macro_body(body.clone(), at)?;
+        let snapshot = self.place_macro_body(body.as_ref().clone(), at)?;
         self.wizard = None;
         Ok(snapshot)
     }

@@ -109,6 +109,61 @@ impl ProgressReporter for Silent {
 }
 
 #[test]
+fn current_sheet_macro_reorders_saved_ports_before_solving() -> Checked<()> {
+    use crate::editor::macro_wizard::{SavedMacro, Spec, linked_tests::path};
+    use tiara_circuit::macro_interface::PinBinding;
+
+    let mut source = Editor::default();
+    insert_block(&mut source, true, Point::new(0, 0))?;
+    wire_leaf(&mut source.sheet)?;
+    let draft = source.current_macro_source(&source.interactive_owner())?;
+    let spec = Spec {
+        token: draft.token,
+        choice: 0,
+        name: "Divider".into(),
+        embed: true,
+        library: None,
+        device: None,
+        pins: [("Y", 1), ("G", 0), ("A", 2)]
+            .map(|(name, terminal)| PinBinding {
+                name: name.into(),
+                terminal,
+            })
+            .to_vec(),
+    };
+    let file = path("wizard-divider.tsm");
+    source.save_wizard(&spec, &file)?;
+    let mut host = Editor::default();
+    let context = host.wizard_context(&host.interactive_owner())?;
+    let pending = host.start_insert_macro(context, SavedMacro::read(&file)?)?;
+    host.place_wizard(&pending.token, Point::new(20, 5))?;
+    fs::remove_file(file)?;
+    let pins = host.sheet.document().parts()[0].joins();
+    let (output, reference, input) = (pins[0], pins[1], pins[2]);
+    let positive = input.moved(10, 0);
+    let ground = positive.moved(0, 6);
+    host.sheet
+        .place_pinned_with_value("V", positive.moved(0, 3), stock("V")?, "10");
+    host.sheet.place_pinned("GND", ground, stock("GND")?);
+    wire(&mut host.sheet, input, positive);
+    let corner = Point::new(reference.x, ground.y);
+    wire(&mut host.sheet, reference, corner);
+    wire(&mut host.sheet, corner, ground);
+    wire(&mut host.sheet, output, output.moved(-5, 0));
+    let graph = host.sheet.document();
+    let deck = of(graph, "Saved schematic");
+    assert!(deck.wanting.is_empty(), "{:?}", deck.wanting);
+    let node = node_at(graph, output).ok_or("missing output")?;
+    let solution = operating_point(&deck)?;
+    let actual = solution
+        .column(&format!("V({node})"))
+        .ok_or("missing voltage")?[0];
+    let expected = 10. * 1000. / (1000. + 1000.);
+    assert!((actual - expected).abs() < 1e-10);
+    Ok(())
+}
+
+#[test]
 fn edit_two_levels_save_reopen_solve_and_export() -> Checked<()> {
     let mut editor = Editor::default();
     insert_block(&mut editor, false, Point::new(20, 5))?;

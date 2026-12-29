@@ -20,10 +20,15 @@
 .macro-wizard-excerpt { margin: 10px 0 0; }
 .macro-wizard-excerpt figcaption { margin-bottom: 4px; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
 .macro-wizard-excerpt pre { margin: 0; max-height: 200px; overflow: auto; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--raised); font-size: 11px; line-height: 1.45; white-space: pre; }
-.macro-wizard-shapes { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 8px 10px; max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 5px; }
+.macro-wizard-shapes { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; }
 .macro-wizard-shapes legend { padding: 0 4px; }
 .macro-wizard-shapes label { display: inline-flex; align-items: center; gap: 6px; }
 .macro-wizard-shapes small { color: var(--muted); }
+.macro-wizard-matches { max-height: 220px; overflow: auto; }
+.macro-wizard-matches label { display: flex; padding: 6px 4px; border-radius: 4px; overflow-wrap: anywhere; cursor: pointer; }
+.macro-wizard-matches label:hover { background: var(--raised); }
+.macro-wizard-matches label:has(:checked) { background: var(--accent-soft); color: var(--accent-bright); }
+.macro-wizard-matches small { margin-left: 6px; font-size: 11px; }
 .macro-wizard-pins { max-height: 340px; overflow: auto; border: 1px solid var(--line); border-radius: 5px; }
 .macro-wizard-pins table { width: 100%; border-collapse: collapse; }
 .macro-wizard-pins th { position: sticky; top: 0; padding: 5px 6px; text-align: left; font-weight: 500; color: var(--muted); background: var(--raised); }
@@ -42,7 +47,7 @@
 .macro-wizard-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 640px) { .macro-wizard-split { grid-template-columns: minmax(0, 1fr); } .macro-wizard-preview { position: static; } }
 
-.macro-wizard-stack select, .macro-wizard-pins input, .macro-wizard-pins select {
+.macro-wizard-stack select, .macro-wizard-pins input, .macro-wizard-pins select, .macro-wizard-shapes input[type="search"] {
   padding: 5px 7px; color: inherit; background: var(--field, var(--raised)); font: inherit;
   border: 1px solid var(--line); border-radius: 4px;
 }
@@ -53,3 +58,6 @@
 .macro-wizard-excerpt summary { cursor: pointer; color: var(--muted); font-size: 11px; margin-bottom: 5px; }
 .macro-wizard-split .macro-wizard-excerpt pre { max-height: 100px; }
 .macro-wizard-limit { font-size: 11px; color: var(--muted); line-height: 1.45; margin: 10px 0 0; }
+.macro-properties .dialog-field input { flex: 0 1 55%; }
+.macro-properties textarea { padding: 7px 9px; color: var(--text); background: var(--sheet); border: 1px solid var(--line); border-radius: 5px; font: 12px monospace; resize: vertical; }
+.macro-properties textarea:read-only { color: var(--muted); background: var(--raised); }

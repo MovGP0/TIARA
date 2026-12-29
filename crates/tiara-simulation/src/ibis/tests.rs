@@ -256,6 +256,7 @@ fn check_placed(rx: &Receiver<'_>, source: &str, terminals: &[String]) -> io::Re
             })
             .collect(),
         layout: None,
+        library: None,
         device: None,
     };
     let body = Document::default()

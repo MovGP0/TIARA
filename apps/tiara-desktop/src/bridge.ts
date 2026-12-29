@@ -928,7 +928,20 @@ export async function copySchematicArtwork(cut: boolean, source: string, image: 
   frame.set(image, 4 + metadata.length);
   return requireNative("copy_schematic_artwork", frame);
 }
-import type { MacroShape, MacroSource, MacroSpec } from "./macro-wizard/types";
+import type { MacroPropertiesDraft, MacroPropertiesSpec, MacroShape, MacroSource, MacroSpec } from "./macro-wizard/types";
+
+export function beginMacroProperties(owner: string, id: number): Promise<MacroPropertiesDraft>
+{
+  return requireNative("begin_macro_properties", { owner, id });
+}
+export function previewMacroProperties(spec: MacroPropertiesSpec): Promise<ModelPreview>
+{
+  return requireNative("preview_macro_properties", { spec });
+}
+export function commitMacroProperties(spec: MacroPropertiesSpec): Promise<Snapshot>
+{
+  return requireNative("commit_macro_properties", { spec });
+}
 
 export function beginSymbolEdit(owner: string, id: number): Promise<{ token: string; spec: import("./block-wizard/BlockWizard").BlockSpec }>
 {
@@ -974,6 +987,10 @@ export function refreshSpiceLink(owner: string, id: number): Promise<Snapshot | 
 export function browseMacroSource(owner: string): Promise<MacroSource | null>
 {
   return requireNative("browse_macro_source", { owner });
+}
+export function currentMacroSource(owner: string): Promise<MacroSource>
+{
+  return requireNative("current_macro_source", { owner });
 }
 export function macroShapes(token: string, choice: number): Promise<MacroShape[]>
 {

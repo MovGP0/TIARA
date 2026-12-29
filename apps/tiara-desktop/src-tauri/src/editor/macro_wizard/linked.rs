@@ -118,7 +118,6 @@ impl Target {
                 ".SUBCKT {model} differs from its saved declaration. Check terminal order, optional nodes and parameter defaults."
             ));
         }
-        tiara_circuit::spice_netlist::validate_linked_model_in(&selected, context.document())?;
         let Source::Spice {
             library,
             link: Some(link),
@@ -130,6 +129,7 @@ impl Target {
         path.clone_into(library);
         link.snapshot = Some(source.into());
         let replacement = body.clone().with_macro_interface(interface)?;
+        tiara_circuit::spice_netlist::validate_macro_parameters(context.document(), &replacement)?;
         Ok(Refresh {
             target: self,
             capture,

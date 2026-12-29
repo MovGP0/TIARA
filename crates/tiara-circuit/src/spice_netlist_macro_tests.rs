@@ -56,7 +56,7 @@ fn transient_mode_requires_a_bound_binary_parameter() -> Checked {
         let err = mode_overrides(selected.root(), Some(true)).unwrap_err();
         assert!(err.contains(reason), "{err}");
     }
-    let text = ".subckt top a b params: TR_Mode=1\nI1 a b {tr_mode}\n.ends";
+    let text = ".subckt top a b params: gain=2 TR_Mode = 1\nI1 a b {tr_mode}\n.ends";
     let selected = select(text, "top").map_err(|why| why.to_string())?;
     for enabled in [false, true] {
         let bindings = mode_overrides(selected.root(), Some(enabled))?;

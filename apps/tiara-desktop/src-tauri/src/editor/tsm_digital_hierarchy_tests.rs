@@ -65,6 +65,7 @@ fn declare(sheet: &Sheet) -> Document {
                     terminal: 0,
                 },
             ],
+            library: None,
             device: None,
             layout: None,
         })

@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 45;
+const VERSION: u32 = 47;
 
 mod digital;
 
@@ -147,8 +147,15 @@ pub(super) fn document_version(document: &Document) -> u32 {
     minimum_version(document, false)
 }
 
-fn minimum_version(document: &Document, legacy_labels: bool) -> u32 {
-    let minimum = if document.is_kicad_project() {
+fn sheet_version(document: &Document, legacy_labels: bool) -> u32 {
+    if document
+        .macro_interface()
+        .is_some_and(|interface| interface.library.is_some())
+    {
+        47
+    } else if document.macro_label() != "U" || !document.macro_parameters().is_empty() {
+        46
+    } else if document.is_kicad_project() {
         45
     } else if !legacy_labels && document.has_virtual_labels() {
         43
@@ -206,7 +213,11 @@ fn minimum_version(document: &Document, legacy_labels: bool) -> u32 {
         5
     } else {
         1
-    };
+    }
+}
+
+fn minimum_version(document: &Document, legacy_labels: bool) -> u32 {
+    let minimum = sheet_version(document, legacy_labels);
     document
         .parts()
         .iter()

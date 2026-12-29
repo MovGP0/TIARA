@@ -105,6 +105,41 @@ pub struct ComponentLibrary {
 }
 
 impl ComponentLibrary {
+    #[cfg(feature = "desktop")]
+    pub(crate) fn describe_macro_shapes(&self, shapes: &mut [crate::editor::macro_wizard::Shape]) {
+        use tiara_circuit::{device_catalogue::Symbol, symbol_library::DEFAULT_LIBRARY};
+        let mut keys = BTreeMap::new();
+        for shape in shapes {
+            let library = shape.library.as_deref().unwrap_or(DEFAULT_LIBRARY);
+            keys.entry(library.to_ascii_lowercase())
+                .or_insert_with(BTreeMap::new)
+                .insert(shape.device.as_str(), &mut shape.functions);
+        }
+        let mut add = |library: &str, device: &str, function: &str| {
+            if !function.is_empty()
+                && let Some(devices) = keys.get_mut(&library.to_ascii_lowercase())
+                && let Some(matches) = devices.get_mut(device)
+                && !matches.iter().any(|name| name == function)
+            {
+                matches.push(function.to_owned());
+            }
+        };
+        for entry in self.catalogue.parts() {
+            match &entry.symbol {
+                Symbol::Default(device) => add(DEFAULT_LIBRARY, device, entry.group()),
+                Symbol::Stored { library, device } => add(library, device, entry.group()),
+                _ => {}
+            }
+        }
+        for group in self.registry.groups().iter().filter(|group| group.shown) {
+            for entry in &group.entries {
+                if entry.code > 0 && matches!(entry.source, Source::Library(_)) {
+                    add(DEFAULT_LIBRARY, &entry.code.to_string(), &entry.caption());
+                }
+            }
+        }
+    }
+
     #[cfg(test)]
     pub(crate) fn holding_catalogue(catalogue: Catalogue) -> Self {
         Self {

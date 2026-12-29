@@ -1,0 +1,123 @@
+import { useEffect, useMemo, useState } from "react";
+import { Dialog } from "../shared/Dialog";
+import { SymbolPreview } from "../Symbol";
+import type { ModelPreview } from "../types";
+import type { MacroPropertiesDraft, MacroPropertiesSpec } from "./types";
+import "./macro-wizard.css";
+
+interface Props {
+  draft: MacroPropertiesDraft;
+  onPreview: (spec: MacroPropertiesSpec) => Promise<ModelPreview>;
+  onApply: (spec: MacroPropertiesSpec) => Promise<void>;
+  onCancel: () => void;
+}
+
+const storageNames = {
+  linked: "Linked SPICE file", embedded: "Embedded SPICE model", unresolved: "Unresolved source",
+  schematic: "Embedded schematic", block: "Schematic block",
+};
+
+interface Preview {
+  spec: MacroPropertiesSpec;
+  data?: ModelPreview;
+  error?: string;
+}
+
+export function MacroProperties({ draft, onPreview, onApply, onCancel }: Props)
+{
+  const [fields, setFields] = useState<MacroPropertiesSpec>({
+    token: draft.token, name: draft.name, label: draft.label, parameters: draft.parameters, device: null, embed: false,
+  });
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const spec = useMemo(() => ({ ...fields, name: fields.name.trim(), label: fields.label.trim() || "U" }), [fields]);
+  const [preview, setPreview] = useState<Preview | null>({ spec, data: draft.preview });
+  const current = preview?.spec === spec ? preview : undefined;
+  const nameError = !spec.name ? "Enter a macro name." : "";
+  const prefixError = !/^[a-zA-Z]{1,128}$/.test(spec.label) ? "Use up to 128 letters A–Z for the default prefix." : "";
+  const valid = !nameError && !prefixError;
+  const spice = draft.storage === "linked" || draft.storage === "embedded";
+  const editableParameters = spice && !!draft.defaults.trim();
+
+  function edit(changes: Partial<MacroPropertiesSpec>)
+  {
+    setError("");
+    setFields(previous => ({ ...previous, ...changes }));
+  }
+
+  // Only a preview of these exact fields can enable Apply. Ignore replies after edits or cancellation.
+  useEffect(() =>
+  {
+    if (!valid || current) { return; }
+    let active = true;
+    const timer = setTimeout(() =>
+    {
+      onPreview(spec).then(
+        data => { if (active) { setPreview({ spec, data }); } },
+        reason => { if (active) { setPreview({ spec, error: String(reason) }); } },
+      );
+    }, 150);
+    return () => { active = false; clearTimeout(timer); };
+  }, [valid, current, onPreview, spec]);
+
+  async function apply()
+  {
+    if (busy || !valid || !current?.data) { return; }
+    setBusy(true); setError("");
+    try { await onApply(spec); }
+    catch (reason) { setBusy(false); setError(String(reason)); }
+  }
+
+  return <Dialog title="Edit Macro Properties" className="macro-wizard macro-properties" initialFocus='input[aria-label="Macro name"]'
+    busy={busy} error={error || nameError || prefixError || current?.error || ""} helpAvailable={false} showHelp={false}
+    submitDisabled={!valid || !current?.data} submitLabel="Apply" onSubmit={() => void apply()} onCancel={onCancel}
+    actions={current?.error && <button type="button" onClick={() => setPreview(null)}>Retry preview</button>}>
+    <div className="macro-wizard-split">
+      <div className="macro-wizard-page">
+        <h3 className="macro-wizard-title">{draft.preview.part.label} · {storageNames[draft.storage]}</h3>
+        {draft.source && <p className="macro-wizard-hint">{draft.source}</p>}
+        {draft.storage === "linked" && <label className="macro-wizard-check">
+          <input type="checkbox" checked={fields.embed} onChange={event => edit({ embed: event.target.checked })} />
+          Embed a copy and remove the file link
+        </label>}
+        <label className="dialog-field">Macro name
+          <input aria-label="Macro name" value={fields.name} spellCheck={false} aria-invalid={!!nameError}
+            onChange={event => edit({ name: event.target.value })} />
+        </label>
+        <label className="dialog-field">Default prefix
+          <input value={fields.label} placeholder="U" spellCheck={false} aria-invalid={!!prefixError}
+            onChange={event => edit({ label: event.target.value })} />
+        </label>
+        <p className="macro-wizard-hint">The prefix applies to future placements. This instance keeps {draft.preview.part.label}.</p>
+        <label className="dialog-field">Symbol
+          <select aria-label="Symbol" disabled={!draft.shapes.length}
+            value={draft.shapes.findIndex(shape => shape.device === fields.device && (shape.library ?? null) === (fields.library ?? null))}
+            onChange={event => {
+              const shape = draft.shapes[Number(event.target.value)];
+              edit({ device: shape?.device ?? null, library: shape?.library ?? undefined });
+            }}>
+            <option value={-1}>{draft.shape} (current)</option>
+            {draft.shapes.map((shape, index) => <option key={index} value={index}>{shape.library && `${shape.library} / `}{shape.device || "Automatic"}</option>)}
+          </select>
+        </label>
+        {(spice || draft.defaults || draft.parameters) && <>
+          <label className="macro-wizard-stack">SPICE defaults
+            <textarea rows={2} value={draft.defaults} readOnly placeholder="No default parameters" />
+          </label>
+          <label className="macro-wizard-stack">Parameter overrides
+            <textarea rows={2} value={fields.parameters} readOnly={!editableParameters} spellCheck={false}
+              onChange={event => edit({ parameters: event.target.value })} />
+          </label>
+          {editableParameters && <p className="macro-wizard-hint">Enter assignments such as GAIN=2 for this instance. Clear them to use the source defaults.</p>}
+        </>}
+      </div>
+      <aside className="macro-wizard-preview" aria-label="Macro symbol preview" aria-busy={valid && !current}>
+        {current?.data ? <div className="model-symbol-preview">
+          <SymbolPreview part={current.data.part} symbol={current.data.symbol} native={false} />
+        </div> : <div className="macro-wizard-placeholder" />}
+        <p className="macro-wizard-hint" role="status">{!valid || current?.error ? "Preview unavailable"
+          : current?.data ? `${current.data.part.label} · ${spec.name} · ${current.data.part.pins.length} pins` : "Updating preview…"}</p>
+      </aside>
+    </div>
+  </Dialog>;
+}

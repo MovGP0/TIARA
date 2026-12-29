@@ -21,6 +21,7 @@ pub fn place(editor: &mut Editor, file: &Path) -> Result<u32, Box<dyn std::error
         choice: 0,
         name: "Passive".into(),
         embed: false,
+        library: None,
         device: None,
         pins: [("Out", 1), ("Minus", 2), ("Plus", 0)]
             .map(|(name, terminal)| PinBinding {
@@ -361,6 +362,7 @@ fn nested_library_survives_refresh_reopen_and_content_export() -> Checked<()> {
         choice: 0,
         name: "Cascade".into(),
         embed: false,
+        library: None,
         device: None,
         pins: [("A", 0), ("B", 1)]
             .map(|(name, terminal)| PinBinding {

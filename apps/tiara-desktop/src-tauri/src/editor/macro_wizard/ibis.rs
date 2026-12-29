@@ -351,6 +351,7 @@ impl Loaded {
             },
             terminals: sig.terminals,
             pins,
+            library: None,
             device: None,
             layout: None,
         };
@@ -415,7 +416,10 @@ impl Editor {
     pub(crate) fn stage_ibis(&mut self, spec: &Selection) -> Result<ModelPreview, String> {
         let body = self.ibis_source(spec)?.body(spec)?;
         let preview = self.preview_macro_body(body.clone())?;
-        self.wizard.as_mut().ok_or(STALE)?.stage = Stage::Placement { body, check: None };
+        self.wizard.as_mut().ok_or(STALE)?.stage = Stage::Placement {
+            body: Box::new(body),
+            check: None,
+        };
         Ok(preview)
     }
 }

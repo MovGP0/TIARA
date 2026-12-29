@@ -20,12 +20,12 @@ function generatedPins(terminals: string[]): MacroPin[]
   return terminals.map((name, terminal) => ({ name, terminal }));
 }
 
-function compatible(shape: MacroShape, terminals: string[]): boolean
+function libraryName(shape: MacroShape): string
 {
-  return shape.pins.length === terminals.length;
+  return shape.library || "DEVICES";
 }
 
-export function MacroWizard({ onBrowse, onShapes, onPreview, onFinish, onCancel }: WizardProps)
+export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel }: WizardProps)
 {
   const id = useId();
   const [step, setStep] = useState<Step>(0);
@@ -34,7 +34,8 @@ export function MacroWizard({ onBrowse, onShapes, onPreview, onFinish, onCancel 
   const [name, setName] = useState("");
   const [embed, setEmbed] = useState(false);
   const [shapes, setShapes] = useState<{ list: MacroShape[] | null; error: string } | null>(null);
-  const [device, setDevice] = useState<string | null>(null);
+  const [shape, setShape] = useState<MacroShape | null>(null);
+  const [search, setSearch] = useState("");
   const [pins, setPins] = useState<MacroPin[]>([]);
   const [preview, setPreview] = useState<{ key: string; data: ModelPreview | null; error: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -57,7 +58,17 @@ export function MacroWizard({ onBrowse, onShapes, onPreview, onFinish, onCancel 
   const lines = useMemo(() => source?.text.split(/\r\n?|\n/) ?? [], [source]);
   const excerpt = entry && !source?.schematic ? lines.slice(Math.max(0, entry.line - 1), Math.max(entry.line, entry.endLine)).join("\n") : "";
   const embedded = !!source && (source.schematic || (source.canEmbed && embed));
-  const generated = device === null;
+  const generated = !shape;
+  const matches = useMemo(() =>
+  {
+    const terms = search.trim().toLowerCase().split(/\s+/);
+    if (!terms[0]) { return shapes?.list; }
+    return shapes?.list?.filter(item =>
+    {
+      const text = [item.device, libraryName(item), ...(item.functions ?? [])].join(" ").toLowerCase();
+      return terms.every(term => text.includes(term));
+    });
+  }, [shapes, search]);
 
   const trimmed = name.trim();
   const nameError = !entry ? "" : !trimmed ? "Enter a macro name." : /\s/.test(trimmed) ? "The macro name cannot contain spaces." : "";
@@ -71,13 +82,13 @@ export function MacroWizard({ onBrowse, onShapes, onPreview, onFinish, onCancel 
   const permutation = pins.length === terminals.length && new Set(pins.map((pin) => pin.terminal)).size === terminals.length
     && pins.every((pin) => pin.terminal >= 0 && pin.terminal < terminals.length);
   const pinsValid = permutation && pinErrors.every((problem) => !problem);
-  const shape = shapes?.list?.find((candidate) => candidate.device === device);
-  const symbolValid = shapes?.list != null && (generated || (!!shape && compatible(shape, terminals)));
+  const symbolValid = shapes?.list != null && (generated || shapes.list.includes(shape));
   const stepValid = [!!entry && !nameError, symbolValid, symbolValid && pinsValid && !nameError][step];
 
   const spec = useMemo<MacroSpec | null>(() => source && entry
-    ? { token: source.token, choice, name: trimmed, embed: embedded, device, pins }
-    : null, [source, entry, choice, trimmed, embedded, device, pins]);
+    ? { token: source.token, choice, name: trimmed, embed: embedded, device: shape?.device ?? null,
+        ...(shape?.library ? { library: shape.library } : {}), pins }
+    : null, [source, entry, choice, trimmed, embedded, shape, pins]);
   const specKey = spec && step > 0 && pinsValid && !nameError ? JSON.stringify(spec) : "";
 
   function select(next: MacroSource, index: number)
@@ -86,19 +97,20 @@ export function MacroWizard({ onBrowse, onShapes, onPreview, onFinish, onCancel 
     const chosen = next.choices[index];
     setChoice(chosen ? index : -1);
     setName(chosen?.name ?? "");
-    setDevice(null);
+    setShape(null);
+    setSearch("");
     setPins(chosen ? generatedPins(chosen.terminals) : []);
     setShapes(null);
     setPreview(null);
   }
 
-  async function browse()
+  async function load(kind: "file" | "current")
   {
     if (pending.current) { return; }
     pending.current = true; setBusy(true); setError("");
     try
     {
-      const next = await onBrowse();
+      const next = await onSource(kind);
       if (!live.current || !next) { return; }
       setSource(next);
       setEmbed(next.schematic);
@@ -108,8 +120,11 @@ export function MacroWizard({ onBrowse, onShapes, onPreview, onFinish, onCancel 
     catch (problem)
     {
       if (!live.current) { return; }
-      generation.current += 1;
-      setSource(null); setChoice(-1); setPins([]); setPreview(null); setShapes(null);
+      if (kind === "file" && !source?.current)
+      {
+        generation.current += 1;
+        setSource(null); setChoice(-1); setPins([]); setPreview(null); setShapes(null);
+      }
       setError(message(problem));
     }
     finally { pending.current = false; if (live.current) { setBusy(false); } }
@@ -131,7 +146,7 @@ export function MacroWizard({ onBrowse, onShapes, onPreview, onFinish, onCancel 
     const token = generation.current;
     setShapes({ list: null, error: "" });
     onShapes(source.token, choice).then((list) => ({
-      list: source.schematic ? list.filter((item) => item.pins.every((name) => entry.terminals.includes(name))) : list,
+      list: list.filter(item => item.pins.length === entry.terminals.length),
       error: "",
     }), (problem) => ({ list: [], error: message(problem) }))
       .then((result) => { if (live.current && token === generation.current) { setShapes(result); } });
@@ -152,7 +167,7 @@ export function MacroWizard({ onBrowse, onShapes, onPreview, onFinish, onCancel 
 
   function chooseShape(next: MacroShape | null)
   {
-    setDevice(next?.device ?? null);
+    setShape(next);
     const matchNames = next?.pins.every((name) => terminals.includes(name));
     setPins(next ? next.pins.map((pin, index) => ({ name: pin, terminal: matchNames ? terminals.indexOf(pin) : index })) : generatedPins(terminals));
   }
@@ -181,11 +196,17 @@ export function MacroWizard({ onBrowse, onShapes, onPreview, onFinish, onCancel 
     setPins((current) => current.map((pin, index) => index === row ? { ...pin, name: value } : pin));
   }
 
-  const back = step > 0 && <button type="button" disabled={busy} onClick={() => setStep((step - 1) as Step)}>Back</button>;
+  function navigate(next: Step)
+  {
+    setError("");
+    setStep(next);
+  }
+
+  const back = step > 0 && <button type="button" disabled={busy} onClick={() => navigate((step - 1) as Step)}>Back</button>;
 
   function sourcePage()
   {
-    if (!source) { return <p className="macro-wizard-note">Choose a SPICE library, SPICE deck or TIARA draft (.tsm) with Macro Pins to turn into a macro.</p>; }
+    if (!source) { return <p className="macro-wizard-note">Use the current circuit with named Macro Pins or block terminals, or browse for a SPICE library, SPICE deck or TIARA draft (.tsm).</p>; }
     if (source.choices.length === 0) { return <p className="macro-wizard-note" role="status">No subcircuit models were found in this file. Choose another file.</p>; }
     return <>
       {source.choices.length > 1
@@ -209,7 +230,8 @@ export function MacroWizard({ onBrowse, onShapes, onPreview, onFinish, onCancel 
         <label className="macro-wizard-check">
           <input type="checkbox" checked={embedded} disabled={source.schematic || !source.canEmbed}
             aria-describedby={`${id}-embed`} onChange={(event) => setEmbed(event.target.checked)} />Embed source in the document</label>
-        <p id={`${id}-embed`} className="macro-wizard-hint">{source.schematic ? "Schematic macros are always embedded."
+        <p id={`${id}-embed`} className="macro-wizard-hint">{source.current ? "The macro includes a copy of this sheet, including unsaved edits."
+          : source.schematic ? "Schematic macros are always embedded."
           : !source.canEmbed ? "This source can only be linked." : embedded ? "A copy of the entire source file is stored in the macro." : "The macro links to the library file."}</p>
         {!source.schematic && <figure className="macro-wizard-excerpt">
           <figcaption>Lines {entry.line}–{entry.endLine}{entry.defaults && <> · Parameters <code>{entry.defaults}</code></>}</figcaption>
@@ -223,16 +245,24 @@ export function MacroWizard({ onBrowse, onShapes, onPreview, onFinish, onCancel 
   {
     const list = shapes?.list;
     return <fieldset className="macro-wizard-shapes">
-      <legend>Symbol</legend>
+      <legend>Symbol · {terminals.length} {terminals.length === 1 ? "pin" : "pins"}</legend>
       <label><input type="radio" name={`${id}-shape`} checked={generated} onChange={() => chooseShape(null)} />Generated symbol</label>
       {!list ? <p className="macro-wizard-hint" role="status">Loading installed symbols…</p>
         : shapes?.error ? <p className="macro-wizard-problem" role="alert">{shapes.error}{" "}
           <button type="button" onClick={() => setShapes(null)}>Retry</button></p>
           : list.length === 0 ? <p className="macro-wizard-hint">No compatible installed symbols.</p>
-            : list.map((item) =>
-              <label key={item.device}><input type="radio" name={`${id}-shape`} checked={device === item.device}
-                disabled={!compatible(item, terminals)} onChange={() => chooseShape(item)} />
-                {item.device} <small>({item.pins.length} pin{item.pins.length === 1 ? "" : "s"})</small></label>)}
+            : <>
+              <input type="search" aria-label="Search installed symbols" placeholder="Search by function, library or device"
+                value={search} onChange={event => setSearch(event.target.value)} />
+              <div className="macro-wizard-matches">
+                {matches?.length ? matches.map(item =>
+                  <label key={JSON.stringify([item.library, item.device])}>
+                    <input type="radio" name={`${id}-shape`} checked={shape === item} onChange={() => chooseShape(item)} />
+                    <span>{item.device} <small>{[libraryName(item), ...(item.functions ?? [])].join(" · ")}</small></span>
+                  </label>)
+                  : <p className="macro-wizard-hint" role="status">No symbols match the search.</p>}
+              </div>
+            </>}
     </fieldset>;
   }
 
@@ -270,7 +300,8 @@ export function MacroWizard({ onBrowse, onShapes, onPreview, onFinish, onCancel 
         <summary>Source declaration</summary>
         <pre aria-label="Source excerpt" tabIndex={0}>{excerpt}</pre>
       </details>}
-      <p className="macro-wizard-limit">This saves a TIARA macro for placement. Simulation of imported macros is not available yet.</p>
+      <p className="macro-wizard-limit">{source?.schematic ? "Check each pin against the original schematic terminals before saving."
+        : "Save the macro to a separate TIARA draft (.tsm) for placement."}</p>
     </>;
   }
 
@@ -281,21 +312,25 @@ export function MacroWizard({ onBrowse, onShapes, onPreview, onFinish, onCancel 
       {preview?.data ? <div className="model-symbol-preview"><SymbolPreview part={preview.data.part} symbol={preview.data.symbol} native={false} /></div>
         : <div className="macro-wizard-placeholder" />}
       <p className={preview?.error && !stale ? "macro-wizard-problem" : "macro-wizard-hint"} role="status">
-        {!specKey ? "Fix the problems above to update the preview." : stale ? "Updating preview…" : preview?.error || (generated ? "Generated symbol" : device)}</p>
+        {!specKey ? "Fix the problems above to update the preview." : stale ? "Updating preview…" : preview?.error ||
+          (shape ? `${shape.device} · ${libraryName(shape)}` : "Generated symbol")}</p>
     </aside>;
   }
 
   return <Dialog title="New Macro Wizard" className="macro-wizard" busy={busy} error={error} helpAvailable={false} showHelp={false}
     initialFocus=".macro-wizard-browse" submitLabel={step === 2 ? "Save and place…" : "Next"} submitDisabled={!stepValid || (step === 2 && (preview?.key !== specKey || !preview.data))}
-    actions={back} onSubmit={() => step === 2 ? void finish() : setStep((step + 1) as Step)} onCancel={onCancel}>
+    actions={back} onSubmit={() => step === 2 ? void finish() : navigate((step + 1) as Step)} onCancel={onCancel}>
     <ol className="macro-wizard-steps" aria-label="Wizard steps">
       {STEPS.map((label, index) => <li key={label} aria-current={index === step ? "step" : undefined}>{index + 1}. {label}</li>)}
     </ol>
     <h3 ref={heading} tabIndex={-1} className="macro-wizard-title">{TITLES[step]}</h3>
-    {step === 0 && <div className="macro-wizard-source">
-      <button type="button" className="macro-wizard-browse" onClick={() => void browse()}>Browse…</button>
-      <output aria-label="Source file" title={source?.file}>{source?.file ?? "No file selected"}</output>
-    </div>}
+    <div className="macro-wizard-source">
+      {step === 0 && <>
+        <button type="button" className="macro-wizard-browse" onClick={() => void load("file")}>Browse…</button>
+        <button type="button" disabled={source?.current} onClick={() => void load("current")}>Use current circuit</button>
+      </>}
+      <output aria-label="Source file" title={source?.file}>{source?.file ?? "No source selected"}</output>
+    </div>
     <div className={step > 0 ? "macro-wizard-body macro-wizard-split" : "macro-wizard-body"}>
       <div className="macro-wizard-page">{step === 0 ? sourcePage() : step === 1 ? shapePage() : pinPage()}</div>
       {step > 0 && previewPanel()}

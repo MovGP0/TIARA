@@ -2,13 +2,42 @@
 #[cfg(all(test, feature = "ipc-tests"))]
 #[path = "linked_spice_ipc.rs"]
 mod linked_ipc;
+#[cfg(all(test, feature = "ipc-tests"))]
+#[path = "macro_properties_ipc.rs"]
+mod properties_ipc;
 use super::{EditorState, with_editor, with_snapshot, with_workspace};
 use crate::editor::macro_wizard::block::{BlockDraft, BlockSpec, SymbolDraft};
+use crate::editor::macro_wizard::properties;
 use crate::editor::{
     ModelPreview, Snapshot,
     macro_wizard::{Draft, Loaded, Placement, SavedMacro, Shape, Spec},
 };
 use tiara_core::{macro_file, schematic_document::Point};
+
+#[tauri::command]
+pub fn begin_macro_properties(
+    state: EditorState<'_>,
+    owner: String,
+    id: u32,
+) -> Result<properties::Draft, String> {
+    with_editor(&state, |editor| editor.begin_macro_properties(&owner, id))
+}
+
+#[tauri::command]
+pub fn preview_macro_properties(
+    state: EditorState<'_>,
+    spec: properties::Spec,
+) -> Result<ModelPreview, String> {
+    with_editor(&state, |editor| editor.preview_macro_properties(&spec))
+}
+
+#[tauri::command]
+pub fn commit_macro_properties(
+    state: EditorState<'_>,
+    spec: properties::Spec,
+) -> Result<Snapshot, String> {
+    with_snapshot(&state, |editor| editor.commit_macro_properties(&spec))
+}
 
 #[tauri::command]
 pub fn begin_symbol_edit(
@@ -111,6 +140,11 @@ pub async fn refresh_spice_link<R: tauri::Runtime>(
 }
 
 #[tauri::command]
+pub fn current_macro_source(state: EditorState<'_>, owner: String) -> Result<Draft, String> {
+    with_editor(&state, |editor| editor.current_macro_source(&owner))
+}
+
+#[tauri::command]
 pub async fn browse_macro_source(
     state: EditorState<'_>,
     owner: String,
@@ -138,10 +172,15 @@ pub async fn browse_macro_source(
 #[tauri::command]
 pub fn macro_shapes(
     state: EditorState<'_>,
+    library: super::LibraryState<'_>,
     token: String,
     choice: usize,
 ) -> Result<Vec<Shape>, String> {
-    with_editor(&state, |editor| editor.wizard_shapes(&token, choice))
+    let mut shapes = with_editor(&state, |editor| editor.wizard_shapes(&token, choice))?;
+    super::with_library(&library, |catalogue| {
+        catalogue.describe_macro_shapes(&mut shapes);
+        Ok(shapes)
+    })
 }
 
 #[tauri::command]

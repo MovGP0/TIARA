@@ -82,6 +82,7 @@ fn board(globals: GlobalParameters, defaults: &str, cards: &str) -> Result<Sheet
                 terminal,
             })
             .collect(),
+        library: None,
         device: None,
         layout: None,
     })?;

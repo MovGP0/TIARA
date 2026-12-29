@@ -3,7 +3,7 @@
 //! No path stored in an imported draft grants access to a model library.
 use super::{BTreeMap, BTreeSet, Document, Net, Part, nodes_of};
 use crate::global_parameters::Bindings;
-use crate::macro_interface::Source;
+use crate::macro_interface::{Interface, Source};
 use crate::spice_commands::library_number as number;
 #[path = "spice_netlist_blocks.rs"]
 mod blocks;
@@ -54,10 +54,11 @@ pub(super) fn expand(
 }
 
 fn declares_mode(defaults: &str) -> bool {
-    defaults.split_whitespace().any(|token| {
-        token
-            .split_once('=')
-            .is_some_and(|(key, _)| key.eq_ignore_ascii_case("TR_Mode"))
+    defaults.split_inclusive('=').any(|field| {
+        field
+            .strip_suffix('=')
+            .and_then(|lhs| lhs.split_whitespace().next_back())
+            .is_some_and(|key| key.eq_ignore_ascii_case("TR_Mode"))
     })
 }
 
@@ -93,6 +94,29 @@ fn mode_overrides(
     Ok(overrides)
 }
 
+fn spice_model(interface: &Interface) -> Result<Body, String> {
+    let Source::Spice {
+        model,
+        link,
+        embedded,
+        ..
+    } = &interface.source
+    else {
+        return Err("Only a SPICE macro can have model parameters.".into());
+    };
+    let text = embedded
+        .as_deref()
+        .or_else(|| link.as_ref()?.snapshot.as_deref())
+        .ok_or("Linked SPICE model is unresolved. Select its library in Properties or rebuild older links with the macro wizard.")?;
+    let selected = select(text, model).map_err(|why| why.to_string())?;
+    if !interface.matches_spice(&selected.root().signature) {
+        return Err(format!(
+            ".SUBCKT {model} differs from its saved declaration."
+        ));
+    }
+    Ok(selected)
+}
+
 impl Expansion {
     fn placement(
         &mut self,
@@ -121,38 +145,20 @@ impl Expansion {
             return Err(format!("Unconnected macro pins: {}.", loose.join(", ")));
         }
         let ordered = interface.in_terminal_order(&visual)?;
-        if let Source::Block { ports, .. } = &interface.source {
+        if let Source::Block { ports, .. } | Source::Schematic { ports } = &interface.source {
             return self.block(body, ports, &ordered, bindings);
         }
-        let Source::Spice {
-            model,
-            link,
-            embedded,
-            ..
-        } = &interface.source
-        else {
-            return Err("Hierarchical schematic macro simulation is unsupported.".into());
-        };
-        let text = embedded
-        .as_deref()
-        .or_else(|| link.as_ref()?.snapshot.as_deref())
-        .ok_or("Linked SPICE model is unresolved. Select its library in Properties or rebuild older links with the macro wizard.")?;
-        let selected = select(text, model).map_err(|why| why.to_string())?;
-        if !interface.matches_spice(&selected.root().signature) {
-            return Err(format!(
-                ".SUBCKT {model} differs from its saved declaration."
-            ));
+        let selected = spice_model(interface)?;
+        let mut overrides = parameters::placement(body.macro_parameters(), bindings)?;
+        if self.path.is_empty() {
+            // An explicit transient analysis choice wins for this run only.
+            overrides.extend(mode_overrides(selected.root(), self.switching)?);
         }
-        let switching = if self.path.is_empty() {
-            self.switching
-        } else {
-            None
-        };
         self.instantiate(
             &selected,
             selected.root(),
             ordered.into_iter().cloned().collect(),
-            mode_overrides(selected.root(), switching)?,
+            overrides,
             bindings,
         )
     }
@@ -173,11 +179,30 @@ pub fn validate_linked_model(body: &Body) -> Result<(), String> {
 /// # Errors
 /// Rejects invalid assignments, unsupported cards and unresolved references.
 pub fn validate_linked_model_in(body: &Body, document: &Document) -> Result<(), String> {
+    validate_instance(body, document, "")
+}
+
+/// Check a staged placement against its original SPICE declaration and
+/// the owning sheet's globals, even if its pins have not yet been wired.
+///
+/// # Errors
+/// Rejects missing or changed sources, invalid arguments and invalid cards.
+pub fn validate_macro_parameters(document: &Document, body: &Document) -> Result<(), String> {
+    let interface = body
+        .macro_interface()
+        .ok_or("Missing macro terminal mapping.")?;
+    interface.validate(body)?;
+    let selected = spice_model(interface)?;
+    validate_instance(&selected, document, body.macro_parameters())
+}
+
+fn validate_instance(body: &Body, document: &Document, parameters: &str) -> Result<(), String> {
     let nodes = (1..=body.root().signature.terminals.len())
         .map(|n| n.to_string())
         .collect();
     let globals = super::bindings_for_case(document, None)?;
-    Expansion::new(0).instantiate(body, body.root(), nodes, BTreeMap::new(), &globals)
+    let overrides = parameters::placement(parameters, &globals)?;
+    Expansion::new(0).instantiate(body, body.root(), nodes, overrides, &globals)
 }
 
 fn compile(

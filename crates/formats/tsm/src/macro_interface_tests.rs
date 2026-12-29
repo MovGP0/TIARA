@@ -23,9 +23,68 @@ fn definition() -> Interface {
                 terminal: 0,
             },
         ],
+        library: None,
         device: None,
         layout: None,
     }
+}
+
+#[test]
+fn named_macro_symbols_preserve_the_library_and_require_version_47()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::{Export, Import, Tsm};
+    use std::collections::BTreeMap;
+    use tiara_circuit::{
+        device_catalogue::Symbol,
+        schematic_document::{Point, Sheet},
+        symbol_library::SymbolLibrary,
+    };
+    let mut interface = definition();
+    let drawing = SymbolLibrary::at(None)
+        .drawing_of(&interface.symbol())
+        .ok_or("missing drawing")?;
+    let mut symbols =
+        SymbolLibrary::holding("Acme", BTreeMap::from([("42".into(), drawing.clone())]));
+    interface.device = Some("42".into());
+    assert_eq!(interface.symbol(), Symbol::Default("42".into()));
+    assert!(symbols.drawing_of(&interface.symbol()).is_none());
+    let mut bytes = Vec::new();
+    Tsm.export(
+        &Macro {
+            circuit: Document::default().with_macro_interface(interface.clone())?,
+            ..Macro::default()
+        },
+        &mut bytes,
+    )?;
+    let old: serde_json::Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(old["version"], 10);
+    assert!(old["circuit"]["macro_interface"].get("library").is_none());
+    interface.library = Some("ACME".into());
+    let body = Document::default().with_macro_interface(interface.clone())?;
+    let mut sheet = Sheet::default();
+    let id = sheet.place_macro(body, drawing.pins.clone(), Point::new(1, 2))?;
+    bytes.clear();
+    Tsm.export(
+        &Macro {
+            circuit: sheet.project_document(),
+            ..Macro::default()
+        },
+        &mut bytes,
+    )?;
+    let reopened = Tsm.import(&bytes)?;
+    let restored = reopened
+        .circuit
+        .macro_body(id)
+        .and_then(Document::macro_interface)
+        .ok_or("missing restored interface")?;
+    assert_eq!(restored, &interface);
+    assert_eq!(symbols.drawing_of(&restored.symbol()), Some(drawing));
+    assert!(reopened.circuit.editable_symbol(id).is_err());
+    let mut record: serde_json::Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(record["version"], 47);
+    record["version"] = 46.into();
+    assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    Ok(())
 }
 
 #[test]

@@ -51,7 +51,10 @@ pub struct Interface {
     pub terminals: Vec<String>,
     /// Pins in visual order.
     pub pins: Vec<PinBinding>,
-    /// An installed DEVICES.DDB device or an automatically generated shape.
+    /// DDB stem for a named library. Omit for `DEVICES.DDB` and generated shapes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub library: Option<String>,
+    /// Device name within the chosen library, absent for generated shapes.
     pub device: Option<String>,
     /// Optional edge counts for a custom drawing of a generated symbol.
     /// The bindings still reference the original source declaration.
@@ -99,10 +102,17 @@ impl Interface {
                 pins: self.pins.iter().map(|pin| pin.name.clone()).collect(),
             });
         }
-        self.device.as_ref().map_or_else(
-            || Symbol::Automatic(self.pins.iter().map(|pin| pin.name.clone()).collect()),
-            |device| Symbol::Default(device.clone()),
-        )
+        match (&self.library, &self.device) {
+            (Some(library), Some(device)) => Symbol::Stored {
+                library: library.clone(),
+                device: device.clone(),
+            },
+            (None, Some(device)) => Symbol::Default(device.clone()),
+            (None, None) => {
+                Symbol::Automatic(self.pins.iter().map(|pin| pin.name.clone()).collect())
+            }
+            (Some(_), None) => Symbol::Unresolved,
+        }
     }
 
     /// # Errors
@@ -226,6 +236,13 @@ impl Interface {
     }
 
     fn validate_layout(&self) -> Result<(), &'static str> {
+        if self.library.as_ref().is_some_and(|library| {
+            self.device.is_none()
+                || !crate::symbol_library::valid_library_stem(library)
+                || library.eq_ignore_ascii_case(crate::symbol_library::DEFAULT_LIBRARY)
+        }) {
+            return Err("Choose a device in a valid named symbol library.");
+        }
         if self.layout.is_some() {
             if self.device.is_some() || matches!(self.source, Source::Block { .. }) {
                 return Err("The macro has conflicting symbol layouts.");

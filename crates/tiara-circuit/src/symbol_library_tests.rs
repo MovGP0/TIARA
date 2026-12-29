@@ -58,6 +58,63 @@ fn installed_comparator_triangle_and_leads_share_the_terminal_coordinate_system(
 }
 
 #[test]
+fn library_visits_discover_roots_and_held_drawings_without_caching_unselected_tables()
+-> std::io::Result<()> {
+    use std::{collections::BTreeMap, fs};
+    let root = std::env::temp_dir().join(format!("tiara-ddb-visit-{}", std::process::id()));
+    fs::create_dir(&root)?;
+    let migrated = root.join("migrated");
+    fs::create_dir(&migrated)?;
+    let files = [
+        root.join("Acme.Ddb"),
+        root.join("notes.txt"),
+        migrated.join("ACME.ddb"),
+        migrated.join("Logic.DDB"),
+    ];
+    for path in &files {
+        fs::write(path, [])?;
+    }
+    let folder = root.join("Directory.ddb");
+    fs::create_dir(&folder)?;
+    let mut symbols = SymbolLibrary::with_user_catalogue(Some(root.clone()), migrated.clone());
+    assert_eq!(symbols.library_names(), ["Acme", DEFAULT_LIBRARY, "Logic"]);
+    let generated = Symbol::Automatic(vec!["A".into(), "B".into()]);
+    let Some(drawing) = symbols.drawing_of(&generated) else {
+        return Err(std::io::Error::other("missing generated drawing"));
+    };
+    symbols.read.insert(
+        "buffers".into(),
+        BTreeMap::from([("42".into(), drawing.clone())]),
+    );
+    let mut other = drawing.clone();
+    other.designator = "Comparator".into();
+    symbols.read.insert(
+        "logic".into(),
+        BTreeMap::from([("42".into(), other.clone())]),
+    );
+    let mut visited = Vec::new();
+    symbols.visit_libraries(|name, table| {
+        visited.push(name.to_owned());
+        if name == "buffers" {
+            assert_eq!(table.get("42"), Some(&drawing));
+        } else if name == "Logic" {
+            assert_eq!(table.get("42"), Some(&other));
+        }
+    });
+    assert_eq!(visited, ["Acme", "buffers", DEFAULT_LIBRARY, "Logic"]);
+    assert!(!symbols.has_read(DEFAULT_LIBRARY));
+    assert!(!symbols.has_read("Acme"));
+    assert_eq!(symbols.cached_drawing_of(&generated), Some(&drawing));
+    for path in &files {
+        fs::remove_file(path)?;
+    }
+    fs::remove_dir(folder)?;
+    fs::remove_dir(migrated)?;
+    fs::remove_dir(root)?;
+    Ok(())
+}
+
+#[test]
 fn component_catalogue_and_ddb_libraries_have_separate_cache_identity() {
     let fixture = super::SymbolDrawing {
         designator: "Owned".into(),

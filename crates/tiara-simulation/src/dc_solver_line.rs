@@ -265,6 +265,19 @@ impl Waves {
         }
     }
 
+    // Let StepSpan keep its compensated uniform grid outside startup.
+    // During startup use the next real report or edge, not the artificial
+    // step ceiling, as the endpoint to refine towards.
+    pub(super) fn startup_boundary(&self, end: f64, maximum: Option<f64>) -> Result<f64, Error> {
+        if let Some(step) = maximum
+            && let Some(history) = &self.dispersion
+            && self.startup_limit(step) < step
+        {
+            return Ok(history.startup_boundary(end, step)?.0);
+        }
+        Ok(end)
+    }
+
     pub(super) fn limit(&self, at: f64, mut bound: f64, mut jump: bool) -> (f64, bool) {
         for (next, edge) in self.queues.iter().filter_map(|q| q.next_event(at)) {
             if coincident(next, bound) {

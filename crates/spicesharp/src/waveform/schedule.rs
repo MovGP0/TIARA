@@ -328,15 +328,7 @@ impl<'a> Transient<'_, 'a> {
             trial.launch_waveforms(sources)?;
             let limit = trial.startup_limit(max_step);
             let increment = if limit < max_step {
-                // A tiny last panel magnifies the interpolation error
-                // in the point derivative. Share the remaining interval
-                // evenly when two startup panels reach the report.
-                let remaining = until - start;
-                if remaining > limit && remaining < 2. * limit {
-                    remaining * 0.5
-                } else {
-                    limit
-                }
+                crate::rlgc::diffusion::report_step(start, until, limit)
             } else {
                 max_step - roundoff
             };

@@ -6,6 +6,20 @@ use crate::{Circuit, Complex64 as C, Element, Error, Point, Rlgc};
 use charge::Kernel;
 use std::{collections::VecDeque, sync::Arc};
 
+// The derivative at the report weights recent panels most heavily. Once
+// within two startup widths, halve the distance on successive calls down
+// to a quarter width. This adds at most three halvings for a nondecreasing
+// startup limit and avoids a final sliver from clipping a full step.
+pub const fn report_step(at: f64, until: f64, limit: f64) -> f64 {
+    let remaining = until - at;
+    let half = 0.5 * remaining;
+    if remaining > limit * 0.25 && half < limit && at + half > at {
+        half
+    } else {
+        limit
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Model {
     scale: f64,

@@ -266,7 +266,8 @@ fn held_charge_survives_singular_startup_and_companion_changes() -> Result<(), E
         if h.time() >= end {
             break;
         }
-        let t = (h.time() + h.startup_limit(max_step)).min(end);
+        let (t, corner, jump) = h.startup_boundary(end, max_step)?;
+        assert!(!corner && !jump);
         let slope = if k == 0 { 1. } else { 2. } / (t - h.time());
         let offset = (-slope).mul_add(charge, -previous);
         let p = build(Capacitor(C))?
@@ -361,6 +362,57 @@ fn rejects_stale_bias_incompatible_bindings_and_switch_holds() -> Result<(), Err
     assert!(h.accept(&point, false).is_err());
     assert!(model()?.with_dispersive_inputs(&h, TAU / 2.).is_err());
     Ok(())
+}
+
+#[test]
+fn startup_boundary_respects_arrivals_and_leaves_history_untouched() -> Result<(), Error> {
+    let circuit = || build(1., 0., RC, true);
+    let mut history = circuit()?
+        .dispersive_history(None)?
+        .ok_or(Error::NonFinite)?;
+    history.launch(circuit()?, &[])?;
+    let step = TAU / 128.;
+    let first = history.startup_limit(step);
+    let report = 1.5 * first;
+    let (trial, corner, jump) = history.startup_boundary(report, step)?;
+    assert_eq!(trial.to_bits(), (report * 0.5).to_bits());
+    assert!(!corner && !jump);
+    let (retry, _, _) = history.startup_boundary(first / 8., step)?;
+    assert_eq!(retry.to_bits(), (first / 8.).to_bits());
+    for (end, width) in [
+        (0., step),
+        (-1., step),
+        (f64::NAN, step),
+        (f64::INFINITY, step),
+        (T, 0.),
+        (T, -1.),
+        (T, f64::NAN),
+        (T, f64::INFINITY),
+    ] {
+        assert!(history.startup_boundary(end, width).is_err());
+    }
+    assert_eq!(history.time().to_bits(), 0_f64.to_bits());
+    // A discarded trial must not erase the pending corner. Intermediate
+    // steps must not report it before the actual propagation time.
+    let arrival = history.boundary(2. * T);
+    assert!(arrival.1 && arrival.2);
+    for _ in 0..256 {
+        let (time, corner, jump) = history.startup_boundary(2. * T, step)?;
+        assert!(time > history.time() && time <= arrival.0);
+        let point = self::step(&history, circuit()?, time)?;
+        history.accept(&point, corner)?;
+        if corner {
+            assert_eq!(time.to_bits(), arrival.0.to_bits());
+            assert!(jump);
+            assert!(history.startup_boundary(time, step).is_err());
+            assert!(history.startup_boundary(2. * T, f64::MIN_POSITIVE).is_err());
+            let (next, _, _) = history.startup_boundary(time.next_up(), step)?;
+            assert_eq!(next.to_bits(), time.next_up().to_bits());
+            return Ok(());
+        }
+        assert!(!jump);
+    }
+    Err(Error::NonFinite)
 }
 
 #[test]

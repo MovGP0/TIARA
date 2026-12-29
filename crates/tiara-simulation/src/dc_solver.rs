@@ -1884,17 +1884,15 @@ fn general_step(
         }
         let (candidate, discontinuity) = span.next(circuit, at, to, steps)?;
         let (mut bound, mut discontinuity) = history.waves.limit(at, candidate, discontinuity);
-        if let Some(maximum) = max_step {
-            let startup = history.waves.startup_limit(maximum);
-            if startup < maximum && at + startup < bound {
-                let remaining = bound - at;
-                bound = if remaining < 2. * startup {
-                    at.midpoint(bound)
-                } else {
-                    at + startup
-                };
-                discontinuity = false;
-            }
+        let endpoint = if discontinuity || bound < candidate {
+            bound
+        } else {
+            to
+        };
+        let startup = history.waves.startup_boundary(endpoint, max_step)?;
+        if startup < bound {
+            bound = startup;
+            discontinuity = false;
         }
         let (next, table) = if circuit.switches.is_empty() {
             (bound, integrate(circuit, history, at, bound)?)

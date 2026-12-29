@@ -289,12 +289,47 @@ impl DispersiveHistory {
     /// Maximum suggested step in seconds after a singular launch when
     /// other storage integrates the line current or voltage. Also apply
     /// [`Self::boundary`] to respect any finite propagation times.
+    /// With a known report or source edge, prefer [`Self::startup_boundary`].
     #[must_use]
     pub fn startup_limit(&self, max_step: f64) -> f64 {
         self.diffusion
             .values()
             .map(|line| line.startup_limit(self.time, max_step))
             .fold(max_step, f64::min)
+    }
+
+    /// Choose the next absolute time in seconds up to the report or source
+    /// edge at `until`. Use a fixed `max_step` in seconds throughout the sweep.
+    /// Recompute after each acceptance. Like [`Self::boundary`], the flags
+    /// identify a propagation corner and a jump at the returned time.
+    ///
+    /// During diffusion startup, shorten the final steps progressively to
+    /// resolve the instantaneous current or voltage at the endpoint.
+    /// The accepted time and line histories are unchanged.
+    ///
+    /// # Errors
+    /// Returns an error for a nonfinite or nonpositive step, a nonfinite
+    /// or nonfuture endpoint, or a step below the clock resolution.
+    pub fn startup_boundary(&self, until: f64, max_step: f64) -> Result<(f64, bool, bool), Error> {
+        if !until.is_finite() || until <= self.time || !max_step.is_finite() || max_step <= 0. {
+            return Err(invalid("invalid diffusion startup interval"));
+        }
+        let endpoint = self.boundary(until);
+        let limit = self.startup_limit(max_step);
+        let step = if limit < max_step {
+            diffusion::report_step(self.time, endpoint.0, limit)
+        } else {
+            max_step
+        };
+        let time = self.time + step;
+        if time <= self.time || endpoint.0 <= self.time {
+            return Err(invalid("diffusion startup time resolution"));
+        }
+        if time < endpoint.0 {
+            Ok((time, false, false))
+        } else {
+            Ok(endpoint)
+        }
     }
 
     /// Record the right limit without returning an instantaneous reading.

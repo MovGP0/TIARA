@@ -6,6 +6,9 @@ use spicesharp::{
 };
 use std::f64::consts::PI;
 
+#[path = "diffusion_edges/reporting.rs"]
+mod reporting;
+
 fn rc(r: f64, c: f64, length: f64) -> Rlgc {
     Rlgc {
         resistance: r,

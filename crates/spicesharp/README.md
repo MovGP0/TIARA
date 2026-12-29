@@ -426,10 +426,25 @@ fn main() -> Result<(), Error> {
 }
 ```
 
-With a capacitor, inductor or junction integrating the singular response,
-use `startup_limit(max_step)` before `boundary`. Recompute the limit
-from each accepted time, including after a shortened step. The startup
-window spans the shorter of one diffusion time and 1,024 maximum steps.
+With a capacitor, inductor or junction integrating a singular response,
+call `history.startup_boundary(until, max_step)?` before each trial.
+Pass the absolute time of the next report or earlier source edge in
+seconds. Keep the same maximum step throughout the sweep. The result
+is `(t, corner, jump)`, with the same propagation flags as `boundary`.
+Use `t - history.time()` for the companion step, pass `corner` to
+`accept` and handle any jump at `t`. A rejected trial leaves the
+accepted history unchanged.
+
+`startup_limit(max_step)` gives the raw suggested width. During graded
+startup, `startup_boundary` also halves the remaining distance once
+within two suggested widths, stopping the refinement at a quarter
+width. This improves the instantaneous current or voltage at a report.
+The [reporting test](tests/diffusion_edges/reporting.rs) compares
+2,048 samples with the analytical current on a regular grid and four
+nonuniform grids. Halving the maximum step from 1/512 to 1/1,024 s
+reduced the worst peak error across those grids from 73 to 50 µA.
+
+The startup window spans the shorter of one diffusion time and 1,024 maximum steps.
 Within it, the grid advances in equal increments of (elapsed time /
 window duration)^(2/9), subject to the step ceiling and a lower bound
 on the suggested width to limit the initial companion conductance.
@@ -440,6 +455,7 @@ at report times, the step ceiling or other boundaries. The [fine-grid
 tests](tests/diffusion_edges.rs) check charge and flux against spatial
 integrals of the cable modes and instantaneous readings against their
 time derivatives.
+
 For constant-impedance sections, bind their incoming waves too and record the outgoing pairs
 returned by `launch` in the corresponding queues. Clones can explore
 different trials. An accepted point or launch makes all earlier trials
@@ -468,10 +484,7 @@ exercise both ends, reversed pins, repeated jumps and retries from bias.
 This correction applies to capacitors and zero-series-resistance junctions
 on an unambiguous voltage path, and inductors crossing the current cutset.
 Parallel voltage paths and higher-order Gear history still use the ordinary
-storage equations. To avoid a very short last interval during startup, if
-the suggested width w is below the ceiling and the time remaining to a
-report is between w and 2w, try half the remaining time. Always respect
-earlier event boundaries and recalculate after accepting the step.
+storage equations.
 
 #### Switches on diffusive lines
 

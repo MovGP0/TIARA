@@ -15,6 +15,24 @@ pub(super) fn scalar_offset(version: u16, header: &[u8]) -> Option<usize> {
     Some(header.len() - layout.remaining.len())
 }
 
+/// Revision 0x42 adder and multiplier records have one state byte per
+/// scalar. The common header reader already stepped past the first one.
+pub(super) fn control_scalars<const N: usize>(version: u16, body: &[u8]) -> Option<[f64; N]> {
+    if version != 0x42 {
+        return None;
+    }
+    let start = scalar_offset(version, body)?.checked_sub(1)?;
+    let mut fields = &body[start..];
+    let mut values = [0.0; N];
+    for (index, value) in values.iter_mut().enumerate() {
+        let bytes = fields.strip_prefix(&[u8::from(index == 0)])?;
+        let (scalar, _, rest) = NominalValue::read_scalar(version, bytes, false)?;
+        *value = scalar.number;
+        fields = rest;
+    }
+    fields.is_empty().then_some(values)
+}
+
 /// The byte loaded into component field 0xAC is set by the native Deactivate action.
 pub(super) fn inactive(version: u16, header: &[u8]) -> bool {
     version >= 0x47 && property_header(version, header).is_some_and(|layout| layout.inactive)

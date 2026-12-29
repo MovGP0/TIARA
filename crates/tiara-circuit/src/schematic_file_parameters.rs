@@ -38,6 +38,7 @@ pub(super) fn tag_supported(tag: u16) -> bool {
             || matches!(
                 tag,
                 super::potentiometer::TAG
+                    | super::adder::TAG
                     | super::multiplier::TAG
                     | 0x0229
                     | 0x022d

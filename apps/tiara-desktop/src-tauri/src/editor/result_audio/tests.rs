@@ -86,6 +86,77 @@ fn check_pcm(bytes: &[u8], channels: u16, expected: &[i16]) {
 }
 
 #[test]
+fn native_stereo_products_and_sums_reach_the_correct_pcm_channels() -> Result<(), String> {
+    use tiara_circuit::spice_netlist::Netlist;
+    use tiara_simulation::dc_solver;
+    // Two constant inputs and two independent controls. Reverse both
+    // controls halfway through to expose channel or sign swaps.
+    let step = f64::from(RATE).recip();
+    let mut lines = Vec::from(
+        [
+            "V1 a 0 0.375",
+            "V2 b 0 -0.125",
+            "B1 u1 0 V=1*V(b)*V(c)",
+            "B2 u2 0 V=1*V(a)*V(d)",
+            "B4 u4 0 V=1*V(b)*V(d)",
+            "B5 u5 0 V=1*V(a)*V(c)",
+            "E3a s3 0 u1 0 1",
+            "E3 left s3 u2 0 1",
+            "E6a s6 0 u4 0 1",
+            "E6 right s6 u5 0 1",
+            "Rleft left 0 1e6",
+            "Rright right 0 1e6",
+        ]
+        .map(str::to_owned),
+    );
+    for (name, node, first, second) in [("V3", "c", -1, 1), ("V4", "d", 1, -1)] {
+        lines.push(format!(
+            "{name} {node} 0 PWL(0 {first} {step:e} {first} {:e} {second})",
+            step * 2.0
+        ));
+    }
+    for node in ["a", "b", "c", "d", "u1", "u2", "u4", "u5"] {
+        let resistance = if node.len() == 1 { 5000 } else { 100_000 };
+        lines.push(format!("R{node} {node} 0 {resistance}"));
+    }
+    let solved = dc_solver::transient(
+        &Netlist {
+            lines,
+            ..Netlist::default()
+        },
+        step,
+        step * 2.0,
+    )
+    .map_err(|why| why.to_string())?;
+    let left = solved.column("V(left)").ok_or("Missing left output")?;
+    let right = solved.column("V(right)").ok_or("Missing right output")?;
+    let mut result = run();
+    result.table.columns.truncate(4);
+    result.table.rows = solved
+        .rows
+        .iter()
+        .enumerate()
+        .map(|(i, row)| vec![row[0], 0.0, left[i], right[i]])
+        .collect();
+    let outputs = [SpeakerChannel::Left, SpeakerChannel::Right].map(|channel| SpeakerOutput {
+        channel,
+        voltage: VoltageOutput {
+            name: "speaker".into(),
+            node: "1".into(),
+            reference: "0".into(),
+        },
+    });
+    result.speaker_audio = Some(SpeakerAudio::transient(2, &outputs));
+    let mut editor = Editor::default();
+    editor.result_pages.publish(result)?;
+    let bytes = editor
+        .prepare_result_audio("audio", Some("initial"), 0, Some(&[3, 2]))?
+        .encode()?;
+    check_pcm(&bytes, 2, &[16384, -16384, -16384, 16384]);
+    Ok(())
+}
+
+#[test]
 fn result_audio_uses_only_pcm_grid_points_already_reached() -> Result<(), String> {
     let mut editor = Editor::default();
     let mut result = run();

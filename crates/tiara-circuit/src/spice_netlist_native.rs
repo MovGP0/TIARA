@@ -146,8 +146,11 @@ pub(super) fn append(
     if matches!(class, INITIAL_CONDITION_1_TAG | NODESET_1_TAG) {
         return append_startup_voltage(class, part, nets, numbers, lines, environment);
     }
-    if class == crate::schematic_file::multiplier::TAG {
-        return append_multiplier(part, nets, numbers, names, lines)
+    if matches!(
+        class,
+        crate::schematic_file::adder::TAG | crate::schematic_file::multiplier::TAG
+    ) {
+        return append_arithmetic(class, part, nets, numbers, names, lines)
             .map_err(|why| format!("{}: {why}", part.label));
     }
     let (kind, name) = environment.element(class, part)?;
@@ -319,53 +322,74 @@ struct Losses {
     series: Option<LossResistor>,
 }
 
-fn append_multiplier(
+fn append_arithmetic(
+    class: u16,
     part: &Part,
     nets: &[Net],
     numbers: &BTreeMap<u32, String>,
     names: &mut BTreeSet<String>,
     lines: &mut Vec<String>,
 ) -> Result<(), &'static str> {
-    let Some(model) = &part.native_linear_model else {
-        return Err("its native multiplier record is unavailable");
+    use crate::schematic_file::{adder, multiplier};
+    let model = part
+        .native_linear_model
+        .as_ref()
+        .ok_or("its native arithmetic record is unavailable")?
+        .as_ref()
+        .map_err(|why| *why)?;
+    let (designator, prefix, resistance, gain) = match (class, model) {
+        (adder::TAG, NativeLinearModel::Adder(m)) => ('E', "ADD", m.resistance, m.gain),
+        (multiplier::TAG, NativeLinearModel::Multiplier(m)) => ('B', "X", m.resistance, m.gain),
+        _ => return Err("its model does not match the native arithmetic class"),
     };
-    let NativeLinearModel::Multiplier(model) = model.as_ref().map_err(|why| *why)? else {
-        return Err("its native multiplier model is unavailable");
-    };
-    let class = crate::schematic_file::multiplier::TAG;
     if crate::symbol_library::native_fallback(class).is_none_or(|d| d.pins != part.pins) {
-        return Err("the multiplier needs three verified terminals");
+        return Err("the arithmetic block needs three verified terminals");
     }
     if part
         .pin_places()
         .iter()
         .any(|(_, at)| nets.iter().any(|net| net.is_a_bus && net.holds(*at)))
     {
-        return Err("a multiplier terminal connects to a bus");
+        return Err("an arithmetic terminal connects to a bus");
     }
     let (nodes, _) = nodes_of(part, nets, numbers);
     let [a, b, out] = nodes.as_slice() else {
-        return Err("a multiplier terminal joins nothing");
+        return Err("an arithmetic terminal joins nothing");
     };
     if out == "0" {
-        return Err("the multiplier output is grounded");
+        return Err("the arithmetic output is grounded");
     }
-    let name = reference(part, 'B');
+    let id = part.id.number();
+    let name = reference(part, designator);
+    let key = name.to_ascii_uppercase();
+    let stage = format!("E_TIARA_ADD_{id}");
     let loads = [
-        format!("R_TIARA_X1_{}", part.id.number()),
-        format!("R_TIARA_X2_{}", part.id.number()),
+        format!("R_TIARA_{prefix}1_{id}"),
+        format!("R_TIARA_{prefix}2_{id}"),
     ];
-    if names.contains(&name.to_ascii_uppercase()) || loads.iter().any(|r| names.contains(r)) {
-        return Err("a multiplier SPICE component name is already in use");
+    if names.contains(&key)
+        || loads.iter().any(|r| names.contains(r))
+        || (class == adder::TAG && (key == stage || names.contains(&stage)))
+    {
+        return Err("an arithmetic SPICE component name is already in use");
     }
     for (node, resistor) in [a, b].into_iter().zip(loads) {
         if node != "0" {
-            lines.push(format!("{resistor} {node} 0 {:e}", model.resistance));
+            lines.push(format!("{resistor} {node} 0 {resistance:e}"));
             names.insert(resistor);
         }
     }
-    names.insert(name.to_ascii_uppercase());
-    lines.push(format!("{name} {out} 0 V={:e}*V({a})*V({b})", model.gain));
+    names.insert(key);
+    if class == adder::TAG {
+        // The summing junction is a virtual ground. Two series VCVSs
+        // reproduce the positive output Rv/Rin * (Va + Vb) at any load.
+        let mid = format!("tiara_add_{id}");
+        lines.push(format!("{stage} {mid} 0 {a} 0 {gain:e}"));
+        lines.push(format!("{name} {out} {mid} {b} 0 {gain:e}"));
+        names.insert(stage);
+    } else {
+        lines.push(format!("{name} {out} 0 V={gain:e}*V({a})*V({b})"));
+    }
     Ok(())
 }
 

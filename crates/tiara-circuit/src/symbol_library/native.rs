@@ -187,6 +187,27 @@ fn multiplier() -> SymbolDrawing {
     )
 }
 
+// The two positive inputs are interchangeable. The local left and bottom
+// contacts feed the sum at the right contact in the unrotated v0x42 records.
+fn adder() -> SymbolDrawing {
+    drawing(
+        "Adder",
+        vec![
+            line(0, 16, 6, 16),
+            line(16, 26, 16, 32),
+            circle(16, 16, 10),
+            line(11, 16, 21, 16),
+            line(16, 11, 16, 21),
+            line(26, 16, 32, 16),
+        ],
+        &[
+            ("1", 0, 16, Facing::Left),
+            ("2", 16, 32, Facing::Down),
+            ("3", 32, 16, Facing::Right),
+        ],
+    )
+}
+
 /// A fallback for a verified native class only. Numbered library devices
 /// and user catalogue entries retain their own identities and pin mappings.
 #[must_use]
@@ -265,13 +286,9 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
             ],
         )
     });
-    static MULTIPLIER: LazyLock<SymbolDrawing> = LazyLock::new(multiplier);
     static TAP: LazyLock<SymbolDrawing> = LazyLock::new(voltage_tap);
     static SPEAKER: LazyLock<SymbolDrawing> = LazyLock::new(speaker);
-    if tag == crate::schematic_file::multiplier::TAG {
-        return Some(&MULTIPLIER);
-    }
-    if let Some(symbol) = digital(tag) {
+    if let Some(symbol) = arithmetic(tag).or_else(|| digital(tag)) {
         return Some(symbol);
     }
     Some(match crate::stock_components::kind_for_native_tag(tag)? {
@@ -289,6 +306,16 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
         "VoltageTap" => &TAP,
         _ => return None,
     })
+}
+
+fn arithmetic(tag: u16) -> Option<&'static SymbolDrawing> {
+    static MULTIPLIER: LazyLock<SymbolDrawing> = LazyLock::new(multiplier);
+    static ADDER: LazyLock<SymbolDrawing> = LazyLock::new(adder);
+    match tag {
+        crate::schematic_file::multiplier::TAG => Some(&MULTIPLIER),
+        crate::schematic_file::adder::TAG => Some(&ADDER),
+        _ => None,
+    }
 }
 
 // The two-input native gates share pin geometry. Draw IEC function marks

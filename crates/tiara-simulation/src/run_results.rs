@@ -112,7 +112,9 @@ pub fn append_transient_excitation(
         let Some(kind @ (b'V' | b'I')) = name.as_bytes().first().map(u8::to_ascii_uppercase) else {
             continue;
         };
-        if !independent_source::has_time_waveform(values) {
+        if netlist.hidden_excitations.contains(*name)
+            || !independent_source::has_time_waveform(values)
+        {
             continue;
         }
         let column = format!("Excitation {}({name})", char::from(kind));

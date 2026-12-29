@@ -57,6 +57,7 @@ pub struct Model {
     resistance: Option<[u8; 8]>,
     signal: Option<Arc<SignalEnvelope>>,
     analysis_input: bool,
+    pub(crate) display_signal: bool,
     fault: ComponentFault,
 }
 
@@ -320,6 +321,14 @@ pub(super) fn read_model(tag: u16, version: u16, header: &[u8]) -> Result<Model,
     } else {
         (None, tail)
     };
+    // The revision 0x42 Laplace voltage step has a 14-byte zero suffix.
+    // Its extra byte has no verified meaning. Accept only the observed
+    // suffix and leave all of its bytes in the original component record.
+    let tail = if tag == 0x0211 && version == 0x42 && tail == [0; 14] {
+        &tail[..13]
+    } else {
+        tail
+    };
     let (resistance, tail) = if generator && version < 0x34 {
         // The pre-0x34 reader initializes generator property 2 from defaults.
         (None, tail)
@@ -334,15 +343,19 @@ pub(super) fn read_model(tag: u16, version: u16, header: &[u8]) -> Result<Model,
     if io > 1 {
         return Err("its I/O mode is unsupported");
     }
-    // FUN_01cf7770 initializes an extra generator property through 0x44.
-    // For later versions accept only its verified zero state.
-    if generator && version >= 0x45 {
-        let (extra, rest) = tail.split_at_checked(2).ok_or(layout)?;
-        if extra != [0, 0] {
-            return Err("its extended generator setting is unsupported");
+    // Property 5 controls the excitation trace, independently of I/O
+    // selection and the actual source card (FUN_017d0b70, FUN_017d0c90).
+    let display_signal = if generator && version >= 0x45 {
+        let value = after_state(version, tail, "its Display signal state is unsupported")?;
+        let (&hidden, rest) = value.split_first().ok_or(layout)?;
+        if hidden > 1 {
+            return Err("its Display signal value is unsupported");
         }
         tail = rest;
-    }
+        hidden == 0
+    } else {
+        true
+    };
     let fault = after_state(
         version,
         tail,
@@ -357,6 +370,7 @@ pub(super) fn read_model(tag: u16, version: u16, header: &[u8]) -> Result<Model,
         signal,
         // The component's Input property is zero in FUN_017c5f00.
         analysis_input: io == 0,
+        display_signal,
         fault: ComponentFault::try_from(mode)?,
     })
 }

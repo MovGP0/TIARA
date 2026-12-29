@@ -654,11 +654,8 @@ fn native_generator_invalid_signal_and_fault_are_reported_separately() {
 
     for (at, value, reason) in [
         (signal_at, 0xff, "waveform code is unsupported"),
-        (
-            body.len() - 3,
-            1,
-            "extended generator setting is unsupported",
-        ),
+        (body.len() - 4, 2, "Display signal state is unsupported"),
+        (body.len() - 3, 2, "Display signal value is unsupported"),
         (body.len() - 2, 2, "fault parameter state is unsupported"),
         (body.len() - 1, 3, "component fault state is unsupported"),
         (body.len() - 1, 0x10, "component fault state is unsupported"),
@@ -717,6 +714,91 @@ fn source_fault_modes_are_independent_of_input_selection_and_revision() {
 }
 
 #[test]
+fn display_signal_follows_the_generated_source_reference_without_changing_the_deck() {
+    use crate::spice_netlist::{Analysis, native_transient};
+    use crate::symbol_library::SymbolLibrary;
+    let compile = |hidden| {
+        let mut container = decode_container(&example("analog/step.tsc")).unwrap();
+        let record = container
+            .records
+            .iter_mut()
+            .find(|r| r.tag == 0x0211)
+            .unwrap();
+        let index = record.data.len() - 3;
+        record.data[index] = u8::from(hidden);
+        let bytes = encode_container(&container).unwrap();
+        let doc =
+            crate::schematic_file::read_bytes_with_symbols(&bytes, &mut SymbolLibrary::default())
+                .unwrap();
+        assert_eq!(checked::encode(&doc).unwrap().0, bytes);
+        native_transient(
+            &doc,
+            "step",
+            Analysis::Transient {
+                step: "1u".into(),
+                stop: "20u".into(),
+                start: "0".into(),
+            },
+        )
+        .unwrap()
+    };
+    let shown = compile(false);
+    let hidden = compile(true);
+    assert!(shown.hidden_excitations.is_empty());
+    assert_eq!(hidden.hidden_excitations.len(), 1);
+    let name = hidden.hidden_excitations.first().unwrap();
+    assert!(name.starts_with('V'));
+    assert!(
+        hidden
+            .lines
+            .iter()
+            .any(|line| line.starts_with(&format!("{name} ")))
+    );
+    assert_eq!(shown.lines, hidden.lines);
+    assert_eq!(shown.to_text(), hidden.to_text());
+}
+
+#[test]
+fn display_signal_in_original_noise_and_laplace_examples_round_trips() {
+    let Some(root) = std::env::var_os("TIARA_EXAMPLES") else {
+        return;
+    };
+    for (name, label, expected) in [
+        (
+            "Noise analysis/Relaxation Oscillator Noise.TSC",
+            "In1",
+            false,
+        ),
+        (
+            "Noise analysis/Relaxation Oscillator Noise.TSC",
+            "In2",
+            false,
+        ),
+        ("Laplace/Laplace RLC.TSC", "VG1", true),
+    ] {
+        let bytes = std::fs::read(Path::new(&root).join(name)).unwrap();
+        let doc = decode(&bytes).unwrap();
+        let part = doc.parts().iter().find(|p| p.label == label).unwrap();
+        let Some(Ok(NativeLinearModel::Generator(model))) = &part.native_linear_model else {
+            panic!(
+                "Missing generator model for {label}: {:?}",
+                part.native_linear_model
+            );
+        };
+        assert_eq!(model.display_signal, expected);
+        if label == "VG1" {
+            let GeneratorWaveform::UnitStep { amplitude, shift } =
+                model.waveform(&Bindings::default()).unwrap()
+            else {
+                panic!("Expected Laplace step");
+            };
+            assert!((amplitude - 1.0).abs() < f64::EPSILON && shift.abs() < f64::EPSILON);
+        }
+        assert_eq!(checked::encode(&doc).unwrap().0, bytes);
+    }
+}
+
+#[test]
 fn revision_45_generator_signal_and_bias_edits_preserve_the_final_fault() {
     let mut container = decode_container(&example("analog/filter.tsc")).unwrap();
     let (index, record) = container
@@ -729,7 +811,7 @@ fn revision_45_generator_signal_and_bias_edits_preserve_the_final_fault() {
     // Revision 0x45 inserts an extra state and value just before the fault.
     record.version = 0x45;
     let at = record.data.len() - 2;
-    record.data.splice(at.., [0, 0, 1, 2]);
+    record.data.splice(at.., [0, 1, 1, 2]);
     let original = encode_container(&container).unwrap();
     let mut sheet = Sheet::holding(decode(&original).unwrap());
     assert_eq!(checked::encode(sheet.document()).unwrap().0, original);
@@ -765,6 +847,7 @@ fn revision_45_generator_signal_and_bias_edits_preserve_the_final_fault() {
         panic!("expected voltage generator model");
     };
     assert_eq!(model.fault(), ComponentFault::Short);
+    assert!(!model.display_signal);
 }
 
 #[test]

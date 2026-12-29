@@ -117,6 +117,9 @@ impl Prepared {
                 let Some(name) = line.split_whitespace().next() else {
                     continue;
                 };
+                if deck.hidden_excitations.contains(name) {
+                    continue;
+                }
                 if let Some(kind @ (b'V' | b'I')) =
                     name.as_bytes().first().map(u8::to_ascii_uppercase)
                 {

@@ -83,6 +83,28 @@ fn a_frequency_sweep_reads_the_same_way_as_a_transient() {
 }
 
 #[test]
+fn hidden_excitations_still_drive_the_solve_and_need_no_external_columns() {
+    let deck = Netlist {
+        lines: vec![
+            "I_Hidden 0 out PWL(0 1m 2u 3m)".into(),
+            "R1 out 0 1k".into(),
+            "V_Visible drive 0 PWL(0 0 2u 4)".into(),
+        ],
+        hidden_excitations: ["I_Hidden".to_owned()].into(),
+        ..Netlist::default()
+    };
+    let result = crate::dc_solver::transient(&deck, 1e-6, 2e-6).unwrap();
+    assert!((result.column("V(out)").unwrap()[2] - 3.0).abs() < 1e-10);
+    for initial in [Some(TransientInitialState::Zero), None] {
+        let mut table = result.clone();
+        append_transient_excitation(&deck, &mut table, initial).unwrap();
+        assert_eq!(table.columns.len(), result.columns.len() + 1);
+        assert_eq!(table.columns.last().unwrap(), "Excitation V(V_Visible)");
+        assert!((table.rows[2].last().unwrap() - 4.0).abs() < 1e-10);
+    }
+}
+
+#[test]
 fn transient_excitation_samples_current_at_its_dc_bias_then_its_pwl_values() {
     let deck = Netlist {
         lines: vec![

@@ -211,6 +211,44 @@ mod tests {
     }
 
     #[test]
+    fn native_adder_sums_loaded_inputs_in_dc_ac_and_transient() {
+        // The circuit reader tests check these first four cards for U9.
+        // Unequal source resistances distinguish each load from the feedback
+        // resistor. The output load must not change the closed-loop gain.
+        let make = |source| {
+            deck(&[
+                "R_TIARA_ADD1_1 1 0 4e3",
+                "R_TIARA_ADD2_1 2 0 4e3",
+                "E_TIARA_ADD_1 tiara_add_1 0 1 0 2.5e0",
+                "E_U9 3 tiara_add_1 2 0 2.5e0",
+                source,
+                "R1 a 1 1k",
+                "V2 b 0 DC -2 AC 6",
+                "R2 b 2 4k",
+                "Rload 3 0 100",
+            ])
+        };
+        let output = |a: f64, b: f64| {
+            let current_a = a / (1000.0 + 4000.0);
+            let current_b = b / (4000.0 + 4000.0);
+            (current_a + current_b) * 10_000.0
+        };
+        let circuit = make("V1 a 0 DC 3 AC 2");
+        let bias = dc_solver::operating_point(&circuit).unwrap();
+        assert!((bias.column("V(3)").unwrap()[0] - output(3.0, -2.0)).abs() < 1e-10);
+        let ac = crate::ac_solver::ac_nodal(&circuit, 1000.0).unwrap();
+        assert!((ac.column("V(3)").unwrap()[0] - output(2.0, 6.0)).abs() < 1e-10);
+        let driven = make("V1 a 0 PWL(0 -1 1m 3)");
+        let time = dc_solver::transient(&driven, 0.00025, 0.001).unwrap();
+        let values = time.column("V(3)").unwrap();
+        assert!(values.len() >= 5);
+        for (row, value) in time.rows.iter().zip(values) {
+            let input = 4000.0_f64.mul_add(row[0], -1.0);
+            assert!((value - output(input, -2.0)).abs() < 1e-8, "{row:?}");
+        }
+    }
+
+    #[test]
     fn vcvs_tracks_source_sweep_and_time_varying_excitation() {
         let circuit = deck(&["E1 out 0 p n 2.5", "V1 p 0 1", "V2 n 0 2", "R1 out 0 1k"]);
         let sweep = dc_solver::dc_sweep(&circuit, "V1", 0., 4., 1.).unwrap();

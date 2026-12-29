@@ -43,6 +43,42 @@ fn pin(part: &Part, name: &str) -> Point {
         .1
 }
 
+#[test]
+fn native_adder_terminals_in_the_cascade_and_stereo_examples() {
+    for (path, count) in [
+        ("Analog Control/IDADDER.TSC", 3),
+        ("WAV file examples/Stereo Field Rotating Effect.TSC", 2),
+    ] {
+        let Some(doc) = example(path) else { return };
+        let deck = tiara_circuit::spice_netlist::of(&doc, "Adder terminals");
+        let adders: Vec<_> = doc
+            .parts()
+            .iter()
+            .filter(|p| doc.native_component_class(p.id) == Some(0x044e))
+            .collect();
+        assert_eq!(adders.len(), count);
+        for adder in adders {
+            let id = adder.id.number();
+            let node = |terminal| node_at(&doc, pin(adder, terminal)).unwrap();
+            let [a, b, out] = ["1", "2", "3"].map(node);
+            assert_ne!(a, b);
+            assert_ne!(out, "0");
+            let stage = format!("E_TIARA_ADD_{id} tiara_add_{id} 0 {a} 0 1e0");
+            assert!(
+                deck.lines.contains(&stage),
+                "{path}: {stage} {:?}",
+                deck.wanting
+            );
+            let output = format!(" {out} tiara_add_{id} {b} 0 1e0");
+            assert!(
+                deck.lines
+                    .iter()
+                    .any(|line| line.starts_with('E') && line.ends_with(&output))
+            );
+        }
+    }
+}
+
 fn ac_request(frequency: f64) -> Analysis {
     Analysis::Ac {
         sweep: Sweep::Linear,

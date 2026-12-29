@@ -17,14 +17,17 @@ fn excitation_column(result: &AnalysisRun) -> Result<usize, String> {
 }
 
 #[test]
-fn native_stereo_example_keeps_the_saved_speaker_channel_assignments() -> Result<(), String> {
+fn native_stereo_example_routes_the_four_products_to_the_saved_speaker_channels()
+-> Result<(), String> {
     use tiara_circuit::spice_netlist::{SpeakerChannel, speaker_outputs};
 
-    let Some(installation) = std::env::var_os("TIARA_TINA_HOME") else {
+    let Some(directory) = std::env::var_os("TIARA_EXAMPLES")
+        .map(std::path::PathBuf::from)
+        .or_else(|| std::env::var_os("TIARA_TINA_HOME").map(|p| Path::new(&p).join("Examples")))
+    else {
         return Ok(());
     };
-    let path = Path::new(&installation)
-        .join("Examples/WAV file examples/Stereo Field Rotating Effect.TSC");
+    let path = directory.join("WAV file examples/Stereo Field Rotating Effect.TSC");
     let mut editor = Editor::default();
     editor.open(&path)?;
     let speakers = speaker_outputs(editor.sheet.document())?;
@@ -38,6 +41,48 @@ fn native_stereo_example_keeps_the_saved_speaker_channel_assignments() -> Result
             ("SP2", SpeakerChannel::Left),
             ("SP1:", SpeakerChannel::Right)
         ]
+    );
+    let settings = editor.native_transient_settings()?;
+    let result = super::run(&mut editor, super::AnalysisRequest::Transient { settings })?;
+    assert_eq!(result.engine, "Built-in solver");
+    let index = |name: &str| {
+        result
+            .table
+            .columns
+            .iter()
+            .position(|label| label == name)
+            .ok_or_else(|| format!("Missing {name} in {:?}", result.table.columns))
+    };
+    let [vg1, vg2, vg3, vg4] =
+        ["VG1", "VG2", "VG3", "VG4"].map(|name| index(&format!("Excitation V({name})")));
+    let (vg1, vg2, vg3, vg4) = (vg1?, vg2?, vg3?, vg4?);
+    let left = index("SP2")?;
+    let right = index("SP1:")?;
+    let mut peak = 0.0_f64;
+    for row in &result.table.rows {
+        // The two products feeding each summer are read directly from the
+        // four independent drives, including the initial operating point.
+        let expected_left = row[vg2].mul_add(row[vg3], row[vg1] * row[vg4]);
+        let expected_right = row[vg2].mul_add(row[vg4], row[vg1] * row[vg3]);
+        assert!(
+            (row[left] - expected_left).abs() < 1e-8,
+            "SP2 at {}",
+            row[0]
+        );
+        assert!(
+            (row[right] - expected_right).abs() < 1e-8,
+            "SP1 at {}",
+            row[0]
+        );
+        peak = peak.max((expected_left - expected_right).abs());
+    }
+    assert!(peak > 1e-4);
+    assert!(
+        result
+            .table
+            .rows
+            .last()
+            .is_some_and(|row| (row[0] - 5.0).abs() < 1e-8)
     );
     Ok(())
 }

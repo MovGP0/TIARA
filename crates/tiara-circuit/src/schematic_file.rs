@@ -24,10 +24,15 @@ use crate::schematic_document::{Document, Id, Note, Part, Point, Rotation, Sheet
 mod ac_transfer;
 #[path = "schematic_file_ac_views.rs"]
 mod ac_views;
+#[path = "schematic_file_adder.rs"]
+pub(crate) mod adder;
 #[path = "schematic_file_round_trip.rs"]
 mod checked;
 #[path = "schematic_file_clipboard.rs"]
 mod clipboard;
+#[cfg(test)]
+#[path = "schematic_file_control_tests.rs"]
+mod control_tests;
 #[path = "schematic_file_digital.rs"]
 pub mod digital;
 #[path = "schematic_file_digital_create.rs"]
@@ -136,6 +141,7 @@ pub(crate) enum NativeLinearModel {
     Generator(sources::Model),
     Speaker(speaker::Model),
     Multiplier(multiplier::Model),
+    Adder(adder::Model),
 }
 
 /// What a circuit is called, without the dot.
@@ -800,6 +806,7 @@ fn load_component_record(
         || sources::is_source(record.tag)
         || record.tag == speaker::TAG
         || record.tag == multiplier::TAG
+        || record.tag == adder::TAG
         || initial_condition::is_single_node_voltage(record.tag)
     {
         let body = body.ok_or(Error::UnsupportedComponentHeader(
@@ -897,6 +904,8 @@ fn read_native_properties(
         speaker::read_model(version, body).map(NativeLinearModel::Speaker)
     } else if tag == multiplier::TAG {
         multiplier::read(version, body).map(NativeLinearModel::Multiplier)
+    } else if tag == adder::TAG {
+        adder::read(version, body).map(NativeLinearModel::Adder)
     } else if initial_condition::is_single_node_voltage(tag) {
         initial_condition::read_model(tag, version, body).map(NativeLinearModel::InitialVoltage)
     } else {
@@ -984,6 +993,7 @@ fn has_component_body_pose(tag: u16, version: u16, body: &[u8]) -> bool {
         tag,
         crate::stock_components::VOLTMETER_TAG
             | multiplier::TAG
+            | adder::TAG
             | crate::stock_components::VOLTAGE_TAP_TAG
             | crate::stock_components::CURRENT_ARROW_TAG
             | crate::stock_components::OP_AMP_TAG
@@ -1044,6 +1054,9 @@ pub(crate) fn supports_package(tag: u16, kind: &str) -> bool {
 }
 
 fn component_kind(tag: u16, label: &str) -> String {
+    if tag == adder::TAG {
+        return "Adder".into();
+    }
     if tag == multiplier::TAG {
         return "Multiplier".into();
     }

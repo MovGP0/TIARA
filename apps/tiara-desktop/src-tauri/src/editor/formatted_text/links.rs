@@ -53,9 +53,19 @@ impl Editor {
         if owner != self.interactive_owner() {
             return Err("The circuit or scope changed. Select the hyperlink again.".into());
         }
-        let note = self
-            .sheet
-            .document()
+        let document = self.sheet.document();
+        if let Some(picture) = document
+            .pictures()
+            .iter()
+            .find(|picture| picture.id.number() == id)
+        {
+            let link = super::super::schematic_pictures::picture_action_link(picture);
+            if link.as_deref() != Some(destination) {
+                return Err("The picture link changed. Select it again.".into());
+            }
+            return picture_url(destination).map(SchematicLink::Web);
+        }
+        let note = document
             .notes()
             .iter()
             .find(|note| note.id.number() == id && note.text_format == TextFormat::Tina)
@@ -71,6 +81,29 @@ impl Editor {
     }
 }
 
+// A picture's action is a web link only. Do not interpret file paths, shell
+// actions, substitutions or formatted text's analysis commands as links.
+fn picture_url(destination: &str) -> Result<Url, String> {
+    let target = destination.trim();
+    if destination.chars().any(char::is_control) || target.contains(char::is_whitespace) {
+        return Err("The web address in this picture is invalid.".into());
+    }
+    // Older drawings also store www addresses without an HTTP scheme.
+    if target
+        .get(..4)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("www."))
+    {
+        let url = browser_url(&format!("http://{target}"))?;
+        if url.domain().is_some_and(|domain| {
+            domain.split('.').count() >= 3 && domain.split('.').all(|label| !label.is_empty())
+        }) {
+            return Ok(url);
+        }
+        return Err("The web address in this picture is invalid.".into());
+    }
+    browser_url(target)
+}
+
 fn browser_url(destination: &str) -> Result<Url, String> {
     let target = destination.trim();
     let (scheme, address) = target
@@ -84,6 +117,12 @@ fn browser_url(destination: &str) -> Result<Url, String> {
         .strip_prefix("//")
         .or_else(|| address.strip_prefix(r"\\"))
         .filter(|address| !address.starts_with(['/', '\\']) && !address.contains('\\'))
+        .filter(|address| {
+            !address
+                .split(['/', '?', '#'])
+                .next()
+                .is_some_and(|host| host.contains('@'))
+        })
         .ok_or("The web address in this hyperlink is invalid.")?;
     let url = Url::parse(&format!("{scheme}://{address}"))
         .map_err(|_| "The web address in this hyperlink is invalid.")?;
@@ -99,6 +138,41 @@ mod tests {
 
     use super::*;
     use crate::TextInsertionAction;
+
+    #[test]
+    fn picture_links_accept_only_web_destinations() -> Result<(), String> {
+        for (target, url) in [
+            (
+                " WWW.example.org/manual?q=x#p ",
+                "http://www.example.org/manual?q=x#p",
+            ),
+            (r"http:\\example.org", "http://example.org/"),
+            ("HTTPS://example.org/a%20b", "https://example.org/a%20b"),
+        ] {
+            assert_eq!(picture_url(target)?.as_str(), url);
+        }
+        for target in [
+            "",
+            "relative.tsc",
+            r"C:\test.exe",
+            r"\\server\share",
+            "file:///test",
+            "ftp://example.org",
+            "$HOME",
+            "javascript:alert(0)",
+            "tdl://analysis.tr",
+            "www.",
+            "www..org",
+            "https://@example.org",
+            "https://user:secret@example.org",
+            "https://ex\nample.org",
+            "https://example.org foo",
+            "https:///example.org",
+        ] {
+            assert!(picture_url(target).is_err(), "{target}");
+        }
+        Ok(())
+    }
 
     #[test]
     fn schematic_links_use_the_live_note_and_preserve_legacy_source() -> Result<(), String> {

@@ -200,6 +200,7 @@ export interface SheetPicture
   border: string | null;
   background: string | null;
   media: "gif" | "metafile" | null;
+  actionLink?: string;
 }
 export interface SelectionPlacementPreview extends Pick<Snapshot, "parts" | "wires" | "shapes" | "notes" | "pictures" | "titleBlocks" | "symbols" | "formattedNotes" | "virtualLabels">
 {

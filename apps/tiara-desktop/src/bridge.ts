@@ -214,6 +214,9 @@ export async function exportSpice(session: string, options: SpiceExportOptions, 
   finally { active = false; stop(); }
 }
 
+export async function readSchematicLock(): Promise<boolean> { return requireNative("schematic_locked"); }
+export async function toggleSchematicLock(): Promise<boolean> { return requireNative("toggle_schematic_lock"); }
+
 export async function readAutoWire(): Promise<boolean>
 {
   return requireNative("auto_wire");

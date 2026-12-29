@@ -81,7 +81,7 @@ test("the workbench renders native picture previews in sheet order and scopes th
   expect(await requests()).toContain("document-2:[]:4");
 });
 
-test("placed pictures can be selected, dragged and edited through Picture Properties", async ({ page }) =>
+test("picture properties, selection and dragging keep links inert until an explicit double-click", async ({ page }) =>
 {
   await mockTauri(page, (empty) =>
   {
@@ -89,10 +89,11 @@ test("placed pictures can be selected, dragged and edited through Picture Proper
     const picture: SheetPicture = { id: 8, x: 8.375, y: 5.5, width: 8, height: 6,
       inset: .25, borderWidth: .125, border: "#000000", background: "#ffffff", media: "metafile" };
     let properties: PictureProperties = { scale: [1, 1], appearance: { border: 0, borderWidth: 1, background: 0xffffff }, actionLink: "" };
+    let changeDestination = false;
     let selected: number[] = [];
     const calls: { command: string; args: Record<string, unknown> }[] = [];
     const snapshot = () => ({ ...empty, format: "tsc", name: "Picture circuit", documentId: "picture-circuit", interactiveOwner: owner,
-      pictures: [picture], selected });
+      pictures: [{ ...picture }], selected });
     const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jC90AAAAASUVORK5CYII=";
     Object.assign(window, { isTauri: true, __pictureCalls: calls, __TAURI_INTERNALS__: {
       invoke: async (command: string, args: Record<string, unknown> = {}) =>
@@ -107,6 +108,7 @@ test("placed pictures can be selected, dragged and edited through Picture Proper
             {
               if (!selected.length && action.id === picture.id) { await new Promise((resolve) => setTimeout(resolve, 150)); }
               selected = action.id == null ? [] : [action.id];
+              if (changeDestination && action.id === picture.id) { picture.actionLink = "https://example.com/changed"; }
             }
             if (action.type === "selectMany") { selected = action.ids; }
             if (action.type === "dragPicture") { picture.x += action.dx; picture.y += action.dy; }
@@ -116,11 +118,13 @@ test("placed pictures can be selected, dragged and edited through Picture Proper
             calls.push({ command, args });
             return Uint8Array.from(atob(png), (byte) => byte.charCodeAt(0)).buffer;
           case "schematic_picture_properties": return { properties, canScale: true, helpAvailable: true, borderColor: picture.border, backgroundColor: picture.background };
+          case "open_schematic_link": calls.push({ command, args }); changeDestination = true; return;
           case "help_picture_properties": calls.push({ command, args }); return;
           case "apply_schematic_picture_properties":
             calls.push({ command, args });
             if (args.owner !== owner || args.id !== picture.id) { throw new Error("Stale picture"); }
             properties = args.properties as PictureProperties;
+            picture.actionLink = properties.actionLink || undefined;
             picture.width = 8 * properties.scale[0];
             picture.height = 6 * properties.scale[1];
             picture.border = properties.appearance.border === null ? null : "#123456";
@@ -189,6 +193,45 @@ test("placed pictures can be selected, dragged and edited through Picture Proper
   const applied = (await calls()).find(({ command }) => command === "apply_schematic_picture_properties");
   expect(applied?.args.properties).toEqual({ scale: [1.5, .5], appearance: { border: 0x563412, borderWidth: 3, background: null },
     actionLink: "https://example.com/picture" });
+  const destination = "https://example.com/picture";
+  const launches = async () => (await calls()).filter(({ command }) => command === "open_schematic_link");
+  await expect(picture).toHaveAccessibleDescription(`Double-click to open ${destination}`);
+  await expect(picture.locator("rect[pointer-events='all']")).toHaveCSS("cursor", "pointer");
+  await picture.click();
+  for (const modifier of ["Shift", "Control", "Alt", "Meta"] as const)
+  {
+    await picture.dblclick({ modifiers: [modifier] });
+  }
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
+  await page.locator('[data-command-id="mnEditAttributes"]').click();
+  await expect(dialog.getByLabel("Action link")).toHaveValue(destination);
+  if (process.env.TIARA_PICTURE_SCREENSHOTS)
+  {
+    await dialog.screenshot({ path: process.env.TIARA_PICTURE_SCREENSHOTS + "/picture-action-link.png" });
+  }
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await picture.hover();
+  await page.mouse.down();
+  await page.mouse.move(x + 72, y - 30, { steps: 4 });
+  await page.mouse.up();
+  await expect(picture).toHaveAttribute("transform", "translate(148.5 54)");
+  await picture.dispatchEvent("dblclick", { button: 0, detail: 2 });
+  expect(await launches()).toEqual([]);
+
+  // The selection request takes longer than the interval between clicks.
+  await sheet.click({ position: { x: 360, y: 170 } });
+  await expect(picture).not.toHaveAttribute("data-picture-selected", "true");
+  await picture.dblclick();
+  await expect.poll(launches).toEqual([{ command: "open_schematic_link", args: { owner: "picture-circuit:[]", id: 8, destination } }]);
+  await expect(dialog).toHaveCount(0);
+
+  // A new destination arriving with selection must never receive the old gesture.
+  await sheet.click({ position: { x: 360, y: 170 } });
+  await expect(picture).not.toHaveAttribute("data-picture-selected", "true");
+  await picture.dblclick();
+  await expect(picture).toHaveAccessibleDescription("Double-click to open https://example.com/changed");
+  expect(await launches()).toHaveLength(1);
 });
 
 test("Edit Paste and Ctrl+V stage a schematic picture that can be cancelled or placed", async ({ page }) =>
@@ -199,7 +242,7 @@ test("Edit Paste and Ctrl+V stage a schematic picture that can be cancelled or p
       { id: "source", name: "Phasor circuit", modified: false },
       { id: "other", name: "Other circuit", modified: false },
     ];
-    const picture: SheetPicture = { id: 0, x: 0, y: 0, width: 8, height: 6,
+    const picture: SheetPicture = { id: 0, x: 0, y: 0, width: 8, height: 6, actionLink: "https://example.com/pasted",
       inset: 0, borderWidth: 0, background: null, border: null, media: "metafile" };
     const calls: { command: string; args: Record<string, unknown> }[] = [];
     const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jC90AAAAASUVORK5CYII=";
@@ -225,6 +268,7 @@ test("Edit Paste and Ctrl+V stage a schematic picture that can be cancelled or p
             return snapshot();
           }
           case "schematic_picture_preview":
+          case "open_schematic_link":
           case "discard_schematic_picture":
             calls.push({ command, args });
             return command === "schematic_picture_preview" ? Uint8Array.from(atob(png), (byte) => byte.charCodeAt(0)).buffer : undefined;
@@ -262,6 +306,7 @@ test("Edit Paste and Ctrl+V stage a schematic picture that can be cancelled or p
   await expect(paste).toBeEnabled();
   await paste.click();
   await expect(preview.locator("image")).toHaveAttribute("href", /^data:image\/png;base64,/);
+  await expect(preview).not.toHaveAttribute("aria-description");
   await expect(placed).toHaveCount(0);
   await sheet.hover({ position: { x: 168, y: 120 } });
   await expect(preview).toHaveAttribute("transform", "translate(120 72)");
@@ -278,6 +323,8 @@ test("Edit Paste and Ctrl+V stage a schematic picture that can be cancelled or p
   await sheet.click({ position: { x: 168, y: 120 } });
   await expect(preview).toHaveCount(0);
   await expect(placed).toHaveAttribute("transform", "translate(120 72)");
+  await placed.dispatchEvent("dblclick", { button: 0, detail: 2 });
+  expect((await calls()).some(({ command }) => command === "open_schematic_link")).toBe(false);
   expect(await calls()).toContainEqual({ command: "place_schematic_picture", args: { owner: "source:[]", id: 3, at: { x: 10, y: 6 } } });
   await page.keyboard.press("Control+z");
   await expect(placed).toHaveCount(0);

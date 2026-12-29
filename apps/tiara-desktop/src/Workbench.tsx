@@ -224,6 +224,7 @@ export function Workbench()
   const [renameDuplicateWireIds, setRenameDuplicateWireIds] = useState<boolean | null>(null);
   const [autoRepeat, setAutoRepeat] = useState(true);
   const [autoWire, setAutoWire] = useState<boolean | null>(null);
+  const [schematicLocked, setSchematicLocked] = useState<boolean | null>(null);
   const [pageLayout, setPageLayout] = useState<boolean | null>(null);
   const [language, setLanguage] = useState<string | null>(null);
   const [pcbLibrary, setPcbLibrary] = useState<string | null>(null);
@@ -933,6 +934,7 @@ export function Workbench()
   useEffect(() =>
   {
     if (bridge.native) { void bridge.readAutoWire().then(setAutoWire).catch((reason) => setError(String(reason))); }
+    if (bridge.native) { void bridge.readSchematicLock().then(setSchematicLocked).catch((reason) => setError(String(reason))); }
   }, []);
   useEffect(() =>
   {
@@ -1626,6 +1628,13 @@ export function Workbench()
     void perform(() => fileAction(bridge.readSnapshot));
   }, [workspaceRefresh, busy]);
   const available = bridge.native && !busy;
+  const lockDisabled = !available || schematicLocked == null;
+  function toggleSchematicLock()
+  {
+    if (lockDisabled) { return; }
+    void rulesOperation(async () => setSchematicLocked(await bridge.toggleSchematicLock()))
+      .catch((reason) => setError(String(reason)));
+  }
   const testcard = useTestcard(document.interactiveOwner, available && !measurementOwner,
     action => rulesOperation(() => bridge.measurementHardware(action)), setError);
   const editable = available && document.access === "edit";
@@ -1753,7 +1762,7 @@ export function Workbench()
     const snapshot = await rulesOperation(() => bridge.editDocument({ type: "markerLabel", ...markerDialog, label }));
     setDocument(snapshot); setNetlist(""); setMarkerDialog(null);
   }
-  async function followTextLink(id: number, destination: string)
+  async function followSchematicLink(id: number, destination: string)
   {
     const owner = document.interactiveOwner;
     if (!owner || running.current) { return; }
@@ -2196,6 +2205,7 @@ export function Workbench()
     mnSymbolicResults: { checked: equationVisible, run: () => { setEquationVisible(true); setEquationActivation((current) => current + 1); } },
     mnInterpreter: { checked: interpreterVisible, disabled: !bridge.native, run: () => showInterpreter() },
     mnSPiceEditor: { checked: !!netlistEditor, disabled: !available, run: () => { void openNetlistEditor(); } },
+    FixSchematicEditor: { checked: schematicLocked ?? true, disabled: lockDisabled, run: toggleSchematicLock },
     mnDockNetlistEditor: { checked: netlistDocked, disabled: !available || !document.interactiveOwner, run: toggleNetlistDock },
     SymbolicACtrf1: symbolicAcAction,
     SymbolicDCResult1: symbolicResponse("symbolicDc"),
@@ -2632,7 +2642,7 @@ export function Workbench()
           onChooseModel={(id, name) => { setModelName(name); choose(`model:${id}`); }}
           onChooseComponent={(id, name) => { setModelName(name); choose(`component:${id}`); }} />
         {library && separator("left")}
-        <main className="editor island" inert={!!netlistEditor && netlistDocked}>
+        <main className="editor island" inert={!!netlistEditor && netlistDocked} data-locked={schematicLocked ?? true}>
           <div className="editor-tabs" role="tablist" aria-label="Open circuits">
             {(document.documents ?? [{ id: document.documentId ?? "preview", name: document.name, modified: document.modified }]).map((tab) =>
               <button key={tab.id} role="tab" aria-selected={tab.id === (document.documentId ?? "preview")}
@@ -2705,7 +2715,7 @@ export function Workbench()
             onTitleBlockProperties={openTitleBlock}
             onPictureProperties={openPictureProperties}
             onTextProperties={openTextProperties}
-            onTextLink={followTextLink}
+            onTextLink={followSchematicLink}
             onEdit={(action) => editable || action.type === "select" || action.type === "selectMany" || action.type === "selectNet" ? edit(action) : Promise.resolve()} onCursor={setCursor} onEscape={() => setTool("select")} />
         </main>
         {netlistEditor && <NetlistEditorWindow key={netlistEditor.getSnapshot().info.session} controller={netlistEditor}
@@ -3083,6 +3093,12 @@ export function Workbench()
     <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{toolName(tool) ?? (tool === "placeMacro" ? (pendingMacro?.block ? "Place block " : "Place macro ") + pendingMacro?.preview.part.value : tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("library:") || tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span>
       {testcard.active && <output aria-label="Active testcard" title={testcard.active.name}
         className="active-testcard">Testcard · {testcard.active.name}</output>}
-      <span className="toolbar-spacer" /><span>Grid 1</span><span className="status-separator" /><span className="coordinates">X {cursor.x} &nbsp; Y {cursor.y}</span><span className="status-separator" /><span>TIARA draft</span></footer>
+      <span className="toolbar-spacer" />
+      <button className="schematic-lock" aria-label="Lock Schematic Editor" disabled={lockDisabled}
+        aria-pressed={schematicLocked ?? true} onClick={toggleSchematicLock}
+        title={schematicLocked === false ? "Keep the schematic behind floating tools" : "Allow the schematic to come in front of floating tools"}>
+        <Icon name={schematicLocked === false ? "unlocked" : "locked"} />
+      </button>
+      <span>Grid 1</span><span className="status-separator" /><span className="coordinates">X {cursor.x} &nbsp; Y {cursor.y}</span><span className="status-separator" /><span>TIARA draft</span></footer>
   </div></DeviceProvider></InstrumentProvider>;
 }

@@ -74,7 +74,8 @@ export function PicturePropertiesDialog({ info, busy, onHelp, onSubmit, onCancel
       onChange={(event) => setBackground(nativeColor(event.target.value))} /></label>
     <label className="dialog-field">No background<input type="checkbox" checked={background === null}
       onChange={(event) => setBackground(event.target.checked ? null : initial.appearance.background ?? 0xffffff)} /></label>
-    <label className="dialog-field">Action link<input value={actionLink} maxLength={254}
+    <label className="dialog-field">Action link<input value={actionLink} maxLength={254} placeholder="https://example.org"
       onChange={(event) => { setActionLink(event.target.value); setError(""); }} /></label>
+    <small>Double-click the picture to open a web link. Local files and commands cannot be opened.</small>
   </Dialog>;
 }

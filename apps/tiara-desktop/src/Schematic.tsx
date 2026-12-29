@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
-import type { PointerEvent, Ref } from "react";
+import type { MouseEvent, PointerEvent, Ref } from "react";
 import appIcon from "./brand/icon.svg";
 import { fitCamera, fitPageWidth, fitWholePage, fitWindow, GRID, snap, worldPoint, zoomAt } from "./geometry";
 import type { PageInfo } from "./page-setup/types";
@@ -45,6 +45,15 @@ interface ComponentGesture
   selected: number[]; ids: number[]; moving: boolean; picture: boolean; titleBlock: boolean; label: boolean;
 }
 interface DragPreview { ids: number[]; delta: Point }
+interface PictureLinkGesture
+{
+  owner: string; id: number; destination: string; x: number; y: number;
+  phase: "first" | "clicked" | "second" | "waiting";
+}
+function plainClick(event: MouseEvent)
+{
+  return event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+}
 interface SelectionGesture
 {
   pointer: number; from: Point; screen: Point; camera: Camera; add: boolean; moving: boolean;
@@ -150,6 +159,23 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
   const symbols = new Map(document.symbols.map((symbol) => [symbol.id, symbol]));
   const pan = useRef<{ pointer: number; last: Point } | null>(null);
   const componentDrag = useRef<ComponentGesture | null>(null);
+  const pictureLink = useRef<PictureLinkGesture | null>(null);
+  const linksEnabled = tool === "select" && document.access === "edit" && !!onTextLink && !!document.interactiveOwner;
+  function followPictureLink()
+  {
+    const link = pictureLink.current;
+    pictureLink.current = null;
+    if (!link || !linksEnabled || link.owner !== document.interactiveOwner ||
+        document.selected.length !== 1 || document.selected[0] !== link.id) { return; }
+    const item = document.pictures?.find(item => item.id === link.id);
+    if (item?.actionLink === link.destination) { onTextLink?.(item.id, item.actionLink); }
+  }
+  // The first click can still be selecting the picture when the browser sends dblclick.
+  useEffect(() =>
+  {
+    if (!linksEnabled || pictureLink.current?.owner !== document.interactiveOwner) { pictureLink.current = null; }
+    else if (enabled && pictureLink.current?.phase === "waiting") { followPictureLink(); }
+  }, [enabled, linksEnabled, document]);
   const selectionDrag = useRef<SelectionGesture | null>(null);
   const zoomWindow = useRef<ZoomWindowGesture | null>(null);
   const markerDrag = useRef<MarkerGesture | null>(null);
@@ -215,6 +241,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
   {
     const cancel = () =>
     {
+      pictureLink.current = null;
       if (componentDrag.current) { cancelComponentDrag(); }
       if (selectionDrag.current) { cancelSelectionDrag(); }
       if (zoomWindow.current) { cancelZoomWindow(); }
@@ -297,8 +324,25 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
   }
   function pointerDown(event: PointerEvent<SVGSVGElement>)
   {
+    const previous = pictureLink.current;
+    pictureLink.current = null;
     if (pan.current || componentDrag.current || selectionDrag.current || zoomWindow.current?.pointer != null || markerDrag.current || !event.isPrimary) { return; }
     if (event.button === 0 && (event.target as Element).closest("[data-equation-link]")) { return; }
+    if (linksEnabled && document.interactiveOwner && plainClick(event))
+    {
+      const target = (event.target as Element).closest("[data-picture-id]");
+      const item = target && document.pictures?.find(item => item.id === Number(target.getAttribute("data-picture-id")));
+      if (item?.actionLink)
+      {
+        const second = previous?.phase === "clicked" && previous.owner === document.interactiveOwner &&
+          previous.id === item.id && previous.destination === item.actionLink;
+        if (enabled || second)
+        {
+          pictureLink.current = { owner: document.interactiveOwner, id: item.id, destination: item.actionLink,
+            x: event.clientX, y: event.clientY, phase: second ? "second" : "first" };
+        }
+      }
+    }
     ref.current?.focus();
     if (event.button === 1 || (event.button === 0 && tool === "pan"))
     {
@@ -457,6 +501,8 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
   }
   function pointerMove(event: PointerEvent<SVGSVGElement>)
   {
+    const link = pictureLink.current;
+    if (link && event.buttons && (event.clientX !== link.x || event.clientY !== link.y)) { pictureLink.current = null; }
     const point = screenPoint(event);
     if (pan.current?.pointer === event.pointerId)
     {
@@ -497,6 +543,8 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
   }
   function endDrag(event: PointerEvent<SVGSVGElement>, cancel = false)
   {
+    const link = pictureLink.current;
+    if (link && (cancel || !plainClick(event) || event.clientX !== link.x || event.clientY !== link.y)) { pictureLink.current = null; }
     const marker = markerDrag.current;
     if (marker?.pointer === event.pointerId)
     {
@@ -585,6 +633,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={(event) => endDrag(event)}
       onClick={(event) =>
       {
+        if (pictureLink.current && event.detail === 1 && plainClick(event)) { pictureLink.current.phase = "clicked"; }
         if (editable && shapeDraft.polygon && event.button === 0 && !(event.target as Element).closest("[data-equation-link]"))
         {
           shapeDraft.click(snap(worldPoint(screenPoint(event), camera)), event.detail === 2);
@@ -605,7 +654,16 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
         const picture = element?.getAttribute("data-picture-id");
         const titleBlock = element?.getAttribute("data-title-block-id");
         const note = element?.getAttribute("data-note-id");
-        if (picture) { onPictureProperties?.(Number(picture)); }
+        if (picture)
+        {
+          const item = document.pictures?.find(item => item.id === Number(picture));
+          if (!item?.actionLink) { onPictureProperties?.(Number(picture)); }
+          else if (plainClick(event) && pictureLink.current?.phase === "second" && pictureLink.current.id === item.id)
+          {
+            if (enabled) { followPictureLink(); }
+            else { pictureLink.current.phase = "waiting"; }
+          }
+        }
         if (titleBlock) { onTitleBlockProperties?.(Number(titleBlock)); }
         if (note) { onTextProperties?.(Number(note)); }
       }}
@@ -647,6 +705,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       }}
       onKeyDown={(event) =>
       {
+        pictureLink.current = null;
         if (tool === "zoomWindow")
         {
           if (zoomWindow.current) { event.preventDefault(); event.stopPropagation(); }
@@ -713,7 +772,8 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       <rect className="grid-fill" width="100%" height="100%" fill={`url(#${gridId})`} visibility={display?.grid === false ? "hidden" : "visible"} />
       <g data-testid="world" transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
         {drawing.pictures?.map((picture) => <SchematicPicture key={`${document.interactiveOwner}:${picture.id}`}
-          picture={picture} owner={document.interactiveOwner} selected={drawing.selected.includes(picture.id)} />)}
+          picture={picture} owner={document.interactiveOwner} selected={drawing.selected.includes(picture.id)}
+          linksEnabled={enabled && linksEnabled && !preview} />)}
         {drawing.titleBlocks?.map((block) => <TitleBlockDrawing key={`${document.interactiveOwner}:title-block:${block.id}`}
           block={block} selected={drawing.selected.includes(block.id)} />)}
         {drawing.wires.map((wire) => <g key={wire.id} data-wire-id={wire.id} className={`wire ${wire.kind === "Bus" ? "bus" : ""} ${drawing.selected.includes(wire.id) ? "selected" : ""}`}>

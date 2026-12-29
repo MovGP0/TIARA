@@ -375,6 +375,24 @@ impl EditorPreferences {
     }
 
     #[must_use]
+    pub const fn schematic_locked(&self) -> bool {
+        self.settings.schematic_locked
+    }
+
+    /// Keep the schematic behind floating tools while it has focus.
+    /// # Errors
+    /// Leave the active stacking order unchanged if saving fails.
+    pub fn toggle_schematic_lock(&mut self) -> Result<bool, String> {
+        let mut settings = self.settings.clone();
+        settings.apply("FixSchematicEditor");
+        settings
+            .write(&self.path)
+            .map_err(|why| format!("Could not save the schematic editor lock: {why}"))?;
+        self.settings = settings;
+        Ok(self.schematic_locked())
+    }
+
+    #[must_use]
     pub fn read(path: &Path) -> Self {
         let mut settings = EditorSettings::read(path);
         // A 3D request from another editor cannot change the active renderer.

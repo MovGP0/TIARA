@@ -41,6 +41,8 @@ pub struct PictureProjection {
     border: Option<String>,
     background: Option<String>,
     media: Option<Media>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    action_link: Option<String>,
 }
 
 #[cfg(any(feature = "desktop", test))]
@@ -59,7 +61,18 @@ pub(super) fn project(document: &Document) -> Vec<PictureProjection> {
 }
 
 fn project_picture(picture: &Picture) -> PictureProjection {
-    project_at(picture.id.number(), picture.image(), picture.grid_anchor())
+    PictureProjection {
+        action_link: picture_action_link(picture),
+        ..project_at(picture.id.number(), picture.image(), picture.grid_anchor())
+    }
+}
+
+pub(super) fn picture_action_link(picture: &Picture) -> Option<String> {
+    picture
+        .image()
+        .properties()
+        .map(|properties| properties.action_link)
+        .filter(|target| !target.trim().is_empty())
 }
 
 pub(super) fn project_at(id: u32, image: &EmbeddedPicture, [x, y]: [f64; 2]) -> PictureProjection {
@@ -78,6 +91,7 @@ pub(super) fn project_at(id: u32, image: &EmbeddedPicture, [x, y]: [f64; 2]) -> 
     };
     PictureProjection {
         id,
+        action_link: None,
         x,
         y,
         width: 2.0_f64.mul_add(inset, width / unit),
@@ -340,6 +354,63 @@ mod tests {
                 .prepare_picture_preview(&initial.interactive_owner, picture.id)
                 .is_err()
         );
+        Ok(())
+    }
+
+    #[test]
+    fn picture_action_uses_only_the_live_saved_destination()
+    -> Result<(), Box<dyn std::error::Error>> {
+        use super::super::formatted_text::links::SchematicLink;
+
+        let mut editor = Editor::default();
+        let initial = editor.open(&example(EMF))?;
+        let first = initial.pictures.first().ok_or("Missing fixture picture")?;
+        let id = first.id;
+        let owner = initial.interactive_owner;
+        let original = editor.picture_properties(&owner, id)?.properties;
+        let mut linked = original.clone();
+        linked.action_link = "www.example.org/guide".into();
+        let edited = editor.apply_picture_properties(&owner, id, &original, &linked)?;
+        assert_eq!(
+            edited.pictures[0].action_link.as_ref(),
+            Some(&linked.action_link)
+        );
+        let path = test_file("picture-action.tsc")?;
+        editor.save(&path)?;
+        let reopened = editor.open(&path)?;
+        std::fs::remove_file(path)?;
+        let owner = reopened.interactive_owner;
+        let target = reopened.pictures[0]
+            .action_link
+            .as_deref()
+            .ok_or("Missing action")?;
+        assert!(matches!(editor.schematic_link(&owner, id, target)?,
+            SchematicLink::Web(url) if url.as_str() == "http://www.example.org/guide"));
+        assert!(editor.schematic_link("stale", id, target).is_err());
+        assert!(
+            editor
+                .schematic_link(&owner, id, "https://example.com")
+                .is_err()
+        );
+        assert!(!editor.is_modified());
+        let mut unsupported = linked.clone();
+        unsupported.action_link = "tdl://analysis.tr".into();
+        editor.apply_picture_properties(&owner, id, &linked, &unsupported)?;
+        assert!(editor.schematic_link(&owner, id, target).is_err());
+        assert!(
+            editor
+                .schematic_link(&owner, id, &unsupported.action_link)
+                .is_err()
+        );
+        let mut cleared = unsupported.clone();
+        cleared.action_link = " ".into();
+        let cleared = editor.apply_picture_properties(&owner, id, &unsupported, &cleared)?;
+        assert!(
+            serde_json::to_value(&cleared.pictures[0])?
+                .get("actionLink")
+                .is_none()
+        );
+        assert!(editor.schematic_link(&owner, id, " ").is_err());
         Ok(())
     }
 

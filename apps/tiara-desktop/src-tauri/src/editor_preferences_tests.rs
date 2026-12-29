@@ -854,6 +854,28 @@ fn extended_export_setting_survives_auto_wire_and_page_changes() -> Result<(), S
 }
 
 #[test]
+fn schematic_lock_persists_independently_and_rejects_failed_writes() -> Result<(), String> {
+    let file = SettingsFile::new().map_err(|error| error.to_string())?;
+    let mut preferences = EditorPreferences::read(&file.0);
+    assert!(preferences.schematic_locked());
+    assert!(!preferences.toggle_auto_wire());
+    assert!(!preferences.toggle_schematic_lock()?);
+    let mut reopened = EditorPreferences::read(&file.0);
+    assert!(!reopened.schematic_locked());
+    assert!(!reopened.auto_wire());
+    assert!(reopened.toggle_schematic_lock()?);
+    assert!(EditorPreferences::read(&file.0).schematic_locked());
+    let mut blocked = EditorPreferences::read(&file.0.join("blocked.json"));
+    assert!(
+        blocked
+            .toggle_schematic_lock()
+            .is_err_and(|why| why.contains("schematic editor lock"))
+    );
+    assert!(blocked.schematic_locked());
+    Ok(())
+}
+
+#[test]
 fn auto_wire_starts_on_and_toggling_persists_without_changing_other_preferences()
 -> Result<(), String> {
     let file = SettingsFile::new().map_err(|error| error.to_string())?;

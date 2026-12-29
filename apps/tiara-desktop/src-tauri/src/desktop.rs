@@ -828,6 +828,22 @@ async fn export_spice(
 }
 
 #[tauri::command]
+fn schematic_locked(state: EditorPreferenceState<'_>) -> Result<bool, String> {
+    state
+        .lock()
+        .map(|preferences| preferences.schematic_locked())
+        .map_err(|_| "The editor preferences lock failed.".into())
+}
+
+#[tauri::command]
+fn toggle_schematic_lock(state: EditorPreferenceState<'_>) -> Result<bool, String> {
+    state
+        .lock()
+        .map_err(|_| "The editor preferences lock failed.")?
+        .toggle_schematic_lock()
+}
+
+#[tauri::command]
 fn auto_wire(state: EditorPreferenceState<'_>) -> Result<bool, String> {
     state
         .lock()
@@ -3266,6 +3282,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     export_spice,
     auto_wire,
     toggle_auto_wire,
+    schematic_locked,
+    toggle_schematic_lock,
     page_layout,
     wire_ids,
     analysis_switch,

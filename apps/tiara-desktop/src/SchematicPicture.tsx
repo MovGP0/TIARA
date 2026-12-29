@@ -26,8 +26,9 @@ async function decoded(url: string): Promise<string>
   return url;
 }
 
-export function SchematicPicture({ picture, owner, pending = false, selected = false, selection, print = false, onStatus }: {
+export function SchematicPicture({ picture, owner, pending = false, selected = false, selection, print = false, onStatus, linksEnabled }: {
   picture: SheetPicture; owner?: string; pending?: boolean; selected?: boolean; selection?: number;
+  linksEnabled?: boolean;
   /** Print pages decode before display, report readiness and carry no hit area. */
   print?: boolean; onStatus?: (id: number, status: PictureStatus) => void;
 })
@@ -55,14 +56,16 @@ export function SchematicPicture({ picture, owner, pending = false, selected = f
     : !media || !owner ? "This schematic picture format cannot be displayed here." : undefined;
   const url = preview && "url" in preview ? preview.url : undefined;
   const status: PictureStatus = error ? "error" : url && loaded === url ? "ready" : "loading";
+  const hint = linksEnabled && picture.actionLink && !pending && !print
+    ? `Double-click to open ${picture.actionLink}` : undefined;
   useEffect(() => { onStatus?.(id, status); }, [id, status, onStatus]);
   return <g transform={`translate(${picture.x * GRID} ${picture.y * GRID})`} data-picture-id={pending || print ? undefined : id}
     data-picture-selected={selected || undefined}
     data-print-picture={print ? id : undefined} data-print-picture-state={print ? status : undefined}
     data-print-picture-error={print && error ? `Picture ${id} cannot be printed: ${error}` : undefined}
     data-picture-placement={pending || undefined} opacity={pending ? 0.72 : undefined}
-    role="img" aria-label={pending ? "Pasted picture preview" : "Schematic picture"} pointerEvents="none">
-    {error && <title>{error}</title>}
+    role="img" aria-label={pending ? "Pasted picture preview" : "Schematic picture"} aria-description={hint} pointerEvents="none">
+    {(error || hint) && <title>{[error, hint].filter(Boolean).join("\n")}</title>}
     {picture.background && <rect width={width} height={height} fill={picture.background} />}
     {url && <image href={url} x={inset} y={inset}
       width={width - inset * 2} height={height - inset * 2} preserveAspectRatio="none"
@@ -77,6 +80,6 @@ export function SchematicPicture({ picture, owner, pending = false, selected = f
         fontSize={Math.min(11, width / 10, height / 3)}>Picture unavailable</text>
     </g>}
     {selected && <rect className="selection-rectangle" width={width} height={height} />}
-    {!pending && !print && <rect width={width} height={height} fill="transparent" pointerEvents="all" />}
+    {!pending && !print && <rect width={width} height={height} fill="transparent" pointerEvents="all" cursor={hint ? "pointer" : undefined} />}
   </g>;
 }

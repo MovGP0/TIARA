@@ -13,6 +13,8 @@ export function toolName(tool: Tool): string | undefined
 {
   if (tool === "VG") { return "Place voltage generator"; }
   if (tool === "netLabel") { return "Net label · Click a pin or wire. Esc cancels."; }
+  if (tool === "insertFault") { return "Insert fault · Click a component. Esc cancels."; }
+  if (tool === "revertFault") { return "Revert fault · Click a highlighted component. Esc cancels."; }
   if (tool === "IG") { return "Place current generator"; }
   if (tool === "Speaker") { return "Place speaker"; }
   if (tool === "voltageProbe") { return "Voltage probe (Esc to exit)"; }

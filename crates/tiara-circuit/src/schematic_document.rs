@@ -41,6 +41,7 @@ pub use packages::{FootprintChange, FootprintReplacement, FootprintRow};
 pub mod block;
 #[path = "schematic_bom.rs"]
 mod bom;
+pub mod exam;
 pub mod macro_properties;
 pub mod reconciliation;
 #[path = "schematic_symbol_edit.rs"]
@@ -986,6 +987,8 @@ pub struct Document {
     kicad_project: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     generator_matching: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    exam: Option<Arc<exam::Exam>>,
     #[serde(skip_serializing_if = "crate::global_parameters::GlobalParameters::is_empty")]
     global_parameters: crate::global_parameters::GlobalParameters,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1262,6 +1265,7 @@ impl Document {
             && self.macro_interface == other.macro_interface
             && self.macro_defaults == other.macro_defaults
             && self.generator_matching == other.generator_matching
+            && self.exam == other.exam
             && self.global_parameters == other.global_parameters
             && self.spice_commands == other.spice_commands
             && self.saved_curves == other.saved_curves
@@ -1314,6 +1318,7 @@ impl Document {
         self.virtual_labels
             .extend_from_slice(&edited.virtual_labels);
         merge_scope_items(&mut self.parts, &edited.parts, &owned, |part| part.id);
+        self.prune_exam_faults();
         merge_scope_items(&mut self.wires, &edited.wires, &owned, |wire| wire.id);
         merge_scope_items(&mut self.shapes, &edited.shapes, &owned, |shape| shape.id);
         merge_scope_items(&mut self.notes, &edited.notes, &owned, |note| note.id);
@@ -3056,6 +3061,7 @@ impl Sheet {
         self.document
             .parts
             .retain(|part| !going.contains(&part.id) || part.locked);
+        self.document.prune_exam_faults();
         self.document.wires.retain(|wire| !going.contains(&wire.id));
         self.document
             .shapes

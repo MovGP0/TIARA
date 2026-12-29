@@ -3,7 +3,12 @@ import { listen } from "@tauri-apps/api/event";
 import type { InstrumentPort } from "./instruments/types";
 import type { PreferencesPort } from "./instruments/preferenceTypes";
 import type { InteractiveMode, InteractiveOwner, InteractivePort, InteractiveStatus } from "./interactive/types";
-import type { PictureProperties, PicturePropertyInfo, PulseDraft, PulseLevel, PulseRow, StorageStartup } from "./types";
+import type { ExamAction, PictureProperties, PicturePropertyInfo, PulseDraft, PulseLevel, PulseRow, StorageStartup } from "./types";
+
+export function examManager(owner: string, token: string | null, action: ExamAction): Promise<Snapshot>
+{
+  return requireNative("exam_manager", { owner, token, action });
+}
 
 export const instrumentPort: InstrumentPort = action => requireNative("instrument_action", { action });
 export const instrumentPreferences: PreferencesPort = action => requireNative("instrument_preferences", { action });

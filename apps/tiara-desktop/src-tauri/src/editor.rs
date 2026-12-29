@@ -40,6 +40,8 @@ mod net_names;
 pub use net_names::NetName;
 mod back_annotation;
 mod context;
+#[cfg(feature = "desktop")]
+pub mod exam_manager;
 mod nodal_probe;
 mod phasor_diagram;
 pub use nodal_probe::{NodalProbeTarget, NodalVoltageReading};
@@ -382,6 +384,9 @@ impl MarkerLabel {
 pub struct Snapshot {
     pub document_id: String,
     pub interactive_owner: String,
+    #[cfg(feature = "desktop")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exam_manager: Option<exam_manager::View>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     impedance_meters: Vec<instruments::MeterInfo>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -461,6 +466,8 @@ pub enum Format {
 #[derive(Debug)]
 pub struct Editor {
     document_generation: u64,
+    #[cfg(feature = "desktop")]
+    exam_manager: exam_manager::Panel,
     instruments: Option<Box<instruments::Rack>>,
     instrument_revision: u64,
     sheet: Sheet,
@@ -510,6 +517,8 @@ impl Default for Editor {
     fn default() -> Self {
         Self {
             document_generation: NEXT_DOCUMENT.fetch_add(1, Ordering::Relaxed),
+            #[cfg(feature = "desktop")]
+            exam_manager: exam_manager::Panel::default(),
             instruments: None,
             instrument_revision: 0,
             sheet: Sheet::default(),
@@ -634,6 +643,8 @@ impl Editor {
         Snapshot {
             document_id: format!("document-{}", self.document_generation),
             interactive_owner: self.interactive_owner(),
+            #[cfg(feature = "desktop")]
+            exam_manager: self.exam_manager_view(),
             impedance_meters: instruments::meter_info(document, self.native_file),
             quick_meters: instruments::quick_info(document),
             instrument_terminals: instruments::connected_terminals(document),
@@ -1240,6 +1251,7 @@ impl Editor {
             {
                 self.title_session = None;
                 self.wizard = None;
+                self.exam_manager = exam_manager::Panel::default();
             }
         }
         self.document_generation = NEXT_DOCUMENT.fetch_add(1, Ordering::Relaxed);

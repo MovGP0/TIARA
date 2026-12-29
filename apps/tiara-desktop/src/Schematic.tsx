@@ -102,6 +102,7 @@ interface Props
   onEdit: (edit: Edit) => Promise<void>;
   onCursor: (point: Point) => void;
   onEscape: () => void;
+  onExamPart?: (id: number) => void;
   onProbe?: (at: Point, wire?: number, part?: number) => void;
   onPinSelect?: (id: number, pin: number) => void;
   onNetLabel?: (target: LabelTarget) => void;
@@ -118,7 +119,7 @@ interface Props
   autoWire?: boolean | null;
 }
 
-export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onProbe, onPinSelect, onNetLabel, onPictureProperties, onTitleBlockProperties, onEditSymbol, onTextProperties, onTextLink, controller, display, initialCamera, onCameraChange, page, autoWire = true }: Props)
+export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onExamPart, onProbe, onPinSelect, onNetLabel, onPictureProperties, onTitleBlockProperties, onEditSymbol, onTextProperties, onTextLink, controller, display, initialCamera, onCameraChange, page, autoWire = true }: Props)
 {
   const ref = useRef<SVGSVGElement>(null);
   const gridId = useId().replaceAll(":", "");
@@ -136,6 +137,8 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
   const [cursor, setCursor] = useState<Point>({ x: 0, y: 0 });
   const [wireStart, setWireStart] = useState<Point | null>(null);
   const shapeDraft = useShapeDraft(document, tool, onEdit);
+  const examArmed = tool === "insertFault" || tool === "revertFault";
+  const examFaults = useMemo(() => new Map(document.examManager?.faults.map(({ id, value }) => [id, value])), [document.examManager]);
   const [objectMenu, setObjectMenu] = useState<(ObjectMenuPosition & {
     component?: boolean; label?: LabelTarget; id: number; owner: Snapshot["interactiveOwner"];
   }) | null>(null);
@@ -353,6 +356,13 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       return;
     }
     if (event.button !== 0 || !enabled) { return; }
+    if (examArmed)
+    {
+      event.preventDefault();
+      const part = (event.target as Element).closest("[data-part-id]");
+      if (part && editable) { onExamPart?.(Number(part.getAttribute("data-part-id"))); }
+      return;
+    }
     if (tool === "zoomWindow")
     {
       event.preventDefault();
@@ -669,7 +679,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       }}
       onContextMenu={(event) =>
       {
-        if (tool === "netLabel" || tool === "placeMacro" || tool === "pastePicture" || tool === "pasteSelection") { event.preventDefault(); onEscape(); }
+        if (examArmed || tool === "netLabel" || tool === "placeMacro" || tool === "pastePicture" || tool === "pasteSelection") { event.preventDefault(); onEscape(); }
         else if (markerDrag.current) { event.preventDefault(); cancelMarkerDrag(); onEscape(); }
         else if (componentDrag.current || selectionDrag.current || zoomWindow.current)
         { event.preventDefault(); cancelComponentDrag(); cancelSelectionDrag(); cancelZoomWindow(); }
@@ -749,6 +759,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
         if (event.key === "Home") { event.preventDefault(); setCamera(fitCamera(document, size.width, size.height, measurements.current, annotations.current)); }
         if (["+", "="].includes(event.key)) { event.preventDefault(); setCamera((current) => zoomAt(current, 1.25, center)); }
         if (event.key === "-") { event.preventDefault(); setCamera((current) => zoomAt(current, 0.8, center)); }
+        if (examArmed) { return; }
         const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
         if (pendingMacro || pendingPicture || pendingSelection)
         {
@@ -785,6 +796,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
         {(document.netNames ?? []).filter((net) => display?.wireIds || net.visible).map((net) =>
           <text key={net.wire ?? net.name} className="net-name" data-wire-label-for={net.wire} x={net.at.x * GRID} y={net.at.y * GRID} dy={net.wire == null ? undefined : -3}>{net.name}</text>)}
         {drawing.parts.map((part) => <PartDrawing key={part.id} part={part} selected={drawing.selected.includes(part.id)}
+          examFault={examFaults.get(part.id)}
           meter={tool === "select" && meterIds.has(part.id)}
           liveValue={meterValues?.get(part.id)} display={display}
           targeted={document.optimizationTarget?.id === part.id}

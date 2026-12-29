@@ -59,7 +59,7 @@ function PackageNumbers({ part, symbol }: { part: Part; symbol?: PartSymbol })
   })}</>;
 }
 
-export function PartDrawing({ part, selected, targeted, controlled, symbol, native, onBounds, print = false, liveValue, meter, display }: { part: Part; display?: DisplayOptions; selected: boolean; targeted?: boolean; controlled?: boolean; symbol?: PartSymbol; native: boolean; onBounds?: OnSymbolBounds; print?: boolean; liveValue?: string; meter?: boolean })
+export function PartDrawing({ part, selected, targeted, controlled, symbol, native, onBounds, print = false, liveValue, meter, display, examFault }: { part: Part; display?: DisplayOptions; selected: boolean; targeted?: boolean; controlled?: boolean; symbol?: PartSymbol; native: boolean; onBounds?: OnSymbolBounds; print?: boolean; liveValue?: string; meter?: boolean; examFault?: string })
 {
   const { bounds, ref, measure } = useSymbolBounds(part, symbol, onBounds);
   const hit = { x: (bounds.left - 0.75) * GRID, y: (bounds.top - 0.75) * GRID,
@@ -70,8 +70,8 @@ export function PartDrawing({ part, selected, targeted, controlled, symbol, nati
   const labelY = Math.min(-30, bounds.top * GRID - 24 - padClearance);
   return <g className={`part ${selected ? "selected" : ""} ${part.hidden ? "hidden-part" : ""}`}
     {...(meter && { role: "button", tabIndex: 0, "aria-label": "Open meter " + (part.label || part.id) })}
-    data-part-id={part.id} transform={`translate(${part.at.x * 12} ${part.at.y * 12})`}>
-    <title>{symbol?.notices.join(" ") || part.label}</title>
+    data-part-id={part.id} data-exam-fault={examFault} transform={`translate(${part.at.x * 12} ${part.at.y * 12})`}>
+    <title>{examFault !== undefined ? `${part.label} · Fault ${part.value} → ${examFault}` : symbol?.notices.join(" ") || part.label}</title>
     {!print && <rect className="part-hit" {...hit} />}
     {targeted && <rect data-optimization-target className="optimization-target-box" aria-label={`Optimization target ${part.label}`} {...hit} rx="6" />}
     {controlled && <rect data-control-object className="control-object-box" aria-label={`Control object ${part.label}`}
@@ -86,7 +86,7 @@ export function PartDrawing({ part, selected, targeted, controlled, symbol, nati
     </g>
     {display?.packageNumbers && <PackageNumbers part={part} symbol={symbol} />}
     {display?.labels !== false && <text className="part-label" x="12" y={labelY}>{part.label}</text>}
-    {display?.values !== false && <text className="part-value" x="12" y={labelY + 15}>{liveValue ?? displayedPartValue(part, display?.units, display?.tolerance ? part.tolerancePercent : undefined)}</text>}
+    {(examFault !== undefined || display?.values !== false) && <text className="part-value" x="12" y={labelY + 15}>{examFault ?? liveValue ?? displayedPartValue(part, display?.units, display?.tolerance ? part.tolerancePercent : undefined)}</text>}
   </g>;
 }
 

@@ -93,7 +93,8 @@ import { AnalysisProgress } from "./analysis-results/AnalysisProgress";
 import { ResultsWindow } from "./analysis-results/ResultsWindow";
 import type { AnalysisRun, AnalysisStatus, ResultPageAction } from "./analysis";
 import { ResultSession } from "./analysis-results/resultPlot";
-import type { ComponentProperties, Edit, GeneratorSignal, LibrarySnapshot, PictureProperties, PicturePropertyInfo, Point, SelectionPlacementPreview, SheetPicture, Snapshot, Tool } from "./types";
+import type { ComponentProperties, Edit, ExamAction, GeneratorSignal, LibrarySnapshot, PictureProperties, PicturePropertyInfo, Point, SelectionPlacementPreview, SheetPicture, Snapshot, Tool } from "./types";
+import { ExamManager } from "./exam-manager/ExamManager";
 import { ElectricalRulesWindow } from "./electrical-rules-check/ElectricalRulesWindow";
 import type { RulesOptions, RulesReport } from "./electrical-rules-check/types";
 import { EquationEditorWindow } from "./equation-editor/EquationEditorWindow";
@@ -223,6 +224,14 @@ export function Workbench()
   }, [scopeRequest, generatorRequest, multimeterRequest, supplyRequest, loadRequest, patternRequest, analyzerRequest, rfRequest, spectrumRequest, networkRequest, signalRequest, xyRequest, document.interactiveOwner]);
   useEffect(() => { if (meterRequest) { setMeterRequest(undefined); } }, [meterRequest]);
   const [tool, setTool] = useState<Tool>("select");
+  const exam = document.examManager;
+  const examTool = tool === "insertFault" ? "insert" : tool === "revertFault" ? "revert" : null;
+  const [examTarget, setExamTarget] = useState<number | null>(null);
+  useEffect(() =>
+  {
+    setExamTarget(null);
+    setTool(current => current === "insertFault" || current === "revertFault" ? "select" : current);
+  }, [document.interactiveOwner, exam?.token, exam?.version]);
   const placedPicture = useRef<ClipboardPlacement | null>(null);
   const [clipboardPlacement, setClipboardPlacement] = useState<ClipboardPlacement | null>(null);
   const [renameDuplicateWireIds, setRenameDuplicateWireIds] = useState<boolean | null>(null);
@@ -282,6 +291,8 @@ export function Workbench()
   const plotBackground = useBlackCanvas("results");
   const [layout, setLayout] = useState(readWorkbenchLayout);
   const { library, properties, showToolbar, sizes: { left: leftWidth, right: rightWidth, bottom: bottomHeight } } = layout;
+  const [examWidth, setExamWidth] = useState(312);
+  const inspectorWidth = exam ? examWidth : properties ? rightWidth : 0;
   // A new run can reveal the results panel without changing its saved visibility.
   const [results, setResults] = useState(layout.results);
   useEffect(() => saveWorkbenchLayout(layout), [layout]);
@@ -1739,7 +1750,7 @@ export function Workbench()
   }
   const testcard = useTestcard(document.interactiveOwner, available && !measurementOwner,
     action => rulesOperation(() => bridge.measurementHardware(action)), setError);
-  const editable = available && document.access === "edit";
+  const editable = available && document.access === "edit" && !examTool;
   const renumberBlock = document.macroDepth ? "Return to the main sheet to renumber the circuit."
     : document.access !== "edit" ? "Open an editable circuit to renumber components."
       : !document.parts.length ? "There are no components to renumber."
@@ -1805,6 +1816,51 @@ export function Workbench()
   const symbolEditor = editableMacro
     ? document.symbols.find((s) => s.id === selectedParts[0].id && s.available)?.symbolEditor : undefined;
   const componentOwner = document.interactiveOwner;
+  const examBlock = document.macroDepth ? "Return to the main sheet to manage exam versions."
+    : document.format !== "tsm" || document.access !== "edit" || !componentOwner ? "Exam Manager requires an editable TIARA draft (.tsm)." : undefined;
+  async function runExam(action: ExamAction): Promise<void>
+  {
+    if (!componentOwner || examBlock) { throw new Error(examBlock ?? "No active document."); }
+    await rulesOperation(async () =>
+    {
+      setError("");
+      const snapshot = await bridge.examManager(componentOwner, exam?.token ?? null, action);
+      if (action.type === "testVersion")
+      {
+        // The native tab is already active even if its analysis pane fails to refresh.
+        try { await fileAction(async () => snapshot); }
+        catch (reason) { setError(String(reason)); }
+      }
+      setDocument(snapshot);
+      setTool("select");
+      setExamTarget(null);
+    });
+  }
+  function armExam(mode: "insert" | "revert" | null)
+  {
+    if (mode || examTool) { setError(""); }
+    setExamTarget(null);
+    setTool(mode === "insert" ? "insertFault" : mode === "revert" ? "revertFault" : "select");
+    if (mode) { requestAnimationFrame(() => schematic.current?.focus()); }
+  }
+  function pickExamPart(id: number)
+  {
+    if (!exam || !examTool || busy) { return; }
+    const revert = examTool === "revert";
+    if (revert ? !exam.faults.some(fault => fault.id === id) : !exam.eligible.includes(id))
+    {
+      setError(revert ? "Click a component with a fault in this version." : "This component cannot take a fault. Choose another component.");
+      return;
+    }
+    armExam(null);
+    if (revert) { void runExam({ type: "revert", id }).catch(reason => setError(String(reason))); }
+    else { setExamTarget(id); }
+  }
+  function toggleProperties()
+  {
+    if (!exam) { changeLayout({ properties: !properties }); return; }
+    void runExam({ type: "toggle" }).then(() => changeLayout({ properties: true })).catch(reason => setError(String(reason)));
+  }
   const pcbDesignBlock = document.macroDepth ? "Return to the main sheet to design a PCB."
     : interactiveActive ? "Stop interactive simulation before designing a PCB."
       : !componentOwner || !document.parts.some(part => !part.hidden) ? "Open a schematic with components to design a PCB." : undefined;
@@ -2309,6 +2365,8 @@ export function Workbench()
     mnInterpreter: { checked: interpreterVisible, disabled: !bridge.native, run: () => showInterpreter() },
     mnSPiceEditor: { checked: !!netlistEditor, disabled: !available, run: () => { void openNetlistEditor(); } },
     FixSchematicEditor: { checked: schematicLocked ?? true, disabled: lockDisabled, run: toggleSchematicLock },
+    mnFaultManager: { checked: !!exam, disabled: !available || !!examBlock, reason: examBlock,
+      run: () => { void runExam({ type: "toggle" }).catch(reason => setError(String(reason))); } },
     mnDockNetlistEditor: { checked: netlistDocked, disabled: !available || !document.interactiveOwner, run: toggleNetlistDock },
     SymbolicACtrf1: symbolicAcAction,
     SymbolicDCResult1: symbolicResponse("symbolicDc"),
@@ -2596,7 +2654,7 @@ export function Workbench()
         void rulesOperation(async () => setDrawingPreferences(await bridge.openDrawingPreferences())).catch((reason) => setError(String(reason)));
       } },
       { label: library ? "Hide component library" : "Show component library", run: () => changeLayout({ library: !library }) },
-      { label: properties ? "Hide properties" : "Show properties", run: () => changeLayout({ properties: !properties }) },
+      { label: properties && !exam ? "Hide properties" : "Show properties", run: toggleProperties },
       { label: results ? "Hide results" : "Show results", run: () => changeResultsVisibility(!results) },
       { id: "sheet-black", label: "Black schematic background", checked: sheetBackground.black, run: sheetBackground.toggle },
       { id: "plot-black", label: "Black results background", checked: plotBackground.black, run: plotBackground.toggle },
@@ -2628,11 +2686,12 @@ export function Workbench()
   function resizePanel(side: PanelSide, value: number)
   {
     const size = boundPanelSize(side, value);
+    if (side === "right" && exam) { setExamWidth(Math.max(300, size)); return; }
     setLayout((current) => ({ ...current, sizes: { ...current.sizes, [side]: size } }));
   }
   function resize(side: PanelSide, start: { clientX: number; clientY: number; currentTarget: HTMLElement })
   {
-    const initial = layout.sizes[side];
+    const initial = side === "right" && exam ? examWidth : layout.sizes[side];
     const target = start.currentTarget;
     const move = (event: globalThis.PointerEvent) =>
     {
@@ -2645,8 +2704,8 @@ export function Workbench()
   }
   function separator(side: PanelSide)
   {
-    const current = layout.sizes[side];
-    const { min, max } = panelSizes[side];
+    const current = side === "right" && exam ? examWidth : layout.sizes[side];
+    const { min, max } = side === "right" && exam ? { min: 300, max: panelSizes.right.max } : panelSizes[side];
     return <div className={`resize ${side}`} role="separator" tabIndex={0} aria-label={`Resize ${side} panel`}
       aria-orientation={side === "bottom" ? "horizontal" : "vertical"} aria-valuenow={current} aria-valuemin={min} aria-valuemax={max}
       onPointerDown={(event) => { event.preventDefault(); resize(side, event); }} onKeyDown={(event) =>
@@ -2665,8 +2724,10 @@ export function Workbench()
     }
     if (event.key === "F5") { event.preventDefault(); if (!busy) { actions.mnRedraw.run?.(); } return; }
     if (event.defaultPrevented || event.isComposing) { return; }
+    if (examTool && event.key === "Escape") { event.preventDefault(); armExam(null); return; }
     if (event.key !== "F1" && event.target instanceof Element &&
       (event.target.matches("input, textarea, select") || event.target.closest(".analysis-table"))) { return; }
+    if (examTool && !event.ctrlKey && !event.metaKey) { return; }
     const referenceCommand = referenceShortcut(event, menuState, actions);
     if (referenceCommand)
     {
@@ -2735,13 +2796,13 @@ export function Workbench()
       <div className="title-actions"><button aria-label="Toggle theme" title="Toggle theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><Icon name="sun" /></button></div>
     </header>
     {!bridge.native && <div className="preview-banner">Layout preview · Start the Tauri desktop to edit, open, save, and solve circuits.</div>}
-    <div className="work-area" style={{ "--left-width": `${library ? leftWidth : 0}px`, "--right-width": `${properties ? rightWidth : 0}px`, "--bottom-height": `${results ? bottomHeight : 0}px` } as CSSProperties}>
+    <div className="work-area" style={{ "--left-width": `${library ? leftWidth : 0}px`, "--right-width": `${inspectorWidth}px`, "--right-limit": exam ? "max(300px, 40vw)" : "23vw", "--bottom-height": `${results ? bottomHeight : 0}px` } as CSSProperties}>
       <nav className="activity-rail" aria-label="Tool windows">
         <button aria-label="Component library" title="Component library" aria-pressed={library} onClick={() => changeLayout({ library: !library })}><Icon name="library" /></button>
         <button aria-label="Results panel" title="Results panel" aria-pressed={results} onClick={() => changeResultsVisibility(!results)}><Icon name="results" /></button>
         <span className="rail-spacer" /><img src={appIcon} width="24" height="24" alt="" />
       </nav>
-      <div className="panel-grid" data-library={library} data-properties={properties} data-results={results}>
+      <div className="panel-grid" data-library={library} data-properties={properties || !!exam} data-results={results}>
         <ComponentBrowser editable={editable} tool={tool} onChoose={choose} visible={library} nativeDocument={document.format === "tsc"}
           imported={{ available, canPlace: tsmEditable, managerOpen: !!partsDialog || pcbComponentWizard, onManage: manageParts,
             onPlace: ({ id, unit, style }, name) => chooseLibraryPart(id, unit, style, name) }}
@@ -2817,13 +2878,14 @@ export function Workbench()
             initialCamera={cameras.current.get(document.documentId ?? "preview")}
             onCameraChange={(camera) => { cameras.current.set(document.documentId ?? "preview", camera); }}
             onProbe={pickNodalVoltage}
+            onExamPart={pickExamPart}
             onPinSelect={pickConnectionPin}
             onNetLabel={componentOwner && document.format === "tsm" ? openNetLabel : undefined}
             onTitleBlockProperties={openTitleBlock}
             onPictureProperties={openPictureProperties}
             onTextProperties={openTextProperties}
             onTextLink={followSchematicLink}
-            onEdit={(action) => editable || action.type === "select" || action.type === "selectMany" || action.type === "selectNet" ? edit(action) : Promise.resolve()} onCursor={setCursor} onEscape={() => setTool("select")} />
+            onEdit={(action) => editable || action.type === "select" || action.type === "selectMany" || action.type === "selectNet" ? edit(action) : Promise.resolve()} onCursor={setCursor} onEscape={() => examTool ? armExam(null) : setTool("select")} />
         </main>
         {netlistEditor && <NetlistEditorWindow key={netlistEditor.getSnapshot().info.session} controller={netlistEditor}
           docked={netlistDocked} onToggleDock={toggleNetlistDock}
@@ -2837,8 +2899,12 @@ export function Workbench()
             requestAnimationFrame(() => { if (!netlistCurrent.current) { schematic.current?.focus(); } });
             if (netlistEditor.getSnapshot().exitRequested) { void bridge.closeApplication().catch((reason) => setError(String(reason))); }
           }} />}
-        {properties && separator("right")}
-        {properties && <aside className="properties island" aria-label="Properties panel">
+        {(properties || exam) && separator("right")}
+        {exam && <aside className="island" aria-label="Exam Manager" data-exam-manager style={{ gridArea: "properties" }}>
+          <ExamManager key={componentOwner} state={exam} parts={document.parts} busy={busy} run={runExam}
+            tool={examTool} arm={armExam} target={examTarget} clearTarget={() => setExamTarget(null)} />
+        </aside>}
+        {properties && !exam && <aside className="properties island" aria-label="Properties panel">
           <div className="panel-heading"><strong>Properties</strong><button title="Hide properties" aria-label="Hide properties" onClick={() => changeLayout({ properties: false })}><Icon name="close" /></button></div>
           {document.interactiveOwner && <QuickMeters key={document.interactiveOwner} sheet={document}
             request={meterRequest} available={available} dismissOnEscape={tool === "select"} onDismiss={() => schematic.current?.focus()} />}
@@ -2929,7 +2995,7 @@ export function Workbench()
         blocked={busy || !!fpgaProject || !!measurementOwner || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!reconciliation || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!componentBar || !!tinaImport || !!converters || aboutVisible}
         onAction={explorerAction} onFocusSheet={() => schematic.current?.focus()}
         onClose={() => { setComponentExplorer(null); schematic.current?.focus(); }} />}
-      <nav className="right-rail" aria-label="Inspector windows"><button title="Properties" aria-label="Properties" aria-pressed={properties} onClick={() => changeLayout({ properties: !properties })}><Icon name="properties" /></button></nav>
+      <nav className="right-rail" aria-label="Inspector windows"><button title="Properties" aria-label="Properties" aria-pressed={properties && !exam} onClick={toggleProperties}><Icon name="properties" /></button></nav>
     </div>
     {placedRequest && <PlacedInstrument sheet={document} request={placedRequest}
       close={() => { setPlacedRequest(undefined); schematic.current?.focus(); }} />}

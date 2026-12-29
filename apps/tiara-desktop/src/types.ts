@@ -5,7 +5,7 @@ export type Kind = "R" | "C" | "L" | "D" | "V" | "I" | "VG" | "IG" | "Speaker" |
 export type ShapeKind = "Line" | "ArrowLinear" | "ArrowRoundedCorner" | "ArrowCircular" | "Polygon" | "Rectangle" | "Ellipse" | "Arc";
 export type AnalysisMarkerKind = "Input" | "Output";
 export type NoteKind = "Text" | AnalysisMarkerKind;
-export type Tool = "select" | "pan" | "zoomWindow" | "wire" | "netLabel" | "bus" | "hideReconnect" | "voltageProbe" | "optimizationTarget" | "controlObject" | "pastePicture" | "pasteSelection" | "placeMacro" | Kind | `shape:${ShapeKind}` | "note:Text" | `marker:${AnalysisMarkerKind}` | `library:${number}:${number}:${number}` | `model:${number}` | `component:${string}`;
+export type Tool = "select" | "pan" | "zoomWindow" | "wire" | "netLabel" | "bus" | "hideReconnect" | "voltageProbe" | "optimizationTarget" | "controlObject" | "insertFault" | "revertFault" | "pastePicture" | "pasteSelection" | "placeMacro" | Kind | `shape:${ShapeKind}` | "note:Text" | `marker:${AnalysisMarkerKind}` | `library:${number}:${number}:${number}` | `model:${number}` | `component:${string}`;
 export interface SheetShape { id: number; kind: ShapeKind; from: Point; to: Point; points?: Point[] }
 export interface TextProperties
 {
@@ -146,8 +146,30 @@ export interface FootprintRow
   restriction: string | null;
 }
 export interface FootprintChange { id: number; previous: string; footprint: string }
+export interface ExamManagerState
+{
+  token: string;
+  version: number;
+  versions: number[];
+  eligible: number[];
+  faults: { id: number; value: string }[];
+  answers: { text: string; correct: boolean }[];
+  hints: { text: string; penalty: number }[];
+}
+
+export type ExamAction =
+  | { type: "toggle" }
+  | { type: "selectVersion"; version: number }
+  | { type: "newVersion" | "deleteVersion" | "revertAll" | "testVersion" }
+  | { type: "setFault"; id: number; value: string }
+  | { type: "revert"; id: number }
+  | { type: "saveAnswer"; index: number | null; text: string; correct: boolean }
+  | { type: "deleteAnswer" | "deleteHint"; index: number }
+  | { type: "saveHint"; index: number | null; insert: boolean; text: string; penalty: number };
+
 export interface Snapshot
 {
+  examManager?: ExamManagerState;
   canSolveDraftNodal?: boolean;
   interactiveOwner?: string;
   footprints?: FootprintRow[];

@@ -122,6 +122,8 @@ mod clipboard_tests;
 #[cfg(test)]
 mod digital_tests;
 #[cfg(test)]
+mod exam_tests;
+#[cfg(test)]
 mod generator_matching_tests;
 #[cfg(test)]
 mod macro_file_tests;

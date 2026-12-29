@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 48;
+const VERSION: u32 = 49;
 
 mod digital;
 
@@ -46,6 +46,7 @@ impl ImportMapper<Record, Macro> for Mapper {
         circuit
             .validate_macro_interfaces()
             .map_err(|_| Error::NotAMacro)?;
+        circuit.validate_exam().map_err(|_| Error::NotAMacro)?;
         let required = minimum_version(&circuit, legacy_labels).max(digital_version);
         if !tiara_circuit::library_symbol::valid(&circuit)
             || !circuit.valid_virtual_labels()
@@ -99,6 +100,7 @@ impl ExportMapper<Macro, Record> for Mapper {
             .circuit
             .validate_macro_interfaces()
             .map_err(|why| Error::Io(why.into()))?;
+        model.circuit.validate_exam().map_err(Error::Io)?;
         if !model.circuit.valid_virtual_labels() {
             return Err(Error::Io("Invalid virtual terminal or label".into()));
         }
@@ -148,7 +150,9 @@ pub(super) fn document_version(document: &Document) -> u32 {
 }
 
 fn sheet_version(document: &Document, legacy_labels: bool) -> u32 {
-    if document.block_modified_ms().is_some() {
+    if !document.exam().is_empty() {
+        49
+    } else if document.block_modified_ms().is_some() {
         48
     } else if document
         .macro_interface()

@@ -117,7 +117,7 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
   flex: 1;
   min-width: 0;
   min-height: 0;
-  grid-template-columns: min(var(--left-width), 23vw) var(--left-gap) minmax(200px, 1fr) var(--right-gap) min(var(--right-width), 23vw);
+  grid-template-columns: min(var(--left-width), 23vw) var(--left-gap) minmax(200px, 1fr) var(--right-gap) min(var(--right-width), var(--right-limit, 23vw));
   grid-template-rows: minmax(180px, 1fr) var(--bottom-gap) min(var(--bottom-height), 40vh);
   grid-template-areas: "library left editor right properties" "library left bottom bottom bottom" "library left results results results";
 }
@@ -438,7 +438,7 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .grid-dot { fill: var(--grid); }
 .workbench:where([data-theme="dark"]) [data-library-background] { fill: #39352c; }
 .part { --symbol-paper: var(--sheet); color: var(--symbol); stroke: var(--symbol); stroke-width: 1.8; fill: none; cursor: pointer; }
-.schematic.tool-voltageProbe .part { cursor: crosshair; }
+.schematic:is(.tool-voltageProbe, .tool-insertFault, .tool-revertFault) .part { cursor: crosshair; }
 .nodal-probe { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; padding: 6px 12px; border-bottom: 1px solid var(--line); font-size: 12px; }
 .nodal-probe [role="status"] { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .live-impedances { flex: none; max-height: 25%; overflow: auto; border-bottom: 1px solid var(--line); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -466,6 +466,9 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .part text:where(:not([data-library-unit] text)) { stroke: none; fill: var(--symbol); font-family: "Segoe UI", sans-serif; font-size: 12px; }
 .part .package-number { font-size: 9px; fill: var(--wire); pointer-events: none; }
 .part .part-value { font-size: 11px; fill: var(--muted); }
+.part[data-exam-fault] { --symbol: var(--warning); }
+.part[data-exam-fault] .part-hit { stroke: var(--warning); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.part[data-exam-fault] .part-value { fill: var(--warning); font-weight: 700; }
 .net-name { font-size: 9px; fill: var(--muted); pointer-events: none; user-select: none; }
 .part .pin { fill: var(--sheet); stroke: var(--wire); stroke-width: 1.3; }
 .part-hit { fill: transparent; stroke: none; }

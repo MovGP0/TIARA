@@ -111,6 +111,15 @@ cargo run
 The installation is read at runtime. Its files are not bundled. An unset or
 invalid folder leaves native symbols as named placeholders.
 
+### Author troubleshooting exercises
+
+Open **View → Exam Manager** on the main sheet of a TIARA draft to assign
+component values, answer choices and ordered hints to individual versions.
+**Test version in new tab** opens a separate circuit with the chosen values
+and no answer key. The authoring tab keeps using the original values for
+analysis. Drafts with exam data require the version 49 reader.
+Try the [voltage divider exercise](https://github.com/MovGP0/TIARA/wiki/Editor-exam-manager).
+
 ### Reconcile schematic blocks
 
 Open **Edit → Sharing → Reconcile…** on a TIARA draft and choose another

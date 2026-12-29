@@ -20,6 +20,8 @@ mod digital_archive_ipc;
 mod equation_clipboard;
 mod equation_export;
 #[cfg(all(test, feature = "ipc-tests"))]
+mod exam_manager_ipc;
+#[cfg(all(test, feature = "ipc-tests"))]
 mod fault_ipc;
 mod gerber;
 mod graphics;
@@ -836,6 +838,18 @@ fn schematic_locked(state: EditorPreferenceState<'_>) -> Result<bool, String> {
         .lock()
         .map(|preferences| preferences.schematic_locked())
         .map_err(|_| "The editor preferences lock failed.".into())
+}
+
+#[tauri::command]
+fn exam_manager(
+    state: EditorState<'_>,
+    owner: String,
+    token: Option<String>,
+    action: crate::editor::exam_manager::Command,
+) -> Result<Snapshot, String> {
+    with_workspace(&state, |workspace| {
+        workspace.exam_manager(&owner, token.as_deref(), action)
+    })
 }
 
 #[tauri::command]
@@ -3311,6 +3325,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     toggle_auto_wire,
     schematic_locked,
     toggle_schematic_lock,
+    exam_manager,
     page_layout,
     wire_ids,
     analysis_switch,

@@ -76,11 +76,15 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
     for (table, codes) in [
         (
             include_str!("../iec-connectors.tsv"),
-            ["X", "XGA", "XZA", "TFD"],
+            &["X", "XGA", "XZA", "TFD"][..],
         ),
         (
             include_str!("../iec-devices.tsv"),
-            ["KEB", "TFA", "TFC", "BAB"],
+            &["KEB", "TFA", "TFC", "BAB", "TAB", "TBA", "TCB"][..],
+        ),
+        (
+            include_str!("../iec-diodes.tsv"),
+            &["TBA", "RAA", "RB", "FA", "FAC", "QAC"][..],
         ),
     ] {
         let mut names = std::collections::BTreeSet::new();
@@ -161,5 +165,64 @@ fn iec_reference_covers_named_styles_on_integrated_circuits() -> Result<(), Stri
             .collect::<Vec<_>>(),
         labels
     );
+    Ok(())
+}
+
+#[test]
+fn iec_reference_uses_reviewed_converter_and_diode_functions() -> Result<(), String> {
+    let f = Fixture::new()?;
+    for (name, source, expected) in [
+        ("ADuM6000", "U", Some("TAB")),
+        ("HLK-2M05", "U", Some("TBA")),
+        ("HLK-2M15", "U", Some("TBA")),
+        ("BAC05S05DC", "U", Some("TCB")),
+        ("ABS10", "D", Some("TBA")),
+        ("ABS10", "D?", Some("TBA")),
+        ("SC35VB160S-G", "U", Some("TBA")),
+        ("1N4448", "D", Some("RAA")),
+        ("BA243", "D", Some("QAC")),
+        ("DC34", "D", Some("QAC")),
+        ("2BZX84Cxx", "D", Some("RB")),
+        ("BZD27Cxx", "D", Some("RB")),
+        ("MMBZxx", "D", Some("FAC")),
+        ("SM6T10A", "D", Some("FAC")),
+        ("PESD3V3U1UL", "D", Some("FA")),
+        ("MMBZ_unknown", "D", None),
+        ("ABS10", "U", None),
+        ("ABS10", "D4", None),
+        ("HLK-2M99", "U", None),
+    ] {
+        f.write(
+            "power.kicad_sym",
+            &format!(
+                r#"(kicad_symbol_lib(version 20251024)
+            (symbol "{name}"(body_styles "Standard" "IEC 60617")
+              (property "Reference" "{source}")
+              (property "Value" "{name}")
+              (symbol "{name}_1_0"
+                (pin passive line(at -5.08 0 0)(length 2.54)(name "A")(number "1")))))"#
+            ),
+        )?;
+        let items = files::load(&f.0.join("power.kicad_sym"), None)?;
+        let item = items.first().ok_or("missing device")?;
+        let detail = Catalogue::default().detail_item(item);
+        assert_eq!(detail.iec_reference, expected, "{name} {source}");
+        let Asset::Symbol(symbol) = detail.asset else {
+            return Err(format!("missing symbol {name}"));
+        };
+        assert_eq!(symbol.field("Reference"), source);
+        for (style, prefix) in [
+            ("Standard", source),
+            ("IEC 60617", expected.unwrap_or(source)),
+        ] {
+            let fields = super::super::reference::placement_fields(&symbol, style);
+            assert!(
+                fields
+                    .iter()
+                    .any(|(key, value)| key == "Reference" && value == prefix),
+                "{name} {style}"
+            );
+        }
+    }
     Ok(())
 }

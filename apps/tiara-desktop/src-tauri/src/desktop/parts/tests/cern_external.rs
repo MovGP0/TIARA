@@ -169,3 +169,73 @@ fn sytx1_has_four_signal_terminals_and_two_copper_lands_on_six() -> Result<(), S
     );
     Ok(())
 }
+
+#[test]
+fn vmo1200_wires_kelvin_source_separately_from_power_source() -> Result<(), String> {
+    let f = Fixture::new()?;
+    let path = f.0.join("vmo1200.tsm");
+    let items = library("Transistors")?;
+    for name in ["VMO1200-01F", "VMO1200-01F_FLIP"] {
+        let body = verify_wired_styles(find(&items, name)?, 1, &path)?;
+        assert_eq!(body.pins.len(), 4);
+        for (pad, contact) in [("2", "S"), ("3", "D"), ("4", "G"), ("5", "KS")] {
+            check(&body, pad, contact, "passive")?;
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn vmo1200_mounting_lands_do_not_replace_external_contacts() -> Result<(), String> {
+    let items = library("Transistors")?;
+    let device = find(&items, "VMO1200-01F")?;
+    let mut lands = vec!["EP", "MECH1", "MECH2", "MECH3", "MECH4"];
+    let mounted = compare(device, &lands)?;
+    assert_eq!(mounted.external_pins, ["2", "3", "4", "5"]);
+    let groups = mounted.mapping.ok_or("Missing mounting lands")?;
+    assert_eq!(groups.len(), 5);
+    assert!(groups.iter().all(|land| land.reserved));
+    lands.push("5");
+    assert!(compare(device, &lands)?.mapping.is_none());
+    Ok(())
+}
+
+#[test]
+fn flipped_vmo1200_solders_only_the_power_contacts() -> Result<(), String> {
+    let items = library("Transistors")?;
+    let device = find(&items, "VMO1200-01F_FLIP")?;
+    let mut lands = [["2"; 11], ["3"; 11]].concat();
+    let soldered = compare(device, &lands)?;
+    assert_eq!(soldered.external_pins, ["4", "5"]);
+    let groups = soldered.mapping.ok_or("Missing power contacts")?;
+    assert_eq!(groups.len(), 2);
+    assert!(
+        groups
+            .iter()
+            .all(|land| !land.reserved && land.indices.len() == 11)
+    );
+    assert_eq!(compare(device, &["2"; 11])?.missing, ["3"]);
+    lands.push("5");
+    assert!(compare(device, &lands)?.mapping.is_none());
+    Ok(())
+}
+
+#[test]
+fn mrfx035h_source_flange_stays_external_to_the_copper() -> Result<(), String> {
+    let f = Fixture::new()?;
+    let items = library("Transistors")?;
+    let device = find(&items, "MRFX035H")?;
+    let body = verify_wired_styles(device, 1, &f.0.join("mrfx035h.tsm"))?;
+    assert_eq!(body.pins.len(), 3);
+    for (pad, contact) in [("1", "D"), ("2", "G"), ("S", "S")] {
+        check(&body, pad, contact, "passive")?;
+    }
+    let leads = compare(device, &["1", "2"])?;
+    assert_eq!(leads.external_pins, ["S"]);
+    assert_eq!(leads.mapping.ok_or("Missing lead mapping")?.len(), 2);
+    let incomplete = compare(device, &["2"])?;
+    assert_eq!(incomplete.missing, ["1"]);
+    assert!(incomplete.mapping.is_none());
+    assert!(compare(device, &["1", "2", "S"])?.mapping.is_none());
+    Ok(())
+}

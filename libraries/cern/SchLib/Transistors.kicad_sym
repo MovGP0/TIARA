@@ -81242,6 +81242,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "N-IGBT 1G 2C 3E"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -81298,6 +81299,62 @@
 			)
 		)
 		(symbol "N-IGBT 1G 2C 3E_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-IGBT 1G 2C 3E_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0)
@@ -81456,64 +81513,121 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-IGBT 1G 2C 3E_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.55 3.202) (xy 5.334 2.625) (xy 5.95 2.602)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.226 -0.445) (xy 5.842 -0.423) (xy 5.626 0.154)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-IGBT 1G 2C 3E 4C"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -81569,7 +81683,90 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_Bonds" "2,4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "N-IGBT 1G 2C 3E 4C_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 6.35 270)
+				(length 1.27)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-IGBT 1G 2C 3E 4C_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0)
@@ -81740,82 +81937,144 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-IGBT 1G 2C 3E 4C_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 6.35 270)
-				(length 1.27)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.55 3.202) (xy 5.334 2.625) (xy 5.95 2.602)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.226 -0.445) (xy 5.842 -0.423) (xy 5.626 0.154)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 5.08) (xy 6.35 5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-IGBT 1G 2E 3C"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -81872,6 +82131,62 @@
 			)
 		)
 		(symbol "N-IGBT 1G 2E 3C_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-IGBT 1G 2E 3C_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0)
@@ -82030,64 +82345,121 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-IGBT 1G 2E 3C_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.55 3.202) (xy 5.334 2.625) (xy 5.95 2.602)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.226 -0.445) (xy 5.842 -0.423) (xy 5.626 0.154)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-IGBT 1G 2E 3C 4C"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -82143,7 +82515,90 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_Bonds" "3,4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "N-IGBT 1G 2E 3C 4C_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 6.35 270)
+				(length 1.27)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-IGBT 1G 2E 3C 4C_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0)
@@ -82314,82 +82769,144 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-IGBT 1G 2E 3C 4C_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 6.35 270)
-				(length 1.27)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.55 3.202) (xy 5.334 2.625) (xy 5.95 2.602)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.226 -0.445) (xy 5.842 -0.423) (xy 5.626 0.154)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 5.08) (xy 6.35 5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-IGBT 1G 2E 3C 4EP"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -82446,164 +82963,6 @@
 			)
 		)
 		(symbol "N-IGBT 1G 2E 3C 4EP_1_0"
-			(polyline
-				(pts
-					(xy 2.794 0) (xy 3.81 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.683 -0.127) (xy 3.937 -0.127) (xy 3.937 3.048) (xy 3.683 3.048) (xy 3.683 -0.127)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 2.286) (xy 4.572 2.286) (xy 4.572 3.302) (xy 4.318 3.302) (xy 4.318 2.286)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 0.762) (xy 4.572 0.762) (xy 4.572 1.778) (xy 4.318 1.778) (xy 4.318 0.762)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 -0.762) (xy 4.572 -0.762) (xy 4.572 0.254) (xy 4.318 0.254) (xy 4.318 -0.762)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 2.794) (xy 6.35 3.302)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 1.27) (xy 5.588 1.016)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 -0.254) (xy 6.35 -0.762)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.334 -0.064) (xy 5.08 -0.826) (xy 6.35 -0.762) (xy 5.334 -0.064)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.588 2.667) (xy 5.398 3.429) (xy 4.318 2.731) (xy 5.588 2.667)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 5.588 1.27)
-				(radius 3.048)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "G"
-				(at 0.762 0 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "C"
-				(at 5.08 5.842 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left top)
-				)
-			)
-			(text "E"
-				(at 5.08 -3.302 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.794)
@@ -82677,9 +83036,288 @@
 				)
 			)
 		)
+		(symbol "N-IGBT 1G 2E 3C 4EP_1_1"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 3.81 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.683 -0.127) (xy 3.937 -0.127) (xy 3.937 3.048) (xy 3.683 3.048) (xy 3.683 -0.127)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.318 2.286) (xy 4.572 2.286) (xy 4.572 3.302) (xy 4.318 3.302) (xy 4.318 2.286)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.318 0.762) (xy 4.572 0.762) (xy 4.572 1.778) (xy 4.318 1.778) (xy 4.318 0.762)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.318 -0.762) (xy 4.572 -0.762) (xy 4.572 0.254) (xy 4.318 0.254) (xy 4.318 -0.762)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 2.794) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 1.27) (xy 5.588 1.016)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 -0.254) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.334 -0.064) (xy 5.08 -0.826) (xy 6.35 -0.762) (xy 5.334 -0.064)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.588 2.667) (xy 5.398 3.429) (xy 4.318 2.731) (xy 5.588 2.667)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 5.588 1.27)
+				(radius 3.048)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "G"
+				(at 0.762 0 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "C"
+				(at 5.08 5.842 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "E"
+				(at 5.08 -3.302 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
+				)
+			)
+		)
+		(symbol "N-IGBT 1G 2E 3C 4EP_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.55 3.202) (xy 5.334 2.625) (xy 5.95 2.602)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.226 -0.445) (xy 5.842 -0.423) (xy 5.626 0.154)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EP"
+				(at 10.033 2.05 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "N-IGBT-D 1E 2G 3C 4E"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -82735,7 +83373,90 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_Bonds" "1,4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "N-IGBT-D 1E 2G 3C 4E_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -3.81 90)
+				(length 1.27)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-IGBT-D 1E 2G 3C 4E_1_1"
 			(polyline
 				(pts
 					(xy 2.921 0) (xy 3.81 0)
@@ -82965,82 +83686,202 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-IGBT-D 1E 2G 3C 4E_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 -3.81 90)
-				(length 1.27)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.55 3.202) (xy 5.334 2.625) (xy 5.95 2.602)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.226 -0.445) (xy 5.842 -0.423) (xy 5.626 0.154)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.302) (xy 7.366 3.302) (xy 7.366 -0.762) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 0.8255) (xy 7.874 0.8255) (xy 7.366 1.7145) (xy 6.858 0.8255)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 1.7145) (xy 7.874 1.7145)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 6.35 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 3.302)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -0.762)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-IGBT-D 1G 2C 3E"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -83097,6 +83938,62 @@
 			)
 		)
 		(symbol "N-IGBT-D 1G 2C 3E_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-IGBT-D 1G 2C 3E_1_1"
 			(polyline
 				(pts
 					(xy 2.921 0) (xy 3.81 0)
@@ -83314,64 +84211,179 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-IGBT-D 1G 2C 3E_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.55 3.202) (xy 5.334 2.625) (xy 5.95 2.602)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.226 -0.445) (xy 5.842 -0.423) (xy 5.626 0.154)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.302) (xy 7.366 3.302) (xy 7.366 -0.762) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 0.8255) (xy 7.874 0.8255) (xy 7.366 1.7145) (xy 6.858 0.8255)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 1.7145) (xy 7.874 1.7145)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 3.302)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -0.762)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-IGBT-D 1G 2C 3E 4C"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -83427,7 +84439,90 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_Bonds" "2,4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "N-IGBT-D 1G 2C 3E 4C_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 6.35 270)
+				(length 1.27)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-IGBT-D 1G 2C 3E 4C_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0)
@@ -83657,82 +84752,202 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-IGBT-D 1G 2C 3E 4C_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 6.35 270)
-				(length 1.27)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.55 3.202) (xy 5.334 2.625) (xy 5.95 2.602)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.226 -0.445) (xy 5.842 -0.423) (xy 5.626 0.154)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.302) (xy 7.366 3.302) (xy 7.366 -0.762) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 0.8255) (xy 7.874 0.8255) (xy 7.366 1.7145) (xy 6.858 0.8255)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 1.7145) (xy 7.874 1.7145)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 5.08) (xy 6.35 5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 3.302)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -0.762)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-JFET D1 S2 G3"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -83789,6 +85004,62 @@
 			)
 		)
 		(symbol "N-JFET D1 S2 G3_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.286)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 5.08 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -5.08 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-JFET D1 S2 G3_1_1"
 			(polyline
 				(pts
 					(xy 4.572 1.016) (xy 6.35 1.016)
@@ -83910,64 +85181,73 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.286)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-JFET D1 S2 G3_1_2"
+			(polyline
+				(pts
+					(xy 4.318 -0.508) (xy 4.318 2.54)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 5.08 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 4.318 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -5.08 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.318 2.032) (xy 6.35 2.032)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.318 0) (xy 6.35 0) (xy 6.35 -2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.25 0.396) (xy 3.81 0) (xy 3.25 -0.396)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-JFET S1 D2 G3"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -84024,6 +85304,62 @@
 			)
 		)
 		(symbol "N-JFET S1 D2 G3_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.286)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 5.08 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -5.08 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-JFET S1 D2 G3_1_1"
 			(polyline
 				(pts
 					(xy 4.572 1.016) (xy 6.35 1.016)
@@ -84145,64 +85481,73 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.286)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-JFET S1 D2 G3_1_2"
+			(polyline
+				(pts
+					(xy 4.318 -0.508) (xy 4.318 2.54)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 5.08 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 4.318 0)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -5.08 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.318 2.032) (xy 6.35 2.032)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.318 0) (xy 6.35 0) (xy 6.35 -2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.25 0.396) (xy 3.81 0) (xy 3.25 -0.396)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-JFET S1 G2 D3"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -84259,6 +85604,62 @@
 			)
 		)
 		(symbol "N-JFET S1 G2 D3_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.286)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 5.08 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -5.08 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-JFET S1 G2 D3_1_1"
 			(polyline
 				(pts
 					(xy 4.572 1.016) (xy 6.35 1.016)
@@ -84380,64 +85781,73 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.286)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-JFET S1 G2 D3_1_2"
+			(polyline
+				(pts
+					(xy 4.318 -0.508) (xy 4.318 2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 5.08 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 4.318 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -5.08 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.318 2.032) (xy 6.35 2.032)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.318 0) (xy 6.35 0) (xy 6.35 -2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.25 0.396) (xy 3.81 0) (xy 3.25 -0.396)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1D 2D 3G 4S"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -84493,7 +85903,90 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_Bonds" "1,2"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "N-MOSFET-D 1D 2D 3G 4S_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 6.35 270)
+				(length 1.27)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-D 1D 2D 3G 4S_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -84720,82 +86213,190 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-D 1D 2D 3G 4S_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 6.35 270)
-				(length 1.27)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 5.08) (xy 7.62 5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1D 2G 3S"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -84852,6 +86453,62 @@
 			)
 		)
 		(symbol "N-MOSFET-D 1D 2G 3S_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-D 1D 2G 3S_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -85066,64 +86723,167 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-D 1D 2G 3S_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1D 2S 3G"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -85177,6 +86937,62 @@
 			)
 		)
 		(symbol "N-MOSFET-D 1D 2S 3G_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-D 1D 2S 3G_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -85391,64 +87207,167 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-D 1D 2S 3G_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 0.762 0.762)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 0.762 0.762)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 0.762 0.762)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1D 2S 3G 4S"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -85511,6 +87430,80 @@
 			)
 		)
 		(symbol "N-MOSFET-D 1D 2S 3G 4S_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -3.81 90)
+				(length 1.27)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.55 0.55)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-D 1D 2S 3G 4S_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -85737,82 +87730,190 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-D 1D 2S 3G 4S_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 0.762 0.762)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 0.762 0.762)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 0.762 0.762)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 -3.81 90)
-				(length 1.27)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 0.762 0.762)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -2.54) (xy 7.62 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -2.54)
+				(radius 0.17)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1G 2D 3S"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -85869,6 +87970,62 @@
 			)
 		)
 		(symbol "N-MOSFET-D 1G 2D 3S_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-D 1G 2D 3S_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -86083,64 +88240,167 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-D 1G 2D 3S_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1G 2D 3S 4D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -86196,7 +88456,90 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_Bonds" "2,4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "N-MOSFET-D 1G 2D 3S 4D_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 6.35 270)
+				(length 1.27)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-D 1G 2D 3S 4D_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -86423,82 +88766,190 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-D 1G 2D 3S 4D_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 6.35 270)
-				(length 1.27)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 5.08) (xy 7.62 5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1G 2D 3S 4EP"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -86555,6 +89006,80 @@
 			)
 		)
 		(symbol "N-MOSFET-D 1G 2D 3S 4EP_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 1.27 180)
+				(length 2.794)
+				(name "EP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-D 1G 2D 3S 4EP_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -86769,75 +89294,167 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-D 1G 2D 3S 4EP_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 10.16 1.27 180)
-				(length 2.794)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "EP"
+				(at 8.763 2.05 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
@@ -86845,6 +89462,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1G 2KS 3S 4S 5S 6S 7S 8D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -86900,7 +89518,162 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_Bonds" "3,4,5,6,7"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "N-MOSFET-D 1G 2KS 3S 4S 5S 6S 7S 8D_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "KS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 8.89 -3.81 90)
+				(length 1.905)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -3.81 90)
+				(length 1.905)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 11.43 -3.81 90)
+				(length 1.905)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -3.81 90)
+				(length 1.905)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 13.97 -3.81 90)
+				(length 1.905)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-D 1G 2KS 3S 4S 5S 6S 7S 8D_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -87136,154 +89909,241 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-D 1G 2KS 3S 4S 5S 6S 7S 8D_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 8.89 -3.81 90)
-				(length 1.905)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 10.16 -3.81 90)
-				(length 1.905)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 11.43 -3.81 90)
-				(length 1.905)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -3.81 90)
-				(length 1.905)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 13.97 -3.81 90)
-				(length 1.905)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
 				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 0) (xy 8.89 0) (xy 8.89 -1.905) (xy 13.97 -1.905)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 8.89 -1.905)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 10.16 -1.905)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 11.43 -1.905)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 12.7 -1.905)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "KS"
+				(at 4.572 -3.556 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
+					(justify left bottom)
+				)
+			)
+			(text "S"
+				(at 7.65 -3.556 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1G 2S 3D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -87337,6 +90197,62 @@
 			)
 		)
 		(symbol "N-MOSFET-D 1G 2S 3D_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-D 1G 2S 3D_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -87551,64 +90467,167 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-D 1G 2S 3D_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 0.762 0.762)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 0.762 0.762)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 0.762 0.762)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1G 2S 3D 4S"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -87671,6 +90690,80 @@
 			)
 		)
 		(symbol "N-MOSFET-D 1G 2S 3D 4S_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -3.81 90)
+				(length 1.27)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.55 0.55)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-D 1G 2S 3D 4S_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -87897,82 +90990,190 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-D 1G 2S 3D 4S_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 0.762 0.762)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 0.762 0.762)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 0.762 0.762)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 -3.81 90)
-				(length 1.27)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 0.762 0.762)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -2.54) (xy 7.62 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -2.54)
+				(radius 0.17)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1S 2G 3D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -88029,6 +91230,62 @@
 			)
 		)
 		(symbol "N-MOSFET-D 1S 2G 3D_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-D 1S 2G 3D_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -88243,64 +91500,167 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-D 1S 2G 3D_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D 1S 2G 3D 4S"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -88356,7 +91716,90 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_Bonds" "1,4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "N-MOSFET-D 1S 2G 3D 4S_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -3.81 90)
+				(length 1.27)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-D 1S 2G 3D 4S_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -88583,82 +92026,190 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-D 1S 2G 3D 4S_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 -3.81 90)
-				(length 1.27)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -2.54) (xy 7.62 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-D DM 1G 2D 3S 4D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -88714,7 +92265,90 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_Bonds" "2,4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "N-MOSFET-D DM 1G 2D 3S 4D_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 6.35 270)
+				(length 1.27)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-D DM 1G 2D 3S 4D_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -88919,82 +92553,166 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-D DM 1G 2D 3S 4D_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.302 0) (xy 3.302 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 -0.635) (xy 3.81 3.175)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 6.35 270)
-				(length 1.27)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 5.08) (xy 7.62 5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-DZ 1D 2G 3S"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -89051,6 +92769,62 @@
 			)
 		)
 		(symbol "N-MOSFET-DZ 1D 2G 3S_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-DZ 1D 2G 3S_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -89290,64 +93064,167 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-DZ 1D 2G 3S_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71) (xy 6.858 1.456)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-DZ 1G 2D 3S"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -89404,6 +93281,62 @@
 			)
 		)
 		(symbol "N-MOSFET-DZ 1G 2D 3S_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-DZ 1G 2D 3S_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -89643,64 +93576,167 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-DZ 1G 2D 3S_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71) (xy 6.858 1.456)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-DZ 1G 2D 3S 4D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -89756,7 +93792,90 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_Bonds" "2,4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "N-MOSFET-DZ 1G 2D 3S 4D_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 6.35 270)
+				(length 1.27)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-DZ 1G 2D 3S 4D_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -90008,82 +94127,190 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-DZ 1G 2D 3S 4D_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 6.35 270)
-				(length 1.27)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71) (xy 6.858 1.456)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 5.08) (xy 7.62 5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-DZ 1G 2S 3D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -90140,6 +94367,62 @@
 			)
 		)
 		(symbol "N-MOSFET-DZ 1G 2S 3D_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-DZ 1G 2S 3D_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -90379,64 +94662,167 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-DZ 1G 2S 3D_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71) (xy 6.858 1.456)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "N-MOSFET-DZ 1S 2G 3D 4S"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -90492,7 +94878,90 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_Bonds" "1,4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "N-MOSFET-DZ 1S 2G 3D 4S_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -3.81 90)
+				(length 1.27)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N-MOSFET-DZ 1S 2G 3D 4S_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -90744,76 +95213,183 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "N-MOSFET-DZ 1S 2G 3D 4S_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 -3.81 90)
-				(length 1.27)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.955 1.765) (xy 4.255 1.27) (xy 4.955 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83) (xy 6.35 1.71) (xy 5.842 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71) (xy 6.858 1.456)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -2.54) (xy 7.62 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
@@ -111958,6 +116534,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "P-JFET D1 S2 G3"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -112014,6 +116591,62 @@
 			)
 		)
 		(symbol "P-JFET D1 S2 G3_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.286)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 5.08 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -5.08 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "P-JFET D1 S2 G3_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0.508) (xy 3.81 -0.508) (xy 2.794 0)
@@ -112135,64 +116768,73 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.286)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "P-JFET D1 S2 G3_1_2"
+			(polyline
+				(pts
+					(xy 4.318 -0.508) (xy 4.318 2.54)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 5.08 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 4.318 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -5.08 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.318 2.032) (xy 6.35 2.032)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.318 0) (xy 6.35 0) (xy 6.35 -2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.396) (xy 3.25 0) (xy 3.81 -0.396)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "P-MOSFET 1S 2G 3D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -112249,6 +116891,62 @@
 			)
 		)
 		(symbol "P-MOSFET 1S 2G 3D_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "P-MOSFET 1S 2G 3D_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -112428,64 +117126,109 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "P-MOSFET 1S 2G 3D_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.84 1.27) (xy 5.84 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.255 1.765) (xy 4.955 1.27) (xy 4.255 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "P-MOSFET-D 1D 2D 3G 4S"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -112541,7 +117284,90 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_Bonds" "1,2"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "P-MOSFET-D 1D 2D 3G 4S_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 6.35 270)
+				(length 1.27)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "P-MOSFET-D 1D 2D 3G 4S_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -112768,6 +117594,255 @@
 					(justify left bottom)
 				)
 			)
+		)
+		(symbol "P-MOSFET-D 1D 2D 3G 4S_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.255 1.765) (xy 4.955 1.27) (xy 4.255 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71) (xy 6.35 0.83) (xy 5.842 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 5.08) (xy 7.62 5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "P-MOSFET-D 1D 2D 3G 4S 5D 6D"
+		(body_styles "Standard" "IEC 60617")
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "T"
+			(at 3.81 5.08 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 3.81 -2.54 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "P-Channel MOSFET"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "1,2,5,6"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "P-MOSFET-D 1D 2D 3G 4S 5D 6D_1_0"
 			(pin passive line
 				(at 0 0 0)
 				(length 2.54)
@@ -112840,66 +117915,44 @@
 					)
 				)
 			)
-		)
-		(embedded_fonts no)
-	)
-	(symbol "P-MOSFET-D 1D 2D 3G 4S 5D 6D"
-		(pin_numbers
-			(hide yes)
-		)
-		(pin_names
-			(offset 1.27)
-			(hide yes)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "T"
-			(at 3.81 5.08 0)
-			(effects
-				(font
-					(size 1.524 1.524)
+			(pin passive line
+				(at 8.89 6.35 270)
+				(length 1.27)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
-				(justify right)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 6.35 270)
+				(length 1.27)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 3.81 -2.54 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "P-Channel MOSFET"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "P-MOSFET-D 1D 2D 3G 4S 5D 6D_1_0"
+		(symbol "P-MOSFET-D 1D 2D 3G 4S 5D 6D_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -113126,118 +118179,212 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "P-MOSFET-D 1D 2D 3G 4S 5D 6D_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 6.35 270)
-				(length 1.27)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 8.89 6.35 270)
-				(length 1.27)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 10.16 6.35 270)
-				(length 1.27)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.255 1.765) (xy 4.955 1.27) (xy 4.255 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71) (xy 6.35 0.83) (xy 5.842 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 5.08) (xy 10.16 5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 7.62 5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 8.89 5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "P-MOSFET-D 1D 2G 3S"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -113294,6 +118441,62 @@
 			)
 		)
 		(symbol "P-MOSFET-D 1D 2G 3S_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "P-MOSFET-D 1D 2G 3S_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -113508,64 +118711,167 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "P-MOSFET-D 1D 2G 3S_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.255 1.765) (xy 4.955 1.27) (xy 4.255 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71) (xy 6.35 0.83) (xy 5.842 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "P-MOSFET-D 1G 2D 3S"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -113622,6 +118928,62 @@
 			)
 		)
 		(symbol "P-MOSFET-D 1G 2D 3S_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "P-MOSFET-D 1G 2D 3S_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -113836,64 +119198,167 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "P-MOSFET-D 1G 2D 3S_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.255 1.765) (xy 4.955 1.27) (xy 4.255 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71) (xy 6.35 0.83) (xy 5.842 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "P-MOSFET-D 1G 2D 3S 4D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -113949,7 +119414,90 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_Bonds" "2,4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "P-MOSFET-D 1G 2D 3S 4D_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 6.35 270)
+				(length 1.27)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "P-MOSFET-D 1G 2D 3S 4D_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -114176,82 +119724,190 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "P-MOSFET-D 1G 2D 3S 4D_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 6.35 270)
-				(length 1.27)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.255 1.765) (xy 4.955 1.27) (xy 4.255 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71) (xy 6.35 0.83) (xy 5.842 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 5.08) (xy 7.62 5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "P-MOSFET-D 1G 2S 3D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -114308,6 +119964,62 @@
 			)
 		)
 		(symbol "P-MOSFET-D 1G 2S 3D_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "P-MOSFET-D 1G 2S 3D_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -114522,64 +120234,167 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "P-MOSFET-D 1G 2S 3D_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.255 1.765) (xy 4.955 1.27) (xy 4.255 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71) (xy 6.35 0.83) (xy 5.842 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.83) (xy 6.858 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "P-MOSFET-DZ 1D 2G 3S"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -114636,6 +120451,62 @@
 			)
 		)
 		(symbol "P-MOSFET-DZ 1D 2G 3S_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "P-MOSFET-DZ 1D 2G 3S_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -114875,64 +120746,167 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "P-MOSFET-DZ 1D 2G 3S_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.255 1.765) (xy 4.955 1.27) (xy 4.255 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71) (xy 6.35 0.83) (xy 5.842 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.084) (xy 5.842 0.83) (xy 6.858 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "P-MOSFET-DZ 1G 2D 3S"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -114989,6 +120963,62 @@
 			)
 		)
 		(symbol "P-MOSFET-DZ 1G 2D 3S_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "P-MOSFET-DZ 1G 2D 3S_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -115228,64 +121258,167 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "P-MOSFET-DZ 1G 2D 3S_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.255 1.765) (xy 4.955 1.27) (xy 4.255 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71) (xy 6.35 0.83) (xy 5.842 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.084) (xy 5.842 0.83) (xy 6.858 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "P-MOSFET-DZ 1G 2D 3S 4D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -115341,7 +121474,90 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_Bonds" "2,4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "P-MOSFET-DZ 1G 2D 3S 4D_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 6.35 270)
+				(length 1.27)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "P-MOSFET-DZ 1G 2D 3S 4D_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -115593,82 +121809,190 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "P-MOSFET-DZ 1G 2D 3S 4D_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 6.35 270)
-				(length 1.27)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.255 1.765) (xy 4.955 1.27) (xy 4.255 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71) (xy 6.35 0.83) (xy 5.842 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.084) (xy 5.842 0.83) (xy 6.858 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 5.08) (xy 7.62 5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "P-MOSFET-DZ 1G 2S 3D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -115725,6 +122049,62 @@
 			)
 		)
 		(symbol "P-MOSFET-DZ 1G 2S 3D_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.048)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.048)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "P-MOSFET-DZ 1G 2S 3D_1_1"
 			(polyline
 				(pts
 					(xy 3.556 0) (xy 2.54 0)
@@ -115964,58 +122344,160 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "P-MOSFET-DZ 1G 2S 3D_1_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.37 0) (xy 3.37 2.095)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.048)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.175) (xy 3.81 2)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.048)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 1.67) (xy 3.81 0.87)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0.54) (xy 3.81 -0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 3.302)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 0) (xy 6.35 0) (xy 6.35 -0.762)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.27) (xy 5.334 1.27) (xy 5.334 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.255 1.765) (xy 4.955 1.27) (xy 4.255 0.775)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.71) (xy 6.858 1.71) (xy 6.35 0.83) (xy 5.842 1.71)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 1.084) (xy 5.842 0.83) (xy 6.858 0.83)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)

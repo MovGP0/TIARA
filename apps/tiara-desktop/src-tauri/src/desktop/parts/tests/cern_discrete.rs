@@ -223,3 +223,237 @@ fn check_emitter_arrows(
     assert_eq!(arrows, if double { 2 } else { 1 }, "{model} emitter count");
     Ok(())
 }
+
+const FET_TEMPLATES: [&str; 41] = [
+    "N-IGBT 1G 2C 3E",
+    "N-IGBT 1G 2C 3E 4C",
+    "N-IGBT 1G 2E 3C",
+    "N-IGBT 1G 2E 3C 4C",
+    "N-IGBT 1G 2E 3C 4EP",
+    "N-IGBT-D 1E 2G 3C 4E",
+    "N-IGBT-D 1G 2C 3E",
+    "N-IGBT-D 1G 2C 3E 4C",
+    "N-JFET D1 S2 G3",
+    "N-JFET S1 D2 G3",
+    "N-JFET S1 G2 D3",
+    "N-MOSFET-D 1D 2D 3G 4S",
+    "N-MOSFET-D 1D 2G 3S",
+    "N-MOSFET-D 1D 2S 3G",
+    "N-MOSFET-D 1D 2S 3G 4S",
+    "N-MOSFET-D 1G 2D 3S",
+    "N-MOSFET-D 1G 2D 3S 4D",
+    "N-MOSFET-D 1G 2D 3S 4EP",
+    "N-MOSFET-D 1G 2KS 3S 4S 5S 6S 7S 8D",
+    "N-MOSFET-D 1G 2S 3D",
+    "N-MOSFET-D 1G 2S 3D 4S",
+    "N-MOSFET-D 1S 2G 3D",
+    "N-MOSFET-D 1S 2G 3D 4S",
+    "N-MOSFET-D DM 1G 2D 3S 4D",
+    "N-MOSFET-DZ 1D 2G 3S",
+    "N-MOSFET-DZ 1G 2D 3S",
+    "N-MOSFET-DZ 1G 2D 3S 4D",
+    "N-MOSFET-DZ 1G 2S 3D",
+    "N-MOSFET-DZ 1S 2G 3D 4S",
+    "P-JFET D1 S2 G3",
+    "P-MOSFET 1S 2G 3D",
+    "P-MOSFET-D 1D 2D 3G 4S",
+    "P-MOSFET-D 1D 2D 3G 4S 5D 6D",
+    "P-MOSFET-D 1D 2G 3S",
+    "P-MOSFET-D 1G 2D 3S",
+    "P-MOSFET-D 1G 2D 3S 4D",
+    "P-MOSFET-D 1G 2S 3D",
+    "P-MOSFET-DZ 1D 2G 3S",
+    "P-MOSFET-DZ 1G 2D 3S",
+    "P-MOSFET-DZ 1G 2D 3S 4D",
+    "P-MOSFET-DZ 1G 2S 3D",
+];
+
+#[test]
+fn generic_fet_and_igbt_styles_keep_pads_bonds_and_polarity() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = fixture.0.join("fet.tsm");
+    let items = library("Transistors")?;
+    for model in FET_TEMPLATES {
+        let item = find(&items, model)?;
+        let super::Asset::Symbol(symbol) = &item.asset else {
+            return Err(model.to_owned());
+        };
+        assert_eq!(symbol.body_styles, ["Standard", "IEC 60617"], "{model}");
+        // JFET names put the role before the pad number, the others after it.
+        let pads: Vec<_> = model
+            .split_whitespace()
+            .filter(|token| token.bytes().any(|byte| byte.is_ascii_digit()))
+            .map(|token| {
+                let (head, tail) = token.split_at(1);
+                if model.contains("JFET") {
+                    (tail, head)
+                } else {
+                    (head, tail)
+                }
+            })
+            .collect();
+        // KS and EP are separate roles and stay outside the bonded groups.
+        let groups: Vec<Vec<&str>> = ["C", "D", "E", "S"]
+            .into_iter()
+            .map(|role| {
+                pads.iter()
+                    .filter(|(_, name)| *name == role)
+                    .map(|(number, _)| *number)
+                    .collect()
+            })
+            .filter(|group: &Vec<&str>| group.len() > 1)
+            .collect();
+        let bonds: Vec<&[&str]> = groups.iter().map(Vec::as_slice).collect();
+        let mut last = None;
+        for style in 1..=2 {
+            let (probes, body) = probe_groups(item, 1, style, &[], &path, &bonds)?;
+            assert_eq!(body.pins.len(), pads.len(), "{model}");
+            for (number, role) in &pads {
+                check(&body, number, role, "passive")?;
+            }
+            if let Some(first) = last.replace(probes.clone()) {
+                assert_eq!(first, probes, "{model}");
+            }
+            if style == 2 {
+                check_body_diode(&body, model)?;
+                if model.contains("IGBT") {
+                    check_igbt_arrows(&body, model)?;
+                } else {
+                    check_fet_arrow_and_channel(&body, model)?;
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn check_body_diode(body: &tiara_parts::drawing::Drawing, model: &str) -> Result<(), String> {
+    let (cathode, anode) = if model.contains("IGBT") {
+        ("C", "E")
+    } else if model.starts_with("N-") {
+        ("D", "S")
+    } else {
+        ("S", "D")
+    };
+    let find_pin = |role: &str| {
+        body.pins
+            .iter()
+            .find(|pin| pin.name == role)
+            .ok_or_else(|| format!("{model} missing {role}"))
+    };
+    let toward_cathode = find_pin(cathode)?.position_nm[1].cmp(&find_pin(anode)?.position_nm[1]);
+    let family = model.split_whitespace().next().unwrap_or_default();
+    let expected = usize::from(family.ends_with("-D") || family.ends_with("-DZ"));
+    let mut diodes = 0;
+    for graphic in &body.artwork.graphics {
+        let Geometry::Polyline { points } = &graphic.geometry else {
+            continue;
+        };
+        let [first, second, third, end] = points.as_slice() else {
+            continue;
+        };
+        if first != end {
+            continue;
+        }
+        // The tip is the vertex opposite the horizontal base.
+        let (base, tip) = if first[1] == second[1] {
+            (first, third)
+        } else if second[1] == third[1] {
+            (second, first)
+        } else {
+            (third, second)
+        };
+        assert_eq!(tip[1].cmp(&base[1]), toward_cathode, "{model} diode");
+        let bar = body.artwork.graphics.iter().any(|g| {
+            matches!(&g.geometry, Geometry::Polyline { points }
+                if points.len() == if family.ends_with("-DZ") { 3 } else { 2 } && points.windows(2).any(|line| {
+                    line[0][1] == tip[1]
+                        && line[1][1] == tip[1]
+                        && line[0][0].min(line[1][0]) < tip[0]
+                        && line[0][0].max(line[1][0]) > tip[0]
+                }))
+        });
+        assert!(bar, "{model} cathode bar");
+        diodes += 1;
+    }
+    assert_eq!(diodes, expected, "{model} diode count");
+    Ok(())
+}
+
+fn check_fet_arrow_and_channel(
+    body: &tiara_parts::drawing::Drawing,
+    model: &str,
+) -> Result<(), String> {
+    let mut arrows = Vec::new();
+    for graphic in &body.artwork.graphics {
+        let Geometry::Polyline { points } = &graphic.geometry else {
+            continue;
+        };
+        let [upper, tip, lower] = points.as_slice() else {
+            continue;
+        };
+        // Both wings of a horizontal open arrow end at the same x.
+        if upper[0] == lower[0] && tip[0] != upper[0] && 2 * tip[1] == upper[1] + lower[1] {
+            arrows.push((upper[0], tip[0]));
+        }
+    }
+    let [(wing, tip)] = arrows.as_slice() else {
+        return Err(format!("{model} has {} open arrows", arrows.len()));
+    };
+    // A JFET arrow is on the gate, a MOSFET arrow on the substrate.
+    let right = model.starts_with("N-JFET") || model.starts_with("P-MOSFET");
+    assert_eq!(tip > wing, right, "{model} arrow direction");
+    if model.contains("MOSFET") {
+        // The channel lies between the gate and the substrate arrow.
+        let left = wing.min(tip);
+        let segments = body
+            .artwork
+            .graphics
+            .iter()
+            .filter(|g| {
+                matches!(&g.geometry, Geometry::Polyline { points }
+                    if matches!(points.as_slice(), [from, to]
+                        if from[0] == to[0] && from[0] < *left))
+            })
+            .count();
+        let expected = if model.contains(" DM ") { 1 } else { 3 };
+        assert_eq!(segments, expected, "{model} channel segments");
+    }
+    Ok(())
+}
+
+// Both arrows point from the collector side toward the emitter side.
+// Measure along that axis so the check works with either Y convention.
+fn check_igbt_arrows(body: &tiara_parts::drawing::Drawing, model: &str) -> Result<(), String> {
+    let terminal_y = |role: &str| {
+        body.pins
+            .iter()
+            .find(|pin| pin.name == role)
+            .map(|pin| pin.position_nm[1])
+            .ok_or_else(|| format!("{model} missing {role}"))
+    };
+    let toward_emitter = (terminal_y("E")? - terminal_y("C")?).signum();
+    let mut arrows = Vec::new();
+    for graphic in &body.artwork.graphics {
+        let Geometry::Polyline { points } = &graphic.geometry else {
+            continue;
+        };
+        let [a, tip, b] = points.as_slice() else {
+            continue;
+        };
+        if a[0] != tip[0] && tip[0] != b[0] && a[1] != tip[1] && tip[1] != b[1] {
+            assert_eq!(
+                (2 * tip[1] - a[1] - b[1]).signum(),
+                toward_emitter,
+                "{model} arrow direction"
+            );
+            arrows.push((tip[1] * toward_emitter, 2 * tip[0] - a[0] - b[0]));
+        }
+    }
+    arrows.sort_unstable();
+    assert!(
+        matches!(arrows.as_slice(), [(y1, dx1), (y2, dx2)] if y1 < y2 && *dx1 < 0 && *dx2 > 0),
+        "{model} IGBT arrows"
+    );
+    Ok(())
+}

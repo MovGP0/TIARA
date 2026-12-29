@@ -1869,14 +1869,36 @@ test("sample cursors read original data, navigate independently and skip AC gaps
   await expect(b).toContainText("1000.000000");
   await page.keyboard.press("ArrowLeft");
   await expect(a).toContainText("10.00000000"); await expect(b).toContainText("1000.000000");
-  await expect(dialog.getByRole("region", { name: "Cursor differences", exact: true })).toContainText("1.000000000");
+  const difference = dialog.getByRole("region", { name: "Cursor differences", exact: true });
+  await expect(difference).toContainText("A − B");
+  await expect(difference.locator("dd")).toHaveText(["-1.000000000", "-1.000000000"]);
+  const format = dialog.getByRole("combobox", { name: "Cursor format" });
+  await format.selectOption("polar");
+  await expect(a.locator("dd")).toHaveText(["V(out)", "1", "2.000000000", "180.0000000", "10.00000000"]);
+  await expect(b.locator("dd")).toHaveText(["V(out)", "3", Math.SQRT2.toPrecision(10), "135.0000000", "1000.000000"]);
+  await expect(difference.locator("dd")).toHaveText([Math.SQRT2.toPrecision(10), "-135.0000000"]);
+  const folder = process.env.TIARA_NYQUIST_SCREENSHOTS;
+  if (folder) { await dialog.locator(".result-cursors").screenshot({ path: folder + "/nyquist-cursors.png" }); }
+  await canvas.focus();
+  await page.keyboard.press("Control+ArrowLeft");
+  await expect(difference.locator("dd")).toHaveText(["0.000000000", "—"]);
+  await page.keyboard.press("Control+ArrowRight");
+  await expect(difference.locator("dd")).toHaveText([Math.SQRT2.toPrecision(10), "-135.0000000"]);
+  await format.selectOption("rectangular");
+  await expect(difference.locator("dd")).toHaveText(["-1.000000000", "-1.000000000"]);
+  await format.selectOption("polar");
   await dialog.getByRole("button", { name: "Cursor A", exact: true }).click();
+  await expect(difference).toHaveCount(0);
   await expect(canvas.locator('[data-result-cursor="A"]')).toHaveCount(0);
   await dialog.getByLabel("Result diagram").selectOption("1");
   await expect(dialog.getByRole("img")).toContainText("logarithmic");
+  await expect(format).toHaveCount(0);
   await dialog.getByRole("button", { name: "Cursor A", exact: true }).click();
   const log = await screenPoint(dialog.getByRole("img"), 818, 30); await page.mouse.click(log.x, log.y);
   await expect(a).toContainText("1000.000000");
+  await dialog.getByLabel("Result diagram").selectOption("0");
+  await expect(format).toHaveValue("polar");
+  await expect(b).toContainText("135.0000000");
 });
 
 test("point results draw all measured columns and preserve values in table and cursor readouts", async ({ page }) =>

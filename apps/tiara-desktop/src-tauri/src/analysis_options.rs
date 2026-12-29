@@ -25,7 +25,7 @@ static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
 const SETTINGS_KEY: &str = "Analysis.Options.v2";
 const LEGACY_SETTINGS_KEY: &str = "Analysis.Options.v1";
 pub const DEFAULT_NUMERIC_PRECISION: u8 = 5;
-const RUNTIME_NOTICE: &str = "ERC settings apply to circuit checks. Transient analyses inherit the integration method and order unless overridden. Thread settings apply to independent points in supported built-in sweeps. Other solver, digital timing, diagram and advanced runtime options are stored only.";
+const RUNTIME_NOTICE: &str = "ERC settings apply to circuit checks. Transient analyses inherit the integration method and order unless overridden. Thread settings apply to independent points in supported built-in sweeps. Matrix compilation applies to supported built-in SpiceSharp matrix solves. Other solver, digital timing, diagram and advanced runtime options are stored only.";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -300,6 +300,13 @@ impl AnalysisOptionsState {
             .parallelism(available_threads())
     }
 
+    /// Disabling acceleration suspends compilation without clearing the saved choice.
+    #[must_use]
+    pub const fn matrix_compilation(&self) -> bool {
+        let performance = &self.stored.options.performance;
+        performance.acceleration && performance.matrix_compilation
+    }
+
     /// # Errors
     /// Rejects stale tokens, parent edits during a child modal, and unsupported actions.
     pub fn handle(
@@ -328,10 +335,15 @@ impl AnalysisOptionsState {
                     return Err("Use the matching dialog command.".into());
                 }
                 let current = self.parent_mut(&session)?;
+                if !current.dialog.acceleration_controls_enabled()
+                    && matches!(
+                        message,
+                        Message::MaximumThreadsChanged(_) | Message::MatrixCompilationToggled(_)
+                    )
+                {
+                    return Err("Enable acceleration before changing performance settings.".into());
+                }
                 if let Message::MaximumThreadsChanged(value) = message {
-                    if !current.dialog.acceleration_controls_enabled() {
-                        return Err("Enable acceleration before changing the thread count.".into());
-                    }
                     let available = available_threads();
                     if value > available && value != PerformanceOptions::DYNAMIC_THREADS {
                         return Err(format!(

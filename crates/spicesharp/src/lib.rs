@@ -60,6 +60,7 @@ pub use diode::{DiodeModel, DiodeTemperature, GMIN as DEFAULT_JUNCTION_SHUNT, Ju
 pub const MAX_DENSE_UNKNOWNS: usize = 2048;
 
 mod matrix;
+pub use matrix::MatrixExecution;
 mod sweep;
 mod switch;
 pub use switch::{Switch, SwitchControl, SwitchModel, SwitchStates};
@@ -214,6 +215,7 @@ fn resistor_branches<'a>(
 pub struct Circuit<'a> {
     tolerances: Tolerances,
     pivoting: Pivoting,
+    matrix_execution: Option<MatrixExecution>,
     iteration_limit: u32,
     devices: Vec<Device<'a>>,
     line_inputs: BTreeMap<&'a str, [f64; 2]>,
@@ -403,6 +405,7 @@ impl<'a> Circuit<'a> {
         Ok(Self {
             tolerances: Tolerances::default(),
             pivoting: Pivoting::default(),
+            matrix_execution: None,
             iteration_limit: 150,
             dispersion: Binding::new(&devices),
             devices,

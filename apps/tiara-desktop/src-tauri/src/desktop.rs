@@ -80,6 +80,7 @@ pub fn analysis_options_dialog(
         let mut reply = options.handle(action, true)?;
         if reply.committed {
             workspace.analysis_workers.preference = options.parallelism();
+            workspace.analysis_workers.matrix_compilation = options.matrix_compilation();
             workspace.configure_transient_integration(options.transient_integration()?);
             workspace.configure_analysis_erc(options.erc_options().clone());
             reply.document = Some(workspace.snapshot());
@@ -2241,7 +2242,7 @@ async fn execute_analysis(
     width: u8,
     control: std::sync::Arc<crate::editor::analysis_workers::Run>,
 ) -> Result<Option<crate::AnalysisRun>, String> {
-    let (prepared, pages) = solve_analysis(prepared, width, Some(control.clone())).await?;
+    let (prepared, pages) = solve_analysis(prepared, width, control.clone()).await?;
     // Publication and cancellation take the same workspace lock. Drop the
     // final run handle before releasing it so a late stop cannot succeed.
     with_editor(state, move |editor| {
@@ -2254,15 +2255,19 @@ async fn execute_analysis(
 async fn solve_analysis(
     prepared: crate::PreparedAnalysis,
     width: u8,
-    control: Option<std::sync::Arc<crate::editor::analysis_workers::Run>>,
+    control: std::sync::Arc<crate::editor::analysis_workers::Run>,
 ) -> Result<(crate::PreparedAnalysis, Vec<crate::AnalysisRun>), String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let mut pages = match control {
-            Some(run) => run.execute(prepared.is_sweep(), || prepared.execute_pages())?,
-            None => prepared.execute_pages()?,
-        };
+        let (mut pages, matrix) =
+            control.execute(prepared.is_sweep(), || prepared.execute_pages())?;
         for page in &mut pages {
             page.curve_width = width;
+            let route = crate::editor::analysis_workers::matrix_route(
+                &matrix,
+                page.engine == "External simulator",
+            );
+            page.summary.push_str(" · ");
+            page.summary.push_str(route);
         }
         Ok((prepared, pages))
     })
@@ -2306,7 +2311,8 @@ async fn run_noise_analysis(
     session: Option<String>,
 ) -> Result<crate::AnalysisStatus, String> {
     let width = result_defaults(preferences)?.curve_width;
-    let prepared = with_workspace(&state, |workspace| {
+    let (prepared, control) = with_workspace(&state, |workspace| {
+        let control = workspace.analysis_workers.begin(None)?;
         let editor = workspace.active_mut();
         let request = match session.as_deref() {
             Some(id) => editor.take_noise_analysis(id)?,
@@ -2314,9 +2320,9 @@ async fn run_noise_analysis(
             None => return Err("No previous Noise Analysis is available.".into()),
         };
         workspace.stop_interactive();
-        workspace.active_mut().prepare_analysis(request)
+        Ok((workspace.active_mut().prepare_analysis(request)?, control))
     })?;
-    let (prepared, pages) = solve_analysis(prepared, width, None).await?;
+    let (prepared, pages) = solve_analysis(prepared, width, control).await?;
     with_editor(&state, |editor| {
         editor.finish_analysis_pages(&prepared, pages)?;
         Ok(editor.analysis_status())
@@ -3189,6 +3195,7 @@ fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
         workspace.configure_bom_headings(bom_headings);
         workspace.configure_rules(&rules_path);
         workspace.analysis_workers.preference = analysis.parallelism();
+        workspace.analysis_workers.matrix_compilation = analysis.matrix_compilation();
         workspace.configure_transient_integration(analysis.transient_integration()?);
         workspace.configure_analysis_erc(analysis.erc_options().clone());
         workspace.configure_ltspice_import(&import_path);

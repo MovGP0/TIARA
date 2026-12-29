@@ -18,6 +18,7 @@ import { digitalAxis, withDigitalAxis } from "./digitalAxis";
 import { RunResults, SnrLimits } from "./RunResults";
 import { archivePlot, assertPlotCoordinates, curveRow, extent, initialPlot, navigate, plotRange, resetAxis, resetRanges, resultPlots, shiftedPlot, scrollX, stagedAxis, zoomOut } from "./resultPlot";
 import type { CurveLayout, PlotState, ResultSession, ResultTool } from "./resultPlot";
+import { ComplexValues, NyquistReadout, nyquistUnit } from "./NyquistReadout";
 import { curveStyle, widthChoices, vectorChoices } from "./presentation";
 import type { CurvePresentation, DrawingKind, ResultDefaults } from "./presentation";
 import { CurvePresentationDialog, DefaultPresentationDialog } from "./PresentationDialogs";
@@ -723,6 +724,8 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
       reason: playback.active ? "Stop sound" : playable ? undefined : "Select a speaker curve with audio in the visible time range.",
       run: () => { void playback.toggle(playable); } },
   ];
+  const unit = nyquistUnit(plot);
+  const polar = state?.nyquistPolar ?? false;
   function readout(kind: "a" | "b")
   {
     const position = state?.[kind]; const curve = position && plot?.curves[position.curve]; const point = position && curve?.points[position.sample];
@@ -731,13 +734,16 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
     return <section className="result-readout" aria-label={`Cursor ${kind.toUpperCase()} readout`}>
       <button aria-pressed={!!position || tool === kind} disabled={!graph} onClick={() => cursor(kind)}>Cursor {kind.toUpperCase()}</button>
       {point && position && curve ? <dl><dt>Curve</dt><dd>{style(position.curve).title}</dd><dt>Sample</dt><dd>{position.sample + 1}</dd>
-        <dt>{plot.xLabel}</dt><dd title={String(point[0])}>{point[0].toPrecision(10)}</dd><dt>{amplitudeCaption(plot, state!, position.curve)}</dt><dd title={String(point[1])}>{point[1].toPrecision(10)}</dd>
+        {unit !== undefined ? <ComplexValues point={point} unit={unit} polar={polar} /> : <>
+          <dt>{plot.xLabel}</dt><dd title={String(point[0])}>{point[0].toPrecision(10)}</dd>
+          <dt>{amplitudeCaption(plot, state!, position.curve)}</dt><dd title={String(point[1])}>{point[1].toPrecision(10)}</dd>
+        </>}
         {typeof frequency === "number" && <><dt>Frequency [Hz]</dt><dd title={String(frequency)}>{frequency.toPrecision(10)}</dd></>}
       </dl> : <p>{tool === kind ? "Select a point on a visible curve." : "Not placed"}</p>}
     </section>;
   }
-  const a = state?.a && plot?.curves[state.a.curve].points[state.a.sample];
-  const b = state?.b && plot?.curves[state.b.curve].points[state.b.sample];
+  const a = state?.a && plot?.curves[state.a.curve]?.points[state.a.sample];
+  const b = state?.b && plot?.curves[state.b.curve]?.points[state.b.sample];
   const sameUnits = state?.a && state.b && (curveAxes(state, state.a.curve).y.scale === "decibels")
     === (curveAxes(state, state.b.curve).y.scale === "decibels");
   return <dialog ref={ref} inert={arranging} className="results-window" aria-labelledby={titleId} aria-modal="true" tabIndex={-1}
@@ -900,7 +906,14 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
           style={{ color: peer.state.styles[i]?.color ?? undefined }}>{peer.state.styles[i]?.title ?? curve.name}</div>)}
       </section>)}</aside>}
     </div>
-    {cursors && !digital && <div className="result-cursors" aria-label="Cursor controls">{readout("a")}{readout("b")}{a && b && <section className="result-readout" aria-label="Cursor differences"><strong>B − A</strong><dl><dt>ΔX</dt><dd>{(b[0] - a[0]).toPrecision(10)}</dd><dt>ΔY</dt><dd>{sameUnits ? (b[1] - a[1]).toPrecision(10) : "—"}</dd></dl></section>}</div>}
+    {cursors && !digital && <div className="result-cursors" aria-label="Cursor controls">
+      {readout("a")}{readout("b")}
+      {unit !== undefined
+        ? <NyquistReadout a={a} b={b} unit={unit} polar={polar} change={nyquistPolar => update({ nyquistPolar })} />
+        : a && b && <section className="result-readout" aria-label="Cursor differences"><strong>B − A</strong>
+          <dl><dt>ΔX</dt><dd>{(b[0] - a[0]).toPrecision(10)}</dd><dt>ΔY</dt><dd>{sameUnits ? (b[1] - a[1]).toPrecision(10) : "—"}</dd></dl>
+        </section>}
+    </div>}
     {!!run?.postProcessor?.errors.length && !run.postProcessor.trajectory && <p role="alert" className="dialog-error">
       {run.postProcessor.errors[0]} <button disabled={unavailable} onClick={() => setProcessor("evaluate")}>Review functions…</button>
     </p>}

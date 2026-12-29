@@ -220,9 +220,14 @@ fn check_thread_commands(
         };
         assert!(change(65_536).is_err());
         change(u32::from(value))?;
+        let compile = index != 0;
+        options(json!({
+            "type":"change", "session": session, "message":{"type":"matrixCompilationToggled","value":compile}
+        }))?;
         let accepted = options(json!({"type":"accept","session":session,"glitch":"50"}))?;
         assert_eq!(accepted["committed"], true);
         assert_eq!(workspace()?.analysis_workers.preference, value);
+        assert_eq!(workspace()?.analysis_workers.matrix_compilation, compile);
         let id = format!("sweep-{index}");
         let run = command(
             "analysis_run",
@@ -231,6 +236,15 @@ fn check_thread_commands(
             }),
         )?;
         assert_eq!(run["engine"], "Built-in solver");
+        let route = if compile {
+            "Compiled matrix operations"
+        } else {
+            "Direct matrix operations"
+        };
+        assert!(
+            run["summary"].as_str().is_some_and(|s| s.ends_with(route)),
+            "{run}"
+        );
         let wt = std::f64::consts::TAU * 1000.0 * 500.0 * 1e-6;
         assert!((sample(&run, "V(2)")? - 5.0 / wt.hypot(1.0)).abs() < 1e-10);
         let first = baseline.get_or_insert_with(|| run["table"].clone());

@@ -1,5 +1,8 @@
 use crate::{Complex64 as C, Error, Pivoting};
 
+mod program;
+pub use program::MatrixExecution;
+
 /// Augmented MNA equations. Index zero is reserved for the reference node.
 /// Branch variables follow the node voltages.
 pub struct Matrix {
@@ -51,6 +54,7 @@ impl Matrix {
         p: usize,
         n: usize,
         pivoting: Pivoting,
+        execution: Option<&MatrixExecution>,
     ) -> Result<Vec<C>, Error> {
         for i in 1..self.size {
             let (top, bottom) = self.rows.split_at_mut(i);
@@ -62,21 +66,37 @@ impl Matrix {
         }
         self.source(p, C::ONE);
         self.source(n, -C::ONE);
-        self.solve(names, pivoting)
+        self.solve(names, pivoting, execution)
     }
 
-    pub fn solve(mut self, names: &[&str], pivoting: Pivoting) -> Result<Vec<C>, Error> {
+    pub fn solve(
+        mut self,
+        names: &[&str],
+        pivoting: Pivoting,
+        execution: Option<&MatrixExecution>,
+    ) -> Result<Vec<C>, Error> {
+        let program = execution.and_then(|mode| mode.program(self.size));
         for (k, name) in names.iter().enumerate().skip(1) {
             let pivot =
                 k + pivoting.select(name, self.size - k, |i, j| self.rows[k + i][k + j].norm())?;
             self.rows.swap(k, pivot);
             let (top, below) = self.rows.split_at_mut(k + 1);
             let row = &top[k];
+            // Compile only after the actual numeric pivot is known. The
+            // right-hand side can change independently of the coefficients.
+            let code = program.map(|plan| plan.row(k, row, self.size));
             for next in below {
                 if next[k] == C::ZERO {
                     continue;
                 }
                 let scale = next[k].fdiv(row[k]);
+                if let Some(code) = &code
+                    && scale.is_finite()
+                {
+                    code.eliminate(row, next, scale);
+                    next[self.size] -= scale * row[self.size];
+                    continue;
+                }
                 for (value, coefficient) in next[k + 1..].iter_mut().zip(&row[k + 1..]) {
                     *value -= scale * coefficient;
                 }
@@ -94,6 +114,12 @@ impl Matrix {
                 return Err(Error::NonFinite);
             }
         }
+        if let Some(mode) = execution {
+            mode.record_solve();
+        }
         Ok(x)
     }
 }
+
+#[cfg(test)]
+mod tests;

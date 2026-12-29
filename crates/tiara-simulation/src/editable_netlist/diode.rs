@@ -312,7 +312,7 @@ impl Program {
             devices.push((label, from, to, element));
         }
         let pivoting = self.pivoting()?;
-        let mut circuit = Circuit::new(devices)
+        let mut circuit = crate::parallel::circuit(devices)
             .map(|c| c.with_pivoting(pivoting))
             .and_then(|c| c.with_tolerances(self.tolerances()))
             .and_then(|c| c.with_couplings(&self.couplings))

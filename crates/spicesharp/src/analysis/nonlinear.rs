@@ -193,7 +193,11 @@ impl<'a> Circuit<'a> {
             }
         }
         self.stamp_mutual(&mut matrix, drive);
-        matrix.solve(&constraints.labels, self.pivoting)
+        matrix.solve(
+            &constraints.labels,
+            self.pivoting,
+            self.matrix_execution.as_ref(),
+        )
     }
 
     pub(super) fn iterate_fixed(

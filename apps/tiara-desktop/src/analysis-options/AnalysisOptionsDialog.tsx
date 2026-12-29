@@ -95,8 +95,14 @@ export function AnalysisOptionsDialog({ initial, onAction, onFolder, onHelp, onC
             </select></label>
             <small className="dialog-hint">{info.accelerationControlsEnabled
               ? "Max uses all available CPUs. Dynamic adjusts to system load."
-              : "Acceleration is off. Sweeps use one thread."}</small>
+              : "Acceleration is off. Sweeps use one thread and matrix compilation is paused."}</small>
           </>}
+          <label className="analysis-option-check"><input type="checkbox" disabled={!info.accelerationControlsEnabled}
+            checked={info.options.performance.matrixCompilation ?? true} aria-describedby="matrix-compilation-hint"
+            onChange={(event) => change({ type: "matrixCompilationToggled", value: event.target.checked })} />Matrix compilation</label>
+          <small className="dialog-hint" id="matrix-compilation-hint">
+            Applies to supported built-in SpiceSharp matrix solves. External simulators and digital, symbolic and specialized solvers ignore this setting.
+          </small>
         </fieldset>
         <fieldset><legend>Miscellaneous</legend>
           <label>Numeric precision<input type="number" min={0} max={255} step={1} required value={precision}

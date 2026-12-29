@@ -65,8 +65,39 @@ pub struct CompletedRun {
 
 impl RunTicket {
     #[cfg(feature = "desktop")]
-    pub(crate) const fn is_ac_sweep(&self) -> bool {
-        matches!(self.input, RunInput::Analysis(_, RunKind::Sweep(_)))
+    pub(crate) fn solve_with_options(self, preference: u16, compile: bool) -> CompletedRun {
+        use crate::editor::analysis_workers::{budget, matrix_route};
+        use tiara_simulation::parallel;
+
+        let RunInput::Analysis(_, kind) = &self.input else {
+            return self.solve();
+        };
+        let workers = if matches!(kind, RunKind::Sweep(_)) {
+            budget(preference)
+        } else {
+            1
+        };
+        let matrix = parallel::MatrixExecution::new(compile);
+        let mut completed =
+            parallel::with_solver(workers, &std::sync::Arc::default(), &matrix, || {
+                self.solve()
+            });
+        if let Ok(report) = &mut completed.result
+            && !matches!(
+                report.transfer,
+                Some(
+                    Transfer::TemperatureSettings
+                        | Transfer::TransientSettings
+                        | Transfer::AcSettings
+                        | Transfer::Settings { .. }
+                )
+            )
+        {
+            report.message.push(' ');
+            report.message.push_str(matrix_route(&matrix, false));
+            report.message.push('.');
+        }
+        completed
     }
 
     pub(crate) fn solve(self) -> CompletedRun {

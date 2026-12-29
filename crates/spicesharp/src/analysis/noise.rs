@@ -213,15 +213,7 @@ impl<'a> NoiseAnalysis<'_, 'a> {
         self.resistor_amplitude[name].unwrap_or(self.ambient_amplitude)
     }
 
-    /// Calculate one positive frequency with all other independent AC drives off.
-    ///
-    /// # Errors
-    /// Rejects invalid frequencies, singular networks and nonfinite results.
-    pub fn at(&self, hz: f64) -> Result<NoisePoint<'a>, Error> {
-        let omega = TAU * hz;
-        if !omega.is_finite() || omega <= 0. {
-            return Err(Error::InvalidValue("frequency".into()));
-        }
+    fn sensitivities(&self, omega: f64) -> Result<Vec<C>, Error> {
         let drive = Drive {
             s: C::new(0., omega),
             ac: true,
@@ -249,7 +241,26 @@ impl<'a> NoiseAnalysis<'_, 'a> {
         }
         c.stamp_mutual(&mut matrix, &drive);
         let [positive, negative] = self.output;
-        let z = matrix.adjoint(&c.labels, positive, negative, c.pivoting)?;
+        matrix.adjoint(
+            &c.labels,
+            positive,
+            negative,
+            c.pivoting,
+            c.matrix_execution.as_ref(),
+        )
+    }
+
+    /// Calculate one positive frequency with all other independent AC drives off.
+    ///
+    /// # Errors
+    /// Rejects invalid frequencies, singular networks and nonfinite results.
+    pub fn at(&self, hz: f64) -> Result<NoisePoint<'a>, Error> {
+        let omega = TAU * hz;
+        if !omega.is_finite() || omega <= 0. {
+            return Err(Error::InvalidValue("frequency".into()));
+        }
+        let c = self.circuit;
+        let z = self.sensitivities(omega)?;
         let (reference, gain) = match self.input.element {
             Element::Voltage(_) => (NoiseReference::Voltage, z[c.branches[self.input.name]]),
             Element::Current(_) => (NoiseReference::Current, z[self.input.n] - z[self.input.p]),

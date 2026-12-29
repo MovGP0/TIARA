@@ -160,7 +160,7 @@ fn with_circuit<T>(
         };
         parts.push((name.as_str(), node(a)?, node(b)?, element));
     }
-    let mut circuit = Circuit::new(parts).map_err(|e| e.to_string())?;
+    let mut circuit = crate::parallel::circuit(parts).map_err(|e| e.to_string())?;
     for (name, storage, substrate) in dynamics {
         circuit = circuit
             .with_bipolar_dynamics(name, storage)

@@ -447,6 +447,61 @@ fn invalid_percent_keeps_the_dialog_and_corrected_accept_keeps_symmetric_prefere
 }
 
 #[test]
+fn matrix_compilation_applies_only_after_accept_and_survives_reload() {
+    let mut state = AnalysisOptionsState::default();
+    assert!(state.matrix_compilation());
+    let session = open(&mut state).session;
+    let staged = change(
+        &mut state,
+        &session,
+        Message::MatrixCompilationToggled(false),
+    );
+    assert!(!staged.options.performance.matrix_compilation);
+    assert!(state.matrix_compilation());
+    state
+        .handle(AnalysisOptionsAction::Cancel { session }, false)
+        .unwrap();
+    let info = open(&mut state);
+    assert!(info.options.performance.matrix_compilation);
+    change(
+        &mut state,
+        &info.session,
+        Message::MatrixCompilationToggled(false),
+    );
+    assert!(accept(&mut state, &info.session, "50").committed);
+    let mut state = AnalysisOptionsState::new(state.preferences.clone());
+    assert!(!state.matrix_compilation());
+    assert!(!open(&mut state).options.performance.matrix_compilation);
+}
+
+#[test]
+fn matrix_compilation_pauses_while_acceleration_is_off_and_rejects_disabled_edits() {
+    let mut state = AnalysisOptionsState::default();
+    let session = open(&mut state).session;
+    change(&mut state, &session, Message::AccelerationToggled(false));
+    assert!(state.matrix_compilation());
+    let request = serde_json::from_value(serde_json::json!({
+        "type": "change", "session": session,
+        "message": { "type": "matrixCompilationToggled", "value": false },
+    }))
+    .unwrap();
+    assert!(state.handle(request, false).is_err());
+    assert!(accept(&mut state, &session, "50").committed);
+    let mut state = AnalysisOptionsState::new(state.preferences.clone());
+    assert!(!state.matrix_compilation());
+    let info = open(&mut state);
+    assert!(info.options.performance.matrix_compilation);
+    change(
+        &mut state,
+        &info.session,
+        Message::AccelerationToggled(true),
+    );
+    assert!(!state.matrix_compilation());
+    assert!(accept(&mut state, &info.session, "50").committed);
+    assert!(state.matrix_compilation());
+}
+
+#[test]
 fn analysis_threads_commit_only_after_ok_and_preserve_explicit_choices() {
     let mut state = AnalysisOptionsState::default();
     let initial = open(&mut state);
@@ -983,6 +1038,7 @@ fn accepted_options_survive_the_application_settings_file_round_trip() {
     let mut preferences = UserSettings::read(&path);
     let mut legacy = Stored::default();
     legacy.options.numeric_precision = 0;
+    legacy.options.performance.matrix_compilation = false;
     legacy.advanced.library_search_list = "device models".into();
     preferences.set(
         LEGACY_SETTINGS_KEY,
@@ -991,6 +1047,7 @@ fn accepted_options_survive_the_application_settings_file_round_trip() {
     let mut state = AnalysisOptionsState::new(preferences);
     let info = open(&mut state);
     assert_eq!(info.options.numeric_precision, DEFAULT_NUMERIC_PRECISION);
+    assert!(!state.matrix_compilation());
     assert_eq!(state.stored.advanced.library_search_list, "device models");
     change(
         &mut state,

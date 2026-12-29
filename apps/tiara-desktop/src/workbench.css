@@ -342,6 +342,7 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .result-readout { min-width: 220px; flex: 1; font-size: 11px; }
 .result-readout dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 10px; margin: 8px 0 0; }
 .result-readout dd { margin: 0; font-variant-numeric: tabular-nums; }
+.result-readout > section { margin-top: 8px; }
 .results-window footer { border-top: 1px solid var(--line); padding: 8px 14px; }
 .result-no-data { color: var(--muted); font-size: 12px; padding: 16px; }
 .snr-note { margin: 0; padding: 6px 12px; background: var(--accent-soft); font-size: 12px; line-height: 1.5; }

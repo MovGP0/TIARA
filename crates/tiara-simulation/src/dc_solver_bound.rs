@@ -325,7 +325,7 @@ fn prepare_model<'a>(
     devices: Vec<(&'a str, &'a str, &'a str, Element<'a>)>,
     mode: Mode,
 ) -> Result<spicesharp::Circuit<'a>, Error> {
-    let mut model = spicesharp::Circuit::new(devices)?
+    let mut model = crate::parallel::circuit(devices)?
         .with_pivoting(circuit.pivoting)
         .with_tolerances(circuit.tolerances)?;
     let limit = match mode {

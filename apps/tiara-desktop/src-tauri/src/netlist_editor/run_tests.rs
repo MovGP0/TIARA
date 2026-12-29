@@ -15,6 +15,27 @@ fn prepare(state: &mut NetlistEditorState, info: &NetlistEditorInfo) -> Result<R
     )
 }
 
+#[cfg(feature = "desktop")]
+#[test]
+fn netlist_matrix_route_matches_the_setting_and_preserves_divider_voltage() {
+    for (compile, route) in [
+        (true, "Compiled matrix operations."),
+        (false, "Direct matrix operations."),
+    ] {
+        let mut state = NetlistEditorState::default();
+        let info = open(&mut state, "Divider\nV1 a 0 6\nR1 a b 2k\nR2 b 0 1k\n.end");
+        let completed = prepare(&mut state, &info)
+            .unwrap()
+            .solve_with_options(1, compile);
+        let reply = state.finish_run(completed).unwrap().unwrap();
+        let report = reply.compilation.unwrap();
+        assert!(report.message.ends_with(route), "{}", report.message);
+        let rows = report.voltages.unwrap();
+        let out = rows.iter().find(|r| r.node == "b").unwrap();
+        assert!((out.volts - 6. * 1000. / (2000. + 1000.)).abs() < 1e-12);
+    }
+}
+
 #[test]
 fn editor_requests_bind_exact_inputs_and_only_the_latest_can_publish_once() {
     let mut state = NetlistEditorState::default();

@@ -4,6 +4,30 @@ use std::sync::atomic::AtomicUsize;
 use super::*;
 
 #[test]
+fn nested_matrix_settings_are_scoped_to_the_analysis() -> Result<(), crate::dc_solver::Error> {
+    let outer = MatrixExecution::new(true);
+    let inner = MatrixExecution::new(false);
+    let cancel = Arc::default();
+    let deck = crate::spice_netlist::Netlist {
+        lines: vec!["V1 in 0 1".into(), "R1 in 0 1k".into()],
+        ..crate::spice_netlist::Netlist::default()
+    };
+    let solve = || crate::dc_solver::operating_point(&deck);
+    with_solver(3, &cancel, &outer, || {
+        with_workers(2, &cancel, || map_ordered(&[0., 1., 2., 3.], |_| solve()))?;
+        assert_eq!(outer.solves(), 4);
+        with_solver(1, &cancel, &inner, solve)?;
+        assert_eq!(inner.solves(), 1);
+        solve()
+    })?;
+    assert!(current_matrix().is_none());
+    solve()?;
+    assert_eq!(outer.solves(), 5);
+    assert_eq!(inner.solves(), 1);
+    Ok(())
+}
+
+#[test]
 fn budgets_include_the_caller_and_never_exceed_work() -> Result<(), String> {
     let cancel = Arc::default();
     let points = [0., 1., 2., 3., 4., 5., 6.];

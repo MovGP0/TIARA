@@ -3,11 +3,11 @@ import type { AdvancedInfo, AnalysisOptionsAction, AnalysisOptionsInfo } from ".
 import { emptySnapshot } from "../src/types";
 import { mockTauri } from "./fixtures/tauri";
 
-test("Analysis Options stages Max, Dynamic and fixed thread counts and restores the choice after acceleration is enabled", async ({ page }) =>
+test("Analysis Options stages Max, Dynamic and fixed thread counts and matrix compilation across acceleration changes", async ({ page }) =>
 {
   await mockTauri(page, (document) =>
   {
-    let saved: AnalysisOptionsInfo["options"]["performance"] = { acceleration: true, maximumThreads: 0 };
+    let saved: AnalysisOptionsInfo["options"]["performance"] = { acceleration: true, maximumThreads: 0, matrixCompilation: true };
     const info: AnalysisOptionsInfo = {
       session: "options", options: { numericPrecision: 5, performance: { ...saved },
         digital: { glitchControlEnabled: true }, erc: { applyRules: true, warnUnconnectedPins: true, checkUnconnectedWires: true } },
@@ -32,6 +32,7 @@ test("Analysis Options stages Max, Dynamic and fixed thread counts and restores 
           const message = request.message;
           if (message.type === "accelerationToggled") { info.options.performance.acceleration = message.value; }
           if (message.type === "maximumThreadsChanged") { info.options.performance.maximumThreads = message.value; }
+          if (message.type === "matrixCompilationToggled") { info.options.performance.matrixCompilation = message.value; }
         }
         else if (request.type === "accept" || request.type === "cancel")
         {
@@ -50,6 +51,7 @@ test("Analysis Options stages Max, Dynamic and fixed thread counts and restores 
   const dialog = page.getByRole("dialog", { name: "Analysis Options" });
   const threads = dialog.getByRole("combobox", { name: "Number of threads" });
   const acceleration = dialog.getByRole("checkbox", { name: "Acceleration" });
+  const matrix = dialog.getByRole("checkbox", { name: "Matrix compilation" });
   const open = async () =>
   {
     await page.getByRole("menuitem", { name: "Analysis", exact: true }).click();
@@ -59,20 +61,33 @@ test("Analysis Options stages Max, Dynamic and fixed thread counts and restores 
   await open();
   await expect(threads.locator("option")).toHaveText(["Max (4)", "Dynamic", "1", "2", "3", "4"]);
   await expect(threads).toHaveValue("0");
+  await expect(matrix).toBeChecked();
+  await expect(matrix).toHaveAccessibleDescription(/SpiceSharp.*External simulators.*digital.*symbolic.*specialized/);
+  if (process.env.TIARA_MATRIX_SCREENSHOTS)
+  {
+    await dialog.getByRole("group", { name: "Performance" }).screenshot({ path: process.env.TIARA_MATRIX_SCREENSHOTS + "/matrix-compilation.png" });
+  }
   await threads.selectOption("3");
   await acceleration.uncheck();
   await expect(threads).toBeDisabled();
+  await expect(matrix).toBeDisabled();
+  await expect(matrix).toBeChecked();
   await expect(threads).toHaveValue("3");
   await acceleration.check();
+  await expect(matrix).toBeEnabled();
+  await matrix.uncheck();
   await expect(threads).toBeEnabled();
   await expect(threads).toHaveValue("3");
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   await open();
   await expect(threads).toHaveValue("0");
+  await expect(matrix).toBeChecked();
+  await matrix.uncheck();
   await threads.selectOption({ label: "Dynamic" });
   await dialog.getByRole("button", { name: "OK", exact: true }).click();
   await open();
   await expect(threads).toHaveValue("65535");
+  await expect(matrix).not.toBeChecked();
   if (process.env.TIARA_THREAD_SCREENSHOTS)
   {
     await dialog.locator(".analysis-option-groups").screenshot({ path: process.env.TIARA_THREAD_SCREENSHOTS + "/analysis-threads.png" });

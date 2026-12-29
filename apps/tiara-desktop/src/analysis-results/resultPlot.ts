@@ -19,6 +19,7 @@ export interface PlotState extends DiagramView
 {
   visible: Set<number>; selected: Set<number>; range: Range | null;
   a: Cursor | null; b: Cursor | null;
+  nyquistPolar?: boolean;
   // Logic waveforms hold their last value between transitions. A time can
   // therefore be meaningful even when no sample exists at that instant.
   digitalCursors?: { active: "a" | "b"; a?: number; b?: number };

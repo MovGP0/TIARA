@@ -5,16 +5,28 @@ use std::sync::{Arc, Weak};
 use tiara_core::analysis_options::PerformanceOptions;
 use tiara_simulation::parallel;
 
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct Workers {
     pub(crate) preference: u16,
+    pub(crate) matrix_compilation: bool,
     active: Weak<Run>,
+}
+
+impl Default for Workers {
+    fn default() -> Self {
+        Self {
+            preference: PerformanceOptions::MAX_THREADS,
+            matrix_compilation: true,
+            active: Weak::new(),
+        }
+    }
 }
 
 #[derive(Debug)]
 pub struct Run {
     id: Option<String>,
     preference: u16,
+    matrix_compilation: bool,
     cancelled: Arc<AtomicBool>,
 }
 
@@ -32,6 +44,7 @@ impl Workers {
         let run = Arc::new(Run {
             id,
             preference: self.preference,
+            matrix_compilation: self.matrix_compilation,
             cancelled: Arc::default(),
         });
         self.active = Arc::downgrade(&run);
@@ -58,13 +71,27 @@ impl Run {
         &self,
         sweep: bool,
         solve: impl FnOnce() -> Result<R, String>,
-    ) -> Result<R, String> {
+    ) -> Result<(R, parallel::MatrixExecution), String> {
         self.check()?;
         let count = if sweep { budget(self.preference) } else { 1 };
         self.check()?;
-        let result = parallel::with_workers(count, &self.cancelled, solve);
+        // A batch shares cancellation and preferences, never plans or solve counts.
+        let matrix = parallel::MatrixExecution::new(self.matrix_compilation);
+        let result = parallel::with_solver(count, &self.cancelled, &matrix, solve);
         self.check()?;
-        result
+        Ok((result?, matrix))
+    }
+}
+
+pub fn matrix_route(matrix: &parallel::MatrixExecution, external: bool) -> &'static str {
+    if external {
+        "Matrix compilation unavailable for the external simulator"
+    } else if matrix.solves() == 0 {
+        "Matrix compilation unavailable for this solver"
+    } else if matrix.compiled() {
+        "Compiled matrix operations"
+    } else {
+        "Direct matrix operations"
     }
 }
 
@@ -138,12 +165,34 @@ mod tests {
             assert!(parallel::cancelled());
             Ok(123)
         });
-        assert_eq!(result, Err("Analysis cancelled.".into()));
+        assert_eq!(result.err().as_deref(), Some("Analysis cancelled."));
         assert!(!workers.cancel("first"));
         drop(run);
         let retry = workers.begin(Some("retry".into()))?;
         assert!(!workers.cancel("first"));
-        assert_eq!(retry.execute(true, || Ok(42))?, 42);
+        assert_eq!(retry.execute(true, || Ok(42))?.0, 42);
+        Ok(())
+    }
+
+    #[test]
+    fn matrix_option_is_captured_at_start_and_unused_solvers_are_identified() -> Result<(), String>
+    {
+        let mut workers = Workers::default();
+        let run = workers.begin(None)?;
+        workers.matrix_compilation = false;
+        let ((), matrix) = run.execute(false, || Ok(()))?;
+        assert!(matrix.compiled());
+        assert_eq!(
+            matrix_route(&matrix, false),
+            "Matrix compilation unavailable for this solver"
+        );
+        assert_eq!(
+            matrix_route(&matrix, true),
+            "Matrix compilation unavailable for the external simulator"
+        );
+        drop(run);
+        let ((), next) = workers.begin(None)?.execute(false, || Ok(()))?;
+        assert!(!next.compiled());
         Ok(())
     }
 }

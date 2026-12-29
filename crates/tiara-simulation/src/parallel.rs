@@ -6,10 +6,13 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 
+pub use spicesharp::MatrixExecution;
+
 #[derive(Clone)]
 struct Context {
     limit: usize,
     cancel: Arc<AtomicBool>,
+    matrix: Option<MatrixExecution>,
 }
 
 thread_local! {
@@ -24,16 +27,58 @@ impl Drop for Restore {
     }
 }
 
+fn with_context<R>(context: Context, run: impl FnOnce() -> R) -> R {
+    let _restore = Restore(CURRENT.replace(Some(context)));
+    run()
+}
+
+fn current_matrix() -> Option<MatrixExecution> {
+    CURRENT.with_borrow(|slot| slot.as_ref().and_then(|context| context.matrix.clone()))
+}
+
 /// Run a synchronous analysis with a worker budget including the calling thread.
 ///
-/// The previous context is restored even on unwinding. Worker callbacks inherit
+/// Preserve the enclosing analysis's matrix selection. Worker callbacks inherit
 /// the cancellation signal but only one slot, so nested solves cannot multiply it.
 pub fn with_workers<R>(limit: usize, cancel: &Arc<AtomicBool>, run: impl FnOnce() -> R) -> R {
-    let _restore = Restore(CURRENT.replace(Some(Context {
-        limit: limit.max(1),
-        cancel: Arc::clone(cancel),
-    })));
-    run()
+    with_context(
+        Context {
+            limit: limit.max(1),
+            cancel: Arc::clone(cancel),
+            matrix: current_matrix(),
+        },
+        run,
+    )
+}
+
+/// Share one matrix execution mode and solve counter across this analysis and
+/// its workers. The previous settings are restored even when the callback unwinds.
+pub fn with_solver<R>(
+    limit: usize,
+    cancel: &Arc<AtomicBool>,
+    matrix: &MatrixExecution,
+    run: impl FnOnce() -> R,
+) -> R {
+    with_context(
+        Context {
+            limit: limit.max(1),
+            cancel: Arc::clone(cancel),
+            matrix: Some(matrix.clone()),
+        },
+        run,
+    )
+}
+
+/// All adapters bind their circuits here so the solver's default remains
+/// untouched for callers outside a configured analysis.
+pub(crate) fn circuit<'a>(
+    parts: impl IntoIterator<Item = (&'a str, &'a str, &'a str, spicesharp::Element<'a>)>,
+) -> Result<spicesharp::Circuit<'a>, spicesharp::Error> {
+    let circuit = spicesharp::Circuit::new(parts)?;
+    let Some(matrix) = current_matrix() else {
+        return Ok(circuit);
+    };
+    Ok(circuit.with_matrix_execution(matrix))
 }
 
 /// The active analysis was stopped before it could publish a complete table.
@@ -109,9 +154,13 @@ where
     } else {
         let chunk = |i: usize| {
             let start = |n: usize| (points.len() / count) * n + n.min(points.len() % count);
-            with_workers(1, &context.cancel, || {
-                evaluate(&points[start(i)..start(i + 1)])
-            })
+            with_context(
+                Context {
+                    limit: 1,
+                    ..context.clone()
+                },
+                || evaluate(&points[start(i)..start(i + 1)]),
+            )
         };
         thread::scope(|scope| {
             let mut workers = Vec::with_capacity(count - 1);

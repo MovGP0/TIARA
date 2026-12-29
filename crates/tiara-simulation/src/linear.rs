@@ -72,7 +72,7 @@ impl<'a> Linear<'a> {
             let [from, to] = ends_of(part);
             devices.push((name.as_str(), from, to, model));
         }
-        let circuit = Circuit::new(devices).map_err(Error::from)?;
+        let circuit = crate::parallel::circuit(devices).map_err(Error::from)?;
         let mut nodes: Vec<_> = nodes_of(parts).into_iter().collect();
         nodes.sort_unstable_by_key(|(_, index)| *index);
         let nodes: Vec<_> = nodes.into_iter().map(|(name, _)| name).collect();
@@ -165,6 +165,55 @@ mod tests {
             asking: None,
             ..Netlist::default()
         }
+    }
+
+    #[test]
+    fn compiled_matrix_matches_serial_dc_ac_and_transient() -> Result<(), Error> {
+        use crate::parallel::{MatrixExecution, with_solver};
+
+        let circuit = deck(&["V1 in 0 2", "R1 in out 1k", "R2 out 0 1k", "C1 out 0 1u"]);
+        let tau = 500.0 * 1e-6;
+        let corner = 1.0 / (std::f64::consts::TAU * tau);
+        let run = |enabled, workers| {
+            let matrix = MatrixExecution::new(enabled);
+            with_solver(workers, &std::sync::Arc::default(), &matrix, || {
+                let dc = dc_solver::dc_sweep(&circuit, "V1", 0., 6., 1.)?;
+                assert_eq!(matrix.solves(), dc.rows.len());
+                let ac = crate::ac_solver::ac_sweep_at(&circuit, &[1., corner, 1000.])?;
+                let static_solves = dc.rows.len() + ac.rows.len();
+                assert_eq!(matrix.solves(), static_solves);
+                let time = dc_solver::transient(&circuit, tau, 4. * tau)?;
+                assert!(matrix.solves() >= static_solves + 4);
+                Ok::<_, Error>((dc, ac, time))
+            })
+        };
+        let compiled = run(true, 3)?;
+        assert_eq!(compiled, run(false, 1)?);
+        let (dc, ac, time) = compiled;
+        for row in &dc.rows {
+            assert!((row[2] - row[0] / 2.).abs() < 1e-12);
+        }
+        let gain = ac.column("V(out)").ok_or(Error::DoesNotSettle)?;
+        assert!((gain[1] - std::f64::consts::FRAC_1_SQRT_2).abs() < 1e-12);
+        // Backward Euler with a step of one time constant halves the error.
+        let voltage = time.column("V(out)").ok_or(Error::DoesNotSettle)?;
+        assert!((voltage[4] - (1. - 0.5_f64.powi(4))).abs() < 1e-12);
+        Ok(())
+    }
+
+    #[test]
+    fn legacy_matrix_fallback_cannot_report_a_compiled_solve() -> Result<(), Error> {
+        use crate::parallel::{MatrixExecution, with_solver};
+
+        // Negative resistance requires TIARA's own linear equations.
+        let circuit = deck(&["V1 in 0 2", "R1 in 0 -1k"]);
+        let matrix = MatrixExecution::new(true);
+        let fallback = with_solver(1, &std::sync::Arc::default(), &matrix, || {
+            dc_solver::operating_point(&circuit)
+        })?;
+        assert_eq!(fallback, dc_solver::operating_point(&circuit)?);
+        assert_eq!(matrix.solves(), 0);
+        Ok(())
     }
 
     #[test]

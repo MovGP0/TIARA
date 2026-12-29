@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef } from "react";
 import type { AnalysisPlot, DigitalEvent, DigitalLane } from "../analysis";
 import { ArchiveTable } from "./ArchiveTable";
+import { CursorMarker } from "./CursorMarker";
 import { axisTicks, defaultAxes, digitalDomain, fontStyle, forward, inverse } from "./axes";
 import { digitalAxis } from "./digitalAxis";
 import { digitalBus } from "./digitalBus";
@@ -109,7 +110,7 @@ export function DigitalResults({ plot, mode, state, cursors = false, onCursors, 
     <svg ref={svg} aria-label="Digital waveforms" role="img" viewBox={`0 0 ${width} ${bottom + 44}`} data-result-canvas={focusable || undefined}
       tabIndex={focusable ? 0 : undefined} onPointerDown={(event) =>
       {
-        if (!cursors) { return; }
+        if (!cursors || event.button !== 0) { return; }
         const transform = event.currentTarget.getScreenCTM();
         if (!transform) { return; }
         const { x: position, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(transform.inverse());
@@ -169,8 +170,11 @@ export function DigitalResults({ plot, mode, state, cursors = false, onCursors, 
       {
         const time = positions[kind];
         if (time === undefined || time < lower || time > upper) { return null; }
-        return <g key={kind}><line className="digital-cursor" x1={x(time)} x2={x(time)} y1={top} y2={bottom} />
-          <text x={x(time) + 4} y={top + 8}>{kind.toUpperCase()}</text></g>;
+        return <CursorMarker key={kind} kind={kind} x={x(time)} top={top} bottom={bottom}
+          remove={onCursors && (() => onCursors({ ...positions, [kind]: undefined }))}>
+          <line className="digital-cursor" x1={x(time)} x2={x(time)} y1={top} y2={bottom} />
+          <text x={x(time) + 4} y={top + 8}>{kind.toUpperCase()}</text>
+        </CursorMarker>;
       })}
       <SavedFigures figures={plot.savedFigures} width={width} height={bottom + 44} />
       {text && <ResultTextLayer {...text} width={width} height={bottom + 44} />}

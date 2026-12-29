@@ -49,6 +49,9 @@ export type SavedFigure = import("./analysis-results/phasorGeometry").PhasorDraw
 };
 export interface AnalysisPlot extends PlotAxesData
 {
+  smith?: boolean;
+  /** Bounds reached by horizontal cursor alignment in this view only. */
+  shiftLimits?: Record<number, [number, number]>;
   /** TDR coordinate system. Different axis pairs can share the same graph. */
   nativeGroup?: number;
   gridAxes?: [number, number][];
@@ -90,7 +93,7 @@ export interface PostProcessor
   errors: string[];
   trajectory?: boolean;
 }
-export interface AnalysisRun { id?: string; postProcessor?: PostProcessor; curveGroups?: number[][]; outputGroups?: number[][]; sampleRevision?: string; curveWidth?: number; title: string; engine: string; summary: string; table: { columns: string[]; rows: ResultRow[] }; plots?: AnalysisPlot[]; phasorDiagram?: PhasorDiagram; fourierSeries?: { xLabel: string }; noiseAnalysis?: { diagram: NoiseDiagram }; archive?: { plots: AnalysisPlot[]; figureRevision?: number }; domain?: "point" | "sweep" | "time" | "frequency" | "archive"; speakerAudio?: { sampleRate: number; curves: { column: number; channel: SpeakerChannel }[] } }
+export interface AnalysisRun { id?: string; postProcessor?: PostProcessor; curveGroups?: number[][]; outputGroups?: number[][]; sampleRevision?: string; curveWidth?: number; title: string; engine: string; summary: string; table: { columns: string[]; rows: ResultRow[] }; plots?: AnalysisPlot[]; phasorDiagram?: PhasorDiagram; fourierSeries?: { xLabel: string }; noiseAnalysis?: { diagram: NoiseDiagram }; archive?: { plots: AnalysisPlot[]; figureRevision?: number }; domain?: "point" | "sweep" | "time" | "frequency" | "archive" | "smith"; speakerAudio?: { sampleRate: number; curves: { column: number; channel: SpeakerChannel }[] } }
 export interface ResultPageInfo { id: string; name: string; title: string; summary: string }
 export type ResultPageAction = { type: "activate" | "delete"; id: string } | { type: "rename"; name: string } | { type: "clear" };
 type NativeSetupStatus<T> = { type: "ready"; settings: T } | { type: "unavailable"; message: string };

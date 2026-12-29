@@ -6,6 +6,7 @@ import type { PlotState } from "./resultPlot";
 import { curveStyle } from "./presentation";
 import { forward } from "./axes";
 import { PlotAxes } from "./PlotAxes";
+import { SmithGrid, smithRange } from "./SmithGrid";
 import { HarmonicStems, stemBaseline } from "./HarmonicStems";
 import { ResultTextLayer } from "./ResultTextLayer";
 import type { ResultTextAnnotation } from "./resultText";
@@ -13,7 +14,8 @@ import type { ResultTextAnnotation } from "./resultText";
 function AcPlot({ plot, state, onVisible, annotations, indexes }: { plot: AnalysisPlot; state: PlotState; onVisible: (index: number, visible: boolean) => void; annotations: readonly ResultTextAnnotation[]; indexes?: number[] })
 {
   const clip = useId().replaceAll(":", "");
-  const range = plotRange(plot, state);
+  const view = plotRange(plot, state);
+  const range = view && plot.smith ? smithRange(view, 128) : view;
   const [minX, maxX, minY, maxY] = range ?? [0, 1, 0, 1];
   const style = (index: number) => state.styles[index] ?? curveStyle(plot.curves[index].name, state.birthWidth);
   const x = (value: number) => 78 + (forward(value, state.axes.x) - minX) / (maxX - minX || 1) * 740;
@@ -23,7 +25,8 @@ function AcPlot({ plot, state, onVisible, annotations, indexes }: { plot: Analys
     <h3>{plot.title}</h3>
     {range ? <svg viewBox="0 0 880 210" role="img" aria-label={plot.title}>
       <defs><clipPath id={clip}><rect x="78" y="22" width="740" height="132" /></clipPath></defs>
-      <PlotAxes plot={plot} visible={state.visible} axes={state.axes} range={range} box={[78, 26, 740, 128]} show={state.showAxes} grid={state.showGrid} wholeX={plot.harmonicStems} />
+      {plot.smith ? <g clipPath={`url(#${clip})`}><SmithGrid x={x} y={y} axes={state.showAxes} grid={state.showGrid} compact /></g>
+        : <PlotAxes plot={plot} visible={state.visible} axes={state.axes} range={range} box={[78, 26, 740, 128]} show={state.showAxes} grid={state.showGrid} wholeX={plot.harmonicStems} />}
       <g clipPath={`url(#${clip})`}>{[...state.visible].map((index) => <g key={index} className={`color-${index % 8}`} style={{ color: style(index).color ?? undefined }}><title>{style(index).title}</title>{baseline !== undefined
         ? <HarmonicStems points={plot.curves[index].points} axes={state.axes} x={x} y={y} baseline={baseline} style={style(index)} />
         : <CurvePath compact points={plot.curves[index].points} axes={state.axes} style={style(index)} x={x} y={y} box={[78, 26, 740, 128]} />}</g>)}</g>

@@ -34,6 +34,15 @@ pub enum Parameter {
     Transfer,
 }
 
+impl Parameter {
+    const fn source(self) -> usize {
+        match self {
+            Self::S11 | Self::S21 | Self::Transfer => 0,
+            Self::S12 | Self::S22 => 1,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Format {
@@ -264,11 +273,31 @@ impl Analyzer {
     pub fn sweep(&mut self, netlist: &Netlist) -> Result<(), String> {
         let settings = &self.settings;
         let grid::Grid { hz: grid, bands } = settings.grid()?;
+        let source = settings.parameter.source();
+        let samples = self.port_samples(netlist, settings.parameter, &grid)?;
+        let mut points = Vec::with_capacity(grid.len());
+        for (i, [input, output]) in samples.into_iter().enumerate() {
+            points.push(self.correct(i, grid[i], bands[i], source, input, output)?);
+        }
+        let old = std::mem::replace(&mut self.processing.raw, points);
+        if let Err(why) = self.refresh() {
+            self.processing.raw = old;
+            return Err(why);
+        }
+        Ok(())
+    }
+
+    // Both terminal voltages come from the same solve. Keep the driven
+    // voltage intact for transfer measurements, including near a short.
+    fn port_samples(
+        &self,
+        netlist: &Netlist,
+        parameter: Parameter,
+        grid: &[f64],
+    ) -> Result<Vec<[Complex64; 2]>, String> {
+        let settings = &self.settings;
         ImpedanceNetwork::for_active_meter(netlist, grid[0]).map_err(|why| why.to_string())?;
-        let source = match settings.parameter {
-            Parameter::S11 | Parameter::S21 | Parameter::Transfer => 0,
-            Parameter::S12 | Parameter::S22 => 1,
-        };
+        let source = parameter.source();
         let mut deck = netlist.clone();
         let mut short = [false; 2];
         // A Norton source of 2/Z0 A into its shunt launches a unit incident
@@ -289,28 +318,21 @@ impl Analyzer {
                 }
             }
         }
-        let mut points = Vec::with_capacity(grid.len());
         if short[source] {
-            if settings.parameter == Parameter::Transfer {
+            if parameter == Parameter::Transfer {
                 return Err("Shorted transfer input".into());
             }
-            for (i, &hz) in grid.iter().enumerate() {
-                points.push(self.correct(
-                    i,
-                    hz,
-                    bands[i],
-                    source,
-                    Complex64::ZERO,
-                    Complex64::ZERO,
-                )?);
-            }
-        } else {
-            let table = ac_sweep_at(&deck, &grid).map_err(|why| why.to_string())?;
-            if table.rows.len() != grid.len() {
-                return Err("Incomplete network response.".into());
-            }
-            let currents = NodalCurrents::new();
-            for (i, row) in table.rows.iter().enumerate() {
+            return Ok(vec![[Complex64::ZERO; 2]; grid.len()]);
+        }
+        let table = ac_sweep_at(&deck, grid).map_err(|why| why.to_string())?;
+        if table.rows.len() != grid.len() {
+            return Err("Incomplete network response.".into());
+        }
+        let currents = NodalCurrents::new();
+        table
+            .rows
+            .iter()
+            .map(|row| {
                 let point = NodalPoint::new(
                     self.connections[0].channel().instrument.circuit,
                     &table.columns,
@@ -323,15 +345,9 @@ impl Analyzer {
                 } else {
                     phasor(&point, &self.connections[1 - source])?
                 };
-                points.push(self.correct(i, grid[i], bands[i], source, input, output)?);
-            }
-        }
-        let old = std::mem::replace(&mut self.processing.raw, points);
-        if let Err(why) = self.refresh() {
-            self.processing.raw = old;
-            return Err(why);
-        }
-        Ok(())
+                Ok([input, output])
+            })
+            .collect()
     }
 
     fn correct(

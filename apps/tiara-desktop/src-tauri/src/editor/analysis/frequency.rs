@@ -21,6 +21,8 @@ pub enum FrequencyRequest {
         mode: NetworkMode,
         entry: usize,
         reference: String,
+        #[serde(default)]
+        smith: bool,
     },
 }
 
@@ -110,20 +112,33 @@ impl PreparedAnalysis {
                 mode,
                 entry,
                 reference,
+                smith,
             } => {
+                if *smith && *mode != NetworkMode::S {
+                    return Err("Smith charts require S parameters.".into());
+                }
                 let mut device = self.analyzer(analyzer)?;
                 if sweep.points.trim().parse::<u16>().is_err() {
                     return Err("Use an integer point count.".into());
                 }
                 let range = sweep.native_request()?.setup;
+                let reference_ohms = value(reference)?;
                 device.configure(Settings {
                     start_hz: range.start,
                     stop_hz: range.stop,
                     points: u32::from(range.points),
                     logarithmic: sweep.sweep_type == Spacing::Logarithmic,
-                    reference_ohms: value(reference)?,
+                    reference_ohms,
                     ..Settings::default()
                 })?;
+                if *smith {
+                    return crate::editor::smith::page(
+                        self.title.into(),
+                        "Built-in solver",
+                        reference_ohms,
+                        device.smith_rows(&self.netlist)?,
+                    );
+                }
                 let table = device.network_response(&self.netlist, *mode, *entry)?;
                 (table, sweep, mode.unit(*entry))
             }

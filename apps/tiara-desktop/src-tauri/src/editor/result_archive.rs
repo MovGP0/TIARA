@@ -333,6 +333,12 @@ impl PreparedResultArchive {
     pub fn read(self, path: PathBuf) -> Result<(Self, Vec<AnalysisRun>), String> {
         if path
             .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("s2p"))
+        {
+            return Ok((self, vec![super::smith::read(&path)?]));
+        }
+        if path
+            .extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("csd"))
         {
             use std::io::Read;

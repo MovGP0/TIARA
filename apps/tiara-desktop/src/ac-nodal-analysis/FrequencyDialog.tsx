@@ -6,7 +6,7 @@ import "./frequency.css";
 type Mode = "s" | "y" | "z" | "h" | "impedance" | "transmission" | "reflection";
 type Startup = TransientSettings["startingPoint"];
 export type FrequencySettings = { sweep: AcTransferSettings } & (
-  { kind: "network"; analyzer: string; mode: Mode; entry: number; reference: string } |
+  { kind: "network"; analyzer: string; mode: Mode; entry: number; reference: string; smith?: boolean } |
   { kind: "multisine"; source: string; amplitude: string; cycles: number; settling: string; startingPoint: Startup; impulseWidth: string | null }
 );
 const modes: Record<Mode, string> = { s: "S", z: "Z", y: "Y", h: "H", impedance: "Impedance", transmission: "Transmission", reflection: "Reflection" };
@@ -29,6 +29,7 @@ export function FrequencyDialog({ kind, initial, sources, analyzers, busy, onCan
   const selected = previous?.analyzer ?? signal?.source ?? "";
   const [source, setSource] = useState(choices.includes(selected) ? selected : choices[0] ?? "");
   const [mode, setMode] = useState<Mode>(previous?.mode ?? "s");
+  const [smith, setSmith] = useState(previous?.smith ?? false);
   const [entry, setEntry] = useState(previous?.entry ?? 2);
   const [reference, setReference] = useState(previous?.reference ?? "50");
   const [amplitude, setAmplitude] = useState(signal?.amplitude ?? "10m");
@@ -41,10 +42,10 @@ export function FrequencyDialog({ kind, initial, sources, analyzers, busy, onCan
   function accept()
   {
     if (!source) { setError(network ? "Place a Network analyzer and connect both port pairs." : "Place a voltage source."); return; }
-    if (!sweep.diagrams.length) { setError("Choose at least one diagram."); return; }
+    if (!smith && !sweep.diagrams.length) { setError("Choose at least one diagram."); return; }
     if (!network && (!Number.isInteger(Number(cycles)) || Number(cycles) < 1 || Number(cycles) > 128))
     { setError("Choose 1 to 128 complete cycles."); return; }
-    void onSubmit(network ? { kind, sweep, analyzer: source, mode, entry, reference } :
+    void onSubmit(network ? { kind, sweep, analyzer: source, mode, entry, reference, ...(smith && { smith }) } :
       { kind, sweep, source, amplitude, cycles: Number(cycles), settling, startingPoint: startup, impulseWidth: impulse ? width : null })
       .then(why => setError(why ?? ""));
   }
@@ -71,9 +72,10 @@ export function FrequencyDialog({ kind, initial, sources, analyzers, busy, onCan
         <label className="dialog-field">Mode<select value={mode} onChange={e =>
         {
           const next = e.target.value as Mode; setMode(next);
+          if (next !== "s") { setSmith(false); }
           if (!pairs(next).includes(entry)) { setEntry(pairs(next)[0]); }
         }}>{Object.entries(modes).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></label>
-        <label className="dialog-field">Port pair<select value={entry} onChange={e => setEntry(Number(e.target.value))}>
+        <label className="dialog-field">Port pair<select disabled={smith} value={entry} onChange={e => setEntry(Number(e.target.value))}>
           {pairs(mode).map(index => <option key={index} value={index}>{modes[mode]}{["11", "12", "21", "22"][index]}</option>)}
         </select></label>
       </> : <>
@@ -88,10 +90,13 @@ export function FrequencyDialog({ kind, initial, sources, analyzers, busy, onCan
           <option value="zeroInitialValues">Zero initial values</option></select></label>
       </>}
     </div>
-    <p>{network ? "Connect P1 and P2 across a passive circuit. The first index is the receiving port." :
+    {network && mode === "s" && <label><input type="checkbox" checked={smith}
+      onChange={e => setSmith(e.target.checked)} />Smith chart only</label>}
+    <p>{smith ? "Plot S11 and S22 together. Use the cursors to inspect all four S parameters at each frequency." :
+      network ? "Connect P1 and P2 across a passive circuit. The first index is the receiving port." :
       "Place an output marker. Choose 2–64 tones that each complete whole periods during the selected cycles of the lowest tone."}</p>
-    <div className="frequency-plots">{(Object.keys(diagrams) as AcDiagram[]).map(d =>
+    {!smith && <div className="frequency-plots">{(Object.keys(diagrams) as AcDiagram[]).map(d =>
       <label key={d}><input type="checkbox" checked={sweep.diagrams.includes(d)} onChange={e =>
-        setSweep({ ...sweep, diagrams: e.target.checked ? [...sweep.diagrams, d] : sweep.diagrams.filter(x => x !== d) })} />{diagrams[d]}</label>)}</div>
+        setSweep({ ...sweep, diagrams: e.target.checked ? [...sweep.diagrams, d] : sweep.diagrams.filter(x => x !== d) })} />{diagrams[d]}</label>)}</div>}
   </Dialog>;
 }

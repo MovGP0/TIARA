@@ -1,5 +1,5 @@
 //! Analysis menu projection from two equally terminated differential ports.
-use super::{Analyzer, Complex64, Netlist, Parameter, Point};
+use super::{Analyzer, Complex64, Netlist, Parameter};
 use serde::Deserialize;
 use tiara_simulation::simulator::Table;
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
@@ -59,7 +59,56 @@ impl NetworkMode {
     }
 }
 
+type MatrixSample = (f64, [Complex64; 4]);
+
 impl Analyzer {
+    // Drive each required column once. The result is independent of the
+    // recorder, its fixture calibration, display math and marker settings.
+    fn scattering(
+        &self,
+        netlist: &Netlist,
+        column: Option<usize>,
+    ) -> Result<Vec<MatrixSample>, String> {
+        let grid = self.settings.grid()?.hz;
+        let mut matrix = vec![[Complex64::ZERO; 4]; grid.len()];
+        for parameter in [Parameter::S11, Parameter::S22] {
+            let source = parameter.source();
+            if column.is_some_and(|index| index != source) {
+                continue;
+            }
+            let samples = self.port_samples(netlist, parameter, &grid)?;
+            for (row, [input, output]) in matrix.iter_mut().zip(samples) {
+                let reflected = input - Complex64::ONE;
+                if !reflected.norm().is_finite() || !output.norm().is_finite() {
+                    return Err("Non-finite network response".into());
+                }
+                row[3 * source] = reflected;
+                row[2 - source] = output;
+            }
+        }
+        Ok(grid.into_iter().zip(matrix).collect())
+    }
+
+    /// Full two-port scattering data for Smith charts. Each row holds
+    /// frequency in Hz followed by rectangular S11, S12, S21 and S22 pairs.
+    ///
+    /// # Errors
+    /// Rejects invalid port bindings, unsupported networks or incomplete solves.
+    pub fn smith_rows(&self, netlist: &Netlist) -> Result<Vec<Vec<f64>>, String> {
+        Ok(self
+            .scattering(netlist, None)?
+            .into_iter()
+            .map(|(hz, matrix)| {
+                let mut row = Vec::with_capacity(9);
+                row.push(hz);
+                for value in matrix {
+                    row.extend([value.re, value.im]);
+                }
+                row
+            })
+            .collect())
+    }
+
     /// An independent analysis uses the actual port pairs, without consuming
     /// calibration or replacing the device's last recorded sweep.
     /// # Errors
@@ -77,43 +126,9 @@ impl Analyzer {
         {
             return Err("Select a valid port pair for this network mode.".into());
         }
-        let mut instrument = Self::new(self.connections.clone())?;
-        let mut matrix = vec![[Complex64::ZERO; 4]; self.settings.grid()?.hz.len()];
-        let mut axis = vec![0.0; matrix.len()];
-        for (i, parameter) in [
-            Parameter::S11,
-            Parameter::S12,
-            Parameter::S21,
-            Parameter::S22,
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            if i != index && !matches!(mode, NetworkMode::Z | NetworkMode::Y | NetworkMode::H) {
-                continue;
-            }
-            instrument.configure(super::Settings {
-                parameter,
-                format: super::Format::Magnitude,
-                fixture: false,
-                ..self.settings.clone()
-            })?;
-            instrument.sweep(netlist)?;
-            let trace = instrument.trace().ok_or("Missing network sweep.")?;
-            for (
-                (f, row),
-                &Point {
-                    frequency_hz,
-                    real,
-                    imaginary,
-                    ..
-                },
-            ) in axis.iter_mut().zip(&mut matrix).zip(&trace.points)
-            {
-                row[i] = Complex64::new(real, imaginary);
-                *f = frequency_hz;
-            }
-        }
+        let column = (!matches!(mode, NetworkMode::Z | NetworkMode::Y | NetworkMode::H))
+            .then_some(index % 2);
+        let matrix = self.scattering(netlist, column)?;
         let name = format!("{mode:?}{}{}", index / 2 + 1, index % 2 + 1);
         let mut result = Table {
             columns: vec![
@@ -123,7 +138,7 @@ impl Analyzer {
             ],
             rows: Vec::new(),
         };
-        for (hz, values) in axis.into_iter().zip(matrix) {
+        for (hz, values) in matrix {
             let v = mode
                 .entry(values, index, self.settings.reference_ohms)
                 .map_err(|why| format!("{hz} Hz: {why}"))?;

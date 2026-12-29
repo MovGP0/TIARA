@@ -324,6 +324,58 @@ fn frequency_ipc(
     assert!(error.contains(why), "{error}");
     let repeat = invoke(json!({"type":"repeat"}))?;
     assert_eq!(result["table"], repeat["table"]);
+    if valid["kind"] == "network" {
+        check_smith_pi_pad(&invoke, valid.clone())?;
+    }
+    Ok(())
+}
+
+fn check_smith_pi_pad(
+    invoke: &impl Fn(Value) -> Result<Value, String>,
+    mut settings: Value,
+) -> Result<(), String> {
+    settings["smith"] = json!(true);
+    settings["sweep"]["diagrams"] = json!([]);
+    let result = invoke(json!({"type":"frequency","settings":settings}))?;
+    assert_eq!(result["domain"], "smith");
+    let plot = &result["plots"][0];
+    assert_eq!(plot["title"], "Smith");
+    assert_eq!(plot["curves"][0]["name"], "S11");
+    assert_eq!(plot["curves"][1]["name"], "S22");
+    let rows = result["table"]["rows"].as_array().ok_or("Missing matrix")?;
+    assert_eq!(rows.len(), 11);
+    // The symmetric pad presents 100 Ω in parallel with (100 Ω + 100 Ω || 50 Ω).
+    let z0 = 50.;
+    let shunt = 1. / (1. / 100. + 1. / z0);
+    let input = 1. / (1. / 100. + 1. / (100. + shunt));
+    let reflection = (input - z0) / (input + z0);
+    let transmission = (1. + reflection) * shunt / (100. + shunt);
+    for (i, row) in (0..=10).zip(rows) {
+        let hz = row[0].as_f64().ok_or("Missing frequency")?;
+        let fraction = f64::from(i) / 10.;
+        assert!((hz / (1e3 * 1e3_f64.powf(fraction)) - 1.).abs() < 1e-10);
+        for (j, re) in [reflection, transmission, transmission, reflection]
+            .into_iter()
+            .enumerate()
+        {
+            assert!((row[1 + 2 * j].as_f64().ok_or("Missing real part")? - re).abs() < 1e-10);
+            assert!(
+                row[2 + 2 * j]
+                    .as_f64()
+                    .ok_or("Missing imaginary part")?
+                    .abs()
+                    < 1e-10
+            );
+        }
+    }
+    settings["mode"] = json!("z");
+    let error = invoke(json!({"type":"frequency","settings":settings}))
+        .err()
+        .ok_or("Smith chart accepted a Z matrix")?;
+    assert!(error.contains("S parameters"), "{error}");
+    let repeat = invoke(json!({"type":"repeat"}))?;
+    assert_eq!(result["table"], repeat["table"]);
+    assert_eq!(result["plots"], repeat["plots"]);
     Ok(())
 }
 

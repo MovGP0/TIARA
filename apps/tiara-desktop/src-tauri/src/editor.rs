@@ -159,6 +159,7 @@ pub use symbolic_analysis::{
 pub use targets::OptimizationTarget;
 mod pages;
 mod result_archive;
+pub mod smith;
 pub use analysis::{
     AnalysisRequest, AnalysisRun, AnalysisStatus, PreparedAnalysis, PreparedExportAnalyses,
 };

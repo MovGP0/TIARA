@@ -1953,9 +1953,10 @@ async fn open_result_archive(
     let prepared = with_editor(&state, |editor| Ok(editor.prepare_result_archive()))?;
     let Some(file) = rfd::AsyncFileDialog::new()
         .set_title("Open analysis results")
-        .add_filter("Analysis results", &["tdr", "csd"])
+        .add_filter("Analysis results", &["tdr", "csd", "s2p"])
         .add_filter("TINA diagram archive", &["tdr"])
         .add_filter("Common Simulation Data", &["csd"])
+        .add_filter("Two-port Touchstone", &["s2p"])
         .pick_file()
         .await
     else {

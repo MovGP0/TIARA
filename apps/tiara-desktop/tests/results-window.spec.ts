@@ -18,6 +18,25 @@ test.beforeEach(async ({ page }) =>
       engine: "Built-in solver", summary: "Owned result fixture", table: point ? { columns: Array.from({ length: 10 }, (_, index) => `V(${index + 1})`), rows: [[10, 5, 1, 2, 3, 4, 6, 7, 8, 9]] }
         : ac ? { columns: ["frequency", "V(out)", "P(out)"], rows: [[10, 2, -170], [100, 0, 0], [1000, 1, 170]] }
           : { columns: ["V1", "V(out)", "I(out)"], rows: fixture === "long" ? Array.from({ length: 101 }, (_, index) => [index, 2 * index, 3 * index]) : fixture === "mixed" ? [[0, 1, 0.01], [1, -1, 0.02], [2, 10, 0.04], [3, 100, 0.08], [4, 0, 0.16]] : [[0, 1, 0.01], [1, 2, 0.02], [2, 4, 0.04], [3, 8, 0.08], [4, 16, 0.16]] },
+      ...(fixture === "grid" || fixture === "tiny" || fixture === "log-shift" ? {
+        domain: "time", title: "Pulse response",
+        plots: [{ title: "Pulse response", xLabel: "Time [s]", yLabel: "Voltage [V]", logarithmic: fixture === "log-shift",
+          curves: fixture === "log-shift" ? [{ name: "Pulse", points: [[1, 0], [10, 1], [100, 4]] }]
+          : fixture === "tiny" ? [{ name: "Pulse", points: [[0, 0], [1e-13, 1]] }]
+          : [{ name: "Pulse", points: [[0, 0], [1, 1], [2, 4], [3, 5], [4, 8]] },
+            { name: "Ramp", points: [[0, 0], [2, 2], [4, 4]] },
+            { name: "Gapped", points: [[0, 1], null, [2, 2], [3, 2], [4, 2]] }] }],
+      } : {}),
+      ...(fixture === "smith" ? {
+        title: "Two-port measurement", domain: "smith", engine: "Touchstone", summary: "4 samples · Port 1 50 Ω · Port 2 50 Ω",
+        table: { columns: ["Frequency [Hz]", "Re S11", "Im S11", "Re S12", "Im S12", "Re S21", "Im S21", "Re S22", "Im S22"],
+          rows: [[1000, -0.6, 0.2, 0.3, 0.4, 0.06, -0.08, 0.4, 0], [2000, -0.3, 0.35, 0.2, 0.3, 0.08, 0.1, 0.3, -0.2],
+            [3000, -0.1, 0.4, 0.1, 0.25, 0.1, 0.12, 0.25, -0.3], [4000, 0, 0.4, 0, 0.4, 0.06, -0.08, 0.2, -0.4]] },
+        plots: [{ title: "Smith", xLabel: "Real", yLabel: "Imaginary", logarithmic: false, curves: [
+          { name: "S11", points: [[-0.6, 0.2], null, [-0.1, 0.4], [0, 0.4]] },
+          { name: "S22", points: [[0.4, 0], [0.3, -0.2], [0.25, -0.3], [0.2, -0.4]] },
+        ] }],
+      } : {}),
       ...(fixture === "analytic" ? {
         title: "RC charging", summary: "5 V step · 1 kΩ · 1 µF", domain: "time", curveGroups: [[1], [0]], outputGroups: [[1], [0]],
         table: { columns: ["Time [s]", "Resistor:2 [V]", "Capacitor:1 [V]"],
@@ -155,7 +174,7 @@ test.beforeEach(async ({ page }) =>
       {
         const choice = (window as unknown as { __archiveChoice?: string }).__archiveChoice;
         if (choice === "invalid") { throw new Error("Malformed diagram archive"); }
-        if (choice !== "labels" && choice !== "fixture" && choice !== "speaker" && choice !== "rows" && choice !== "bindings") { return null; }
+        if (choice !== "labels" && choice !== "fixture" && choice !== "speaker" && choice !== "rows" && choice !== "bindings" && choice !== "extrema") { return null; }
         const buildPage = (title: string, plots: AnalysisRun["plots"]) => ({
           ...result, id: `owned-result-${++generation}`, title, domain: "archive", engine: "TINA diagram archive",
           summary: "Fixture.tdr", plots: undefined, table: { columns: [], rows: [] }, archive: { plots: plots ?? [] },
@@ -166,6 +185,17 @@ test.beforeEach(async ({ page }) =>
           content: { lines: body.split("\n").map(value => [{ type: "text" as const, value }]), fractionDistance: 1, lineHeight: 1.2,
             exponentSize: 0.65, exponentOverlap: 0.4, indexSize: 0.65, indexOverlap: 0.4, specialOverlap: 0.4 },
         });
+        if (choice === "extrema")
+        {
+          const saved = buildPage("Pulse train", [{
+            title: "Output voltage", xLabel: "Time [s]", yLabel: "Voltage [V]", logarithmic: false,
+            xRange: [-3, 10], yRange: [0, 10],
+            curves: [{ name: "V(out)", points: [[-3, 0], [1, 4], [2, 4], [3, 1], [4, 3], [5, 3], null, [7, 9], [8, 0], [9, 9], [10, 0]] }],
+          }]);
+          stored.push({ name: saved.title, run: saved });
+          active = saved.id;
+          return structuredClone(status());
+        }
         if (choice === "labels")
         {
           const saved = buildPage("Saved labels", [{
@@ -3499,4 +3529,453 @@ test("archived bus settings govern waveform, inspection, selection and coinciden
   await dialog.getByRole("button", { name: "OK", exact: true }).click();
   await expect(lane).toHaveAttribute("aria-label", "Bus (MSB, LSB)");
   await expect(lane).toContainText("2");
+});
+
+async function placeCursor(page: Page, results: Locator, kind: string, x: number, y: number)
+{
+  await results.getByRole("button", { name: "Cursor " + kind, exact: true }).click();
+  const point = await screenPoint(results.locator("[data-result-canvas]"), x, y);
+  await page.mouse.click(point.x, point.y);
+}
+
+test("cursor frequency and slope follow navigation, interpolation, gaps and the View setting", async ({ page }) =>
+{
+  const results = await open(page, "grid");
+  await results.getByRole("toolbar").getByRole("button", { name: "Cursor", exact: true }).click();
+  await placeCursor(page, results, "A", 263, 301);
+  const all = results.getByRole("button", { name: "All curves", exact: true });
+  const selected = results.getByRole("button", { name: "Selected curves", exact: true });
+  const grid = results.getByRole("table", { name: "All curves at cursors" });
+  const row = (name: string) => grid.getByRole("row").filter({ hasText: name }).locator("td");
+  await all.click();
+  await expect(grid.getByRole("columnheader")).toHaveText(["Curve", "A"]);
+  await expect(row("Gapped")).toHaveText("—");
+  await selected.click();
+  await placeCursor(page, results, "B", 633, 146);
+  const pair = results.getByRole("region", { name: "Cursor differences" });
+  await expect(pair.locator("dd")).toHaveText(["2.000000000", "4.000000000", "0.5000000000", "2.000000000"]);
+  await all.click();
+  await expect(row("Ramp")).toHaveText(["1.000000000", "3.000000000", "2.000000000", "1.000000000"]);
+  await expect(row("Gapped")).toHaveText(["—", "2.000000000", "—", "—"]);
+  const folder = process.env.TIARA_CURSOR_SCREENSHOTS;
+  if (folder) { await results.screenshot({ path: folder + "/cursor-grid.png" }); }
+  const toggle = async () =>
+  {
+    await results.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true }).click();
+    await results.getByRole("menuitemcheckbox", { name: "Freq. and slope" }).click();
+  };
+  await toggle();
+  await expect(grid.getByRole("columnheader")).toHaveText(["Curve", "A", "B", "B − A"]);
+  await selected.click();
+  await expect(pair.locator("dd")).toHaveCount(2);
+  await toggle();
+  await results.locator("[data-result-canvas]").focus();
+  await page.keyboard.press("Control+ArrowLeft");
+  await expect(pair.locator("dd")).toHaveText(["1.000000000", "3.000000000", "1.000000000", "3.000000000"]);
+  await page.keyboard.press("ArrowRight");
+  await expect(pair.locator("dd")).toHaveText(Array(4).fill("0.000000000"));
+  await all.click();
+  await expect(row("Pulse").last()).toHaveText("—");
+});
+
+test("the cursor grid treats tiny intervals as undefined while the selected pair retains the slope", async ({ page }) =>
+{
+  const results = await open(page, "tiny");
+  await results.getByRole("toolbar").getByRole("button", { name: "Cursor", exact: true }).click();
+  await placeCursor(page, results, "A", 78, 340);
+  await placeCursor(page, results, "B", 818, 30);
+  await expect(results.getByRole("region", { name: "Cursor differences" }).locator("dd").last()).toHaveText("1.000000000e+13");
+  await results.getByRole("button", { name: "All curves", exact: true }).click();
+  await expect(results.locator(".cursor-grid td:last-child")).toHaveText(["—", "—"]);
+});
+
+test("Shift B to A refuses a log shift through zero without moving the curve", async ({ page }) =>
+{
+  const results = await open(page, "log-shift");
+  await results.getByRole("toolbar").getByRole("button", { name: "Cursor", exact: true }).click();
+  await placeCursor(page, results, "A", 78, 340);
+  await placeCursor(page, results, "B", 818, 30);
+  const line = results.locator(".curve-line").first();
+  const before = await line.getAttribute("points");
+  await results.getByRole("button", { name: "Shift B to A" }).click();
+  await expect(results.getByText("Error: Cannot align this curve outside its X axis range.")).toBeVisible();
+  await expect(line).toHaveAttribute("points", before!);
+});
+
+test("Move cursor snaps X and Y to measured samples and rejects out-of-range values", async ({ page }) =>
+{
+  const results = await open(page, "grid");
+  await results.getByRole("toolbar").getByRole("button", { name: "Cursor", exact: true }).click();
+  await placeCursor(page, results, "A", 78, 301);
+  await placeCursor(page, results, "B", 633, 146);
+  const a = results.getByRole("region", { name: "Cursor A readout" });
+  const b = results.getByRole("region", { name: "Cursor B readout" });
+  const move = a.getByRole("button", { name: "Move cursor A" });
+  const dialog = page.getByRole("dialog", { name: "Move cursor A" });
+  const input = dialog.getByRole("spinbutton");
+  await move.click();
+  await input.fill("-1");
+  await input.press("Enter");
+  await expect(dialog.getByRole("alert")).toContainText("between 0 and 4");
+  await input.fill("1.1");
+  await input.press("Enter");
+  await expect(a.locator("dd")).toHaveText(["Gapped", "3", "2.000000000", "2.000000000"]);
+  await move.click();
+  await dialog.getByLabel("Coordinate").selectOption("1");
+  await input.fill("1");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(a.locator("dd").nth(1)).toHaveText("3");
+  await move.click();
+  await dialog.getByLabel("Coordinate").selectOption("1");
+  await input.fill("1");
+  const folder = process.env.TIARA_CURSOR_SCREENSHOTS;
+  if (folder) { await dialog.screenshot({ path: folder + "/cursor-position.png" }); }
+  await input.press("Enter");
+  await expect(a.locator("dd").nth(1)).toHaveText("1");
+  await expect(b.locator("dd")).toHaveText(["Pulse", "4", "3.000000000", "5.000000000"]);
+});
+
+for (const fixture of ["smith", "ac"])
+{
+  test("Move cursor by frequency skips gaps in " + fixture, async ({ page }) =>
+  {
+    const results = await open(page, fixture);
+    await results.getByRole("toolbar").getByRole("button", { name: "Cursor", exact: true }).click();
+    const smith = fixture === "smith";
+    await placeCursor(page, results, "B", smith ? 448 - 0.6 * 155 / 1.12 : 78, smith ? 185 - 0.2 * 155 / 1.12 : 340);
+    await results.getByRole("button", { name: "Move cursor B" }).click();
+    const input = page.getByRole("spinbutton", { name: "Frequency [Hz]" });
+    await expect(input).toHaveValue(smith ? "1000" : "10");
+    await input.fill(smith ? "2100" : "800");
+    await input.press("Enter");
+    await expect(results.getByRole("region", { name: "Cursor B readout" })).toContainText(smith ? "S11 · 3000 Hz" : "1000.000000");
+  });
+}
+
+test("Smith cursors use full nonreciprocal S matrices, skip gaps and export all four pairs", async ({ page }) =>
+{
+  const results = await open(page, "smith");
+  const toolbar = results.getByRole("toolbar");
+  const canvas = results.getByRole("img", { name: "Smith interactive plot" });
+  await expect(canvas.locator("[data-smith-grid] circle")).toHaveCount(6);
+  await expect(toolbar.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+  await toolbar.getByRole("button", { name: "Cursor", exact: true }).click();
+  const radius = 155 / 1.12;
+  await placeCursor(page, results, "A", 448 - 0.6 * radius, 185 - 0.2 * radius);
+  await placeCursor(page, results, "B", 448 + 0.2 * radius, 185 + 0.4 * radius);
+  const a = results.getByRole("region", { name: "Cursor A readout" });
+  const b = results.getByRole("region", { name: "Cursor B readout" });
+  const diff = results.getByRole("region", { name: "Cursor differences" });
+  const pair = (panel: Locator, name: string) => panel.getByRole("row").filter({ hasText: name }).locator("td");
+  await expect(a).toContainText("S11 · 1000 Hz");
+  await expect(b).toContainText("S22 · 4000 Hz");
+  await expect(pair(a, "S12")).toHaveText(["0.5", "53.1301"]);
+  await expect(pair(a, "S21")).toHaveText(["0.1", "-53.1301"]);
+  await expect(pair(diff, "S21")).toHaveText(["0", "—"]);
+  await expect(pair(diff, "S12")).toHaveText(["0.3", "0"]);
+  const folder = process.env.TIARA_CURSOR_SCREENSHOTS;
+  if (folder) { await results.screenshot({ path: folder + "/smith-cursors.png" }); }
+  await results.getByRole("combobox", { name: "Cursor format" }).selectOption("rectangular");
+  await expect(pair(a, "S11")).toHaveText(["-0.6", "0.2"]);
+  await expect(pair(b, "S22")).toHaveText(["0.2", "-0.4"]);
+  await expect(pair(diff, "S11")).toHaveText(["-0.6", "-0.2"]);
+  await expect(pair(diff, "S22")).toHaveText(["0.2", "0.4"]);
+  await canvas.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(a).toContainText("3000 Hz");
+  await expect(pair(a, "S21")).toHaveText(["0.1", "0.12"]);
+  await page.keyboard.press("Control+ArrowLeft");
+  await expect(pair(diff, "S11")).toHaveText(["0", "0"]);
+  await expect(b).toContainText("3000 Hz");
+  const text = (await exportResults(page, results, "As Text...")).text;
+  expect(text).toContain("Frequency [Hz]\tRe S11\tIm S11\tRe S12\tIm S12\tRe S21\tIm S21\tRe S22\tIm S22");
+  await results.getByRole("tab", { name: "Table", exact: true }).click();
+  await expect(results.getByText("Im S21", { exact: true }).first()).toBeVisible();
+});
+
+test("Shift B to A aligns effective coordinates without changing samples or the curve selection", async ({ page }) =>
+{
+  const results = await open(page);
+  const original = (await exportResults(page, results, "As Text...")).text;
+  const toolbar = results.getByRole("toolbar");
+  await toolbar.getByRole("button", { name: "Cursor", exact: true }).click();
+  await placeCursor(page, results, "A", 633, 185);
+  await placeCursor(page, results, "B", 263, 340);
+  const a = results.getByRole("region", { name: "Cursor A readout" });
+  const b = results.getByRole("region", { name: "Cursor B readout" });
+  const selected = results.getByLabel("Select V(out)", { exact: true });
+  await selected.check();
+  const shift = results.getByRole("button", { name: "Shift B to A" });
+  await expect(b.locator("dd")).toHaveText(["I(out)", "2", "1.000000000", "0.02000000000"]);
+  const delta = results.getByRole("region", { name: "Cursor differences" }).locator("dd");
+  await expect(delta).toHaveText(["-2.000000000", "—", "0.5000000000", "—"]);
+  const folder = process.env.TIARA_CURSOR_SCREENSHOTS;
+  if (folder) { await results.screenshot({ path: folder + "/align-before.png" }); }
+  await shift.click();
+  await expect(b.locator("dd")).toHaveText(["I(out)", "2", "3.000000000", "0.02000000000"]);
+  await expect(a.locator("dd")).toHaveText(["V(out)", "4", "3.000000000", "8.000000000"]);
+  await expect(shift).toBeDisabled();
+  await expect(delta).toHaveText(["0.000000000", "—", "0.000000000", "—"]);
+  await expect(selected).toBeChecked();
+  const markerX = async (id: string) => Number(await results.locator('[data-result-cursor="' + id + '"] circle').getAttribute("cx"));
+  expect(await markerX("A")).toBeCloseTo(78 + 740 * 3 / 6);
+  expect(await markerX("B")).toBeCloseTo(await markerX("A"));
+  if (folder) { await results.screenshot({ path: folder + "/align-after.png" }); }
+  await results.locator("[data-result-canvas]").focus();
+  await page.keyboard.press("Control+ArrowRight");
+  await expect(b.locator("dd")).toHaveText(["I(out)", "3", "4.000000000", "0.04000000000"]);
+  await shift.click();
+  await expect(b.locator("dd")).toHaveText(["I(out)", "3", "3.000000000", "0.04000000000"]);
+  expect(await markerX("A")).toBeCloseTo(78 + 740 * 3 / 6);
+  await selected.uncheck();
+  expect((await exportResults(page, results, "As Text...")).text).toBe(original);
+});
+
+test("Shift B to A on a shared curve uses the pre-click A position", async ({ page }) =>
+{
+  const results = await open(page);
+  await results.getByRole("toolbar").getByRole("button", { name: "Cursor", exact: true }).click();
+  await placeCursor(page, results, "A", 263, 301);
+  await placeCursor(page, results, "B", 633, 185);
+  await results.getByRole("button", { name: "Shift B to A" }).click();
+  await expect(results.getByRole("region", { name: "Cursor A readout" }).locator("dd")).toHaveText(["V(out)", "2", "-1.000000000", "2.000000000"]);
+  await expect(results.getByRole("region", { name: "Cursor B readout" }).locator("dd")).toHaveText(["V(out)", "4", "1.000000000", "8.000000000"]);
+});
+
+test("cursor context menu removes one analog marker without changing traces, selection or the other cursor", async ({ page }) =>
+{
+  const results = await open(page);
+  const canvas = results.getByRole("img", { name: "DC Transfer Characteristic interactive plot" });
+  const selected = results.getByLabel("Select V(out)", { exact: true });
+  await selected.check();
+  await results.getByRole("toolbar").getByRole("button", { name: "Cursor", exact: true }).click();
+  for (const [kind, x, y] of [["A", 263, 301], ["B", 633, 185]] as const)
+  {
+    await results.getByRole("button", { name: "Cursor " + kind, exact: true }).click();
+    const point = await screenPoint(canvas, x, y);
+    await page.mouse.click(point.x, point.y);
+  }
+  const a = canvas.locator('[data-result-cursor="A"]');
+  const b = canvas.locator('[data-result-cursor="B"]');
+  const readout = results.getByRole("region", { name: "Cursor B readout" });
+  const marker = results.getByRole("menu", { name: "Cursor A actions" });
+  const curve = canvas.locator('[data-result-curve="0"] .curve-line');
+  const samples = await curve.getAttribute("points");
+  await expect(readout).toContainText("8.000000000");
+  await a.locator("rect").click({ button: "right" });
+  await expect(marker).toBeVisible();
+  await expect(results.getByRole("menu")).toHaveCount(1);
+  if (process.env.TIARA_CURSOR_SCREENSHOTS)
+  {
+    await results.screenshot({ path: process.env.TIARA_CURSOR_SCREENSHOTS + "/delete-cursor.png" });
+  }
+  await page.keyboard.press("Escape");
+  await expect(marker).toHaveCount(0);
+  await expect(a).toBeFocused();
+  await expect(results.getByRole("region", { name: "Cursor differences" })).toBeVisible();
+  await a.press("Shift+F10");
+  await marker.getByRole("menuitem", { name: "Delete", exact: true }).click();
+  await expect(a).toHaveCount(0);
+  await expect(results.getByRole("region", { name: "Cursor A readout" })).toContainText("Not placed");
+  await expect(results.getByRole("region", { name: "Cursor differences" })).toHaveCount(0);
+  await expect(readout).toContainText("8.000000000");
+  await b.press("Delete");
+  await expect(b).toHaveCount(0);
+  await expect(canvas).toBeFocused();
+  await expect(selected).toBeChecked();
+  await expect(curve).toHaveAttribute("points", samples!);
+});
+
+test("digital cursor context actions stay on the original page and never move the active cursor", async ({ page }) =>
+{
+  const results = await open(page);
+  const toolbar = results.getByRole("toolbar");
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "fixture", __cursorPages: true }));
+  await toolbar.getByRole("button", { name: "Open", exact: true }).click();
+  await toolbar.getByRole("button", { name: "Cursor", exact: true }).click();
+  const canvas = results.getByRole("img", { name: "Digital waveforms" });
+  const a = canvas.locator('[data-result-cursor="A"]');
+  const b = results.getByRole("region", { name: "Cursor B readout" });
+  const menu = results.getByRole("menu", { name: "Cursor A actions" });
+  const first = await screenPoint(canvas, 144 + 714 / 4, 35);
+  await page.mouse.click(first.x, first.y);
+  await b.getByRole("button", { name: "Cursor B" }).click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowLeft");
+  await expect(b.locator("dd").first()).toHaveText("0.6");
+  await a.locator("rect").click({ button: "right" });
+  await expect(menu).toBeVisible();
+  await expect(b.locator("dd").first()).toHaveText("0.6");
+  await results.getByRole("tab", { name: "Second capture" }).click();
+  await expect(menu).toHaveCount(0);
+  await canvas.focus();
+  await page.keyboard.press("Home");
+  await expect(a).toHaveCount(1);
+  await results.getByRole("tab", { name: "Saved digital" }).click();
+  await expect(canvas.locator(".digital-cursor")).toHaveCount(2);
+  await a.locator("rect").click({ button: "right" });
+  await menu.getByRole("menuitem", { name: "Delete", exact: true }).click();
+  await expect(a).toHaveCount(0);
+  await expect(results.getByRole("region", { name: "Cursor differences" })).toHaveCount(0);
+  await expect(b.locator("dd").first()).toHaveText("0.6");
+  await expect(b.getByRole("button")).toHaveAttribute("aria-pressed", "true");
+  await results.getByRole("tab", { name: "Second capture" }).click();
+  await expect(results.getByRole("region", { name: "Cursor A readout" }).locator("dd").first()).toHaveText("0");
+});
+
+test("cursor extrema follow plateaus, compare X distances, stop at gaps and choose last global ties", async ({ page }) =>
+{
+  const results = await open(page);
+  const tools = results.getByRole("toolbar");
+  await page.evaluate(() => Reflect.set(window, "__archiveChoice", "extrema"));
+  await tools.getByRole("button", { name: "Open", exact: true }).click();
+  const canvas = results.getByRole("img", { name: "Output voltage interactive plot" });
+  const traces = canvas.locator(".curve-line");
+  const geometry = () => traces.evaluateAll(lines => lines.map(line => line.getAttribute("points")));
+  await expect(traces).toHaveCount(2);
+  const original = await geometry();
+  await tools.getByRole("button", { name: "Cursor", exact: true }).click();
+  for (const [kind, time, voltage] of [["A", 3, 1], ["B", 1, 4]] as const)
+  {
+    await results.getByRole("button", { name: "Cursor " + kind, exact: true }).click();
+    const point = await screenPoint(canvas, 78 + 740 * (time + 3) / 13, 340 - 31 * voltage);
+    await page.mouse.click(point.x, point.y);
+  }
+  const a = results.getByRole("region", { name: "Cursor A readout" }).locator("dd").nth(2);
+  const b = results.getByRole("region", { name: "Cursor B readout" }).locator("dd").nth(2);
+  const submenu = results.getByRole("menu", { name: "Jump to" });
+  async function jump(kind: "A" | "B", action: string)
+  {
+    await canvas.locator(`[data-result-cursor="${kind}"]`).press("Shift+F10");
+    await results.getByRole("menuitem", { name: "Jump to" }).click();
+    await expect(submenu).toBeVisible();
+    if (action === "Local maximum" && process.env.TIARA_CURSOR_SCREENSHOTS)
+    { await results.screenshot({ path: process.env.TIARA_CURSOR_SCREENSHOTS + "/extrema.png" }); }
+    await submenu.getByRole("menuitem", { name: action, exact: true }).click();
+  }
+  // Both plateaus end two seconds from the valley. The forward candidate wins.
+  await jump("A", "Local maximum");
+  await expect(a).toHaveText("5.000000000");
+  await expect(b).toHaveText("1.000000000");
+  // B's nearer valley is two samples forward, not one sample back at −3 s.
+  await jump("B", "Local minimum");
+  await expect(b).toHaveText("3.000000000");
+  await expect(a).toHaveText("5.000000000");
+  // Arrow navigation crosses a gap. A local search must stop at that gap.
+  await canvas.press("ArrowRight");
+  await expect(a).toHaveText("7.000000000");
+  await jump("A", "Local minimum");
+  await expect(a).toHaveText("8.000000000");
+  await jump("B", "Local maximum");
+  await expect(b).toHaveText("5.000000000");
+  await jump("B", "Global minimum");
+  await expect(b).toHaveText("10.00000000");
+  await expect(a).toHaveText("8.000000000");
+  expect(await geometry()).toEqual(original);
+  // Global search sees the full trace even when the target is off screen.
+  await tools.getByRole("button", { name: "Zoom in", exact: true }).click();
+  const start = await screenPoint(canvas, 265, 50);
+  const end = await screenPoint(canvas, 730, 340);
+  await page.mouse.move(start.x, start.y); await page.mouse.down(); await page.mouse.move(end.x, end.y); await page.mouse.up();
+  const zoomed = await geometry();
+  expect(zoomed).not.toEqual(original);
+  await jump("A", "Global maximum");
+  await expect(a).toHaveText("9.000000000");
+  await expect(b).toHaveText("10.00000000");
+  expect(await geometry()).toEqual(zoomed);
+});
+
+test("cursor annotation cancels cleanly and keeps the original sample when the cursor moves", async ({ page }) =>
+{
+  const results = await open(page);
+  const tools = results.getByRole("toolbar", { name: "Results tools" });
+  const canvas = results.getByRole("img", { name: "DC Transfer Characteristic interactive plot" });
+  const other = results.getByLabel("Select I(out)", { exact: true });
+  await other.check();
+  await tools.getByRole("button", { name: "Cursor", exact: true }).click();
+  await results.getByRole("button", { name: "Cursor B", exact: true }).click();
+  const point = await screenPoint(canvas, 633, 185);
+  await page.mouse.click(point.x, point.y);
+  const cursor = canvas.locator('[data-result-cursor="B"]');
+  const sample = await cursor.locator("circle").evaluate(node =>
+    [Number(node.getAttribute("cx")), Number(node.getAttribute("cy"))]);
+  const label = canvas.locator('[aria-label="Text annotation"]');
+  const placement = canvas.locator("[data-result-text-placement]");
+  const editor = page.getByRole("dialog", { name: "Diagram text", exact: true });
+  const text = editor.getByRole("textbox", { name: "Text", exact: true });
+  async function annotate(body: string, button: "Cancel" | "OK")
+  {
+    await cursor.locator("rect").click({ button: "right" });
+    await results.getByRole("menuitem", { name: "Annotate curve point...", exact: true }).click();
+    await expect(text).toHaveValue("");
+    await text.fill(body);
+    await editor.getByRole("button", { name: button, exact: true }).click();
+  }
+  await annotate("Discard", "Cancel");
+  await expect(placement).toHaveCount(0);
+  await expect(label).toHaveCount(0);
+  await annotate("Abandon placement", "OK");
+  await expect(placement).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(placement).toHaveCount(0);
+  await expect(label).toHaveCount(0);
+  await annotate("8 V output", "OK");
+  await expect(placement).toHaveCount(1);
+  const place = await screenPoint(canvas, 355.5, 95);
+  await page.mouse.click(place.x, place.y);
+  await expect(label).toContainText("8 V output");
+  const leader = label.locator("[data-result-text-leader]");
+  const endpoint = () => leader.evaluate(line =>
+  {
+    const { e, f } = (line.closest('[aria-label="Text annotation"]') as SVGGElement).transform.baseVal.getItem(0).matrix;
+    return [e + Number(line.getAttribute("x2")), f + Number(line.getAttribute("y2"))];
+  });
+  await expect(leader).toBeVisible();
+  // The SVG transform matrix rounds its translation to single precision.
+  const anchored = await endpoint();
+  expect(anchored).toEqual(sample.map(value => expect.closeTo(value, 4)));
+  await canvas.press("Control+ArrowLeft");
+  await expect(results.getByRole("region", { name: "Cursor B readout" })).toContainText("4.000000000");
+  expect(await endpoint()).toEqual(anchored);
+  await expect(other).toBeChecked();
+  if (process.env.TIARA_CURSOR_SCREENSHOTS)
+  { await results.screenshot({ path: process.env.TIARA_CURSOR_SCREENSHOTS + "/cursor-annotation.png" }); }
+  await tools.getByRole("button", { name: "Save", exact: true }).click();
+  const args = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] })
+    .__calls.find(call => call.command === "save_result_archive")?.args);
+  expect(args).toMatchObject({ plots: [{ text: [{ anchor: 0, row: 0, draft: { body: "8 V output", border: true },
+    pointTo: [3, 8], position: [expect.closeTo(1.5, 2), expect.closeTo(0.01 + (340 - 95) * (16 - 0.01) / 310, 1)] }] }] });
+});
+
+test("archived cursor annotation stays in the cursor row after a failed placement", async ({ page }) =>
+{
+  const results = await open(page);
+  const tools = results.getByRole("toolbar", { name: "Results tools" });
+  await page.evaluate(() => Reflect.set(window, "__archiveChoice", "rows"));
+  await tools.getByRole("button", { name: "Open", exact: true }).click();
+  await tools.getByRole("button", { name: "Cursor", exact: true }).click();
+  const top = results.locator('[data-curve-row="0"] svg.result-canvas');
+  const bottom = results.locator('[data-curve-row="1"] svg.result-canvas');
+  const click = async (svg: Locator, x: number, y: number) =>
+  {
+    const point = await screenPoint(svg, x, y);
+    await page.mouse.click(point.x, point.y);
+  };
+  await results.getByRole("button", { name: "Cursor A", exact: true }).click();
+  await click(top, 818, 185);
+  await top.locator('[data-result-cursor="A"]').press("Shift+F10");
+  await results.getByRole("menuitem", { name: "Annotate curve point...", exact: true }).click();
+  const editor = page.getByRole("dialog", { name: "Diagram text", exact: true });
+  await editor.getByRole("textbox", { name: "Text", exact: true }).fill("Upper trace");
+  await editor.getByRole("button", { name: "OK", exact: true }).click();
+  const actions = () => page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] })
+    .__calls.filter(call => call.command === "stage_result_archive_text").map(call => call.args));
+  await click(bottom, 280, 100);
+  await expect(results.getByRole("alert")).toContainText("row");
+  expect(await actions()).toEqual([]);
+  await click(top, 280, 100);
+  await expect(top.locator('[aria-label="Text annotation"]')).toContainText("Upper trace");
+  await expect(results.getByRole("alert")).toHaveCount(0);
+  expect(await actions()).toMatchObject([{ pageId: "owned-result-2", plot: 0, action: { type: "insert",
+    label: { draft: { body: "Upper trace" }, anchor: 1, row: 0, pointTo: [3, 1.5] } } }]);
 });

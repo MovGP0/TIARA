@@ -16,9 +16,13 @@ import { DigitalResults } from "./DigitalResults";
 import { memberNames } from "./digitalBus";
 import { digitalAxis, withDigitalAxis } from "./digitalAxis";
 import { RunResults, SnrLimits } from "./RunResults";
-import { archivePlot, assertPlotCoordinates, curveRow, extent, initialPlot, navigate, plotRange, resetAxis, resetRanges, resultPlots, shiftedPlot, scrollX, stagedAxis, zoomOut } from "./resultPlot";
-import type { CurveLayout, PlotState, ResultSession, ResultTool } from "./resultPlot";
+import { alignCursor, archivePlot, assertPlotCoordinates, curveRow, extent, initialPlot, navigate, plotRange, resetAxis, resetRanges, resultPlots, shiftedPlot, scrollX, stagedAxis, zoomOut } from "./resultPlot";
+import type { Cursor, CurveLayout, PlotState, ResultSession, ResultTool } from "./resultPlot";
 import { ComplexValues, NyquistReadout, nyquistUnit } from "./NyquistReadout";
+import { SmithReadout } from "./SmithReadout";
+import { CursorGrid, FrequencySlope } from "./CursorGrid";
+import { CursorPosition } from "./CursorPosition";
+import { smithRange } from "./SmithGrid";
 import { curveStyle, widthChoices, vectorChoices } from "./presentation";
 import type { CurvePresentation, DrawingKind, ResultDefaults } from "./presentation";
 import { CurvePresentationDialog, DefaultPresentationDialog } from "./PresentationDialogs";
@@ -35,7 +39,7 @@ import type { DrawingEdit } from "./curveDrawing";
 import type { DrawingTool } from "./PhasorDrawings";
 import { ResultTextDialog } from "./ResultTextDialog";
 import { archiveTextDraft, initialResultText } from "./resultText";
-import type { ArchiveTextAction, ResultTextContent, ResultTextDraft, ResultTextTools } from "./resultText";
+import type { ArchiveTextAction, ResultTextDraft, ResultTextTools } from "./resultText";
 import { ObjectMenu as ResultObjectMenu } from "../shared/ObjectMenu";
 import type { ObjectMenuPosition } from "../shared/ObjectMenu";
 import { useResultClipboard } from "./useResultClipboard";
@@ -119,14 +123,15 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
   const [drawing, setDrawing] = useState<DrawingTool>();
   const [drawingRow, setDrawingRow] = useState<number>();
   const [textDefault, setTextDefault] = useState(initialResultText);
-  const [textDialog, setTextDialog] = useState<{ draft: ResultTextDraft; id?: number }>();
+  const [textDialog, setTextDialog] = useState<{ draft: ResultTextDraft; id?: number; cursor?: Cursor }>();
   const textOwner = useRef(textDialog);
   textOwner.current = textDialog;
-  const [pendingText, setPendingText] = useState<ResultTextContent>();
+  const [pendingText, setPendingText] = useState<ResultTextTools["pending"]>();
   const [canvasMenu, setCanvasMenu] = useState<ObjectMenuPosition | null>(null);
   const drawingRequest = useRef(0);
   const [list, setList] = useState(true);
   const [cursors, setCursors] = useState(false);
+  const [frequencySlope, setFrequencySlope] = useState(true);
   const [mode, setMode] = useState<"Curves" | "Table">(curvesAvailable ? "Curves" : "Table");
   function showView(view: "Curves" | "Table")
   {
@@ -142,6 +147,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
   const [, redraw] = useState(0);
   const plot = plots[plotIndex];
   const digital = !!plot?.digital;
+  const smith = !!plot?.smith;
   const activeAxis = digital ? "x" : axisKey;
   const traces = plot?.digital ?? plot?.curves ?? [];
   const state = plot ? states[plotIndex] ?? initialPlot(plot, run?.curveWidth ?? 0) : null;
@@ -314,8 +320,29 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
   }
   function style(index: number) { return state!.styles[index] ?? curveStyle(traces[index].name, state!.birthWidth); }
   const firstSelected = state?.selected.values().next().value;
-  const canShift = !!state && !!plot && !run?.noiseAnalysis && run?.domain !== "frequency"
-    && [...state.selected].every(i => plot.curves[i]?.shiftEnabled !== false && !plot.curves[i]?.amplitudePoints);
+  const supportsShift = (i: number) => !!plot && !digital && !smith && !run?.noiseAnalysis && run?.domain !== "frequency"
+    && plot.curves[i]?.shiftEnabled !== false && !plot.curves[i]?.amplitudePoints;
+  const canShift = !!state && [...state.selected].every(supportsShift);
+  async function align()
+  {
+    if (!state?.b || !run || pageBusy || !supportsShift(state.b.curve)) { return; }
+    const index = state.b.curve;
+    try
+    {
+      const next = alignCursor(measured[plotIndex], plot, state);
+      if (!next) { return; }
+      if (!comparing && run.archive && run.id)
+      {
+        setPageBusy(true);
+        await bridge.stageResultArchivePens(run.id, plotIndex, [index],
+          { ...style(index), visible: true }, { ...next.styles[index], visible: true });
+        if (session.getSnapshot()[plotIndex] !== state) { return; }
+      }
+      session.update(plotIndex, next); setError("");
+    }
+    catch (reason) { setError(String(reason)); }
+    finally { setPageBusy(false); }
+  }
   const fourierSource = !comparing && run?.id && run.domain === "time" && !run.plots && !run.archive && firstSelected !== undefined ? { pageId: run.id, curve: firstSelected } : undefined;
   const showSpectrumMenu = !!spectrumMenu && spectrumMenu.source.pageId === fourierSource?.pageId && spectrumMenu.source.curve === fourierSource.curve;
   function properties() { if (firstSelected !== undefined) { setPropertyDialog("curve"); } }
@@ -341,7 +368,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
   }
   function zoom(next: PlotState["range"])
   {
-    if (active) { updateView({ axes: active.axes, range: next }); }
+    if (active) { updateView({ axes: active.axes, range: next && smith ? smithRange(next) : next }); }
   }
   function normal()
   {
@@ -537,7 +564,9 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
       }
     }
     for (const index of state!.selected) { if (visible) { shown.add(index); } else { shown.delete(index); } }
-    update({ styles, visible: shown, ...(shifted && { range: null, rows: state.rows &&
+    const shiftLimits = { ...state.shiftLimits };
+    if (shifted) { for (const index of state.selected) { delete shiftLimits[index]; } }
+    update({ styles, visible: shown, ...(shifted && { shiftLimits, range: null, rows: state.rows &&
       Object.fromEntries(Object.entries(state.rows).map(([row, data]) => [row, { ...data, range: null }])) }), a: !visible && state!.a && state!.selected.has(state!.a.curve) ? null : state!.a, b: !visible && state!.b && state!.selected.has(state!.b.curve) ? null : state!.b });
     setPropertyDialog(null);
   }
@@ -613,12 +642,19 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
       if (!pendingText) { return; }
       if (!point.every(Number.isFinite)) { setError("Choose a position within the supported axis range."); return; }
       if (anchor !== undefined && comparing) { setError("Remove comparison curves before attaching a label."); return; }
-      const value = anchor === undefined ? pendingText : { ...pendingText, border: true };
-      const label = { draft: archiveTextDraft(value), position: point, row: row ?? 0, anchor };
+      const { cursor, ...draft } = pendingText;
+      const value = anchor === undefined ? draft : { ...draft, border: true };
+      const pointTo = cursor && plot.curves[cursor.curve]?.points[cursor.sample];
+      if (cursor && (!pointTo || cursor.curve !== anchor || !state?.visible.has(cursor.curve)
+        || (groups && !groups[row ?? 0]?.includes(cursor.curve))))
+      {
+        setError("Place the annotation in the row containing the visible cursor curve."); return;
+      }
+      const label = { draft: archiveTextDraft(value), position: point, row: row ?? 0, anchor, pointTo: pointTo ?? undefined };
       void stageText({ type: "insert", label }).then(id =>
       {
-        session.addText(plotIndex, value, point, row, id, anchor);
-        setPendingText(undefined);
+        session.addText(plotIndex, value, point, row, id, anchor, cursor && pointTo ? { pointTo, sample: cursor.sample } : undefined);
+        setPendingText(undefined); setError("");
       }).catch(reason => setError(String(reason)));
     },
     edit: (annotation) => setTextDialog({ draft: annotation, id: annotation.id }),
@@ -638,7 +674,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
     else { setTool(kind); }
   }
   function zoomIn() { stopDrawing(); setPendingText(undefined); setTool("zoom"); }
-  const unavailable = !run?.id || !traces.length || pageBusy || hasComparisons || !!drawing;
+  const unavailable = !run?.id || !traces.length || pageBusy || hasComparisons || !!drawing || smith;
   const limit = run && evaluationLimit(run);
   const plotBackground = useBlackCanvas("results");
   function help()
@@ -652,9 +688,9 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
       { label: "Save As...", shortcut: "Ctrl+Shift+S", disabled: !canSave || pageBusy, run: () => saveArchive(true) },
       { label: "Export", disabled: !canPrint || comparing || !!drawing, children: [
         { label: "As Text...", run: () => exportResult(false) },
-        { label: "Common Simulation Data (.csd)...", disabled: !plot, run: exportCsd },
+        { label: "Common Simulation Data (.csd)...", disabled: !plot || smith, run: exportCsd },
         { label: "Picture...", disabled: mode !== "Curves", run: () => exportResult(true) },
-        { label: "WAV...", disabled: !plot, run: exportWav },
+        { label: "WAV...", disabled: !plot || smith, run: exportWav },
       ] },
       { label: "Print...", shortcut: "Ctrl+P", disabled: !canPrint, run: printResult }, { label: "Close", disabled: pageBusy, run: onClose },
     ] },
@@ -669,7 +705,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
       { label: "Zoom in", disabled: !graph, run: zoomIn }, { label: "Zoom out", disabled: !graph, run: out },
       { label: "Default curve width...", disabled: !defaults, run: () => setPropertyDialog("width") }, { label: "Vector label style...", disabled: !defaults, run: () => setPropertyDialog("vectorStyle") },
       { label: "Redraw", shortcut: "F5", run: () => redraw((value) => value + 1) }, { label: "100%", disabled: !plot || digital, run: normal },
-      { label: "Axis properties...", disabled: !plot, run: () => setAxisDialog(true) },
+      { label: "Axis properties...", disabled: !plot || smith, run: () => setAxisDialog(true) },
       { label: "Separate curves", disabled: !canArrange, run: () => arrangeRows("curves") },
       { label: "Separate outputs", disabled: !canArrange, run: () => arrangeRows("outputs") },
       { label: "Collect curves", disabled: !canCollect, run: () => arrangeRows("collect") },
@@ -681,10 +717,12 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
         else { void changeView({ showAxes: !axes }); }
       } },
       { label: "Black results background", checked: plotBackground.black, run: plotBackground.toggle },
+      { label: "Freq. and slope", checked: frequencySlope, disabled: !plot || smith || digital || nyquistUnit(plot) !== undefined,
+        run: () => setFrequencySlope(!frequencySlope) },
       { label: "Display grid", checked: grid, disabled: pageBusy || !plot, run: () => void changeView({ showGrid: !grid }) },
-      { label: "Round X axis scale", checked: state?.adjust[0] ?? false, disabled: pageBusy || !plot,
+      { label: "Round X axis scale", checked: state?.adjust[0] ?? false, disabled: pageBusy || !plot || smith,
         run: () => state && void changeView({ adjust: [!state.adjust[0], state.adjust[1]] }) },
-      { label: "Round Y axis scale", checked: state?.adjust[1] ?? false, disabled: pageBusy || !plot || digital,
+      { label: "Round Y axis scale", checked: state?.adjust[1] ?? false, disabled: pageBusy || !plot || digital || smith,
         run: () => state && void changeView({ adjust: [state.adjust[0], !state.adjust[1]] }) },
     ] },
     { id: "results-process", label: "Process", accelerator: 0, items: [
@@ -697,7 +735,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
     { id: "results-help", label: "Help", accelerator: 0, items: [{ label: "Contents", shortcut: "F1", disabled: !helpAvailable, run: help }, { label: "About", run: () => setAbout(true) }] },
   ];
   const toolbar = [
-    { name: "Open", disabled: pageBusy, reason: "Open result files (.tdr, .csd)", run: openArchive },
+    { name: "Open", disabled: pageBusy, reason: "Open result files (.tdr, .csd, .s2p)", run: openArchive },
     { name: "Save", disabled: pageBusy || !canSave, reason: saveReason, run: () => saveArchive(false) },
     { name: "Copy", disabled: !clipboard.canCopy, run: () => clipboard.copy() },
     { name: "Select", run: select, pressed: tool === "select" && !autoLabel && !drawing && !pendingText },
@@ -726,13 +764,24 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
   ];
   const unit = nyquistUnit(plot);
   const polar = state?.nyquistPolar ?? false;
+  const frequencyColumn = run?.table.columns.findIndex((name) => name.toLowerCase() === "frequency" || name === "Frequency [Hz]") ?? -1;
+  function moveButton(kind: "a" | "b")
+  {
+    const position = state?.[kind];
+    if (!position || !state || !run || !plot?.curves[position.curve]?.points[position.sample]) { return null; }
+    return <CursorPosition key={JSON.stringify([run.id, run.sampleRevision, plotIndex, kind, position.curve, position.sample])}
+      position={position} kind={kind} plot={plot} state={state} table={run.table}
+      frequencyColumn={smith || unit !== undefined ? frequencyColumn : -1}
+      disabled={!graph || pageBusy || !state.visible.has(position.curve) || !!pendingText || !!drawing}
+      move={next => update({ [kind]: next })} />;
+  }
   function readout(kind: "a" | "b")
   {
     const position = state?.[kind]; const curve = position && plot?.curves[position.curve]; const point = position && curve?.points[position.sample];
-    const frequencyColumn = run?.table.columns.findIndex((name) => name.toLowerCase() === "frequency" || name === "Frequency [Hz]") ?? -1;
     const frequency = position && frequencyColumn >= 0 ? run?.table.rows[position.sample]?.[frequencyColumn] : undefined;
     return <section className="result-readout" aria-label={`Cursor ${kind.toUpperCase()} readout`}>
       <button aria-pressed={!!position || tool === kind} disabled={!graph} onClick={() => cursor(kind)}>Cursor {kind.toUpperCase()}</button>
+      {moveButton(kind)}
       {point && position && curve ? <dl><dt>Curve</dt><dd>{style(position.curve).title}</dd><dt>Sample</dt><dd>{position.sample + 1}</dd>
         {unit !== undefined ? <ComplexValues point={point} unit={unit} polar={polar} /> : <>
           <dt>{plot.xLabel}</dt><dd title={String(point[0])}>{point[0].toPrecision(10)}</dd>
@@ -744,8 +793,16 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
   }
   const a = state?.a && plot?.curves[state.a.curve]?.points[state.a.sample];
   const b = state?.b && plot?.curves[state.b.curve]?.points[state.b.sample];
-  const sameUnits = state?.a && state.b && (curveAxes(state, state.a.curve).y.scale === "decibels")
-    === (curveAxes(state, state.b.curve).y.scale === "decibels");
+  const canCompare = (a || b) && unit === undefined && !smith && !digital;
+  const allCurves = canCompare && state?.allCursorCurves;
+  function ordinate(index: number)
+  {
+    if (curveAxes(state!, index).y.scale === "decibels") { return "dB"; }
+    const name = plot.curves[index].name;
+    const symbol = /^([VIP])\(/.exec(name)?.[1];
+    return /\[([^\]]+)\]\s*$/.exec(name)?.[1] ?? (symbol === "I" ? "A" : symbol === "P" ? "W" : symbol);
+  }
+  const sameUnits = state?.a && state.b && ordinate(state.a.curve) === ordinate(state.b.curve);
   return <dialog ref={ref} inert={arranging} className="results-window" aria-labelledby={titleId} aria-modal="true" tabIndex={-1}
     onPointerDownCapture={(event) => { if (showSpectrumMenu && !(event.target as Element).closest("[data-spectrum-menu]")) { setSpectrumMenu(null); } }}
     onCancel={(event) => { event.preventDefault(); setTool("select"); setAutoLabel(false); stopDrawing(); setPendingText(undefined); }} onKeyDown={(event) =>
@@ -820,7 +877,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
       </select></label>}
       {groups && <label>Row<select aria-label="Result row" value={rowIndex} onChange={event => { stopDrawing(); setRowIndex(Number(event.target.value)); }}>
         {groups.map((_, i) => <option key={i} value={i}>{i + 1}</option>)}</select></label>}
-      {plot && <><label>Axis<select aria-label="Result axis" value={laneAxis ? "lane-" + laneIndex : activeAxis} onChange={event =>
+      {plot && !smith && <><label>Axis<select aria-label="Result axis" value={laneAxis ? "lane-" + laneIndex : activeAxis} onChange={event =>
       {
         const choice = event.target.value;
         if (choice.startsWith("lane-")) { setLaneIndex(Number(choice.slice(5))); }
@@ -880,6 +937,10 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
         : run.archive && !plot ? <p className="result-no-data">No saved curves on this page.</p>
         : mode === "Table" ? run.archive ? <ArchiveTable key={`${run.id}-${plotIndex}`} plot={measured[plotIndex]} state={state ?? undefined} /> : <RunResults run={run} mode="Table" />
         : plot && state && <ResultCanvas key={`${run.id}-${plotIndex}`} plot={plot} state={canvasState!} tool={tool} axes={axes} grid={grid} text={diagramText} playbackTime={playback.position}
+        onDeleteCursor={tool === "select" && !drawing && !pendingText && !pageBusy ? kind => update({ [kind]: null }) : undefined}
+        onMoveCursor={(kind, position) => update({ [kind]: position })}
+        onAnnotateCursor={textTools?.open && !pendingText && !comparing
+          ? (_, cursor) => setTextDialog({ draft: { ...textDefault, border: true }, cursor }) : undefined}
         overlays={overlays} bindingIndex={plotIndex} onActivateBinding={activateBinding}
         drawings={tool === "select" && !pendingText && !comparing && !pageBusy ? {
           tool: drawing, helpAvailable, firstPlot: plotIndex === 0, activeRow: drawingRow, start: setDrawingRow,
@@ -906,13 +967,24 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
           style={{ color: peer.state.styles[i]?.color ?? undefined }}>{peer.state.styles[i]?.title ?? curve.name}</div>)}
       </section>)}</aside>}
     </div>
-    {cursors && !digital && <div className="result-cursors" aria-label="Cursor controls">
+    {cursors && smith && run && <SmithReadout run={run} a={state?.a} b={state?.b}
+      polar={state?.smithPolar ?? true} change={smithPolar => update({ smithPolar })}
+      tool={tool} pick={cursor} move={moveButton} disabled={!graph || pageBusy} />}
+    {cursors && !digital && !smith && <div className="result-cursors" aria-label="Cursor controls">
+      {canCompare && <button className="cursor-view" aria-pressed={!!allCurves}
+        onClick={() => update({ allCursorCurves: !allCurves })}>{allCurves ? "Selected curves" : "All curves"}</button>}
+      {allCurves && state ? <CursorGrid plot={plot} state={state} a={a} b={b} frequency={frequencySlope} /> : <>
       {readout("a")}{readout("b")}
       {unit !== undefined
         ? <NyquistReadout a={a} b={b} unit={unit} polar={polar} change={nyquistPolar => update({ nyquistPolar })} />
         : a && b && <section className="result-readout" aria-label="Cursor differences"><strong>B − A</strong>
-          <dl><dt>ΔX</dt><dd>{(b[0] - a[0]).toPrecision(10)}</dd><dt>ΔY</dt><dd>{sameUnits ? (b[1] - a[1]).toPrecision(10) : "—"}</dd></dl>
+          {state?.b && supportsShift(state.b.curve) && <button className="align-cursors" disabled={!graph || pageBusy || a[0] === b[0]}
+            title="Move the entire curve under B to the X coordinate of A" onClick={() => void align()}>Shift B to A</button>}
+          <dl><dt>ΔX</dt><dd>{(b[0] - a[0]).toPrecision(10)}</dd><dt>ΔY</dt><dd>{sameUnits ? (b[1] - a[1]).toPrecision(10) : "—"}</dd>
+            {frequencySlope && <FrequencySlope dx={b[0] - a[0]} dy={sameUnits ? b[1] - a[1] : NaN} />}
+          </dl>
         </section>}
+      </>}
     </div>}
     {!!run?.postProcessor?.errors.length && !run.postProcessor.trajectory && <p role="alert" className="dialog-error">
       {run.postProcessor.errors[0]} <button disabled={unavailable} onClick={() => setProcessor("evaluate")}>Review functions…</button>
@@ -923,11 +995,11 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
       ? "Click vertices. Right-click or double-click to finish. Escape cancels. Links to the first selected visible curve."
       : "Drag between opposite corners. Escape cancels. Links to the first selected visible curve." : tool === "pointer" ? (pointerId === undefined ? "Click a text label, or press Escape to cancel."
       : "Click a visible curve in the same row, or press Escape to cancel.") : pendingText ? "Click the diagram to place text, or press Escape to cancel." : tool === "zoom" ? "Drag a rectangle to zoom. Escape cancels." : tool === "a" || tool === "b" ? `Select a point for Cursor ${tool.toUpperCase()}.` : `${run?.summary ?? "No result pages"} · Select`}{defaults && <span className="result-default-summary">New curves: {widthChoices[defaults.curveWidth]} · New vector labels: {vectorChoices[(phasor ? labelStyle(defaults.vectorStyle) : defaults.vectorStyle) - 1] ?? "unset"}</span>}{comparing && <span>Comparison · Remove pasted curves to restore the saved view.</span>}{clipboard.message && <span role="status">{clipboard.message}</span>}</footer>
-    {textDialog && <ResultTextDialog key={textDialog.id ?? "new"} initial={textDialog.draft} linked={annotations.some(label => label.id === textDialog.id && label.curvePosition)} editing={textDialog.id !== undefined}
+    {textDialog && <ResultTextDialog key={textDialog.id ?? "new"} initial={textDialog.draft} linked={!!textDialog.cursor || annotations.some(label => label.id === textDialog.id && label.curvePosition)} editing={textDialog.id !== undefined}
       helpAvailable={helpAvailable} onCancel={() => setTextDialog(undefined)} onAccept={async (value) =>
       {
         if (textOwner.current !== textDialog) { return; }
-        if (textDialog.id === undefined) { setPendingText(value); }
+        if (textDialog.id === undefined) { setPendingText({ ...value, cursor: textDialog.cursor }); }
         else
         {
           await stageText({ type: "edit", id: textDialog.id, draft: archiveTextDraft(value) });

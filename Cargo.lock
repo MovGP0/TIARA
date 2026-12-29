@@ -8827,6 +8827,7 @@ dependencies = [
  "tiara-format-stl",
  "tiara-format-tbt",
  "tiara-format-tld",
+ "tiara-format-touchstone",
  "tiara-format-tpc",
  "tiara-format-tsc",
  "tiara-format-vhdl",

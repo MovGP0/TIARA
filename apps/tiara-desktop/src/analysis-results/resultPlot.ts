@@ -2,7 +2,7 @@ import type { AnalysisPlot, AnalysisRun, DiagramView } from "../analysis";
 import type { CurveStyle } from "./presentation";
 import { curveStyle } from "./presentation";
 import { defaultAxes, digitalDomain, forward, inverse, roundLimits, validPoint } from "./axes";
-import { axisPoints } from "./amplitude";
+import { axisPoints, curveAxes } from "./amplitude";
 import type { AxisKey, AxisPair, AxisPresentation } from "./axes";
 import { independentSamples, reconcileLiveStates, reconcileLiveText } from "./livePresentation";
 import { archiveDrawing } from "./curveDrawing";
@@ -20,6 +20,9 @@ export interface PlotState extends DiagramView
   visible: Set<number>; selected: Set<number>; range: Range | null;
   a: Cursor | null; b: Cursor | null;
   nyquistPolar?: boolean;
+  smithPolar?: boolean;
+  allCursorCurves?: boolean;
+  shiftLimits?: Record<number, [number, number]>;
   // Logic waveforms hold their last value between transitions. A time can
   // therefore be meaningful even when no sample exists at that instant.
   digitalCursors?: { active: "a" | "b"; a?: number; b?: number };
@@ -232,9 +235,10 @@ export class ResultSession
   }
   getPhasor = () => this._phasor;
   getText = () => this._text;
-  addText(index: number, draft: ResultTextContent, position: ResultTextPoint, row = 0, id = this._nextText++, anchor?: number)
+  addText(index: number, draft: ResultTextContent, position: ResultTextPoint, row = 0, id = this._nextText++, anchor?: number,
+    target?: { sample: number; pointTo: ResultTextPoint })
   {
-    this.setText(index, [...(this._text[index] ?? []), { ...draft, id, position, row, anchor, curvePosition: anchor !== undefined }]);
+    this.setText(index, [...(this._text[index] ?? []), { ...draft, id, position, row, anchor, ...target, curvePosition: anchor !== undefined }]);
   }
   changeText(index: number, id: number, update: Partial<Omit<ResultTextAnnotation, "id">>)
   {
@@ -337,6 +341,7 @@ function diagramRows(plot: AnalysisPlot, run: AnalysisRun, layout: CurveLayout, 
 
 export function resultPlots(run: AnalysisRun): AnalysisPlot[]
 {
+  if (run.domain === "smith") { return (run.plots ?? []).map(plot => ({ ...plot, smith: true })); }
   if (run.phasorDiagram) { return []; }
   if (run.archive) { return run.archive.plots; }
   if (run.fourierSeries && run.plots)
@@ -399,8 +404,8 @@ export function initialPlot(plot: AnalysisPlot, width = 0): PlotState
 // the measured coordinates, including coincident transitions and gaps.
 export function shiftedPlot(plot: AnalysisPlot, state?: PlotState): AnalysisPlot
 {
-  if (!state || !plot.curves.some((_, index) => state.styles[index]?.shift)) { return plot; }
-  return { ...plot, curves: plot.curves.map((curve, index) =>
+  if (!state || (!state.shiftLimits && !plot.curves.some((_, index) => state.styles[index]?.shift))) { return plot; }
+  return { ...plot, shiftLimits: state.shiftLimits, curves: plot.curves.map((curve, index) =>
   {
     const shift = state.styles[index]?.shift;
     if (!shift) { return curve; }
@@ -411,12 +416,54 @@ export function shiftedPlot(plot: AnalysisPlot, state?: PlotState): AnalysisPlot
   }) };
 }
 
+/** Shift B's whole trace using the displayed coordinates at the instant of the click.
+ * Both cursors keep their sample indices, even when they share the same trace. */
+export function alignCursor(source: AnalysisPlot, displayed: AnalysisPlot, state: PlotState)
+{
+  const { a, b } = state;
+  if (!a || !b || !state.visible.has(a.curve) || !state.visible.has(b.curve)) { return null; }
+  const target = displayed.curves[a.curve]?.points[a.sample];
+  const start = displayed.curves[b.curve]?.points[b.sample];
+  const curve = source.curves[b.curve];
+  if (!target || !start || !curve || curve.shiftEnabled === false || curve.amplitudePoints) { return null; }
+  const prior = state.styles[b.curve] ?? curveStyle(curve.name, state.birthWidth, curve.pen);
+  const before = prior.shift ?? 0;
+  const shift = before + (target[0] - start[0]);
+  if (shift === before) { return null; }
+  const axis = curveAxes(state, b.curve).x;
+  let [low, high] = state.shiftLimits?.[b.curve] ?? [Infinity, -Infinity];
+  for (const point of curve.points)
+  {
+    if (!point) { continue; }
+    const x = point[0] + shift;
+    if (!Number.isFinite(forward(x, axis)))
+    { throw new Error("Cannot align this curve outside its X axis range."); }
+    low = Math.min(low, point[0] + before, x);
+    high = Math.max(high, point[0] + before, x);
+  }
+  if (!Number.isFinite(high - low)) { throw new Error("The shifted curve exceeds the supported range."); }
+  const next: PlotState = {
+    ...state, styles: { ...state.styles, [b.curve]: { ...prior, shift } },
+    shiftLimits: { ...state.shiftLimits, [b.curve]: [low, high] },
+  };
+  const projected = shiftedPlot(source, next);
+  if (!extent(projected, state.visible, curveAxes(state, b.curve)))
+  { throw new Error("The shifted curve exceeds the supported range."); }
+  assertPlotCoordinates(projected, next);
+  return next;
+}
+
 export function extent(plot: AnalysisPlot, visible: Set<number>, axes = defaultAxes(plot)): Range | null
 {
   if (plot.digital) { return null; }
   let minX = Infinity; let maxX = -Infinity; let minY = Infinity; let maxY = -Infinity;
   for (const index of visible)
   {
+    for (const limit of plot.shiftLimits?.[index] ?? [])
+    {
+      const x = forward(limit, axes.x);
+      if (Number.isFinite(x)) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); }
+    }
     for (const point of axisPoints(plot.curves[index], axes.y.scale))
     {
       if (!validPoint(point, axes)) { continue; }
@@ -437,6 +484,12 @@ export function extent(plot: AnalysisPlot, visible: Set<number>, axes = defaultA
   if (minX === maxX) { const pad = axes.x.scale === "logarithmic" ? 0.5 : Math.max(Math.abs(minX) * 0.05, 0.5); minX -= pad; maxX += pad; }
   if (minY === maxY) { const pad = axes.y.scale === "logarithmic" ? 0.5 : Math.max(Math.abs(minY) * 0.05, 1e-9); minY -= pad; maxY += pad; }
   if (![minX, maxX, minY, maxY, maxX - minX, maxY - minY].every(Number.isFinite)) { return null; }
+  if (plot.smith)
+  {
+    const radius = 1.12 * Math.max(1, Math.abs(minX), Math.abs(maxX), Math.abs(minY), Math.abs(maxY));
+    const halfWidth = radius * 740 / 310;
+    return [-halfWidth, halfWidth, -radius, radius];
+  }
   return [minX, maxX, minY, maxY];
 }
 

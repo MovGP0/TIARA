@@ -92,6 +92,7 @@ tiara-format-asc = { path = "crates/formats/asc" }
 tiara-format-ini = { path = "crates/formats/ini" }
 tiara-format-analysis-parameters = { path = "crates/formats/analysis-parameters" }
 tiara-format-tdr = { path = "crates/formats/tdr" }
+tiara-format-touchstone = { path = "crates/formats/touchstone" }
 tiara-format-tsc = { path = "crates/formats/tsc" }
 tiara-format-text = { path = "crates/formats/text" }
 tiara-signals = { path = "crates/tiara-signals" }

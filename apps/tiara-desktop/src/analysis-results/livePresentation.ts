@@ -96,6 +96,7 @@ function reconcilePlot(previous: AnalysisPlot, next: AnalysisPlot, state: PlotSt
   const inverse = new Map([...mapping].map(([from, to]) => [to, from]));
   return {
     ...state, a, b, groups: undefined, rows: undefined,
+    shiftLimits: undefined,
     drawings: state.drawings?.map(drawing =>
     {
       if (drawing.anchor === undefined) { return drawing; }

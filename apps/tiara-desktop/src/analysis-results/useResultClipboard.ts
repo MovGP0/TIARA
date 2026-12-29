@@ -37,7 +37,7 @@ export function useResultClipboard({ dialog, session, run, pageName, plots, stat
   const available = !!run?.id && !busy && !working;
   const canCopy = available && (run?.phasorDiagram ? mode === "Curves" : !!states[plotIndex]?.selected.size);
   const canCopyAll = available && (!!run?.phasorDiagram || plots.some(p => (p.digital ?? p.curves).length));
-  const canPaste = available && mode === "Curves" && !!plot && !plot.digital && !plot.harmonicStems && !!clipboard?.curves.length;
+  const canPaste = available && mode === "Curves" && !!plot && !plot.digital && !plot.harmonicStems && !plot.smith && !!clipboard?.curves.length;
 
   async function perform(task: (current: () => boolean) => Promise<string>)
   {

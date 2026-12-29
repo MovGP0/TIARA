@@ -52,7 +52,7 @@ export function resultText(run: AnalysisRun, session: ResultSession, plot: Analy
   }
   // Fourier plots contain only the displayed component. Their source table
   // retains the harmonic orders, frequencies and unrounded coefficients.
-  if (!run.archive && (table || run.fourierSeries || run.domain === "point"))
+  if (!run.archive && (table || run.fourierSeries || run.domain === "point" || run.domain === "smith"))
   {
     lines.push(run.table.columns.map(label).join("\t"));
     for (const row of run.table.rows) { lines.push(row.map(number).join("\t")); }

@@ -1,5 +1,6 @@
 import type { EquationText, TextFormat } from "../formatted-text/types";
 import type { AxisFont } from "./axes";
+import type { Cursor } from "./resultPlot";
 
 export type ResultTextPoint = readonly [number, number];
 
@@ -64,7 +65,7 @@ export const initialResultText: ResultTextDraft = {
 
 export interface ResultTextTools
 {
-  pending?: ResultTextContent;
+  pending?: ResultTextContent & { cursor?: Cursor };
   place: (point: ResultTextPoint, row?: number, anchor?: number) => void;
   pointer?: { id?: number; choose: (id: number) => void; attach: (binding: PointerBinding) => void };
   edit: (annotation: ResultTextAnnotation) => void;

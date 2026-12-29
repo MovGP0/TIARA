@@ -9,10 +9,13 @@ import { bindingAxes } from "./BindingAxes";
 import { inverse, validPoint } from "./axes";
 import type { AxisKey } from "./axes";
 import { PlotAxes } from "./PlotAxes";
+import { SmithGrid } from "./SmithGrid";
 import { CurvePath } from "./CurvePath";
 import { curveStyle } from "./presentation";
 import { HarmonicStems, stemBaseline } from "./HarmonicStems";
 import { ResultPointer } from "./ResultPointer";
+import { CursorMarker } from "./CursorMarker";
+import { cursorExtremum } from "./cursorExtrema";
 import { CurveDrawings } from "./CurveDrawings";
 import type { CurveDrawingTools } from "./CurveDrawings";
 import { SavedFigures } from "./SavedFigures";
@@ -24,6 +27,9 @@ interface Props
   plot: AnalysisPlot; state: PlotState; tool: ResultTool; axes: boolean; grid: boolean;
   onPick: (cursor: Cursor | null) => void; onZoom: (range: Range) => void; onCancelZoom: () => void; onProperties: () => void;
   onAxisProperties: (key: AxisKey) => void;
+  onDeleteCursor?: (kind: "a" | "b") => void;
+  onMoveCursor?: (kind: "a" | "b", position: Cursor) => void;
+  onAnnotateCursor?: (kind: "a" | "b", position: Cursor) => void;
   bindingIndex?: number;
   overlays?: readonly PlotBinding[];
   onActivateBinding?: (index: number, key?: AxisKey) => void;
@@ -83,7 +89,7 @@ function BindingCurves({ layer, active, colorOffset, activate }: {
   </g>;
 }
 
-function PlotCanvas({ plot, state, bindingIndex = -1, overlays = [], onActivateBinding, tool, axes, grid, onPick, onZoom, onCancelZoom, onProperties, onAxisProperties, text, drawings, playbackTime, row = 0 }: Props)
+function PlotCanvas({ plot, state, bindingIndex = -1, overlays = [], onActivateBinding, tool, axes, grid, onPick, onZoom, onCancelZoom, onProperties, onAxisProperties, onDeleteCursor, onMoveCursor, onAnnotateCursor, text, drawings, playbackTime, row = 0 }: Props)
 {
   const clip = useId().replaceAll(":", "");
   const ref = useRef<SVGSVGElement>(null);
@@ -132,7 +138,7 @@ function PlotCanvas({ plot, state, bindingIndex = -1, overlays = [], onActivateB
   const tools = text?.tools;
   const pointer = tools?.pointer;
   const source = pointer && text?.annotations.find(item => item.id === pointer.id);
-  const anchor = [...state.selected].find(index => state.visible.has(index));
+  const anchor = tools?.pending?.cursor?.curve ?? [...state.selected].find(index => state.visible.has(index));
   const baseline = plot.harmonicStems ? stemBaseline(range, state.axes.y, 340, 310) : undefined;
   function at(event: PointerEvent): [number, number]
   {
@@ -181,15 +187,26 @@ function PlotCanvas({ plot, state, bindingIndex = -1, overlays = [], onActivateB
         minY + (340 - bottom) / 310 * (maxY - minY), minY + (340 - top) / 310 * (maxY - minY)]);
     }}>
     {bounds}
-    {layout?.artwork ?? <PlotAxes plot={plot} visible={state.visible} axes={state.axes} range={range} box={[78, 30, 740, 310]} grid={grid} show={axes} wholeX={plot.harmonicStems} onEdit={onAxisProperties} />}
+    {plot.smith ? <g clipPath={`url(#${clip})`}><SmithGrid x={x} y={y} axes={axes} grid={grid} /></g>
+      : layout?.artwork ?? <PlotAxes plot={plot} visible={state.visible} axes={state.axes} range={range} box={[78, 30, 740, 310]} grid={grid} show={axes} wholeX={plot.harmonicStems} onEdit={onAxisProperties} />}
     <g clipPath={`url(#${clip})`}>
       {curves}
       {([state.a, state.b] as const).map((cursor, index) =>
       {
-        const point = cursor && plot.curves[cursor.curve].points[cursor.sample];
-        return point && validPoint(point, state.axes) && <g key={index} className={`result-cursor cursor-${index}`} data-result-cursor={index ? "B" : "A"}>
+        if (!cursor || !state.visible.has(cursor.curve)) { return null; }
+        const points = plot.curves[cursor.curve]?.points;
+        const point = points?.[cursor.sample];
+        const kind = index ? "b" : "a";
+        return point && validPoint(point, state.axes) && <CursorMarker key={kind} kind={kind} className={`result-cursor cursor-${index}`}
+          x={x(point[0])} top={30} bottom={340} remove={onDeleteCursor && (() => onDeleteCursor(kind))}
+          annotate={onAnnotateCursor && (() => onAnnotateCursor(kind, cursor))}
+          position={cursor} jump={onMoveCursor && ((scope, target) =>
+          {
+            const sample = cursorExtremum(points, state.axes, cursor.sample, scope, target);
+            if (sample !== undefined && sample !== cursor.sample) { onMoveCursor(kind, { ...cursor, sample }); }
+          })}>
           <path d={`M${x(point[0])} 30V340`} /><circle cx={x(point[0])} cy={y(point[1])} r="5" /><text x={x(point[0]) + 8} y={y(point[1]) - 8}>{index ? "B" : "A"}</text>
-        </g>;
+        </CursorMarker>;
       })}
       {playbackTime !== undefined && <PlaybackMarker x={x(playbackTime)} />}
     </g>

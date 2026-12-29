@@ -343,6 +343,20 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .result-readout dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 10px; margin: 8px 0 0; }
 .result-readout dd { margin: 0; font-variant-numeric: tabular-nums; }
 .result-readout > section { margin-top: 8px; }
+.result-readout .align-cursors { margin-left: 12px; }
+.result-readout .cursor-move { margin-left: 6px; }
+.cursor-position .dialog-fields { display: grid; gap: 12px; font-size: 13px; }
+.cursor-position .dialog-fields label { display: grid; grid-template-columns: 110px 1fr; align-items: center; }
+.cursor-position .dialog-fields small { max-width: 46ch; color: var(--muted); line-height: 1.5; }
+.result-cursors .cursor-view { align-self: flex-start; padding: 5px 9px; font-size: 11px; }
+.cursor-grid { flex: 1; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.cursor-grid :is(th, td) { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--line); }
+.cursor-grid th:first-child { text-align: left; }
+.cursor-grid thead th { position: sticky; top: 0; background: var(--panel); }
+.smith-readout table { width: 100%; margin-top: 6px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.smith-readout :is(th, td) { text-align: right; padding: 2px 6px; border-bottom: 1px solid var(--line); }
+.smith-readout th:first-child { text-align: left; }
+.smith-readout :is(strong, span) { margin-left: 6px; }
 .results-window footer { border-top: 1px solid var(--line); padding: 8px 14px; }
 .result-no-data { color: var(--muted); font-size: 12px; padding: 16px; }
 .snr-note { margin: 0; padding: 6px 12px; background: var(--accent-soft); font-size: 12px; line-height: 1.5; }

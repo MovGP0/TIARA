@@ -58,6 +58,39 @@ fn open_short_match_and_through_have_known_reflection_and_transmission() -> Resu
 }
 
 #[test]
+fn smith_acquires_both_columns_without_replacing_the_recorded_trace() -> Result<(), String> {
+    let mut device = analyzer(1, ["a", "b"], Parameter::Transfer)?;
+    let mut settings = device.settings();
+    settings.reference_ohms = 75.;
+    let z0 = settings.reference_ohms;
+    device.configure(settings)?;
+    let network = deck(&["R1 a b 100", "C1 b 0 1u"]);
+    device.sweep(&network)?;
+    let trace = device.trace().ok_or("Missing transfer trace")?.clone();
+    let rows = device.smith_rows(&network)?;
+    assert_eq!(device.trace(), Some(&trace));
+    assert_eq!(rows.len(), 11);
+    for row in rows {
+        assert_eq!(row.len(), 9);
+        let yc = Complex64::new(0., TAU * row[0] * 1e-6);
+        let z = (yc + 1. / z0).inv();
+        let transmission = 2. * z / (z0 + 100. + z);
+        let load = (yc + 1. / (z0 + 100.)).inv();
+        let expected = [
+            (100. - z0 + z) / (100. + z0 + z),
+            transmission,
+            transmission,
+            (load - z0) / (load + z0),
+        ];
+        for (pair, value) in row[1..].as_chunks::<2>().0.iter().zip(expected) {
+            close(pair[0], value.re);
+            close(pair[1], value.im);
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn passive_rc_matches_terminated_gain_phase_and_reflections() -> Result<(), String> {
     let network = deck(&["R1 a b 100", "C1 b 0 1u"]);
     for parameter in [

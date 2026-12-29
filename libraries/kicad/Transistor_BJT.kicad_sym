@@ -49629,6 +49629,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "MAT02"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -49673,7 +49674,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.elenota.pl/datasheet_download/93431/MAT02"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/obsolete-data-sheets/mat02.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49685,7 +49686,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "20mA Ic, 40V Vce, Precision Dual Monolithic Low Noise, Low Offset Transistor, TO-78"
+		(property "Description" "Matched NPN pair, low noise, low offset, 20mA Ic, 40V Vceo, TO-78-6, obsolete (Analog Devices)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49696,7 +49697,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Precision Dual Monolithic Transistor Low Noise EOL"
+		(property "ki_keywords" "Precision Dual Monolithic Transistor Low Noise EOL obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49707,7 +49708,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?78*"
+		(property "ki_fp_filters" "TO?78?6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49791,7 +49792,69 @@
 				)
 			)
 		)
-		(symbol "MAT02_1_1"
+		(symbol "MAT02_0_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.635 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 1.905) (xy 0.635 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.635) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.143 -1.778) (xy 2.032 -2.032) (xy 1.778 -1.143)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "MAT02_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -49847,7 +49910,7 @@
 				)
 			)
 		)
-		(symbol "MAT02_2_1"
+		(symbol "MAT02_2_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -74722,6 +74785,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "SSM2210"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -74763,7 +74827,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/obsolete-data-sheets/SSM2210.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/obsolete-data-sheets/ssm2210.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74774,7 +74838,7 @@
 				)
 			)
 		)
-		(property "Description" "Audio Dual Matched NPN transistor, DIP-8/SOIC-8"
+		(property "Description" "Audio Dual Matched NPN transistor, DIP-8/SOIC-8, obsolete (Analog Devices)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74785,7 +74849,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "audio npn dual"
+		(property "ki_keywords" "audio npn dual obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74796,7 +74860,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*8*3.9x4.9mm*P1.27mm* DIP*8*W7.62mm*"
+		(property "ki_fp_filters" "SOIC?8?3.9x4.9mm?P1.27mm* DIP?8?W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74880,7 +74944,69 @@
 				)
 			)
 		)
-		(symbol "SSM2210_1_1"
+		(symbol "SSM2210_0_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.635 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 1.905) (xy 0.635 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.635) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.143 -1.778) (xy 2.032 -2.032) (xy 1.778 -1.143)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "SSM2210_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -74936,7 +75062,7 @@
 				)
 			)
 		)
-		(symbol "SSM2210_2_1"
+		(symbol "SSM2210_2_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -74995,6 +75121,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "SSM2220"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 		)
@@ -75047,7 +75174,7 @@
 				)
 			)
 		)
-		(property "Description" "Audio Dual Matched PNP transistor, DIP-8/SOIC-8"
+		(property "Description" "Audio Dual Matched PNP transistor, DIP-8/SOIC-8, obsolete (Analog Devices)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75058,7 +75185,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "audio pnp dual"
+		(property "ki_keywords" "audio pnp dual obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75069,7 +75196,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*8*3.9x4.9mm*P1.27mm* DIP*8*W7.62mm*"
+		(property "ki_fp_filters" "SOIC?8?3.9x4.9mm?P1.27mm* DIP?8?W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75153,7 +75280,69 @@
 				)
 			)
 		)
-		(symbol "SSM2220_1_1"
+		(symbol "SSM2220_0_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.635 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 1.905) (xy 0.635 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.635) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.905 -1.27) (xy 1.016 -1.016) (xy 1.27 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "SSM2220_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -75209,7 +75398,7 @@
 				)
 			)
 		)
-		(symbol "SSM2220_2_1"
+		(symbol "SSM2220_2_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)

@@ -65,7 +65,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 384), ("Transistor_FET", 89)],
+        [("Transistor_BJT", 387), ("Transistor_FET", 89)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -76,12 +76,59 @@ fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String>
 }
 
 pub(super) fn is_dual(name: &str) -> bool {
-    dual::parent(name).is_some()
+    dual::parent(name).is_some() || matches!(name, "MAT02" | "SSM2210" | "SSM2220")
+}
+
+fn check_matched_pair(component: &Component, name: &str) {
+    assert!(
+        component
+            .field("Description")
+            .ends_with("obsolete (Analog Devices)")
+    );
+    assert!(
+        component
+            .field("ki_keywords")
+            .split_whitespace()
+            .any(|k| k == "obsolete")
+    );
+    assert_eq!(component.pins.len(), 6, "{name}");
+    // Pins 4 and 5 are unconnected inside both eight-lead SSM packages.
+    let second = if name == "MAT02" {
+        ["6", "5", "4"]
+    } else {
+        ["8", "7", "6"]
+    };
+    let polarity = if name == "SSM2220" { -1 } else { 1 };
+    for (unit, numbers) in [(1, ["1", "2", "3"]), (2, second)] {
+        let (_, direction) = open_arrow(&iec_unit_lines(component, unit), name);
+        for (role, number) in ["C", "B", "E"].into_iter().zip(numbers) {
+            let pad = component
+                .pins
+                .iter()
+                .find(|p| p.number == number)
+                .unwrap_or_else(|| panic!("{name} missing pad {number}"));
+            assert_eq!((pad.unit, pad.style), (unit, 0), "{name} pad {number}");
+            let suffix = if name == "MAT02" {
+                String::new()
+            } else {
+                unit.to_string()
+            };
+            assert_eq!(pad.name, format!("{role}{suffix}"), "{name} pad {number}");
+            if role == "E" {
+                assert_eq!(
+                    direction,
+                    [polarity, polarity * pad.position_nm[1].signum()],
+                    "{name} unit {unit}"
+                );
+            }
+        }
+    }
 }
 
 fn check(component: &Component, name: &str) {
     // The last item lists the roles of pads 1, 2, ... in order.
     let (kind, roles) = match name {
+        "MAT02" | "SSM2210" | "SSM2220" => return check_matched_pair(component, name),
         "BFR92" => {
             assert_eq!(component.field("Footprint"), "Package_TO_SOT_SMD:SOT-23");
             assert!(

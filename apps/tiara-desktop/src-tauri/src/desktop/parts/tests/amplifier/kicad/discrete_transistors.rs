@@ -1,5 +1,6 @@
 mod darlington;
 mod dual;
+mod networks;
 
 use tiara_parts::{
     Component, Terminal,
@@ -63,7 +64,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 262), ("Transistor_FET", 89)],
+        [("Transistor_BJT", 270), ("Transistor_FET", 89)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {

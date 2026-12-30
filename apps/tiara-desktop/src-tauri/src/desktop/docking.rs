@@ -28,7 +28,12 @@ pub(super) fn dispatch<R: Runtime>(
     if invoke.message.webview_ref().label().starts_with(PREFIX)
         && !matches!(
             invoke.message.command(),
-            "dock_snapshot" | "dock_edit" | "dock_save" | "dock_done"
+            "dock_snapshot"
+                | "dock_edit"
+                | "dock_save"
+                | "dock_done"
+                | "preview_schematic_route"
+                | "auto_wire"
         )
     {
         invoke.resolver.reject(WRONG_PANE);
@@ -160,6 +165,20 @@ pub(super) fn refresh<R: Runtime>(window: &WebviewWindow<R>, id: &str) {
 }
 
 #[tauri::command]
+pub(super) fn preview_schematic_route<R: Runtime>(
+    window: WebviewWindow<R>,
+    state: EditorState<'_>,
+    id: String,
+    owner: String,
+    edit: Edit,
+) -> Result<crate::editor::RoutePreview, String> {
+    check_target(window.label(), &id)?;
+    with_workspace(&state, |workspace| {
+        workspace.preview_route(&id, &owner, &edit)
+    })
+}
+
+#[tauri::command]
 pub(super) fn dock_edit<R: Runtime>(
     window: WebviewWindow<R>,
     state: EditorState<'_>,
@@ -170,8 +189,7 @@ pub(super) fn dock_edit<R: Runtime>(
     edit: Edit,
 ) -> Result<Snapshot, String> {
     check_target(window.label(), &id)?;
-    let automatic =
-        matches!(&edit, Edit::Wire { .. } | Edit::Bus { .. }) && auto_wire(preferences)?;
+    let automatic = edit.routes_wires() && auto_wire(preferences)?;
     let snapshot = with_workspace(&state, |workspace| {
         check_exit(&exiting)?;
         workspace.edit_pane(&id, owner.as_deref(), edit, automatic)

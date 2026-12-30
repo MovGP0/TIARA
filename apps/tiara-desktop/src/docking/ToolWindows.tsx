@@ -3,20 +3,24 @@ import { Icon } from "../Icon";
 import type { WorkbenchLayout } from "../workbenchLayout";
 import "./tools.css";
 
-type Tool = "library" | "properties" | "templates";
+type Tool = "library" | "properties" | "templates" | "groups";
 type Side = "left" | "right";
 type Position = { side: Side | "floating"; x: number; y: number };
 type Arrangement = Record<Tool, Position> & { order: Tool[] };
-const names = { library: "Components", properties: "Properties", templates: "Templates" };
-const all: Tool[] = ["library", "templates", "properties"];
+const names = { library: "Components", properties: "Properties", templates: "Templates", groups: "Groups" };
+const all: Tool[] = ["library", "templates", "groups", "properties"];
 const defaults: Arrangement = {
   library: { side: "left", x: 60, y: 90 }, properties: { side: "right", x: 650, y: 90 },
-  templates: { side: "left", x: 350, y: 95 }, order: all,
+  templates: { side: "left", x: 350, y: 95 }, groups: { side: "left", x: 390, y: 120 }, order: all,
 };
 const key = "tiara.tool-windows.v1";
 function read(): Arrangement {
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? "null");
+    if (Array.isArray(saved?.order) && !saved.order.includes("groups")) {
+      saved.order.push("groups");
+      saved.groups = defaults.groups;
+    }
     if (Array.isArray(saved?.order) && saved.order.length === all.length && all.every(t => saved.order.includes(t)) &&
       all.map(t => saved[t]).every(p =>
       p && ["left", "right", "floating"].includes(p.side) && Number.isFinite(p.x) && Number.isFinite(p.y))) {
@@ -42,7 +46,7 @@ export function useToolWindows(layout: WorkbenchLayout, change: (change: Partial
     return {
       id, position, visible, tabs, grouped: tabs.length > 1, show, exam,
       close: () => change({ [id]: false }),
-      reset: () => { setPositions(defaults); change({ library: true, templates: false, properties: true }); },
+      reset: () => { setPositions(defaults); change({ library: true, templates: false, groups: false, properties: true }); },
       move: (which: Tool, destination: Position) => {
         if (!exam) { show(which); setPositions(previous => ({ ...previous, [which]: destination })); }
       },
@@ -51,8 +55,9 @@ export function useToolWindows(layout: WorkbenchLayout, change: (change: Partial
   const library = tool("library");
   const properties = tool("properties");
   const templates = tool("templates");
-  const occupied = (side: Side) => [library, properties, templates].some(t => t.visible && t.position.side === side);
-  return { library, properties, templates, show, left: occupied("left"), right: occupied("right") || exam };
+  const groups = tool("groups");
+  const occupied = (side: Side) => [library, properties, templates, groups].some(t => t.visible && t.position.side === side);
+  return { library, properties, templates, groups, show, left: occupied("left"), right: occupied("right") || exam };
 }
 export type ToolDock = ReturnType<typeof useToolWindows>["library"];
 

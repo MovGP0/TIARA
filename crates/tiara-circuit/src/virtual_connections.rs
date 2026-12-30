@@ -630,6 +630,9 @@ impl Sheet {
         self.remember();
         self.document.selection.remove(&id);
         self.document.virtual_labels.retain(|v| v.id != id);
+        for group in &mut self.document.groups {
+            group.members.remove(&id);
+        }
         Ok(())
     }
 

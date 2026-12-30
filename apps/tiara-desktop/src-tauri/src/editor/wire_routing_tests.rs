@@ -136,3 +136,170 @@ fn native_routing_round_trips_and_a_refused_second_leg_accepts_neither_leg() -> 
     std::fs::remove_file(path).map_err(|error| error.to_string())?;
     Ok(())
 }
+
+fn resistors(xs: &[i32]) -> Result<Editor, String> {
+    let mut editor = Editor::default();
+    for &x in xs {
+        editor.edit(Edit::Place {
+            kind: "R".into(),
+            at: Point::new(x, 0),
+        })?;
+    }
+    Ok(editor)
+}
+
+#[test]
+fn automatic_wiring_prefers_a_detour_and_drag_and_keyboard_keep_the_two_pins() -> Result<(), String>
+{
+    let mut editor = resistors(&[0, 20, 10])?;
+    let before = editor.snapshot();
+    let from = Point::new(3, 0);
+    let to = Point::new(17, 0);
+    let routed = editor.edit_with_wire_routing(Edit::Wire { from, to }, true)?;
+    assert_eq!(routed.parts, before.parts);
+    assert!(routed.wires.len() >= 3);
+    for x in 7..=13 {
+        assert!(
+            routed
+                .wires
+                .iter()
+                .all(|w| !tiara_circuit::netlist::on_segment(Point::new(x, 0), w.from, w.to))
+        );
+    }
+    let id = routed.parts[0].id;
+    let drag = Edit::Drag {
+        id: id.number(),
+        from: Point::default(),
+        to: Point::new(-2, 4),
+        selected: routed.selected.clone(),
+    };
+    let dragged = editor.edit_with_wire_routing(drag, true)?;
+    let nudged = editor.edit_with_wire_routing(Edit::Move { dx: -1, dy: 0 }, true)?;
+    assert_eq!(nudged.parts[0].at, Point::new(-3, 4));
+    let nets = tiara_circuit::netlist::nets(editor.sheet.document());
+    assert_eq!(nets.len(), 1);
+    assert!(nets[0].holds(Point::new(0, 4)) && nets[0].holds(to));
+    assert_eq!(
+        nets[0].pins,
+        [(id, "2".to_owned()), (routed.parts[1].id, "1".to_owned())]
+    );
+    assert_eq!(editor.edit(Edit::Undo {})?.wires, dragged.wires);
+    assert_eq!(editor.edit(Edit::Undo {})?.wires, routed.wires);
+    let manual = editor.edit_with_wire_routing(Edit::Move { dx: -1, dy: 0 }, false)?;
+    assert_eq!(manual.wires, routed.wires);
+    Ok(())
+}
+
+#[test]
+fn automatic_wiring_shifts_one_free_blocker_only_as_a_last_resort() -> Result<(), String> {
+    let mut editor = resistors(&[0, 20, 4])?;
+    let before = editor.snapshot();
+    let connect = || Edit::Wire {
+        from: Point::new(3, 0),
+        to: Point::new(17, 0),
+    };
+    let routed = editor.edit_with_wire_routing(connect(), true)?;
+    assert_eq!(routed.parts[..2], before.parts[..2]);
+    assert_eq!(routed.parts[2].at.y.abs(), 1);
+    assert_eq!(routed.wires.len(), 1);
+    let nets = tiara_circuit::netlist::nets(editor.sheet.document());
+    assert_eq!(nets[0].parts, [before.parts[0].id, before.parts[1].id]);
+    let restored = editor.edit(Edit::Undo {})?;
+    assert_eq!(restored.parts, before.parts);
+    assert!(restored.wires.is_empty());
+    assert_eq!(editor.edit(Edit::Redo {})?.parts, routed.parts);
+    editor.edit(Edit::Undo {})?;
+    editor.edit(Edit::Select {
+        id: Some(before.parts[2].id.number()),
+    })?;
+    let locked = editor.edit(Edit::Lock { locked: true })?;
+    assert!(editor.edit_with_wire_routing(connect(), true).is_err());
+    assert_eq!(editor.snapshot().parts, locked.parts);
+    assert!(editor.snapshot().wires.is_empty());
+    Ok(())
+}
+
+#[test]
+fn nested_schematic_groups_focus_placement_editing_and_reopen() -> Result<(), String> {
+    let mut editor = resistors(&[0, 12, 24])?;
+    for (a, b) in [(3, 9), (15, 21)] {
+        editor.edit_with_wire_routing(
+            Edit::Wire {
+                from: Point::new(a, 0),
+                to: Point::new(b, 0),
+            },
+            true,
+        )?;
+    }
+    let source = editor.snapshot();
+    let first = source.parts[0].id;
+    let second = source.parts[1].id;
+    let outside = source.parts[2].id;
+    editor.edit(Edit::SelectMany {
+        ids: vec![first.number(), second.number()],
+        add: false,
+    })?;
+    let grouped = editor.edit(Edit::Group {})?;
+    let group = &grouped.groups[0];
+    assert_eq!(group.ports.len(), 1);
+    assert_eq!(group.ports[0].at, Point::new(15, 0));
+    let moved = editor.edit(Edit::Move { dx: 0, dy: 4 })?;
+    assert_eq!(moved.groups[0].ports[0].key, group.ports[0].key);
+    assert_eq!(moved.groups[0].ports[0].at, Point::new(15, 4));
+    assert_eq!(moved.parts[2], source.parts[2]);
+    assert_eq!(editor.edit(Edit::Undo {})?.groups, grouped.groups);
+    editor.edit(Edit::RenameGroup {
+        id: group.id,
+        name: "Front end".into(),
+    })?;
+    let nested = editor.edit(Edit::CreateGroup {
+        name: "Filter".into(),
+        parent: Some(group.id),
+    })?;
+    let child = nested.groups[1].id;
+    editor.edit(Edit::AssignGroup {
+        ids: vec![first],
+        target: Some(child),
+    })?;
+    let path = test_file("group-focus.tsm").map_err(|why| why.to_string())?;
+    editor.save(&path)?;
+    let focused = editor.edit(Edit::FocusGroup { id: Some(child) })?;
+    assert!(!focused.modified);
+    assert_eq!(focused.active_group, Some(child));
+    assert_eq!(editor.edit(Edit::SelectAll {})?.selected, [first.number()]);
+    assert!(
+        editor
+            .edit(Edit::Value {
+                id: outside.number(),
+                value: "8k".into()
+            })
+            .is_err()
+    );
+    assert_eq!(editor.snapshot().parts[2], source.parts[2]);
+    let placed = editor.edit(Edit::Place {
+        kind: "R".into(),
+        at: Point::new(0, 12),
+    })?;
+    let added = placed.parts[3].id;
+    assert_eq!(placed.groups[1].members, [first, added]);
+    let mut copy = Editor::default();
+    editor.save(&path)?;
+    let loaded = copy.open(&path)?;
+    std::fs::remove_file(path).map_err(|why| why.to_string())?;
+    assert_eq!(loaded.groups, placed.groups);
+    assert_eq!(loaded.active_group, None);
+    assert!(
+        copy.edit(Edit::ReparentGroup {
+            id: group.id,
+            parent: Some(child)
+        })
+        .is_err()
+    );
+    let dissolved = copy.edit(Edit::DeleteGroup { id: child })?;
+    assert_eq!(dissolved.groups.len(), 1);
+    assert!(dissolved.groups[0].members.contains(&first));
+    assert_eq!(dissolved.parts, placed.parts);
+    assert_eq!(dissolved.wires, placed.wires);
+    assert_eq!(copy.edit(Edit::Undo {})?.groups, placed.groups);
+    Ok(())
+}

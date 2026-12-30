@@ -4,6 +4,7 @@ const paths = {
   circuit: "M3 5h18v14H3z M7 9h4v6H7z M15 9h2m-2 3h2m-2 3h2",
   library: "M4 4h4v16H4z M10 4h4v16h-4z M16 5l4-1 3 15-4 1z",
   templates: "M3 3h7v6H3z M14 15h7v6h-7z M10 6h7v9 M7 9v9h7 M5 18h4",
+  groups: "M3 3h7v5H3z M13 10h8v4h-8z M13 17h8v4h-8z M6 8v11h7 M6 12h7",
   properties: "M4 6h16M4 12h16M4 18h16 M8 3v6m8 0v6m-6 0v6",
   results: "M4 4v16h16M7 15l4-6 4 4 5-9",
   pointer: "M5 3l14 10-7 1-3 7z",

@@ -123,7 +123,7 @@ pub(super) fn drag(
     if grid(block.data.anchor).map(f64::to_bits) != from.map(f64::to_bits) {
         return Err("The title block moved during the drag.".into());
     }
-    drag_selection(sheet, block.id, selected, dx, dy)
+    drag_selection(sheet, block.id, selected, dx, dy, None)
 }
 
 #[cfg(all(test, feature = "desktop"))]

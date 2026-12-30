@@ -2959,8 +2959,7 @@ async fn edit(
     }
     #[cfg(not(windows))]
     let _ = window;
-    let automatic =
-        matches!(&edit, Edit::Wire { .. } | Edit::Bus { .. }) && auto_wire(preferences)?;
+    let automatic = edit.routes_wires() && auto_wire(preferences)?;
     with_workspace(&state, |workspace| {
         workspace.edit_schematic(edit, automatic)
     })
@@ -3374,6 +3373,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     docking::dock_open,
     docking::dock_snapshot,
     docking::dock_edit,
+    docking::preview_schematic_route,
     docking::dock_save,
     docking::dock_done,
     templates::schematic_templates,

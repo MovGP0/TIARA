@@ -16,6 +16,16 @@ impl Workspace {
         Ok(index)
     }
 
+    pub(crate) fn preview_route(
+        &self,
+        id: &str,
+        owner: &str,
+        edit: &Edit,
+    ) -> Result<crate::editor::RoutePreview, String> {
+        let index = self.pane_index(id, Some(owner))?;
+        self.open[index].editor.route_preview(edit)
+    }
+
     pub(crate) fn pane_title(&self, id: &str) -> Result<String, String> {
         let index = self.pane_index(id, None)?;
         Ok(self.open[index].name())

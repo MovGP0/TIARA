@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 56;
+const VERSION: u32 = 57;
 
 mod digital;
 
@@ -13,6 +13,10 @@ mod packages;
 #[cfg(test)]
 #[path = "native_fields_tests.rs"]
 mod native_fields_tests;
+
+#[cfg(test)]
+#[path = "group_tests.rs"]
+mod group_tests;
 
 pub struct Mapper;
 
@@ -49,6 +53,7 @@ impl ImportMapper<Record, Macro> for Mapper {
         circuit.validate_exam().map_err(|_| Error::NotAMacro)?;
         let required = minimum_version(&circuit, legacy_labels).max(digital_version);
         if !tiara_circuit::library_symbol::valid(&circuit)
+            || !circuit.valid_groups()
             || !circuit.valid_virtual_labels()
             || !circuit.valid_text_appearances()
             || (required >= 10 && record.version < required)
@@ -101,6 +106,9 @@ impl ExportMapper<Macro, Record> for Mapper {
             .validate_macro_interfaces()
             .map_err(|why| Error::Io(why.into()))?;
         model.circuit.validate_exam().map_err(Error::Io)?;
+        if !model.circuit.valid_groups() {
+            return Err(Error::Io("Invalid schematic groups".into()));
+        }
         if !model.circuit.valid_virtual_labels() {
             return Err(Error::Io("Invalid virtual terminal or label".into()));
         }
@@ -151,6 +159,9 @@ pub(super) fn document_version(document: &Document) -> u32 {
 
 fn sheet_version(document: &Document, legacy_labels: bool) -> u32 {
     use tiara_circuit::macro_interface::Source;
+    if !document.groups().is_empty() {
+        return 57;
+    }
     if document.parts().iter().any(|part| {
         (part.kind != "GND" || !part.value.is_empty())
             && tiara_circuit::draft_symbols::power_marker(part)

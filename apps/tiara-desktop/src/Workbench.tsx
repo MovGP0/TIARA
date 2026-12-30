@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import * as bridge from "./bridge";
@@ -36,6 +36,8 @@ import { PythonShell } from "./python-shell/PythonShell";
 import { DockSpace } from "./docking/DockSpace";
 import { ToolPanel, useToolWindows } from "./docking/ToolWindows";
 import { Templates } from "./docking/Templates";
+import { Groups } from "./docking/Groups";
+import { groupScope } from "./groupScope";
 import { SerialMonitor } from "./serial-monitor/SerialMonitor";
 import type { MonitorInfo } from "./serial-monitor/types";
 import { SourceCode } from "./shared/SourceCode";
@@ -1870,6 +1872,8 @@ export function Workbench()
     available && document.parts.length > 0 && (interactiveStatus?.mode === "digital" ? tsmEditable : analyzable || nativeMeterAc));
   const interactiveCanStop = canStopInteractive(interactive, document.interactiveOwner, available);
   const interactiveDisabled = interactiveActive ? !interactiveCanStop : !interactiveCanStart;
+  const groupState = useMemo(() => groupScope(document), [document]);
+  const selectedGroup = groupState.selectedGroups[0];
   const selected = document.parts.find((part) => document.selected.includes(part.id));
   const selectedSymbol = document.symbols.find((symbol) => symbol.id === selected?.id);
   const selectedAnnotation = [...document.notes, ...document.shapes].find((item) => document.selected.includes(item.id));
@@ -1878,7 +1882,7 @@ export function Workbench()
   const selectedPicture = document.pictures?.find((item) => document.selected.includes(item.id));
   const nativeGround = document.format === "tsc" && selectedSymbol?.class === 0x203;
   const selectedRail = selected && document.format === "tsm" && selectedSymbol?.class == null ? draftRail(selected) : undefined;
-  const transformable = editable && !!selected && !nativeGround;
+  const transformable = editable && !!selected && !nativeGround && !selectedGroup && !groupState.partial;
   const choose = (next: Tool) => { setTool(next); };
   function manageParts(initial?: SymbolSelection, library?: SavedLibrary, onChanged?: (change?: LibraryChange) => void)
   {
@@ -1897,7 +1901,8 @@ export function Workbench()
     setPartsDialog(undefined);
   }
   const selectedParts = document.parts.filter((part) => document.selected.includes(part.id));
-  const propertiesEditable = editable && document.selected.length === 1 && selectedParts.length === 1 && !selectedParts[0].locked;
+  const propertiesEditable = editable && document.selected.length === 1 && selectedParts.length === 1 &&
+    !selectedParts[0].locked && groupState.direct(selectedParts[0].id);
   const editableMacro = tsmEditable && propertiesEditable && document.interactiveOwner && !wizardOwner &&
     selectedParts[0].kind === "Macro" && !selectedParts[0].hidden;
   const macroSymbol = editableMacro ? document.symbols.find(s => s.id === selectedParts[0].id) : undefined;
@@ -2778,6 +2783,7 @@ export function Workbench()
         void rulesOperation(async () => setDrawingPreferences(await bridge.openDrawingPreferences())).catch((reason) => setError(String(reason)));
       } },
       { id: "view-templates", label: "Templates", checked: tools.templates.visible, run: () => changeLayout({ templates: !tools.templates.visible }) },
+      { id: "view-groups", label: "Groups", checked: tools.groups.visible, run: () => changeLayout({ groups: !tools.groups.visible }) },
       { id: "view-properties", label: "Properties", checked: properties && !exam, run: toggleProperties },
       { id: "view-results", label: "Results", checked: results, run: () => changeResultsVisibility(!results) },
       { id: "sheet-black", label: "Black schematic background", checked: sheetBackground.black, run: sheetBackground.toggle },
@@ -2795,6 +2801,18 @@ export function Workbench()
   }, menuState);
   const view = menus.find(menu => menu.id === "View");
   if (view) { view.items = groupViewItems(view.items); }
+  const editItems = menus.find(menu => menu.id === "Edit")?.items;
+  if (editItems)
+  {
+    const draftOnly = "Groups require an editable TIARA draft.";
+    editItems.splice(editItems.findIndex(item => item.id === "mnSelectAll") + 1, 0,
+      { id: "draft-group", label: "Group selection", disabled: !tsmEditable || !groupState.canGroup,
+        reason: !tsmEditable ? draftOnly : groupState.canGroup ? undefined : "Select two or more components at this level.",
+        run: () => void edit({ type: "group" }) },
+      { id: "draft-ungroup", label: "Ungroup", disabled: !tsmEditable || !selectedGroup,
+        reason: !tsmEditable ? draftOnly : selectedGroup ? undefined : "Select a group outline.",
+        run: () => void edit({ type: "ungroup" }) });
+  }
   const measurementItems = menus.find(menu => menu.id === "mnTM")?.items;
   const fpgaIndex = measurementItems?.findIndex(item => item.id === "mnConfigFPGA") ?? -1;
   if (measurementItems && fpgaIndex >= 0)
@@ -2806,6 +2824,7 @@ export function Workbench()
   function changeLayout(change: Partial<WorkbenchLayout>)
   {
     if (change.templates) { tools.show("templates"); }
+    if (change.groups) { tools.show("groups"); }
     if (change.library && !change.properties) { tools.show("library"); }
     if (change.properties && !change.library) { tools.show("properties"); }
     setLayout((current) => ({ ...current, ...change }));
@@ -2947,6 +2966,7 @@ export function Workbench()
       <nav className="activity-rail" aria-label="Tool windows">
         <button aria-label="Component library" title="Component library" aria-pressed={library} onClick={() => changeLayout({ library: !library })}><Icon name="library" /></button>
         <button aria-label="Templates" title="Templates" aria-pressed={tools.templates.visible} onClick={() => changeLayout({ templates: !tools.templates.visible })}><Icon name="templates" /></button>
+        <button aria-label="Groups" title="Groups" aria-pressed={tools.groups.visible} onClick={() => changeLayout({ groups: !tools.groups.visible })}><Icon name="groups" /></button>
         <button aria-label="Results panel" title="Results panel" aria-pressed={results} onClick={() => changeResultsVisibility(!results)}><Icon name="results" /></button>
         <span className="rail-spacer" /><img src={appIcon} width="24" height="24" alt="" />
       </nav>
@@ -2957,6 +2977,7 @@ export function Workbench()
           initial={reloadedLibrary ?? undefined} symbolRevision={symbolRevision}
           onChooseModel={(id, name) => { setModelName(name); choose(`model:${id}`); }}
           onChooseComponent={(id, name) => { setModelName(name); choose(`component:${id}`); }} />
+        <Groups dock={tools.groups} sheet={document} editable={tsmEditable} edit={edit} />
         <Templates dock={tools.templates} document={document} editable={editable}
           editing={document.documentId && !document.macroDepth ? templateEdits.get(document.documentId) : undefined}
           saved={entry => { if (document.documentId) { rememberTemplate(document.documentId, entry); } }}
@@ -3122,7 +3143,15 @@ export function Workbench()
             setTool("select");
             setPlacedRequest(request);
           }} />
-          {selected ? <>
+          {selectedGroup ? <section className="annotation-properties" aria-label="Selected group">
+            <strong>{selectedGroup.name}</strong>
+            <dl><dt>Members</dt><dd>{selectedGroup.members.length}</dd><dt>Virtual ports</dt><dd>{selectedGroup.ports.length}</dd></dl>
+            <p className="property-help">Drag a selected component or use the arrow keys to move the group. Port connections follow it.</p>
+            <button disabled={!tsmEditable} onClick={() => {
+              changeLayout({ groups: true }); void edit({ type: "focusGroup", id: selectedGroup.id });
+            }}>Edit group</button>
+            <button disabled={!tsmEditable} onClick={() => void edit({ type: "ungroup" })}>Ungroup</button>
+          </section> : selected ? <>
             <div className="property-title"><SymbolPreview part={selected} native={document.format === "tsc"}
               symbol={selectedSymbol} /><div><strong>{selected.label}</strong><small>{document.format === "tsc" ? selectedSymbol?.name ?? "Native symbol unavailable" : palette.find((item) => item.kind === selected.kind)?.name ?? selected.kind}</small></div></div>
             <div className="section-label">COMPONENT</div>

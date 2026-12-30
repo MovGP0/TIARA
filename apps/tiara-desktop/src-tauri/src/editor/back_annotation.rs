@@ -181,6 +181,7 @@ impl Editor {
                 tiara_circuit::schematic_file::validate_write(&candidate)
                     .map_err(|error| error.to_string())?;
             }
+            candidate.finish_group_edit(self.sheet.document(), false)?;
             self.sheet = candidate;
             self.projected_symbols = if self.native_file {
                 symbols::project(self.sheet.document(), &self.symbols)

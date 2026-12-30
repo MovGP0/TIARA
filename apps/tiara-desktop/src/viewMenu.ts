@@ -21,7 +21,7 @@ export function groupViewItems(items: MenuItem[]): MenuItem[]
     });
   }
 
-  const tools = sections(take("mnComponentBar", "view-templates", "view-properties", "view-results"),
+  const tools = sections(take("mnComponentBar", "view-templates", "view-groups", "view-properties", "view-results"),
     take("mnFaultManager"));
   const appearance = sections(take("mnToolBar", "mnLanguage"),
     take("theme-light", "theme-dark", "theme-contrast"), take("sheet-black", "plot-black"));

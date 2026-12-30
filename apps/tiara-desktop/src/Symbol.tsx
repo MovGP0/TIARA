@@ -59,7 +59,7 @@ function PackageNumbers({ part, symbol }: { part: Part; symbol?: PartSymbol })
   })}</>;
 }
 
-export function PartDrawing({ part, selected, targeted, controlled, symbol, native, onBounds, print = false, liveValue, meter, display, examFault }: { part: Part; display?: DisplayOptions; selected: boolean; targeted?: boolean; controlled?: boolean; symbol?: PartSymbol; native: boolean; onBounds?: OnSymbolBounds; print?: boolean; liveValue?: string; meter?: boolean; examFault?: string })
+export function PartDrawing({ part, selected, targeted, controlled, symbol, native, onBounds, print = false, liveValue, meter, display, examFault, outsideGroup }: { part: Part; display?: DisplayOptions; selected: boolean; targeted?: boolean; controlled?: boolean; symbol?: PartSymbol; native: boolean; onBounds?: OnSymbolBounds; print?: boolean; liveValue?: string; meter?: boolean; examFault?: string; outsideGroup?: boolean })
 {
   const { bounds, ref, measure } = useSymbolBounds(part, symbol, onBounds);
   const hit = { x: (bounds.left - 0.75) * GRID, y: (bounds.top - 0.75) * GRID,
@@ -73,6 +73,7 @@ export function PartDrawing({ part, selected, targeted, controlled, symbol, nati
   return <g className={`part ${selected ? "selected" : ""} ${part.hidden ? "hidden-part" : ""}`}
     {...(meter && { role: "button", tabIndex: 0, "aria-label": "Open meter " + (part.label || part.id) })}
     data-automatic={!print && symbol?.automatic ? true : undefined}
+    data-outside-group={outsideGroup || undefined}
     data-part-id={part.id} data-exam-fault={examFault} transform={`translate(${part.at.x * 12} ${part.at.y * 12})`}>
     <title>{examFault !== undefined ? `${part.label} · Fault ${part.value} → ${examFault}` : symbol?.notices.join(" ") || part.label}</title>
     {!print && <rect className="part-hit" {...hit} />}

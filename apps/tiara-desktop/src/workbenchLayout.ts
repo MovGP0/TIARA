@@ -12,6 +12,7 @@ export interface WorkbenchLayout
 {
   library: boolean;
   templates: boolean;
+  groups: boolean;
   properties: boolean;
   results: boolean;
   showToolbar: boolean;
@@ -19,7 +20,7 @@ export interface WorkbenchLayout
 }
 
 const defaultLayout: WorkbenchLayout = {
-  library: true, templates: false, properties: true, results: true, showToolbar: true,
+  library: true, templates: false, groups: false, properties: true, results: true, showToolbar: true,
   sizes: { left: panelSizes.left.initial, right: panelSizes.right.initial, bottom: panelSizes.bottom.initial },
 };
 
@@ -46,6 +47,7 @@ export function readWorkbenchLayout(): WorkbenchLayout
     return {
       library: typeof fields.library === "boolean" ? fields.library : defaultLayout.library,
       templates: fields.templates === true,
+      groups: fields.groups === true,
       properties: typeof fields.properties === "boolean" ? fields.properties : defaultLayout.properties,
       results: typeof fields.results === "boolean" ? fields.results : defaultLayout.results,
       showToolbar: typeof fields.showToolbar === "boolean" ? fields.showToolbar : defaultLayout.showToolbar,

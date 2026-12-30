@@ -53,6 +53,15 @@ pub use text_appearance::{TextAppearance, TextBorder, TextProperties};
 #[path = "schematic_clipboard.rs"]
 mod clipboard;
 pub use clipboard::{PasteLabels, SchematicClipboard};
+#[path = "schematic_groups.rs"]
+mod groups;
+pub use groups::{Group, GroupPort, GroupView};
+#[path = "schematic_auto_move.rs"]
+mod auto_move;
+#[path = "schematic_auto_wire.rs"]
+mod auto_wire;
+#[path = "schematic_focus.rs"]
+mod focus;
 #[path = "kicad_project.rs"]
 pub mod kicad_project;
 pub mod values;
@@ -1019,6 +1028,10 @@ pub struct Document {
     pub(crate) saved_curves: BTreeMap<String, Vec<SavedCurve>>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     virtual_labels: Vec<virtual_connections::VirtualLabel>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    groups: Vec<Group>,
+    #[serde(skip)]
+    active_group: Option<Id>,
     parts: Vec<Part>,
     wires: Vec<Wire>,
     shapes: Vec<Shape>,
@@ -1283,6 +1296,7 @@ impl Document {
             ..Self::default()
         };
         scope.copy_virtual_labels(self, &scope.element_ids());
+        scope.groups = self.complete_groups(&scope.element_ids());
         Some(scope)
     }
 
@@ -1299,6 +1313,7 @@ impl Document {
             && self.draft_sequence == other.draft_sequence
             && self.saved_curves == other.saved_curves
             && self.virtual_labels == other.virtual_labels
+            && self.groups == other.groups
             && self.native_classes == other.native_classes
             && self.native_macro_archive == other.native_macro_archive
             && self.native_analysis_records == other.native_analysis_records
@@ -1377,6 +1392,7 @@ impl Document {
             .extend(edited.native_paste_records.clone());
         self.next_id = self.next_id.max(edited.next_id);
         let existing = self.element_ids();
+        self.merge_groups(before, edited, &existing);
         self.selection.retain(|id| existing.contains(id));
         self.selection.extend(
             edited
@@ -1396,6 +1412,7 @@ impl Document {
             && self.notes.is_empty()
             && self.pictures.is_empty()
             && self.title_blocks.is_empty()
+            && self.groups.is_empty()
     }
 
     #[must_use]
@@ -1662,6 +1679,8 @@ impl Document {
         copy.parts = parts;
         copy.native_classes = classes;
         copy.virtual_labels.clear();
+        copy.groups.clear();
+        copy.active_group = None;
         for note in &mut copy.notes {
             if note.is_python_script() && note.native_text.is_none() {
                 let (record, native) =
@@ -3197,6 +3216,10 @@ impl Sheet {
         self.document
             .native_paste_records
             .retain(|id, _| remaining.contains(id));
+        if !self.document.groups.is_empty() {
+            let existing = self.document.element_ids();
+            self.document.prune_groups(&existing);
+        }
 
         // What survived stays selected. A locked part is not taken away, and
         // dropping it from the selection would leave it on the sheet with no
@@ -3376,6 +3399,7 @@ impl Sheet {
     /// Goes back one state.
     pub fn undo(&mut self) {
         if let Some(mut previous) = self.behind.pop() {
+            previous.active_group = self.document.active_group();
             previous.set_faults_enabled(self.document.faults_enabled());
             self.ahead.push(self.document.clone());
             self.document = previous;
@@ -3385,6 +3409,7 @@ impl Sheet {
     /// Goes forward one state.
     pub fn redo(&mut self) {
         if let Some(mut next) = self.ahead.pop() {
+            next.active_group = self.document.active_group();
             next.set_faults_enabled(self.document.faults_enabled());
             self.behind.push(self.document.clone());
             self.document = next;

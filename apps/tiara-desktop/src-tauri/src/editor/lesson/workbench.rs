@@ -281,7 +281,10 @@ impl Wiring {
                 if from == to {
                     return Err("Choose two distinct wire endpoints.".into());
                 }
-                Editor::draw_routed_wire(sheet, from, to, WireKind::Wire, true);
+                // Replay recorded lessons with their original row-first bends.
+                for (a, b) in tiara_circuit::wire_routing::route(from, to, true) {
+                    sheet.draw_wire(a, b, WireKind::Wire);
+                }
             }
             Self::Remove { id } => {
                 let target = Editor::find_id(sheet, id)?;

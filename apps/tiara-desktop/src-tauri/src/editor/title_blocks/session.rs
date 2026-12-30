@@ -143,6 +143,7 @@ impl Editor {
         if self.native_file {
             tiara_circuit::schematic_file::validate_write(&candidate).map_err(|e| e.to_string())?;
         }
+        candidate.finish_group_edit(self.sheet.document(), false)?;
         self.sheet = candidate;
         self.title_session = None;
         Ok(self.snapshot())

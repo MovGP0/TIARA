@@ -170,8 +170,19 @@ export type ExamAction =
   | { type: "deleteAnswer" | "deleteHint"; index: number }
   | { type: "saveHint"; index: number | null; insert: boolean; text: string; penalty: number };
 
+export interface SchematicGroup
+{
+  id: number;
+  name: string;
+  parent?: number | null;
+  members: number[];
+  ports: { key: string; at: Point; bus: boolean }[];
+}
+
 export interface Snapshot
 {
+  groups?: SchematicGroup[];
+  activeGroup?: number | null;
   examManager?: ExamManagerState;
   canSolveDraftNodal?: boolean;
   interactiveOwner?: string;
@@ -270,6 +281,14 @@ export type Edit =
   | { type: "optimizationTarget"; id: number | null }
   | { type: "controlObject"; id: number | null }
   | { type: "selectMany"; ids: number[]; add: boolean }
+  | { type: "group" }
+  | { type: "ungroup" }
+  | { type: "focusGroup"; id: number | null }
+  | { type: "createGroup"; name: string; parent: number | null }
+  | { type: "renameGroup"; id: number; name: string }
+  | { type: "deleteGroup"; id: number }
+  | { type: "assignGroup"; ids: number[]; target: number | null }
+  | { type: "reparentGroup"; id: number; parent: number | null }
   | { type: "value"; id: number; value: string }
   | { type: "componentPlacement"; owner: string; id: number; from: Point; fromRotation: Part["rotation"]; at: Point; rotation: Part["rotation"] }
   | { type: "footprints"; owner: string; changes: FootprintChange[] }

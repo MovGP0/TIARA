@@ -226,6 +226,7 @@ impl Editor {
         if self.native_file {
             schematic_file::validate_write(&candidate).map_err(|error| error.to_string())?;
         }
+        candidate.finish_group_edit(self.sheet.document(), false)?;
         self.sheet = candidate;
         Ok(self.snapshot())
     }

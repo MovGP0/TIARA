@@ -27,6 +27,24 @@ fn call(window: &WebviewWindow<MockRuntime>, command: &str, body: Value) -> Resu
         .map_err(|why| why.to_string())
 }
 
+fn preview_in_child(
+    child: &WebviewWindow<MockRuntime>,
+    wire: &Value,
+    other: &str,
+) -> Checked<Value> {
+    let args = json!({"id": wire["id"]});
+    let before = call(child, "dock_snapshot", args.clone())?;
+    let mut request = wire.clone();
+    request["owner"] = before["interactiveOwner"].clone();
+    let preview = call(child, "preview_schematic_route", request.clone())?;
+    assert_eq!(preview["moved"], json!([]));
+    let unchanged = call(child, "dock_snapshot", args)?;
+    assert_eq!(unchanged["wires"], before["wires"]);
+    request["id"] = other.into();
+    assert!(call(child, "preview_schematic_route", request).is_err());
+    Ok(preview)
+}
+
 #[test]
 fn child_edits_undo_and_save_target_only_its_original_document() -> Checked<()> {
     let dir = tempfile::tempdir()?;
@@ -48,6 +66,7 @@ fn child_edits_undo_and_save_target_only_its_original_document() -> Checked<()> 
                     super::dock_open,
                     super::dock_snapshot,
                     super::dock_edit,
+                    super::preview_schematic_route,
                     super::dock_save,
                     super::dock_done
                 ],
@@ -88,7 +107,9 @@ fn child_edits_undo_and_save_target_only_its_original_document() -> Checked<()> 
         .is_err()
     );
     let wire = json!({"id":first,"edit":{"type":"wire","from":{"x":2,"y":1},"to":{"x":8,"y":1}}});
+    let preview = preview_in_child(&child, &wire, &active)?;
     let changed = call(&child, "dock_edit", wire.clone())?;
+    assert_eq!(preview["wires"], changed["wires"]);
     assert_eq!(changed["documentId"], first);
     assert_eq!(changed["modified"], true);
     assert_eq!(changed["name"], "detached.tsm");

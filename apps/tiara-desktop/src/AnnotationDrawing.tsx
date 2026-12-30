@@ -22,7 +22,7 @@ export function MarkerSpan({ at, reference }: { at: Point; reference: Point })
   </>;
 }
 
-export function AnnotationDrawing({ item, selected, onBounds, equation, onPending, onLink, interactive = false }: { item: SheetNote | SheetShape; selected: boolean; interactive?: boolean;
+export function AnnotationDrawing({ item, selected, onBounds, equation, onPending, onLink, interactive = false, outsideGroup }: { item: SheetNote | SheetShape; selected: boolean; interactive?: boolean; outsideGroup?: boolean;
   onBounds?: OnAnnotationBounds; equation?: EquationText; onPending?: () => void; onLink?: (destination: string) => void })
 {
   const ref = useRef<SVGGElement>(null);
@@ -102,6 +102,7 @@ export function AnnotationDrawing({ item, selected, onBounds, equation, onPendin
       </text> : <rect x={left} y={top} width={GRID} height={GRID} fill="transparent" stroke="none" data-annotation-hit />;
     };
     return <g ref={ref} className={`sheet-annotation sheet-note ${selected ? "selected" : ""}`} data-note-id={item.id}
+      data-outside-group={outsideGroup || undefined}
       data-popup-text={popup || undefined} tabIndex={mayExpand ? 0 : undefined} aria-describedby={anchor ? tooltip : undefined}
       onPointerEnter={mayExpand ? event => { if (!event.buttons) { setAnchor(event.currentTarget); } } : undefined}
       onFocus={mayExpand ? event => setAnchor(event.currentTarget) : undefined}
@@ -118,7 +119,8 @@ export function AnnotationDrawing({ item, selected, onBounds, equation, onPendin
       {mayExpand && anchor && <AnnotationPopup id={tooltip} anchor={anchor} dismiss={dismiss}>{draw(true)}</AnnotationPopup>}
     </g>;
   }
-  return <g ref={ref} className={`sheet-annotation sheet-shape ${selected ? "selected" : ""}`} data-shape-id={item.id}>
+  return <g ref={ref} className={`sheet-annotation sheet-shape ${selected ? "selected" : ""}`} data-shape-id={item.id}
+    data-outside-group={outsideGroup || undefined}>
     <ShapeBody shape={item} hit />
   </g>;
 }

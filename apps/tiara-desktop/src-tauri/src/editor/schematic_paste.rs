@@ -78,6 +78,7 @@ impl Editor {
             .place_picture(at, image)
             .ok_or("The picture location is outside the schematic coordinate range.")?;
         candidate.select(placed, false);
+        candidate.finish_group_edit(self.sheet.document(), false)?;
         if self.native_file {
             schematic_file::validate_write(&candidate).map_err(|error| error.to_string())?;
         }

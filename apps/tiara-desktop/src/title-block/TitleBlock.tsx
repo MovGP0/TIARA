@@ -72,8 +72,8 @@ function TitleBlockContent({ layout, values }: { layout: Layout; values: string[
   </>;
 }
 
-export function TitleBlockDrawing({ block, selected = false, onEdit, print = false }: {
-  block: Block; selected?: boolean; onEdit?: () => void; print?: boolean;
+export function TitleBlockDrawing({ block, selected = false, onEdit, print = false, outsideGroup }: {
+  block: Block; selected?: boolean; onEdit?: () => void; print?: boolean; outsideGroup?: boolean;
 })
 {
   const width = block.width * GRID;
@@ -84,6 +84,7 @@ export function TitleBlockDrawing({ block, selected = false, onEdit, print = fal
   const interactive = !print;
   return <g transform={`translate(${block.x * GRID} ${block.y * GRID})`}
     data-title-block-id={interactive ? block.id : undefined}
+    data-outside-group={outsideGroup || undefined}
     data-title-block-error={block.error}
     data-title-block-selected={interactive && selected ? true : undefined}
     role="img" aria-label="Title block" pointerEvents="none">

@@ -210,7 +210,7 @@ test("every reachable reference menu level retains item order and stays inside t
     const separator = item("-");
     const language = entries.filter(entry => entry.id === "mnLanguage" && entry.visible);
     const groups = [
-      item("view-tools", [command("mnComponentBar"), item("view-templates"), item("view-properties"), item("view-results"),
+      item("view-tools", [command("mnComponentBar"), item("view-templates"), item("view-groups"), item("view-properties"), item("view-results"),
         separator, command("mnFaultManager")]),
       item("view-appearance", [command("mnToolBar"), ...language, separator, item("theme-light"), item("theme-dark"),
         item("theme-contrast"), separator, item("sheet-black"), item("plot-black")]),
@@ -254,7 +254,7 @@ test("every reachable reference menu level retains item order and stays inside t
     }
     if (rootId === "view-tools")
     {
-      await expect(popup.getByRole("menuitemcheckbox").locator(".menu-caption")).toHaveText(["Components", "Templates", "Properties", "Results", "Exam Manager"]);
+      await expect(popup.getByRole("menuitemcheckbox").locator(".menu-caption")).toHaveText(["Components", "Templates", "Groups", "Properties", "Results", "Exam Manager"]);
     }
     if (rootId === "Zoom")
     {

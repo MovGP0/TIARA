@@ -12,7 +12,8 @@ function attach(at: Point, a: Point, b?: Point)
   return { x: a.x + t * dx, y: a.y + t * dy };
 }
 
-export const VirtualConnections = memo(function VirtualConnections({ sheet }: {
+export const VirtualConnections = memo(function VirtualConnections({ sheet, outside }: {
+  outside?: (id: number) => boolean;
   sheet: Pick<Snapshot, "parts" | "wires" | "selected" | "virtualLabels" | "virtualLinks">;
 })
 {
@@ -47,7 +48,8 @@ export const VirtualConnections = memo(function VirtualConnections({ sheet }: {
       {
         const anchor = attach(at, a, b);
         const reverse = at.x < anchor.x || (at.x === anchor.x && left);
-        return <g key={id} className="net-label" data-net-label-id={id} data-selected={selected.has(id)} data-label-owner={end.id}>
+        return <g key={id} className="net-label" data-net-label-id={id} data-selected={selected.has(id)} data-label-owner={end.id}
+          data-outside-group={outside?.(id) || undefined}>
           {!attached && <circle cx={anchor.x * GRID} cy={anchor.y * GRID} r="3" />}
           <line x1={anchor.x * GRID} y1={anchor.y * GRID} x2={at.x * GRID} y2={at.y * GRID} />
           <circle cx={at.x * GRID} cy={at.y * GRID} r="2" />
@@ -65,6 +67,7 @@ export const VirtualConnections = memo(function VirtualConnections({ sheet }: {
       const horizontal = b && b.y === a.y;
       const below = origin && a.x === origin.x && a.y > origin.y;
       return <text key={end.id + "/" + end.pin} className="virtual-label" data-virtual-label-for={end.id}
+        data-outside-group={outside?.(end.id) || undefined}
         data-unresolved={!!error} x={x} y={y} dx={horizontal ? 0 : left ? -7 : 7} dy={below ? 11 : horizontal ? -6 : -4}
         textAnchor={horizontal ? "middle" : left ? "end" : "start"} aria-label={error ? label + " — " + error : label}>
         {error ? "⚠ " : ""}{label}

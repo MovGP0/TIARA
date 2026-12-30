@@ -21,7 +21,14 @@ impl Sheet {
             .iter()
             .filter(|wire| on_segment(at, wire.from, wire.to))
         {
-            if wire.kind != WireKind::Wire || wire.from == wire.to {
+            if wire.kind != WireKind::Wire
+                || wire.from == wire.to
+                || self
+                    .document
+                    .groups()
+                    .iter()
+                    .any(|g| g.members.contains(&wire.id))
+            {
                 return Ok(false);
             }
             if wire.from.y == wire.to.y {

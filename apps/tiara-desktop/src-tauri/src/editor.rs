@@ -20,10 +20,14 @@ use tiara_simulation::analysis_request::AnalysisSettings;
 
 static NEXT_DOCUMENT: AtomicU64 = AtomicU64::new(1);
 
+mod groups;
 #[cfg(test)]
 #[path = "../../../../tests/fixtures/measurements/symbols.rs"]
 mod measurement_symbols;
+mod routing;
 mod symbols;
+#[cfg(feature = "desktop")]
+pub use routing::RoutePreview;
 pub use symbols::PartSymbol;
 mod analysis;
 mod batch_simulation;
@@ -295,6 +299,30 @@ pub enum Edit {
     Mirror {},
     RotateLeft {},
     SelectAll {},
+    Group {},
+    Ungroup {},
+    FocusGroup {
+        id: Option<Id>,
+    },
+    CreateGroup {
+        name: String,
+        parent: Option<Id>,
+    },
+    RenameGroup {
+        id: Id,
+        name: String,
+    },
+    DeleteGroup {
+        id: Id,
+    },
+    AssignGroup {
+        ids: Vec<Id>,
+        target: Option<Id>,
+    },
+    ReparentGroup {
+        id: Id,
+        parent: Option<Id>,
+    },
     Copy {},
     Cut {},
     Paste {},
@@ -401,6 +429,10 @@ pub struct Snapshot {
     instrument_terminals: std::collections::BTreeMap<u32, Vec<bool>>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     virtual_labels: Vec<LabelStatus>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    groups: Vec<tiara_circuit::schematic_document::GroupView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    active_group: Option<Id>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     virtual_links: Vec<VirtualLink>,
     #[cfg(all(windows, feature = "desktop"))]
@@ -673,6 +705,8 @@ impl Editor {
             quick_meters: instruments::quick_info(document),
             instrument_terminals: instruments::connected_terminals(document),
             virtual_labels,
+            groups: document.group_views(),
+            active_group: document.active_group(),
             virtual_links,
             #[cfg(all(windows, feature = "desktop"))]
             clipboard_source: None,
@@ -750,7 +784,7 @@ impl Editor {
                 &mut self.symbols,
                 self.native_file,
                 Edit::Wire { from, to },
-                false,
+                None,
                 &workspace::packages::Libraries::default(),
             )?;
         }
@@ -795,23 +829,27 @@ impl Editor {
         let selection_only = matches!(
             &edit,
             Edit::Select { .. }
+                | Edit::FocusGroup { .. }
                 | Edit::SelectNet { .. }
                 | Edit::SelectMany { .. }
                 | Edit::SelectAll {}
                 | Edit::Copy {}
         );
         let renumber = matches!(&edit, Edit::Renumber {});
+        let policy = groups::Policy::for_edit(&edit);
+        let route = automatic || groups::needs_routing(self.sheet.document(), &edit);
         let mut candidate = self.sheet.clone();
         Self::apply_edit(
             &mut candidate,
             &mut self.symbols,
             self.native_file,
             edit,
-            automatic,
+            route.then_some(&self.projected_symbols),
             library,
         )?;
         let renamed = renumber && !candidate.document().same_contents(self.sheet.document());
-        let snapshot = self.accept_sheet(candidate, selection_only)?;
+        policy.check(&mut candidate, self.sheet.document())?;
+        let snapshot = self.install_sheet(candidate, selection_only)?;
         if renamed {
             self.clear_analysis_repeat();
         }
@@ -828,7 +866,20 @@ impl Editor {
         self.symbolic.repeat = None;
     }
 
-    fn accept_sheet(&mut self, candidate: Sheet, selection_only: bool) -> Result<Snapshot, String> {
+    fn accept_sheet(
+        &mut self,
+        mut candidate: Sheet,
+        selection_only: bool,
+    ) -> Result<Snapshot, String> {
+        candidate.finish_group_edit(self.sheet.document(), false)?;
+        self.install_sheet(candidate, selection_only)
+    }
+
+    fn install_sheet(
+        &mut self,
+        candidate: Sheet,
+        selection_only: bool,
+    ) -> Result<Snapshot, String> {
         if self.native_file {
             schematic_file::validate_write(&candidate).map_err(|error| error.to_string())?;
         }
@@ -976,6 +1027,7 @@ impl Editor {
             return Err("The selected package is no longer on this sheet.".into());
         }
         candidate.place_catalogue(entry.identity(), at, preview.part.pins);
+        candidate.finish_group_edit(self.sheet.document(), false)?;
         if !tiara_circuit::library_symbol::valid_packages(candidate.document()) {
             return Err("Choose a matching package with this unit still available.".into());
         }
@@ -1062,18 +1114,6 @@ impl Editor {
         self.accept_sheet(candidate, false)
     }
 
-    fn draw_routed_wire(
-        sheet: &mut Sheet,
-        from: Point,
-        to: Point,
-        kind: WireKind,
-        automatic: bool,
-    ) {
-        for (from, to) in tiara_circuit::wire_routing::route(from, to, automatic) {
-            sheet.draw_wire(from, to, kind);
-        }
-    }
-
     fn place_fallback(
         sheet: &mut Sheet,
         symbols: &mut tiara_circuit::symbol_library::SymbolLibrary,
@@ -1136,16 +1176,13 @@ impl Editor {
         symbols: &mut tiara_circuit::symbol_library::SymbolLibrary,
         native: bool,
         edit: Edit,
-        automatic: bool,
+        route_symbols: Option<&[PartSymbol]>,
         library: &workspace::packages::Libraries,
     ) -> Result<(), String> {
         match edit {
             Edit::Place { kind, at } => Self::place_fallback(sheet, symbols, native, &kind, at)?,
-            Edit::Wire { from, to } => {
-                Self::draw_routed_wire(sheet, from, to, WireKind::Wire, automatic);
-            }
-            Edit::Bus { from, to } => {
-                Self::draw_routed_wire(sheet, from, to, WireKind::Bus, automatic);
+            Edit::Wire { .. } | Edit::Bus { .. } | Edit::Move { .. } | Edit::Drag { .. } => {
+                routing::apply(sheet, &edit, route_symbols)?;
             }
             Edit::Shape { kind, from, to } => {
                 sheet.draw_shape(kind, from, to).ok_or(
@@ -1165,7 +1202,7 @@ impl Editor {
             Edit::SelectNet { id } => Self::select_net(sheet, id)?,
             Edit::SelectMany { ids, add } => Self::select_items(sheet, ids, add)?,
             Edit::Value { id, value } => Self::apply_value(sheet, id, value, native)?,
-            Edit::ComponentPlacement(placement) => placement.apply(sheet)?,
+            Edit::ComponentPlacement(placement) => routing::place(sheet, placement, route_symbols)?,
             Edit::ComponentReference(reference) => reference.apply(sheet)?,
             Edit::VirtualLabel { end, label, .. } => sheet.set_virtual_label(end, &label)?,
             Edit::NetLabel(change) => Self::edit_net_label(sheet, &change)?,
@@ -1182,13 +1219,6 @@ impl Editor {
                 let part = selected_unlocked_component(sheet.document(), id)?;
                 sheet.set_pin_function(part.id, &number, previous, choice)?;
             }
-            Edit::Move { dx, dy } => move_selection(sheet, dx, dy)?,
-            Edit::Drag {
-                id,
-                from,
-                to,
-                selected,
-            } => drag_part_or_shape(sheet, id, from, to, &selected)?,
             Edit::DragTitleBlock {
                 id,
                 from,
@@ -1210,6 +1240,14 @@ impl Editor {
             Edit::Mirror {} => sheet.mirror_selection(),
             Edit::RotateLeft {} => sheet.rotate_selection(false),
             Edit::SelectAll {} => sheet.select_all(),
+            Edit::Group {}
+            | Edit::Ungroup {}
+            | Edit::CreateGroup { .. }
+            | Edit::FocusGroup { .. }
+            | Edit::RenameGroup { .. }
+            | Edit::DeleteGroup { .. }
+            | Edit::AssignGroup { .. }
+            | Edit::ReparentGroup { .. } => groups::apply(sheet, edit, native)?,
             Edit::Copy {} => sheet
                 .capture_selection()
                 .map_err(|error| error.to_string())?,
@@ -1611,6 +1649,7 @@ fn drag_part_or_shape(
     from: Point,
     to: Point,
     selected: &[u32],
+    bodies: Option<&routing::Bodies>,
 ) -> Result<(), String> {
     let document = sheet.document();
     let (target, anchor) =
@@ -1644,7 +1683,7 @@ fn drag_part_or_shape(
     let dy =
         to.y.checked_sub(from.y)
             .ok_or("Drag exceeds the document coordinate range")?;
-    drag_selection(sheet, target, selected, dx, dy)
+    drag_selection(sheet, target, selected, dx, dy, bodies)
 }
 
 fn drag_picture(
@@ -1664,7 +1703,7 @@ fn drag_picture(
     if picture.grid_anchor().map(f64::to_bits) != from.map(f64::to_bits) {
         return Err("The picture changed during the drag.".into());
     }
-    drag_selection(sheet, picture.id, selected, dx, dy)
+    drag_selection(sheet, picture.id, selected, dx, dy, None)
 }
 
 fn drag_selection(
@@ -1673,6 +1712,7 @@ fn drag_selection(
     selected: &[u32],
     dx: i32,
     dy: i32,
+    bodies: Option<&routing::Bodies>,
 ) -> Result<(), String> {
     if selected != selected_ids(sheet.document()) {
         return Err("The selection changed during the drag".into());
@@ -1680,11 +1720,19 @@ fn drag_selection(
     if !sheet.document().is_selected(id) {
         sheet.select(id, false);
     }
-    move_selection(sheet, dx, dy)
+    move_selection(sheet, dx, dy, bodies)
 }
 
-fn move_selection(sheet: &mut Sheet, dx: i32, dy: i32) -> Result<(), String> {
+fn move_selection(
+    sheet: &mut Sheet,
+    dx: i32,
+    dy: i32,
+    bodies: Option<&routing::Bodies>,
+) -> Result<(), String> {
     validate_movement(sheet, dx, dy)?;
+    if let Some(bounds) = bodies {
+        return sheet.move_connected(dx, dy, bounds);
+    }
     sheet.move_selection(dx, dy);
     Ok(())
 }

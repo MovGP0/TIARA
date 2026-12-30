@@ -289,6 +289,7 @@ impl Sheet {
             return Ok(None);
         }
         copied.copy_virtual_labels(source, selected);
+        copied.groups = source.complete_groups(&copied.element_ids());
         if let Some(native) = std::iter::once(&self.document)
             .chain(
                 self.outer
@@ -367,8 +368,10 @@ impl Sheet {
             return Err("Paste exceeds the document coordinate range".into());
         }
         let mut source = self.clipboard.0.as_ref().clone();
-        let count = u32::try_from(source.element_ids().len() + self.clipboard.1.len())
-            .map_err(|error| error.to_string())?;
+        let count = u32::try_from(
+            source.element_ids().len() + self.clipboard.1.len() + source.groups.len(),
+        )
+        .map_err(|error| error.to_string())?;
         if self.document.next_id.checked_add(count).is_none() {
             return Err("The sheet has no IDs left for pasted objects.".into());
         }
@@ -379,33 +382,12 @@ impl Sheet {
             resolve_wire_id_collisions(&self.document.wires, &mut source.wires)?;
         }
         let notes = translated_notes(&self.document, &source, offset)?;
-        let native = std::iter::once(&self.document)
-            .chain(self.outer.iter().map(|frame| &frame.document))
-            .any(|document| document.native_source().is_some());
-        if native && self.clipboard.has_virtual_labels() {
-            return Err("Paste virtual connections into a TIARA draft (.tsm).".into());
-        }
-        if !native && source.has_bom_values() {
-            return Err(
-                "Paste components with bill of materials parameters into a native circuit (.tsc)."
-                    .into(),
-            );
-        }
-        if !native && source.has_unmapped_module_names() {
-            return Err("Paste custom module names into a native circuit (.tsc).".into());
-        }
-        if !native
-            && source.parts.iter().any(|part| {
-                part.editable_fault()
-                    .is_some_and(|fault| fault != schematic_file::ComponentFault::Normal)
-            })
-        {
-            return Err(
-                "Paste components with saved passive faults into a native circuit (.tsc).".into(),
-            );
-        }
+        let native = self.validate_paste_target(&source)?;
         let independent = self.reattach_labels(&self.clipboard.1, offset)?;
         Self::offset_selection(&mut source, notes, offset, native)?;
+        let pasted_groups = self
+            .document
+            .plan_group_paste(&source, self.clipboard.1.len())?;
         self.remember();
         self.document.selection.clear();
         let mut packages = BTreeMap::new();
@@ -450,7 +432,45 @@ impl Sheet {
                 });
             }
         }
+        for group in pasted_groups {
+            let id = self.document.take_id();
+            debug_assert_eq!(id, group.id);
+            self.document.groups.push(group);
+        }
         Ok(())
+    }
+
+    /// Returns whether the target is native after checking format compatibility.
+    fn validate_paste_target(&self, source: &Document) -> Result<bool, String> {
+        let native = std::iter::once(&self.document)
+            .chain(self.outer.iter().map(|frame| &frame.document))
+            .any(|document| document.native_source().is_some());
+        if native && self.clipboard.has_virtual_labels() {
+            return Err("Paste virtual connections into a TIARA draft (.tsm).".into());
+        }
+        if native && !source.groups.is_empty() {
+            return Err("Paste schematic groups into a TIARA draft (.tsm).".into());
+        }
+        if !native && source.has_bom_values() {
+            return Err(
+                "Paste components with bill of materials parameters into a native circuit (.tsc)."
+                    .into(),
+            );
+        }
+        if !native && source.has_unmapped_module_names() {
+            return Err("Paste custom module names into a native circuit (.tsc).".into());
+        }
+        if !native
+            && source.parts.iter().any(|part| {
+                part.editable_fault()
+                    .is_some_and(|fault| fault != schematic_file::ComponentFault::Normal)
+            })
+        {
+            return Err(
+                "Paste components with saved passive faults into a native circuit (.tsc).".into(),
+            );
+        }
+        Ok(native)
     }
 
     fn paste_wires(&mut self, source: &Document) {

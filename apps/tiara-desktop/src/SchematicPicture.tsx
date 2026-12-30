@@ -26,9 +26,9 @@ async function decoded(url: string): Promise<string>
   return url;
 }
 
-export function SchematicPicture({ picture, owner, pending = false, selected = false, selection, print = false, onStatus, linksEnabled }: {
+export function SchematicPicture({ picture, owner, pending = false, selected = false, selection, print = false, onStatus, linksEnabled, outsideGroup }: {
   picture: SheetPicture; owner?: string; pending?: boolean; selected?: boolean; selection?: number;
-  linksEnabled?: boolean;
+  linksEnabled?: boolean; outsideGroup?: boolean;
   /** Print pages decode before display, report readiness and carry no hit area. */
   print?: boolean; onStatus?: (id: number, status: PictureStatus) => void;
 })
@@ -61,6 +61,7 @@ export function SchematicPicture({ picture, owner, pending = false, selected = f
   useEffect(() => { onStatus?.(id, status); }, [id, status, onStatus]);
   return <g transform={`translate(${picture.x * GRID} ${picture.y * GRID})`} data-picture-id={pending || print ? undefined : id}
     data-picture-selected={selected || undefined}
+    data-outside-group={outsideGroup || undefined}
     data-print-picture={print ? id : undefined} data-print-picture-state={print ? status : undefined}
     data-print-picture-error={print && error ? `Picture ${id} cannot be printed: ${error}` : undefined}
     data-picture-placement={pending || undefined} opacity={pending ? 0.72 : undefined}

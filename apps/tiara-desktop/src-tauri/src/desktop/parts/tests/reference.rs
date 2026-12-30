@@ -85,7 +85,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
                 "QAC",
             ][..],
         ),
-        (include_str!("../iec-transistors.tsv"), &["QAC"][..]),
+        (include_str!("../iec-transistors.tsv"), &["QAC", "TFD"][..]),
         (
             include_str!("../iec-diodes.tsv"),
             &["TBA", "RAA", "RB", "FA", "FAC", "QAC"][..],
@@ -386,29 +386,32 @@ fn iec_face_names_do_not_change_unrelated_styles_or_annotated_references() -> Re
 }
 
 #[test]
-fn iec_power_switch_references_apply_only_to_reviewed_parts() -> Result<(), String> {
+fn iec_transistor_references_apply_only_to_reviewed_parts() -> Result<(), String> {
     let items = super::cern::library("Transistors")?;
     let mut count = 0;
     for row in include_str!("../iec-transistors.tsv").lines() {
-        let (_, name) = row.split_once('\t').ok_or("missing power switch name")?;
+        let (_, name) = row.split_once('\t').ok_or("missing transistor name")?;
         let item = super::cern::find(&items, name)?;
         let Asset::Symbol(symbol) = &item.asset else {
             return Err(name.to_owned());
         };
         assert_eq!(symbol.field("Reference"), "T", "{name}");
-        assert_eq!(iec_prefix(symbol), Some("QAC"), "{name}");
+        let expected = if name == "SFH350" { "TFD" } else { "QAC" };
+        assert_eq!(iec_prefix(symbol), Some(expected), "{name}");
         count += 1;
     }
-    assert_eq!(count, 75);
+    assert_eq!(count, 76);
     for name in [
         "IRF7451",
         "IXYN100N120C3H1",
         "IHW30N160R2_h",
         "FF150R12RT4_a",
+        "SFH350",
     ] {
         let mut editor = crate::Editor::default();
         let item = super::cern::find(&items, name)?;
-        for (x, style, reference) in [(0, 1, "T1"), (60, 2, "QAC1"), (120, 1, "T2")] {
+        let iec = if name == "SFH350" { "TFD1" } else { "QAC1" };
+        for (x, style, reference) in [(0, 1, "T1"), (60, 2, iec), (120, 1, "T2")] {
             let placed = editor.place_model(&placement(item, 1, style)?, Point::new(x, 10))?;
             assert_eq!(
                 placed.parts.last().ok_or("missing power switch")?.label,

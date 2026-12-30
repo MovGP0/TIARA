@@ -1,6 +1,6 @@
 //! Two-terminal behavior binding. A model can be shared across devices and
 //! simulations. Each Newton loop owns its own trial voltages and stamps.
-use crate::{Circuit, Complex64 as C, Element, Error, NoiseKind, Tolerances, matrix::Matrix};
+use crate::{Circuit, Complex64 as C, Element, Error, NoiseKind, Tolerances, matrix::StampTarget};
 
 /// User-defined two-terminal current law.
 ///
@@ -81,7 +81,7 @@ pub struct Stamp {
 }
 
 impl Stamp {
-    pub(crate) fn load(&self, matrix: &mut Matrix, p: usize, n: usize) {
+    pub(crate) fn load(&self, matrix: &mut dyn StampTarget, p: usize, n: usize) {
         matrix.transconductance(p, n, p, n, self.admittance);
         matrix.source(p, C::from(-self.offset));
         matrix.source(n, C::from(self.offset));

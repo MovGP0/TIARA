@@ -1,4 +1,4 @@
-use crate::matrix::Matrix;
+use crate::matrix::{Matrix, StampTarget};
 use crate::{Circuit, Complex64 as C, Device, Element, Error, Point, Sweep};
 use std::collections::BTreeMap;
 use std::f64::consts::TAU;
@@ -42,7 +42,7 @@ struct Drive<'a> {
     switches: Option<&'a crate::SwitchStates>,
     // A crossing probe solves only the accepted topology, even if the
     // controls would change it. Report that fact before touching history.
-    crossing: Option<&'a std::cell::Cell<bool>>,
+    crossing: Option<&'a std::sync::atomic::AtomicBool>,
     diffusion: BTreeMap<&'a str, crate::rlgc::diffusion::Incident>,
     dispersion: BTreeMap<&'a str, crate::rlgc::dispersive::Incident>,
     waves: BTreeMap<&'a str, [f64; 2]>,
@@ -324,7 +324,7 @@ impl<'a> Circuit<'a> {
     // branch. Match the sign conventions of each Biasing and Frequency load.
     fn stamp(
         &self,
-        m: &mut Matrix,
+        m: &mut dyn StampTarget,
         device: &Device<'a>,
         drive: &Drive<'_>,
         stamps: &nonlinear::Stamps<'_>,

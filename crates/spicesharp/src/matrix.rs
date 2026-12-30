@@ -38,8 +38,10 @@ impl Matrix {
             size,
         })
     }
+}
 
-    pub fn add(&mut self, row: usize, col: usize, value: C) {
+impl StampTarget for Matrix {
+    fn add(&mut self, row: usize, col: usize, value: C) {
         if row != 0 && col != 0 {
             match &mut self.storage {
                 Storage::Dense(rows) => rows[row][col] += value,
@@ -48,24 +50,33 @@ impl Matrix {
         }
     }
 
-    pub fn source(&mut self, row: usize, value: C) {
+    fn source(&mut self, row: usize, value: C) {
         self.add(row, self.size, value);
     }
+}
 
-    pub fn branch(&mut self, p: usize, n: usize, b: usize) {
+/// Devices only contribute coefficients. A worker can record the same
+/// additions privately without access to the shared matrix or its solver.
+pub trait StampTarget {
+    fn add(&mut self, row: usize, col: usize, value: C);
+    fn source(&mut self, row: usize, value: C);
+
+    fn branch(&mut self, p: usize, n: usize, b: usize) {
         self.add(p, b, C::ONE);
         self.add(n, b, -C::ONE);
         self.add(b, p, C::ONE);
         self.add(b, n, -C::ONE);
     }
 
-    pub fn transconductance(&mut self, p: usize, n: usize, a: usize, b: usize, gain: C) {
+    fn transconductance(&mut self, p: usize, n: usize, a: usize, b: usize, gain: C) {
         self.add(p, a, gain);
         self.add(p, b, -gain);
         self.add(n, a, -gain);
         self.add(n, b, gain);
     }
+}
 
+impl Matrix {
     // Differential output sensitivity. Solve Aᵀz=e_p−e_n so the response to
     // any complex excitation b is zᵀb. No complex conjugation is needed.
     pub fn adjoint(

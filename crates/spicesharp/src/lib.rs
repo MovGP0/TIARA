@@ -73,6 +73,7 @@ pub const MAX_DENSE_UNKNOWNS: usize = 2048;
 pub const MAX_SPARSE_UNKNOWNS: usize = 65_536;
 
 mod matrix;
+mod parallel;
 pub use matrix::{MatrixExecution, SparseStats};
 mod sweep;
 mod switch;
@@ -241,6 +242,7 @@ pub struct Circuit<'a> {
     tolerances: Tolerances,
     pivoting: Pivoting,
     matrix_execution: Option<MatrixExecution>,
+    groups: parallel::Groups<'a>,
     iteration_limit: u32,
     devices: Vec<Device<'a>>,
     line_inputs: BTreeMap<&'a str, [f64; 2]>,
@@ -435,6 +437,7 @@ impl<'a> Circuit<'a> {
             tolerances: Tolerances::default(),
             pivoting: Pivoting::default(),
             matrix_execution: matrix::use_sparse(labels.len()).then(|| MatrixExecution::new(false)),
+            groups: parallel::Groups::default(),
             iteration_limit: 150,
             dispersion: Binding::new(&devices),
             devices,

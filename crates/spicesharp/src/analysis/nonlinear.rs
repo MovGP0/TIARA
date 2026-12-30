@@ -1,6 +1,6 @@
 //! Newton iteration at the junction voltages. Diodes eliminate series
 //! resistance analytically, transistors use private junction nodes.
-use super::{BTreeMap, C, Circuit, Drive, Element, Error, Matrix};
+use super::{BTreeMap, C, Circuit, Drive, Element, Error, Matrix, StampTarget};
 use crate::{DiodeModel, behavior};
 mod shared;
 
@@ -14,6 +14,50 @@ pub(super) struct Stamps<'a> {
     pub bipolar: BTreeMap<&'a str, super::bipolar::Stamp>,
 }
 impl<'a> Stamps<'a> {
+    fn load_models(
+        &mut self,
+        circuit: &Circuit<'a>,
+        drive: &Drive<'_>,
+        custom: &[behavior::Bias<'a>],
+        mos: &[super::mos1::Bias<'a, '_>],
+        fets: &[super::jfet::Bias<'a, '_>],
+    ) -> Result<(), Error> {
+        let groups = &circuit.groups;
+        let hz = drive.ac.then_some(drive.s.im / super::TAU);
+        groups.collect(&mut self.custom, custom.iter().map(|m| (m.name, m)), |m| {
+            m.stamp(hz)
+        })?;
+        groups.collect(&mut self.mos1, mos.iter().map(|m| (m.name, m)), |m| {
+            m.stamp(drive)
+        })?;
+        groups.collect(&mut self.jfet, fets.iter().map(|m| (m.name, m)), |m| {
+            m.stamp(drive)
+        })
+    }
+
+    fn update_models(
+        &self,
+        circuit: &Circuit<'a>,
+        drive: &Drive<'_>,
+        x: &[C],
+        custom: &mut [behavior::Bias<'a>],
+        mos: &mut [super::mos1::Bias<'a, '_>],
+        fets: &mut [super::jfet::Bias<'a, '_>],
+    ) -> Result<Option<&'a str>, Error> {
+        let groups = &circuit.groups;
+        let tol = &circuit.tolerances;
+        let custom = groups.converge(custom.iter_mut().map(|m| (m.name, m)), |m| {
+            m.update(x, &self.custom[m.name], tol)
+        })?;
+        let mos = groups.converge(mos.iter_mut().map(|m| (m.name, m)), |m| {
+            m.update(drive, x, &self.mos1, tol)
+        })?;
+        let fets = groups.converge(fets.iter_mut().map(|m| (m.name, m)), |m| {
+            m.update(drive, x, &self.jfet, tol)
+        })?;
+        Ok(fets.or(mos).or(custom))
+    }
+
     fn update_bipolars(
         &mut self,
         transistors: &[(&'a str, [usize; 5], super::bipolar::Context<'_>)],
@@ -44,7 +88,7 @@ impl<'a> Stamps<'a> {
 
     pub(super) fn load_diode(
         &self,
-        matrix: &mut Matrix,
+        matrix: &mut dyn StampTarget,
         device: &crate::Device<'_>,
         model: DiodeModel,
         drive: &Drive<'_>,
@@ -216,15 +260,16 @@ impl<'a> Circuit<'a> {
         stamps: &Stamps<'_>,
     ) -> Result<Vec<C>, Error> {
         let mut matrix = constraints.matrix(stamps)?;
-        for d in &self.devices {
+        self.load_devices(&mut matrix, |target, d| {
             if let Some(rule) = constraints.diffusion.get(d.name) {
-                rule.load(&mut matrix, d.p, d.n, drive.extra_branches[d.name]);
+                rule.load(target, d.p, d.n, drive.extra_branches[d.name]);
             } else if !constraints.parallel.contains(d.name)
                 || !matches!(d.element, Element::Capacitor(_) | Element::Diode(_))
             {
-                self.stamp(&mut matrix, d, drive, stamps, switches)?;
+                self.stamp(target, d, drive, stamps, switches)?;
             }
-        }
+            Ok(())
+        })?;
         self.stamp_mutual(&mut matrix, drive);
         constraints.load_parallel(&mut matrix, self, drive, stamps)?;
         matrix.solve(
@@ -280,57 +325,49 @@ impl<'a> Circuit<'a> {
         let mut last = "";
         for _ in 0..self.iteration_limit {
             let mut stamps = Stamps::default();
-            for model in &custom {
-                let hz = drive.ac.then_some(drive.s.im / super::TAU);
-                stamps.custom.insert(model.name, model.stamp(hz)?);
-            }
-            for m in &mos {
-                stamps.mos1.insert(m.name, m.stamp(drive)?);
-            }
-            for fet in &fets {
-                stamps.jfet.insert(fet.name, fet.stamp(drive)?);
-            }
-            for (&(name, _, ctx), &v) in transistors.iter().zip(&biases) {
-                stamps
-                    .bipolar
-                    .insert(name, super::bipolar::Stamp::new(ctx, v)?);
-            }
-            constraints.load_junctions(drive, &junctions, &bias, base_rows, &mut stamps)?;
+            stamps.load_models(self, drive, &custom, &mos, &fets)?;
+            self.groups.collect(
+                &mut stamps.bipolar,
+                transistors
+                    .iter()
+                    .zip(&biases)
+                    .map(|(&(name, _, ctx), &v)| (name, (ctx, v))),
+                |(ctx, v)| super::bipolar::Stamp::new(ctx, v),
+            )?;
+            constraints.load_junctions(
+                &self.groups,
+                drive,
+                &junctions,
+                &bias,
+                base_rows,
+                &mut stamps,
+            )?;
             let x = self.constrained_solution(drive, switches, &constraints, &stamps)?;
             if drive.ac || linear {
                 return Ok((x, stamps));
             }
-            let mut failed = None;
             let tol = &self.tolerances;
-            for model in &mut custom {
-                if !model.update(&x, &stamps.custom[model.name], tol)? {
-                    failed = Some(model.name);
-                }
-            }
-            for m in &mut mos {
-                if !m.update(drive, &x, &stamps.mos1, tol)? {
-                    failed = Some(m.name);
-                }
-            }
-            for fet in &mut fets {
-                if !fet.update(drive, &x, &stamps.jfet, tol)? {
-                    failed = Some(fet.name);
-                }
-            }
+            let mut failed =
+                stamps.update_models(self, drive, &x, &mut custom, &mut mos, &mut fets)?;
             failed = stamps
                 .update_bipolars(&transistors, &mut biases, &x, tol, &constraints.parallel)?
                 .or(failed);
-            for ((d, model), v) in junctions.iter().zip(&mut bias) {
-                let terminal = x[d.p] - x[d.n];
-                let stamp = &stamps.diodes[d.name];
-                let estimated = stamp.solved_current(&x, terminal);
-                let (next, done) =
-                    stamp.update(model, (terminal.re, estimated.re), drive, d.name, tol)?;
-                *v = next;
-                if !done {
-                    failed = Some(d.name);
-                }
-            }
+            let diodes = junctions
+                .iter()
+                .zip(&mut bias)
+                .map(|(&(d, model), v)| (d.name, (d, model, v)));
+            failed = self
+                .groups
+                .converge(diodes, |(d, model, v)| {
+                    let terminal = x[d.p] - x[d.n];
+                    let stamp = &stamps.diodes[d.name];
+                    let estimated = stamp.solved_current(&x, terminal);
+                    let (next, done) =
+                        stamp.update(model, (terminal.re, estimated.re), drive, d.name, tol)?;
+                    *v = next;
+                    Ok(done)
+                })?
+                .or(failed);
             let Some(name) = failed.or_else(|| constraints.parallel.unsettled(&stamps, &x)) else {
                 constraints.currents(&x, &mut stamps)?;
                 return Ok((x, stamps));
@@ -484,6 +521,7 @@ impl<'s, 'a> Constraints<'s, 'a> {
 
     fn load_junctions<'c: 'a>(
         &mut self,
+        groups: &crate::parallel::Groups<'_>,
         drive: &Drive<'_>,
         junctions: &[(&crate::Device<'c>, &DiodeModel)],
         bias: &[f64],
@@ -493,16 +531,21 @@ impl<'s, 'a> Constraints<'s, 'a> {
         if self.labels.len() > base_rows {
             self.labels.to_mut().truncate(base_rows);
         }
-        for ((d, model), &v) in junctions.iter().zip(bias) {
-            let mut stamp = Stamp::new(model, v, drive, d.name)?;
-            // Use the impedance form for stiff storage companions.
-            if drive.s.re > 0. && model.stores_charge() && stamp.conductance > 1. {
-                stamp.row = Some(self.labels.len());
-                self.labels.to_mut().push(d.name);
-            }
-            stamps.diodes.insert(d.name, stamp);
-        }
-        Ok(())
+        groups.evaluate(
+            junctions
+                .iter()
+                .zip(bias)
+                .map(|(&(d, model), &v)| (d.name, (d.name, model, v))),
+            |(name, model, v)| Ok((model.stores_charge(), Stamp::new(model, v, drive, name)?)),
+            |name, (stores_charge, mut stamp)| {
+                // Allocate stiff companion branch rows in circuit order.
+                if drive.s.re > 0. && stores_charge && stamp.conductance > 1. {
+                    stamp.row = Some(self.labels.len());
+                    self.labels.to_mut().push(name);
+                }
+                stamps.diodes.insert(name, stamp);
+            },
+        )
     }
 
     fn matrix(&self, stamps: &Stamps<'_>) -> Result<Matrix, Error> {

@@ -1,5 +1,6 @@
 //! Independent equations for sparse ordering, fill and transpose solves.
 use super::{C, Error, Matrix, MatrixExecution, Pivoting};
+use crate::matrix::StampTarget;
 
 const N: usize = 1024;
 const NAMES: &[&str] = &["node"; N + 1];

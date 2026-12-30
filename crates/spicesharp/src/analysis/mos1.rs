@@ -1,6 +1,6 @@
 //! Four-terminal Level 1 companion. Use the same oriented branch list
 //! for matrix assembly, displacement history and terminal currents.
-use super::{BTreeMap, C, Circuit, Drive, Element, Error, Matrix};
+use super::{BTreeMap, C, Circuit, Drive, Element, Error, StampTarget};
 use crate::{
     DiodeModel, Mos1Model,
     mos1::{Storage, junction},
@@ -347,7 +347,7 @@ impl Stamp {
         }
         Ok(state)
     }
-    pub fn load(&self, matrix: &mut Matrix, drain: usize, source: usize) {
+    pub fn load(&self, matrix: &mut dyn StampTarget, drain: usize, source: usize) {
         let [inner_drain, gate, inner_source, body] = self.nodes;
         for ((p, n), resistance) in [(drain, inner_drain), (source, inner_source)]
             .into_iter()

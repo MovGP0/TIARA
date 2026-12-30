@@ -1,7 +1,7 @@
 //! Voltage constraints at a zero-time edge. If a junction closes an
 //! existing path, differentiate that path's KVL equation to determine
 //! the displacement current instead of stamping a dependent voltage row.
-use super::{BTreeMap, C, Device, Drive, Element, Error, Matrix, jfet, mos1};
+use super::{BTreeMap, C, Device, Drive, Element, Error, StampTarget, jfet, mos1};
 
 pub(super) struct Edge<'a> {
     pub mos: &'a BTreeMap<&'a str, mos1::State>,
@@ -34,7 +34,7 @@ pub(super) struct CurrentRule {
 }
 
 impl CurrentRule {
-    pub fn load(&self, matrix: &mut Matrix, p: usize, n: usize, row: usize) {
+    pub fn load(&self, matrix: &mut dyn StampTarget, p: usize, n: usize, row: usize) {
         matrix.add(p, row, C::ONE);
         matrix.add(n, row, -C::ONE);
         for &(col, value) in &self.terms {

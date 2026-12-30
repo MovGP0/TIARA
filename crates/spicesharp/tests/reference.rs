@@ -172,12 +172,13 @@ fn compare_with_spicesharp() -> Result<(), Box<dyn std::error::Error>> {
         lifecycle_samples,
         ladder_samples,
         nested_samples,
+        grouped_samples,
     ] {
         for row in samples()? {
             check(row, None)?;
         }
     }
-    assert_eq!(checked, 2878);
+    assert_eq!(checked, 2902);
     assert_eq!(lines.next(), None);
     Ok(())
 }
@@ -308,6 +309,69 @@ fn nested_samples() -> Result<Vec<[f64; 5]>, Error> {
 #[test]
 fn nested_dividers_keep_distinct_taps_and_sensor_currents() -> Result<(), Error> {
     assert_eq!(nested_samples()?.len(), 11);
+    Ok(())
+}
+
+// Both sources report current entering their positive terminal.
+fn group_row(axis: f64, input: f64, tap: f64, point: &Point<'_, f64>) -> Result<[f64; 5], Error> {
+    let v = point.voltage("in")?;
+    let out = point.voltage("tap")?;
+    let i1 = point.current("V1")?;
+    let i2 = point.current("V2")?;
+    close(v, input);
+    close(out, tap);
+    close(i1, (tap - input) / 1000.);
+    close(i2, (tap - 1.) / 2000.);
+    Ok([axis, v, out, i1, i2])
+}
+
+fn grouped_samples() -> Result<Vec<[f64; 5]>, Error> {
+    const DT: f64 = 1. / 4096.;
+    let circuit = Circuit::new([
+        ("V1", "in", "0", Voltage(0.)),
+        ("V2", "ref", "0", Voltage(1.)),
+        ("R1", "in", "tap", Resistor(1000.)),
+        ("R2", "ref", "tap", Resistor(2000.)),
+        ("R3", "tap", "0", Resistor(2000.)),
+        ("C1", "tap", "0", Capacitor(1e-6)),
+        ("C2", "tap", "0", Capacitor(2e-6)),
+    ])?
+    .with_parallel_group("PC1", ["R1", "R2", "R3", "C1", "C2"], 2)?;
+    let mut rows = vec![];
+    // KCL at the tap gives 2 mS * Vtap = Vin / 1 kΩ + 1 V / 2 kΩ.
+    for sample in circuit.dc("V1", Sweep::linear(-2., 2., 1.)?)? {
+        let (input, p) = sample?;
+        rows.push(group_row(input, input, input.mul_add(0.5, 0.25), &p)?);
+    }
+    for hz in [10., 100., 1000.] {
+        let point = circuit.ac(hz, &[("V1", C::ONE)])?;
+        let v = point.voltage("tap")?;
+        let i = point.current("V1")?;
+        let tap = C::ONE / C::new(2., std::f64::consts::TAU * hz * 0.003);
+        close((v - tap).norm(), 0.);
+        close((i - (tap - C::ONE) / 1000.).norm(), 0.);
+        rows.push([hz, v.re, v.im, i.re, i.im]);
+    }
+    // The two capacitors share a voltage and inject separate history currents.
+    let mut run = circuit.transient(spicesharp::Integration::BackwardEuler)?;
+    let mut previous = 0.25;
+    let g = 3e-6 / DT;
+    for k in 1..=16 {
+        let t = f64::from(k) * DT;
+        let input = (std::f64::consts::TAU * 256. * t).sin();
+        let p = run.step(t, &[("V1", input)])?;
+        let tap = g.mul_add(previous, input / 1000. + 1. / 2000.) / (g + 0.002);
+        rows.push(group_row(t, input, tap, &p)?);
+        close(p.current("C1")?, 1e-6 * (tap - previous) / DT);
+        close(p.current("C2")?, 2e-6 * (tap - previous) / DT);
+        previous = tap;
+    }
+    Ok(rows)
+}
+
+#[test]
+fn parallel_group_combines_tap_admittances_and_history_currents() -> Result<(), Error> {
+    assert_eq!(grouped_samples()?.len(), 24);
     Ok(())
 }
 

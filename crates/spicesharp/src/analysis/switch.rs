@@ -37,7 +37,10 @@ impl<'a> Circuit<'a> {
         }
         if let Some(crossing) = drive.crossing {
             let (x, mut stamps) = self.iterate_fixed(drive, accepted)?;
-            crossing.set(!self.changes(&x, accepted, accepted)?.is_empty());
+            crossing.store(
+                !self.changes(&x, accepted, accepted)?.is_empty(),
+                std::sync::atomic::Ordering::Relaxed,
+            );
             stamps.switches.clone_from(accepted);
             return Ok((x, stamps));
         }

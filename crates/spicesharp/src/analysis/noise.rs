@@ -231,25 +231,34 @@ impl<'a> NoiseAnalysis<'_, 'a> {
         c.check_topology(&drive)?;
         let mut matrix = Matrix::new(c.labels.len())?;
         let mut stamps = nonlinear::Stamps::default();
-        for (&name, bias) in &self.custom {
-            stamps.custom.insert(name, bias.stamp(Some(omega / TAU))?);
-        }
-        for (&name, transistor) in &self.bipolars {
-            stamps.bipolar.insert(name, transistor.stamp(drive.s)?);
-        }
-        for (&name, fet) in &self.jfets {
-            stamps.jfet.insert(name, fet.bias.stamp(&drive)?);
-        }
-        for (&name, fet) in &self.mosfets {
-            stamps.mos1.insert(name, fet.bias.stamp(&drive)?);
-        }
-        for d in &c.devices {
+        c.groups.collect(
+            &mut stamps.custom,
+            self.custom.iter().map(|(&n, m)| (n, m)),
+            |m| m.stamp(Some(omega / TAU)),
+        )?;
+        c.groups.collect(
+            &mut stamps.bipolar,
+            self.bipolars.iter().map(|(&n, m)| (n, m)),
+            |m| m.stamp(drive.s),
+        )?;
+        c.groups.collect(
+            &mut stamps.jfet,
+            self.jfets.iter().map(|(&n, m)| (n, m)),
+            |m| m.bias.stamp(&drive),
+        )?;
+        c.groups.collect(
+            &mut stamps.mos1,
+            self.mosfets.iter().map(|(&n, m)| (n, m)),
+            |m| m.bias.stamp(&drive),
+        )?;
+        c.load_devices(&mut matrix, |target, d| {
             if let Some(diode) = self.diodes.get(d.name) {
-                matrix.transconductance(d.p, d.n, d.p, d.n, diode.terminal(omega).0);
+                target.transconductance(d.p, d.n, d.p, d.n, diode.terminal(omega).0);
             } else {
-                c.stamp(&mut matrix, d, &drive, &stamps, &self.switches)?;
+                c.stamp(target, d, &drive, &stamps, &self.switches)?;
             }
-        }
+            Ok(())
+        })?;
         c.stamp_mutual(&mut matrix, &drive);
         let [positive, negative] = self.output;
         matrix.adjoint(

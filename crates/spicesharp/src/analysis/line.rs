@@ -1,6 +1,6 @@
 //! Independent port currents, positive into the line. The two wave
 //! equations remain finite at DC and integer half wavelengths.
-use super::{C, Circuit, Device, Drive, Element, Matrix, nonlinear::Stamps};
+use super::{C, Circuit, Device, Drive, Element, StampTarget, nonlinear::Stamps};
 use crate::TransmissionLine;
 
 fn propagation(angle: f64) -> C {
@@ -65,7 +65,7 @@ impl<'a> Circuit<'a> {
 
     pub(super) fn stamp_distributed(
         &self,
-        m: &mut Matrix,
+        m: &mut dyn StampTarget,
         device: &Device<'_>,
         far: [&str; 2],
         model: crate::Rlgc,
@@ -136,7 +136,7 @@ impl<'a> Circuit<'a> {
 
     pub(super) fn stamp_line(
         &self,
-        m: &mut Matrix,
+        m: &mut dyn StampTarget,
         d: &Device<'_>,
         line: TransmissionLine<'_>,
         gain: f64,

@@ -112,7 +112,7 @@ impl Line {
     }
 }
 
-use crate::{Circuit, Complex64 as C, GEAR_HISTORY, GearStep, matrix::Matrix};
+use crate::{Circuit, Complex64 as C, GEAR_HISTORY, GearStep, matrix::StampTarget};
 use std::collections::BTreeMap;
 
 // Keep the last five primitives separately from the compressed kernel
@@ -193,7 +193,7 @@ impl Balance {
     pub(crate) fn stamp(
         &self,
         circuit: &Circuit<'_>,
-        matrix: &mut Matrix,
+        matrix: &mut dyn StampTarget,
         slope: f64,
         capacitance: impl Fn(usize) -> f64,
     ) -> Result<(), Error> {

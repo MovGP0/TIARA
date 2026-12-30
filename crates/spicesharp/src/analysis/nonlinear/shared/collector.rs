@@ -5,6 +5,7 @@
 //! currents, so their split and the voltage slopes are solved together.
 use super::super::Constraints;
 use super::{BTreeMap, C, Circuit, Drive, Element, Error, Matrix, Stamps, Storage};
+use crate::matrix::StampTarget;
 
 #[derive(Default)]
 pub(super) struct Rate {

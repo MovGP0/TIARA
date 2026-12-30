@@ -9,6 +9,7 @@ description = "Rust port of SpiceSharp for programmatic circuit simulation"
 
 [dependencies]
 num-complex.workspace = true
+rayon.workspace = true
 
 [lints]
 workspace = true

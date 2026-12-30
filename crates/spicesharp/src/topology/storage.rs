@@ -3,6 +3,7 @@
 //! constraints first. On the remaining graph dQ = C(V) dV, so the
 //! weighted node equations are KCL for those branch fractions.
 use super::{Element, Groups};
+use crate::matrix::StampTarget;
 use crate::{Circuit, Complex64 as C, Error, Pivoting, matrix::Matrix};
 use std::borrow::Cow;
 use std::collections::BTreeMap;

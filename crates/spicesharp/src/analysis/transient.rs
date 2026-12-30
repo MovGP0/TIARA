@@ -237,10 +237,13 @@ impl<'a> Circuit<'a> {
         steps: &[(&str, Mos1Step)],
         bipolars: &[(&str, BipolarStep)],
     ) -> Result<(TrialPoint<'a>, bool), Error> {
-        let crossed = std::cell::Cell::new(false);
+        let crossed = std::sync::atomic::AtomicBool::new(false);
         let mut drive = self.trial_drive(elapsed, slope, offsets, steps, bipolars)?;
         drive.crossing = Some(&crossed);
-        Ok((self.trial(&drive)?, crossed.get()))
+        Ok((
+            self.trial(&drive)?,
+            crossed.load(std::sync::atomic::Ordering::Relaxed),
+        ))
     }
 
     fn trial_drive<'d>(
@@ -1273,7 +1276,7 @@ impl<'a> Transient<'_, 'a> {
         let mut storage = BTreeMap::new();
         let mut gates = BTreeMap::new();
         let mut states = BTreeMap::new();
-        let crossed = std::cell::Cell::new(false);
+        let crossed = std::sync::atomic::AtomicBool::new(false);
         let solution = self.circuit.solve_with_state(
             &Drive {
                 switches: Some(&self.switches),
@@ -1308,7 +1311,7 @@ impl<'a> Transient<'_, 'a> {
             &mut storage,
             &mut gates,
         )?;
-        if crossed.get() && mode != StepMode::LeftLimit {
+        if crossed.load(std::sync::atomic::Ordering::Relaxed) && mode != StepMode::LeftLimit {
             return Ok(None);
         }
         let point = Circuit::real(solution);

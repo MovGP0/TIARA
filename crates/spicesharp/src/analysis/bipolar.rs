@@ -1,6 +1,6 @@
 //! Collector and base rows relative to the emitter, plus the external
 //! base and substrate branches to the internal collector.
-use super::{C, Error, Matrix};
+use super::{C, Error, StampTarget};
 use crate::{BipolarModel, DiodeModel, bipolar::Binding};
 
 /// Accepted bipolar charge, intrinsic bias and delayed transport history.
@@ -273,7 +273,7 @@ impl Stamp {
         self.forward_hold.as_ref().map(|h| (h.coupling, h.rhs))
     }
 
-    pub fn load(&self, matrix: &mut Matrix, external: [usize; 4], internal: [usize; 3]) {
+    pub fn load(&self, matrix: &mut dyn StampTarget, external: [usize; 4], internal: [usize; 3]) {
         for ((p, n), r) in external.into_iter().zip(internal).zip(self.series) {
             if p != n {
                 matrix.transconductance(p, n, p, n, r.recip().into());

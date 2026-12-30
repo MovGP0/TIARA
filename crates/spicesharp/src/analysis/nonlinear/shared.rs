@@ -2,6 +2,7 @@
 //! One voltage equation conserves that sum. A common scaled dV/dt
 //! unknown determines each finite branch current by the chain rule.
 use super::{BTreeMap, C, Circuit, Drive, Element, Error, Hold, Matrix, Stamps, Terminal};
+use crate::matrix::StampTarget;
 use std::borrow::Cow;
 use std::collections::BTreeSet;
 

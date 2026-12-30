@@ -26,6 +26,7 @@ struct Scope<'a> {
     nodes: BTreeMap<&'a str, String>,
     components: BTreeMap<&'a str, usize>,
     children: BTreeMap<&'a str, usize>,
+    range: std::ops::Range<usize>,
 }
 
 impl<'a> Scope<'a> {
@@ -36,6 +37,7 @@ impl<'a> Scope<'a> {
             nodes: BTreeMap::from([("0", String::from("0"))]),
             components: BTreeMap::new(),
             children: BTreeMap::new(),
+            range: 0..0,
         }
     }
 
@@ -107,6 +109,7 @@ impl<'a> Expanded<'a> {
             scope.register(pin)?;
         }
         let index = self.scopes.len();
+        let start = self.parts.len();
         self.scopes.push(scope);
         let mut names = BTreeSet::new();
         for &(name, ref entity) in def.entities.iter() {
@@ -144,6 +147,7 @@ impl<'a> Expanded<'a> {
                 }
             }
         }
+        self.scopes[index].range = start..self.parts.len();
         Ok(index)
     }
 
@@ -184,6 +188,19 @@ impl<'a> Expanded<'a> {
     /// The path must identify a primitive or custom device.
     pub fn component(&self, path: &[&str]) -> Result<&str, Error> {
         Ok(&self.part(path)?.name)
+    }
+
+    /// Names of all primitives in this instance and its descendants in
+    /// circuit order. Pass them to [`Circuit::with_parallel_group`].
+    ///
+    /// # Errors
+    /// Returns an error if the instance path does not exist.
+    pub fn components(&self, path: &[&str]) -> Result<Vec<&str>, Error> {
+        let scope = self.scope(path)?;
+        Ok(self.parts[scope.range.clone()]
+            .iter()
+            .map(|p| p.name.as_str())
+            .collect())
     }
 
     /// Resolved instance settings. An empty path selects the root.

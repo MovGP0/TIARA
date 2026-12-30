@@ -54,6 +54,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Circuit binding and validation | [Topology checks](tests/linear.rs) exercise duplicate names, missing ground, floating islands and voltage loops. | Biased circuits require DC paths. At nonzero frequency a linear circuit with zero DC drives can use the dynamic topology even if its DC solution is nonunique. |
 | Subcircuits and parameters | [Hierarchy tests](tests/hierarchy.rs) cover pin maps, scoped controls, nested parameter overrides and transient history. [Typed parameter tests](tests/parameters.rs) check defaults, aliases and explicit assignments. | Nested definitions share one solver. Each instance has its own local nodes and model bindings. |
 | Custom models | [Behavior tests](tests/behavior.rs) check nonlinear operating points, complex admittance, transient steps, noise and invalid device responses. | A terminal behavior supplies current and slope. Compose multi-pin networks with definitions and use native charge-storage devices for transient history. |
+| Parallel groups | [Worker tests](tests/parallel.rs) check concurrent callbacks, deterministic errors, sparse diode loads and shared matrix entries. [Overlapping simulations](tests/concurrent.rs) check parameter isolation, switch hysteresis and rejected steps. | [Parallel loading](#parallel-component-groups) is opt-in. The matrix solver and accepted history updates stay serial within each run. |
 | Algebra | [Series RLC and a 2,048-section RC ladder](tests/reference.rs) check real and complex responses. [A star network](tests/sparse.rs) checks fill and ordering reuse. | [Sparse modified nodal analysis](#sparse-modified-nodal-analysis) supports up to 65,536 unknowns. [Pivoting tests](tests/pivoting.rs) cover optional relative and absolute thresholds via `Circuit::with_pivoting`. |
 | OP and passive elements | [Bias tests](tests/linear.rs) check an open capacitor, shorted inductor and zero-ohm regularization. [Low resistance tests](tests/low_resistance.rs) cover branch currents, sweeps and thermal noise. | Low-resistance leads use a private branch current when they are at most 1 nΩ or over a million times smaller than a neighboring resistor. The output resistance of an ideal current source counts as infinite. Grounded shunts use their conductance when representable. Only a zero-ohm resistor uses the 1 pΩ numerical short. The caller supplies effective component values. The Netlist Editor evaluates local passive temperatures and scale before constructing the circuit. |
 | Independent and controlled sources | [Amplifier tests](tests/reference.rs) check all four controlled source types, forward references, signs and gain. | Current controls require a branch with a current unknown, such as a zero-volt sensor. |
@@ -71,8 +72,8 @@ When the two runtimes disagree, investigate the device equations first.
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Manual sampling or automatic subdivision at source corners, with optional adaptive error control. |
 | Simulation events and samplers | [Lifecycle tests](tests/simulation.rs) cover mask bits, execution order, repeats, reruns, independent sampling and adaptive rejection. | A synchronous Rust callback receives borrowed data. The live comparison checks the event sequence, times and voltages against SpiceSharp 3.2.3. |
 
-Other upstream families outside this implementation include higher MOS levels,
-coupled transmission lines and parallel groups.
+Other upstream families outside this implementation include higher MOS levels
+and coupled transmission lines.
 
 ## Reuse a circuit definition
 
@@ -118,6 +119,34 @@ with the existing sweep, measurement and initial-condition APIs. Names use
 Current controls resolve within the device's own scope, including forward
 references. Expansion accepts up to 64 nested levels and 262,144 entities
 including instances. The numerical solver's own limits still apply.
+
+## Parallel component groups
+
+Select groups when binding a circuit. For example, the following uses both
+divider instances from the example above in one group. The node names and
+current directions stay the same.
+
+```rust
+let members = flat.components(&["A"])?.into_iter().chain(flat.components(&["B"])?);
+let circuit = flat.circuit()?.with_parallel_group("dividers", members, 2)?;
+let point = circuit.op()?;
+```
+
+For a flat circuit, supply an array of device names instead. Group members
+may be interleaved with other devices. Each device can belong to one group.
+Choose a worker limit from 1 through 64. One selects serial execution.
+Groups share one Rayon pool per circuit, sized for the largest requested
+limit and capped by group membership. The default serial path creates no pool.
+
+Workers compute device contributions privately. Each batch contains at most
+2,048 devices. The solver applies additions in circuit order, preserving the
+order of floating-point sums even when several devices share a node. Custom
+callbacks must be thread-safe and repeatable. A failing batch can evaluate
+other devices before reporting the same first error as a serial run.
+
+Each transient run owns its capacitor, switch and trial state. Sharing a
+circuit between runs also shares the pool and any cached matrix ordering.
+For small groups, scheduling and buffering can cost more than serial loading.
 
 ## Bind a custom device
 
@@ -1157,7 +1186,10 @@ material properties at other temperatures or upstream noise calculations.
 | Same ladder, complex output voltage and source current from 1 to 4 Hz | 4 |
 | Nested dividers, private tap voltages and local sensor currents from −2 to +2 V | 5 |
 | Same dividers, complex tap and sensor phasors at 10, 100 and 1,000 Hz per instance | 6 |
-| **Total** | **2,878** |
+| Parallel RC group, DC tap voltage and two source currents from −2 to +2 V | 5 |
+| Same group, complex AC response at 10, 100 and 1,000 Hz | 3 |
+| Same group, backward Euler steps for a 256 Hz sine with two shared capacitors | 16 |
+| **Total** | **2,902** |
 
 The matched bipolar fixtures use zero Gmin in both engines to isolate
 transport and charge. The unadjusted table keeps the package default.
@@ -1175,7 +1207,7 @@ value to reproduce the upstream AC experiment. The solver itself includes
 the resistance derivative. [Terminal tests](tests/bipolar.rs) compare it to
 central differences of DC solutions for both polarities. For 16 reverse-bias
 base admittances, the test verifies the DC derivative and bounds the upstream
-difference by the reverse junction secants. The 2,878 rows count comparisons,
+difference by the reverse junction secants. The 2,902 rows count comparisons,
 including these different predictions.
 
 The second JFET configuration uses internal RD and RS in both runtimes.

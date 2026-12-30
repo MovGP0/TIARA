@@ -1,7 +1,9 @@
 // A reference runner for the upstream NuGet package. No TIARA API is involved.
 using System.Globalization;
 using SpiceSharp;
+using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
+using SpiceSharp.Components.ParallelComponents;
 using SpiceSharp.Simulations;
 using SpiceSharp.Simulations.IntegrationMethods;
 
@@ -550,4 +552,41 @@ foreach (int scenario in new[] { 3, 4 })
             writer.WriteLine($"{response.Frequency:R} {v.Real:R} {v.Imaginary:R} {i.Real:R} {i.Imaginary:R}");
         }
     }
+}
+
+// All five grouped devices share a tap diagonal. The capacitors
+// also share a right-hand-side location during backward Euler steps.
+{
+    static Circuit Grouped(SpiceSharp.Entities.IEntity drive)
+    {
+        var group = new SpiceSharp.Components.Parallel("PC1",
+            new Resistor("R1", "in", "tap", 1000),
+            new Resistor("R2", "ref", "tap", 2000),
+            new Resistor("R3", "tap", "0", 2000),
+            new Capacitor("C1", "tap", "0", 1e-6),
+            new Capacitor("C2", "tap", "0", 2e-6));
+        foreach (var behavior in new[] { typeof(IBiasingBehavior), typeof(IFrequencyBehavior), typeof(ITimeBehavior) })
+            group.SetParameter("workdistributor", new KeyValuePair<Type, IWorkDistributor>(behavior, new TPLWorkDistributor()));
+        return new Circuit(drive, new VoltageSource("V2", "ref", "0", 1.0), group);
+    }
+
+    void WriteGroup(ISimulation sim, double axis) =>
+        writer.WriteLine($"{axis:R} {sim.GetVoltage("in"):R} {sim.GetVoltage("tap"):R} {sim.GetCurrent("V1"):R} {sim.GetCurrent("V2"):R}");
+
+    var network = Grouped(new VoltageSource("V1", "in", "0", 0.0).SetParameter("acmag", 1.0));
+    var bias = new DC("group-dc", "V1", -2.0, 2.0, 1.0);
+    foreach (int _ in bias.Run(network))
+        WriteGroup(bias, bias.GetCurrentSweepValue()[0]);
+    var response = new AC("group-ac", new[] { 10.0, 100.0, 1000.0 });
+    foreach (int _ in response.Run(network, AC.ExportSmallSignal))
+    {
+        var v = response.GetComplexVoltage("tap");
+        var i = response.GetComplexCurrent("V1");
+        writer.WriteLine($"{response.Frequency:R} {v.Real:R} {v.Imaginary:R} {i.Real:R} {i.Imaginary:R}");
+    }
+
+    const double dt = 1.0 / 4096;
+    var run = new Transient("group-step", new FixedEuler { Step = dt, StopTime = 16 * dt });
+    foreach (int _ in run.Run(Grouped(new VoltageSource("V1", "in", "0", new Sine(0, 1, 256))), Transient.ExportTransient))
+        if (run.Time > 0) WriteGroup(run, run.Time);
 }

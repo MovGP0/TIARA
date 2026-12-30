@@ -1,6 +1,6 @@
 //! One gate junction per end of the channel. The gate and channel rows
 //! use intrinsic voltages even when the external pins include RD or RS.
-use super::{BTreeMap, C, Circuit, Drive, Element, Error, Matrix};
+use super::{BTreeMap, C, Circuit, Drive, Element, Error, StampTarget};
 use crate::{DiodeModel, JfetModel};
 
 #[derive(Debug)]
@@ -171,7 +171,7 @@ impl Stamp {
         Ok(state)
     }
 
-    pub fn load(&self, m: &mut Matrix, drain: usize, source: usize) {
+    pub fn load(&self, m: &mut dyn StampTarget, drain: usize, source: usize) {
         let [d, g, s] = self.nodes;
         for ((p, n), r) in [(drain, d), (source, s)].into_iter().zip(self.series) {
             if p != n {

@@ -144,4 +144,8 @@ On 2026-12-30 TIARA updated ten layouts and added thirteen from CERN
 band-pass filters, multipliers, a coupler and power splitters. Changes
 include RF specifications, common ground metallization, enable polarity
 and Last Time Buy notices for MAX4617, MAX4638 and MAX4639.
+On 2026-12-30 TIARA added 18 sensor, isolation, RF and protection layouts
+from CERN 4fd4d5fe. The conventional and DIN EN 60617 views distinguish
+ground domains, supply modes, switching paths, clock edges and open-drain
+outputs. TQP4M9072 is not recommended for new designs.
 See ../README.md for the source revision and attribution.

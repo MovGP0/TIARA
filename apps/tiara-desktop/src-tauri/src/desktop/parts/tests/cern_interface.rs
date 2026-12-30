@@ -1,5 +1,6 @@
 //! Physical contacts of the CERN mixed-signal and power packages.
 mod rf_selectors;
+mod sensing_rf;
 
 use super::{
     Fixture, Item,
@@ -74,6 +75,7 @@ fn check_contacts(model: &str, body: &Drawing, map: &str) -> Result<(), String> 
         };
         let graphic = match shape {
             "k" => "clock",
+            "f" => "clock_low",
             "x" => "inverted",
             "l" if body.style == 1 => "line",
             "l" if kind == "i" => "input_low",
@@ -94,6 +96,7 @@ fn exercise(item: &Item, map: &str, fixture: &Fixture) -> Result<(), String> {
     let model = item.name.as_str();
     let bonds: &[&[&str]] = match model {
         "TPS25982" => &[&["17", "18", "19", "20", "21", "22", "23", "24"]],
+        "TPS26636PWP" => &[&["1", "2", "3"], &["18", "19", "20"]],
         "LTC1562-2" => &[&["14", "16", "17", "4", "7"]],
         _ => &[],
     };
@@ -117,6 +120,8 @@ fn exercise(item: &Item, map: &str, fixture: &Fixture) -> Result<(), String> {
         }
         let count = match model {
             "AD7124-4BCP" => 40,
+            "AS5047P-AT" => 6,
+            "TPSI3052-Q1" => 1,
             "LTC2377IDE-20" | "LTC2377IDE-20 [alt]" => 2,
             _ => 0,
         };

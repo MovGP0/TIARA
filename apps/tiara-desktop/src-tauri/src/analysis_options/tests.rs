@@ -447,6 +447,40 @@ fn invalid_percent_keeps_the_dialog_and_corrected_accept_keeps_symmetric_prefere
 }
 
 #[test]
+fn legacy_digital_timing_changes_only_after_accept() {
+    let mut state = AnalysisOptionsState::default();
+    assert!(!state.old_digital_engine());
+    let session = open(&mut state).session;
+    let toggle: Message =
+        serde_json::from_str(r#"{"type":"oldDigitalEngineToggled","value":true}"#).unwrap();
+    let draft = change(&mut state, &session, toggle.clone());
+    assert!(draft.options.digital.old_digital_engine);
+    assert!(!draft.options.digital.generate_synthesizable_code);
+    assert!(!state.old_digital_engine());
+    assert!(!accept(&mut state, &session, "50%%").committed);
+    assert!(!state.old_digital_engine());
+    state
+        .handle(AnalysisOptionsAction::Cancel { session }, false)
+        .unwrap();
+    let info = open(&mut state);
+    assert!(!info.options.digital.old_digital_engine);
+    change(&mut state, &info.session, toggle);
+    assert!(accept(&mut state, &info.session, "50").committed);
+    assert!(state.old_digital_engine());
+    let mut state = AnalysisOptionsState::new(state.preferences.clone());
+    assert!(state.old_digital_engine());
+    let info = open(&mut state);
+    assert!(info.options.digital.old_digital_engine);
+    change(
+        &mut state,
+        &info.session,
+        Message::OldDigitalEngineToggled(false),
+    );
+    assert!(accept(&mut state, &info.session, "50").committed);
+    assert!(!state.old_digital_engine());
+}
+
+#[test]
 fn matrix_compilation_applies_only_after_accept_and_survives_reload() {
     let mut state = AnalysisOptionsState::default();
     assert!(state.matrix_compilation());

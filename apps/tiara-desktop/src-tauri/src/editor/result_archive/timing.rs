@@ -16,6 +16,8 @@ use tiara_simulation::digital_solver::timing::{self, TimingResult};
 use super::{AnalysisRun, Editor, PreparedResultArchive, project_pages};
 use crate::ComponentLibrary;
 
+mod route;
+
 #[cfg(test)]
 mod tests;
 

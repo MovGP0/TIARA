@@ -7,13 +7,14 @@ import { HdlDebugger } from "./hdl-debugger/HdlDebugger";
 interface Props
 {
   initialEnd: string;
+  owner: string;
   debugOwner?: string;
   helpAvailable: boolean;
   onClose: () => void;
   onResult: (status: AnalysisStatus) => void;
 }
 
-export function DigitalTimingDialog({ initialEnd, debugOwner, helpAvailable, onClose, onResult }: Props)
+export function DigitalTimingDialog({ initialEnd, owner, debugOwner, helpAvailable, onClose, onResult }: Props)
 {
   const [end, setEnd] = useState(initialEnd);
   const [ideal, setIdeal] = useState(false);
@@ -30,7 +31,7 @@ export function DigitalTimingDialog({ initialEnd, debugOwner, helpAvailable, onC
         const run = await bridge.debugHdl(debugOwner, end.trim(), ideal);
         if (run.trace) setRecording(run);
         else onResult(run.analysis);
-      } else onResult(await bridge.runDigitalTiming(end.trim(), ideal));
+      } else onResult(await bridge.runDigitalTiming(end.trim(), ideal, owner));
     }
     catch (reason) { setError(String(reason)); setBusy(false); }
   }

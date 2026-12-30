@@ -221,6 +221,44 @@ def adder(name, version, tech="", *, fixed_low=False):
     c.save(name)
 
 
+def native_half_adder(revised=False):
+    # A self-contained 0x0108 macro. The 0x023B records deliberately do not
+    # follow the DDB drawing order. The contact names alone identify the nets.
+    inner = Circuit(0x42)
+    inner.gate("86", "Y", "A", "B", label="Sum2" if revised else "Sum", at=(22, 8))
+    inner.gate("08", "C", "A", "B", label="Carry", at=(22, 18))
+    for name in ("Y", "C", "B", "A"):
+        x, y = inner.nets[name][0]
+        pos = (x + (6 if x == 28 else -6), y)
+        inner.records.append(component(0x23B, inner.version, pos, name, b"", 1,
+                                       "port" + name, 0, False, "", 1, ()))
+        inner.nets[name].append(pos)
+    circuit = OBSS + inner.group()
+
+    outer = Circuit(0x42)
+    outer.switch("A", True, (10, 10))
+    outer.switch("B", False, (10, 16))
+    outer.probe("Y", tag=0x661, at=(38, 10))
+    outer.probe("C", tag=0x661, at=(38, 16))
+    # DDB 0x0105 device with one unrotated element and four named contacts.
+    shape = pack("<IBB", 3, 1, 0) + short("Pair") + short("U") + pack("<HII", 0, 0, 1)
+    shape += bytes(40) + pack("<I", 4)
+    origin = (24, 13)
+    for name, x, y in (("A", -6, -3), ("B", -6, 3), ("Y", 6, -3), ("C", 6, 3)):
+        pin = pack("<B16s2xBB", 1, name.encode(), 0x20, 2 if x > 0 else 0)
+        shape += pack("<III", 100, 0x105, 46) + pin + point((x, y)) + bytes(21)
+        outer.nets[name].append((origin[0] + x, origin[1] + y))
+    shape += bytes(4)  # No artwork.
+    macro = short("HalfAdder") + short("Pair") + bytes(12) + pack("<BBH", 1, 1, 0x105)
+    macro += shape + short("") + pack("<ddBI", 41000, 42000 + revised, 1, 0)
+    macro += pack("<I", len(circuit)) + circuit + b"\0"
+    instance = point(origin) * 2 + b"\0" + short("HA") + pack("<BBI", 0, 0, 4)
+    instance += short("testHA") + short("DIP8 (Pair)") + pack("<BHH", 0, 0x108, 0x17)
+    instance += macro + bytes(12) + pack("<I", 1) + bytes(26) + short("") + bytes(6) + short("")
+    outer.records.append(record(0x23A, outer.version, instance))
+    outer.save("native-half-adder-revised" if revised else "native-half-adder")
+
+
 def switches():
     for high in [False, True]:
         c = Circuit(0x46)
@@ -581,6 +619,8 @@ if __name__ == "__main__":
     adder("adder-wide", 0x44)
     adder("adder-low", 0x44, fixed_low=True)
     adder("adder-hc", 0x42, "HC")
+    native_half_adder()
+    native_half_adder(True)
     switches()
     shift(False)
     shift(True)

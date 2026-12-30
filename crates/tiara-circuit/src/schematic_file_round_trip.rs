@@ -151,6 +151,8 @@ fn same_part(expected: &Part, actual: &Part) -> bool {
         && expected.locked == actual.locked
         && expected.catalogue == actual.catalogue
         && expected.native_package_selection() == actual.native_package_selection()
+        && expected.native_macro.as_ref().map(|m| m.edited)
+            == actual.native_macro.as_ref().map(|m| m.edited)
         && expected
             .native_module_name()
             .is_none_or(|name| actual.native_module_name() == Some(name))

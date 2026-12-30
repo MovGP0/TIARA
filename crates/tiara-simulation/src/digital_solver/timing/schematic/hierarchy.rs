@@ -1,7 +1,8 @@
-//! Bind scalar macro ports by their declared terminal, once per instance.
+//! Bind scalar macro ports by declared terminal or verified native name.
 //! Root net numbers stay stable for probes and manual overrides.
 use super::{BTreeMap, BTreeSet, Connections, Document, Id, Part, title};
 use tiara_circuit::macro_interface::Source;
+use tiara_circuit::schematic_file::MACRO_RECORD_TAG;
 
 pub(super) struct Scope<'a> {
     pub document: &'a Document,
@@ -10,30 +11,53 @@ pub(super) struct Scope<'a> {
     pub path: String,
 }
 
-impl<'a> Scope<'a> {
-    fn child(&self, part: &Part, body: &'a Document, next: &mut u32) -> Result<Self, String> {
-        let interface = body
-            .macro_interface()
-            .ok_or("missing declared digital macro interface")?;
-        interface.validate(body)?;
-        if !interface.matches_pins(&part.pins) {
-            return Err("macro pins differ from the declared interface".into());
+// Return the inner terminal ID for each outer pin. Neither the order of
+// records on the sheet nor a package's physical numbering identifies a net.
+fn terminals(parent: &Document, part: &Part) -> Result<Option<Vec<Id>>, String> {
+    if parent.native_component_class(part.id) == Some(MACRO_RECORD_TAG) {
+        return parent.native_macro_ports(part.id).map(Some);
+    }
+    let Some(body) = parent.macro_body(part.id) else {
+        return Ok(None);
+    };
+    let interface = body
+        .macro_interface()
+        .ok_or("missing declared digital macro interface")?;
+    let ports = match &interface.source {
+        Source::Block { ports, .. } | Source::Schematic { ports } => ports,
+        Source::Spice { .. } => return Err("SPICE macros cannot run in digital timing".into()),
+        Source::Vhdl { .. } | Source::Verilog { .. } => return Ok(None),
+    };
+    interface.validate(body)?;
+    if !interface.matches_pins(&part.pins) {
+        return Err("macro pins differ from the declared interface".into());
+    }
+    interface
+        .pins
+        .iter()
+        .map(|pin| {
+            ports
+                .get(pin.terminal)
+                .copied()
+                .ok_or_else(|| "missing macro terminal".into())
+        })
+        .collect::<Result<Vec<_>, _>>()
+        .map(Some)
+}
+
+impl Scope<'_> {
+    fn child(&self, part: &Part, ports: &[Id], next: &mut u32) -> Result<Self, String> {
+        let body = self
+            .document
+            .macro_body(part.id)
+            .ok_or("missing macro sheet")?;
+        if part.pins.len() != ports.len() {
+            return Err("macro terminal count differs from the drawing".into());
         }
-        let ports = match &interface.source {
-            Source::Block { ports, .. } | Source::Schematic { ports } => ports,
-            Source::Spice { .. } => return Err("SPICE macros cannot run in digital timing".into()),
-            Source::Vhdl { .. } | Source::Verilog { .. } => {
-                return Err("An HDL instance has no inner sheet".into());
-            }
-        };
-        let outer = part
-            .pins
-            .iter()
-            .map(|pin| self.connections.net(part, &pin.name))
-            .collect::<Result<Vec<_>, _>>()?;
         let mut connections = Connections::new(body)?;
         let mut mapping = BTreeMap::new();
-        for (port, &external) in ports.iter().zip(interface.in_terminal_order(&outer)?) {
+        for (port, pin) in ports.iter().zip(&part.pins) {
+            let external = self.connections.net(part, &pin.name)?;
             let contact = body
                 .parts()
                 .iter()
@@ -80,15 +104,10 @@ pub(super) fn scopes(document: &Document) -> Result<(Vec<Scope<'_>>, u32), Strin
     while index < scopes.len() {
         let parent = scopes[index].document;
         for part in parent.parts().iter().filter(|part| !part.hidden) {
-            let Some(body) = parent.macro_body(part.id) else {
+            let context = |why: String| format!("{}{}: {why}", scopes[index].path, title(part));
+            let Some(ports) = terminals(parent, part).map_err(context)? else {
                 continue;
             };
-            if body
-                .macro_interface()
-                .is_some_and(|interface| interface.source.is_hdl())
-            {
-                continue;
-            }
             if depths[index] >= 32 || scopes.len() >= 4096 {
                 return Err(format!(
                     "{}{} exceeds the digital hierarchy limit",
@@ -97,8 +116,8 @@ pub(super) fn scopes(document: &Document) -> Result<(Vec<Scope<'_>>, u32), Strin
                 ));
             }
             let child = scopes[index]
-                .child(part, body, &mut next)
-                .map_err(|why| format!("{}{}: {why}", scopes[index].path, title(part)))?;
+                .child(part, &ports, &mut next)
+                .map_err(context)?;
             depths.push(depths[index] + 1);
             scopes.push(child);
         }

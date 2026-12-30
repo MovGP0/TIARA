@@ -3,11 +3,12 @@ import type { AdvancedInfo, AnalysisOptionsAction, AnalysisOptionsInfo } from ".
 import { emptySnapshot } from "../src/types";
 import { mockTauri } from "./fixtures/tauri";
 
-test("Analysis Options stages Max, Dynamic and fixed thread counts and matrix compilation across acceleration changes", async ({ page }) =>
+test("Analysis Options stages legacy digital timing, thread counts and matrix compilation across acceleration changes", async ({ page }) =>
 {
   await mockTauri(page, (document) =>
   {
     let saved: AnalysisOptionsInfo["options"]["performance"] = { acceleration: true, maximumThreads: 0, matrixCompilation: true };
+    let savedLegacy = false;
     const info: AnalysisOptionsInfo = {
       session: "options", options: { numericPrecision: 5, performance: { ...saved },
         digital: { glitchControlEnabled: true }, erc: { applyRules: true, warnUnconnectedPins: true, checkUnconnectedWires: true } },
@@ -26,17 +27,26 @@ test("Analysis Options stages Max, Dynamic and fixed thread counts and matrix co
       if (command === "analysis_options_dialog")
       {
         const request = args.action as AnalysisOptionsAction;
-        if (request.type === "open") { info.options.performance = { ...saved }; }
+        if (request.type === "open")
+        {
+          info.options.performance = { ...saved };
+          info.options.digital.oldDigitalEngine = savedLegacy;
+        }
         else if (request.type === "change" && request.session === info.session)
         {
           const message = request.message;
           if (message.type === "accelerationToggled") { info.options.performance.acceleration = message.value; }
           if (message.type === "maximumThreadsChanged") { info.options.performance.maximumThreads = message.value; }
           if (message.type === "matrixCompilationToggled") { info.options.performance.matrixCompilation = message.value; }
+          if (message.type === "oldDigitalEngineToggled") { info.options.digital.oldDigitalEngine = message.value; }
         }
         else if (request.type === "accept" || request.type === "cancel")
         {
-          if (request.type === "accept") { saved = { ...info.options.performance }; }
+          if (request.type === "accept")
+          {
+            saved = { ...info.options.performance };
+            savedLegacy = info.options.digital.oldDigitalEngine ?? false;
+          }
           return { info: null, committed: request.type === "accept", document: null };
         }
         info.accelerationControlsEnabled = info.options.performance.acceleration;
@@ -52,6 +62,7 @@ test("Analysis Options stages Max, Dynamic and fixed thread counts and matrix co
   const threads = dialog.getByRole("combobox", { name: "Number of threads" });
   const acceleration = dialog.getByRole("checkbox", { name: "Acceleration" });
   const matrix = dialog.getByRole("checkbox", { name: "Matrix compilation" });
+  const legacy = dialog.getByRole("checkbox", { name: "Use legacy digital timing rules" });
   const open = async () =>
   {
     await page.getByRole("menuitem", { name: "Analysis", exact: true }).click();
@@ -63,6 +74,8 @@ test("Analysis Options stages Max, Dynamic and fixed thread counts and matrix co
   await expect(threads).toHaveValue("0");
   await expect(matrix).toBeChecked();
   await expect(matrix).toHaveAccessibleDescription(/TIARA Spice.*External simulators.*digital.*symbolic.*specialized/);
+  await expect(legacy).not.toBeChecked();
+  await expect(legacy).toHaveAccessibleDescription(/Run Last Simulation.*only in legacy mode.*rejects incompatible devices/);
   if (process.env.TIARA_MATRIX_SCREENSHOTS)
   {
     await dialog.getByRole("group", { name: "Performance" }).screenshot({ path: process.env.TIARA_MATRIX_SCREENSHOTS + "/matrix-compilation.png" });
@@ -71,6 +84,8 @@ test("Analysis Options stages Max, Dynamic and fixed thread counts and matrix co
   await acceleration.uncheck();
   await expect(threads).toBeDisabled();
   await expect(matrix).toBeDisabled();
+  await legacy.check();
+  await expect(legacy).toBeChecked();
   await expect(matrix).toBeChecked();
   await expect(threads).toHaveValue("3");
   await acceleration.check();
@@ -82,12 +97,15 @@ test("Analysis Options stages Max, Dynamic and fixed thread counts and matrix co
   await open();
   await expect(threads).toHaveValue("0");
   await expect(matrix).toBeChecked();
+  await expect(legacy).not.toBeChecked();
+  await legacy.check();
   await matrix.uncheck();
   await threads.selectOption({ label: "Dynamic" });
   await dialog.getByRole("button", { name: "OK", exact: true }).click();
   await open();
   await expect(threads).toHaveValue("65535");
   await expect(matrix).not.toBeChecked();
+  await expect(legacy).toBeChecked();
   if (process.env.TIARA_THREAD_SCREENSHOTS)
   {
     await dialog.locator(".analysis-option-groups").screenshot({ path: process.env.TIARA_THREAD_SCREENSHOTS + "/analysis-threads.png" });

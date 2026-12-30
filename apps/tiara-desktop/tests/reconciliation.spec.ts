@@ -11,7 +11,7 @@ async function setup(page: Page, mode: "valid" | "stale" | "native" = "valid")
   {
     const calls: Call[] = [];
     const snapshot = { ...empty, format: mode === "native" ? "tsc" : "tsm", interactiveOwner: "scope:1",
-      documentId: "scope", name: "Sensor board.tsm" };
+      documentId: "scope", name: mode === "native" ? "Sensor board.tsc" : "Sensor board.tsm" };
     const row = (id: number, reference: string, name: string, parts: number): ReconciliationRow =>
       ({ id, reference, name, parts, modifiedMs: Date.UTC(2026, 10, 4, 12), reason: null, recommended: false });
     const current = [row(3, "X1", "Input filter", 5), row(4, "X2", "Amplifier", 7), row(5, "X3", "Output", 4)];
@@ -55,7 +55,7 @@ async function setup(page: Page, mode: "valid" | "stale" | "native" = "valid")
   await page.locator('[data-command-id="Sharing1"]').hover();
   const command = page.locator('[data-command-id="mnReconciliate"]');
   await expect(command.locator("kbd")).toBeEmpty();
-  if (mode !== "native") { await command.click(); }
+  await command.click();
   const dialog = page.getByRole("dialog", { name: "Schematic Reconciliation" });
   return {
     command, dialog, pick: dialog.getByRole("button", { name: "Choose circuit…" }),
@@ -126,10 +126,11 @@ test("a stale commit reports the error and Escape discards the latest working co
   expect((await calls()).at(-1)).toEqual(["discard_reconciliation", { token: "staged" }]);
 });
 
-test("native sheets explain the draft requirement without starting a session", async ({ page }) =>
+test("native sheets can open a review and discard it without changing the circuit", async ({ page }) =>
 {
-  const { command, calls } = await setup(page, "native");
-  await expect(command).toBeDisabled();
-  await expect(command).toHaveAttribute("title", /editable TIARA draft/);
-  expect(await calls()).toEqual([]);
+  const { dialog, calls } = await setup(page, "native");
+  await expect(dialog.getByText("Sensor board.tsc")).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect((await calls()).map(([command]) => command)).toEqual(["begin_reconciliation", "discard_reconciliation"]);
 });

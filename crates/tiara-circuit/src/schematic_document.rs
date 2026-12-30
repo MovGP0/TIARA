@@ -257,6 +257,9 @@ pub struct Part {
     /// The imported origin can be represented exactly on the connectivity grid.
     #[serde(skip)]
     native_origin: NativeOrigin,
+    /// The drawing belongs to this instance, independent of its body parts.
+    #[serde(skip)]
+    pub(crate) native_macro: Option<Arc<crate::schematic_file::native_macro::Instance>>,
 }
 
 // Most electrical evidence is derived from the native source. The editable
@@ -358,6 +361,7 @@ impl Part {
             native_module: None,
             native_digital: None,
             native_origin: NativeOrigin::Unverified,
+            native_macro: None,
         }
     }
 
@@ -1298,8 +1302,14 @@ impl Document {
                 other
                     .macro_bodies
                     .get(id)
-                    .is_some_and(|other_body| body.same_contents(other_body))
+                    .is_some_and(|other_body| body.same_block(other_body))
             })
+    }
+
+    /// Embedded records can differ even if every projected part is identical.
+    #[must_use]
+    pub fn same_block(&self, other: &Self) -> bool {
+        self.native_source == other.native_source && self.same_contents(other)
     }
 
     fn element_ids(&self) -> BTreeSet<Id> {
@@ -2582,6 +2592,7 @@ impl Sheet {
             native_module: None,
             native_digital: None,
             native_origin: NativeOrigin::Unverified,
+            native_macro: None,
         });
         self.document.selection.clear();
         self.document.selection.insert(id);
@@ -2652,6 +2663,18 @@ impl Sheet {
                 NativeOrigin::Unverified
             };
             self.document.native_classes.insert(id, class);
+        }
+    }
+
+    pub(crate) fn load_native_macro(
+        &mut self,
+        id: Id,
+        instance: crate::schematic_file::native_macro::Instance,
+    ) {
+        if let Some(part) = self.document.parts.iter_mut().rev().find(|p| p.id == id) {
+            part.pins.clone_from(&instance.drawing.pins);
+            part.native_package.clone_from(&instance.package);
+            part.native_macro = Some(Arc::new(instance));
         }
     }
 

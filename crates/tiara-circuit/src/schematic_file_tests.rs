@@ -12,6 +12,8 @@ use crate::schematic_document::{Point, Sheet, WireKind};
 
 #[path = "schematic_file_bom_tests.rs"]
 mod bom;
+#[path = "schematic_file_macro_tests.rs"]
+mod native_macro;
 #[path = "schematic_caption_tests.rs"]
 mod schematic_caption_tests;
 #[path = "schematic_file_clipboard_tests.rs"]

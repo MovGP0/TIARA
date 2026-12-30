@@ -104,7 +104,7 @@ export function ReconciliationDialog({ initial, name, stale, busy, run, onClose 
       </section>
       <section aria-label="Selected circuit">
         <h3>Selected circuit</h3>
-        <p title={file ?? undefined}>{file || "Choose a TIARA draft (.tsm)"}</p>
+        <p title={file ?? undefined}>{file || "Choose a circuit in the same format"}</p>
         <ul tabIndex={0} aria-label="Blocks to copy">
           {selected.map((row, i) => <li key={i}>
             <label>

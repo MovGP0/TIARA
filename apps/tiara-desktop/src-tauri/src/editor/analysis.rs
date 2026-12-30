@@ -182,6 +182,8 @@ pub struct AnalysisStatus {
     pub repeat_series: Option<super::fourier::SeriesRepeat>,
     pub repeat_spectrum: bool,
     pub repeat_noise: bool,
+    #[cfg(any(feature = "desktop", test))]
+    pub repeat_timing: bool,
     pub result: Option<AnalysisRun>,
     pub pages: Vec<super::ResultPageInfo>,
     pub help_available: bool,
@@ -345,11 +347,18 @@ impl Editor {
             } else if self.series.repeat.is_some() {
                 self.series_repeat_ready()
             } else {
-                self.spectrum.repeat || self.repeat_request().is_some() || self.digital_repeat
+                self.spectrum.repeat
+                    || self.repeat_request().is_some()
+                    || self.digital_repeat.is_some()
             },
             repeat_series: self.series.repeat.clone(),
             repeat_spectrum: self.spectrum.repeat,
             repeat_noise: self.can_repeat_noise(),
+            #[cfg(any(feature = "desktop", test))]
+            repeat_timing: self.digital_repeat == Some(super::DigitalRepeat::Timing)
+                && self.series.repeat.is_none()
+                && !self.spectrum.repeat
+                && self.symbolic.repeat.is_none(),
             result: self.result_pages.current().cloned(),
             pages: self.result_pages.metadata(),
             help_available: true,
@@ -427,7 +436,7 @@ impl Editor {
 
     #[must_use]
     pub const fn can_repeat_noise(&self) -> bool {
-        !self.digital_repeat
+        self.digital_repeat.is_none()
             && self.series.repeat.is_none()
             && !self.spectrum.repeat
             && matches!(self.last_request, Some(AnalysisRequest::Noise { .. }))
@@ -697,7 +706,7 @@ impl Editor {
     fn remember_analysis_request(&mut self, request: AnalysisRequest) {
         self.symbolic.repeat = None;
         self.last_request = Some(request);
-        self.digital_repeat = false;
+        self.digital_repeat = None;
         self.series.repeat = None;
         self.spectrum.repeat = false;
     }

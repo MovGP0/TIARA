@@ -5,6 +5,7 @@ use serde::Serialize;
 use tiara_circuit::ddb_device::{Figure, Place, UNITS_PER_SQUARE};
 use tiara_circuit::ddb_graphics::{ShapeMode, TextRange};
 use tiara_circuit::schematic_document::{Document, Part, Pin};
+use tiara_circuit::schematic_file::MACRO_RECORD_TAG;
 use tiara_circuit::symbol_library::{SymbolDrawing, SymbolLibrary, stock_symbol_for_native_tag};
 
 mod digital;
@@ -191,7 +192,8 @@ pub(super) fn project_catalogue(document: &Document, symbols: &SymbolLibrary) ->
         .iter()
         .filter_map(|part| {
             if let Some(class) = document.native_component_class(part.id) {
-                if symbols.cached_native_drawing(class).is_none_or(|drawing| drawing.pins != part.pins)
+                if class != MACRO_RECORD_TAG
+                    && symbols.cached_native_drawing(class).is_none_or(|drawing| drawing.pins != part.pins)
                     && let Some(symbol) = digital::draft(part, document, class)
                 {
                     return Some(symbol);
@@ -303,6 +305,14 @@ pub(super) fn warm_catalogue(document: &Document, symbols: &mut SymbolLibrary) {
 }
 
 fn project_native_part(part: &Part, class: Option<u16>, symbols: &SymbolLibrary) -> PartSymbol {
+    if class == Some(MACRO_RECORD_TAG) {
+        return project_native_macro(
+            part.id.number(),
+            &part.pins,
+            part.native_macro_drawing(),
+            part.native_macro_is_spice(),
+        );
+    }
     let drawing = class.and_then(|tag| symbols.cached_native_drawing(tag));
     let matching = drawing.filter(|drawing| drawing.pins == part.pins);
     let mut result = project_part(part.id.number(), class, matching, &part.pins);
@@ -311,6 +321,33 @@ fn project_native_part(part: &Part, class: Option<u16>, symbols: &SymbolLibrary)
             "{}: saved pins differ from the installed symbol. Saved pins are retained.",
             part.label
         )];
+    }
+    result
+}
+
+// Each 023A instance owns its drawing. The class alone never identifies a glyph.
+fn project_native_macro(
+    id: u32,
+    pins: &[Pin],
+    drawing: Option<&SymbolDrawing>,
+    spice: bool,
+) -> PartSymbol {
+    let matching = drawing.filter(|drawing| !pins.is_empty() && drawing.pins == pins);
+    let mut result = project_part(id, Some(MACRO_RECORD_TAG), matching, pins);
+    if matching.is_some() {
+        result.name = if spice {
+            "SPICE macro"
+        } else {
+            "Schematic macro"
+        }
+        .into();
+    } else {
+        result.name = "Native macro".into();
+        result.notices = vec![if drawing.is_some() {
+            "Saved pins differ from the embedded macro symbol. Saved pins are retained.".into()
+        } else {
+            "No verified embedded macro symbol is available.".into()
+        }];
     }
     result
 }

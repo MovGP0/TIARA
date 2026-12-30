@@ -61,7 +61,7 @@ async function openLinkedCircuit(page: Page, format: "tsm" | "tsc")
         }
         if (command === "open_noise_analysis") { return { session: "noise", settings: { startFrequency: "20", endFrequency: "2k", points: "100",
           signalAmplitude: "1m", diagrams: ["output"] }, helpAvailable: false }; }
-        if (command === "open_digital_timing") { return "1m"; }
+        if (command === "open_digital_timing") { return { endTime: "1m", owner: snapshot.interactiveOwner, repeatTiming: true }; }
         if (command === "digital_steps")
         {
           const { changes, startPs } = args as { changes: Record<number, { atPs: number; level: string }[]>; startPs: number };
@@ -88,6 +88,7 @@ async function openLinkedCircuit(page: Page, format: "tsm" | "tsc")
         }
         if (command === "run_digital_timing")
         {
+          if (args.owner !== snapshot.interactiveOwner) { throw new Error("Wrong timing owner"); }
           const settings = args as { endTime: string; ideal: boolean };
           if (settings.endTime === "0") { throw new Error("End time must be greater than zero."); }
           if (settings.endTime !== "800u" || !settings.ideal) { throw new Error("Incorrect timing settings"); }
@@ -271,7 +272,8 @@ test("Digital Timing Analysis cancels cleanly and publishes the selected run as 
   await end.fill("900u");
   await dialog.getByRole("button", { name: "Cancel" }).click();
   expect(await calls()).not.toContain("run_digital_timing");
-  await page.getByRole("link", { name: "analysis.dig", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Analysis", exact: true }).click();
+  await page.locator('[data-command-id="RunLastSimulation"]').click();
   await expect(end).toHaveValue("1m");
   await end.fill("0");
   await end.press("Enter");

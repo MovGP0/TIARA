@@ -105,7 +105,9 @@ fn catalogue_snapshot(
             SN74LS74=DIP14 {DUAL_D};\n\
             QuadNand=DIP14 (1/1@A 2/1@B 3/1@Y 1/2@A 2/2@B 3/2@Y 4@GND 3/3@Y 1/3@A 2/3@B 3/4@Y 1/4@A 2/4@B 5@VCC);\n\
             UA741=DIP8 (0@NC 2@Minus 1@Plus 5@Low 0@NC 3@Out 4@High 0@NC);\n\
-            [Mixed]\nVolts=PAIR (1@+ 2@-);\nCurrent=PAIR (1@1 2@2);\n"
+            [Mixed]\nVolts=PAIR (1@+ 2@-);\nCurrent=PAIR (1@1 2@2);\n\
+            Pair=DIP8 (1@Y 2@B 3@NC 4@NC 5@C 6@A 7@NC 8@NC);\n\
+            [Spice]\nPair=DIP8 (1@A 2@B 3@Y 4@C 5@NC 6@NC 7@NC 8@NC);\n"
         )
     };
     let home = std::env::temp_dir().join(format!(
@@ -136,6 +138,68 @@ fn with_packages(
     *workspace.active_mut() = crate::editor::digital::tests::fixture_editor();
     workspace.active_mut().open(&path)?;
     catalogue_snapshot(workspace, library)
+}
+
+#[test]
+fn native_macro_uses_the_embedded_symbol_and_outer_mixed_package() -> TestResult {
+    let mut workspace = Workspace::default();
+    let snapshot = with_packages(&mut workspace, "native-half-adder", "TINA")?;
+    let symbol = snapshot
+        .symbols
+        .iter()
+        .find(|s| s.class == Some(MACRO_RECORD_TAG))
+        .ok_or("missing half adder")?;
+    let part = snapshot
+        .parts
+        .iter()
+        .find(|part| part.id.number() == symbol.id)
+        .ok_or("missing macro part")?;
+    assert!(symbol.available && !symbol.automatic);
+    assert_eq!(symbol.name, "Schematic macro");
+    assert!(
+        part.pins
+            .iter()
+            .map(|pin| pin.name.as_str())
+            .eq(["A", "B", "Y", "C"])
+    );
+    assert_eq!(symbol.package_pads, [["6"], ["2"], ["1"], ["5"]]);
+    // Displaying pad labels does not authorize exporting or replacing the package.
+    assert!(key_for_class(part, MACRO_RECORD_TAG).is_none());
+    let mut mismatched = part.clone();
+    mismatched.pins.swap(0, 1);
+    assert!(key_for(&mismatched, symbol).is_none());
+    Ok(())
+}
+
+#[test]
+fn macro_pad_labels_require_every_connected_terminal_exactly_once() -> TestResult {
+    let database = Document::parse(
+        b"[Spice]\nExample=Pair (A@plus B@minus C@plus D@NC);\n[DigitalICs]\nExample=Pair (1@A 2@B);\n",
+    )?;
+    let lookup = |section| {
+        PackageMapper(Pdb {
+            section,
+            component: "Example",
+            footprint: "Pair",
+            unit: 1,
+        })
+        .with_permutations(&database, &[])
+    };
+    let package = lookup(SectionKind::Spice)?;
+    let project = |names: &[&str]| {
+        macro_pads(
+            &names.iter().copied().map(String::from).collect::<Vec<_>>(),
+            &package,
+        )
+    };
+    assert_eq!(project(&["minus", "plus"]), [vec!["B"], vec!["A", "C"]]);
+    assert!(project(&["plus"]).is_empty());
+    assert!(project(&["plus", "plus"]).is_empty());
+    assert!(project(&["minus", "unknown"]).is_empty());
+    assert!(project(&["minus", "plus", "NC"]).is_empty());
+    let ordinal = lookup(SectionKind::DigitalIcs)?;
+    assert!(macro_pads(&["1".into(), "2".into()], &ordinal).is_empty());
+    Ok(())
 }
 
 #[test]

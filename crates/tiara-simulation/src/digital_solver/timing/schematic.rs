@@ -513,26 +513,37 @@ fn passive(
     connections: &Connections,
     probes: &mut Vec<(u32, Lane)>,
 ) -> Result<bool, String> {
-    if !has_device && crate::draft_symbols::is_bench_instrument(part) {
+    let class = document.native_component_class(part.id);
+    if !has_device && class.is_none() && crate::draft_symbols::is_bench_instrument(part) {
         return Ok(true);
     }
     // Jumpers have already joined their nets. Like a test point,
     // they neither drive the net nor add a duplicate Output trace.
     if document.is_jumper(part)
         || document.is_power_marker(part)
-        || document.native_component_class(part.id)
-            == Some(tiara_circuit::stock_components::TEST_POINT_TAG)
+        || class == Some(tiara_circuit::stock_components::TEST_POINT_TAG)
     {
         connections.single(part)?;
         return Ok(true);
     }
     if !has_device
-        && part.kind.eq_ignore_ascii_case("Output")
+        && class.map_or_else(
+            || part.kind.eq_ignore_ascii_case("Output"),
+            |tag| tiara_circuit::stock_components::kind_for_native_tag(tag) == Some("Output"),
+        )
         && part.catalogue.is_none()
         && part.registry.is_none()
     {
         probes.push(probe(part, connections.single(part)?));
         return Ok(true);
+    }
+    // Unknown native components may have a gate's name as their caption.
+    // Never let a label or the ideal-gate fallback hide a mixed-signal part.
+    if !has_device && let Some(tag) = class {
+        return Err(format!(
+            "{} (native class 0x{tag:04X}) is unsupported in digital timing",
+            title(part)
+        ));
     }
     Ok(false)
 }
@@ -556,6 +567,8 @@ fn validate_inputs(
 
 mod hdl;
 mod hierarchy;
+#[cfg(test)]
+mod native_macro_tests;
 
 #[derive(Default)]
 struct Network {

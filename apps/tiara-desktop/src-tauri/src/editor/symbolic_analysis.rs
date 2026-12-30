@@ -223,7 +223,7 @@ impl Editor {
         if result.repeat.is_some() {
             self.series.repeat = None;
             self.spectrum.repeat = false;
-            self.digital_repeat = false;
+            self.digital_repeat = None;
             self.last_request = None;
         }
         self.symbolic.repeat = result.repeat;

@@ -71,7 +71,9 @@ impl Document {
                 unit,
                 footprint: footprint.to_owned(),
                 swapped,
-                restriction: if part.locked {
+                restriction: if class == crate::schematic_file::MACRO_RECORD_TAG {
+                    Some("The native macro owns its footprint.")
+                } else if part.locked {
                     Some("Unlock the component before changing its footprint.")
                 } else {
                     None

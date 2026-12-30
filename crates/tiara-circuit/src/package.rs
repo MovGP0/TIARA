@@ -117,6 +117,12 @@ impl Package {
         &self.id
     }
 
+    /// Number of connected logical terminals, regardless of pads per terminal.
+    #[must_use]
+    pub fn terminal_count(&self) -> usize {
+        self.pads.len()
+    }
+
     /// Physical pad labels for the exact terminal name, in package order.
     #[must_use]
     pub fn pads_by_name(&self, name: &str) -> &[String] {

@@ -281,6 +281,7 @@ pub enum Message {
     GlitchControlChanged(String),
     GlitchControlToggled(bool),
     SynthesisToggled(bool),
+    OldDigitalEngineToggled(bool),
     DelayModeChanged(DelayMode),
     NonlinearSolverChanged(NonlinearSolver),
     AccelerationToggled(bool),
@@ -431,6 +432,9 @@ impl Window {
             Message::SynthesisToggled(checked) => {
                 self.working.digital.generate_synthesizable_code = *checked;
             }
+            Message::OldDigitalEngineToggled(checked) => {
+                self.working.digital.old_digital_engine = *checked;
+            }
             Message::GlitchControlToggled(checked) => {
                 if self.glitch_toggle_enabled() {
                     self.synchronize_glitch_control(*checked);
@@ -502,6 +506,7 @@ impl Window {
             | Message::NumericPrecisionChanged(_)
             | Message::GlitchControlToggled(_)
             | Message::SynthesisToggled(_)
+            | Message::OldDigitalEngineToggled(_)
             | Message::DelayModeChanged(_)
             | Message::NonlinearSolverChanged(_)
             | Message::AccelerationToggled(_)

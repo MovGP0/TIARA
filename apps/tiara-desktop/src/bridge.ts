@@ -671,7 +671,7 @@ export async function prepareResultText(draft: ResultTextDraft): Promise<Equatio
   return prepareTextPreview(() => requireNative("prepare_result_text", { draft }), ensureEquationFonts);
 }
 export async function helpDigitalTiming(): Promise<void> { return requireNative("help_digital_timing"); }
-export async function openDigitalTiming(): Promise<string> { return requireNative("open_digital_timing"); }
+export async function openDigitalTiming(): Promise<{ endTime: string; owner: string; repeatTiming: boolean }> { return requireNative("open_digital_timing"); }
 export async function loadSystemVerilog(): Promise<string | null> { return requireNative("load_system_verilog"); }
 export async function saveSystemVerilog(source: string): Promise<boolean> { return requireNative("save_system_verilog", { source }); }
 export async function runSystemVerilog(owner: string, source: string, endTime: string, top: string):
@@ -684,9 +684,9 @@ export async function debugHdl(owner: string, endTime: string, ideal: boolean): 
 {
   return requireNative("debug_hdl", { owner, endTime, ideal });
 }
-export async function runDigitalTiming(endTime: string, ideal: boolean): Promise<AnalysisStatus>
+export async function runDigitalTiming(endTime: string, ideal: boolean, owner: string): Promise<AnalysisStatus>
 {
-  return requireNative("run_digital_timing", { endTime, ideal });
+  return requireNative("run_digital_timing", { endTime, ideal, owner });
 }
 interface DigitalEdge { atPs: number; level: PulseLevel }
 export interface DigitalNode { net: number; at: Point | null; name: string; input: boolean; edges: DigitalEdge[] }

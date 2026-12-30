@@ -468,6 +468,13 @@ pub enum Format {
     Tsc,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum DigitalRepeat {
+    Interactive,
+    #[cfg(any(feature = "desktop", test))]
+    Timing,
+}
+
 /// Owns the real core sheet and its native save checkpoint.
 #[derive(Debug)]
 pub struct Editor {
@@ -490,7 +497,7 @@ pub struct Editor {
     symbols: tiara_circuit::symbol_library::SymbolLibrary,
     projected_symbols: Vec<PartSymbol>,
     last_request: Option<AnalysisRequest>,
-    digital_repeat: bool,
+    digital_repeat: Option<DigitalRepeat>,
     analysis_settings: AnalysisSettings,
     default_integration: Option<tiara_circuit::schematic_file::TransientIntegration>,
     digital_settings: tiara_core::digital_timing_dialog::DigitalTimingSettings,
@@ -545,7 +552,7 @@ impl Default for Editor {
             ),
             projected_symbols: Vec::new(),
             last_request: None,
-            digital_repeat: false,
+            digital_repeat: None,
             analysis_settings: AnalysisSettings::default(),
             default_integration: None,
             digital_settings: tiara_core::digital_timing_dialog::DigitalTimingSettings::default(),
@@ -815,7 +822,7 @@ impl Editor {
     fn clear_analysis_repeat(&mut self) {
         self.last_request = None;
         self.analysis_repeat_scope = None;
-        self.digital_repeat = false;
+        self.digital_repeat = None;
         self.series.repeat = None;
         self.spectrum.repeat = false;
         self.symbolic.repeat = None;
@@ -1297,7 +1304,7 @@ impl Editor {
         self.nodal_probe = None;
         self.batch_simulation = batch_simulation::BatchState::default();
         self.noise_session = None;
-        self.digital_repeat = false;
+        self.digital_repeat = None;
         self.series.reset();
         self.series.repeat = None;
         self.spectrum = fourier::SpectrumState::default();

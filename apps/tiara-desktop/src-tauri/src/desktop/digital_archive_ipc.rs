@@ -100,7 +100,9 @@ impl Client {
         let app = test::mock_builder()
             .manage(Mutex::new(workspace))
             .manage(Mutex::new(crate::ComponentLibrary::at(None)))
+            .manage(Mutex::new(crate::AnalysisOptionsState::default()))
             .invoke_handler(tauri::generate_handler![
+                super::open_digital_timing,
                 super::debug_hdl,
                 super::system_verilog::run_system_verilog,
                 super::run_digital_timing,
@@ -137,10 +139,22 @@ impl Client {
 fn digital_archive_ipc_preserves_all_edges_after_zoom_and_hide() -> Checked<()> {
     let client = Client::new(crate::Workspace::digital_archive_fixture()?)?;
     let invoke = |cmd: &str, body| client.invoke(cmd, body);
+    let setup = invoke("open_digital_timing", json!({}))?;
+    assert_eq!(setup["repeatTiming"], false);
+    assert!(setup["endTime"].is_string());
+    assert!(
+        invoke(
+            "run_digital_timing",
+            json!({"endTime":"2m","ideal":true,"owner":"stale"})
+        )
+        .is_err()
+    );
+    assert_eq!(invoke("open_digital_timing", json!({}))?, setup);
     let status = invoke(
         "run_digital_timing",
-        json!({"endTime": "1m", "ideal": false}),
+        json!({"endTime": "1m", "ideal": false,"owner":setup["owner"]}),
     )?;
+    assert_eq!(status["repeatTiming"], false);
     let id = status["result"]["id"]
         .as_str()
         .ok_or("Missing timing page")?;

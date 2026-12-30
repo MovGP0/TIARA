@@ -2,6 +2,7 @@
 //! a detached working copy. Only acceptance records a live sheet transaction.
 use super::{Document, Id, Part, Sheet};
 use crate::macro_interface::{Interface, Source};
+use crate::schematic_file::native_macro;
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -30,6 +31,9 @@ type Key<'a> = (&'a str, &'a str);
 
 impl<'a> Block<'a> {
     fn key(self) -> Key<'a> {
+        if let Some(native) = &self.host.native_macro {
+            return (&self.host.label, &native.name);
+        }
         let name = self
             .body
             .macro_interface()
@@ -44,23 +48,54 @@ impl<'a> Block<'a> {
             reference: reference.to_owned(),
             name: name.to_owned(),
             parts: self.body.parts.len(),
-            modified_ms: self.body.block_modified_ms,
+            modified_ms: self.modified_ms(),
             reason: reason.map(str::to_owned),
             recommended,
         }
     }
 
-    fn interface(self) -> Result<&'a Interface, &'static str> {
-        let interface = self
-            .body
-            .macro_interface()
-            .ok_or("Missing terminal mapping.")?;
+    fn modified_ms(self) -> Option<u64> {
+        let Some(native) = &self.host.native_macro else {
+            return self.body.block_modified_ms;
+        };
+        // Delphi days since 1899-12-30. Zero and invalid dates are unknown.
+        let days = f64::from_le_bytes(native.edited) - 25_569.;
+        if !(0.0..2_932_897.).contains(&days) {
+            return None;
+        }
+        std::time::Duration::try_from_secs_f64(days * 86_400.)
+            .ok()?
+            .as_millis()
+            .try_into()
+            .ok()
+    }
+
+    fn interface(self) -> Result<Option<&'a Interface>, &'static str> {
         if self.host.label.trim().is_empty() {
             return Err("Missing block reference.");
         }
         if self.host.hidden {
             return Err("Hidden block.");
         }
+        if self.body.native_source().is_some() {
+            let native = self
+                .host
+                .native_macro
+                .as_ref()
+                .ok_or("Missing native symbol.")?;
+            if !native.shared || native.name.trim().is_empty() {
+                return Err("Not a named shared block.");
+            }
+            if native.locked {
+                return Err("Protected native block.");
+            }
+            native_macro::ports(self.host, self.body)?;
+            return Ok(None);
+        }
+        let interface = self
+            .body
+            .macro_interface()
+            .ok_or("Missing terminal mapping.")?;
         if matches!(interface.source, Source::Spice { .. }) {
             return Err("SPICE macros have no editable schematic.");
         }
@@ -71,7 +106,7 @@ impl<'a> Block<'a> {
             return Err("Invalid block symbol.");
         }
         interface.validate(self.body)?;
-        Ok(interface)
+        Ok(Some(interface))
     }
 }
 
@@ -167,10 +202,16 @@ fn destination<'a>(
     sources.unique(source.key())?;
     let interface = source.interface()?;
     let target = targets.target(source.key())?;
-    if !compatible(target.interface()?, interface) {
-        return Err("Incompatible terminal mapping or symbol.");
+    match (target.interface()?, interface) {
+        (Some(a), Some(b)) if compatible(a, b) => {}
+        (None, None) => {
+            native_macro::ports(target.host, source.body)?;
+        }
+        _ => {
+            return Err("Incompatible terminal mapping or symbol.");
+        }
     }
-    if source.body.same_contents(target.body) {
+    if source.body.same_block(target.body) {
         return Err("Already identical.");
     }
     Ok(target)
@@ -188,9 +229,8 @@ pub fn compare(working: &Document, source: &Document) -> Vec<Row> {
         .map(|block| match destination(&targets, &sources, *block) {
             Ok(target) => {
                 let newer = block
-                    .body
-                    .block_modified_ms
-                    .zip(target.body.block_modified_ms)
+                    .modified_ms()
+                    .zip(target.modified_ms())
                     .is_some_and(|(incoming, existing)| incoming > existing);
                 block.row(None, newer)
             }
@@ -201,7 +241,7 @@ pub fn compare(working: &Document, source: &Document) -> Vec<Row> {
 
 fn validate(document: &Document) -> Result<(), String> {
     if document.native_source().is_some() {
-        return Err("Reconciliation requires a TIARA draft.".into());
+        return Ok(());
     }
     document.validate_macro_interfaces()?;
     if !document.valid_virtual_labels()
@@ -220,6 +260,9 @@ fn validate(document: &Document) -> Result<(), String> {
 pub fn copy(working: &mut Document, source: &Document, ids: &[u32]) -> Result<(), String> {
     validate(working)?;
     validate(source)?;
+    if working.native_source().is_some() != source.native_source().is_some() {
+        return Err("Choose a schematic in the same format as the current sheet.".into());
+    }
     let mut pending = ids.iter().copied().collect::<BTreeSet<_>>();
     if pending.len() != ids.len() {
         return Err("A block was selected more than once.".into());
@@ -234,13 +277,29 @@ pub fn copy(working: &mut Document, source: &Document, ids: &[u32]) -> Result<()
             let mut body = block.body.clone();
             body.selection.clear();
             body.set_faults_enabled(target.body.faults_enabled());
-            replacements.push((target.host.id, body));
+            replacements.push((
+                target.host.id,
+                body,
+                block.host.native_macro.as_ref().map(|m| m.edited),
+            ));
         }
     }
     if !pending.is_empty() {
         return Err("The selected block is no longer available.".into());
     }
-    working.macro_bodies.extend(replacements);
+    for (id, body, date) in replacements {
+        if let Some(date) = date
+            && let Some(instance) = working
+                .parts
+                .iter_mut()
+                .find(|p| p.id == id)
+                .and_then(|p| p.native_macro.as_mut())
+        {
+            std::sync::Arc::make_mut(instance).edited = date;
+        }
+        working.macro_bodies.insert(id, body);
+        working.modified = true;
+    }
     Ok(())
 }
 
@@ -257,7 +316,7 @@ pub fn commit(sheet: &mut Sheet, working: &Document) -> Result<bool, String> {
         .filter_map(|(id, body)| {
             candidate
                 .macro_body(*id)
-                .is_none_or(|old| !body.same_contents(old))
+                .is_none_or(|old| !body.same_block(old))
                 .then_some(id.number())
         })
         .collect::<Vec<_>>();
@@ -270,6 +329,7 @@ pub fn commit(sheet: &mut Sheet, working: &Document) -> Result<bool, String> {
     }
     validate(&candidate)?;
     sheet.remember();
+    sheet.document.parts = candidate.parts;
     sheet.document.macro_bodies = candidate.macro_bodies;
     Ok(true)
 }

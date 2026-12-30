@@ -65,7 +65,7 @@ async function open(page: Page, trace = recorded, interactive = false)
             if (args.switch !== "hdlDebugger") return false;
             if (args.toggle) enabled = !enabled;
             return enabled;
-          case "open_digital_timing": return "800n";
+          case "open_digital_timing": return { endTime: "800n", owner: snapshot.interactiveOwner, repeatTiming: false };
           case "debug_hdl":
             if (!enabled || args.owner !== snapshot.interactiveOwner || args.endTime !== "800n" || args.ideal !== false)
               throw new Error("Incorrect HDL debugger request.");

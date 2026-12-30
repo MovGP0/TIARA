@@ -88,9 +88,9 @@ fn stages_across_files_then_accepts_exact_reviewed_blocks_in_one_undo() -> Check
     assert!(!workspace.snapshot().modified);
     assert_eq!(values(workspace.active()), ["1k", "2k"]);
     workspace.discard_reconciliation(&next.token);
-    workspace.active_mut().digital_repeat = true;
+    workspace.active_mut().digital_repeat = Some(crate::editor::DigitalRepeat::Interactive);
     let after = workspace.commit_reconciliation(&both.token)?;
-    assert!(!workspace.active().digital_repeat);
+    assert!(workspace.active().digital_repeat.is_none());
     assert!(workspace.commit_reconciliation(&both.token).is_err());
     assert!(after.modified && after.can_undo);
     assert_eq!(after.document_id, before.document_id);
@@ -170,11 +170,48 @@ fn unsupported_comparisons_leave_the_working_copy_intact() -> Checked {
     std::fs::write(&source, b"not a TIARA draft")?;
     assert!(Selected::read(&source).is_err_and(|e| e.contains("broken.tsm")));
     assert!(!workspace.commit_reconciliation(&review.token)?.modified);
-    workspace.active_mut().native_file = true;
     assert!(
-        workspace
-            .begin_reconciliation(&owner)
+        Selected::read_with(&source, Some(SymbolLibrary::default()))
             .is_err_and(|e| e.contains(".tsc"))
     );
+    Ok(())
+}
+
+#[test]
+fn native_macro_reconciliation_is_reviewed_undoable_and_saved() -> Checked {
+    let directory = tempfile::tempdir()?;
+    let target = directory.path().join("target.tsc");
+    let fixtures = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital");
+    std::fs::copy(fixtures.join("native-half-adder.tsc"), &target)?;
+    let source = fixtures.join("native-half-adder-revised.tsc");
+    let mut workspace = Workspace::default();
+    let before = workspace.open(&target)?;
+    let review = workspace.begin_reconciliation(&before.interactive_owner)?;
+    let library = workspace.reconciliation_library(&review.token)?;
+    let picked =
+        workspace.pick_reconciliation(&review.token, Selected::read_with(&source, library)?)?;
+    let [row] = picked.selected.as_slice() else {
+        return Err("missing native block".into());
+    };
+    assert!(row.recommended);
+    let staged = workspace.stage_reconciliation(&picked.token, &[row.id])?;
+    assert_eq!(staged.changed, [review.current[0].id]);
+    assert!(!workspace.snapshot().modified);
+    let after = workspace.commit_reconciliation(&staged.token)?;
+    assert!(after.modified && after.can_undo);
+    assert_eq!(after.parts, before.parts);
+    let editor = workspace.active_mut();
+    assert!(!editor.edit(Edit::Undo {})?.modified);
+    editor.edit(Edit::Redo {})?;
+    editor.save(&target)?;
+    let reopened = schematic_file::read(&target)?;
+    let host = reopened
+        .parts()
+        .iter()
+        .find(|p| p.label == "HA")
+        .ok_or("host")?;
+    let body = reopened.macro_body(host.id).ok_or("body")?;
+    assert!(body.parts().iter().any(|p| p.label == "Sum2"));
+    assert_eq!(blocks::current(&reopened)[0].modified_ms, row.modified_ms);
     Ok(())
 }

@@ -113,6 +113,20 @@ pub(super) fn write_package(
     part: &super::Part,
 ) -> Result<(), Error> {
     let selected = part.native_package_selection();
+    // The macro payload separates the name from the unit and swap rows.
+    // Never patch through it using the ordinary scalar layout.
+    if record.tag == super::MACRO_RECORD_TAG {
+        return if part
+            .native_macro
+            .as_ref()
+            .and_then(|m| m.package.as_deref())
+            == selected
+        {
+            Ok(())
+        } else {
+            Err(Error::NativeWriteUnsupported)
+        };
+    }
     if part.native_module_name().is_none() && selected.is_none() {
         return Ok(());
     }
@@ -198,19 +212,51 @@ fn permutations(mut data: &[u8]) -> Option<Vec<crate::package::PadPermutation>> 
     Some(result)
 }
 
-fn property_header(version: u16, mut remaining: &[u8]) -> Option<Header<'_>> {
-    let length = remaining.len();
+pub(super) fn prefix(version: u16, mut remaining: &[u8]) -> Option<(&[u8], &[u8])> {
     remaining = remaining.get(if version < 0x36 { 3 } else { 6 }..)?;
     if version >= 0x34 {
         remaining = after_short_string(remaining)?;
     }
-    let package_start = length - remaining.len();
     let (package, tail) = short_string(remaining)?;
     remaining = tail;
     if version >= 0x35 {
         remaining = remaining.get(1..)?;
     }
 
+    Some((package, remaining))
+}
+
+fn property_header(version: u16, body: &[u8]) -> Option<Header<'_>> {
+    let (package, tail) = prefix(version, body)?;
+    let package_start = body.len() - tail.len() - usize::from(version >= 0x35) - package.len() - 2;
+    let mut header = property_tail(version, body.len(), package_start, package, tail)?;
+    // Only the ordinary scalar layout starts with a property-state byte.
+    header.remaining = header.remaining.get(usize::from(version >= 0x35)..)?;
+    Some(header)
+}
+
+pub(super) fn macro_tail<'a>(
+    version: u16,
+    package: &'a [u8],
+    tail: &'a [u8],
+) -> Option<(bool, Option<crate::package::PackageSelection>)> {
+    let layout = property_tail(version, tail.len(), 0, package, tail)?;
+    if !layout.remaining.is_empty() {
+        return None;
+    }
+    let selected = std::str::from_utf8(package)
+        .ok()
+        .and_then(|text| selection(text, layout.unit, layout.swaps));
+    Some((layout.inactive, selected))
+}
+
+fn property_tail<'a>(
+    version: u16,
+    length: usize,
+    package_start: usize,
+    package: &'a [u8],
+    mut remaining: &'a [u8],
+) -> Option<Header<'a>> {
     // Five fixed flag/index bytes and either eleven legacy entries or a
     // counted list of two-byte entries.
     remaining = remaining.get(5..)?;
@@ -268,7 +314,7 @@ fn property_header(version: u16, mut remaining: &[u8]) -> Option<Header<'_>> {
         false
     };
     Some(Header {
-        remaining: remaining.get(usize::from(version >= 0x35)..)?,
+        remaining,
         inactive,
         package_start,
         package,

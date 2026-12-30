@@ -25,7 +25,7 @@ static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
 const SETTINGS_KEY: &str = "Analysis.Options.v2";
 const LEGACY_SETTINGS_KEY: &str = "Analysis.Options.v1";
 pub const DEFAULT_NUMERIC_PRECISION: u8 = 5;
-const RUNTIME_NOTICE: &str = "ERC settings apply to circuit checks. Transient analyses inherit the integration method and order unless overridden. Thread settings apply to independent points in supported built-in sweeps. Matrix compilation applies to supported built-in TIARA Spice matrix solves. Other solver, digital timing, diagram and advanced runtime options are stored only.";
+const RUNTIME_NOTICE: &str = "ERC settings apply to circuit checks. Transient analyses inherit the integration method and order unless overridden. Thread settings apply to independent points in supported built-in sweeps. Matrix compilation applies to supported built-in TIARA Spice matrix solves. Delay mode, glitch control and other solver, diagram and advanced runtime options are stored only.";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -254,6 +254,11 @@ impl AnalysisOptionsState {
     #[cfg(feature = "desktop")]
     pub(crate) const fn synthesis_enabled(&self) -> bool {
         self.stored.options.digital.generate_synthesizable_code
+    }
+
+    #[cfg(any(feature = "desktop", test))]
+    pub(crate) const fn old_digital_engine(&self) -> bool {
+        self.stored.options.digital.old_digital_engine
     }
 
     #[must_use]

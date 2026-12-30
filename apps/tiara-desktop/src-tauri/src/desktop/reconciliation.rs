@@ -14,19 +14,21 @@ pub async fn pick_reconciliation(
     state: EditorState<'_>,
     token: String,
 ) -> Result<Option<Review>, String> {
-    with_workspace(&state, |workspace| workspace.check_reconciliation(&token))?;
+    let library = with_workspace(&state, |workspace| workspace.reconciliation_library(&token))?;
     let format = tiara_core::macro_file::FORMAT;
-    let Some(file) = rfd::AsyncFileDialog::new()
-        .set_title("Select a schematic to compare")
-        .add_filter(format.name, format.extensions)
-        .pick_file()
-        .await
-    else {
+    let picker = rfd::AsyncFileDialog::new().set_title("Select a schematic to compare");
+    let picker = if library.is_some() {
+        picker.add_filter(tiara_circuit::schematic_file::FILTER_NAME, &["tsc"])
+    } else {
+        picker.add_filter(format.name, format.extensions)
+    };
+    let Some(file) = picker.pick_file().await else {
         return Ok(None);
     };
-    let source = tauri::async_runtime::spawn_blocking(move || Selected::read(file.path()))
-        .await
-        .map_err(|why| why.to_string())??;
+    let source =
+        tauri::async_runtime::spawn_blocking(move || Selected::read_with(file.path(), library))
+            .await
+            .map_err(|why| why.to_string())??;
     with_workspace(&state, |workspace| {
         workspace.pick_reconciliation(&token, source)
     })

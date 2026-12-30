@@ -727,7 +727,7 @@ export function Workbench()
   async function openReconciliation()
   {
     const owner = document.interactiveOwner;
-    if (!tsmEditable || !owner || reconciliation || running.current) { return; }
+    if (!editable || !owner || reconciliation || running.current) { return; }
     setError("");
     try
     {
@@ -1027,12 +1027,21 @@ export function Workbench()
   const [dialog, setDialog] = useState<"dc" | "transient" | "ac" | "acNodal" | "acTime" | "network" | "multisine" | "temperature" | "series" | "spectrum" | "timing" | "systemVerilog" | "imageImport" | "logicDesign" | "filterDesign" | null>(null);
   const [logicDesign, setLogicDesign] = useState(newFunction);
   const [filterDesign, setFilterDesign] = useState(newFilter);
-  const [timingEnd, setTimingEnd] = useState("");
+  const [timingSetup, setTimingSetup] = useState<Awaited<ReturnType<typeof bridge.openDigitalTiming>>>();
   function openDigitalTiming()
   {
     void rulesOperation(async () =>
     {
-      setError(""); setTimingEnd(await bridge.openDigitalTiming()); setDialog("timing");
+      setError("");
+      const setup = await bridge.openDigitalTiming();
+      if (setup.owner !== placementOwner.current) { throw new Error("The active circuit changed. Reopen Digital Timing Analysis."); }
+      if (setup.repeatTiming)
+      {
+        setAnalysis(status => ({ ...status, canRepeat: true, repeatTiming: true, repeatSymbolic: undefined,
+          repeatSeries: null, repeatSpectrum: false, repeatNoise: false }));
+      }
+      setTimingSetup(setup);
+      setDialog("timing");
     }).catch((reason) => setError(String(reason)));
   }
   function startInteractive()
@@ -1543,7 +1552,7 @@ export function Workbench()
       {
         setAnalysis((status) => ({
           ...status,
-          repeatSymbolic: undefined,
+          repeatSymbolic: undefined, repeatTiming: false,
           ...(result.phasorDiagram || request.type === "acTimeFunction" || request.type === "frequency" ? { repeatSeries: null, repeatSpectrum: false, repeatNoise: false } : {}),
           canRepeat: true, result, pages: result.id ? [...(status.pages ?? (status.result?.id ? [{ id: status.result.id, name: status.result.title, title: status.result.title, summary: status.result.summary }] : [])), { id: result.id, name: result.title, title: result.title, summary: result.summary }] : status.pages,
         }));
@@ -1831,8 +1840,6 @@ export function Workbench()
   const nativeEditable = editable && document.format === "tsc";
   const draftNodal = tsmEditable && (document.canSolveDraftNodal ?? analyzable);
   const canRunDc = document.parts.length > 0 && (draftNodal || nativeEditable);
-  const repeatSourceAvailable = analysis.repeatNoise ? tsmEditable || nativeEditable :
-    !!analysis.repeatSeries?.source || analyzable || canRunDc;
   const interactiveStatus = interactive.status?.owner === document.interactiveOwner ? interactive.status : null;
   const nativeMeterAc = nativeEditable && interactiveStatus?.mode === "ac" &&
     document.symbols.some((symbol) => (symbol.class === 0x209 || symbol.class === 0x263)
@@ -1840,6 +1847,9 @@ export function Workbench()
   const liveMeters = nativeMeterAc && interactiveStatus.running && !interactiveStatus.busy && !interactive.error &&
     !interactive.operation ? interactiveStatus.impedances : undefined;
   const interactiveActive = !!interactiveStatus && (interactiveStatus.running || interactiveStatus.busy || interactive.operation === "start");
+  const repeatSourceAvailable = analysis.repeatTiming ? !!document.parts.length && !interactiveActive :
+    analysis.repeatNoise ? tsmEditable || nativeEditable :
+    !!analysis.repeatSeries?.source || analyzable || canRunDc;
   const interactiveName = {
     dc: "DC", ac: "AC", transient: "Transient", transientSingleShot: "Transient Single Shot", digital: "Digital",
   }[interactiveStatus?.mode ?? "dc"];
@@ -2113,7 +2123,7 @@ export function Workbench()
       setEquationResult({ expression: report.expression });
       setEquationVisible(true);
       setEquationActivation((value) => value + 1);
-      setAnalysis((status) => ({ ...status, canRepeat: true, repeatSymbolic: command, repeatSeries: null, repeatSpectrum: false, repeatNoise: false }));
+      setAnalysis((status) => ({ ...status, canRepeat: true, repeatTiming: false, repeatSymbolic: command, repeatSeries: null, repeatSpectrum: false, repeatNoise: false }));
       return report.text;
     }); } };
   }
@@ -2585,8 +2595,7 @@ export function Workbench()
     mnLock: { disabled: !tsmEditable || !selectedParts.some((part) => !part.locked), reason: document.format === "tsc" ? "Native locking is not supported yet." : undefined, run: () => edit({ type: "lock", locked: true }) },
     mnUnlock: { disabled: !editable || !selectedParts.some((part) => part.locked), run: () => edit({ type: "lock", locked: false }) },
     mnClearLock: { disabled: !editable || !document.parts.some((part) => part.locked), run: () => edit({ type: "clearLocks" }) },
-    mnReconciliate: { disabled: !tsmEditable || !componentOwner || !!reconciliation,
-      reason: document.format === "tsc" ? "Reconcile requires an editable TIARA draft (.tsm)." : undefined,
+    mnReconciliate: { disabled: !editable || !componentOwner || !!reconciliation,
       run: () => void openReconciliation() },
     mnPCBOnlyCompWizard: { disabled: !available || pcbComponentWizard, run: () =>
     {
@@ -2696,7 +2705,8 @@ export function Workbench()
     ACTransferCharateristic: { disabled: !canRunDc, run: () => { void openAnalysis("ac"); } },
     RunLastSimulation: { disabled: !available || !analysis.canRepeat || !repeatSourceAvailable, run: () =>
     {
-      if (analysis.repeatSymbolic) { symbolicResponse(analysis.repeatSymbolic).run(); }
+      if (analysis.repeatTiming) { openDigitalTiming(); }
+      else if (analysis.repeatSymbolic) { symbolicResponse(analysis.repeatSymbolic).run(); }
       else if (analysis.repeatSeries) { openSeries(analysis.repeatSeries.source ?? undefined); }
       else if (analysis.repeatSpectrum) { setDialog("spectrum"); }
       else if (analysis.repeatNoise)
@@ -3362,8 +3372,8 @@ export function Workbench()
     {dialog === "systemVerilog" && document.interactiveOwner && <SystemVerilogDialog
       key={document.interactiveOwner} initialSource={counterBench} owner={document.interactiveOwner}
       onClose={() => setDialog(null)} onResult={seriesDrawn} />}
-    {dialog === "timing" && <DigitalTimingDialog initialEnd={timingEnd} helpAvailable={analysis.helpAvailable}
-      key={document.interactiveOwner} debugOwner={hdlDebuggerEnabled ? document.interactiveOwner : undefined}
+    {dialog === "timing" && timingSetup && <DigitalTimingDialog initialEnd={timingSetup.endTime} helpAvailable={analysis.helpAvailable}
+      key={timingSetup.owner} owner={timingSetup.owner} debugOwner={hdlDebuggerEnabled ? timingSetup.owner : undefined}
       onClose={() => setDialog(null)} onResult={seriesDrawn} />}
     {dialog === "series" && <FourierSeriesDialog source={seriesSource} helpAvailable={analysis.helpAvailable} onHelp={bridge.openHelp} onClose={() => setDialog(null)} onDraw={seriesDrawn} />}
     {dialog === "spectrum" && <FrequencySpectrumDialog helpAvailable={analysis.helpAvailable} onHelp={bridge.openHelp} onClose={() => setDialog(null)} onResult={seriesDrawn} />}

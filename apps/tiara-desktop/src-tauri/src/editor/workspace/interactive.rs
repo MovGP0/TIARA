@@ -314,7 +314,8 @@ impl Workspace {
         library: &ComponentLibrary,
         width: u8,
     ) -> Result<Option<InteractiveJob>, String> {
-        if !self.open[self.active].editor.digital_repeat
+        if self.open[self.active].editor.digital_repeat
+            != Some(crate::editor::DigitalRepeat::Interactive)
             || self.open[self.active].editor.series.repeat.is_some()
             || self.open[self.active].editor.spectrum.repeat
         {

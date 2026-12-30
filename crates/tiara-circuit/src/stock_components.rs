@@ -13,7 +13,7 @@ struct StockComponent {
 pub(crate) const JUMPER: u16 = 3;
 pub(crate) const JUMPER_TAG: u16 = 0x201 + JUMPER;
 pub(crate) const MACRO_PIN: u16 = 58;
-pub(crate) const MACRO_PIN_TAG: u16 = 0x201 + MACRO_PIN;
+pub const MACRO_PIN_TAG: u16 = 0x201 + MACRO_PIN;
 pub(crate) const FLAGGED_MACRO_PIN_TAG: u16 = 0x0297;
 pub(crate) const VOLTAGE_PIN: u16 = 4;
 pub(crate) const VOLTMETER: u16 = 5;

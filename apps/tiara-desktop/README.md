@@ -164,8 +164,10 @@ returning to the task set or closing TIARA to keep a copy of the results.
 
 ### Reconcile schematic blocks
 
-Open **Edit → Sharing → Reconcile…** on a TIARA draft and choose another
-`.tsm`. **Copy selected** stages complete block bodies. **OK** applies
+Open **Edit → Sharing → Reconcile…** and choose another schematic in the
+same format. TIARA supports draft blocks in `.tsm` and unlocked shared
+schematic blocks with verified named terminals in `.tsc`.
+**Copy selected** stages complete block bodies. **OK** applies
 them in one undo step. The [illustrated guide](https://github.com/MovGP0/TIARA/wiki/Editor-reconcile)
 explains how TIARA checks references, pin assignments and edit times.
 Drafts with block edit times require the version 48 reader. Older blocks

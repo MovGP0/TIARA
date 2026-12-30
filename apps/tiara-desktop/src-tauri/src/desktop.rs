@@ -1351,10 +1351,29 @@ async fn symbolic_transfer(state: EditorState<'_>) -> Result<crate::SymbolicRepo
     run_symbolic(state, Editor::prepare_symbolic_transfer).await
 }
 
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct TimingSetup {
+    end_time: String,
+    owner: String,
+    repeat_timing: bool,
+}
+
 #[tauri::command]
-fn open_digital_timing(state: EditorState<'_>) -> Result<String, String> {
+fn open_digital_timing(
+    state: EditorState<'_>,
+    analysis_options: State<'_, Mutex<crate::AnalysisOptionsState>>,
+) -> Result<TimingSetup, String> {
+    let legacy = analysis_options
+        .lock()
+        .map_err(|_| "The Analysis Options lock failed.")?
+        .old_digital_engine();
     with_editor(&state, |editor| {
-        Ok(editor.digital_timing_form().end_time_text)
+        Ok(TimingSetup {
+            end_time: editor.open_timing(legacy)?,
+            owner: editor.interactive_owner(),
+            repeat_timing: legacy,
+        })
     })
 }
 
@@ -1362,12 +1381,15 @@ fn open_digital_timing(state: EditorState<'_>) -> Result<String, String> {
 async fn run_digital_timing(
     state: EditorState<'_>,
     library: LibraryState<'_>,
+    owner: Option<String>,
     end_time: String,
     ideal: bool,
 ) -> Result<crate::AnalysisStatus, String> {
-    Ok(digital_timing(state, library, None, &end_time, ideal)
-        .await?
-        .analysis)
+    Ok(
+        digital_timing(state, library, owner.as_deref(), false, &end_time, ideal)
+            .await?
+            .analysis,
+    )
 }
 
 #[derive(serde::Serialize)]
@@ -1384,28 +1406,28 @@ async fn debug_hdl(
     end_time: String,
     ideal: bool,
 ) -> Result<HdlDebug, String> {
-    digital_timing(state, library, Some(&owner), &end_time, ideal).await
+    digital_timing(state, library, Some(&owner), true, &end_time, ideal).await
 }
 
 async fn digital_timing(
     state: EditorState<'_>,
     library: LibraryState<'_>,
-    debug_owner: Option<&str>,
+    owner: Option<&str>,
+    debug: bool,
     end_time: &str,
     ideal: bool,
 ) -> Result<HdlDebug, String> {
     let prepared = with_library(&library, |library| {
         with_workspace(&state, |workspace| {
             let editor = workspace.active_mut();
-            if debug_owner.is_some_and(|owner| owner != editor.interactive_owner()) {
-                return Err("The active circuit changed. Reopen the HDL debugger.".into());
+            if owner.is_some_and(|owner| owner != editor.interactive_owner()) {
+                return Err("The active circuit changed. Reopen Digital Timing Analysis.".into());
             }
             let prepared = editor.prepare_digital_timing(library, end_time, ideal)?;
             workspace.stop_interactive();
             Ok(prepared)
         })
     })?;
-    let debug = debug_owner.is_some();
     let ((owner, pages), trace) = tauri::async_runtime::spawn_blocking(move || {
         if debug {
             prepared.execute_debug()

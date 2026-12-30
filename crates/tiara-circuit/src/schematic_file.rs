@@ -59,6 +59,8 @@ mod markers;
 pub(crate) mod module_name;
 #[path = "schematic_file_multiplier.rs"]
 pub(crate) mod multiplier;
+#[path = "schematic_file_macro.rs"]
+pub(crate) mod native_macro;
 #[path = "schematic_file_operating_point.rs"]
 mod operating_point;
 #[path = "schematic_file_parameter_steps.rs"]
@@ -162,7 +164,7 @@ const FIRST_ANALYSIS_TAG: u16 = 0xf000;
 /// Native coordinate units in one schematic grid square.
 pub const NATIVE_UNITS_PER_GRID_SQUARE: i32 = 8;
 const CURRENT_WIRE_VERSION: u16 = 0x17;
-const MACRO_RECORD_TAG: u16 = 0x023a;
+pub const MACRO_RECORD_TAG: u16 = 0x023a;
 const MAX_MACRO_DEPTH: usize = 32;
 
 type EncodedOriginalRecords = (
@@ -877,6 +879,21 @@ fn wire_point_data(data: &[u8]) -> Result<(&[u8], &[u8]), Error> {
     Ok((&data[10..points_end], &data[points_end..]))
 }
 
+fn embedded_body(
+    record: &NativeRecord,
+    depth: usize,
+    symbols: Option<&mut crate::symbol_library::SymbolLibrary>,
+) -> Result<Option<Document>, Error> {
+    let Some(range) = embedded_range(&record.data)? else {
+        return Ok(None);
+    };
+    let source = &record.data[range];
+    let container = decode_embedded_container(source)?;
+    let mut inner = decode_records_at_depth(&container.records, depth + 1, symbols)?;
+    inner.retain_native_source(source);
+    Ok(Some(inner))
+}
+
 fn load_component_record(
     sheet: &mut Sheet,
     record: &NativeRecord,
@@ -941,7 +958,10 @@ fn load_component_record(
                 .flatten()
         })
         .map_or_else(Vec::new, |drawing| drawing.pins);
-    sheet.load_native_identity(id, record.tag, pins, native_point_on_grid(&record.data, 0));
+    let verified = native_point_on_grid(&record.data, 0)
+        && (record.tag != MACRO_PIN_TAG
+            || body.is_some_and(|b| has_component_body_pose(MACRO_PIN_TAG, record.version, b)));
+    sheet.load_native_identity(id, record.tag, pins, verified);
     if let Some(module) =
         body.and_then(|bytes| properties::module(record.tag, record.version, bytes))
     {
@@ -951,6 +971,18 @@ fn load_component_record(
         body.and_then(|bytes| parameters::parameters(record.tag, record.version, bytes))
     {
         sheet.load_bom_parameters(id, values);
+    }
+    if record.tag == MACRO_RECORD_TAG {
+        let nested = embedded_body(record, depth, symbols)?;
+        if let Some(bytes) = body
+            && let Some(instance) = native_macro::read(record.version, bytes, nested.as_ref())
+        {
+            sheet.load_native_macro(id, instance);
+        }
+        if let Some(inner) = nested {
+            sheet.load_macro_body(id, inner);
+        }
+        return Ok(());
     }
     if let Some(package) = body.and_then(|bytes| properties::package(record.version, bytes)) {
         sheet.load_native_package(id, package);
@@ -964,15 +996,6 @@ fn load_component_record(
     }
     if let Some((model, fields)) = properties {
         sheet.load_native_properties(id, model, fields);
-    }
-    if record.tag == MACRO_RECORD_TAG
-        && let Some(range) = embedded_range(&record.data)?
-    {
-        let source = &record.data[range];
-        let container = decode_embedded_container(source)?;
-        let mut body = decode_records_at_depth(&container.records, depth + 1, symbols)?;
-        body.retain_native_source(source);
-        sheet.load_macro_body(id, body);
     }
     Ok(())
 }
@@ -1081,6 +1104,9 @@ fn component_body_pose(tag: u16, version: u16, body: &[u8]) -> Option<(u8, bool)
 }
 
 fn has_component_body_pose(tag: u16, version: u16, body: &[u8]) -> bool {
+    if tag == MACRO_RECORD_TAG {
+        return native_macro::wrapper(version, body).is_some();
+    }
     if tag == MACRO_PIN_TAG {
         return matches!(body, [0..=3, 0..=1, ..]);
     }
@@ -1877,6 +1903,16 @@ fn encode_preserved_component(
             return Err(Error::NativeWriteUnsupported);
         }
         let range = embedded_range(&changed.data)?.ok_or(Error::NativeWriteUnsupported)?;
+        if let Some(instance) = &part.native_macro {
+            // The caption can grow independently of the macro payload. Rebase
+            // the verified edit date on its current end, before the body size.
+            let (_, start) = component_label(changed.version, &changed.data)
+                .ok_or(Error::NativeWriteUnsupported)?;
+            changed.data[..range.start - 4]
+                .get_mut(start + instance.date_offset..start + instance.date_offset + 8)
+                .ok_or(Error::NativeWriteUnsupported)?
+                .copy_from_slice(&instance.edited);
+        }
         let source = encode(body)?;
         // Body edits retain the native embedded container shape. A standalone
         // TSC container has a different descriptor and cannot replace it.
@@ -2026,6 +2062,15 @@ fn encode_component_from_template(
     } else {
         replace_component_label(record.version, &mut data, part.label.as_str())?
     };
+    // Older caption-only macros use the existing outer rotation flags.
+    // A recognized package envelope instead needs a verified body pose.
+    if record.tag == MACRO_RECORD_TAG
+        && part.native_macro.is_none()
+        && properties::prefix(record.version, &data[after_label..]).is_some()
+        && (part.rotation != original.rotation || part.mirrored != original.mirrored)
+    {
+        return Err(Error::NativeWriteUnsupported);
+    }
     if has_component_body_pose(record.tag, record.version, &data[after_label..]) {
         if (part.rotation != original.rotation || part.mirrored != original.mirrored)
             && component_body_pose(record.tag, record.version, &data[after_label..]).is_none()

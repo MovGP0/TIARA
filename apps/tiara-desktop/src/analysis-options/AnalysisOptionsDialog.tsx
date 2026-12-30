@@ -85,6 +85,12 @@ export function AnalysisOptionsDialog({ initial, onAction, onFolder, onHelp, onC
           <label>Glitch control [%]<input aria-label="Glitch control" disabled={!info.glitchEditorEnabled} value={glitch} onChange={(event) => setGlitch(event.target.value)} /></label>
           <label className="analysis-option-check"><input type="checkbox" checked={info.options.digital.generateSynthesizableCode ?? false}
             onChange={event => change({ type: "synthesisToggled", value: event.target.checked })} />Generate synthesizable code</label>
+          <label className="analysis-option-check"><input type="checkbox" checked={info.options.digital.oldDigitalEngine ?? false}
+            aria-describedby="legacy-digital-timing-hint"
+            onChange={event => change({ type: "oldDigitalEngineToggled", value: event.target.checked })} />Use legacy digital timing rules</label>
+          <small className="dialog-hint" id="legacy-digital-timing-hint">
+            Run Last Simulation reopens Digital Timing Analysis only in legacy mode. This mode rejects incompatible devices.
+          </small>
         </fieldset>
         <fieldset><legend>Performance</legend>
           <label className="analysis-option-check"><input type="checkbox" checked={info.options.performance.acceleration} onChange={(event) => change({ type: "accelerationToggled", value: event.target.checked })} />Acceleration</label>

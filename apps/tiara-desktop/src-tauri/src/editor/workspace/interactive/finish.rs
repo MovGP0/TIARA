@@ -56,7 +56,8 @@ impl Workspace {
             }
             page = Some(identity);
             editor.last_request.clone_from(&pending.repeat);
-            editor.digital_repeat = pending.mode == Mode::Digital;
+            editor.digital_repeat = (pending.mode == Mode::Digital)
+                .then_some(crate::editor::DigitalRepeat::Interactive);
             editor.symbolic.repeat = None;
             editor.series.repeat = None;
             editor.spectrum.repeat = false;

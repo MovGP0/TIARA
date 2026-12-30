@@ -8,8 +8,9 @@ use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 
 use crate::ddb_device;
-use crate::obss::{Container, read_string};
+use crate::obss::Container;
 use crate::symbol_library::{SymbolDrawing, drawing_from_device};
+use tiara_obss::read_string_bytes;
 
 /// Resolves a relative macro reference under the external installation.
 #[must_use]
@@ -49,25 +50,38 @@ pub fn read(path: &Path) -> Option<SymbolDrawing> {
         return None;
     }
     let data = container.read(record).ok()?;
+    let (device, _, _) = prefix(&data, record.tag, record.sub, record.data_at)?;
+    Some(drawing_from_device(&device))
+}
+
+/// Common macro fields through the embedded DDB, followed by the
+/// type-specific data. Keep track of explicit pin declarations separately.
+pub(crate) fn prefix(
+    data: &[u8],
+    tag: u16,
+    revision: u16,
+    offset: u64,
+) -> Option<(ddb_device::Device, bool, &[u8])> {
     let mut at = 0;
-    read_string(&data, &mut at).ok()?;
-    read_string(&data, &mut at).ok()?;
-    let thresholds = if record.tag == 0x0108 {
+    read_string_bytes(data, &mut at).ok()?;
+    read_string_bytes(data, &mut at).ok()?;
+    let thresholds = if tag == 0x0108 {
         [(0x16, 1), (0x16, 2), (0x15, 1)]
     } else {
         [(0x18, 1), (0x18, 2), (0x17, 1)]
     };
-    for (threshold, width) in thresholds {
-        if record.sub < threshold {
-            read_string(&data, &mut at).ok()?;
+    let mut declared = false;
+    for (index, (threshold, width)) in thresholds.into_iter().enumerate() {
+        let field = if revision < threshold {
+            read_string_bytes(data, &mut at).ok()?
         } else {
             let length = u32::from_le_bytes(data.get(at..at.checked_add(4)?)?.try_into().ok()?);
-            at = at
-                .checked_add(4)?
-                .checked_add(usize::try_from(length).ok()?.checked_mul(width)?)?;
-            if at > data.len() {
-                return None;
-            }
+            let start = at.checked_add(4)?;
+            at = start.checked_add(usize::try_from(length).ok()?.checked_mul(width)?)?;
+            data.get(start..at)?
+        };
+        if index == 2 {
+            declared = field.iter().any(|&b| b != 0);
         }
     }
     at = at.checked_add(2)?;
@@ -76,13 +90,13 @@ pub fn read(path: &Path) -> Option<SymbolDrawing> {
         return None;
     }
     at = at.checked_add(2)?;
-    let (device, _) = ddb_device::read_device_prefix(
+    let (device, used) = ddb_device::read_device_prefix(
         data.get(at..)?,
         version,
-        record.data_at.checked_add(u64::try_from(at).ok()?)?,
+        offset.checked_add(u64::try_from(at).ok()?)?,
     )
     .ok()?;
-    Some(drawing_from_device(&device))
+    Some((device, declared, data.get(at.checked_add(used)?..)?))
 }
 
 fn decoded_source(source: &[u8]) -> Option<Vec<u8>> {

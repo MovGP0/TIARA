@@ -25,6 +25,40 @@ fn place(x: i16, y: i16) -> Place {
     Place { x, y }
 }
 
+#[test]
+fn native_macro_requires_exact_saved_pins_and_its_own_drawing() {
+    use tiara_circuit::schematic_document::Point;
+
+    let pins = [
+        Pin::new("In", Point::new(-2, 0)),
+        Pin::new("Out", Point::new(2, 0)),
+    ];
+    let drawing = SymbolDrawing {
+        designator: "X".into(),
+        pins: pins.to_vec(),
+        figures: vec![Figure::Line {
+            from: place(-16, 0),
+            to: place(16, 0),
+        }],
+    };
+    let projected = project_native_macro(7, &pins, Some(&drawing), true);
+    assert_eq!(projected.name, "SPICE macro");
+    assert!(projected.available && !projected.automatic);
+    assert_eq!(projected.primitives.len(), 1);
+    assert!(projected.notices.is_empty());
+
+    let mut moved = pins.clone();
+    moved[0].offset = Point::new(-1, 0);
+    for rejected in [
+        project_native_macro(7, &moved, Some(&drawing), true),
+        project_native_macro(7, &pins, None, false),
+    ] {
+        assert!(!rejected.available);
+        assert!(rejected.primitives.is_empty());
+        assert!(!rejected.notices.is_empty());
+    }
+}
+
 fn owned_text() -> Figure {
     let mut body = vec![
         5, b'~', b'A', b'B', b'~', b'C', 0, 5, b'A', b'r', b'i', b'a', b'l', 0,

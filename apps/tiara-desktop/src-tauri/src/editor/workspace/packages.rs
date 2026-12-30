@@ -12,6 +12,7 @@ use std::{
 use tiara_circuit::{
     package::{Package, PackageSelection},
     schematic_document::{Part, Pin},
+    schematic_file::MACRO_RECORD_TAG,
     stock_components::{CURRENT_ARROW_TAG, OP_AMP_TAG, VOLTAGE_TAP_TAG},
     symbol_library::{D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG, LATCH_TAG},
 };
@@ -113,7 +114,14 @@ impl Libraries {
             let Some(Ok(package)) = cache.get(&key) else {
                 continue;
             };
-            symbol.package_pads = pads_for(&part.pins, symbol.class, key.0, package);
+            symbol.package_pads = if symbol.class == Some(MACRO_RECORD_TAG) {
+                macro_pads(
+                    part.native_macro_package_names().unwrap_or_default(),
+                    package,
+                )
+            } else {
+                pads_for(&part.pins, symbol.class, key.0, package)
+            };
         }
     }
 
@@ -363,6 +371,25 @@ fn read_database(folder: &Path, stem: &str) -> io::Result<Option<Vec<u8>>> {
     Ok(Some(bytes))
 }
 
+// A macro's drawing order can differ from its declaration order, and its
+// package names can differ from its pin captions. Use the verified names in
+// drawing order, requiring a bijection even for terminals with several pads.
+fn macro_pads(names: &[String], package: &Package) -> Vec<Vec<String>> {
+    if names.len() != package.terminal_count() {
+        return Vec::new();
+    }
+    let mut seen = BTreeSet::new();
+    let mut pads = Vec::with_capacity(names.len());
+    for name in names {
+        let labels = package.pads_by_name(name);
+        if labels.is_empty() || !seen.insert(name) {
+            return Vec::new();
+        }
+        pads.push(labels.to_vec());
+    }
+    pads
+}
+
 fn pads_for(
     pins: &[Pin],
     class: Option<u16>,
@@ -440,6 +467,20 @@ fn library_key(component: &str) -> (&str, &str) {
 fn key_for(part: &Part, symbol: &super::super::PartSymbol) -> Option<Key> {
     if !symbol.available {
         return None;
+    }
+    // Display only. A macro's outer package does not identify its PCB contents.
+    if symbol.class == Some(MACRO_RECORD_TAG) {
+        if part.native_macro_drawing()?.pins != part.pins
+            || part.native_macro_package_names()?.len() != part.pins.len()
+        {
+            return None;
+        }
+        let section = if part.native_macro_is_spice() {
+            SectionKind::Spice
+        } else {
+            SectionKind::Mixed
+        };
+        return Some((section, part.native_package_selection()?.clone()));
     }
     key_for_class(part, symbol.class?)
 }

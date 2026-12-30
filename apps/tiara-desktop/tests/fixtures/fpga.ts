@@ -42,7 +42,7 @@ function options(generateSynthesizableCode: boolean): AnalysisOptionsInfo
       "Open Collector (OC)", "Open Emitter (OE)", "Unconnected (uc)"],
     ercGrid: ["", " E", " WW", " EW", "", " E E", " E E", " E E  WW", "W"].map(row => [...row.padEnd(9)]),
     helpAvailable: false, error: null, advanced: null,
-    runtimeNotice: "ERC settings apply to circuit checks. Transient analyses inherit the integration method and order unless overridden. Other solver, digital timing, diagram and advanced runtime options are stored only.",
+    runtimeNotice: "ERC settings apply to circuit checks. Transient analyses inherit the integration method and order unless overridden. Delay mode, glitch control and other solver, diagram and advanced runtime options are stored only.",
   };
 }
 

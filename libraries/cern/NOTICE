@@ -196,4 +196,9 @@ pad 3 for the third populated lead, numbered 5 in the supplier drawing.
 IXYL60N450 includes the gate resistor. On IHW30N160R2_h mounting pad 4
 is at collector potential. IKW15N120BH6_h reserves 4 for insulated
 mounting. Verify tab isolation and board connections before reuse.
+On 2026-12-30 TIARA added DIN EN 60617 views of seven IGBT modules.
+The KS4 legs have separate rails. MS4 uses common rails. MS4_a retains
+the ten signal contacts only. FF150R12RT4_a includes the drive pins.
+Check power and emitter return connections before reusing a board.
+Terminals outside the selected PCB interface are shown graphically.
 See ../README.md for the source revision and attribution.

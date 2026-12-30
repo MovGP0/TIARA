@@ -4,10 +4,14 @@ mod bus_and_adc;
 mod lcd;
 mod m1_and_mega0;
 mod usb;
+mod xmega;
 
 const LIB: &str = "MCU_Microchip_ATmega";
 
 pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
+    if let Some(part) = name.strip_prefix("ATxmega") {
+        return xmega::bonds(part);
+    }
     let (model, suffix) = name.strip_prefix("ATmega")?.split_once('-')?;
     let package = suffix.trim_start_matches(|c: char| c.is_ascii_digit());
     let family = model.trim_end_matches(char::is_alphabetic);
@@ -76,10 +80,14 @@ pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
 
 #[test]
 fn atmega_parts_keep_package_specific_power_and_port_wiring() -> Result<(), String> {
-    super::check_libraries([(LIB, 336)], check)
+    super::check_libraries([(LIB, 378)], check)
 }
 
 fn check(component: &Component, name: &str, style: u16) {
+    if name.starts_with("ATxmega") {
+        xmega::check(component, name, style);
+        return;
+    }
     let family = name
         .trim_start_matches("ATmega")
         .split_once('-')

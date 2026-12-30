@@ -1,4 +1,6 @@
 //! Physical contacts of the CERN mixed-signal and power packages.
+mod rf_selectors;
+
 use super::{
     Fixture, Item,
     cern::{check, find, library},

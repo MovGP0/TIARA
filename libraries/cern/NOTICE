@@ -139,4 +139,9 @@ and added eight layouts from CERN 4fd4d5fe. Both drawings include the
 package contacts, selectable ADC functions and corrected electrical roles.
 Review PVGA-123 nets on existing boards. The old symbol duplicated pad 10
 and omitted pad 8. Pad 8 is RF_OUT/VDD, pad 9 is GND and pad 10 is NC.
+On 2026-12-30 TIARA updated ten layouts and added thirteen from CERN
+4fd4d5fe. The conventional and DIN EN 60617 views cover analog selectors,
+band-pass filters, multipliers, a coupler and power splitters. Changes
+include RF specifications, common ground metallization, enable polarity
+and Last Time Buy notices for MAX4617, MAX4638 and MAX4639.
 See ../README.md for the source revision and attribution.

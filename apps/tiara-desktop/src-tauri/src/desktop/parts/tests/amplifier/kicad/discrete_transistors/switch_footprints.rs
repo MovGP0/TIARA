@@ -142,3 +142,41 @@ fn full_pak_117p_keeps_its_rear_face_and_step() -> Result<(), String> {
     assert!(has_graphic(&text, rear, "F.SilkS"), "rear silkscreen");
     Ok(())
 }
+
+#[test]
+fn zetex_sot23_keeps_its_minimum_pads() -> Result<(), String> {
+    let (pads, text) = load("Zetex_SOT-23_MinimumPads")?;
+    assert_eq!(pads.len(), 3);
+    // Pins 1 and 2 share the left column; Y grows downwards.
+    for (number, position) in [
+        ("1", [-1.05, -0.95]),
+        ("2", [-1.05, 0.95]),
+        ("3", [1.05, 0.0]),
+    ] {
+        let pad = find(&pads, number)?;
+        check_copper(pad, "rect", position, [1.0; 2]);
+        assert_eq!(pad.kind, "smd", "pad {number} kind");
+        assert!(pad.drill_mm.is_none(), "pad {number} drill");
+    }
+
+    // The source drawing gives the 1.9 mm pitch and 2.1 mm row spacing.
+    let (one, two, three) = (find(&pads, "1")?, find(&pads, "2")?, find(&pads, "3")?);
+    let spacing = [
+        three.position_mm[0] - one.position_mm[0],
+        two.position_mm[1] - one.position_mm[1],
+    ];
+    assert!(close(spacing, [2.1, 1.9]), "row spacing or pitch");
+    // The 1.0 mm lands leave 1.1 mm between the rows and 0.9 mm between pins.
+    let gaps = [
+        spacing[0] - f64::midpoint(one.size_mm[0], three.size_mm[0]),
+        spacing[1] - f64::midpoint(one.size_mm[1], two.size_mm[1]),
+    ];
+    assert!(close(gaps, [1.1, 0.9]), "copper gaps");
+
+    check_layers(&text, 3, r#""F.Cu" "F.Mask" "F.Paste""#, 3);
+    // The triangle left of pad 1 points at its centre line.
+    let marker = "poly (pts (xy -1.93 -0.95) (xy -2.26 -1.19) (xy -2.26 -0.71) )";
+    assert!(has_graphic(&text, marker, "F.SilkS"), "pin 1 marker");
+    check_courtyard(&text, "rect (start -1.8 -1.8) (end 1.8 1.8)");
+    Ok(())
+}

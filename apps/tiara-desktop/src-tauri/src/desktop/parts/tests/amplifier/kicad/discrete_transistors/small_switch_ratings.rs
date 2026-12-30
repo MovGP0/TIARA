@@ -8,6 +8,11 @@ type Package = (&'static str, &'static str, &'static str);
 const TO_92: Package = ("TO-92", "Package_TO_SOT_THT:TO-92_Inline", "TO?92*");
 const TO_92_WIDE: Package = ("TO-92", "Package_TO_SOT_THT:TO-92_Inline_Wide", "TO?92*");
 const SOT_23: Package = ("SOT-23", "Package_TO_SOT_SMD:SOT-23", "SOT?23*");
+const ZETEX: Package = (
+    "SOT-23",
+    "TIARA:Zetex_SOT-23_MinimumPads",
+    "Zetex_SOT-23_MinimumPads",
+);
 const SOT_223: Package = (
     "SOT-223",
     "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
@@ -23,6 +28,8 @@ const YJM_3: Package = (
 
 // Conditions of the continuous drain current.
 const TA25: &str = "Ta=25°C";
+const ZETEX_LOW: &str = "Ta=25°C, VGS=4.5V, 25x25mm FR-4, high coverage 1oz Cu, still air";
+const ZETEX_HIGH: &str = "Ta=25°C, VGS=10V, 25x25mm FR-4, high coverage 1oz Cu, still air";
 const HIGH_COPPER: &str = "Ta=25°C, VGS=10V, 1in² board, high coverage 2oz Cu";
 const DISSIPATION: &str = "package dissipation limits apply";
 
@@ -74,6 +81,48 @@ const MAKERS: &[(&str, &[Part])] = &[
     ("Philips", &[
         ("BUK9832-55A", "https://assets.nexperia.com/documents/data-sheet/BUK9832-55A.pdf",
             SOT_223, "55V", ("12A", "Tsp=25°C, VGS=5V"), ("32mOhm", "5V", "8A")),
+    ]),
+    ("Diodes Zetex", &[
+        ("VN10LF", "https://www.diodes.com/assets/Datasheets/VN10LF.pdf",
+            SOT_23, "60V", ("0.15A", TA25), ("5Ohm", "10V", "0.5A")),
+        ("ZVN3306F", "https://www.diodes.com/assets/Datasheets/ZVN3306F.pdf",
+            SOT_23, "60V", ("0.15A", TA25), ("5Ohm", "10V", "0.5A")),
+        ("ZVN3310F", "https://www.diodes.com/assets/Datasheets/ZVN3310F.pdf",
+            SOT_23, "100V", ("0.1A", TA25), ("10Ohm", "10V", "0.5A")),
+        ("ZVN3320F", "https://www.diodes.com/assets/Datasheets/ZVN3320F.pdf",
+            SOT_23, "200V", ("0.06A", TA25), ("25Ohm", "10V", "0.1A")),
+        ("ZVN4106F", "https://www.diodes.com/assets/Datasheets/ZVN4106F.pdf",
+            SOT_23, "60V", ("0.2A", TA25), ("2.5Ohm", "10V", "0.5A")),
+        ("ZXM61N02F", "https://www.diodes.com/assets/Datasheets/ZXM61N02F.pdf",
+            ZETEX, "20V", ("1.7A", "Ta=25°C, VGS=4.5V, t≤5s, FR-4"), ("180mOhm", "4.5V", "0.93A")),
+        ("ZXM61N03F", "https://www.diodes.com/assets/Datasheets/ZXM61N03F.pdf",
+            ZETEX, "30V", ("1.4A", "Ta=25°C, VGS=10V, t≤5s, FR-4"), ("220mOhm", "10V", "0.91A")),
+        ("ZXMN10A07F", "https://www.diodes.com/assets/Datasheets/ZXMN10A07F.pdf",
+            SOT_23, "100V", ("0.7A", ZETEX_HIGH), ("700mOhm", "10V", "1.5A")),
+        ("ZXMN2A01F", "https://www.diodes.com/assets/Datasheets/ZXMN2A01F.pdf",
+            SOT_23, "20V", ("1.9A", ZETEX_HIGH), ("120mOhm", "4.5V", "4A")),
+        ("ZXMN2A14F", "https://www.diodes.com/assets/Datasheets/ZXMN2A14F.pdf",
+            ZETEX, "20V", ("3.4A", ZETEX_LOW), ("60mOhm", "4.5V", "3.4A")),
+        ("ZXMN2B01F", "https://www.diodes.com/assets/Datasheets/ZXMN2B01F.pdf",
+            SOT_23, "20V", ("2.1A", ZETEX_LOW), ("100mOhm", "4.5V", "2.4A")),
+        ("ZXMN2B14FH", "https://www.diodes.com/assets/Datasheets/ZXMN2B14FH.pdf",
+            SOT_23, "20V", ("3.5A", ZETEX_LOW), ("55mOhm", "4.5V", "3.5A")),
+        ("ZXMN2F30FH", "https://www.diodes.com/assets/Datasheets/ZXMN2F30FH.pdf",
+            SOT_23, "20V", ("4.1A", ZETEX_LOW), ("45mOhm", "4.5V", "2.5A")),
+        ("ZXMN2F34FH", "https://www.diodes.com/assets/Datasheets/ZXMN2F34FH.pdf",
+            SOT_23, "20V", ("3.4A", ZETEX_LOW), ("60mOhm", "4.5V", "2.5A")),
+        ("ZXMN3A01F", "https://www.diodes.com/assets/Datasheets/ZXMN3A01F.pdf",
+            SOT_23, "30V", ("1.8A", ZETEX_HIGH), ("120mOhm", "10V", "2.5A")),
+        ("ZXMN3A14F", "https://www.diodes.com/assets/Datasheets/ZXMN3A14F.pdf",
+            SOT_23, "30V", ("3.2A", ZETEX_HIGH), ("65mOhm", "10V", "3.2A")),
+        ("ZXMN3B01F", "https://www.diodes.com/assets/Datasheets/ZXMN3B01F.pdf",
+            ZETEX, "30V", ("1.7A", ZETEX_LOW), ("150mOhm", "4.5V", "1.7A")),
+        ("ZXMN3B14F", "https://www.diodes.com/assets/Datasheets/ZXMN3B14F.pdf",
+            ZETEX, "30V", ("2.9A", ZETEX_LOW), ("80mOhm", "4.5V", "3.1A")),
+        ("ZXMN3F30FH", "https://www.diodes.com/assets/Datasheets/ZXMN3F30FH.pdf",
+            SOT_23, "30V", ("3.8A", "Ta=25°C, 25x25mm FR-4, high coverage 1oz Cu, still air, conflicting VGS conditions in datasheet"), ("47mOhm", "10V", "3.2A")),
+        ("ZXMN6A07F", "https://www.diodes.com/assets/Datasheets/ZXMN6A07F.pdf",
+            SOT_23, "60V", ("1.2A", ZETEX_HIGH), ("250mOhm", "10V", "1.8A")),
     ]),
     ("Diodes", &[
         ("DMG2302U", "https://www.diodes.com/assets/Datasheets/DMG2302U.pdf",
@@ -173,8 +222,14 @@ fn suggested_replacement(name: &str) -> Option<&'static str> {
         "DMG2302U" | "DMN2075U" => Some("DMN2056U"),
         "DMN2041L" => Some("DMN2040U"),
         "DMN2230U" => Some("DMN2025U"),
+        "ZXMN6A07F" => Some("DMN6140L"),
         _ => None,
     }
+}
+
+// A manufacturer can discourage new designs without naming a successor.
+fn nrnd(name: &str) -> bool {
+    name == "ZXM61N02F" || suggested_replacement(name).is_some()
 }
 
 // Gate drive grade and technology.
@@ -187,6 +242,20 @@ fn grade(name: &str) -> &'static str {
         "CSD13380F3" | "CSD25480F3" => "FemtoFET PicoStar single",
         _ => "",
     }
+}
+
+fn check_zetex_gate_limit(component: &Component, name: &str) {
+    let volts = match name {
+        "ZXMN2B01F" | "ZXMN2B14FH" => 8,
+        "ZXM61N02F" | "ZXMN2A01F" | "ZXMN2A14F" | "ZXMN2F30FH" | "ZXMN2F34FH" | "ZXMN3B01F"
+        | "ZXMN3B14F" => 12,
+        _ => 20,
+    };
+    let limit = format!(", ±{volts}V VGS, SOT-23");
+    assert!(
+        component.field("Description").contains(&limit),
+        "{name} gate limit"
+    );
 }
 
 fn check_description(component: &Component, part: &Part) {
@@ -226,19 +295,14 @@ fn check_description(component: &Component, part: &Part) {
     ] {
         assert_eq!(description.contains(fact), expected, "{name} {fact:?}");
     }
-    let replacement = suggested_replacement(name);
-    assert_eq!(
-        description.contains("NRND"),
-        replacement.is_some(),
-        "{name} NRND"
-    );
-    if let Some(alternative) = replacement {
-        let expected = format!(
-            ", {case}, not recommended for new designs (NRND), Diodes suggests {alternative}"
-        );
+    assert_eq!(description.contains("NRND"), nrnd(name), "{name} NRND");
+    if nrnd(name) {
+        let referral = suggested_replacement(name)
+            .map_or_else(String::new, |part| format!(", Diodes suggests {part}"));
+        let expected = format!(", {case}, not recommended for new designs (NRND){referral}");
         assert!(
             description.ends_with(&expected),
-            "{name} referral: {description}"
+            "{name} lifecycle: {description}"
         );
         assert!(!description.contains("discontinued") && !description.contains("obsolete"));
         return;
@@ -289,11 +353,7 @@ fn check_keywords(component: &Component, name: &str, maker: &str, case: &str) {
         rated,
         gate,
         grade(name),
-        if suggested_replacement(name).is_some() {
-            "NRND"
-        } else {
-            ""
-        },
+        if nrnd(name) { "NRND" } else { "" },
     ]
     .join(" ");
     let required: BTreeSet<&str> = required.split_whitespace().collect();
@@ -328,10 +388,13 @@ fn small_switches_keep_package_ratings_and_protection() -> Result<(), String> {
             }
             assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
             check_description(component, part);
+            if maker == "Diodes Zetex" {
+                check_zetex_gate_limit(component, name);
+            }
             check_keywords(component, name, maker, case);
         }
     }
-    assert_eq!(names.len(), 53);
+    assert_eq!(names.len(), 73);
     let listed = items.iter().filter(|item| contains(&item.name)).count();
     assert_eq!(listed, names.len(), "each part appears once in the library");
     Ok(())

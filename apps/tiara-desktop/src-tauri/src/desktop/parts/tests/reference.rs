@@ -85,7 +85,10 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
                 "QAC",
             ][..],
         ),
-        (include_str!("../iec-transistors.tsv"), &["QAC", "TFD"][..]),
+        (
+            include_str!("../iec-transistors.tsv"),
+            &["QAC", "TFA", "TFD"][..],
+        ),
         (
             include_str!("../iec-diodes.tsv"),
             &["TBA", "RAA", "RB", "FA", "FAC", "QAC"][..],
@@ -396,11 +399,15 @@ fn iec_transistor_references_apply_only_to_reviewed_parts() -> Result<(), String
             return Err(name.to_owned());
         };
         assert_eq!(symbol.field("Reference"), "T", "{name}");
-        let expected = if name == "SFH350" { "TFD" } else { "QAC" };
+        let expected = match name {
+            "SFH350" => "TFD",
+            "CPH6904-TL-E" => "TFA",
+            _ => "QAC",
+        };
         assert_eq!(iec_prefix(symbol), Some(expected), "{name}");
         count += 1;
     }
-    assert_eq!(count, 104);
+    assert_eq!(count, 120);
     for name in [
         "IRF7451",
         "IXYN100N120C3H1",
@@ -413,11 +420,19 @@ fn iec_transistor_references_apply_only_to_reviewed_parts() -> Result<(), String
         "UJ4SC075006K4S_v",
         "IPN80R4K5P7",
         "BSS84",
+        "CPH6904-TL-E",
+        "SI7234DP",
+        "FDPC8011S",
+        "2N7002BKS",
         "SFH350",
     ] {
         let mut editor = crate::Editor::default();
         let item = super::cern::find(&items, name)?;
-        let iec = if name == "SFH350" { "TFD1" } else { "QAC1" };
+        let iec = match name {
+            "SFH350" => "TFD1",
+            "CPH6904-TL-E" => "TFA1",
+            _ => "QAC1",
+        };
         for (x, style, reference) in [(0, 1, "T1"), (60, 2, iec), (120, 1, "T2")] {
             let placed = editor.place_model(&placement(item, 1, style)?, Point::new(x, 10))?;
             assert_eq!(

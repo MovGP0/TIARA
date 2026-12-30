@@ -1,3 +1,4 @@
+mod biased_and_dual;
 mod igbt;
 mod igbt_modules;
 mod power_switches;

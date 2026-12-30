@@ -10818,6 +10818,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "BCR135"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -10835,12 +10836,12 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 0 -13.97 0)
+			(at 8.128 -14.224 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" ""
@@ -10852,7 +10853,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bcr135series-ds-en.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10861,7 +10862,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "NPN Silicon Digital Transistor"
+		(property "Description" "Infineon BCR135 NPN digital transistor, R1 10 kΩ input, R2 47 kΩ base-emitter, 50 V VCEO, 100 mA IC, SOT-23, discontinued (EOL)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "BCR135 NPN digital transistor bias resistor BRT SOT-23 EOL"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10871,6 +10881,62 @@
 			)
 		)
 		(symbol "BCR135_1_0"
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 270)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -17.78 90)
+				(length 5.08)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "BCR135_1_1"
 			(polyline
 				(pts
 					(xy 1.524 -4.572) (xy 1.524 -5.588)
@@ -11150,7 +11216,267 @@
 					)
 				)
 			)
-			(pin passive line
+		)
+		(symbol "BCR135_1_2"
+			(rectangle
+				(start 0 0)
+				(end 12.7 -12.7)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 1.778 -5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.778 -4.445)
+				(end 4.826 -5.715)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 -5.08) (xy 7.62 -5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.842 -5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -5.08) (xy 5.842 -6.858)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 5.207 -6.858)
+				(end 6.477 -9.906)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -9.906) (xy 5.842 -11.176) (xy 10.16 -11.176)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -11.176)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -3.81) (xy 7.62 -6.35)
+				)
+				(stroke
+					(width 0.38)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -4.572) (xy 10.16 -2.54) (xy 10.16 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -5.588) (xy 10.16 -7.62) (xy 10.16 -12.7)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.906 -5.928) (xy 9.14 -6.804) (xy 8.234 -6.768)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10k"
+				(at 3.302 -3.302 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "47k"
+				(at 3.175 -8.382 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "IN"
+				(at 1.143 -6.731 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "C"
+				(at 11.43 -1.27 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "E"
+				(at 11.43 -11.43 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "BCR185W"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "T"
+			(at 0 1.27 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 8.128 -14.224 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bcr185series-ds-en-09018a90800118c5.pdf"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Infineon BCR185W PNP digital transistor, R1 10 kΩ input, R2 47 kΩ base-emitter, -50 V VCEO, -100 mA IC, SOT-323, discontinued (EOL)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "BCR185W PNP digital transistor bias resistor BRT SOT-323 EOL"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "BCR185W_1_0"
+			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "B"
@@ -11205,62 +11531,7 @@
 				)
 			)
 		)
-		(embedded_fonts no)
-	)
-	(symbol "BCR185W"
-		(pin_names
-			(offset 1.27)
-			(hide yes)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "T"
-			(at 0 1.27 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "${DEVICE}"
-			(at 0 -13.97 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "PNP Silicon Digital Transistors"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "BCR185W_1_0"
+		(symbol "BCR185W_1_1"
 			(polyline
 				(pts
 					(xy 1.524 -4.572) (xy 1.524 -5.588)
@@ -11540,7 +11811,267 @@
 					)
 				)
 			)
-			(pin passive line
+		)
+		(symbol "BCR185W_1_2"
+			(rectangle
+				(start 0 0)
+				(end 12.7 -12.7)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 1.778 -5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.778 -4.445)
+				(end 4.826 -5.715)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 -5.08) (xy 7.62 -5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.842 -5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -5.08) (xy 5.842 -6.858)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 5.207 -6.858)
+				(end 6.477 -9.906)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -9.906) (xy 5.842 -11.176) (xy 10.16 -11.176)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -11.176)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -3.81) (xy 7.62 -6.35)
+				)
+				(stroke
+					(width 0.38)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -4.572) (xy 10.16 -2.54) (xy 10.16 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -5.588) (xy 10.16 -7.62) (xy 10.16 -12.7)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.854 -7.264) (xy 8.62 -6.388) (xy 9.526 -6.424)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10k"
+				(at 3.302 -3.302 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "47k"
+				(at 3.175 -8.382 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "IN"
+				(at 1.143 -6.731 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "C"
+				(at 11.43 -1.27 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "E"
+				(at 11.43 -11.43 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "BCR523"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "T"
+			(at 0 1.27 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 8.128 -14.224 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bcr523series-ds-en.pdf"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Infineon BCR523 NPN digital transistor, R1 1 kΩ input, R2 10 kΩ base-emitter, 50 V VCEO, 500 mA IC, SOT-23, discontinued (EOL)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "BCR523 NPN digital transistor bias resistor BRT SOT-23 EOL"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "BCR523_1_0"
+			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "B"
@@ -11595,62 +12126,7 @@
 				)
 			)
 		)
-		(embedded_fonts no)
-	)
-	(symbol "BCR523"
-		(pin_names
-			(offset 1.27)
-			(hide yes)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "T"
-			(at 0 1.27 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "${DEVICE}"
-			(at 0 -13.97 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "NPN Silicon Digital Transistors"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "BCR523_1_0"
+		(symbol "BCR523_1_1"
 			(polyline
 				(pts
 					(xy 1.524 -4.572) (xy 1.524 -5.588)
@@ -11930,57 +12406,196 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "B"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "BCR523_1_2"
+			(rectangle
+				(start 0 0)
+				(end 12.7 -12.7)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 1.778 -5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.778 -4.445)
+				(end 4.826 -5.715)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 -5.08) (xy 7.62 -5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.842 -5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -5.08) (xy 5.842 -6.858)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 5.207 -6.858)
+				(end 6.477 -9.906)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -9.906) (xy 5.842 -11.176) (xy 10.16 -11.176)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -11.176)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -3.81) (xy 7.62 -6.35)
+				)
+				(stroke
+					(width 0.38)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -4.572) (xy 10.16 -2.54) (xy 10.16 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -5.588) (xy 10.16 -7.62) (xy 10.16 -12.7)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.906 -5.928) (xy 9.14 -6.804) (xy 8.234 -6.768)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "1k"
+				(at 3.302 -3.302 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
 			)
-			(pin passive line
-				(at 10.16 5.08 270)
-				(length 5.08)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "10k"
+				(at 3.175 -8.382 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
 			)
-			(pin passive line
-				(at 10.16 -17.78 90)
-				(length 5.08)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "IN"
+				(at 1.143 -6.731 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			)
+			(text "C"
+				(at 11.43 -1.27 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "E"
+				(at 11.43 -11.43 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
 			)
@@ -31079,9 +31694,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "DMMT3904W"
-		(pin_numbers
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -31116,7 +31729,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/DMMT3904W.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -31125,7 +31738,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "40V Matched Pair NPN Small Signal Transistor"
+		(property "Description" "DMMT3904W matched NPN pair, VCEO 40 V, IC 200 mA per transistor, SOT363"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "DMMT3904W-7-F dual matched NPN BJT SOT363 SC-88"
 			(at 0 0 0)
 			(effects
 				(font
@@ -31135,104 +31757,6 @@
 			)
 		)
 		(symbol "DMMT3904W_1_0"
-			(polyline
-				(pts
-					(xy 2.286 0) (xy 4.318 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.064 -1.778) (xy 4.572 -1.778) (xy 4.572 1.778) (xy 4.064 1.778) (xy 4.064 -1.778)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 0.508) (xy 6.35 2.032)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 -0.508) (xy 6.35 -2.032)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 4.826 0)
-				(radius 2.54)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.588 -0.762) (xy 4.928 -1.676) (xy 6.121 -1.829) (xy 5.588 -0.762)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(text "2"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "3"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "4"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -31246,7 +31770,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -31264,7 +31788,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -31282,13 +31806,13 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
 			)
 		)
-		(symbol "DMMT3904W_2_0"
+		(symbol "DMMT3904W_1_1"
 			(polyline
 				(pts
 					(xy 2.286 0) (xy 4.318 0)
@@ -31350,7 +31874,7 @@
 			)
 			(polyline
 				(pts
-					(xy 5.588 -0.762) (xy 4.928 -1.676) (xy 6.121 -1.829) (xy 5.588 -0.762)
+					(xy 5.594 -0.777) (xy 4.934 -1.657) (xy 6.096 -1.841) (xy 5.594 -0.777)
 				)
 				(stroke
 					(width -0.0001)
@@ -31360,33 +31884,70 @@
 					(type outline)
 				)
 			)
-			(text "1"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+		)
+		(symbol "DMMT3904W_1_2"
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 4.826 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "6"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+			(polyline
+				(pts
+					(xy 4.826 -1.778) (xy 4.826 1.778)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "5"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 6.35 2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy 4.826 -0.508) (xy 6.35 -2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.828 -0.944) (xy 5.969 -1.651) (xy 5.262 -1.51)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "DMMT3904W_2_0"
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -31400,7 +31961,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -31418,7 +31979,7 @@
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -31436,18 +31997,151 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
+				)
+			)
+		)
+		(symbol "DMMT3904W_2_1"
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 4.318 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.064 -1.778) (xy 4.572 -1.778) (xy 4.572 1.778) (xy 4.064 1.778) (xy 4.064 -1.778)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.318 0.508) (xy 6.35 2.032)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.318 -0.508) (xy 6.35 -2.032)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 4.826 0)
+				(radius 2.54)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.594 -0.777) (xy 4.934 -1.657) (xy 6.096 -1.841) (xy 5.594 -0.777)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "DMMT3904W_2_2"
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 4.826 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 -1.778) (xy 4.826 1.778)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 6.35 2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 -0.508) (xy 6.35 -2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.828 -0.944) (xy 5.969 -1.651) (xy 5.262 -1.51)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "DMMT3906W"
-		(pin_numbers
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -31482,7 +32176,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/DMMT3906W.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -31491,7 +32185,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "40V Matched Pair PNP Small Signal Transistor"
+		(property "Description" "DMMT3906W matched PNP pair, VCEO -40 V, IC -200 mA per transistor, SOT363"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "DMMT3906W-7-F dual matched PNP BJT SOT363 SC-88"
 			(at 0 0 0)
 			(effects
 				(font
@@ -31501,104 +32204,6 @@
 			)
 		)
 		(symbol "DMMT3906W_1_0"
-			(polyline
-				(pts
-					(xy 2.286 0) (xy 4.318 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.064 -1.778) (xy 4.572 -1.778) (xy 4.572 1.778) (xy 4.064 1.778) (xy 4.064 -1.778)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 0.508) (xy 6.35 2.032)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 -0.508) (xy 6.35 -2.032)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.826 0.889) (xy 6.096 1.092) (xy 5.334 1.905) (xy 4.826 0.889)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 4.826 0)
-				(radius 2.54)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "2"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "4"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
-			(text "3"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -31612,7 +32217,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -31630,7 +32235,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -31648,13 +32253,13 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
 			)
 		)
-		(symbol "DMMT3906W_2_0"
+		(symbol "DMMT3906W_1_1"
 			(polyline
 				(pts
 					(xy 2.286 0) (xy 4.318 0)
@@ -31726,33 +32331,70 @@
 					(type none)
 				)
 			)
-			(text "1"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+		)
+		(symbol "DMMT3906W_1_2"
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 4.826 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "5"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+			(polyline
+				(pts
+					(xy 4.826 -1.778) (xy 4.826 1.778)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "6"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 6.35 2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy 4.826 -0.508) (xy 6.35 -2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.99 1.107) (xy 5.283 0.965) (xy 5.425 1.672)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "DMMT3906W_2_0"
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -31766,7 +32408,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -31784,7 +32426,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
@@ -31802,9 +32444,144 @@
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
+				)
+			)
+		)
+		(symbol "DMMT3906W_2_1"
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 4.318 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.064 -1.778) (xy 4.572 -1.778) (xy 4.572 1.778) (xy 4.064 1.778) (xy 4.064 -1.778)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.318 0.508) (xy 6.35 2.032)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.318 -0.508) (xy 6.35 -2.032)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.889) (xy 6.096 1.092) (xy 5.334 1.905) (xy 4.826 0.889)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 4.826 0)
+				(radius 2.54)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "DMMT3906W_2_2"
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 4.826 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 -1.778) (xy 4.826 1.778)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 6.35 2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 -0.508) (xy 6.35 -2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.99 1.107) (xy 5.283 0.965) (xy 5.425 1.672)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -96189,9 +96966,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "MDC3105LT1G"
-		(pin_numbers
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -96224,7 +96999,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mdc3105-d.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -96233,7 +97008,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Integrated Relay, Inductive Load Driver"
+		(property "Description" "onsemi MDC3105LT1G single NPN low-side relay driver, 3 to 6 V loads, 500 mA maximum continuous sink at 25 °C junction, 1 kΩ input, 33 kΩ pull-down, 6.6 V typical Zener clamp, SOT-23, Last Shipments"
 			(at 0 0 0)
 			(effects
 				(font
@@ -96242,7 +97017,64 @@
 				(hide yes)
 			)
 		)
+		(property "ki_keywords" "MDC3105 MDC3105LT1G NPN relay inductive load driver Zener clamp SOT-23 Last Shipments" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(symbol "MDC3105LT1G_1_0"
+			(pin input line
+				(at -2.54 -5.08 0)
+				(length 2.54)
+				(name "IN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 10.16 2.54 270)
+				(length 2.54)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MDC3105LT1G_1_1"
 			(polyline
 				(pts
 					(xy 0 -5.08) (xy 1.016 -5.08)
@@ -96468,17 +97300,7 @@
 					(type outline)
 				)
 			)
-			(rectangle
-				(start 6.223 -6.477)
-				(end 5.207 -6.731)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
+			(polyline (pts (xy 5.08 -6.477) (xy 6.35 -6.477)) (stroke (width 0.18) (type solid)) (fill (type none)))
 			(polyline
 				(pts
 					(xy 7.874 -6.858) (xy 8.382 -6.858) (xy 8.382 -3.302) (xy 7.874 -3.302) (xy 7.874 -6.858)
@@ -96661,7 +97483,7 @@
 				(start 13.97 0)
 				(end 0 -10.16)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
 					(color 128 0 0 1)
 				)
@@ -96670,7 +97492,7 @@
 				)
 			)
 			(text "33k"
-				(at 1.27 -6.858 0)
+				(at 0.889 -6.985 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -96686,69 +97508,34 @@
 					)
 				)
 			)
-			(text "6.6V"
-				(at 10.668 -6.096 900)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left)
-				)
-			)
-			(pin input line
-				(at -2.54 -5.08 0)
-				(length 2.54)
-				(name "IN"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin open_collector line
-				(at 10.16 2.54 270)
-				(length 2.54)
-				(name "OUT"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin open_emitter line
-				(at 10.16 -12.7 90)
-				(length 2.54)
-				(name "GND"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
+			(text "6.6V" (at 10.795 -5.08 900) (effects (font (size 0.762 0.762))))
+		)
+		(symbol "MDC3105LT1G_1_2"
+			(rectangle (start 0 0) (end 13.97 -10.16) (stroke (width 0.21) (type solid)) (fill (type background)))
+			(polyline (pts (xy 0 -5.08) (xy 0.762 -5.08)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(rectangle (start 0.762 -4.7625) (end 2.9845 -5.3975) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.9845 -5.08) (xy 7.62 -5.08)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "1k" (at 1.87325 -3.8 0) (effects (font (size 0.762 0.762))))
+			(polyline (pts (xy 3.81 -5.08) (xy 3.81 -5.87375)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(rectangle (start 3.4925 -5.87375) (end 4.1275 -8.09625) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.81 -8.09625) (xy 3.81 -8.89) (xy 12.7 -8.89)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "33k" (at 1.85 -6.985 0) (effects (font (size 0.762 0.762))))
+			(circle (center 3.81 -5.08) (radius 0.205) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 5.715 -5.08) (xy 5.715 -8.89)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 5.715 -5.08) (radius 0.205) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(circle (center 5.715 -8.89) (radius 0.205) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 5.715 -6.2865) (xy 4.94665 -7.6835) (xy 6.48335 -7.6835) (xy 5.715 -6.2865)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 4.94665 -6.2865) (xy 6.48335 -6.2865)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.62 -3.81) (xy 7.62 -6.35)) (stroke (width 0.32) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.62 -4.572) (xy 10.16 -2.54) (xy 10.16 0)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.62 -5.588) (xy 10.16 -7.62) (xy 10.16 -10.16)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 8.906 -5.928) (xy 9.14 -6.804) (xy 8.234 -6.768)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 10.16 -1.27) (radius 0.205) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(circle (center 10.16 -8.89) (radius 0.205) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 10.16 -1.27) (xy 12.7 -1.27) (xy 12.7 -8.89)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 12.7 -4.318) (xy 11.8618 -5.842) (xy 13.5382 -5.842) (xy 12.7 -4.318)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 11.8618 -4.318) (xy 13.5382 -4.318) (xy 13.5382 -4.699)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "6.6V" (at 11.025 -5.08 900) (effects (font (size 0.762 0.762))))
 		)
 		(embedded_fonts no)
 	)
@@ -97327,9 +98114,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "MMDT2227"
-		(pin_numbers
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -97364,7 +98149,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/MMDT2227.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -97373,7 +98158,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Complementary NPN / PNP Small Signal Surface Mount Transistor"
+		(property "Description" "MMDT2227 complementary 2222A NPN (VCEO 40 V, IC 600 mA) and 2907A PNP (VCEO -60 V, IC -600 mA), SOT363"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "MMDT2227-7-F dual complementary NPN PNP BJT 2222A 2907A SOT363 SC-88"
 			(at 0 0 0)
 			(effects
 				(font
@@ -97383,6 +98177,62 @@
 			)
 		)
 		(symbol "MMDT2227_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.286)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 5.08 270)
+				(length 3.048)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -5.08 90)
+				(length 3.048)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MMDT2227_1_1"
 			(polyline
 				(pts
 					(xy 2.286 0) (xy 4.318 0)
@@ -97454,33 +98304,70 @@
 					(type none)
 				)
 			)
-			(text "5"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+		)
+		(symbol "MMDT2227_1_2"
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 4.826 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "4"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+			(polyline
+				(pts
+					(xy 4.826 -1.778) (xy 4.826 1.778)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "3"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 6.35 2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy 4.826 -0.508) (xy 6.35 -2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.99 1.107) (xy 5.283 0.965) (xy 5.425 1.672)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "MMDT2227_2_0"
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -97491,34 +98378,16 @@
 						)
 					)
 				)
-				(number "5"
+				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
 			)
 			(pin passive line
 				(at 6.35 5.08 270)
-				(length 3.048)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 6.35 -5.08 90)
 				(length 3.048)
 				(name "C"
 					(effects
@@ -97527,16 +98396,34 @@
 						)
 					)
 				)
-				(number "3"
+				(number "6"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -5.08 90)
+				(length 3.048)
+				(name "E"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
+				(number "1"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
 			)
 		)
-		(symbol "MMDT2227_2_0"
+		(symbol "MMDT2227_2_1"
 			(polyline
 				(pts
 					(xy 2.286 0) (xy 4.318 0)
@@ -97598,7 +98485,7 @@
 			)
 			(polyline
 				(pts
-					(xy 5.588 -0.762) (xy 4.928 -1.676) (xy 6.121 -1.829) (xy 5.588 -0.762)
+					(xy 5.594 -0.777) (xy 4.934 -1.657) (xy 6.096 -1.841) (xy 5.594 -0.777)
 				)
 				(stroke
 					(width -0.0001)
@@ -97608,85 +98495,66 @@
 					(type outline)
 				)
 			)
-			(text "2"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+		)
+		(symbol "MMDT2227_2_2"
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 4.826 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "6"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+			(polyline
+				(pts
+					(xy 4.826 -1.778) (xy 4.826 1.778)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "1"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 6.35 2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.286)
-				(name "B"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 -0.508) (xy 6.35 -2.032)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 5.08 270)
-				(length 3.048)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 5.828 -0.944) (xy 5.969 -1.651) (xy 5.262 -1.51)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
 				)
-			)
-			(pin passive line
-				(at 6.35 -5.08 90)
-				(length 3.048)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -105616,6 +106484,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "MMUN2112LT1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -105633,12 +106502,12 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 0 -13.97 0)
+			(at 8.128 -14.224 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" ""
@@ -105650,7 +106519,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/ON%20Semiconductor%20PDFs/MMUN21xxLT1%2C3_Series.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -105659,7 +106528,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "PNP Transistors with Monolithic Bias Resistor Network"
+		(property "Description" "onsemi MMUN2112LT1 PNP digital transistor, R1 22 kΩ input, R2 22 kΩ base-emitter, -50 V VCEO, -100 mA IC, SOT-23, discontinued (EOL)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "MMUN2112LT1 PNP digital transistor bias resistor BRT SOT-23 EOL"
 			(at 0 0 0)
 			(effects
 				(font
@@ -105669,6 +106547,62 @@
 			)
 		)
 		(symbol "MMUN2112LT1_1_0"
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 270)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -17.78 90)
+				(length 5.08)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MMUN2112LT1_1_1"
 			(polyline
 				(pts
 					(xy 1.524 -4.572) (xy 1.524 -5.588)
@@ -105948,57 +106882,196 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "B"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "MMUN2112LT1_1_2"
+			(rectangle
+				(start 0 0)
+				(end 12.7 -12.7)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 1.778 -5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.778 -4.445)
+				(end 4.826 -5.715)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 -5.08) (xy 7.62 -5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.842 -5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -5.08) (xy 5.842 -6.858)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 5.207 -6.858)
+				(end 6.477 -9.906)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -9.906) (xy 5.842 -11.176) (xy 10.16 -11.176)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -11.176)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -3.81) (xy 7.62 -6.35)
+				)
+				(stroke
+					(width 0.38)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -4.572) (xy 10.16 -2.54) (xy 10.16 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -5.588) (xy 10.16 -7.62) (xy 10.16 -12.7)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.854 -7.264) (xy 8.62 -6.388) (xy 9.526 -6.424)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "22k"
+				(at 3.302 -3.302 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
 			)
-			(pin passive line
-				(at 10.16 5.08 270)
-				(length 5.08)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "22k"
+				(at 3.175 -8.382 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
 			)
-			(pin passive line
-				(at 10.16 -17.78 90)
-				(length 5.08)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "IN"
+				(at 1.143 -6.731 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			)
+			(text "C"
+				(at 11.43 -1.27 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "E"
+				(at 11.43 -11.43 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
 			)
@@ -106006,6 +107079,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "MMUN2211L"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -106023,12 +107097,12 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 0 -13.97 0)
+			(at 8.128 -14.224 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" ""
@@ -106040,7 +107114,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/dtc114e-d.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -106049,7 +107123,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "NPN Transistors with Monolithic Bias\r\nResistor Network"
+		(property "Description" "onsemi MMUN2211L NPN digital transistor, R1 10 kΩ input, R2 10 kΩ base-emitter, 50 V VCEO, 100 mA IC, SOT-23"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "MMUN2211L NPN digital transistor bias resistor BRT SOT-23"
 			(at 0 0 0)
 			(effects
 				(font
@@ -106059,6 +107142,62 @@
 			)
 		)
 		(symbol "MMUN2211L_1_0"
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 270)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -17.78 90)
+				(length 5.08)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MMUN2211L_1_1"
 			(polyline
 				(pts
 					(xy 1.524 -4.572) (xy 1.524 -5.588)
@@ -106338,57 +107477,196 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "B"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "MMUN2211L_1_2"
+			(rectangle
+				(start 0 0)
+				(end 12.7 -12.7)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 1.778 -5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.778 -4.445)
+				(end 4.826 -5.715)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 -5.08) (xy 7.62 -5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.842 -5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -5.08) (xy 5.842 -6.858)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 5.207 -6.858)
+				(end 6.477 -9.906)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -9.906) (xy 5.842 -11.176) (xy 10.16 -11.176)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -11.176)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -3.81) (xy 7.62 -6.35)
+				)
+				(stroke
+					(width 0.38)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -4.572) (xy 10.16 -2.54) (xy 10.16 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -5.588) (xy 10.16 -7.62) (xy 10.16 -12.7)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.906 -5.928) (xy 9.14 -6.804) (xy 8.234 -6.768)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "10k"
+				(at 3.302 -3.302 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
 			)
-			(pin passive line
-				(at 10.16 5.08 270)
-				(length 5.08)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "10k"
+				(at 3.175 -8.382 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
 			)
-			(pin passive line
-				(at 10.16 -17.78 90)
-				(length 5.08)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "IN"
+				(at 1.143 -6.731 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			)
+			(text "C"
+				(at 11.43 -1.27 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "E"
+				(at 11.43 -11.43 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
 			)
@@ -106396,6 +107674,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "MMUN2212LT1G"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -106413,12 +107692,12 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 0 -13.97 0)
+			(at 8.128 -14.224 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" ""
@@ -106430,7 +107709,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/dtc124e-d.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -106439,7 +107718,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "NPN Transistors with Monolithic Bias Resistor Network"
+		(property "Description" "onsemi MMUN2212LT1G NPN digital transistor, R1 22 kΩ input, R2 22 kΩ base-emitter, 50 V VCEO, 100 mA IC, SOT-23"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "MMUN2212LT1G NPN digital transistor bias resistor BRT SOT-23"
 			(at 0 0 0)
 			(effects
 				(font
@@ -106449,6 +107737,62 @@
 			)
 		)
 		(symbol "MMUN2212LT1G_1_0"
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 5.08 270)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -17.78 90)
+				(length 5.08)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MMUN2212LT1G_1_1"
 			(polyline
 				(pts
 					(xy 1.524 -4.572) (xy 1.524 -5.588)
@@ -106728,57 +108072,196 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "B"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "MMUN2212LT1G_1_2"
+			(rectangle
+				(start 0 0)
+				(end 12.7 -12.7)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 1.778 -5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.778 -4.445)
+				(end 4.826 -5.715)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 -5.08) (xy 7.62 -5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.842 -5.08)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -5.08) (xy 5.842 -6.858)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 5.207 -6.858)
+				(end 6.477 -9.906)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -9.906) (xy 5.842 -11.176) (xy 10.16 -11.176)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -11.176)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -3.81) (xy 7.62 -6.35)
+				)
+				(stroke
+					(width 0.38)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -4.572) (xy 10.16 -2.54) (xy 10.16 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -5.588) (xy 10.16 -7.62) (xy 10.16 -12.7)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.906 -5.928) (xy 9.14 -6.804) (xy 8.234 -6.768)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "22k"
+				(at 3.302 -3.302 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
 			)
-			(pin passive line
-				(at 10.16 5.08 270)
-				(length 5.08)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "22k"
+				(at 3.175 -8.382 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
 			)
-			(pin passive line
-				(at 10.16 -17.78 90)
-				(length 5.08)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "IN"
+				(at 1.143 -6.731 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			)
+			(text "C"
+				(at 11.43 -1.27 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "E"
+				(at 11.43 -11.43 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
 			)
@@ -183643,9 +185126,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ZXTC2045E6"
-		(pin_numbers
-			(hide yes)
-		)
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -183680,7 +185161,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/ZXTC2045E6.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -183689,7 +185170,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Complementary NPN / PNP Small Signal Surface Mount Transistor"
+		(property "Description" "ZXTC2045E6 complementary medium-power NPN (VCEO 30 V, IC 1.5 A) and PNP (VCEO -30 V, IC -1.5 A), SOT26"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "ZXTC2045E6TA dual complementary NPN PNP BJT SOT26 SOT-23-6"
 			(at 0 0 0)
 			(effects
 				(font
@@ -183699,6 +185189,62 @@
 			)
 		)
 		(symbol "ZXTC2045E6_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.286)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 5.08 270)
+				(length 3.048)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -5.08 90)
+				(length 3.048)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ZXTC2045E6_1_1"
 			(polyline
 				(pts
 					(xy 2.286 0) (xy 4.318 0)
@@ -183770,33 +185316,70 @@
 					(type none)
 				)
 			)
-			(text "5"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+		)
+		(symbol "ZXTC2045E6_1_2"
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 4.826 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "4"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+			(polyline
+				(pts
+					(xy 4.826 -1.778) (xy 4.826 1.778)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "3"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 6.35 2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy 4.826 -0.508) (xy 6.35 -2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.99 1.107) (xy 5.283 0.965) (xy 5.425 1.672)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "ZXTC2045E6_2_0"
 			(pin passive line
 				(at 0 0 0)
 				(length 2.286)
@@ -183807,34 +185390,16 @@
 						)
 					)
 				)
-				(number "5"
+				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.762 0.762)
 						)
 					)
 				)
 			)
 			(pin passive line
 				(at 6.35 5.08 270)
-				(length 3.048)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 6.35 -5.08 90)
 				(length 3.048)
 				(name "C"
 					(effects
@@ -183843,16 +185408,34 @@
 						)
 					)
 				)
-				(number "3"
+				(number "1"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -5.08 90)
+				(length 3.048)
+				(name "E"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
+				(number "6"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
 			)
 		)
-		(symbol "ZXTC2045E6_2_0"
+		(symbol "ZXTC2045E6_2_1"
 			(polyline
 				(pts
 					(xy 2.286 0) (xy 4.318 0)
@@ -183914,7 +185497,7 @@
 			)
 			(polyline
 				(pts
-					(xy 5.588 -0.762) (xy 4.928 -1.676) (xy 6.121 -1.829) (xy 5.588 -0.762)
+					(xy 5.594 -0.777) (xy 4.934 -1.657) (xy 6.096 -1.841) (xy 5.594 -0.777)
 				)
 				(stroke
 					(width -0.0001)
@@ -183924,85 +185507,66 @@
 					(type outline)
 				)
 			)
-			(text "2"
-				(at 0.762 2.032 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+		)
+		(symbol "ZXTC2045E6_2_2"
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 4.826 0)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "1"
-				(at 6.858 3.81 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+			(polyline
+				(pts
+					(xy 4.826 -1.778) (xy 4.826 1.778)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "6"
-				(at 6.858 -1.778 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left top)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 6.35 2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.286)
-				(name "B"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 -0.508) (xy 6.35 -2.032)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 5.08 270)
-				(length 3.048)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 5.828 -0.944) (xy 5.969 -1.651) (xy 5.262 -1.51)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
 				)
-			)
-			(pin passive line
-				(at 6.35 -5.08 90)
-				(length 3.048)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
 		)

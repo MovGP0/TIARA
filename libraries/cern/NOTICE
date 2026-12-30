@@ -204,4 +204,8 @@ Terminals outside the selected PCB interface are shown graphically.
 On 2026-12-30 TIARA connected all three SFH350 phototransistor leads
 in the standard drawing and added a DIN EN 60617 optical receiver view.
 The separate SFH350V mounting pattern has not been reassigned.
+On 2026-12-30 TIARA added DIN EN 60617 views of six biased BJTs,
+four dual transistors and an inductive load driver. The six input
+resistors connect to input pin 1. MDC3105LT1G pin 2 is a power return.
+All terminal numbers, units and wire locations are unchanged.
 See ../README.md for the source revision and attribution.

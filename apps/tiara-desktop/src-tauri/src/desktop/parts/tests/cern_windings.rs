@@ -27,7 +27,7 @@ pub(super) fn winding(
     assert_eq!(standard.pins, iec.pins, "{name}");
     assert_eq!(iec.pins.len(), sites.len(), "{name}");
     for &(number, label, x, y) in sites {
-        let role = if matches!(label, "NC" | "NU" | "DNC") {
+        let role = if matches!(label, "NC" | "NU" | "DNC" | "NP") {
             "no_connect"
         } else {
             "passive"

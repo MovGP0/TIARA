@@ -271,4 +271,8 @@ four MACOM MABA models and Anaren BD0205F5050A00. Review existing
 wiring. MiniRF 2 is a center tap, Anaren 7 accepts optional DC bias,
 and MACOM recommends grounding certain unused terminals. MACOM
 references now use TR and MABA-007159 exposes terminal 2.
+On 2026-12-31 TIARA added IEC 60617 views for eleven Schaffner,
+Schurter, VAC and Vigortronix transformer layouts. Check old wiring
+at IT370 pin 3 and the unpopulated VTX-121 positions 2 and 3.
+F5046-X100 now includes dummy leads 1 and 6.
 See ../README.md for the source revision and attribution.

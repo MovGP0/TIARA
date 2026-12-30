@@ -67,6 +67,7 @@ pub(super) fn valid_hook(name: &str, unit: u16, end: Point, rest: &[Point]) -> b
         || super::directfet::contains(name)
         || super::vishay::avalanche(name)
         || super::silicon_carbide::avalanche(name)
+        || super::small_pmos::avalanche(name)
         || super::so8::avalanche(name, unit)
     {
         matches!(rest, [hook] if hook[0] == end[0] && hook[1].signum() == end[1].signum() && hook[1].abs() < end[1].abs())
@@ -356,20 +357,20 @@ pub(super) fn covers_window(
 // These templates use a 0.2032 mm pen for all three strokes. The
 // arrowhead must clear both the channel and the vertical source tie.
 pub(super) fn check_arrow_clearance(lines: &[&[Point]], tip: Point, name: &str) {
-    let channel = lines
+    // The gate can also be a centred vertical stroke. The source tie
+    // identifies the channel regardless of the order of the polylines.
+    let (channel, tie) = lines
         .iter()
         .find_map(|line| match **line {
-            [[x, y], [x2, y2]] if x == x2 && x < tip[0] && y == -y2 => Some(x),
-            _ => None,
-        })
-        .unwrap_or_else(|| panic!("{name} centre segment"));
-    let tie = lines
-        .iter()
-        .find_map(|line| match **line {
-            [[x, 0], [join, 0], [end, _]] if x == channel && join == end => Some(join),
+            [[x, 0], [join, 0], [end, _]] if x < tip[0] && join == end => Some((x, join)),
             _ => None,
         })
         .unwrap_or_else(|| panic!("{name} substrate tie"));
+    assert!(
+        lines.iter().any(|line| matches!(**line,
+            [[x, y], [x2, y2]] if x == channel && x == x2 && y != 0 && y == -y2)),
+        "{name} centre segment"
+    );
     assert!(
         lines.iter().any(|line| {
             matches!(**line, [a, point, b] if point == tip

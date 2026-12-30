@@ -110,11 +110,11 @@ pub(super) fn check(component: &Component, name: &str) {
     };
     super::check_pads(component, name, family.roles);
     check_terminals(component, name);
-    check_artwork(component, name);
+    check_artwork(component, name, 1);
 }
 
 // Both styles share the same three pins, so their connections cannot differ.
-fn check_terminals(component: &Component, name: &str) {
+pub(super) fn check_terminals(component: &Component, name: &str) {
     assert_eq!(component.pins.len(), 3, "{name} shared pins");
     for (role, at, angle, kind) in [
         ("G", [-OUTER, 0], 0, "input"),
@@ -135,14 +135,17 @@ fn check_terminals(component: &Component, name: &str) {
 }
 
 // IEC 60617 05-05-09: gate and source meet the channel at the same height.
-fn check_artwork(component: &Component, name: &str) {
+pub(super) fn check_artwork(component: &Component, name: &str, unit: u16) {
     let graphics = &component.artwork.graphics;
     assert!(
-        graphics.iter().all(|g| g.style != 0),
+        graphics.iter().all(|g| g.unit != unit || g.style != 0),
         "{name} unexpected common graphics"
     );
-    let count = graphics.iter().filter(|g| g.style == IEC_STYLE).count();
-    let mut lines = super::iec_lines(component);
+    let count = graphics
+        .iter()
+        .filter(|g| g.style == IEC_STYLE && g.unit == unit)
+        .count();
+    let mut lines = super::iec_unit_lines(component, unit);
     assert_eq!((count, lines.len()), (5, 5), "{name} IEC graphics");
 
     // Each lead runs from the inner end of its pin to the channel at x = 0.

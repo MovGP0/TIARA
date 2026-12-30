@@ -59,7 +59,7 @@ pub(super) fn avalanche(name: &str) -> bool {
 }
 
 pub(super) fn clamped(name: &str) -> bool {
-    name == "SiA453EDJ"
+    matches!(name, "SiA453EDJ" | "Si2371EDS")
 }
 
 pub(super) fn parts_on(footprint: &str) -> impl Iterator<Item = &'static str> {
@@ -113,7 +113,7 @@ pub(super) fn check(component: &Component, name: &str) {
 }
 
 // Two opposed avalanche diodes with joined anodes run from gate to source.
-fn check_gate_clamp(component: &Component, name: &str) {
+pub(super) fn check_gate_clamp(component: &Component, name: &str) {
     let lines = super::iec_unit_lines(component, 1);
     let mut clamps: Vec<_> = lines
         .iter()

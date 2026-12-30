@@ -5,11 +5,13 @@ mod directfet;
 mod dual;
 mod dual_fet;
 mod jfet;
+mod jfet_packages;
 mod lfpak33;
 mod networks;
 mod powerpak;
 mod silicon_carbide;
 mod silicon_carbide_pads;
+mod small_pmos;
 mod so8;
 mod special;
 mod vishay;
@@ -103,7 +105,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 449)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 470)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -195,6 +197,8 @@ fn check(component: &Component, name: &str) {
         "BCP56" | "PZT3904" => ("Q_NPN", "BCEC"),
         "BC557" => ("Q_PNP", "CBE"),
         _ if directfet::contains(name) => return directfet::check(component, name),
+        _ if jfet_packages::contains(name) => return jfet_packages::check(component, name),
+        _ if small_pmos::contains(name) => return small_pmos::check(component, name),
         _ if jfet::contains(name) => return jfet::check(component, name),
         _ if silicon_carbide::contains(name) => return silicon_carbide::check(component, name),
         _ if vishay::contains(name) => return vishay::check(component, name),
@@ -364,7 +368,11 @@ fn check_mosfet(component: &Component, name: &str, unit: u16, polarity: i32) {
 
     check_gate_and_source(component, name, unit, &lines);
     check_enhancement_channel(&lines, tip[0], name);
-    if is_avalanche(name) || directfet::contains(name) || vishay::contains(name) {
+    if is_avalanche(name)
+        || directfet::contains(name)
+        || vishay::contains(name)
+        || small_pmos::contains(name)
+    {
         avalanche::check_arrow_clearance(&lines, tip, name);
     }
 
@@ -418,11 +426,22 @@ fn check_enhancement_channel(lines: &[&[Point]], arrow_x: i32, name: &str) {
         })
         .max()
         .unwrap_or_else(|| panic!("{name} missing channel"));
-    let segments = lines
+    let mut segments: Vec<_> = lines
         .iter()
-        .filter(|line| matches!(***line, [[x1, _], [x2, _]] if x1 == channel && x2 == channel))
-        .count();
-    assert_eq!(segments, 3, "{name} enhancement channel");
+        .filter_map(|line| match **line {
+            [[x1, a], [x2, b]] if x1 == channel && x2 == channel => Some((a.min(b), a.max(b))),
+            _ => None,
+        })
+        .collect();
+    segments.sort_unstable();
+    assert_eq!(segments.len(), 3, "{name} enhancement channel");
+    // Round stroke caps span one pen width across each gap.
+    assert!(
+        segments
+            .windows(2)
+            .all(|pair| pair[1].0 - pair[0].1 > 203_200),
+        "{name} merged channel strokes {segments:?}"
+    );
 }
 
 fn check_gate_and_source(component: &Component, name: &str, unit: u16, lines: &[&[Point]]) {
@@ -434,8 +453,8 @@ fn check_gate_and_source(component: &Component, name: &str, unit: u16, lines: &[
         [p.position_nm[0] + p.length_nm, p.position_nm[1]]
     };
     assert!(
-        lines.iter().any(|line| if lfpak33::contains(name) || is_powerpak(name) || directfet::contains(name) || vishay::contains(name) || silicon_carbide::three_lead(name) {
-            // SiA453EDJ leaves room below its gate for the ESD clamp return.
+        lines.iter().any(|line| if lfpak33::contains(name) || is_powerpak(name) || directfet::contains(name) || vishay::contains(name) || silicon_carbide::three_lead(name) || vishay::clamped(name) {
+            // Leave room below the gate for the ESD clamp return.
             let gate_y = if vishay::clamped(name) { -2_032_000 } else { inner };
             lfpak33::valid_gate(line, start("G"), gate_y)
         } else {

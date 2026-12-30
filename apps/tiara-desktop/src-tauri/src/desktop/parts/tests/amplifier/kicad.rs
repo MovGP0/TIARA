@@ -155,6 +155,8 @@ fn check_libraries<const N: usize>(
             let name = item.name.as_str();
             assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
             let units = match name {
+                "JFE150DBV" | "JFE150DCK" if lib == "Transistor_FET" => 2,
+                "IF3602" | "JFE2140D" if lib == "Transistor_FET" => 3,
                 _ if lib == "Transistor_FET" && discrete_transistors::is_dual_fet(name) => 2,
                 _ if lib == "Transistor_BJT" && discrete_transistors::is_dual(name) => 2,
                 "HD44780UxxxFS" => 12,

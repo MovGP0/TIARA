@@ -33,6 +33,8 @@ import { MacroWizard } from "./macro-wizard/MacroWizard";
 import { LogicDesignDialog, newFunction } from "./logic-design/LogicDesignDialog";
 import { FilterDesignDialog } from "./filter-design/FilterDesignDialog";
 import { PythonShell } from "./python-shell/PythonShell";
+import { SerialMonitor } from "./serial-monitor/SerialMonitor";
+import type { MonitorInfo } from "./serial-monitor/types";
 import { SourceCode } from "./shared/SourceCode";
 import type { PythonSession } from "./python-shell/types";
 import { newFilter } from "./filter-design/settings";
@@ -290,6 +292,13 @@ export function Workbench()
   const [tinaImport, setTinaImport] = useState<TinaImportInfo | null>(null);
   const [componentBar, setComponentBar] = useState<ComponentBarView | null>(null);
   const [componentExplorer, setComponentExplorer] = useState<ExplorerInfo | null>(null);
+  const [serial, setSerial] = useState<(MonitorInfo & { owner: string }) | null>(null);
+  useEffect(() => {
+    if (serial && serial.owner !== document.interactiveOwner) { setSerial(null); }
+  }, [serial, document.interactiveOwner]);
+  useEffect(() => {
+    if (serial) { return () => { void bridge.serialMonitor.close(serial.session).catch(reason => setError(String(reason))); }; }
+  }, [serial]);
   const [explorerActivation, setExplorerActivation] = useState(0);
   const [explorerReveal, setExplorerReveal] = useState<{ owner: string; at: Point } | null>(null);
   const [modelName, setModelName] = useState("");
@@ -1954,6 +1963,17 @@ export function Workbench()
   const textPropertiesEditable = editable && !textInsertion && document.selected.length === 1 &&
     !!selectedAnnotation && "text" in selectedAnnotation &&
     (selectedAnnotation.purpose === "PythonScript" || editableAnnotationText(selectedAnnotation, document.format === "tsc"));
+  function openSerialMonitor()
+  {
+    const owner = document.interactiveOwner;
+    if (!owner || serial) { return; }
+    setError("");
+    void rulesOperation(async () => {
+      const info = await bridge.serialMonitor.open(owner);
+      if (placementOwner.current === owner) { setSerial({ ...info, owner }); }
+      else { await bridge.serialMonitor.close(info.session); }
+    }).catch(reason => setError(String(reason)));
+  }
   function openPythonShell(id?: number)
   {
     const owner = document.interactiveOwner;
@@ -2589,6 +2609,7 @@ export function Workbench()
     LogicConverter1: { disabled: !available, run: () => { setError(""); setDialog("logicDesign"); } },
     FilterDesign1: { disabled: !available, run: () => { setError(""); setDialog("filterDesign"); } },
     mnPythonShell: { disabled: !available || !document.interactiveOwner, run: () => openPythonShell() },
+    mnUARTTerminalWindow: { disabled: !available || !document.interactiveOwner, run: openSerialMonitor },
     mnBlock: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () => void openBlockWizard() },
     mnMacro: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () => void insertMacro() },
     mnMacroManager: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () =>
@@ -3094,6 +3115,8 @@ export function Workbench()
             : <pre role="tabpanel" aria-label={outputTab}>{outputTab === "Netlist" ? (netlist || "Run SPICE netlist from Analysis to inspect the current circuit.") : output}</pre>}
         </section>}
       </div>
+      {serial && serial.owner === document.interactiveOwner && <SerialMonitor key={serial.session} info={serial}
+        onClose={() => { setSerial(null); schematic.current?.focus(); }} />}
       {componentExplorer && <ComponentExplorerWindow initial={componentExplorer} activation={explorerActivation}
         revision={JSON.stringify([document.documents, document.documentId, document.macroDepth, document.parts, document.wires, document.virtualLabels, document.notes, document.shapes])}
         blocked={busy || !!fpgaProject || !!measurementOwner || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!reconciliation || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!python || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!componentBar || !!tinaImport || !!converters || aboutVisible}

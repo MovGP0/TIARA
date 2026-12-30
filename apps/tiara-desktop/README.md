@@ -325,6 +325,19 @@ The file keeps the component, footprint, unit and pin swaps. Reopening it
 looks up the pad labels in your current PCB library. An unavailable library
 leaves the labels blank and preserves the selection for later use.
 
+### Serial monitor
+
+Open [SerialLink.tsm](examples/serial/SerialLink.tsm) and choose
+**Tools → Serial monitor**. Connect **TX** to **RX** at 115200 baud,
+8 data bits, no parity and one stop bit. Type a message and press Enter.
+The OR gate passes it to the output while **Hold** stays low.
+
+To try the saved pulse table instead, disconnect, choose **Listen only**
+for TX, reconnect and press **Receive**. The first window returns **A**.
+The [Serial monitor guide](https://github.com/MovGP0/TIARA/wiki/Editor-serial-monitor)
+also covers timed sequences, line endings and recovery. The monitor works
+with digital simulation channels. It opens no physical port.
+
 ### Python Shell
 
 Open **Tools → Python Shell** for a full-width editor tab. Switch between
@@ -369,6 +382,9 @@ explains the expression syntax, minimization and input limits.
 
 In the library manager, edit a component's properties using names such as
 `VHDL`, `Verilog source` or `SPICE model` for offline syntax highlighting.
+Select the property's tab to edit across the full window. **Component** returns
+to the property list. **Settings** changes the editor font and **Ctrl+S**
+saves the complete component draft.
 See [component code](https://github.com/MovGP0/TIARA/wiki/Editor-component-code)
 for recognized fields and preview limits.
 
@@ -1129,6 +1145,10 @@ implemented with new TIARA source:
 | `src/workbench/Workbench.tsx`, `Workbench.module.css` | Frame, separate panel surfaces, central editor, status bar | `src/Workbench.tsx`, `src/workbench.css` |
 | `src/workbench/toolwindows/ToolWindows.tsx`, `ToolWindows.module.css` | Side rails, panel visibility, grid sizing, resize dividers | Workbench panel grid and accessible separators |
 | `src/workbench/TitleBar.tsx` | Compact project header and command controls | TIARA header, web menu, and analysis toolbar |
+
+The component editor also follows the keyboard navigation in OpenIdea's
+`src/ui/Tabs.tsx` at revision `51cdf6a99d17e16ded84d79fa4b65f44141f4e34`.
+Use Left, Right, Home or End to focus a tab and Enter to open it.
 
 The draft has fixed panel positions. It does not copy OpenIdea's tool-window
 registration system, drag docking, IDE plugins, code editor, or AI services.

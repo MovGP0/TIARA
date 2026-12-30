@@ -332,6 +332,82 @@ test("edit properties, guard unsaved changes and export the new revision", async
   });
 });
 
+test("full-window component tabs share property drafts, settings and library save", async ({ page }) =>
+{
+  const panel = page.getByLabel("Component library panel");
+  await panel.getByLabel("Find components").fill("gate");
+  await panel.getByRole("button", { name: /Dual gate.*Logic/ }).click();
+  await panel.getByRole("button", { name: "Library manager" }).click();
+  const manager = page.getByRole("dialog", { name: "Library manager" });
+  await manager.getByText("Edit library…").click();
+  const editor = page.getByRole("dialog", { name: "Edit library" });
+  const tab = (name: string) => editor.getByRole("tab", { name, exact: true });
+  const code = editor.locator(".py-code textarea");
+  const fields = [
+    { name: "Reference", value: "Q" },
+    { name: "VHDL", value: "library ieee;\nuse ieee.std_logic_1164.all;\n\nentity Gate is\n  port (a, b : in std_logic; y : out std_logic);\nend Gate;\n\narchitecture Logic of Gate is\nbegin\n  y <= a and b after 2 ns;\nend Logic;\n" },
+    { name: "Verilog source", value: "module gate2(input a, b, output y);\n  assign y = a & b;\nendmodule\n" },
+    { name: "Model", value: ".SUBCKT Buffer A Y\nE1 Y 0 A 0 1\n.ENDS Buffer\n" },
+  ];
+  await editor.getByLabel("Property value 1").fill("Q");
+  for (const [i, field] of fields.entries()) {
+    if (!i) { continue; }
+    if (i > 1) { await editor.getByText("Add property").click(); }
+    await editor.getByLabel("Property name " + (i + 1)).fill(field.name);
+    if (i === 3) { await editor.getByLabel("Property value 4").fill(field.value); }
+  }
+  await tab("VHDL").click();
+  await expect(code).toBeFocused();
+  await code.fill(fields[1].value);
+  await expect(editor.locator(".py-code pre[data-language=vhdl]")).toHaveJSProperty("textContent", fields[1].value);
+  expect((await code.boundingBox())!.width).toBeGreaterThan(1250);
+  expect((await code.boundingBox())!.height).toBeGreaterThan(700);
+  await code.press("ControlOrMeta+,");
+  const settings = page.getByRole("dialog", { name: "Editor settings" });
+  await settings.getByLabel("Editor size").selectOption("20");
+  await settings.getByText("Apply", { exact: true }).click();
+  await expect(code).toHaveCSS("font-size", "20px");
+  await expect(editor.locator(".py-code pre")).toHaveCSS("font-size", "20px");
+  if (process.env.TIARA_CODE_SCREENSHOTS) {
+    await page.screenshot({ path: process.env.TIARA_CODE_SCREENSHOTS + "/component-tab.png" });
+  }
+  await tab("VHDL").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tab("Verilog source")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await code.fill(fields[2].value);
+  await tab("Model").click();
+  await code.fill("");
+  await expect(tab("Model")).toHaveAttribute("aria-selected", "true");
+  await code.fill(fields[3].value);
+  await expect(editor.locator(".py-code pre[data-language=spice]")).toHaveJSProperty("textContent", fields[3].value);
+  await code.press("Escape");
+  await expect(editor.getByLabel("Property value 2")).toHaveValue(fields[1].value);
+  await expect(editor.getByLabel("Property value 3")).toHaveValue(fields[2].value);
+  await page.setViewportSize({ width: 580, height: 480 });
+  await tab("Verilog source").click();
+  await expect(code).toHaveValue(fields[2].value);
+  await expect(code).toHaveCSS("font-size", "20px");
+  await expect(editor.getByText("Save changes")).toBeInViewport();
+  await editor.getByText("Cancel", { exact: true }).click();
+  await page.getByRole("dialog", { name: "Discard changes?" }).getByText("Cancel", { exact: true }).click();
+  await expect(code).toHaveValue(fields[2].value);
+  await code.press("ControlOrMeta+s");
+  await expect(editor).toHaveCount(0);
+  expect(await page.evaluate(() => Reflect.get(window, "edits")[0].edit.fields)).toEqual(fields);
+  await manager.getByText("Edit library…").click();
+  await tab("VHDL").click();
+  await expect(code).toHaveCSS("font-size", "20px");
+  await code.fill("  a <= b;");
+  await code.press("Enter");
+  await code.press("Tab");
+  await expect(code).toHaveValue("  a <= b;\n      ");
+  await editor.getByText("Cancel", { exact: true }).click();
+  await page.getByRole("dialog", { name: "Discard changes?" }).getByRole("button", { name: "Discard changes", exact: true }).click();
+  await expect(editor).toHaveCount(0);
+  expect(await page.evaluate(() => Reflect.get(window, "edits").length)).toBe(1);
+});
+
 test("component source highlighting preserves all three languages through editing, saving and inspection", async ({ page }) =>
 {
   const panel = page.getByLabel("Component library panel");

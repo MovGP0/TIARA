@@ -5,6 +5,7 @@ import type { LessonAction, LessonState } from "./lessons/types";
 import type { LogicAnalysis, LogicInput } from "./logic-design/types";
 import type { FilterPreview, FilterSpec } from "./filter-design/settings";
 import type { FileAction, PythonMode, PythonSession, RunReport, ScriptFile, ScriptFont } from "./python-shell/types";
+import type { Action as SerialAction, MonitorInfo, Reply as SerialReply } from "./serial-monitor/types";
 import type { PreferencesPort } from "./instruments/preferenceTypes";
 import type { InteractiveMode, InteractiveOwner, InteractivePort, InteractiveStatus } from "./interactive/types";
 import type { ExamAction, PictureProperties, PicturePropertyInfo, PulseDraft, PulseLevel, PulseRow, StorageStartup } from "./types";
@@ -689,6 +690,13 @@ export async function digitalSteps(owner: string, changes: DigitalChanges, start
 }
 export type Website = "wiki" | "repository" | "license" | "downloads" | "logicDesign" | "filterDesign" | "pythonShell";
 export async function openWebsite(website: Website): Promise<void> { return requireNative("open_website", { website }); }
+
+export const serialMonitor = {
+  open: (owner: string) => requireNative<MonitorInfo>("open_serial_monitor", { owner }),
+  action: (session: string, action: SerialAction) => requireNative<SerialReply>("serial_monitor_action", { session, action }),
+  load: (session: string) => requireNative<string | null>("load_serial_sequence", { session }),
+  close: (session: string) => requireNative<void>("close_serial_monitor", { session }),
+};
 
 export const pythonShell = {
   open: (owner: string, id?: number) => requireNative<PythonSession>("open_python_shell", { owner, id }),

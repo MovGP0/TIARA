@@ -1,0 +1,52 @@
+.serial-monitor {
+  position: fixed; z-index: 36; display: flex; flex-direction: column;
+  width: 560px; min-width: min(390px, 96vw); max-width: calc(100vw - 12px);
+  height: 490px; min-height: min(390px, 94vh); max-height: calc(100vh - 12px);
+  border: 1px solid var(--grid); box-shadow: 0 16px 56px #0005; resize: both; font-size: 12px;
+}
+.serial-monitor:focus-within { z-index: 38; border-color: var(--accent); }
+.serial-row { display: flex; align-items: center; gap: 8px; }
+.serial-monitor > header {
+  flex: none; padding: 8px 12px 8px 16px; border-bottom: 1px solid var(--line); background: var(--raised);
+  cursor: move; touch-action: none; user-select: none;
+}
+.serial-monitor > header h2 { flex: 1; margin: 0; font-size: 14px; font-weight: 600; }
+.serial-monitor > header button { font-size: 18px; padding: 0 7px; color: var(--muted); }
+.serial-state { color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+.serial-state::before { content: ""; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+.serial-state[data-connected="true"] { color: var(--wire); }
+.serial-body { display: flex; flex: 1; flex-direction: column; min-height: 0; gap: 8px; padding: 12px 16px; overflow: auto; }
+.serial-body > :not(textarea) { flex: none; }
+.serial-body > p { margin: 0; color: var(--warning); overflow-wrap: anywhere; }
+.serial-body > small, .serial-sequence p { color: var(--muted); font-size: 11px; line-height: 1.45; }
+.serial-settings { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.serial-settings fieldset {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px;
+  min-width: 0; margin: 0 0 10px; border: 0; padding: 0;
+}
+.serial-settings fieldset label { display: grid; gap: 3px; min-width: 0; color: var(--muted); }
+.serial-settings fieldset label:nth-child(-n+2) { grid-column: span 2; }
+.serial-row label:has(input) { display: flex; align-items: center; gap: 4px; }
+.serial-row input[type="checkbox"] { margin: 0; accent-color: var(--accent); }
+.serial-body :is(select, input:not([type="checkbox"]), textarea), .serial-sequence textarea {
+  width: 100%; min-width: 0; padding: 5px 7px; background: var(--sheet); color: var(--text);
+  border: 1px solid var(--grid); border-radius: 4px; font: inherit;
+}
+.serial-body :is(textarea, input[type="text"]), .serial-sequence textarea { font: 13px/1.45 Consolas, monospace; }
+.serial-body textarea { flex: 1; min-height: 76px; resize: none; }
+.serial-body form:last-of-type .serial-row + .serial-row { margin-top: 6px; }
+.serial-body button, .serial-sequence .serial-row button { flex: none; padding: 5px 10px; border: 1px solid var(--grid); }
+.serial-body .serial-primary { min-width: 88px; color: var(--accent-bright); border-color: var(--accent); background: var(--accent-soft); }
+.serial-body .serial-primary:hover:enabled { color: var(--text); background: var(--hover); }
+.serial-body :is(select, textarea):focus-visible, .serial-sequence textarea:focus-visible { outline: 1px solid var(--accent); }
+.serial-sequence .dialog-fields { display: grid; gap: 10px; font-size: 12px; }
+.serial-sequence textarea { display: block; margin-top: 5px; height: min(200px, 38vh); resize: vertical; }
+.serial-sequence p { margin: 0; }
+@media (max-width: 480px) {
+  .serial-settings fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .serial-settings fieldset label:nth-child(-n+2) { grid-column: auto; }
+  .serial-body { padding: 10px; }
+  .serial-row { gap: 5px; }
+  .serial-body button { padding-inline: 5px; }
+  .serial-body .serial-primary { min-width: 70px; }
+}

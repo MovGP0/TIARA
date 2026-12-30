@@ -262,7 +262,7 @@ export function PythonShell({ info, active, tab, menu, onActivate, editable, onP
         <button type="button" title="Editor settings (Ctrl+,)" onClick={() => setSettings(true)}>Settings</button>
       </div>
       <div className="py-split">
-        <ScriptEditor key={generation} python={python} font={font} filename={file.path} dirty={dirty} value={source} onChange={setSource} busy={busy} />
+        <ScriptEditor key={generation} language={python ? "python" : undefined} font={font} filename={file.path} dirty={dirty} value={source} onChange={setSource} busy={busy} />
         <TerminalSplit expanded={expanded}>
           <div className="py-controls py-output">
             <h3>Terminal</h3>

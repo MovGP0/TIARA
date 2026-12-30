@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState } from "react";
 import { SourceEditor } from "../shared/SourceCode";
+import type { Language } from "../shared/syntax";
 import type { ScriptFont } from "./types";
 
 interface Props {
-  python: boolean;
+  language?: Language;
   value: string;
   busy: boolean;
   font: ScriptFont;
@@ -12,8 +13,11 @@ interface Props {
   onChange: (value: string) => void;
 }
 
-export function ScriptEditor({ python, value, busy, font, filename, dirty, onChange }: Props)
+const labels = { python: "Python source", vhdl: "VHDL source", verilog: "Verilog source", spice: "SPICE source" };
+
+export function ScriptEditor({ language, value, busy, font, filename, dirty, onChange }: Props)
 {
+  const python = language === "python";
   const area = useRef<HTMLTextAreaElement>(null);
   const [caret, setCaret] = useState({ line: 1, col: 1 });
   const [scroll, setScroll] = useState(0);
@@ -65,20 +69,20 @@ export function ScriptEditor({ python, value, busy, font, filename, dirty, onCha
           {numbers.map(n => <div key={n} style={{ color: n === caret.line ? "var(--accent-bright)" : undefined }}>{n}</div>)}
         </div>
       </div>
-      <SourceEditor ref={area} language={python ? "python" : undefined} value={value}
-        aria-label={python ? "Python source" : "CSV input"} readOnly={busy} wrap="off" spellCheck={false}
+      <SourceEditor ref={area} language={language} value={value}
+        aria-label={language ? labels[language] : "CSV input"} readOnly={busy} wrap="off" spellCheck={false}
         onScroll={event => setScroll(event.currentTarget.scrollTop)}
         onSelect={event => position(event.currentTarget)}
         onChange={event => { onChange(event.target.value); position(event.target); }}
         onKeyDown={event => {
-          if (busy || !python || event.nativeEvent.isComposing || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) { return; }
+          if (busy || !language || event.nativeEvent.isComposing || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) { return; }
           if (event.key === "Enter") {
             const field = event.currentTarget;
             const prefix = field.value.slice(0, field.selectionStart);
             const line = prefix.slice(prefix.lastIndexOf("\n") + 1);
             const indent = line.match(/^[ \t]*/)?.[0] ?? "";
             event.preventDefault();
-            insert("\n" + indent + (line.trimEnd().endsWith(":") ? "    " : ""));
+            insert("\n" + indent + (python && line.trimEnd().endsWith(":") ? "    " : ""));
             return;
           }
           if (event.key !== "Tab") { return; }

@@ -10,6 +10,7 @@ description = "Tauri workbench draft for TIARA"
 [features]
 default = []
 desktop = [
+    "dep:encoding_rs",
     "dep:sysinfo",
     "dep:tauri",
     "dep:surrealdb",
@@ -72,6 +73,7 @@ ipc-tests = ["desktop", "tauri/test"]
 custom-protocol = ["tauri?/custom-protocol"]
 
 [dependencies]
+encoding_rs = { workspace = true, optional = true }
 surrealdb = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true }
 tiara-parts = { workspace = true, optional = true }

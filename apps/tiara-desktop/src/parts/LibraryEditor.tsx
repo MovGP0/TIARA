@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { partsLibrary } from "../bridge";
+import { EditorSettings, editorFont } from "../python-shell/EditorSettings";
+import { ScriptEditor } from "../python-shell/ScriptEditor";
 import { Dialog } from "../shared/Dialog";
 import { SourceEditor } from "../shared/SourceCode";
-import { sourceLanguage } from "../shared/syntax";
+import { sourceLanguage, type Language } from "../shared/syntax";
 import { readOnlyFormat } from "./symbolSelection";
 import type { Field, LibraryChange, LibraryEdit, Page, Row, SavedLibrary, SymbolDefinition } from "./types";
 import "./parts.css";
@@ -107,6 +109,21 @@ export function LibraryEditor({ library, selected, onCancel, onChange }: Props)
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState<Confirm>();
+  const [code, setCode] = useState<{ index: number; language: Language }>();
+  const [font, setFont] = useState(editorFont);
+  const [settings, setSettings] = useState(false);
+  const tabs = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const panel = useId();
+  const current = code && fields[code.index];
+  // Keep the tab open while editing a custom field, even when its declaration is temporarily incomplete.
+  const sources = mode === "properties" ? fields.flatMap((field, index) => {
+    const language = code?.index === index ? code.language : sourceLanguage(field.name, field.value);
+    return language ? [{ index, language, name: field.name.trim() || language.toUpperCase() }] : [];
+  }) : [];
+  useLayoutEffect(() => {
+    if (code) { content.current?.querySelector<HTMLTextAreaElement>(".py-code textarea")?.focus(); }
+  }, [code]);
   const format = readOnlyFormat(library);
   const adding = mode === "new" || mode === "duplicate";
   const dirty = mode === "rename" ? name !== library.name : mode === "new" ? text !== template :
@@ -179,9 +196,44 @@ export function LibraryEditor({ library, selected, onCancel, onChange }: Props)
     </Dialog>;
   }
   return <>
-    <Dialog title="Edit library" className="parts-library library-editor" busy={busy} error={error}
+    <Dialog title="Edit library" className={"parts-library library-editor" + (current ? " library-code" : "")} busy={busy} error={error}
+      onKeyDown={event => {
+        if (!current || busy || event.nativeEvent.isComposing) { return; }
+        if (event.key === "Escape") {
+          event.preventDefault();
+          setCode(undefined);
+          tabs.current?.querySelector("button")?.focus();
+        }
+        if (!event.ctrlKey && !event.metaKey) { return; }
+        if (event.key === ",") { event.preventDefault(); setSettings(true); }
+        if (event.key.toLowerCase() === "s" && !event.repeat && !disabled) { save(); }
+      }}
       showHelp={false} helpAvailable={false} onCancel={() => leave(onCancel)} onSubmit={save} submitDisabled={disabled}
       submitLabel={mode === "rename" ? "Save name" : adding ? "Add component" : "Save changes"}>
+      {sources.length > 0 && <div className="library-tabs">
+        <div ref={tabs} role="tablist" aria-label="Component editor" onKeyDown={event => {
+          const buttons = [...event.currentTarget.querySelectorAll("button")];
+          const from = buttons.indexOf(event.target as HTMLButtonElement);
+          const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+          const to = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 :
+            step ? (from + step + buttons.length) % buttons.length : -1;
+          if (to < 0 || from < 0) { return; }
+          event.preventDefault();
+          buttons[to].focus();
+        }}>
+          <button type="button" role="tab" id={panel + "-fields"} aria-selected={!current} aria-controls={panel}
+            tabIndex={current ? -1 : 0} onClick={() => setCode(undefined)}>Component</button>
+          {sources.map(source => <button key={source.index} type="button" role="tab" id={panel + "-" + source.index}
+            aria-controls={panel} aria-selected={code?.index === source.index} tabIndex={code?.index === source.index ? 0 : -1}
+            title={"Edit " + source.name + " in a full-window tab"} onClick={() => setCode(source)}>{source.name}</button>)}
+        </div>
+        {current && <button type="button" title="Editor settings (Ctrl+,)" onClick={() => setSettings(true)}>Settings</button>}
+      </div>}
+      <div ref={content} id={panel} role={sources.length ? "tabpanel" : undefined} aria-labelledby={sources.length ? panel + "-" + (code?.index ?? "fields") : undefined}>
+      {current && code && <ScriptEditor key={code.index} language={code.language} font={font} busy={busy}
+        filename={[library.name, symbol?.name, current.name].join(" / ")} dirty={dirty} value={current.value}
+        onChange={value => setFields(fields.map((field, i) => i === code.index ? { ...field, value } : field))} />}
+      <div hidden={!!current}>
       <div className="parts-actions">
         <strong>{library.name} · {library.count} {library.count === 1 ? "component" : "components"}</strong>
         <button type="button" disabled={loading} onClick={() => switchTo("new")}>New component</button>
@@ -218,7 +270,10 @@ export function LibraryEditor({ library, selected, onCancel, onChange }: Props)
             </>}
         </section>
       </div>
+      </div>
+      </div>
     </Dialog>
+    {settings && <EditorSettings font={font} onApply={setFont} onClose={() => setSettings(false)} />}
     {confirm && <Dialog title={confirm.title} busy={false} error="" showHelp={false} helpAvailable={false}
       submitLabel={confirm.label} onCancel={() => setConfirm(undefined)}
       onSubmit={() => { setConfirm(undefined); confirm.accept(); }}><p>{confirm.message}</p></Dialog>}

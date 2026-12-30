@@ -55,6 +55,7 @@ mod schematic_links;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod schematic_view_ipc;
 mod schematic_xml;
+mod serial_monitor;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod speaker_ipc;
 #[cfg(all(test, feature = "ipc-tests"))]
@@ -3284,6 +3285,7 @@ pub fn run() -> tauri::Result<()> {
         .manage(Mutex::new(crate::NetlistEditorState::default()))
         .manage(interpreter::Session::default())
         .manage(python_shell::Store::default())
+        .manage(serial_monitor::Store::default())
         .manage(Mutex::new(crate::tina_import::State::default()))
         .manage(Mutex::new(crate::library::component_bar::Store::default()))
         .manage(Mutex::new(crate::printer_setup::PrinterSetupState::<
@@ -3301,6 +3303,7 @@ pub fn run() -> tauri::Result<()> {
         .on_page_load(|view, payload| {
             if view.label() == "main" && payload.event() == tauri::webview::PageLoadEvent::Started {
                 view.state::<python_shell::Store>().reset();
+                view.state::<serial_monitor::Store>().reset();
             }
         })
         .run(tauri::generate_context!())
@@ -3386,6 +3389,10 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     python_shell::python_shell_stop,
     python_shell::python_shell_place,
     python_shell::close_python_shell,
+    serial_monitor::open_serial_monitor,
+    serial_monitor::serial_monitor_action,
+    serial_monitor::load_serial_sequence,
+    serial_monitor::close_serial_monitor,
     logic_design::analyze_logic_design,
     logic_design::create_logic_schematic,
     page_layout,
@@ -3659,6 +3666,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
 fn guard_window_close(window: &tauri::Window, event: &tauri::WindowEvent) {
     if matches!(event, tauri::WindowEvent::Destroyed) && window.label() == "main" {
         window.state::<python_shell::Store>().reset();
+        window.state::<serial_monitor::Store>().reset();
         window.state::<autosave::Store>().finish();
         return;
     }

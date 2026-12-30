@@ -39,6 +39,27 @@ const HC: AdderDelays = AdderDelays {
 /// One millisecond, the acquisition window used by the timing tests.
 const END_SECONDS: f64 = 1e-3;
 
+#[test]
+fn serial_monitor_example_loads_with_verified_symbols_and_timing() -> TestResult {
+    let mut editor = Editor::default();
+    let sheet = editor
+        .open(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/serial/SerialLink.tsm"))?;
+    assert!(sheet.notices.is_empty(), "{:?}", sheet.notices);
+    let result = timing::analyze(editor.sheet.document(), &|_| None, END_SECONDS, false)?;
+    let output = lane(&result, "RX")?;
+    // The autonomous pulse table sends ASCII A at 115200 baud after 15 idle bits.
+    for (index, expected) in [
+        false, true, false, false, false, false, false, true, false, true,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let sample = (15.5 + f64::from(u32::try_from(index)?)) / 115_200.0;
+        assert_eq!(high_at(output, timing::picoseconds(sample)?)?, expected);
+    }
+    Ok(())
+}
+
 fn half_adder() -> PathBuf {
     Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc")
 }

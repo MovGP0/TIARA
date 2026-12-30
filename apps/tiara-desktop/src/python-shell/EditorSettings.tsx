@@ -44,6 +44,6 @@ export function EditorSettings({ font, onApply, onClose }: Props)
     </div>
     <pre style={{ fontFamily: value.family + ", monospace", fontSize: value.size, fontWeight: value.bold ? "bold" : "normal",
       fontStyle: value.italic ? "italic" : "normal" }}>voltage = current * r2</pre>
-    <p>Applies to this editor, new scripts and their schematic notes. Existing notes keep their saved style until you update them.</p>
+    <p>Applies to this editor, new component code sessions and new scripts. Existing notes keep their saved style until you update them.</p>
   </Dialog>;
 }

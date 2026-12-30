@@ -8782,6 +8782,7 @@ name = "tiara-desktop"
 version = "0.1.0"
 dependencies = [
  "cfb 0.17.0",
+ "encoding_rs",
  "flate2",
  "odbc-api",
  "png 0.18.1",

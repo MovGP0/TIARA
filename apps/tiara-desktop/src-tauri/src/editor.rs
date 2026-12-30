@@ -33,6 +33,8 @@ pub use batch_simulation::{
 };
 pub use noise_analysis::NoiseDialog;
 mod digital;
+#[cfg(feature = "desktop")]
+pub mod serial_monitor;
 #[cfg(test)]
 mod tsm_digital_tests;
 pub use digital::{DigitalNode, DigitalPage, DigitalReport};
@@ -471,6 +473,8 @@ pub enum Format {
 pub struct Editor {
     document_generation: u64,
     #[cfg(feature = "desktop")]
+    serial_sequence: Option<Box<(String, serial_monitor::Sequence)>>,
+    #[cfg(feature = "desktop")]
     exam_manager: exam_manager::Panel,
     #[cfg(feature = "desktop")]
     lesson: Option<Box<lesson::Classroom>>,
@@ -523,6 +527,8 @@ impl Default for Editor {
     fn default() -> Self {
         Self {
             document_generation: NEXT_DOCUMENT.fetch_add(1, Ordering::Relaxed),
+            #[cfg(feature = "desktop")]
+            serial_sequence: None,
             #[cfg(feature = "desktop")]
             exam_manager: exam_manager::Panel::default(),
             #[cfg(feature = "desktop")]
@@ -599,10 +605,15 @@ impl Editor {
             notices.push("Native circuit edits are checked before acceptance.".into());
         }
         if !self.native_file
-            && document
-                .parts()
-                .iter()
-                .any(|part| !part.hidden && document.native_component_class(part.id).is_some())
+            && document.parts().iter().any(|part| {
+                !part.hidden
+                    && document.native_component_class(part.id).is_some()
+                    && part.native_pulse_sequence().is_none()
+                    && document.digital_binding(part).is_none_or(|(_, binding)| {
+                        binding.model
+                            == tiara_circuit::schematic_document::DigitalModel::Unavailable
+                    })
+            })
         {
             notices.push("Native component simulation is not available in this draft.".into());
         }

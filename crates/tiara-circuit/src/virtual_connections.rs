@@ -174,7 +174,7 @@ impl ConnectionEnd {
         Self::pin_point(part, pin)
     }
 
-    fn pin_point(part: &Part, pin: usize) -> Option<Point> {
+    pub(crate) fn pin_point(part: &Part, pin: usize) -> Option<Point> {
         let terminal = part.pins.get(pin.checked_sub(1)?)?;
         if terminal.offset.x == i32::MIN || terminal.offset.y == i32::MIN {
             return None;
@@ -266,21 +266,36 @@ impl<'a> Connections<'a> {
 }
 
 impl Document {
+    // KiCad project labels carry their own scope. On ordinary drafts,
+    // expose only names matching a rail. A lone unrelated label must not
+    // create a synthetic connection, and paths are never rail names.
     pub(crate) fn project_labels(&self) -> impl Iterator<Item = (Point, &str)> {
-        self.virtual_labels
-            .iter()
-            .filter(move |_| self.is_kicad_project())
-            .filter_map(|entry| {
-                if entry.end.pin.is_some()
-                    && self.parts.iter().any(|p| p.id == entry.end.id && p.hidden)
+        let project = self.is_kicad_project();
+        let mut rails = BTreeSet::new();
+        if !project && self.has_virtual_labels() {
+            for part in self
+                .parts()
+                .iter()
+                .filter(|p| !p.hidden && self.is_power_marker(p))
+            {
+                if let Some((tiara_parts::drawing::PowerScope::Global, name)) =
+                    crate::library_symbol::power_label(part)
                 {
-                    return None;
+                    rails.insert(name);
                 }
-                let Address::Name(name) = parse(&entry.label).ok()? else {
-                    return None;
-                };
-                Some((entry.end.point(self)?, name))
-            })
+            }
+        }
+        self.virtual_labels.iter().filter_map(move |entry| {
+            if entry.end.pin.is_some()
+                && self.parts.iter().any(|p| p.id == entry.end.id && p.hidden)
+            {
+                return None;
+            }
+            let Address::Name(name) = parse(&entry.label).ok()? else {
+                return None;
+            };
+            (project || rails.contains(name)).then_some((entry.end.point(self)?, name))
+        })
     }
 
     /// Resolve a picked label without rebuilding electrical connectivity.

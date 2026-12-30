@@ -197,10 +197,9 @@ fn validate_connections(
         if connected.is_empty() {
             continue;
         }
-        if part.kind.eq_ignore_ascii_case("GND")
-            && part.catalogue.is_none()
-            && part.registry.is_none()
-            && connected.iter().all(|net| !outputs.contains(net))
+        let reference = tiara_circuit::spice_netlist::is_reference(document, part);
+        if (document.is_power_marker(part) || reference)
+            && (!reference || connected.iter().all(|net| !outputs.contains(net)))
         {
             continue;
         }

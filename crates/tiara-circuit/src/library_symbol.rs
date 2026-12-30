@@ -6,7 +6,7 @@ use crate::symbol_library::SymbolDrawing;
 use std::collections::{BTreeMap, BTreeSet};
 pub use tiara_parts::drawing::Drawing;
 
-/// Embedded library metadata alone determines whether a component is a net marker.
+/// Only an imported library symbol carries embedded drawing metadata.
 #[must_use]
 pub fn embedded(part: &Part) -> Option<&Drawing> {
     match &part.catalogue.as_ref()?.symbol {
@@ -22,17 +22,39 @@ pub fn supplies(part: &Part) -> &[tiara_parts::Terminal] {
 
 #[must_use]
 pub fn power_marker(part: &Part) -> bool {
-    embedded(part).is_some_and(|body| body.power.is_some())
+    crate::draft_symbols::power_marker(part)
+        || embedded(part).is_some_and(|body| body.power.is_some())
+}
+
+impl Document {
+    /// A native component's kind may be derived from its caption. Its
+    /// native class, never that caption, controls its electrical role.
+    #[must_use]
+    pub fn is_power_marker(&self, part: &Part) -> bool {
+        self.native_component_class(part.id).is_none()
+            && self.macro_body(part.id).is_none()
+            && power_marker(part)
+    }
 }
 
 /// Power flags assert a driver. Only power inputs label a scalar net.
 #[must_use]
 pub fn power_label(part: &Part) -> Option<(tiara_parts::drawing::PowerScope, &str)> {
-    let body = embedded(part)?;
-    let scope = body.power?;
+    let scope = if crate::draft_symbols::power_marker(part) {
+        // Ground predates editable rails. Existing drafts store no value.
+        if part.kind == "GND" && part.value.is_empty() {
+            return Some((tiara_parts::drawing::PowerScope::Global, "GND"));
+        }
+        tiara_parts::drawing::PowerScope::Global
+    } else {
+        let body = embedded(part)?;
+        if !matches!(body.pins.as_slice(), [p] if p.electrical == "power_in") {
+            return None;
+        }
+        body.power?
+    };
     let name = part.value.as_str();
-    (matches!(body.pins.as_slice(), [p] if p.electrical == "power_in")
-        && !name.is_empty()
+    (!name.is_empty()
         && name == name.trim()
         && !name.contains("${")
         && !name.chars().any(char::is_control))
@@ -170,6 +192,14 @@ pub(crate) fn package_mut(part: &mut Part) -> Option<&mut tiara_parts::drawing::
 pub fn valid(document: &Document) -> bool {
     valid_packages(document)
         && document.parts().iter().all(|part| {
+            if part.catalogue.is_none()
+                && part.registry.is_none()
+                && crate::draft_symbols::power_default(&part.kind).is_some()
+                && (part.kind != "GND" || !part.value.is_empty())
+                && (!document.is_power_marker(part) || power_label(part).is_none())
+            {
+                return false;
+            }
             if let Some(identity) = &part.catalogue
                 && let Symbol::Library {
                     drawing: Some(_),

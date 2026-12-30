@@ -37,15 +37,16 @@ impl Editor {
                 name: "Speaker".to_owned(),
             });
         }
-        let draft_meter = crate::library::DRAFT_METERS
+        let draft_tool = crate::library::DRAFT_METERS
             .into_iter()
             .chain(tiara_circuit::draft_symbols::bench_instruments())
+            .chain(tiara_circuit::draft_symbols::power_symbols())
             .find(|(kind, _)| part.kind == *kind);
         if !self.native_file
             && part.registry.is_none()
             && part.catalogue.is_none()
             && super::draft_layout_supported(&part)
-            && let Some((kind, name)) = draft_meter
+            && let Some((kind, name)) = draft_tool
         {
             return Ok(LastComponentChoice {
                 owner: owner.to_owned(),

@@ -185,6 +185,21 @@ pub(super) fn edited_value(
     if value == part.value {
         return Ok(value);
     }
+    if !native && tiara_circuit::draft_symbols::power_marker(part) {
+        if value.is_empty()
+            || value.trim() != value
+            || value.chars().any(char::is_control)
+            || value.contains("${")
+        {
+            return Err(
+                "Enter a net name without surrounding spaces, control characters or substitutions."
+                    .into(),
+            );
+        }
+        if part.kind == "GND" && value == "GND" {
+            return Ok(String::new());
+        }
+    }
     match value_editor(document, part, native) {
         ValueEditor::NumericPassive => return legacy_passive(&value),
         ValueEditor::ReadOnly if part.kind == "GND" => {

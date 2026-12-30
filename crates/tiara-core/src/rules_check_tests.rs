@@ -3,6 +3,26 @@ use crate::electrical_rules::{ElectricalRulesSettings, PinElectricalType};
 use crate::schematic_document::{Pin, Point, Sheet, WireKind};
 
 #[test]
+fn power_markers_ground_only_the_named_reference() {
+    let mut sheet = Sheet::default();
+    for (x, kind, contact, label) in [
+        (0, "GND", "0", "AGND"),
+        (4, "ChassisGround", "1", "GND"),
+        (8, "SignalGround", "1", "AGND"),
+    ] {
+        let at = Point::new(x, 0);
+        sheet.place_pinned_with_value(kind, at, vec![Pin::new(contact, Point::default())], label);
+        sheet.draw_wire(at, at.moved(0, 2), WireKind::Wire);
+    }
+    let report = schematic_of(sheet.document());
+    let nodes = &report.connectivity_source;
+    assert_eq!(nodes.len(), 2);
+    assert!(!nodes[0].grounded);
+    assert_eq!(nodes[0].pins.len(), 2);
+    assert!(nodes[1].grounded);
+}
+
+#[test]
 fn native_ground_and_passive_types_use_record_classes_instead_of_display_names() {
     let mut sheet = Sheet::default();
     let resistor = sheet.place_pinned(

@@ -116,7 +116,84 @@
         { "type": "circle", "cx": 0, "cy": 0, "r": 20 }
       ]
     },
+    "PowerRail": {
+      "rail": { "group": "Power", "name": "Supply rail", "label": "VCC" },
+      "bounds": { "left": -18, "top": -36, "right": 18, "bottom": 0 },
+      "pins": [{ "name": "1", "x": 0, "y": 0 }],
+      "elements": [
+        { "type": "path", "d": "M0 0V-30M-10-19L0-30 10-19" }
+      ]
+    },
+    "PowerPositive": {
+      "rail": { "group": "Power", "name": "Positive supply", "label": "+V" },
+      "bounds": { "left": -18, "top": -36, "right": 18, "bottom": 0 },
+      "pins": [{ "name": "1", "x": 0, "y": 0 }],
+      "elements": [
+        { "type": "path", "d": "M0 0V-12M-6-23H6M0-29V-17" },
+        { "type": "circle", "cx": 0, "cy": -23, "r": 11 }
+      ]
+    },
+    "PowerNegative": {
+      "rail": { "group": "Power", "name": "Negative supply", "label": "-V" },
+      "bounds": { "left": -18, "top": -36, "right": 18, "bottom": 0 },
+      "pins": [{ "name": "1", "x": 0, "y": 0 }],
+      "elements": [
+        { "type": "path", "d": "M0 0V-12M-6-23H6" },
+        { "type": "circle", "cx": 0, "cy": -23, "r": 11 }
+      ]
+    },
+    "PowerNeutral": {
+      "rail": { "group": "Power", "name": "Neutral", "label": "N" },
+      "bounds": { "left": -18, "top": -36, "right": 18, "bottom": 0 },
+      "pins": [{ "name": "1", "x": 0, "y": 0 }],
+      "elements": [
+        { "type": "path", "d": "M0 0V-12M-5-17V-29L5-17V-29" },
+        { "type": "circle", "cx": 0, "cy": -23, "r": 11 }
+      ]
+    },
+    "ProtectiveEarth": {
+      "rail": { "group": "Ground", "name": "Protective earth", "label": "PE" },
+      "bounds": { "left": -18, "top": 0, "right": 18, "bottom": 36 },
+      "pins": [{ "name": "1", "x": 0, "y": 0 }],
+      "elements": [
+        { "type": "path", "d": "M0 0V19M-10 19H10M-7 24H7M-4 29H4" },
+        { "type": "circle", "cx": 0, "cy": 21, "r": 15 }
+      ]
+    },
+    "ChassisGround": {
+      "rail": { "group": "Ground", "name": "Chassis ground", "label": "CHASSIS" },
+      "bounds": { "left": -18, "top": 0, "right": 18, "bottom": 36 },
+      "pins": [{ "name": "1", "x": 0, "y": 0 }],
+      "elements": [
+        { "type": "path", "d": "M0 0V21M-12 21H16M-10 21L-17 32M2 21L-5 32M14 21L7 32" }
+      ]
+    },
+    "SignalGround": {
+      "rail": { "group": "Ground", "name": "Signal ground", "label": "SGND" },
+      "bounds": { "left": -18, "top": 0, "right": 18, "bottom": 36 },
+      "pins": [{ "name": "1", "x": 0, "y": 0 }],
+      "elements": [
+        { "type": "path", "d": "M0 0V23M-14 23H14V26H-14Z" }
+      ]
+    },
+    "FunctionalEarth": {
+      "rail": { "group": "Ground", "name": "Functional earth", "label": "FE" },
+      "bounds": { "left": -18, "top": 0, "right": 18, "bottom": 36 },
+      "pins": [{ "name": "1", "x": 0, "y": 0 }],
+      "elements": [
+        { "type": "path", "d": "M0 0V20M-11 20H11M-8 26H8M-5 32H5M-16 20A16 16 0 0 1 16 20" }
+      ]
+    },
+    "Equipotential": {
+      "rail": { "group": "Ground", "name": "Equipotential bonding", "label": "EQ" },
+      "bounds": { "left": -18, "top": 0, "right": 18, "bottom": 36 },
+      "pins": [{ "name": "1", "x": 0, "y": 0 }],
+      "elements": [
+        { "type": "path", "d": "M0 0V12M-14 12H14L0 36Z" }
+      ]
+    },
     "GND": {
+      "rail": { "group": "Ground", "name": "Ground", "label": "GND" },
       "nativeStock": true,
       "reference": "DIN EN 60617-2, 02-15-01: earth, general symbol",
       "bounds": { "left": -15, "top": 0, "right": 15, "bottom": 39 },

@@ -1,5 +1,5 @@
 use super::*;
-use crate::schematic_document::{Point, Sheet};
+use crate::schematic_document::{Pin, Point, Rotation, Sheet};
 
 #[test]
 fn stock_report_uses_document_types_and_values_and_excludes_non_materials() -> Result<(), String> {
@@ -134,16 +134,46 @@ fn registry(code: i32) -> crate::component_registry::Identity {
 }
 
 #[test]
+fn power_markers_are_virtual_even_in_a_macro_with_no_materials() -> Result<(), String> {
+    let mut body = Sheet::default();
+    for (kind, _) in crate::draft_symbols::power_symbols() {
+        let pin = if kind == "GND" { "0" } else { "1" };
+        let id = body.place_with_pins(
+            kind,
+            Point::default(),
+            Rotation::None,
+            false,
+            kind,
+            vec![Pin::new(pin, Point::default())],
+        );
+        body.set_value(
+            id,
+            crate::draft_symbols::power_default(kind).ok_or("Missing default rail")?,
+        );
+    }
+    assert!(!body.document().parts().is_empty());
+    assert!(from_document(body.document())?.is_empty());
+    let mut sheet = Sheet::default();
+    let id = sheet.place("Macro", Point::default());
+    sheet.set_macro_body(id, body.project_document());
+    assert_eq!(from_document(sheet.document())?[0].fields[0], "Macro1");
+    Ok(())
+}
+
+#[test]
 fn registered_classes_control_inclusion_and_models_cannot_borrow_their_drawing_class()
 -> Result<(), String> {
     let mut sheet = Sheet::default();
-    sheet.place_registry(registry(0x45), Point::new(0, 0), Vec::new());
+    let mut physical = registry(0x45);
+    physical.name = "PowerRail".into();
+    let pins = vec![Pin::new("1", Point::default())];
+    sheet.place_registry(physical, Point::new(0, 0), pins.clone());
     sheet.place_registry(registry(0x3a), Point::new(2, 0), Vec::new());
     assert_eq!(from_document(sheet.document())?.len(), 1);
     sheet.place_catalogue(
         crate::device_catalogue::Identity {
             catalogue: "test.tld".into(),
-            name: "Model".into(),
+            name: "PowerRail".into(),
             maker: String::new(),
             category: String::new(),
             kind: crate::device_catalogue::Kind::Subcircuit,
@@ -151,7 +181,7 @@ fn registered_classes_control_inclusion_and_models_cannot_borrow_their_drawing_c
             model_pins: Vec::new(),
         },
         Point::new(4, 0),
-        Vec::new(),
+        pins,
     );
     assert!(from_document(sheet.document()).is_err());
     Ok(())

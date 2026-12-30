@@ -1,7 +1,8 @@
 import { benchPalette, type InstrumentKind } from "./instrumentSymbols.ts";
+import { railPalette, type RailKind } from "./draftSymbols.ts";
 
 export interface Point { x: number; y: number }
-export type Kind = "R" | "C" | "L" | "D" | "V" | "I" | "VG" | "IG" | "Speaker" | "GND" | InstrumentKind;
+export type Kind = "R" | "C" | "L" | "D" | "V" | "I" | "VG" | "IG" | "Speaker" | RailKind | InstrumentKind;
 export type ShapeKind = "Line" | "ArrowLinear" | "ArrowRoundedCorner" | "ArrowCircular" | "Polygon" | "Rectangle" | "Ellipse" | "Arc";
 export type AnalysisMarkerKind = "Input" | "Output";
 export type NoteKind = "Text" | AnalysisMarkerKind;
@@ -312,14 +313,14 @@ export const emptySnapshot: Snapshot = {
   shapes: [], notes: [],
   format: "tsm", symbols: [],
 };
-export const palette: { kind: Kind; name: string; value: string; measurement?: string }[] = [
+export const palette: { kind: Kind; name: string; value: string; measurement?: string; group?: string }[] = [
   { kind: "R", name: "Resistor", value: "1k" },
   { kind: "C", name: "Capacitor", value: "100n" },
   { kind: "L", name: "Inductor", value: "1m" },
   { kind: "D", name: "Diode", value: "" },
   { kind: "V", name: "Voltage source", value: "10" },
   { kind: "I", name: "Current source", value: "1m" },
-  { kind: "GND", name: "Ground", value: "" },
+  ...railPalette,
   { kind: "Voltmeter", name: "Voltmeter", value: "", measurement: "Voltage · parallel" },
   { kind: "Ammeter", name: "Ammeter", value: "", measurement: "Current · series" },
   { kind: "Ohmmeter", name: "Ohmmeter", value: "", measurement: "DC resistance" },

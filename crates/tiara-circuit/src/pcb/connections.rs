@@ -6,7 +6,6 @@ use super::{
     Assignments, BTreeMap, BTreeSet, Component, Document, Id, Net, Pad, Part, library_symbol,
 };
 use crate::{
-    component_registry::LinearModel,
     netlist,
     schematic_document::{Point, WireKind},
 };
@@ -25,20 +24,13 @@ pub(super) struct Wiring {
 }
 
 fn ground(doc: &Document, part: &Part) -> bool {
-    if part.catalogue.is_some() {
-        return false;
-    }
-    if let Some(identity) = &part.registry {
-        return identity.linear_model() == Some(LinearModel::Ground);
-    }
-    doc.native_component_class(part.id).map_or_else(
-        || crate::spice_netlist::is_ground(&part.kind),
-        |tag| tag == 0x203,
-    )
+    // Imported KiCad GND stays local to the project instance. Only TIARA's
+    // reference joins across sheets, even when a ground glyph is renamed.
+    part.catalogue.is_none() && crate::spice_netlist::is_reference(doc, part)
 }
 
 pub(super) fn marker(doc: &Document, part: &Part) -> bool {
-    ground(doc, part) || doc.is_jumper(part) || library_symbol::power_marker(part)
+    ground(doc, part) || doc.is_jumper(part) || doc.is_power_marker(part)
 }
 
 impl Wiring {

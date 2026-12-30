@@ -307,7 +307,8 @@ fn statements(
     if graph.has_spice_command_data() {
         return Err(crate::spice_commands::PROCESSING_UNSUPPORTED.to_owned());
     }
-    if netlist::nets(graph).iter().any(|net| net.is_a_bus) {
+    let nets = netlist::nets(graph);
+    if nets.iter().any(|net| net.is_a_bus) {
         return Err("Bus conversion is not implemented for SPICE export yet.".into());
     }
     let mut macros = false;
@@ -318,6 +319,11 @@ fn statements(
     let mut lines = Vec::new();
     for part in graph.parts().iter().filter(|part| !part.hidden) {
         if draft_symbols::is_bench_instrument(part) {
+            continue;
+        }
+        if graph.is_power_marker(part) {
+            netlist::validate_jumper(part, &nets)?;
+            ground |= spice_netlist::is_reference(graph, part);
             continue;
         }
         if part.kind == "Macro"

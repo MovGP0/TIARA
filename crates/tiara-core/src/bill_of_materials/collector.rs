@@ -18,6 +18,13 @@ pub fn from_document(document: &Document) -> Result<Vec<ComponentRecord>, String
     Ok(records)
 }
 
+fn candidates(document: &Document) -> impl Iterator<Item = &Part> {
+    document
+        .parts()
+        .iter()
+        .filter(|part| !document.is_power_marker(part))
+}
+
 fn collect(
     document: &Document,
     depth: usize,
@@ -26,7 +33,7 @@ fn collect(
     if depth > 32 {
         return Err("The Bill of Materials macro hierarchy exceeds 32 levels.".into());
     }
-    for part in document.parts() {
+    for part in candidates(document) {
         let class = component_class(document, part)?;
         if excluded(class) {
             continue;
@@ -105,7 +112,7 @@ fn component_class(document: &Document, part: &Part) -> Result<u16, String> {
 // FUN_019af180 stops expansion when a schematic body contains only macro
 // ports (0x3a/0x96) or non-component objects. Such a macro stays one item.
 fn has_components_beyond_ports(document: &Document) -> Result<bool, String> {
-    for part in document.parts() {
+    for part in candidates(document) {
         if !matches!(
             component_class(document, part)?,
             2 | 3 | 0x95 | 0xa0 | 0x3a | 0x96

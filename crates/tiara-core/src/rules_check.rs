@@ -263,6 +263,9 @@ fn pin_type(
     pin: &str,
     class_of: &impl Fn(&str) -> Option<String>,
 ) -> Option<PinElectricalType> {
+    if document.is_power_marker(part) && tiara_circuit::draft_symbols::power_marker(part) {
+        return Some(PinElectricalType::Power);
+    }
     if let Some(body) = library_symbol::embedded(part) {
         let pad = body.terminal(pin)?;
         return match pad.electrical.as_str() {
@@ -310,8 +313,11 @@ fn ground_part(
     part: &Part,
     class_of: &impl Fn(&str) -> Option<String>,
 ) -> bool {
+    if document.is_power_marker(part) {
+        return library_symbol::power_ground(part);
+    }
     let class = part_class(document, part, class_of);
-    library_symbol::power_ground(part) || is_ground(&class) || class == "TGnd"
+    is_ground(&class) || class == "TGnd"
 }
 
 fn part_class(

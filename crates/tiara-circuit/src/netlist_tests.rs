@@ -22,6 +22,121 @@ fn jumper(sheet: &mut Sheet, at: Point, label: &str) -> crate::schematic_documen
 }
 
 #[test]
+fn power_marker_taps_one_wire_without_shorting_a_crossing() {
+    let mut sheet = Sheet::default();
+    let at = Point::new(4, 0);
+    sheet.draw_wire(Point::default(), Point::new(8, 0), WireKind::Wire);
+    let id = sheet.place_pinned_with_value(
+        "PowerRail",
+        at,
+        vec![Pin::new("1", Point::default())],
+        "VDD",
+    );
+    assert_eq!(net_at(sheet.document(), at).unwrap().parts, [id]);
+    sheet.draw_wire(Point::new(4, -2), Point::new(4, 2), WireKind::Wire);
+    assert_eq!(nets(sheet.document()).len(), 2);
+    assert!(net_at(sheet.document(), at).is_none());
+}
+
+#[test]
+fn power_markers_join_exact_names_and_follow_relabel_hide_and_undo() {
+    use crate::schematic_document::virtual_connections::ConnectionEnd;
+    use crate::spice_netlist::node_at;
+    let mut sheet = Sheet::default();
+    let at = |x| Point::new(x, 0);
+    for (x, kind, value) in [
+        (0, "PowerRail", "VCC"),
+        (1, "PowerPositive", "VCC"),
+        (2, "PowerRail", "vcc"),
+        (3, "GND", "AGND"),
+        (4, "SignalGround", "AGND"),
+        (5, "GND", "DGND"),
+        (6, "GND", ""),
+        (7, "ChassisGround", "GND"),
+        (8, "PowerRail", "VCC"),
+    ] {
+        let pin = if kind == "GND" { "0" } else { "1" };
+        sheet.place_pinned_with_value(kind, at(x), vec![Pin::new(pin, Point::default())], value);
+        let wire = if x == 8 {
+            WireKind::Bus
+        } else {
+            WireKind::Wire
+        };
+        sheet.draw_wire(at(x), Point::new(x, 3), wire);
+    }
+    let wire = sheet
+        .draw_wire(at(9), Point::new(9, 3), WireKind::Wire)
+        .unwrap();
+    sheet
+        .set_virtual_label(
+            ConnectionEnd {
+                id: wire,
+                pin: None,
+            },
+            "VCC",
+        )
+        .unwrap();
+    let doc = sheet.document();
+    let original = nets(doc);
+    assert_eq!(original.len(), 6);
+    assert_eq!(super::connected_wires(doc), original);
+    assert!(original[0].holds(at(1)) && original[0].holds(at(9)));
+    assert!(!original[0].holds(at(2)) && !original[0].holds(at(8)));
+    assert!(net_at(doc, at(3)).unwrap().holds(at(4)));
+    assert_ne!(node_at(doc, at(3)), node_at(doc, at(5)));
+    for x in [3, 5] {
+        assert_ne!(node_at(doc, at(x)).as_deref(), Some("0"));
+    }
+    for x in [6, 7] {
+        assert_eq!(node_at(doc, at(x)).as_deref(), Some("0"));
+    }
+    assert!(
+        crate::spice_netlist::of(doc, "Bus")
+            .wanting
+            .iter()
+            .any(|e| e.contains("scalar wire"))
+    );
+    let id = doc.parts()[1].id;
+    sheet.set_value(id, "VDD");
+    assert!(!net_at(sheet.document(), at(0)).unwrap().holds(at(1)));
+    sheet.undo();
+    sheet.select(id, false);
+    sheet.hide_or_reconnect_selection();
+    assert!(!net_at(sheet.document(), at(0)).unwrap().holds(at(1)));
+    sheet.undo();
+    assert_eq!(nets(sheet.document()), original);
+}
+
+#[test]
+fn power_markers_can_meet_pins_directly_but_cannot_impersonate_native_devices() {
+    let mut sheet = Sheet::default();
+    let origin = Point::default();
+    let other = Point::new(40, 50);
+    let pin = || vec![Pin::new("1", Point::default())];
+    let rail = sheet.place_pinned_with_value("PowerRail", origin, pin(), "GND");
+    let remote = sheet.place_pinned_with_value("ProtectiveEarth", other, pin(), "GND");
+    let doc = sheet.document();
+    let net = net_at(doc, origin).unwrap();
+    assert!(net.terminal_only());
+    assert_eq!(net.parts, [rail, remote]);
+    assert!(super::connected_wires(doc).is_empty());
+    let mut value = serde_json::to_value(doc).unwrap();
+    value["native_classes"] = serde_json::json!([[rail.number(), 0x20a]]);
+    let fake = serde_json::from_value(value).unwrap();
+    assert!(!crate::library_symbol::valid(&fake));
+    assert!(!crate::spice_netlist::is_reference(&fake, &fake.parts()[0]));
+    assert!(nets(&fake).is_empty());
+    sheet.set_value(rail, " VCC ");
+    assert!(!crate::library_symbol::valid(sheet.document()));
+    assert!(
+        crate::spice_netlist::of(sheet.document(), "Invalid")
+            .wanting
+            .iter()
+            .any(|e| e.contains("valid net name"))
+    );
+}
+
+#[test]
 fn jumper_spice_divider_has_one_midpoint_and_no_extra_cards() {
     let mut sheet = Sheet::default();
     for y in [0, 4, 8, 12] {

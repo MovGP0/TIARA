@@ -11,12 +11,20 @@ use crate::schematic_drawing::Bounds;
 
 #[derive(Debug, Deserialize)]
 pub struct Definition {
+    rail: Option<Rail>,
     pub instrument: Option<Instrument>,
     #[serde(default, rename = "nativeStock")]
     pub native_stock: bool,
     pub bounds: Bounds,
     pub pins: Vec<DraftPin>,
     pub elements: Vec<Element>,
+}
+
+#[derive(Debug, Deserialize)]
+struct Rail {
+    name: String,
+    group: String,
+    label: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -91,6 +99,33 @@ pub fn for_part(part: &Part) -> Option<&'static Definition> {
         .chain(catalogue().legacy.get(&part.kind).into_iter().flatten())
         .chain(definition(&part.kind))
         .find(|d| d.matches(part))
+}
+
+/// The initial net label is shared by the palette and the editor.
+#[must_use]
+pub fn power_default(kind: &str) -> Option<&'static str> {
+    Some(&definition(kind)?.rail.as_ref()?.label)
+}
+
+/// One entry per drawing, regardless of the labels used on a sheet.
+pub fn power_symbols() -> impl Iterator<Item = (&'static str, &'static str)> {
+    catalogue()
+        .symbols
+        .iter()
+        .filter_map(|(kind, symbol)| Some((kind.as_str(), symbol.rail.as_ref()?.name.as_str())))
+}
+
+#[must_use]
+pub fn power_group(kind: &str) -> Option<&'static str> {
+    Some(&definition(kind)?.rail.as_ref()?.group)
+}
+
+/// Only TIARA's one-contact rail drawings act as built-in net markers.
+#[must_use]
+pub fn power_marker(part: &Part) -> bool {
+    part.catalogue.is_none()
+        && part.registry.is_none()
+        && definition(&part.kind).is_some_and(|d| d.rail.is_some() && d.matches(part))
 }
 
 /// Instruments represented by dedicated functional blocks in a draft.

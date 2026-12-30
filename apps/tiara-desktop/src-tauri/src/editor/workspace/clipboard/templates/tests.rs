@@ -111,6 +111,35 @@ fn templates_keep_internal_wires_pin_paths_and_named_nets_local_across_two_inser
 }
 
 #[test]
+fn templates_keep_local_names_separate_from_destination_power_markers() -> Result<(), String> {
+    let mut workspace = Workspace::default();
+    let owner = pair(&mut workspace)?;
+    let sheet = &mut workspace.active_mut().sheet;
+    let wire = sheet.document().wires()[0].id;
+    sheet.add_virtual_label(
+        ConnectionEnd {
+            id: wire,
+            pin: None,
+        },
+        "VCC",
+        Point::default(),
+    )?;
+    sheet.select_all();
+    let (data, _, _) = workspace.capture_template(&owner)?;
+    let target = workspace.new_document(false).interactive_owner;
+    workspace.edit_schematic(
+        Edit::Place {
+            kind: "PowerRail".into(),
+            at: Point::default(),
+        },
+        false,
+    )?;
+    let placed = insert(&mut workspace, &target, &data, 10)?;
+    assert_eq!(placed.virtual_labels[0].label, "VCC_2");
+    Ok(())
+}
+
+#[test]
 fn templates_reject_stale_owner_missing_target_and_corrupt_payload_without_editing()
 -> Result<(), String> {
     let mut workspace = Workspace::default();

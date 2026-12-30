@@ -119,9 +119,9 @@ impl ComponentLibrary {
             ("D", "Diode"),
             ("V", "Voltage source"),
             ("I", "Current source"),
-            ("GND", "Ground"),
         ]
         .into_iter()
+        .chain(tiara_circuit::draft_symbols::power_symbols())
         .chain(super::DRAFT_METERS)
         .chain(tiara_circuit::draft_symbols::bench_instruments())
         {
@@ -133,11 +133,15 @@ impl ComponentLibrary {
                 inventory.append(
                     FinderTarget::Basic(kind),
                     name.to_owned(),
-                    if tiara_circuit::draft_symbols::is_instrument(kind) {
-                        "Instruments".into()
-                    } else {
-                        "Basic".into()
-                    },
+                    tiara_circuit::draft_symbols::power_group(kind)
+                        .unwrap_or_else(|| {
+                            if tiara_circuit::draft_symbols::is_instrument(kind) {
+                                "Instruments"
+                            } else {
+                                "Basic"
+                            }
+                        })
+                        .to_owned(),
                     CatalogPass::Shared,
                 )?;
             }
@@ -171,6 +175,12 @@ impl ComponentLibrary {
                 self.component_variant_name(entry.code)
             } else {
                 entry.caption()
+            };
+            let category = match &target {
+                FinderTarget::Basic(kind) => {
+                    tiara_circuit::draft_symbols::power_group(kind).unwrap_or(category)
+                }
+                _ => category,
             };
             inventory.append(target, name, category.to_owned(), pass)?;
         }

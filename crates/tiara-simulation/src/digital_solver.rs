@@ -117,6 +117,7 @@ pub fn wired(
     for part in document.parts() {
         if part.hidden
             || document.is_jumper(part)
+            || document.is_power_marker(part)
             || crate::draft_symbols::is_bench_instrument(part)
         {
             continue;
@@ -152,6 +153,22 @@ pub fn wired(
     Ok(found)
 }
 
+fn gate_outputs(gates: &[Wired]) -> Result<std::collections::BTreeSet<u32>, String> {
+    let mut outputs = std::collections::BTreeSet::new();
+    for gate in gates {
+        if gate.inputs.len() != gate.gate.inputs {
+            return Err(format!(
+                "Gate {:?} has missing input connections",
+                gate.part
+            ));
+        }
+        if !outputs.insert(gate.output) {
+            return Err(format!("N{} has multiple gate outputs", gate.output));
+        }
+    }
+    Ok(outputs)
+}
+
 /// Settles a circuit of gates.
 ///
 /// # Errors
@@ -168,9 +185,11 @@ pub fn table(
     let net_at = |at| nets.iter().find(|net| net.holds(at)).map(|net| net.number);
     let mut driven = BTreeMap::new();
     let mut ground = std::collections::BTreeSet::new();
-    for part in document.parts().iter().filter(|part| {
-        !part.hidden && !document.is_jumper(part) && part.kind.eq_ignore_ascii_case("GND")
-    }) {
+    for part in document
+        .parts()
+        .iter()
+        .filter(|part| !part.hidden && crate::spice_netlist::is_reference(document, part))
+    {
         for (_, at) in part.pin_places() {
             if let Some(net) = net_at(at) {
                 ground.insert(net);
@@ -178,24 +197,13 @@ pub fn table(
             }
         }
     }
-    let mut outputs = std::collections::BTreeSet::new();
-    for gate in &gates {
-        if gate.inputs.len() != gate.gate.inputs {
-            return Err(format!(
-                "Gate {:?} has missing input connections",
-                gate.part
-            ));
-        }
-        if !outputs.insert(gate.output) {
-            return Err(format!("N{} has multiple gate outputs", gate.output));
-        }
-    }
+    let outputs = gate_outputs(&gates)?;
     for part in document.parts().iter().filter(|part| !part.hidden) {
-        if document.is_jumper(part) {
+        if document.is_jumper(part) || document.is_power_marker(part) {
             netlist::validate_jumper(part, &nets)?;
             continue;
         }
-        if part.kind.eq_ignore_ascii_case("GND")
+        if crate::spice_netlist::is_reference(document, part)
             || gates.iter().any(|gate| gate.part == part.id)
             || crate::draft_symbols::is_bench_instrument(part)
         {

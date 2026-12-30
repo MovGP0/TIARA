@@ -49,7 +49,7 @@ impl Wiring {
                 !p.hidden
                     && !terminals.contains(&p.id)
                     && !body.is_jumper(p)
-                    && !crate::library_symbol::power_marker(p)
+                    && !body.is_power_marker(p)
             })
             .map(|p| p.id)
             .collect();
@@ -127,7 +127,7 @@ impl Expansion {
             if ports.contains(&part.id) {
                 continue;
             }
-            if body.is_jumper(part) || crate::library_symbol::power_marker(part) {
+            if body.is_jumper(part) || body.is_power_marker(part) {
                 netlist::validate_jumper(part, &wiring.nets)?;
                 continue;
             }

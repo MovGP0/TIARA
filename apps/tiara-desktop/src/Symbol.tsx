@@ -4,7 +4,7 @@ import type { DisplayOptions } from "./Schematic";
 import type { Part, PartSymbol } from "./types";
 import { useMemo } from "react";
 import { GRID } from "./geometry";
-import { draftDefinition, draftSymbols } from "./draftSymbols";
+import { draftDefinition, draftRail, draftSymbols } from "./draftSymbols";
 import { NativeBody } from "./NativeBody";
 import { NativeTexts } from "./NativeText";
 import { angles, localBounds, orientedBounds, orientPoint } from "./symbolGeometry";
@@ -68,6 +68,8 @@ export function PartDrawing({ part, selected, targeted, controlled, symbol, nati
   // the same clearance when numbers are off so toggling never moves text.
   const padClearance = symbol?.packagePads?.some(pads => pads.length) ? GRID : 0;
   const labelY = Math.min(-30, bounds.top * GRID - 24 - padClearance);
+  const rail = !native && symbol?.class == null ? draftRail(part) : undefined;
+  const side = rail && orientPoint(part, { x: 0, y: rail.group === "Power" ? -1 : 1 });
   return <g className={`part ${selected ? "selected" : ""} ${part.hidden ? "hidden-part" : ""}`}
     {...(meter && { role: "button", tabIndex: 0, "aria-label": "Open meter " + (part.label || part.id) })}
     data-automatic={!print && symbol?.automatic ? true : undefined}
@@ -86,8 +88,14 @@ export function PartDrawing({ part, selected, targeted, controlled, symbol, nati
       <NativeTexts part={part} symbol={symbol} onLayout={measure} />
     </g>
     {display?.packageNumbers && <PackageNumbers part={part} symbol={symbol} />}
-    {display?.labels !== false && <text className="part-label" x="12" y={labelY}>{part.label}</text>}
-    {(examFault !== undefined || display?.values !== false) && <text className="part-value" x="12" y={labelY + 15}>{examFault ?? liveValue ?? displayedPartValue(part, display?.units, display?.tolerance ? part.tolerancePercent : undefined)}</text>}
+    {rail && side ? display?.labels !== false && <text className="part-label"
+      textAnchor={side.x < 0 ? "end" : side.x > 0 ? "start" : "middle"}
+      x={side.x < 0 ? bounds.left * GRID - 6 : side.x > 0 ? bounds.right * GRID + 6 : 0}
+      y={side.y < 0 ? bounds.top * GRID - 6 : side.y > 0 ? bounds.bottom * GRID + 15 : 4}>{part.value || rail.label}</text>
+      : <>
+        {display?.labels !== false && <text className="part-label" x="12" y={labelY}>{part.label}</text>}
+        {(examFault !== undefined || display?.values !== false) && <text className="part-value" x="12" y={labelY + 15}>{examFault ?? liveValue ?? displayedPartValue(part, display?.units, display?.tolerance ? part.tolerancePercent : undefined)}</text>}
+      </>}
   </g>;
 }
 

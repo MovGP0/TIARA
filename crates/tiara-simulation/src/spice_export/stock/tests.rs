@@ -39,6 +39,48 @@ fn convert(sheet: &Sheet, requests: &StockExportAnalyses) -> Result<GeneratedNet
 }
 
 #[test]
+fn power_markers_bind_a_divider_for_dc_and_export_without_extra_cards() {
+    let mut sheet = Sheet::default();
+    let place = |sheet: &mut Sheet, kind: &str, x, y, value: &str| {
+        sheet.place_pinned_with_value(kind, Point::new(x, y), pins(kind), value)
+    };
+    place(&mut sheet, "V", 0, 3, "10");
+    place(&mut sheet, "PowerPositive", 0, 0, "+V");
+    let ground = place(&mut sheet, "GND", 0, 6, "");
+    place(&mut sheet, "R", 10, 0, "1k");
+    place(&mut sheet, "R", 20, 0, "1k");
+    place(&mut sheet, "PowerRail", 7, 0, "+V");
+    let reference = place(&mut sheet, "SignalGround", 23, 0, "GND");
+    let midpoint = Point::new(13, 0);
+    sheet.draw_wire(midpoint, Point::new(17, 0), WireKind::Wire);
+    let doc = sheet.document();
+    let deck = spice_netlist::of(doc, "Supply");
+    assert!(deck.wanting.is_empty(), "{:?}", deck.wanting);
+    assert_eq!(deck.lines.len(), 3);
+    let middle = spice_netlist::node_at(doc, midpoint).unwrap();
+    let table = crate::dc_solver::operating_point(&deck).unwrap();
+    let actual = table.column(&format!("V({middle})")).unwrap()[0];
+    assert!((actual - 10.0 / 2.0).abs() < 1e-9);
+    let output = convert(&sheet, &StockExportAnalyses::default()).unwrap();
+    assert_eq!(output.statements.len(), deck.lines.len());
+    for (export, original) in output.statements.iter().zip(&deck.lines) {
+        assert!(
+            export
+                .split_whitespace()
+                .take(3)
+                .eq(original.split_whitespace().take(3))
+        );
+    }
+    sheet.set_value(ground, "AGND");
+    sheet.set_value(reference, "DGND");
+    assert!(
+        convert(&sheet, &StockExportAnalyses::default())
+            .unwrap_err()
+            .contains("connected GND")
+    );
+}
+
+#[test]
 fn spice_command_data_is_refused_instead_of_omitted_by_stock_export() {
     use crate::schematic_document::SpiceTextAction;
     use crate::spice_commands::{CommandRow, PROCESSING_UNSUPPORTED};

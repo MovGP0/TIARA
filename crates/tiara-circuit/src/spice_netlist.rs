@@ -490,7 +490,7 @@ fn skip_non_electrical(
     if part.hidden || crate::draft_symbols::is_bench_instrument(part) {
         return true;
     }
-    if document.is_jumper(part) || crate::library_symbol::power_marker(part) {
+    if document.is_jumper(part) || document.is_power_marker(part) {
         if let Err(reason) = netlist::validate_jumper(part, nets) {
             wanting.push(reason);
         }
@@ -1170,6 +1170,7 @@ pub fn command_voltage_output(
         .filter(|part| {
             !part.hidden
                 && !part.label.is_empty()
+                && !document.is_power_marker(part)
                 && !is_ground(&part.kind)
                 && !matches!(
                     measurement_code(document, part),
@@ -1759,6 +1760,23 @@ pub const fn is_ground(kind: &str) -> bool {
     kind.eq_ignore_ascii_case(GROUND_PART)
 }
 
+/// Whether this part designates SPICE node zero. An editable ground symbol
+/// labelled AGND is a named rail until it is explicitly joined to ground.
+#[must_use]
+pub fn is_reference(document: &Document, part: &Part) -> bool {
+    if let Some(class) = document.native_component_class(part.id) {
+        return native_ground(class);
+    }
+    if document.macro_body(part.id).is_some() {
+        return false;
+    }
+    if crate::library_symbol::power_marker(part) {
+        return crate::library_symbol::power_ground(part);
+    }
+    registry::ground(part)
+        || (part.catalogue.is_none() && part.registry.is_none() && is_ground(&part.kind))
+}
+
 /// Resolves a schematic position with the same node numbering as [`of`].
 #[must_use]
 pub fn node_at(document: &Document, at: crate::schematic_document::Point) -> Option<String> {
@@ -1795,16 +1813,7 @@ fn number_the_nodes(document: &Document, nets: &[Net]) -> BTreeMap<u32, String> 
     let grounded: Vec<u32> = document
         .parts()
         .iter()
-        .filter(|part| {
-            !part.hidden
-                && (crate::library_symbol::power_ground(part)
-                    || registry::ground(part)
-                    || (part.catalogue.is_none()
-                        && part.registry.is_none()
-                        && document
-                            .native_component_class(part.id)
-                            .map_or_else(|| is_ground(&part.kind), native_ground)))
-        })
+        .filter(|part| !part.hidden && is_reference(document, part))
         .flat_map(|part| {
             nets.iter()
                 .filter(|net| net.parts.contains(&part.id))
@@ -1890,7 +1899,11 @@ pub fn diode_test_ports(document: &Document) -> Result<Vec<[String; 2]>, String>
     let numbers = number_the_nodes(document, &nets);
     let mut ports = Vec::new();
     for part in document.parts() {
-        if part.hidden || crate::draft_symbols::is_bench_instrument(part) || is_ground(&part.kind) {
+        if part.hidden
+            || crate::draft_symbols::is_bench_instrument(part)
+            || document.is_power_marker(part)
+            || is_reference(document, part)
+        {
             continue;
         }
         if part.kind != "D"

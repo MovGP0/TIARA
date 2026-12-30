@@ -51,7 +51,8 @@ import { Icon } from "./Icon";
 import { MenuBar } from "./MenuBar";
 import { interactiveModeMenu } from "./interactive/modeMenu";
 import { currentLastComponent } from "./lastComponent";
-import { draftPlacementReason } from "./draftSymbols";
+import { draftPlacementReason, draftRail } from "./draftSymbols";
+import { RailValueField } from "./component-properties/RailValueField";
 import type { Menu } from "./MenuBar";
 import { enabledMenuCommand, referenceMenus, referenceShortcut } from "./referenceMenus";
 import type { MenuActions } from "./referenceMenus";
@@ -1856,6 +1857,7 @@ export function Workbench()
   const titleEditable = editable && document.selected.length === 1 && !!selectedTitle;
   const selectedPicture = document.pictures?.find((item) => document.selected.includes(item.id));
   const nativeGround = document.format === "tsc" && selectedSymbol?.class === 0x203;
+  const selectedRail = selected && document.format === "tsm" && selectedSymbol?.class == null ? draftRail(selected) : undefined;
   const transformable = editable && !!selected && !nativeGround;
   const choose = (next: Tool) => { setTool(next); };
   function manageParts(initial?: SymbolSelection, library?: SavedLibrary, onChanged?: (change?: LibraryChange) => void)
@@ -3080,6 +3082,17 @@ export function Workbench()
             <div className="property-title"><SymbolPreview part={selected} native={document.format === "tsc"}
               symbol={selectedSymbol} /><div><strong>{selected.label}</strong><small>{document.format === "tsc" ? selectedSymbol?.name ?? "Native symbol unavailable" : palette.find((item) => item.kind === selected.kind)?.name ?? selected.kind}</small></div></div>
             <div className="section-label">COMPONENT</div>
+            {selectedRail && <RailValueField key={JSON.stringify([componentOwner, selected.id, selected.value])}
+              rail={selectedRail} defaultValue={selected.value || selectedRail.label} disabled={!propertiesEditable}
+              onKeyDown={event => {
+                if (event.key === "Escape") { event.currentTarget.value = selected.value || selectedRail.label; }
+                if (event.key === "Escape" || event.key === "Enter") { event.currentTarget.blur(); }
+              }}
+              onBlur={event => {
+                const value = event.currentTarget.value;
+                event.currentTarget.value = selected.value || selectedRail.label;
+                if (value !== event.currentTarget.value) { void edit({ type: "value", id: selected.id, value }); }
+              }} />}
             <ComponentReferenceField key={JSON.stringify([componentOwner, document.documentId, document.selected.length, selected.id, selected.label])}
               label={selected.label} disabled={!propertiesEditable || !componentOwner || nativeGround}
               onRename={(label) =>
@@ -3121,7 +3134,7 @@ export function Workbench()
                 if (componentOwner) { void edit({ type: "componentPlacement", owner: componentOwner, id: selected.id,
                   from: selected.at, fromRotation: selected.rotation, at, rotation }); }
               }} />
-            {(selected.kind !== "GND" || libraryDrawing?.power) && <label className="value-field">Value<input key={`${selected.id}-${selected.value}`} aria-label="Component value" defaultValue={selected.value} disabled={!editable || selected.locked} maxLength={256} onKeyDown={(event) => { if (event.key === "Enter") { event.currentTarget.blur(); } }} onBlur={(event) => { if (event.currentTarget.value !== selected.value) { edit({ type: "value", id: selected.id, value: event.currentTarget.value }); } }} /></label>}
+            {!selectedRail && (selected.kind !== "GND" || libraryDrawing?.power) && <label className="value-field">Value<input key={`${selected.id}-${selected.value}`} aria-label="Component value" defaultValue={selected.value} disabled={!editable || selected.locked} maxLength={256} onKeyDown={(event) => { if (event.key === "Enter") { event.currentTarget.blur(); } }} onBlur={(event) => { if (event.currentTarget.value !== selected.value) { edit({ type: "value", id: selected.id, value: event.currentTarget.value }); } }} /></label>}
             <button disabled={!propertiesEditable} onClick={() => { void openProperties(selected.id); }}>Edit component properties</button>
             {document.access === "inspect" && <p className="property-help">Read-only native inspection.</p>}
             {nativeGround && <p className="property-help">Native Ground supports position edits only.</p>}

@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Serialize;
 use tiara_circuit::schematic_document::{Document, Id, Point};
@@ -14,8 +14,14 @@ pub struct NetName {
     pub visible: bool,
 }
 
-/// Saved labels follow their wires. Unnamed nets use the generated display names.
+/// Saved labels follow their wires. Otherwise prefer the rail name over a generated number.
 pub(super) fn of_document(document: &Document) -> Vec<NetName> {
+    let rails: BTreeMap<_, _> = document
+        .parts()
+        .iter()
+        .filter(|part| !part.hidden && document.is_power_marker(part))
+        .filter_map(|part| Some((part.id, tiara_circuit::library_symbol::power_label(part)?.1)))
+        .collect();
     let mut groups = BTreeSet::new();
     let mut names: Vec<_> = document
         .wires()
@@ -46,7 +52,12 @@ pub(super) fn of_document(document: &Document) -> Vec<NetName> {
             .filter_map(|net| {
                 net.places.first().map(|at| NetName {
                     at: *at,
-                    name: net.name(),
+                    name: net
+                        .parts
+                        .iter()
+                        .filter_map(|id| rails.get(id))
+                        .min()
+                        .map_or_else(|| net.name(), |name| (*name).to_owned()),
                     wire: None,
                     visible: false,
                 })

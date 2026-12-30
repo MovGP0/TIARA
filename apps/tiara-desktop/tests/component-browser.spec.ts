@@ -31,7 +31,7 @@ async function componentPlacement(page: Page)
         return structuredClone(empty);
       } },
     });
-  }, { empty: emptySnapshot, basics: palette.filter(item => !item.measurement) });
+  }, { empty: emptySnapshot, basics: palette.filter(item => !item.measurement && (!item.group || item.kind === "GND")) });
   await page.goto("/");
 }
 
@@ -43,9 +43,16 @@ async function placedKinds(page: Page)
 
 test("each supported component button sends its own type to placement", async ({ page }) =>
 {
+  test.slow();
   await componentPlacement(page);
+  let group = "Basic";
   for (const item of palette)
   {
+    if (item.group && item.group !== group)
+    {
+      group = item.group;
+      await page.getByLabel("Component group").selectOption({ label: group });
+    }
     if (item.kind === "Voltmeter")
     {
       await page.getByLabel("Component group").selectOption({ label: "Instruments" });
@@ -70,6 +77,29 @@ test("choosing an unavailable component cancels the previous capacitor placement
   await page.locator('[data-component-id="basic-R"]').click();
   await page.locator(".schematic").click({ position: { x: 300, y: 160 } });
   await expect.poll(() => placedKinds(page)).toEqual(["R"]);
+});
+
+test("Power and Ground groups expose each drawing once and support rail aliases", async ({ page }) =>
+{
+  await componentPlacement(page);
+  const panel = page.getByLabel("Component library panel");
+  const groups = panel.getByLabel("Component group");
+  const search = panel.getByLabel("Find components");
+  const drawings = panel.locator(".palette button strong");
+  await expect(panel.locator('[data-component-id="basic-GND"]')).toHaveCount(0);
+  await groups.selectOption({ label: "Power" });
+  await expect(drawings).toHaveText(["Supply rail", "Positive supply", "Negative supply", "Neutral"]);
+  await search.fill("VDD");
+  await expect(drawings).toHaveText(["Supply rail"]);
+  await search.clear();
+  await groups.selectOption({ label: "Ground" });
+  await expect(drawings).toHaveText(["Ground", "Protective earth", "Chassis ground", "Signal ground", "Functional earth", "Equipotential bonding"]);
+  await groups.selectOption({ label: "All components" });
+  await expect(panel.locator('[data-component-id="basic-GND"]')).toHaveCount(1);
+  await search.fill("AGND");
+  await expect(drawings).toHaveText(["Ground"]);
+  await search.fill("+3V3");
+  await expect(drawings).toHaveText(["Supply rail"]);
 });
 
 test("component groups, categories and model selection cannot retain an old placement type", async ({ page }) =>
@@ -99,9 +129,10 @@ test("the browser groups virtual instruments separately without an installation"
   await expect(page.getByLabel("Component library panel").getByRole("tab")).toHaveText(["Components"]);
   await expect(page.getByRole("tab", { name: "Installed Models" })).toHaveCount(0);
   const [basic, ...remaining] = mainReference.componentGroups;
-  await expect(groups.locator("option")).toHaveText(["All components", basic, "Instruments", ...remaining.filter(group => group !== "Meters")]);
+  await expect(groups.locator("option")).toHaveText(["All components", basic, "Power", "Ground", "Instruments", ...remaining.filter(group => group !== "Meters")]);
   await expect(groups.locator("optgroup")).toHaveAttribute("label", "Built-in");
-  await expect(page.locator(".palette button")).toHaveCount(7);
+  await expect(page.locator(".palette button")).toHaveCount(6);
+  await expect(page.locator('[data-component-id="basic-GND"]')).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Resistor/ })).toBeDisabled();
   await groups.selectOption({ label: "Instruments" });
   await expect(page.locator(".palette button")).toHaveCount(17);

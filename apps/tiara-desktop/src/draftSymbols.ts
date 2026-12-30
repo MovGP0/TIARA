@@ -2,8 +2,25 @@ import catalogue from "../../../glyph/symbols/draft.json" with { type: "json" };
 import instruments from "../../../glyph/symbols/instruments.json" with { type: "json" };
 import type { Bounds, Part } from "./types";
 
+type Symbols = typeof catalogue.symbols;
+export type RailKind = { [K in keyof Symbols]: Symbols[K] extends { rail: unknown } ? K : never }[keyof Symbols];
+export type Rail = Symbols[RailKind]["rail"];
+
+export const railPalette = (Object.keys(catalogue.symbols) as (keyof Symbols)[])
+  .filter((kind): kind is RailKind => "rail" in catalogue.symbols[kind])
+  .map(kind => {
+    const { name, label, group } = catalogue.symbols[kind].rail;
+    return { kind, name, value: label, group };
+  });
+
+export const railSuggestions = {
+  Power: ["VCC", "VDD", "VSS", "VEE", "+3V3", "+5V", "+12V", "-12V"],
+  Ground: ["GND", "AGND", "DGND", "PGND"],
+};
+
 interface DraftSymbol
 {
+  rail?: Rail;
   nativeStock?: boolean;
   instrument?: { name: string; designator: string; summary: string };
   bounds: Bounds;
@@ -19,9 +36,14 @@ export const draftSymbols: Readonly<Record<string, DraftSymbol>> = Object.freeze
 export function paletteViewBox(kind: string): string
 {
   const definition = draftSymbols[kind];
-  if (!definition?.instrument) { return "-44 -44 88 88"; }
+  if (!definition?.instrument && !definition?.rail) { return "-44 -44 88 88"; }
   const { left, top, right, bottom } = definition.bounds;
   return `${left - 6} ${top - 6} ${right - left + 12} ${bottom - top + 12}`;
+}
+
+export function draftRail(part: Part): Rail | undefined
+{
+  return part.registry ? undefined : draftDefinition(part)?.rail;
 }
 
 export function draftPlacementReason(kind: string, native: boolean): string | undefined

@@ -4,6 +4,7 @@ use tiara_circuit::ddb_device::Facing;
 use tiara_circuit::logic_gate::{self, Gate, Logic};
 use tiara_circuit::schematic_document::{Document, Id, Part};
 use tiara_circuit::schematic_file::digital::{self, Device, GateModel};
+use tiara_circuit::spice_netlist::is_reference;
 
 use super::{
     Delay, Driver, Signal, TimedGate, Transition, Waveforms, Wired, run_network,
@@ -145,7 +146,7 @@ impl Connections {
         for part in document
             .parts()
             .iter()
-            .filter(|part| !part.hidden && is_ground(document, part))
+            .filter(|part| !part.hidden && is_reference(document, part))
         {
             let net = result.single(part)?;
             result.grounds.insert(net);
@@ -353,13 +354,6 @@ fn level_driver(
     )
 }
 
-fn is_ground(document: &Document, part: &Part) -> bool {
-    part.kind.eq_ignore_ascii_case("GND")
-        && part.registry.is_none()
-        && part.catalogue.is_none()
-        && !document.is_jumper(part)
-}
-
 fn probe(part: &Part, net: u32) -> (u32, Lane) {
     let label = title(part);
     let (index, name) = label
@@ -525,6 +519,7 @@ fn passive(
     // Jumpers have already joined their nets. Like a test point,
     // they neither drive the net nor add a duplicate Output trace.
     if document.is_jumper(part)
+        || document.is_power_marker(part)
         || document.native_component_class(part.id)
             == Some(tiara_circuit::stock_components::TEST_POINT_TAG)
     {
@@ -606,7 +601,7 @@ impl Network {
         let first = self.probes.len();
         for part in document.parts().iter().filter(|part| {
             !part.hidden
-                && !is_ground(document, part)
+                && !is_reference(document, part)
                 && !scope.ports.contains(&part.id)
                 && document.macro_body(part.id).is_none()
         }) {

@@ -18,6 +18,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::library_symbol::{embedded, power_label, supplies};
+use crate::schematic_document::virtual_connections::ConnectionEnd;
 use crate::schematic_document::{Document, Id, Part, Point, Wire, WireKind};
 use tiara_parts::drawing::PowerScope;
 
@@ -94,7 +95,25 @@ fn sheet_wires(document: &Document) -> Vec<Net> {
     // A project label can land directly on a single pin. It needs a site
     // even if its only peer is a power symbol or an invisible input.
     let sites = document.project_labels().map(|(at, _)| (at, at));
-    joined_wires(document.wires(), document.virtual_edges().chain(sites))
+    let taps = document.parts().iter().filter_map(|part| {
+        if part.hidden || !document.is_power_marker(part) {
+            return None;
+        }
+        let at = ConnectionEnd::pin_point(part, 1)?;
+        // A marker can tap a wire mid-span. At a crossing only an existing
+        // endpoint is authoritative. Never solder unrelated through wires.
+        let mut wires = document
+            .wires()
+            .iter()
+            .filter(|w| on_segment(at, w.from, w.to));
+        let wire = wires.next()?;
+        (wire.kind == WireKind::Wire && wire.from != at && wire.to != at && wires.next().is_none())
+            .then_some((at, wire.from))
+    });
+    joined_wires(
+        document.wires(),
+        document.virtual_edges().chain(sites).chain(taps),
+    )
 }
 
 fn joined_wires(wires: &[Wire], links: impl Iterator<Item = (Point, Point)>) -> Vec<Net> {
@@ -200,7 +219,7 @@ pub fn connected_wires(document: &Document) -> Vec<Net> {
 
 fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Clone) -> Vec<Net> {
     let mut found = sheet_wires(document);
-    add_native_contacts(document, parts.clone(), &mut found);
+    let power_sites = add_contacts(document, parts.clone(), &mut found);
 
     // A part joins a net at each of its pins, or at its own place where it
     // has none.
@@ -235,7 +254,11 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
                 bonded.locations.insert((part.id, name), at);
             }
             let Some((index, net)) = found.iter_mut().enumerate().find(|(_, net)| {
-                net.holds(at) && (!net.terminal_only() || direct_contact(document, part))
+                net.holds(at)
+                    && (!net.terminal_only()
+                        || direct_contact(document, part)
+                        || (power_sites.contains(&at)
+                            && document.native_component_class(part.id).is_none()))
             }) else {
                 continue;
             };
@@ -400,7 +423,8 @@ fn join_bonds(contacts: &Contacts<'_>, nets: &mut [Net], joined: &mut [usize]) {
 fn has_ground_supply(document: &Document) -> bool {
     document.parts().iter().any(|part| {
         !part.hidden
-            && (power_label(part) == Some((PowerScope::Global, "GND"))
+            && ((document.is_power_marker(part)
+                && power_label(part) == Some((PowerScope::Global, "GND")))
                 || supplies(part).iter().any(|p| p.name == "GND"))
     })
 }
@@ -412,6 +436,9 @@ fn label<'a>(document: &Document, part: &'a Part, ground: bool) -> Option<(Power
     if document.is_jumper(part) && !part.label.trim().is_empty() {
         return Some((PowerScope::Global, &part.label));
     }
+    if document.is_power_marker(part) {
+        return power_label(part);
+    }
     if ground
         && part.kind == "GND"
         && part.catalogue.is_none()
@@ -420,7 +447,7 @@ fn label<'a>(document: &Document, part: &'a Part, ground: bool) -> Option<(Power
     {
         return Some((PowerScope::Global, "GND"));
     }
-    power_label(part)
+    None
 }
 
 fn labels(document: &Document) -> BTreeMap<Id, (PowerScope, &str)> {
@@ -437,7 +464,7 @@ fn labels(document: &Document) -> BTreeMap<Id, (PowerScope, &str)> {
 fn project_names(document: &Document) -> BTreeMap<Point, BTreeSet<(PowerScope, &str)>> {
     let mut names = BTreeMap::<_, BTreeSet<_>>::new();
     for (point, name) in document.project_labels() {
-        let scope = if name.starts_with('/') {
+        let scope = if document.is_kicad_project() && name.starts_with('/') {
             PowerScope::Local
         } else {
             PowerScope::Global
@@ -559,8 +586,9 @@ fn join_connections(
 /// Reports an invalid pin count, a disconnected jumper or a bus connection.
 pub fn validate_jumper(part: &crate::schematic_document::Part, nets: &[Net]) -> Result<(), String> {
     let kind = if crate::library_symbol::power_marker(part) {
-        if crate::library_symbol::embedded(part)
-            .is_some_and(|body| body.pins.iter().any(|pin| pin.electrical == "power_in"))
+        if (crate::draft_symbols::power_marker(part)
+            || crate::library_symbol::embedded(part)
+                .is_some_and(|body| body.pins.iter().any(|pin| pin.electrical == "power_in")))
             && power_label(part).is_none()
         {
             return Err(format!(
@@ -592,11 +620,45 @@ fn direct_contact(document: &Document, part: &Part) -> bool {
     part.has_verified_grid_origin() || (document.is_kicad_project() && embedded(part).is_some())
 }
 
-fn add_native_contacts<'a>(
+// A draft marker can land directly on a component pin. It can also
+// designate a rail shared by distant markers with no physical wire.
+// Only the marker's actual pin is a contact, never a line in its artwork.
+fn power_contacts(document: &Document) -> (BTreeSet<Point>, BTreeSet<Point>) {
+    let mut sites = BTreeSet::new();
+    let mut shared = BTreeSet::new();
+    let mut first = BTreeMap::new();
+    for part in document
+        .parts()
+        .iter()
+        .filter(|p| !p.hidden && document.is_power_marker(p))
+    {
+        let Some((PowerScope::Global, name)) = power_label(part) else {
+            continue;
+        };
+        let Some(at) = ConnectionEnd::pin_point(part, 1) else {
+            continue;
+        };
+        sites.insert(at);
+        if let Some(other) = first.insert(name, at) {
+            shared.extend([at, other]);
+        }
+    }
+    if !first.is_empty() {
+        for (_, name) in document.project_labels() {
+            if let Some(at) = first.get(name) {
+                shared.insert(*at);
+            }
+        }
+    }
+    (sites, shared)
+}
+
+fn add_contacts<'a>(
     document: &Document,
     parts: impl Iterator<Item = &'a Part>,
     nets: &mut Vec<Net>,
-) {
+) -> BTreeSet<Point> {
+    let (power_sites, shared) = power_contacts(document);
     let marker_points: BTreeSet<_> = document
         .notes()
         .iter()
@@ -605,16 +667,23 @@ fn add_native_contacts<'a>(
         .flatten()
         .collect();
     let mut places: BTreeMap<Point, BTreeSet<Id>> = BTreeMap::new();
-    for part in parts.filter(|part| direct_contact(document, part) && !part.hidden) {
+    for part in parts.filter(|part| !part.hidden) {
+        let direct = direct_contact(document, part);
+        if !direct && (power_sites.is_empty() || document.native_component_class(part.id).is_some())
+        {
+            continue;
+        }
         for (_, at) in part.pin_places() {
-            places.entry(at).or_default().insert(part.id);
+            if direct || power_sites.contains(&at) {
+                places.entry(at).or_default().insert(part.id);
+            }
         }
     }
     // FUN_01997220 registers ordinary component and analysis terminals.
     // A marker can name a single pin. It cannot join two coordinates or
     // create a node on its own. Wired nets keep their original numbers.
     for (place, parts) in places {
-        if parts.len() < 2 && !marker_points.contains(&place) {
+        if parts.len() < 2 && !marker_points.contains(&place) && !shared.contains(&place) {
             continue;
         }
         if nets.iter().any(|net| net.holds(place))
@@ -639,6 +708,7 @@ fn add_native_contacts<'a>(
             contacts: vec![place],
         });
     }
+    power_sites
 }
 
 pub(crate) fn on_segment(at: Point, from: Point, to: Point) -> bool {

@@ -1714,7 +1714,9 @@ fn default_value(kind: &str) -> &'static str {
         "C" => "100n",
         "L" | "I" => "1m",
         "V" => "10",
-        _ => "",
+        // Keep the implicit reference on old drafts and stock TSC ground.
+        "GND" => "",
+        _ => tiara_circuit::draft_symbols::power_default(kind).unwrap_or_default(),
     }
 }
 
@@ -1732,6 +1734,8 @@ mod generator_placement_tests;
 mod net_names_tests;
 #[cfg(test)]
 mod output_path_tests;
+#[cfg(test)]
+mod power_marker_tests;
 #[cfg(test)]
 mod project_curves;
 #[cfg(test)]

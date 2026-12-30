@@ -157,13 +157,6 @@ struct Connections {
     grounds: BTreeSet<u32>,
 }
 
-fn ground(document: &Document, part: &Part) -> bool {
-    part.kind.eq_ignore_ascii_case("GND")
-        && part.registry.is_none()
-        && part.catalogue.is_none()
-        && !document.is_jumper(part)
-}
-
 impl Connections {
     fn new(document: &Document, nets: &[Net]) -> Result<Self, String> {
         let mut wires = Self {
@@ -186,7 +179,7 @@ impl Connections {
         for part in document
             .parts()
             .iter()
-            .filter(|p| !p.hidden && ground(document, p))
+            .filter(|p| !p.hidden && spice_netlist::is_reference(document, p))
         {
             wires.grounds.insert(wires.single(part, None)?);
         }
@@ -333,9 +326,9 @@ impl Circuit {
                     part.label
                 ));
             }
-            if document.is_jumper(part) {
+            if document.is_jumper(part) || document.is_power_marker(part) {
                 netlist::validate_jumper(part, &nets)?;
-            } else if !ground(document, part) {
+            } else if !spice_netlist::is_reference(document, part) {
                 circuit
                     .add(
                         document,

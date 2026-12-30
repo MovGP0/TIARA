@@ -335,6 +335,67 @@ fn repeated_macro_instances_bind_ports_in_declared_order_and_never_share_local_i
 }
 
 #[test]
+fn draft_power_markers_connect_pads_without_becoming_components() -> Test {
+    let mut sheet = Sheet::default();
+    for x in [0, 20] {
+        place(&mut sheet, x, drawing(), 1, true, "Gate")?;
+    }
+    for (x, kind, value, pin) in [
+        (0, "PowerRail", "VCC", "1"),
+        (20, "PowerPositive", "VCC", "1"),
+        (5, "ProtectiveEarth", "PE", "1"),
+        (25, "GND", "AGND", "0"),
+    ] {
+        let at = Point::new(x, 2);
+        let id = sheet.place_with_pins(
+            kind,
+            at,
+            Rotation::None,
+            false,
+            kind,
+            vec![Pin::new(pin, Point::default())],
+        );
+        sheet.set_value(id, value);
+        sheet.draw_wire(Point::new(x, 0), at, WireKind::Wire);
+        assert!(
+            sheet
+                .set_footprints(&[FootprintChange {
+                    id,
+                    previous: String::new(),
+                    footprint: "R_0805".into(),
+                }])
+                .is_err()
+        );
+    }
+    assert_eq!(sheet.document().footprints().count(), 0);
+    let board = embedded(sheet.document())?;
+    assert_eq!(board.parts.len(), 2);
+    assert_eq!(board.nets.len(), 3);
+    for (name, pads) in [
+        ("VCC", vec![pad("U1", "1"), pad("U2", "1")]),
+        ("PE", vec![pad("U1", "2")]),
+        ("AGND", vec![pad("U2", "2")]),
+    ] {
+        let net = board
+            .nets
+            .iter()
+            .find(|net| net.name == name)
+            .ok_or("Missing PCB power net")?;
+        assert_eq!(net.pads, pads);
+    }
+    Ok(())
+}
+
+#[test]
+fn native_part_with_power_marker_caption_is_still_physical() {
+    let mut sheet = Sheet::default();
+    let id = sheet.place("PowerRail", Point::default());
+    sheet.load_native_identity(id, 0x020b, vec![Pin::new("1", Point::default())], true);
+    let doc = sheet.document();
+    assert!(!super::connections::marker(doc, &doc.parts()[0]));
+}
+
+#[test]
 fn conflicting_global_supplies_and_wired_no_connect_pins_are_refused() -> Test {
     let mut sheet = Sheet::default();
     let mut symbol = drawing();

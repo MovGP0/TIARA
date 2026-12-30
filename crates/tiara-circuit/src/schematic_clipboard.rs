@@ -594,7 +594,10 @@ fn validate_template(document: &Document) -> Result<(), String> {
     }
     if document.parts.iter().any(|part| {
         document.is_jumper(part)
-            || crate::library_symbol::power_label(part).is_some()
+            // Templates have always allowed the common circuit reference.
+            // Named returns, like other global rails, cannot be isolated.
+            || (crate::library_symbol::power_label(part).is_some()
+                && !(part.kind == "GND" && part.value.is_empty() && crate::draft_symbols::power_marker(part)))
             || !crate::library_symbol::supplies(part).is_empty()
     }) {
         return Err("Templates cannot isolate global jumpers, power labels or hidden supplies. Use explicit wires or local net labels.".into());
@@ -608,7 +611,16 @@ fn isolate_template_names(destination: &Document, incoming: &mut Document) -> Re
     }
     let existing = destination.virtual_connections().0;
     let labels = incoming.virtual_connections().0;
-    let used: BTreeSet<_> = existing.iter().filter_map(LabelStatus::net_name).collect();
+    let rails = destination
+        .parts()
+        .iter()
+        .filter(|part| destination.is_power_marker(part))
+        .filter_map(|part| crate::library_symbol::power_label(part).map(|(_, name)| name));
+    let used: BTreeSet<_> = existing
+        .iter()
+        .filter_map(LabelStatus::net_name)
+        .chain(rails)
+        .collect();
     let mut reserved: BTreeSet<String> = used
         .iter()
         .copied()

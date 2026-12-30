@@ -7,7 +7,7 @@ import { libraryLabel, type SymbolSelection } from "./parts/symbolSelection";
 import { SymbolBody, SymbolPreview } from "./Symbol";
 import mainReference from "./reference/runtime-ui.json" with { type: "json" };
 import { palette } from "./types";
-import { draftPlacementReason, paletteViewBox } from "./draftSymbols";
+import { draftPlacementReason, paletteViewBox, railPalette, railSuggestions } from "./draftSymbols";
 import type { CataloguePage, ComponentEntry, ComponentGroup, Kind, LibrarySnapshot, ModelEntry, ModelPreview, Tool } from "./types";
 
 const icons = import.meta.glob("../../../glyph/components/*.svg", { eager: true, query: "?url&no-inline", import: "default" }) as Record<string, string>;
@@ -26,7 +26,7 @@ const instruments: ComponentGroup = {
   entries: draftMeters.map(({ kind, name }) => ({ id: `basic-${kind}`, name, kind, category: null })),
 };
 const fallback: ComponentGroup[] = mainReference.componentGroups.map((name, index) => ({
-  id: `reference-${index}`, name, entries: (index === 0 ? palette.filter(item => !item.measurement) : [])
+  id: `reference-${index}`, name, entries: (index === 0 ? palette.filter(item => !item.measurement && !item.group) : [])
     .map((item) => ({ id: `basic-${item.kind}`, name: item.name, kind: item.kind, category: null })),
 }));
 const captionKey = (name: string) => name.toLowerCase().replace(/^id_group_/, "").replace(/[^a-z0-9]/g, "");
@@ -42,7 +42,22 @@ function builtInGroups(groups: ComponentGroup[], nativeDocument: boolean): Compo
   })) : fallback.filter(group => nativeDocument || group.name !== "Meters").map(group =>
     nativeDocument && group.name === "Sources" ? { ...group, entries: nativeGenerators }
       : group.name === "Meters" ? { ...group, entries: nativeMeters } : group);
-  return [registry[0], instruments, ...registry.slice(1)];
+  // Keep the installed row and artwork when provided, but list each
+  // drawing just once, including in an All components search.
+  const rails = new Map<Kind, ComponentEntry>(railPalette.map(({ kind, name }) =>
+    [kind, { id: `basic-${kind}`, name, kind, category: null }]));
+  const remaining = registry.map(group => ({ ...group, entries: group.entries.filter(item =>
+  {
+    if (!item.kind || !rails.has(item.kind)) { return true; }
+    rails.set(item.kind, item);
+    return false;
+  }) }));
+  const terminals = ["Power", "Ground"].map(name => ({
+    id: `rails:${name}`, name,
+    entries: railPalette.filter(entry => entry.group === name).map(entry => rails.get(entry.kind)!)
+      .sort((a, b) => Number(b.kind === "GND") - Number(a.kind === "GND")),
+  }));
+  return [remaining[0], ...terminals, instruments, ...remaining.slice(1)];
 }
 
 function registrationLabel(group: ComponentGroup)
@@ -175,8 +190,10 @@ function Inventory({ editable, tool, onChoose, onChooseModel, onChooseComponent,
     const origin = tab.imported ? registrationLabel(tab) : "";
     return tab.entries.filter(item =>
     {
-      const measurement = draftMeters.find(meter => meter.kind === item.kind)?.measurement;
-      const search = `${item.name} ${item.semanticId ?? item.id} ${item.kind ?? ""} ${measurement ?? ""} ${origin}`.toLowerCase();
+      const rail = railPalette.find(entry => entry.kind === item.kind);
+      const aliases = item.kind === "PowerRail" ? railSuggestions.Power : item.kind === "GND" ? railSuggestions.Ground : [];
+      const search = [item.name, item.semanticId ?? item.id, item.kind, item.kind && description(item.kind),
+        rail?.group, ...aliases, origin].join(" ").toLowerCase();
       return terms.every(term => search.includes(term));
     }).map(item => ({ item, origin, icon: icons[`../../../glyph/components/${item.semanticId ?? item.id}.svg`] }));
   });

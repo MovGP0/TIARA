@@ -7,6 +7,8 @@ import { PulseSequence } from "./PulseSequence";
 import { SignalEditorDialog, signalShapes } from "./SignalEditorDialog";
 import { DraftSourceEditor } from "./DraftSourceEditor";
 import { draftSummary } from "./draftSource";
+import { draftRail } from "../draftSymbols";
+import { RailValueField } from "./RailValueField";
 
 interface Props
 {
@@ -20,8 +22,9 @@ interface Props
 export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onSubmit, onCancel, onHelp }: Props)
 {
   const [label, setLabel] = useState(properties.part.label);
-  const [value, setValue] = useState(properties.part.value);
   const editor = properties.value_editor;
+  const rail = editor?.kind === "plain" ? draftRail(properties.part) : undefined;
+  const [value, setValue] = useState(properties.part.value || rail?.label || "");
   const track = editor?.kind === "potentiometer" ? editor : undefined;
   const [resistance, setResistance] = useState(track?.resistance ?? "");
   const [wiper, setWiper] = useState(track?.wiper ?? "");
@@ -121,9 +124,9 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
   }
 
   return <>
-    <Dialog title={`Properties of ${properties.part.kind}`} busy={busy || choosingFile} error={error} onCancel={onCancel} onHelp={onHelp} helpAvailable={helpAvailable}
+    <Dialog title={`Properties of ${rail?.name ?? properties.part.kind}`} busy={busy || choosingFile} error={error} onCancel={onCancel} onHelp={onHelp} helpAvailable={helpAvailable}
       onSubmit={() => void submit()}>
-      <label className="dialog-field">Label<input value={label} maxLength={256} onChange={(event) => { setLabel(event.target.value); setError(""); }} /></label>
+      <label className="dialog-field">{rail ? "Reference" : "Label"}<input value={label} maxLength={256} onChange={(event) => { setLabel(event.target.value); setError(""); }} /></label>
       {properties.part.catalogue && <div className="dialog-field">Catalogue model
         <output>{properties.part.catalogue.name} · {properties.part.catalogue.catalogue}</output>
       </div>}
@@ -138,6 +141,7 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
         : properties.digital_pulse_error ? <p role="status">Pulse sequence unavailable ({properties.digital_pulse_error}). You can still edit the label.</p>
         : properties.impedance_frequency_editable === false ? <p role="status">Test frequency unavailable for this meter format. You can still edit the label.</p>
         : editor?.kind === "readOnly" ? <p role="status">This component has no editable value. You can still edit the label.</p>
+        : rail ? <RailValueField dialog rail={rail} value={value} onChange={event => { setValue(event.target.value); setError(""); }} />
         : track ? <>
           <label className="dialog-field">Total resistance (Ω)<input value={resistance} maxLength={256}
             onChange={event => { setResistance(event.target.value); setError(""); }} /></label>

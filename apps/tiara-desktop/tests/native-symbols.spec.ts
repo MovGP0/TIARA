@@ -42,6 +42,7 @@ test("Ground follows DIN 02-15-01 proportions in the palette and sheet and keeps
   expect((middle.y - first.y) / first.width).toBeCloseTo(0.25, 6);
   expect((last.y - middle.y) / first.width).toBeCloseTo(0.25, 6);
   for (const bar of [first, middle, last]) { expect(bar.x + bar.width / 2).toBeCloseTo(0, 6); }
+  await page.getByLabel("Component group").selectOption({ label: "Ground" });
   const palette = await page.locator('[data-component-id="id_component_ground"] img').evaluate(async (image) =>
   {
     const text = await (await fetch((image as HTMLImageElement).src)).text();
@@ -377,6 +378,8 @@ test("the native stock palette places Ground through the schematic edit command"
   state.access = "edit";
   await showSnapshot(page, state, "/", [{ id: "basic", name: "Basic",
     entries: [{ id: "id_component_ground", name: "Ground", kind: "GND", category: null }] }]);
+  await page.getByLabel("Component group").selectOption({ label: "Ground" });
+  await expect(page.locator('[data-component-id="basic-ProtectiveEarth"]')).toBeDisabled();
   const ground = page.locator('[data-component-id="id_component_ground"]');
   await expect(ground).toBeEnabled();
   await ground.click();

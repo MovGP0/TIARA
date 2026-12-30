@@ -5,6 +5,7 @@ mod dual;
 mod dual_fet;
 mod lfpak33;
 mod networks;
+mod powerpak;
 mod so8;
 mod special;
 
@@ -80,7 +81,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 281)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 302)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -92,6 +93,7 @@ fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String>
 
 pub(super) use avalanche::is_avalanche;
 pub(super) use dual_fet::{has_dual_drains, is_dual_fet};
+pub(super) use powerpak::contains as is_powerpak;
 use so8::is_so8_pair;
 
 pub(super) fn is_dual(name: &str) -> bool {
@@ -170,6 +172,7 @@ fn check(component: &Component, name: &str) {
         "BCP53" | "PBSS301PZ" | "PZT3906" => ("Q_PNP", "BCEC"),
         "BCP56" | "PZT3904" => ("Q_NPN", "BCEC"),
         "BC557" => ("Q_PNP", "CBE"),
+        _ if is_powerpak(name) => ("Q_NMOS", "GSSSD"),
         _ if is_avalanche(name) => ("Q_NMOS", "SSSGD"),
         _ if is_dual_fet(name) => return dual_fet::check(component, name),
         "DMP3099L" => ("Q_PMOS", "GSD"),
@@ -373,7 +376,7 @@ fn check_gate_and_source(component: &Component, name: &str, unit: u16, lines: &[
         [p.position_nm[0] + p.length_nm, p.position_nm[1]]
     };
     assert!(
-        lines.iter().any(|line| if lfpak33::contains(name) {
+        lines.iter().any(|line| if lfpak33::contains(name) || is_powerpak(name) {
             lfpak33::valid_gate(line, start("G"), inner)
         } else {
             matches!(**line, [lead, _, bend, gate]

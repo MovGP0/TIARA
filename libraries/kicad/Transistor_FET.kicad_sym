@@ -82283,7 +82283,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_Single_P2.03mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82307,7 +82307,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "200A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.5mOhm Ron, Qgd 13nC typ at Vgs 10V, Vds 20V, Id 10A, -55 to 175 °C, LFPAK88"
+		(property "Description" "200A Id (package limited, Tc=25°C), 40V Vds, N-Channel TrenchFET MOSFET, 1.5mOhm Rds(on) max at Vgs=10V and Id=20A, Qgd 13nC typ at Vgs=10V, Vds=20V, Id=10A, -55 to 175°C, PowerPAK 8x8L Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82318,7 +82318,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82329,7 +82329,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_Single_P2.03mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82366,7 +82366,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_Single_P2.03mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82390,7 +82390,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "200A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.5mOhm Ron, Qgd 20nC typ at Vgs 10V, Vds 20V, Id 10A, -55 to 175 °C, LFPAK88"
+		(property "Description" "200A Id (package limited, Tc=25°C), 40V Vds, N-Channel TrenchFET MOSFET, 1.2mOhm Rds(on) max at Vgs=10V and Id=20A, 1.5mOhm max at Vgs=4.5V and Id=10A, Qgd 20nC typ at Vgs=10V, Vds=20V, Id=10A, -55 to 175°C, PowerPAK 8x8L Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82401,7 +82401,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 Logic-Level PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82412,7 +82412,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_Single_P2.03mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82449,7 +82449,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_BWL_P2mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82473,7 +82473,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "296A Id, 100V Vds, N-Channel TrenchFET MOSFET, 2.53mOhm Ron, Qgd 37nC typ at Vgs 10V, Vds 50V, Id 20A, -55 to 175 °C, LFPAK88"
+		(property "Description" "296A Id (Tc=25°C), 100V Vds, N-Channel TrenchFET MOSFET, 2.53mOhm Rds(on) max at Vgs=10V and Id=20A, Qgd 37nC typ at Vgs=10V, Vds=50V, Id=20A, -55 to 175°C, PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82484,7 +82484,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82495,7 +82495,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_BWL_P2mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82532,7 +82532,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_BWL_P2mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82556,7 +82556,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "136A Id, 100V Vds, N-Channel TrenchFET MOSFET, 6.2mOhm Ron, Qgd 14nC typ at Vgs 10V, Vds 50V, Id 20A, -55 to 175 °C, LFPAK88"
+		(property "Description" "136A Id (Tc=25°C), 100V Vds, N-Channel TrenchFET MOSFET, 5.5mOhm Rds(on) max at Vgs=10V and Id=20A, 6.2mOhm max at Vgs=4.5V and Id=20A, Qgd 14nC typ at Vgs=10V, Vds=50V, Id=20A, -55 to 175°C, PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82567,7 +82567,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 Logic-Level PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82578,7 +82578,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_BWL_P2mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82615,7 +82615,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_BWL_P2mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82639,7 +82639,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "61A Id, 100V Vds, N-Channel TrenchFET MOSFET, 10.3mOhm Ron, Qgd 12nC typ at Vgs 10V, Vds 50V, Id 20A, -55 to 175 °C, LFPAK88"
+		(property "Description" "61A Id (Tc=25°C), 100V Vds, N-Channel TrenchFET MOSFET, 9.2mOhm Rds(on) max at Vgs=10V and Id=20A, 10.3mOhm max at Vgs=4.5V and Id=20A, Qgd 12nC typ at Vgs=10V, Vds=50V, Id=20A, -55 to 175°C, PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82650,7 +82650,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 Logic-Level PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82661,7 +82661,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_BWL_P2mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82698,7 +82698,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_BWL_P2mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82722,7 +82722,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "445A Id, 30V Vds, N-Channel TrenchFET MOSFET, 0.7mOhm Ron, Qgd 56nC typ at Vgs 10V, Vds 15V, Id 30A, -55 to 175 °C, LFPAK88"
+		(property "Description" "445A Id (Tc=25°C), 30V Vds, N-Channel TrenchFET MOSFET, 0.52mOhm Rds(on) max at Vgs=10V and Id=20A, 0.7mOhm max at Vgs=4.5V and Id=20A, Qgd 56nC typ at Vgs=10V, Vds=15V, Id=30A, -55 to 175°C, PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82733,7 +82733,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 Logic-Level PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -82744,7 +82744,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_BWL_P2mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83133,7 +83133,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_BWL_P2mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83157,7 +83157,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "701A Id, 40V Vds, N-Channel TrenchFET MOSFET, 0.53mOhm Ron, Qgd 41nC typ at Vgs 10V, Vds 20V, Id 40A, -55 to 175 °C, LFPAK88"
+		(property "Description" "701A Id (Tc=25°C), 40V Vds, N-Channel TrenchFET MOSFET, 0.53mOhm Rds(on) max at Vgs=10V and Id=20A, Qgd 41nC typ at Vgs=10V, Vds=20V, Id=40A, -55 to 175°C, PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83168,7 +83168,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83179,7 +83179,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_BWL_P2mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83216,7 +83216,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_BWL_P2mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83240,7 +83240,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "345A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.24mOhm Ron, Qgd 20.1nC typ at Vgs 10V, Vds 20V, Id 20A, -55 to 175 °C, LFPAK88"
+		(property "Description" "345A Id (Tc=25°C), 40V Vds, N-Channel TrenchFET MOSFET, 1.24mOhm Rds(on) max at Vgs=10V and Id=20A, Qgd 20.1nC typ at Vgs=10V, Vds=20V, Id=20A, -55 to 175°C, PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83251,7 +83251,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83262,7 +83262,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_BWL_P2mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83299,7 +83299,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_BWL_P2mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83323,7 +83323,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "575A Id, 40V Vds, N-Channel TrenchFET MOSFET, 0.9mOhm Ron, Qgd 25nC typ at Vgs 10V, Vds 20V, Id 30A, -55 to 175 °C, LFPAK88"
+		(property "Description" "575A Id (Tc=25°C), 40V Vds, N-Channel TrenchFET MOSFET, 0.9mOhm Rds(on) max at Vgs=10V and Id=20A, Qgd 25nC typ at Vgs=10V, Vds=20V, Id=30A, -55 to 175°C, PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83334,7 +83334,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83345,7 +83345,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_BWL_P2mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83382,7 +83382,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_BWL_P2mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83406,7 +83406,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "487A Id, 40V Vds, N-Channel TrenchFET MOSFET, 0.7mOhm Ron, Qgd 33nC typ at Vgs 10V, Vds 20V, Id 40A, -55 to 175 °C, LFPAK88"
+		(property "Description" "487A Id (Tc=25°C), 40V Vds, N-Channel TrenchFET MOSFET, 0.7mOhm Rds(on) max at Vgs=10V and Id=20A, Qgd 33nC typ at Vgs=10V, Vds=20V, Id=40A, -55 to 175°C, PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83417,7 +83417,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83428,7 +83428,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_BWL_P2mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83465,7 +83465,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_BWL_P2mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83489,7 +83489,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "375A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.6mOhm Ron, Qgd 24nC typ at Vgs 10V, Vds 20V, Id 30A, -55 to 175 °C, LFPAK88"
+		(property "Description" "375A Id (Tc=25°C), 40V Vds, N-Channel TrenchFET MOSFET, 1.6mOhm Rds(on) max at Vgs=10V and Id=20A, Qgd 24nC typ at Vgs=10V, Vds=20V, Id=30A, -55 to 175°C, PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83500,7 +83500,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 PowerPAK 8x8L LFPAK88"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83511,7 +83511,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_BWL_P2mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83548,7 +83548,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_BWL_P2mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83572,7 +83572,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "233A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.9mOhm Ron, Qgd 17nC typ at Vgs 10V, Vds 20V, Id 20A, -55 to 175 °C, LFPAK88"
+		(property "Description" "233A Id (Tc=25°C), 40V Vds, N-Channel TrenchFET MOSFET, 1.9mOhm Rds(on) max at Vgs=10V and Id=20A, Qgd 17nC typ at Vgs=10V, Vds=20V, Id=20A, -55 to 175°C, PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83583,7 +83583,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83594,7 +83594,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_BWL_P2mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83608,6 +83608,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "SQJQ160E"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -83639,7 +83640,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_BWL_P2mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83663,7 +83664,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "602A Id, 60V Vds, N-Channel TrenchFET MOSFET, 0.85mOhm Ron, Qgd 42nC typ at Vgs 10V, Vds 30V, Id 50A, -55 to 175 °C, LFPAK88"
+		(property "Description" "602A Id (Tc=25°C), 60V Vds, N-Channel TrenchFET MOSFET, 0.85mOhm Rds(on) max at Vgs=10V and Id=20A, Qgd 42nC typ at Vgs=10V, Vds=30V, Id=50A, -55 to 175°C, PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83674,7 +83675,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83685,7 +83686,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_BWL_P2mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83863,7 +83864,7 @@
 				)
 			)
 		)
-		(symbol "SQJQ160E_1_1"
+		(symbol "SQJQ160E_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -83957,6 +83958,116 @@
 				)
 			)
 		)
+		(symbol "SQJQ160E_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.54) (xy 0.508 -2.54) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.841 0.381) (xy 1.333 0) (xy 1.841 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "SQJQ160EL"
@@ -83983,7 +84094,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_BWL_P2mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84007,7 +84118,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "461A Id, 60V Vds, N-Channel TrenchFET MOSFET, 1.1mOhm Ron, Qgd 31nC typ at Vgs 10V, Vds 30V, Id 50A, -55 to 175 °C, LFPAK88"
+		(property "Description" "461A Id (Tc=25°C), 60V Vds, N-Channel TrenchFET MOSFET, 0.8mOhm Rds(on) max at Vgs=10V and Id=20A, 1.1mOhm max at Vgs=4.5V and Id=20A, Qgd 31nC typ at Vgs=10V, Vds=30V, Id=50A, -55 to 175°C, PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84018,7 +84129,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 Logic-Level PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84029,7 +84140,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_BWL_P2mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84066,7 +84177,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_BWL_P2mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84090,7 +84201,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "430A Id, 80V Vds, N-Channel TrenchFET MOSFET, 1.4mOhm Ron, Qgd 36nC typ at Vgs 10V, Vds 40V, Id 50A, -55 to 175 °C, LFPAK88"
+		(property "Description" "430A Id (Tc=25°C), 80V Vds, N-Channel TrenchFET MOSFET, 1.4mOhm Rds(on) max at Vgs=10V and Id=20A, Qgd 36nC typ at Vgs=10V, Vds=40V, Id=50A, -55 to 175°C, PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84101,7 +84212,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84112,7 +84223,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_BWL_P2mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84149,7 +84260,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_BWL_P2mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84173,7 +84284,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "245A Id, 80V Vds, N-Channel TrenchFET MOSFET, 2.3mOhm Ron, Qgd 26nC typ at Vgs 10V, Vds 40V, Id 50A, -55 to 175 °C, LFPAK88"
+		(property "Description" "245A Id (Tc=25°C), 80V Vds, N-Channel TrenchFET MOSFET, 2.3mOhm Rds(on) max at Vgs=10V and Id=20A, Qgd 26nC typ at Vgs=10V, Vds=40V, Id=50A, -55 to 175°C, PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84184,7 +84295,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84195,7 +84306,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_BWL_P2mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84232,7 +84343,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_Single_P2.03mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84256,7 +84367,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "200A Id, 40V Vds, N-Channel TrenchFET MOSFET, 2mOhm Ron, Qgd 29nC typ at Vgs 10V, Vds 20V, Id 40A, -55 to 175 °C, LFPAK88"
+		(property "Description" "200A Id (package limited, Tc=25°C), 40V Vds, N-Channel TrenchFET MOSFET, 1.7mOhm Rds(on) max at Vgs=10V and Id=20A, 2mOhm max at Vgs=4.5V and Id=10A, Qgd 29nC typ at Vgs=10V, Vds=20V, Id=40A, -55 to 175°C, PowerPAK 8x8L Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84267,7 +84378,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 Logic-Level PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84278,7 +84389,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_Single_P2.03mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84315,7 +84426,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_Single_P2.03mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84339,7 +84450,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "200A Id, 40V Vds, N-Channel TrenchFET MOSFET, 1.72mOhm Ron, Qgd 27nC typ at Vgs 10V, Vds 20V, Id 40A, -55 to 175 °C, LFPAK88"
+		(property "Description" "200A Id (package limited, Tc=25°C), 40V Vds, N-Channel TrenchFET MOSFET, 1.72mOhm Rds(on) max at Vgs=10V and Id=20A, Qgd 27nC typ at Vgs=10V, Vds=20V, Id=40A, -55 to 175°C, PowerPAK 8x8L Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84350,7 +84461,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84361,7 +84472,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_Single_P2.03mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84398,7 +84509,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_Single_P2.03mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84422,7 +84533,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "135A Id, 100V Vds, N-Channel TrenchFET MOSFET, 4mOhm Ron, Qgd 20nC typ at Vgs 10V, Vds 50V, Id 10A, -55 to 175 °C, LFPAK88"
+		(property "Description" "135A Id (Tc=25°C), 100V Vds, N-Channel TrenchFET MOSFET, 3.4mOhm Rds(on) max at Vgs=10V and Id=20A, 4mOhm max at Vgs=4.5V and Id=10A, Qgd 20nC typ at Vgs=10V, Vds=50V, Id=10A, -55 to 175°C, PowerPAK 8x8L Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84433,7 +84544,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 Logic-Level PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84444,7 +84555,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_Single_P2.03mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84481,7 +84592,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_Single_P2.03mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84505,7 +84616,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "200A Id, 60V Vds, N-Channel TrenchFET MOSFET, 1.9mOhm Ron, Qgd 14nC typ at Vgs 10V, Vds 30V, Id 10A, -55 to 175 °C, LFPAK88"
+		(property "Description" "200A Id (package limited, Tc=25°C), 60V Vds, N-Channel TrenchFET MOSFET, 1.9mOhm Rds(on) max at Vgs=10V and Id=10A, Qgd 14nC typ at Vgs=10V, Vds=30V, Id=10A, -55 to 175°C, PowerPAK 8x8L Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84516,7 +84627,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84527,7 +84638,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_Single_P2.03mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84564,7 +84675,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_Single_P2.03mm"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84588,7 +84699,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "150A Id, 80V Vds, N-Channel TrenchFET MOSFET, 3mOhm Ron, Qgd 21nC typ at Vgs 10V, Vds 40V, Id 10A, -55 to 175 °C, LFPAK88"
+		(property "Description" "150A Id (Tc=25°C), 80V Vds, N-Channel TrenchFET MOSFET, 3mOhm Rds(on) max at Vgs=10V and Id=20A, Qgd 21nC typ at Vgs=10V, Vds=40V, Id=10A, -55 to 175°C, PowerPAK 8x8L Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84599,7 +84710,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS Automotive AEC-Q101 PowerPAK 8x8L"
+		(property "ki_keywords" "Vishay Siliconix Power MOSFET N-MOS TrenchFET avalanche AEC-Q101 PowerPAK 8x8L Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84610,7 +84721,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay_PowerPAK_8x8L_Single_P2.03mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

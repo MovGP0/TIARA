@@ -283,6 +283,7 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
                 &[&["5", "6"]]
             };
         }
+        _ if discrete_transistors::is_powerpak(name) => return &[&["2", "3", "4"]],
         _ if discrete_transistors::is_avalanche(name) => return &[&["1", "2", "3"]],
         "320S14-U" => return &[&["4", "11"]],
         "EA_DOGL128X-6" | "EA_DOGM128X-6" => return &[&["26", "33"]],

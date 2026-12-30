@@ -53,6 +53,7 @@ const GROUPS: &[(&str, &str)] = &[
 pub(in super::super) fn is_avalanche(name: &str) -> bool {
     name == BASE
         || super::lfpak33::contains(name)
+        || super::is_powerpak(name)
         || (["BSC", "CSD", "FDMS"].iter().any(|p| name.starts_with(p))
             && GROUPS
                 .iter()
@@ -309,7 +310,7 @@ fn avalanche_land_patterns_keep_three_sources_gate_and_common_drain() -> Result<
 // The DQG finger stencil spans the join between two pieces of pad 5.
 // Merge the horizontal intervals covering the full height of the window.
 // This checks axis-aligned bounds. The KiCad plots show the rounded corners.
-fn covers_window(
+pub(super) fn covers_window(
     pads: &[tiara_parts::Pad],
     window: &tiara_parts::Pad,
     layer: &str,

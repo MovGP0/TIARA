@@ -59,7 +59,7 @@ mod bipolar;
 pub(crate) use bipolar::BoundBipolar;
 #[path = "dc_solver_mosfet.rs"]
 mod mosfet;
-pub(crate) use mosfet::BoundMosfet;
+pub(crate) use mosfet::{BoundMosfet, MosModel};
 #[path = "dc_solver_cutset.rs"]
 mod cutset;
 #[path = "dc_solver_fixed_grid.rs"]

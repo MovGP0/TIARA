@@ -23,6 +23,8 @@ pub struct Model {
 pub(super) fn canonical_fet(key: &str) -> String {
     match key.to_ascii_uppercase().as_str() {
         "TREF" => "TNOM",
+        "U0" => "UO",
+        "VT0" => "VTO",
         name => name,
     }
     .into()
@@ -124,7 +126,7 @@ impl Model {
         if family == "JFET" {
             model.jfet()?;
         } else if family == "MOSFET" {
-            model.mos1()?;
+            model.mosfet()?;
         } else if family == "bipolar" {
             model.bipolar()?;
         } else if family == "switch" {

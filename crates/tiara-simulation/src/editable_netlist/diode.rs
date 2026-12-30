@@ -286,7 +286,7 @@ impl Program {
                 let s = pins.next().ok_or_else(invalid)?;
                 let transistor = if let Some(instance) = &device.mosfet {
                     let body = pins.next().ok_or_else(invalid)?;
-                    Element::Mos1(g, body, instance.at(name, ambient)?)
+                    instance.at(name, ambient)?.element(g, body)
                 } else {
                     Element::Jfet(
                         g,

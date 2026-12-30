@@ -4,7 +4,7 @@
 mod parameters;
 mod slopes;
 use crate::{Error, mos1::OperatingPoint, thermal};
-pub use parameters::Mos2Model;
+pub use parameters::{Mos2Model, Mos2Process};
 use slopes::Value;
 
 /// Intrinsic Level 2 channel observables. The drain current and its

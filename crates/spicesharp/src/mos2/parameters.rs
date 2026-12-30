@@ -5,6 +5,33 @@ use crate::{Channel, Error, Mos1Flicker, Mos1Model, thermal};
 pub(super) const EPSILON_SI: f64 = 11.7 * 8.854_187_818_8e-12;
 const INTRINSIC_DENSITY: f64 = 1.45e10;
 
+/// Inputs for nominal Level 2 substrate calculations. An explicit PHI or
+/// GAMMA also changes the derived threshold. Explicit zeroes are meaningful.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Mos2Process {
+    /// Gate material TPG (−1, 0 or +1).
+    pub gate_type: i8,
+    /// Fixed surface state density in cm⁻².
+    pub nss: f64,
+    pub phi: Option<f64>,
+    pub gamma: Option<f64>,
+    pub vto: Option<f64>,
+    pub cj: Option<f64>,
+}
+
+impl Default for Mos2Process {
+    fn default() -> Self {
+        Self {
+            gate_type: 1,
+            nss: 0.,
+            phi: None,
+            gamma: None,
+            vto: None,
+            cj: None,
+        }
+    }
+}
+
 /// Four-terminal Level 2 MOSFET.
 ///
 /// Geometry and junction parameters use the same units as [`Mos1Model`].
@@ -75,7 +102,7 @@ impl Mos2Model {
         gate_type: i8,
         nss: f64,
     ) -> Result<Self, Error> {
-        let mut model = Self {
+        Self {
             common: Mos1Model {
                 kelvin,
                 channel,
@@ -84,8 +111,30 @@ impl Mos2Model {
             },
             nsub,
             ..Self::default()
-        };
-        if !model.valid()
+        }
+        .with_process(Mos2Process {
+            gate_type,
+            nss,
+            ..Default::default()
+        })
+    }
+
+    /// Resolve PHI, GAMMA, VTO and CJ from process overrides or substrate
+    /// data, using this model's nominal temperature, TOX, NSUB and PB.
+    ///
+    /// # Errors
+    /// Rejects missing doping, invalid process data or invalid dimensions.
+    pub fn with_process(mut self, process: Mos2Process) -> Result<Self, Error> {
+        let Mos2Process {
+            gate_type,
+            nss,
+            phi,
+            gamma,
+            vto,
+            cj,
+        } = process;
+        let nsub = self.nsub;
+        if !self.valid()
             || nsub == 0.
             || !(-1..=1).contains(&gate_type)
             || !nss.is_finite()
@@ -93,12 +142,16 @@ impl Mos2Model {
         {
             return Err(invalid());
         }
-        let m = &mut model.common;
+        let m = &mut self.common;
+        let kelvin = m.kelvin;
         let cox = m.oxide();
         let charge = thermal::Q * nsub * 1e6;
-        m.phi = (2. * thermal::voltage(kelvin) * (nsub / INTRINSIC_DENSITY).ln()).max(0.1);
-        m.gamma = (2. * EPSILON_SI * charge).sqrt() / cox;
-        m.capacitances.cj = (EPSILON_SI * charge / (2. * m.capacitances.pb)).sqrt();
+        m.phi = phi.unwrap_or_else(|| {
+            (2. * thermal::voltage(kelvin) * (nsub / INTRINSIC_DENSITY).ln()).max(0.1)
+        });
+        m.gamma = gamma.unwrap_or_else(|| (2. * EPSILON_SI * charge).sqrt() / cox);
+        m.capacitances.cj =
+            cj.unwrap_or_else(|| (EPSILON_SI * charge / (2. * m.capacitances.pb)).sqrt());
 
         let half_gap = 0.5 * thermal::silicon_gap(kelvin);
         let gate = if gate_type == 0 {
@@ -108,10 +161,11 @@ impl Mos2Model {
         };
         let substrate = (0.5 * m.sign()).mul_add(m.phi, 3.25 + half_gap);
         let flat_band = (-thermal::Q * 1e4 / cox).mul_add(nss, gate - substrate);
-        m.vto = m
-            .sign()
-            .mul_add(m.gamma.mul_add(m.phi.sqrt(), m.phi), flat_band);
-        model.valid().then_some(model).ok_or_else(invalid)
+        m.vto = vto.unwrap_or_else(|| {
+            m.sign()
+                .mul_add(m.gamma.mul_add(m.phi.sqrt(), m.phi), flat_band)
+        });
+        self.valid().then_some(self).ok_or_else(invalid)
     }
 
     pub(crate) fn effective_common(&self) -> Mos1Model {

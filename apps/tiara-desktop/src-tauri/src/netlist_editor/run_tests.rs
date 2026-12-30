@@ -3,6 +3,10 @@ use super::super::{
     tests::{change, open},
 };
 use super::*;
+
+#[path = "run_tests/mos2.rs"]
+mod mos2;
+
 const SOURCE: &str = "Divider\nVref a 0 2\nR7 a 0 1k\n.END";
 
 fn prepare(state: &mut NetlistEditorState, info: &NetlistEditorInfo) -> Result<RunTicket, String> {

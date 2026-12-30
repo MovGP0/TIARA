@@ -64,10 +64,10 @@ When the two runtimes disagree, investigate the device equations first.
 | Diodes | [Junction tests](tests/diode.rs) check bias, reverse breakdown, AC admittance, series resistance, transient charge and convergence failures. | Unit area with a numerical shunt of 1 pS. [Temperature tests](tests/diode_temperature.rs) cover IS, N, RS, CJO, VJ, BV and IBV. TT is constant. |
 | Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | NPN and PNP at the [device temperature](#bipolar-temperature), with unit area. [Dynamic checks](tests/bipolar_dynamics.rs) cover charge, delay, initial voltages and restart. [Substrate checks](tests/bipolar_substrate.rs) cover bias, frequency response, stored charge and floating nodes. |
 | Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at the [device temperature](tests/mos1_temperature.rs). Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
-| [Level 2 MOSFETs](#level-2-mosfets) | [Channel tests](tests/mos2.rs) cover charge sharing, velocity saturation, weak inversion, four-terminal slopes, initial charge and noise. [Process tests](tests/mos2_parameters.rs) cover substrate doping and temperature. | The Rust API accepts explicit or process-derived parameters. The Netlist Editor currently accepts Level 1 model cards. |
+| [Level 2 MOSFETs](#level-2-mosfets) | [Channel tests](tests/mos2.rs) cover charge sharing, velocity saturation, weak inversion, four-terminal slopes, initial charge and noise. [Process tests](tests/mos2_parameters.rs) cover substrate doping and temperature. | Both the Rust API and the [Netlist Editor](../tiara-simulation/tests/edited_mos2.rs) accept explicit or process-derived parameters. |
 | [Noise](tests/noise.rs) | `Circuit::noise(input, positive, negative)?.at(hz)?` returns signed complex unit transfer, output V/√Hz, optional input V/√Hz or A/√Hz, and individual source densities. Tests derive expected values from thermal equilibrium, current balance and circuit impedances. | One-sided white resistor and frozen switch noise defaults to 27 °C. [Per-sweep resistor temperature tests](tests/resistor_temperature.rs) check local Johnson noise at fixed gain. `NoiseAnalysis::set_resistor_temperature` takes kelvin and expects the resistance to be evaluated at that temperature. Diode junction and series resistance at equilibrium or N=1 diffusion bias. The [diode](tests/diode_flicker.rs) and [JFET](tests/jfet_noise.rs) models accept KF and AF. The [Level 1 MOSFET](tests/mos1_noise.rs) includes channel, body junction, lead and [flicker noise](tests/mos1_flicker.rs). The [bipolar model](tests/bipolar_noise.rs) resolves intrinsic carrier, lead and [base flicker](tests/bipolar_flicker.rs) sources. Avalanche noise is unsupported. Input referral is undefined at zero gain. |
 | Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at the [device temperature](tests/jfet_temperature.rs). Channel, gate diffusion, flicker and lead resistance noise. |
-| Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler, trapezoidal and [variable-step Gear 1–6](#transient-stepping). Gear tracks scalar storage, the intrinsic JFET gate junctions, all four bipolar charge branches and the five Level 1 MOSFET charge branches. |
+| Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler, trapezoidal and [variable-step Gear 1–6](#transient-stepping). Gear tracks scalar storage, the intrinsic JFET gate junctions, all four bipolar charge branches and the five charge branches of each Level 1 or 2 MOSFET. |
 | Coupled inductors | [Winding tests](tests/coupling.rs) check reciprocity, reflected power, initial flux, ramp response and passive magnetic energy. | Linear inductors with signed coupling and ideal limits. No saturation or hysteretic cores. |
 | Lossless transmission lines | [Port tests](tests/line.rs) check both currents, phase, power conservation, open and short terminations, prehistory and interpolation. | Positive constant impedance and one-way delay. No frequency-dependent loss or dispersion. |
 | Distributed RLGC lines | [Circuit tests](tests/rlgc.rs) check both port currents, loss, delay, transfer matrices, resonance and cascading. | DC and AC for passive uniform lines. [Thermal noise](tests/rlgc_noise.rs) includes both ports. Transients support finite-speed propagation with dispersion, distortionless waves, [RC and LG diffusion](#diffusive-transients), static RG and lumped series RL or shunt GC. |
@@ -1136,6 +1136,34 @@ VGB, including constant overlap. The pinned .NET runtime gives zero current
 for an isolated CGBO step. Rust checks this case against C times ΔV / Δt.
 
 ## Level 2 MOSFETs
+
+In the Netlist Editor, specify `LEVEL=2` on a local NMOS or PMOS model.
+The default is Level 1. Both levels can appear in the same deck.
+
+```spice
+Narrow-channel amplifier
+Vdd rail 0 5
+Rload rail out 1k
+Vg gate 0 DC 2 AC 1
+M1 out gate 0 0 amp W=8u L=2.2u M=3
+.model amp NMOS(LEVEL=2 DELTA=2 VTO=1 KP=50u PHI=.64
++ LD=.1u NEFF=1 TOX=25n KF=1e-27 AF=1.5)
+.dc Vg 1 3 1
+.ac LIN 2 1 10
+.noise V(out) Vg LIN 2 1 100
+.end
+```
+
+Level 2 defaults to 100 nm oxide. With `NSUB` above 1.45 × 10¹⁰ cm⁻³,
+the editor derives missing PHI, GAMMA, VTO and CJ at nominal temperature.
+Explicit PHI and GAMMA enter the threshold calculation. Explicit VTO or
+CJ wins even when zero. TPG and NSS require NSUB and default to +1 and
+zero respectively. The [temperature tests](../tiara-simulation/tests/edited_mos2_process.rs)
+show how TEMP and DTEMP apply to individual devices.
+
+The [transient tests](../tiara-simulation/tests/edited_mos2_transient.rs)
+use `IC=VDS,VGS,VBS` with `.tran ... UIC` to start from a saved bias.
+Without UIC the circuit starts at its operating point.
 
 Use `Element::Mos2` with the same terminal order as Level 1. The example
 sets the nominal threshold and gain explicitly and uses the default

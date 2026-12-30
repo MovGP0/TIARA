@@ -1,10 +1,34 @@
-//! Keep the five MOS1 branch histories on the editor integration grid.
+//! Keep the five MOSFET branch histories on the editor integration grid.
 //! Expose internal drain and source only inside the solve so voltage
 //! constraints at a source jump act on the intrinsic capacitances.
 use super::{
     Error, StepHistory, StoredEnergy, TransientHistory, TransientRule, VoltageForest, bound::Mode,
 };
-use spicesharp::{Element, Mos1Model, Mos1Step, Point};
+use spicesharp::{Element, Mos1Model, Mos1Step, Mos2Model, Point};
+
+/// Keep the channel law with the device through temperature changes,
+/// intrinsic node expansion and integration of the five stored charges.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum MosModel {
+    One(Mos1Model),
+    Two(Mos2Model),
+}
+
+impl MosModel {
+    pub(crate) const fn common_mut(&mut self) -> &mut Mos1Model {
+        match self {
+            Self::One(m) => m,
+            Self::Two(m) => &mut m.common,
+        }
+    }
+
+    pub(crate) const fn element<'a>(&self, gate: &'a str, body: &'a str) -> Element<'a> {
+        match self {
+            Self::One(m) => Element::Mos1(gate, body, *m),
+            Self::Two(m) => Element::Mos2(gate, body, *m),
+        }
+    }
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct BoundMosfet {
@@ -13,7 +37,7 @@ pub struct BoundMosfet {
     internal: [String; 4],
     resistors: [String; 2],
     constraints: [String; 5],
-    model: Mos1Model,
+    model: MosModel,
     series: [f64; 2],
     initial: [f64; 3],
 }
@@ -21,7 +45,7 @@ pub struct BoundMosfet {
 impl BoundMosfet {
     pub(crate) fn new(
         card: &str,
-        mut model: Mos1Model,
+        mut model: MosModel,
         initial: Option<[f64; 3]>,
     ) -> Result<Self, Error> {
         let fields = card.split_whitespace().take(6).collect::<Vec<_>>();
@@ -30,7 +54,8 @@ impl BoundMosfet {
         };
         let external = [drain, gate, source, body].map(String::from);
         let mut internal = external.clone();
-        let series = model.series();
+        let common = model.common_mut();
+        let series = common.series();
         for (i, pin) in [0, 2].into_iter().enumerate() {
             if series[i] > 0. {
                 if series[i] < spicesharp::MIN_RESISTANCE {
@@ -41,8 +66,8 @@ impl BoundMosfet {
                 internal[pin] = format!("{name}#internal{i}");
             }
         }
-        model.rd = Some(0.);
-        model.rs = Some(0.);
+        common.rd = Some(0.);
+        common.rs = Some(0.);
         Ok(Self {
             name: name.into(),
             external,
@@ -94,12 +119,7 @@ impl BoundMosfet {
         devices: &mut Vec<(&'a str, &'a str, &'a str, Element<'a>)>,
     ) -> Result<(&'a str, Mos1Step), Error> {
         let [drain, gate, source, body] = &self.internal;
-        devices.push((
-            &self.name,
-            drain,
-            source,
-            Element::Mos1(gate, body, self.model),
-        ));
+        devices.push((&self.name, drain, source, self.model.element(gate, body)));
         for (i, pin) in [0, 2].into_iter().enumerate() {
             if self.series[i] > 0. {
                 devices.push((
@@ -113,7 +133,10 @@ impl BoundMosfet {
         let previous = Self::previous(index, history, mode);
         if matches!(mode, Mode::Edge) {
             let pairs = self.storage_nodes();
-            let held = self.model.storage_voltages(previous.voltage)?;
+            let held = match &self.model {
+                MosModel::One(m) => m.storage_voltages(previous.voltage)?,
+                MosModel::Two(m) => m.storage_voltages(previous.voltage)?,
+            };
             for (i, ((p, n), voltage)) in pairs.into_iter().zip(held).enumerate() {
                 if let Some(value) = voltage
                     && forest.add(p, n, value, "MOSFET storage voltage").map_err(
@@ -167,12 +190,18 @@ impl BoundMosfet {
         // branch turning on. Check the right side before recording the new
         // bias, without advancing the charge or derivative history.
         if matches!(mode, Mode::Edge)
-            && !self.model.storage_continuous(previous.voltage, voltage)?
+            && !match &self.model {
+                MosModel::One(m) => m.storage_continuous(previous.voltage, voltage)?,
+                MosModel::Two(m) => m.storage_continuous(previous.voltage, voltage)?,
+            }
         {
             return Err(self.charge_conflict());
         }
         if let Mode::Step(step) = mode {
-            let delta = self.model.charge_changes(previous.voltage, voltage)?;
+            let delta = match &self.model {
+                MosModel::One(m) => m.charge_changes(previous.voltage, voltage)?,
+                MosModel::Two(m) => m.charge_changes(previous.voltage, voltage)?,
+            };
             for (i, change) in delta.into_iter().enumerate() {
                 let key = index + i;
                 let old = history.at(key).value;
@@ -214,7 +243,10 @@ impl super::Circuit {
         }
         for (base, fet) in self.mos_devices() {
             let bias = history.mos_bias.get(&base).ok_or(Error::DoesNotSettle)?;
-            let caps = fet.model.storage_capacitances(*bias)?;
+            let caps = match &fet.model {
+                MosModel::One(m) => m.storage_capacitances(*bias)?,
+                MosModel::Two(m) => m.storage_capacitances(*bias)?,
+            };
             for (i, (p, n)) in fet.storage_nodes().into_iter().enumerate() {
                 if let Some(rate) = slopes.difference(p, n)? {
                     let held = history

@@ -43,7 +43,7 @@ mod mos1;
 mod mos2;
 pub use jfet::{Channel, JfetModel, JfetTemperature};
 pub use mos1::{Mos1Capacitances, Mos1Flicker, Mos1Geometry, Mos1Model};
-pub use mos2::{Mos2Bias, Mos2Model};
+pub use mos2::{Mos2Bias, Mos2Model, Mos2Process};
 mod line;
 mod rlgc;
 pub use line::{LineHistory, TransmissionLine};

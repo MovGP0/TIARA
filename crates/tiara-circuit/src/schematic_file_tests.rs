@@ -75,6 +75,32 @@ fn ground_common_metadata_is_not_a_caption_or_a_recovered_transform() {
 }
 
 #[test]
+fn tsc_compression_changes_only_the_storage_bit_and_payload_encoding()
+-> Result<(), Box<dyn std::error::Error>> {
+    use super::TscCompression::{Raw, Zlib};
+
+    let mut records = component();
+    records.extend(record(0x7111, 0x55, b"opaque device data"));
+    records.extend(record(0xff, 0, &[]));
+    let mut original = decode_container(&circuit(&records, false))?;
+    let descriptor = original.descriptor.as_mut().ok_or("missing descriptor")?;
+    descriptor.flags = 0x4200;
+    descriptor.fields.extend(b"extra metadata");
+    let raw = super::encode_container(&original)?;
+    let document = decode(&raw)?;
+    let compressed = checked::encode_as(&document, Zlib)?.0;
+    let saved = decode_container(&compressed)?;
+    assert_eq!(saved.records, original.records);
+    assert_eq!(saved.descriptor.ok_or("missing descriptor")?.flags, 0x4201);
+    let reopened = decode(&compressed)?;
+    assert_eq!(reopened.parts()[0].label, "R7");
+    assert_eq!(checked::encode_as(&reopened, Zlib)?.0, compressed);
+    assert_eq!(checked::encode_as(&reopened, Raw)?.0, raw);
+    assert_eq!(checked::encode(&document)?.0, raw);
+    Ok(())
+}
+
+#[test]
 fn newly_authored_tsc_starts_with_a_native_circuit_header() -> Result<(), Box<dyn std::error::Error>>
 {
     let bytes = checked::encode(Sheet::default().document())?.0;

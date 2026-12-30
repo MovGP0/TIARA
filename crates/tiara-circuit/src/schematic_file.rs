@@ -311,6 +311,17 @@ impl From<tiara_format_tsc::Error> for Error {
 #[derive(Debug, Clone, Copy)]
 pub struct Tsc;
 
+/// Storage policy for the outer TSC record stream. Embedded circuits have
+/// no version descriptor and always keep their native representation.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TscCompression {
+    /// Keep the source format for round trips and use zlib for new circuits.
+    #[default]
+    Preserve,
+    Raw,
+    Zlib,
+}
+
 impl ImportMapper<NativeContainer, Document> for Tsc {
     type Error = Error;
     fn to_model(&self, container: &NativeContainer) -> Result<Document, Error> {
@@ -340,7 +351,14 @@ impl ExportMapper<Document, NativeContainer> for Tsc {
 impl Export<Document> for Tsc {
     type Error = Error;
     fn export(&self, document: &Document, output: &mut dyn Write) -> Result<(), Error> {
-        let (source, _) = checked::encode(document)?;
+        TscCompression::Preserve.export(document, output)
+    }
+}
+
+impl Export<Document> for TscCompression {
+    type Error = Error;
+    fn export(&self, document: &Document, output: &mut dyn Write) -> Result<(), Error> {
+        let (source, _) = checked::encode_as(document, *self)?;
         output.write_all(&source)?;
         Ok(())
     }
@@ -1225,17 +1243,28 @@ fn read_u32(data: &[u8], at: usize) -> Option<u32> {
 }
 
 fn encode(document: &Document) -> Result<Vec<u8>, Error> {
-    encode_with_ids(document).map(|(source, _)| source)
+    encode_with_ids(document, TscCompression::Preserve).map(|(source, _)| source)
 }
 
-fn encode_with_ids(document: &Document) -> Result<(Vec<u8>, Vec<u32>), Error> {
+fn encode_with_ids(
+    document: &Document,
+    compression: TscCompression,
+) -> Result<(Vec<u8>, Vec<u32>), Error> {
     validate_export(document)?;
-    if !document.is_modified()
+    if compression == TscCompression::Preserve
+        && !document.is_modified()
         && let Some(source) = document.native_source()
     {
         return Ok((source.to_vec(), document.native_ids().to_vec()));
     }
-    let (container, ids) = map_with_ids(document)?;
+    let (mut container, ids) = map_with_ids(document)?;
+    if let Some(descriptor) = &mut container.descriptor {
+        match compression {
+            TscCompression::Preserve => {}
+            TscCompression::Raw => descriptor.flags &= !1,
+            TscCompression::Zlib => descriptor.flags |= 1,
+        }
+    }
     Ok((encode_container(&container)?, ids))
 }
 
@@ -2327,7 +2356,20 @@ fn encode_container(container: &NativeContainer) -> Result<Vec<u8>, Error> {
 /// change that has no verified native representation, or [`Error::Io`] if the
 /// destination cannot be created or written.
 pub fn write(path: &Path, sheet: &mut Sheet) -> Result<(), Error> {
-    let (source, ids) = checked::encode(&sheet.project_document())?;
+    write_with_compression(path, sheet, TscCompression::Preserve)
+}
+
+/// Save using the requested storage even if the circuit itself is unchanged.
+/// Validate the final bytes before atomically replacing the destination.
+///
+/// # Errors
+/// Returns the same validation and I/O errors as [`write`].
+pub fn write_with_compression(
+    path: &Path,
+    sheet: &mut Sheet,
+    compression: TscCompression,
+) -> Result<(), Error> {
+    let (source, ids) = checked::encode_as(&sheet.project_document(), compression)?;
     crate::atomic_file::write(path, &source)?;
     sheet.retain_native_source(&source, &ids);
     sheet.mark_saved();

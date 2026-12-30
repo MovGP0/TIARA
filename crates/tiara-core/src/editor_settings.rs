@@ -155,6 +155,9 @@ pub struct EditorSettings {
     /// Number of recovery copies retained per saved document.
     #[serde(alias = "AutoSaveHistoryDepth", deserialize_with = "read_history")]
     pub autosave_history: u32,
+    /// Compress the record stream on the next native circuit save.
+    #[serde(alias = "CompressedTSCFormat")]
+    pub compress_tsc: bool,
     /// The four editor-wide Param1…Param4 captions. Empty selects the default.
     pub bom_headings: [String; 4],
     /// Stores newly inserted or pasted bitmap pictures as GIF.
@@ -240,6 +243,7 @@ impl Default for EditorSettings {
             renumber_on_paste: true,
             autosave_minutes: DEFAULT_MINUTES,
             autosave_history: DEFAULT_HISTORY,
+            compress_tsc: true,
             bom_headings: [const { String::new() }; 4],
             save_picture_as_gif: false,
             mouse_wheel_zooming: true,

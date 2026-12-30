@@ -6,7 +6,14 @@ use std::collections::BTreeMap;
 use super::{Document, Error, Id, Part, decode, encode_with_ids};
 
 pub(super) fn encode(document: &Document) -> Result<(Vec<u8>, Vec<u32>), Error> {
-    let (bytes, ids) = encode_with_ids(document)?;
+    encode_as(document, super::TscCompression::Preserve)
+}
+
+pub(super) fn encode_as(
+    document: &Document,
+    compression: super::TscCompression,
+) -> Result<(Vec<u8>, Vec<u32>), Error> {
+    let (bytes, ids) = encode_with_ids(document, compression)?;
     let reopened = if super::read_u16(&bytes, 11) == Some(super::EMBEDDED_CIRCUIT_TAG) {
         let container = super::decode_embedded_container(&bytes)?;
         super::decode_records_at_depth(&container.records, 0, None)?

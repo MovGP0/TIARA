@@ -980,6 +980,7 @@ fn set_schematic_editor_options(
             .map_err(|_| "The editor preferences lock failed.".to_owned())?;
         preferences.set_schematic_options(options)?;
         autosave.reset(&preferences.schematic_options());
+        workspace.configure_tsc_compression(preferences.tsc_compression());
         let headings = preferences.bom_headings();
         drop(preferences);
         workspace.configure_bom_headings(headings);
@@ -3262,6 +3263,7 @@ fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
         workspace.configure_pcb_library(&pcb_library);
         workspace.configure_faults(faults_enabled);
         workspace.configure_bom_headings(bom_headings);
+        workspace.configure_tsc_compression(preferences.tsc_compression());
         workspace.configure_rules(&rules_path);
         workspace.analysis_workers.preference = analysis.parallelism();
         workspace.analysis_workers.matrix_compilation = analysis.matrix_compilation();

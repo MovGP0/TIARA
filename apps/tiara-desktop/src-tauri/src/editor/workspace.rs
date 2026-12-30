@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
+use tiara_circuit::schematic_file::TscCompression;
 use tiara_core::user_settings::UserSettings;
 
 use super::{Editor, Snapshot, context::DocumentContext, output_path};
@@ -118,6 +119,7 @@ pub struct Workspace {
     rules_path: Option<PathBuf>,
     analysis_erc: tiara_core::analysis_options::ErcOptions,
     faults_enabled: bool,
+    tsc_compression: TscCompression,
     bom_headings: tiara_core::bill_of_materials::ParameterHeadings,
     default_integration: Option<tiara_circuit::schematic_file::TransientIntegration>,
     explorer: Option<explorer::Session>,
@@ -169,6 +171,7 @@ impl Default for Workspace {
             started: 1,
             faults_enabled: false,
             bom_headings: tiara_core::bill_of_materials::ParameterHeadings::default(),
+            tsc_compression: TscCompression::Preserve,
             rules_path: None,
             default_integration: None,
             analysis_erc: tiara_core::electrical_rules::ElectricalRulesSettings::built_in_defaults(
@@ -476,6 +479,14 @@ impl Workspace {
         }
     }
 
+    /// Change the next save for every tab without marking a circuit dirty.
+    pub fn configure_tsc_compression(&mut self, compression: TscCompression) {
+        self.tsc_compression = compression;
+        for document in &mut self.open {
+            document.editor.tsc_compression = compression;
+        }
+    }
+
     pub fn configure_transient_integration(
         &mut self,
         choice: tiara_circuit::schematic_file::TransientIntegration,
@@ -489,6 +500,7 @@ impl Workspace {
     fn fresh_editor(&self) -> Editor {
         let mut editor = Editor {
             default_integration: self.default_integration,
+            tsc_compression: self.tsc_compression,
             bom_headings: self.bom_headings.clone(),
             ..Editor::default()
         };

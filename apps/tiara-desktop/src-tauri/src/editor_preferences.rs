@@ -28,6 +28,8 @@ pub struct SchematicEditorOptions {
     pub measurement_unit: Option<MeasurementUnit>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resume_workspace: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compress_tsc: Option<bool>,
     /// Omitted by older clients. An empty string explicitly restores a caption.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bom_headings: Option<[String; 4]>,
@@ -188,6 +190,7 @@ impl EditorPreferences {
             mouse_wheel_zooming: Some(self.settings.mouse_wheel_zooming),
             measurement_unit: Some(self.settings.measurement_unit),
             resume_workspace: Some(!self.settings.start_as_new),
+            compress_tsc: Some(self.settings.compress_tsc),
             bom_headings: Some(self.settings.bom_headings.clone()),
         }
     }
@@ -242,6 +245,7 @@ impl EditorPreferences {
             renumber_on_paste: options.renumber_on_paste,
             autosave_minutes: options.autosave_minutes,
             autosave_history: options.autosave_history,
+            compress_tsc: options.compress_tsc.unwrap_or(self.settings.compress_tsc),
             save_picture_as_gif: options.save_picture_as_gif,
             mouse_wheel_zooming: options
                 .mouse_wheel_zooming
@@ -260,6 +264,16 @@ impl EditorPreferences {
             .map_err(|why| format!("Could not save Editor Options: {why}"))?;
         self.settings = settings;
         Ok(())
+    }
+
+    #[must_use]
+    pub const fn tsc_compression(&self) -> tiara_circuit::schematic_file::TscCompression {
+        use tiara_circuit::schematic_file::TscCompression;
+        if self.settings.compress_tsc {
+            TscCompression::Zlib
+        } else {
+            TscCompression::Raw
+        }
     }
 
     #[must_use]

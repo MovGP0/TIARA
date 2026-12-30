@@ -487,6 +487,7 @@ pub struct Editor {
     /// An original checkpoint is never the destination of its recovered copy.
     recovered_from: Option<PathBuf>,
     native_file: bool,
+    tsc_compression: schematic_file::TscCompression,
     macro_metadata: macro_file::Macro,
     symbols: tiara_circuit::symbol_library::SymbolLibrary,
     projected_symbols: Vec<PartSymbol>,
@@ -541,6 +542,7 @@ impl Default for Editor {
             path: None,
             recovered_from: None,
             native_file: false,
+            tsc_compression: schematic_file::TscCompression::Preserve,
             macro_metadata: macro_file::Macro::default(),
             symbols: tiara_circuit::symbol_library::SymbolLibrary::with_migrated_catalogue(
                 std::env::var_os("TIARA_TINA_HOME").map(PathBuf::from),
@@ -1225,12 +1227,14 @@ impl Editor {
         let faults = self.sheet.document().faults_enabled();
         let defaults = self.series.defaults.clone();
         let integration = self.default_integration;
+        let compression = self.tsc_compression;
         let headings = std::mem::take(&mut self.bom_headings);
         let mut rules = std::mem::take(&mut self.rules);
         rules.clear_report();
         *self = Self::default();
         self.sheet.set_faults_enabled(faults);
         self.default_integration = integration;
+        self.tsc_compression = compression;
         self.bom_headings = headings;
         self.series.defaults = defaults;
         self.rules = rules;
@@ -1374,7 +1378,8 @@ impl Editor {
             return self.save_new_recovery(path);
         }
         if self.native_file {
-            schematic_file::write(path, &mut self.sheet).map_err(|error| error.to_string())?;
+            schematic_file::write_with_compression(path, &mut self.sheet, self.tsc_compression)
+                .map_err(|error| error.to_string())?;
         } else {
             let what = macro_file::Macro {
                 circuit: self.sheet.project_document(),

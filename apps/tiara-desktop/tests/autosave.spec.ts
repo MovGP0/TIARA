@@ -79,6 +79,34 @@ async function history(page: Page)
   return page.getByRole("dialog", { name: "Recover autosave" });
 }
 
+test("TSC compression defaults on and changes only after accepting Editor Options", async ({ page }) =>
+{
+  await start(page);
+  const options = await editorOptions(page);
+  const search = options.getByRole("searchbox");
+  const compress = options.getByRole("checkbox", { name: "Compress TSC project files" });
+  await search.fill("tsc zlib");
+  await search.press("Enter");
+  await expect(compress).toBeFocused();
+  await expect(compress).toBeChecked();
+  await compress.uncheck();
+  await options.getByRole("button", { name: "Cancel" }).click();
+  expect(await calls(page)).toEqual([]);
+  await editorOptions(page);
+  await expect(compress).toBeChecked();
+  await compress.uncheck();
+  await options.getByRole("button", { name: "OK" }).click();
+  await editorOptions(page);
+  await expect(compress).not.toBeChecked();
+  await compress.check();
+  await options.getByRole("button", { name: "OK" }).click();
+  await expect(options).toBeHidden();
+  const changes = await calls(page);
+  expect(changes).toHaveLength(2);
+  expect(changes[0]).toMatchObject({ options: { compressTsc: false, savePictureAsGif: true } });
+  expect(changes[1]).toMatchObject({ options: { compressTsc: true, autosaveHistory: 5 } });
+});
+
 test("startup restore is opt-in and cancelling it leaves the saved choice intact", async ({ page }) =>
 {
   await start(page);

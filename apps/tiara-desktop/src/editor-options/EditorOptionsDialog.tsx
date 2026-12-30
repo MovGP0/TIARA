@@ -18,6 +18,7 @@ export interface SchematicEditorOptions extends SheetPreferences
   autosaveHistory: number;
   savePictureAsGif: boolean;
   resumeWorkspace?: boolean;
+  compressTsc?: boolean;
   bomHeadings?: BomHeadings;
 }
 
@@ -138,6 +139,11 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
       { keywords: "renumber components on paste clipboard references", control:
         <label><input type="checkbox" checked={options.renumberOnPaste}
           onChange={event => change({ renumberOnPaste: event.target.checked })} />Renumber Components on Paste</label> },
+      { keywords: "save compressed uncompressed project files tsc compression zlib native circuit raw storage autosave", control: <>
+        <label><input type="checkbox" checked={options.compressTsc !== false} aria-describedby="compress-tsc-note"
+          onChange={event => change({ compressTsc: event.target.checked })} />Compress TSC project files</label>
+        <small id="compress-tsc-note">Applies to the next save and to recovery copies of .tsc circuits. Clear this to write uncompressed files. TIARA can open both formats.</small>
+      </> },
       { keywords: "save new bitmap pictures as gif images encoding raster palette paste import", control: <>
         <label><input type="checkbox" checked={options.savePictureAsGif} aria-describedby="save-picture-as-gif-note"
           onChange={event => change({ savePictureAsGif: event.target.checked })} />Save new bitmap pictures as GIF</label>

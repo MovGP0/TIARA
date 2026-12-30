@@ -81,7 +81,8 @@ impl Editor {
         if self.native_file {
             let mut candidate = self.sheet.clone();
             let staged = output.into_temp_path();
-            schematic_file::write(&staged, &mut candidate).map_err(|why| why.to_string())?;
+            schematic_file::write_with_compression(&staged, &mut candidate, self.tsc_compression)
+                .map_err(|why| why.to_string())?;
             staged
                 .persist_noclobber(path)
                 .map_err(|why| format!("Save the recovered circuit to a new file. {why}"))?;
@@ -106,7 +107,8 @@ fn capture(editor: &Editor) -> Result<Vec<u8>, String> {
     let circuit = editor.sheet.project_document();
     let mut bytes = Vec::new();
     if editor.native_file {
-        schematic_file::Tsc
+        editor
+            .tsc_compression
             .export(&circuit, &mut bytes)
             .map_err(|why| why.to_string())?;
     } else {
@@ -171,6 +173,41 @@ mod tests {
     }
 
     #[test]
+    fn tsc_compression_applies_to_existing_and_future_tabs_only_on_save() -> TestResult {
+        use schematic_file::TscCompression::{Raw, Zlib};
+        let dir = tempfile::tempdir()?;
+        let first = dir.path().join("first.tsc");
+        let second = dir.path().join("second.tsc");
+        let original = fs::read(native_fixture())?;
+        fs::write(&first, &original)?;
+        fs::write(&second, &original)?;
+        let records = tiara_format_tsc::decode(&original)?.records;
+        let mut workspace = Workspace::default();
+        let tab = workspace.open(&first)?;
+        workspace.configure_tsc_compression(Zlib);
+        assert!(!workspace.snapshot().modified);
+        assert_eq!(fs::read(&first)?, original);
+        workspace.open(&second)?;
+        for path in [&second, &first] {
+            if path == &first {
+                workspace.activate(&tab.document_id)?;
+            }
+            assert!(workspace.save_existing()?.is_some());
+            let saved = tiara_format_tsc::decode(&fs::read(path)?)?;
+            assert!(saved.compressed());
+            assert_eq!(saved.records, records);
+        }
+        workspace.configure_tsc_compression(Raw);
+        let copy = dir.path().join("copy.tsc");
+        workspace.finish_save(&workspace.prepare_save(), Some(&copy))?;
+        let saved = tiara_format_tsc::decode(&fs::read(&copy)?)?;
+        assert!(!saved.compressed());
+        assert_eq!(saved.records, records);
+        assert!(tiara_format_tsc::decode(&fs::read(first)?)?.compressed());
+        Ok(())
+    }
+
+    #[test]
     fn native_recovery_is_detached_and_autosave_does_not_move_the_checkpoint() -> TestResult {
         let dir = tempfile::tempdir()?;
         let source = dir.path().join("Filter.TSC");
@@ -178,6 +215,7 @@ mod tests {
         let saved = fs::read(&source)?;
         let mut workspace = Workspace::default();
         let initial = workspace.open(&source)?;
+        workspace.configure_tsc_compression(schematic_file::TscCompression::Zlib);
         let id = initial
             .parts
             .iter()
@@ -198,6 +236,7 @@ mod tests {
             .ok_or("Missing native capture")??;
         assert_eq!(source, path);
         assert_ne!(bytes, saved);
+        assert!(tiara_format_tsc::decode(&bytes)?.compressed());
         assert_eq!(serde_json::to_value(workspace.snapshot())?, before);
         assert_eq!(workspace.prepare_save().path(), Some(source.as_path()));
         assert!(!workspace.active_mut().edit(Edit::Undo {})?.modified);
@@ -218,8 +257,14 @@ mod tests {
         assert!(save.native && save.path().is_none());
         assert_eq!(save.name, "Recovered Filter.tsc");
         assert!(workspace.finish_save(&save, Some(&source)).is_err());
+        workspace.configure_tsc_compression(schematic_file::TscCompression::Raw);
         let copy = dir.path().join("Copy.tsc");
         assert!(!workspace.finish_save(&save, Some(&copy))?.modified);
+        let raw = tiara_format_tsc::decode(&fs::read(&copy)?)?;
+        assert!(!raw.compressed());
+        assert_eq!(raw.records, tiara_format_tsc::decode(&bytes)?.records);
+        workspace.configure_tsc_compression(schematic_file::TscCompression::Zlib);
+        workspace.save_existing()?;
         assert_eq!(fs::read(copy)?, bytes);
         assert_eq!(fs::read(&source)?, saved);
         assert!(workspace.activate(&initial.document_id)?.modified);

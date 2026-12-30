@@ -79,6 +79,38 @@ async function history(page: Page)
   return page.getByRole("dialog", { name: "Recover autosave" });
 }
 
+test("startup restore is opt-in and cancelling it leaves the saved choice intact", async ({ page }) =>
+{
+  await start(page);
+  const options = await editorOptions(page);
+  const search = options.getByRole("searchbox");
+  await search.fill("resume tabs");
+  const resume = options.getByRole("checkbox", { name: "Continue where you left off" });
+  await search.press("Enter");
+  await expect(resume).toBeFocused();
+  await expect(resume).not.toBeChecked();
+  await resume.check();
+  await options.getByRole("button", { name: "Cancel" }).click();
+  expect(await calls(page)).toEqual([]);
+  await editorOptions(page);
+  await expect(resume).not.toBeChecked();
+  await resume.check();
+  await options.getByRole("button", { name: "OK" }).click();
+  await editorOptions(page);
+  await expect(resume).toBeChecked();
+  await resume.uncheck();
+  await options.getByRole("button", { name: "Cancel" }).click();
+  await editorOptions(page);
+  await expect(resume).toBeChecked();
+  await resume.uncheck();
+  await options.getByRole("button", { name: "OK" }).click();
+  await expect(options).toBeHidden();
+  const changes = await calls(page);
+  expect(changes).toHaveLength(2);
+  expect(changes[0]).toMatchObject({ options: { resumeWorkspace: true, autosaveMinutes: 5 } });
+  expect(changes[1]).toMatchObject({ options: { resumeWorkspace: false, autosaveMinutes: 5 } });
+});
+
 test("autosave options cancel, validate and retain a disabled interval with its history depth", async ({ page }) =>
 {
   await start(page);

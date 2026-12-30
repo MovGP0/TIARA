@@ -37,6 +37,7 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
         save_picture_as_gif: false,
         mouse_wheel_zooming: Some(true),
         measurement_unit: Some(MeasurementUnit::Millimetre),
+        resume_workspace: Some(false),
         bom_headings: Some([const { String::new() }; 4]),
     };
     assert_eq!(preferences.schematic_options(), defaults);
@@ -49,6 +50,7 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
         save_picture_as_gif: true,
         mouse_wheel_zooming: Some(false),
         measurement_unit: Some(MeasurementUnit::Inch),
+        resume_workspace: Some(true),
         bom_headings: Some(["Part", "", "Bin", "Code"].map(str::to_owned)),
     };
     for options in [&changed, &defaults] {
@@ -61,6 +63,7 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
             save_picture_as_gif: options.save_picture_as_gif,
             mouse_wheel_zooming: options.mouse_wheel_zooming.unwrap_or_default(),
             measurement_unit: options.measurement_unit.unwrap_or_default(),
+            start_as_new: !options.resume_workspace.unwrap_or_default(),
             bom_headings: options.bom_headings.clone().unwrap_or_default(),
             ..original.clone()
         };
@@ -254,6 +257,7 @@ fn schematic_options_transport_names_save_picture_as_gif_in_camel_case() -> Resu
         save_picture_as_gif: true,
         mouse_wheel_zooming: Some(false),
         measurement_unit: Some(MeasurementUnit::Inch),
+        resume_workspace: Some(true),
         bom_headings: None,
     };
     let value = serde_json::to_value(&options).map_err(|why| why.to_string())?;
@@ -267,6 +271,7 @@ fn schematic_options_transport_names_save_picture_as_gif_in_camel_case() -> Resu
             "savePictureAsGif": true,
             "mouseWheelZooming": false,
             "measurementUnit": "inch",
+            "resumeWorkspace": true,
         })
     );
     assert_eq!(

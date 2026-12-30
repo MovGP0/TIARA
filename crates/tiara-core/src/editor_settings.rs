@@ -85,6 +85,19 @@ impl AcBaseFunction {
     }
 }
 
+/// Only named circuits are eligible for startup. Unsaved content belongs to recovery.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct SavedWorkspace {
+    pub files: Vec<std::path::PathBuf>,
+    pub active: Option<usize>,
+}
+
+fn read_workspace<'de, D: serde::Deserializer<'de>>(
+    input: D,
+) -> Result<Option<SavedWorkspace>, D::Error> {
+    Ok(serde_json::from_value(serde_json::Value::deserialize(input)?).ok())
+}
+
 /// What the editor keeps.
 #[allow(
     clippy::struct_excessive_bools,
@@ -157,6 +170,16 @@ pub struct EditorSettings {
     #[serde(rename = "MouseWheelZooming", alias = "mouse_wheel_zooming")]
     pub mouse_wheel_zooming: bool,
 
+    /// The original `StartAsNew` flag is the inverse of the checkbox in Editor Options.
+    #[serde(rename = "StartAsNew", alias = "start_as_new")]
+    pub start_as_new: bool,
+    #[serde(
+        default,
+        deserialize_with = "read_workspace",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub saved_workspace: Option<SavedWorkspace>,
+
     #[serde(
         rename = "DefUnit",
         alias = "measurement_unit",
@@ -220,6 +243,8 @@ impl Default for EditorSettings {
             bom_headings: [const { String::new() }; 4],
             save_picture_as_gif: false,
             mouse_wheel_zooming: true,
+            start_as_new: true,
+            saved_workspace: None,
             measurement_unit: MeasurementUnit::Millimetre,
             extended_spice_export: false,
 

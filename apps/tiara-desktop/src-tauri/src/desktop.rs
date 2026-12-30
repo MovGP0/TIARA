@@ -2895,7 +2895,7 @@ fn with_snapshot(
 
 #[tauri::command]
 fn snapshot(state: EditorState<'_>) -> Result<Snapshot, String> {
-    with_workspace(&state, |workspace| Ok(workspace.snapshot()))
+    with_workspace(&state, |workspace| Ok(workspace.initial_snapshot()))
 }
 
 #[tauri::command]
@@ -3245,7 +3245,6 @@ fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
     let faults_enabled = preferences.analysis_switch(crate::AnalysisSwitch::Faults);
     let bom_headings = preferences.bom_headings();
     app.manage(crate::editor::measurement_options::HardwareState::default());
-    app.manage(Mutex::new(preferences));
     let path = app.path().app_config_dir()?.join("result-preferences.json");
     app.manage(Mutex::new(crate::ResultPreferences::new(
         tiara_core::user_settings::UserSettings::read(&path),
@@ -3269,8 +3268,10 @@ fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
         workspace.configure_transient_integration(analysis.transient_integration()?);
         workspace.configure_analysis_erc(analysis.erc_options().clone());
         workspace.configure_ltspice_import(&import_path);
+        preferences.restore_workspace(workspace);
         Ok(())
     })?;
+    app.manage(Mutex::new(preferences));
     app.manage(Mutex::new(analysis));
     Ok(())
 }
@@ -3684,6 +3685,19 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     interactive::interactive_mode
 ];
 
+fn can_close_immediately(
+    window: &tauri::Window,
+    prepared: &Result<crate::PreparedClose, String>,
+) -> bool {
+    // Even a clean workspace needs the exit handler when its paths must be saved.
+    prepared.as_ref().is_ok_and(|close| close.saves.is_empty())
+        && !window.state::<interpreter::Session>().dirty()
+        && window
+            .state::<Mutex<crate::EditorPreferences>>()
+            .lock()
+            .is_ok_and(|preferences| !preferences.resume_workspace())
+}
+
 fn guard_window_close(window: &tauri::Window, event: &tauri::WindowEvent) {
     if docking::child_event(window, event) {
         return;
@@ -3766,11 +3780,7 @@ fn guard_window_close(window: &tauri::Window, event: &tauri::WindowEvent) {
         workspace.stop_interactive();
         Ok(workspace.prepare_close_all())
     });
-    if !interpreter.dirty()
-        && prepared
-            .as_ref()
-            .is_ok_and(|prepared| prepared.saves.is_empty())
-    {
+    if can_close_immediately(window, &prepared) {
         return;
     }
     api.prevent_close();
@@ -3811,10 +3821,36 @@ async fn settle_exit(
                 return Ok(());
             }
         }
-        with_workspace(&state, |workspace| {
+        // Save As in the close prompt may have given an unnamed tab its first path.
+        // Never checkpoint a cancelled or stale exit.
+        let saved = with_workspace(&state, |workspace| {
             workspace.validate_close(&prepared)?;
-            window.destroy().map_err(|error| error.to_string())
+            let preferences = window.state::<Mutex<crate::EditorPreferences>>();
+            let saved = preferences
+                .lock()
+                .map_err(|_| "The editor preferences lock failed.".to_owned())?
+                .remember_workspace(workspace);
+            if saved.is_ok() {
+                window.destroy().map_err(|error| error.to_string())?;
+            }
+            Ok(saved)
         })?;
+        if let Err(reason) = saved {
+            let answer = rfd::AsyncMessageDialog::new()
+                .set_title("Workspace could not be saved")
+                .set_description(format!(
+                    "{reason}\nExit without updating the list of open circuits?"
+                ))
+                .set_buttons(rfd::MessageButtons::YesNo)
+                .show()
+                .await;
+            if answer == rfd::MessageDialogResult::Yes {
+                with_workspace(&state, |workspace| {
+                    workspace.validate_close(&prepared)?;
+                    window.destroy().map_err(|error| error.to_string())
+                })?;
+            }
+        }
     }
     Ok(())
 }

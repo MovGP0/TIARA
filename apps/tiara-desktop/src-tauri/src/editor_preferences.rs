@@ -26,6 +26,8 @@ pub struct SchematicEditorOptions {
     pub mouse_wheel_zooming: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub measurement_unit: Option<MeasurementUnit>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resume_workspace: Option<bool>,
     /// Omitted by older clients. An empty string explicitly restores a caption.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bom_headings: Option<[String; 4]>,
@@ -185,6 +187,7 @@ impl EditorPreferences {
             save_picture_as_gif: self.settings.save_picture_as_gif,
             mouse_wheel_zooming: Some(self.settings.mouse_wheel_zooming),
             measurement_unit: Some(self.settings.measurement_unit),
+            resume_workspace: Some(!self.settings.start_as_new),
             bom_headings: Some(self.settings.bom_headings.clone()),
         }
     }
@@ -225,8 +228,17 @@ impl EditorPreferences {
                 "Use single-line parameter names without tabs or control characters.".into(),
             );
         }
+        let start_as_new = options
+            .resume_workspace
+            .map_or(self.settings.start_as_new, |resume| !resume);
         let settings = EditorSettings {
             ac_base_function: options.ac_base_function,
+            start_as_new,
+            saved_workspace: if start_as_new {
+                None
+            } else {
+                self.settings.saved_workspace.clone()
+            },
             renumber_on_paste: options.renumber_on_paste,
             autosave_minutes: options.autosave_minutes,
             autosave_history: options.autosave_history,
@@ -253,6 +265,43 @@ impl EditorPreferences {
     #[must_use]
     pub const fn netlist_warnings_visible(&self) -> bool {
         self.settings.netlist_warnings_visible
+    }
+
+    #[cfg(any(feature = "desktop", test))]
+    pub(crate) const fn resume_workspace(&self) -> bool {
+        !self.settings.start_as_new
+    }
+
+    #[cfg(any(feature = "desktop", test))]
+    pub(crate) fn restore_workspace(&self, workspace: &mut crate::Workspace) {
+        if self.resume_workspace()
+            && let Some(saved) = &self.settings.saved_workspace
+        {
+            workspace.restore_circuits(saved);
+        }
+    }
+
+    #[cfg(any(feature = "desktop", test))]
+    pub(crate) fn remember_workspace(
+        &mut self,
+        workspace: &crate::Workspace,
+    ) -> Result<(), String> {
+        if self.settings.start_as_new {
+            return Ok(());
+        }
+        let saved_workspace = workspace.saved_circuits();
+        if saved_workspace == self.settings.saved_workspace {
+            return Ok(());
+        }
+        let settings = EditorSettings {
+            saved_workspace,
+            ..self.settings.clone()
+        };
+        settings
+            .write(&self.path)
+            .map_err(|why| format!("Could not remember the open circuits. {why}"))?;
+        self.settings = settings;
+        Ok(())
     }
 
     /// Retains the live display choice even when best-effort storage fails.

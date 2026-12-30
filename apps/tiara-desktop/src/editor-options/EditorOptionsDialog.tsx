@@ -17,6 +17,7 @@ export interface SchematicEditorOptions extends SheetPreferences
   autosaveMinutes: number;
   autosaveHistory: number;
   savePictureAsGif: boolean;
+  resumeWorkspace?: boolean;
   bomHeadings?: BomHeadings;
 }
 
@@ -100,6 +101,13 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
         <label><input type="checkbox" checked={blackSheet} onChange={() => editSheet(!blackSheet)} />Black schematic background</label> },
       { keywords: "black results background plot", control:
         <label><input type="checkbox" checked={blackPlot} onChange={() => editPlot(!blackPlot)} />Black results background</label> },
+    ] },
+    { title: "Startup", rows: [
+      { keywords: "continue where you left off reopen restore resume saved workspace circuits active tabs session start new blank", control: <>
+        <label><input type="checkbox" checked={options.resumeWorkspace === true} aria-describedby="resume-workspace-note"
+          onChange={event => change({ resumeWorkspace: event.target.checked })} />Continue where you left off</label>
+        <small id="resume-workspace-note">When you exit, remember the paths of saved circuits and the active tab. Next time, reopen them from disk. Turn this off to forget the list and start with a blank sheet.</small>
+      </> },
     ] },
     { title: "Schematic display", rows: switches.map(([key, title, aliases]) => ({
       keywords: title + " " + aliases, control: <label>

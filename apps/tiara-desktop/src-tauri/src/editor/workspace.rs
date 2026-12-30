@@ -22,6 +22,8 @@ mod docking;
 pub(super) mod packages;
 #[cfg(feature = "desktop")]
 mod pcb_export;
+#[cfg(any(feature = "desktop", test))]
+mod resume;
 #[cfg(feature = "desktop")]
 pub use pcb_export::Export as BoardSource;
 #[cfg(feature = "desktop")]
@@ -109,6 +111,8 @@ pub struct Workspace {
     pub(crate) analysis_workers: super::analysis_workers::Workers,
     open: Vec<OpenDocument>,
     active: usize,
+    #[cfg(any(feature = "desktop", test))]
+    startup_notice: Option<String>,
     packages: packages::Libraries,
     started: u64,
     rules_path: Option<PathBuf>,
@@ -159,6 +163,8 @@ impl Default for Workspace {
                 unnamed: "Noname".into(),
             }],
             active: 0,
+            #[cfg(any(feature = "desktop", test))]
+            startup_notice: None,
             packages: packages::Libraries::default(),
             started: 1,
             faults_enabled: false,

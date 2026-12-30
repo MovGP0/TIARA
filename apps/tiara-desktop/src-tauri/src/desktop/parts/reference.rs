@@ -49,6 +49,7 @@ pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
             TRANSISTORS.get(name).copied()
         }
         "T" | "T?" => TRANSISTORS.get(name).copied(),
+        "TR" | "TR?" if name == "IND_WURTH_WE-SL_74420 4 windings" => MAGNETICS.get(name).copied(),
         "L" | "L?" if name.starts_with("IND_") => MAGNETICS.get(name).copied(),
         "FL" | "FL?" if name.starts_with("FIL_") => MAGNETICS.get(name).copied(),
         "D" | "D?" => DIODES.get(name).copied(),

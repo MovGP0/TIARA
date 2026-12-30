@@ -502,6 +502,11 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         let (_, name) = line.split_once('\t').ok_or("missing filter or coil")?;
         let (base, code) = match name {
             "FIL_MURATA_LFL21_TC" | "FIL_MURATA_NFA21SL" => ("FL", "RFB"),
+            "IND_WURTH_WE-SL_74420 4 windings" => ("TR", "RFB"),
+            "IND_MINI-CIRCUITS_TCCH-80+" => ("L", "RFB"),
+            "IND_LAIRD_CM5740Z241B-10"
+            | "IND_SCHAFFNER_RB (1Phase)"
+            | "IND_SCHAFFNER_RB (1Phase)-" => ("L", "RBB"),
             _ if name.starts_with("IND_") => ("L", "CBA"),
             _ => ("FL", "RBB"),
         };
@@ -526,6 +531,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 16);
+    assert_eq!(count, 31);
     Ok(())
 }

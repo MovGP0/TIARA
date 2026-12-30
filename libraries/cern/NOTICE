@@ -186,4 +186,8 @@ Both views preserve the original pad positions and numbering. The
 exposed pad on the eight nine-site drawings belongs to the drain.
 Check lifecycle flags against exact ordering codes, including packing
 suffixes. Current limits depend on board cooling and case temperature.
+On 2026-12-30 TIARA added BSC060P03, DMC2053UVTQ, FDC658AP,
+SI7145DP and SQJ461EP-T1 from revision 4fd4d5fefcf9755c4177e229bacf3c075b883a66.
+FDC658AP uses gate 3. SI7145DP and SQJ461EP-T1 use gate 4.
+SQJ461EP-T1 has drain 5. BSC060P03 has a protected gate.
 See ../README.md for the source revision and attribution.

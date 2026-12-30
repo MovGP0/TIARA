@@ -173,3 +173,78 @@ fn check_rectifier(
     );
     Ok(())
 }
+
+#[test]
+fn supplemental_switches_preserve_gate_labels_and_protection() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = fixture.0.join("power_supplement.tsm");
+    let items = library("Transistors")?;
+    let sources = ["1", "2", "3"];
+    let drains = ["1", "2", "5", "6"];
+    for (name, gate, source, drain, bond) in [
+        ("FDC658AP", "3", "4", "1", &drains[..]),
+        ("BSC060P03", "4", "1", "D", &sources[..]),
+        ("SI7145DP", "4", "1", "D", &sources[..]),
+        ("SQJ461EP-T1", "4", "1", "5", &sources[..]),
+    ] {
+        let item = find(&items, name)?;
+        let body = verify_bonded_styles(item, 1, &path, &[bond])?;
+        super::check(&body, gate, "G", "passive")?;
+        super::check(&body, source, "S", "passive")?;
+        super::check(&body, drain, "D", "passive")?;
+        let doc = tiara_core::macro_file::read(&path)
+            .map_err(|why| why.to_string())?
+            .circuit;
+        assert_eq!(netlist::nets(&doc).len(), 3, "{name}");
+        match name {
+            "FDC658AP" => super::verify_power_fet(item, &path, false, &["4"], &drains)?,
+            "SI7145DP" => super::verify_power_fet(item, &path, false, &sources, &["D"; 4])?,
+            "BSC060P03" => {
+                super::check_power_pins(name, &body, &sources, &["D"; 4])?;
+                for style in 1..=2 {
+                    let (_, view) = super::probe_groups(item, 1, style, &[], &path, &[&sources])?;
+                    let triangles=view.artwork.graphics.iter().filter(|g|matches!(&g.geometry,Geometry::Polyline{points} if points.len()==4 && points.first()==points.last())).count();
+                    // Two input clamps plus the body diode. Standard also fills the substrate arrow.
+                    assert_eq!(
+                        triangles,
+                        if style == 1 { 4 } else { 3 },
+                        "{name} style {style}"
+                    );
+                }
+            }
+            _ => check_rectifier(&body, name, false, Cathode::Straight)?,
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn dmc2053uvtq_keeps_a_separate_gate_and_return_on_each_channel() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = fixture.0.join("dmc.tsm");
+    let items = library("Transistors")?;
+    let item = find(&items, "DMC2053UVTQ")?;
+    for (unit, terminals) in [
+        (1, [("1", "G1"), ("5", "S1"), ("6", "D1")]),
+        (2, [("3", "G2"), ("2", "S2"), ("4", "D2")]),
+    ] {
+        let body = verify_bonded_styles(item, unit, &path, &[])?;
+        assert_eq!(body.pins.len(), 3);
+        for (pad, label) in terminals {
+            super::check(&body, pad, label, "passive")?;
+        }
+        let (wing, tip) = if unit == 1 {
+            (5_030_000, 4_190_000)
+        } else {
+            (4_190_000, 5_030_000)
+        };
+        assert!(
+            body.artwork
+                .graphics
+                .iter()
+                .any(|g| matches!(&g.geometry,Geometry::Polyline{points}
+          if matches!(points.as_slice(),[a,b,c] if a[0]==wing && b[0]==tip && c[0]==wing)))
+        );
+    }
+    Ok(())
+}

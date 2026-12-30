@@ -41,6 +41,8 @@ pub enum Mos1Flicker {
     Area,
     /// NLEV=2 or 3, KF gm² / (f^AF W L Cox).
     Transconductance,
+    /// `SpiceSharp` Level 2, KF |ID|^AF / (f M W L Cox²), using total ID.
+    SpiceSharp,
 }
 
 /// Level 1 parameters. Voltages include polarity (negative VTO for an
@@ -115,7 +117,9 @@ pub struct OperatingPoint {
     pub gains: [f64; 3],
     pub controls: [f64; 3],
     pub(crate) overdrive: f64,
-    body_factor: f64,
+    pub(crate) overdrive_slopes: [f64; 3],
+    pub(crate) pinch_off: f64,
+    pub(crate) pinch_slopes: [f64; 3],
 }
 
 impl Mos1Model {
@@ -253,7 +257,9 @@ impl Mos1Model {
             gains: [gate_gain, drain_gain, gate_gain * body_factor],
             controls: [vg, vd, vb],
             overdrive,
-            body_factor,
+            overdrive_slopes: [1., 0., body_factor],
+            pinch_off: u,
+            pinch_slopes: [1., 0., body_factor],
         }
     }
 }

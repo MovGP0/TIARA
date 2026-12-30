@@ -81,10 +81,10 @@ impl Mos1Model {
             || self.capacitances.cgdo > 0.
             || self.capacitances.cgbo > 0.
     }
-    // Each row contains C, dC/d(overdrive), dC/d(oriented VDS).
+    // Each row contains C and its slopes in oriented VGS, VDS, VBS.
     // A 25 mV floor in the Meyer partition (as in ngspice DEVqmeyer)
     // lets the terminals share the inversion layer continuously near VDS=0.
-    fn gate_caps(&self, point: &OperatingPoint) -> [[f64; 3]; 3] {
+    fn gate_caps(&self, point: &OperatingPoint) -> [(f64, [f64; 3]); 3] {
         const FLOOR: f64 = 0.025;
         let g = self.geometry;
         let c = &self.capacitances;
@@ -99,36 +99,43 @@ impl Mos1Model {
         };
         let mobile = 2.0_f64.mul_add(-bulk, 1.).max(0.) * oxide * 2. / 3.;
         let dm = if bulk < 0.5 { -4. * db / 3. } else { 0. };
-        let limit = u.max(FLOOR);
+        let limit = point.pinch_off.max(FLOOR);
         let ratio = (vd / limit).min(1.);
         let x = 1. / (2. - ratio);
         let dx = if vd < limit { x * x / limit } else { 0. };
-        let du = if u > FLOOR { -ratio * dx } else { 0. };
+        let ds = if point.pinch_off > FLOOR {
+            -ratio * dx
+        } else {
+            0.
+        };
         // Source and drain fractions are 1-(1-x)^2 and 1-x^2.
         let partition = |z: f64, dz: f64| {
             let weight = z.mul_add(-z, 1.);
             let slope = -2. * z * dz * mobile;
-            [mobile * weight, dm.mul_add(weight, slope * du), slope * dx]
+            let gradients = std::array::from_fn(|i| {
+                let change = ds.mul_add(point.pinch_slopes[i], if i == 1 { dx } else { 0. });
+                (dm * weight).mul_add(point.overdrive_slopes[i], slope * change)
+            });
+            (mobile * weight, gradients)
         };
         let mut rows = [
             partition(1. - x, -1.),
             partition(x, 1.),
-            [bulk * oxide, db, 0.],
+            (bulk * oxide, point.overdrive_slopes.map(|v| db * v)),
         ];
         if point.reverse {
             rows.swap(0, 1);
         }
         let overlaps = [c.cgso * g.width, c.cgdo * g.width, c.cgbo * self.length()];
-        for (row, overlap) in rows.iter_mut().zip(overlaps) {
-            row[0] += overlap;
-            *row = row.map(|value| value * g.multiplier);
+        for ((cap, slopes), overlap) in rows.iter_mut().zip(overlaps) {
+            *cap = (*cap + overlap) * g.multiplier;
+            *slopes = slopes.map(|value| value * g.multiplier);
         }
         rows
     }
 
     pub(crate) fn gate_gradients(&self, point: &OperatingPoint) -> [[f64; 3]; 3] {
-        self.gate_caps(point)
-            .map(|[_, du, dd]| [du, dd, du * point.body_factor])
+        self.gate_caps(point).map(|(_, gradients)| gradients)
     }
 
     pub(crate) fn storage(
@@ -142,7 +149,7 @@ impl Mos1Model {
             voltage,
             ..Storage::default()
         };
-        state.capacitance[..3].copy_from_slice(&self.gate_caps(point).map(|row| row[0]));
+        state.capacitance[..3].copy_from_slice(&self.gate_caps(point).map(|row| row.0));
         for (i, end) in [1, 0].into_iter().enumerate() {
             let bottom = [c.cbd, c.cbs][end].unwrap_or(c.cj * g.area[end]);
             let (q, cj) = c.depletion(voltage[3 + i], bottom, c.mj);

@@ -63,18 +63,20 @@ impl<'a, 'm> FetNoise<jfet::Bias<'a, 'm>> {
 
 impl<'a, 'm> FetNoise<mos1::Bias<'a, 'm>> {
     pub fn mos1(bias: mos1::Bias<'a, 'm>) -> Result<Self, Error> {
-        let model = bias.model;
+        let model = bias.model.common();
         let [drain, _, source, body] = bias.nodes;
         let [_, vds, vbs] = bias.voltage;
         let [id, is] = model.saturation();
         let vt = thermal::voltage(model.kelvin);
         let thermal = 4. * thermal::BOLTZMANN * model.kelvin;
-        let point = model.evaluate(bias.voltage);
+        let point = bias.model.evaluate(bias.voltage);
         // Local conductivity h(u) = beta_eff * u. For overdrive U and
         // endpoint ratio r = max(0, 1 - |Vds|/U), cancel common factors
         // in ∫h²du/∫hdu to avoid 0/0 at equilibrium and near pinch-off.
         let u = point.overdrive;
-        let conductance = if u > 0. {
+        let conductance = if matches!(bias.model, mos1::Model::Two(_)) {
+            (2. / 3.) * point.gains[0].abs()
+        } else if u > 0. {
             let r = 1. - (vds.abs() / u).min(1.);
             let beta = model.beta() * model.lambda.mul_add(vds.abs(), 1.);
             beta * u * ((2. / 3.) * (1. + r * r / (1. + r)))
@@ -120,6 +122,16 @@ impl Flicker {
         // Bias exposes the sum of M channels, excluding body diodes.
         // Apply the nonlinear law to one channel and add independent powers.
         let (amplitude, frequency_exponent) = match law {
+            Mos1Flicker::SpiceSharp => {
+                // This convention uses total channel current and total area.
+                // Direct powers also give zero at zero bias without log(0).
+                return Some(Self {
+                    density: model.flicker_coefficient.sqrt()
+                        * current.abs().powf(0.5 * model.flicker_exponent)
+                        / (m.sqrt() * width.sqrt() * length.sqrt() * model.oxide()),
+                    frequency_exponent: 1.,
+                });
+            }
             Mos1Flicker::Length | Mos1Flicker::Area => {
                 ((current.abs() / m).powf(0.5 * model.flicker_exponent), 1.)
             }

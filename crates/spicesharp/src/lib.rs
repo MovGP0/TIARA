@@ -40,8 +40,10 @@ pub use behavior::{Behavior, CustomDevice};
 mod bipolar;
 mod jfet;
 mod mos1;
+mod mos2;
 pub use jfet::{Channel, JfetModel, JfetTemperature};
 pub use mos1::{Mos1Capacitances, Mos1Flicker, Mos1Geometry, Mos1Model};
+pub use mos2::{Mos2Bias, Mos2Model};
 mod line;
 mod rlgc;
 pub use line::{LineHistory, TransmissionLine};
@@ -103,6 +105,9 @@ pub enum Element<'a> {
     /// Level 1 MOSFET. External terminals are drain and source.
     /// The variant takes gate, bulk and the instance model.
     Mos1(&'a str, &'a str, Mos1Model),
+    /// Level 2 MOSFET with gate, bulk and instance parameters.
+    /// External terminals are drain and source, as for [`Self::Mos1`].
+    Mos2(&'a str, &'a str, Mos2Model),
     Capacitor(f64),
     Inductor(f64),
     /// A lossless differential line. The first terminal pair forms port one.
@@ -292,7 +297,7 @@ impl<'a> Circuit<'a> {
                 labels.len() - 1
             }))
         };
-        for (name, positive, negative, element) in parts {
+        for (name, positive, negative, mut element) in parts {
             if name.trim().is_empty() {
                 return Err(Error::EmptyName);
             }
@@ -325,6 +330,12 @@ impl<'a> Circuit<'a> {
                 Element::Mos1(gate, bulk, model) => {
                     node(gate)?;
                     node(bulk)?;
+                    model.valid()
+                }
+                Element::Mos2(gate, bulk, ref mut model) => {
+                    node(gate)?;
+                    node(bulk)?;
+                    model.common = model.effective_common();
                     model.valid()
                 }
                 Element::Jfet(gate, model) => {
@@ -387,7 +398,9 @@ impl<'a> Circuit<'a> {
                 ) {
                     labels.push(device.name);
                 }
-            } else if let Element::Mos1(gate, bulk, model) = &device.element {
+            } else if let Element::Mos1(gate, bulk, model)
+            | Element::Mos2(gate, bulk, Mos2Model { common: model, .. }) = &device.element
+            {
                 let [rd, rs] = model.series();
                 mos1_nodes.insert(
                     device.name,
@@ -517,12 +530,20 @@ impl<T: Copy> Point<'_, T> {
     /// `current` returns just the drain value.
     ///
     /// # Errors
-    /// Returns an error for an unknown name or a non-MOS1 device.
-    pub fn mos1_currents(&self, name: &str) -> Result<[T; 4], Error> {
+    /// Returns an error for an unknown name or a non-MOSFET device.
+    pub fn mos_currents(&self, name: &str) -> Result<[T; 4], Error> {
         self.mos1
             .get(name)
             .copied()
             .ok_or_else(|| Error::Unknown(name.into()))
+    }
+
+    /// Compatibility spelling of [`Self::mos_currents`].
+    ///
+    /// # Errors
+    /// Returns an error for an unknown name or a non-MOSFET device.
+    pub fn mos1_currents(&self, name: &str) -> Result<[T; 4], Error> {
+        self.mos_currents(name)
     }
 
     /// # Errors

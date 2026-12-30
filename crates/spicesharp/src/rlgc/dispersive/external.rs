@@ -413,6 +413,7 @@ impl DispersiveHistory {
                     | Element::Ccvs(..)
                     | Element::Bipolar(..)
                     | Element::Mos1(..)
+                    | Element::Mos2(..)
                     | Element::Jfet(..)
             )
         });

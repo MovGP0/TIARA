@@ -465,7 +465,7 @@ impl<'s, 'a> Constraints<'s, 'a> {
                 let right = drive.mos1[fet.name].previous;
                 for (i, (a, b)) in super::mos1::BRANCHES.into_iter().enumerate() {
                     let [p, n] = [fet.nodes[a], fet.nodes[b]];
-                    let voltage = fet.model.sign() * left.voltage[i];
+                    let voltage = fet.model.common().sign() * left.voltage[i];
                     let cap = right.capacitance[i];
                     if cap == 0. || (p == n && voltage == 0.) {
                         continue;

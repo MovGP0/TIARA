@@ -180,7 +180,7 @@ impl<'a> Circuit<'a> {
         self.transient_point_with_mos1(slope, offsets, &[])
     }
 
-    /// Solve a trial step with externally managed MOS1 history. An omitted
+    /// Solve a trial step with externally managed MOSFET history. An omitted
     /// device starts with zero bias. The history is immutable on failure.
     ///
     /// # Errors
@@ -270,10 +270,8 @@ impl<'a> Circuit<'a> {
             let model = self
                 .devices
                 .iter()
-                .find_map(|d| match &d.element {
-                    Element::Mos1(_, _, m) if d.name == name => Some(m),
-                    _ => None,
-                })
+                .find(|d| d.name == name)
+                .and_then(|d| d.element.mos_model())
                 .ok_or_else(|| Error::Unknown(name.into()))?;
             let state = mos1::State::with_carry(model, step.voltage, step.carry)?;
             if mos1.insert(name, state).is_some() {
@@ -503,7 +501,7 @@ impl<'a> Circuit<'a> {
             for (&name, now) in &storage {
                 if !initial[name].continuous(now) {
                     return Err(Error::InvalidValue(format!(
-                        "{name}: MOS1 charge discontinuity"
+                        "{name}: MOSFET charge discontinuity"
                     )));
                 }
             }
@@ -543,11 +541,9 @@ impl<'a> Circuit<'a> {
             mos1: self
                 .devices
                 .iter()
-                .filter_map(|d| match &d.element {
-                    Element::Mos1(_, _, model) => {
-                        Some(mos1::State::from_bias(model, [0.; 3]).map(|s| (d.name, s)))
-                    }
-                    _ => None,
+                .filter_map(|d| {
+                    let model = d.element.mos_model()?;
+                    Some(mos1::State::from_bias(model, [0.; 3]).map(|s| (d.name, s)))
                 })
                 .collect::<Result<_, _>>()?,
             jfet: self
@@ -758,8 +754,16 @@ impl<'a> Transient<'_, 'a> {
     /// Set signed intrinsic gate, drain and bulk voltages relative to source.
     ///
     /// # Errors
-    /// Rejects invalid voltages, unknown MOS1 devices and a running simulation.
+    /// Rejects invalid voltages, unknown MOSFETs and a running simulation.
     pub fn set_mos1_ic(&mut self, name: &str, vgs: f64, vds: f64, vbs: f64) -> Result<(), Error> {
+        self.set_mos_ic(name, vgs, vds, vbs)
+    }
+
+    /// Set intrinsic gate, drain and bulk voltages relative to source for a MOSFET.
+    ///
+    /// # Errors
+    /// Rejects invalid voltages, unknown MOSFETs and a running simulation.
+    pub fn set_mos_ic(&mut self, name: &str, vgs: f64, vds: f64, vbs: f64) -> Result<(), Error> {
         if self.time != 0. || ![vgs, vds, vbs].into_iter().all(f64::is_finite) {
             return Err(Error::InvalidValue(name.into()));
         }
@@ -767,10 +771,8 @@ impl<'a> Transient<'_, 'a> {
             .circuit
             .devices
             .iter()
-            .find_map(|d| match &d.element {
-                Element::Mos1(_, _, m) if d.name == name => Some((d.name, m)),
-                _ => None,
-            })
+            .find(|d| d.name == name)
+            .and_then(|d| Some((d.name, d.element.mos_model()?)))
             .ok_or_else(|| Error::Unknown(name.into()))?;
         self.mos1
             .insert(key, mos1::State::from_bias(model, [vgs, vds, vbs])?);
@@ -983,7 +985,7 @@ impl<'a> Transient<'_, 'a> {
     /// diffusive lines. Switches settle from their accepted hysteresis state.
     /// On finite-speed lines, bipolar junctions retain charge and the
     /// delayed forward current is frozen.
-    /// Each capacitive JFET junction retains its intrinsic voltage. MOS1
+    /// Each capacitive JFET junction retains its intrinsic voltage. MOSFET
     /// gate and body branches retain charge, including the overlap terms.
     /// Source values are steps with a flat right side. For time-dependent
     /// rails, use [`Self::settle_waveforms`] to include the outgoing slopes.
@@ -1014,12 +1016,15 @@ impl<'a> Transient<'_, 'a> {
             && self.circuit.devices.iter().any(|d| {
                 matches!(
                     d.element,
-                    Element::Bipolar(..) | Element::Jfet(..) | Element::Mos1(..)
+                    Element::Bipolar(..)
+                        | Element::Jfet(..)
+                        | Element::Mos1(..)
+                        | Element::Mos2(..)
                 )
             })
         {
             return Err(Error::InvalidValue(
-                "bipolar transistor, JFET or MOS1 at a diffusive line edge".into(),
+                "bipolar transistor, JFET or MOSFET at a diffusive line edge".into(),
             ));
         }
         let mut extra_branches = self
@@ -1037,7 +1042,7 @@ impl<'a> Transient<'_, 'a> {
         }
         let mut initial = self.mos1.clone();
         for device in &self.circuit.devices {
-            if let Element::Mos1(_, _, ref model) = device.element
+            if let Some(model) = device.element.mos_model()
                 && let std::collections::btree_map::Entry::Vacant(slot) = initial.entry(device.name)
             {
                 slot.insert(mos1::State::from_bias(model, [0.; 3])?);

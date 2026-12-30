@@ -6,6 +6,7 @@ using SpiceSharp.Components;
 using SpiceSharp.Components.ParallelComponents;
 using SpiceSharp.Simulations;
 using SpiceSharp.Simulations.IntegrationMethods;
+using Noise = SpiceSharp.Simulations.Noise;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 if (args.Length != 1 && (args.Length != 2 || args[1] != "--legacy-temperature"))
@@ -640,4 +641,116 @@ foreach (int scenario in new[] { 3, 4 })
     foreach (int _ in run.Run(LocalNetwork(new VoltageSource("V", "rail", "0", new Sine(0, 1, 256))), Transient.ExportTransient))
         if (run.Time > 0)
             writer.WriteLine($"{run.Time:R} {timeLink.Value:R} {timeTap.Value:R} {timeSensor.Value:R} {run.GetVoltage("load"):R}");
+}
+
+// Level 2 MOSFET. Resolve the four signed terminal currents with ideal
+// voltage probes. Every row uses the same dimensions and effective length.
+foreach (double sign in new[] { 1.0, -1.0 })
+{
+    Mosfet2Model Model(bool shortChannel = false)
+    {
+        // Match Cox, the DELTA and UCRIT scales, depletion width and
+        // surface charge using the same physical constants as the Rust run.
+        double eps = matchConstants ? 8.854214871e-12 / 8.8541878188e-12 : 1;
+        double charge = matchConstants ? 1.602176634e-19 / Constants.Charge : 1;
+        var model = new Mosfet2Model("Channel");
+        model.SetParameter("pmos", sign < 0).SetParameter("vto", sign*0.8)
+            .SetParameter("kp", 5e-5).SetParameter("lambda", 0.02)
+            .SetParameter("gamma", 0.4).SetParameter("phi", 0.72)
+            .SetParameter("ld", 1e-6).SetParameter("tox", 1e-7*eps)
+            .SetParameter("delta", 0.6/eps).SetParameter("ucrit", 5000.0/eps)
+            .SetParameter("uexp", 0.2).SetParameter("cgdo", 1e-8);
+        if (shortChannel)
+            model.SetParameter("nsub", 1e16*eps*charge).SetParameter("xj", 2.5e-7)
+                .SetParameter("nfs", 5e10*charge);
+        return model;
+    }
+
+    static Mosfet2 Device(string source = "s", string body = "b")
+    {
+        var m = new Mosfet2("M","d","g",source,body,"Channel");
+        m.SetParameter("w",20e-6).SetParameter("l",7e-6);
+        return m;
+    }
+
+    void Configure(BiasingParameters p)
+    {
+        p.RelativeTolerance = 1e-11;
+        p.AbsoluteTolerance = 1e-16;
+        p.VoltageTolerance = 1e-13;
+        MatchThermalVoltage(p);
+    }
+
+    void Currents(ISimulation sim, double axis) =>
+        writer.WriteLine($"{axis:R} {-sim.GetCurrent("VD"):R} {-sim.GetCurrent("VG"):R} {-sim.GetCurrent("VS"):R} {-sim.GetCurrent("VB"):R}");
+
+    void Bias(double d, double g, double s, double b, bool shortChannel, double vmax = 0)
+    {
+        SpiceSharp.Entities.IEntity Probe(string node, double v, string drive) =>
+            new VoltageSource("V"+node.ToUpperInvariant(), node, "0", sign*v)
+                .SetParameter("acmag", drive == node ? 1.0 : 0.0);
+        Circuit Network(string drive) => new(
+            Probe("d", d, drive), Probe("g", g, drive),
+            Probe("s", s, drive), Probe("b", b, drive),
+            Device(), Model(shortChannel).SetParameter("vmax", vmax));
+        var op = new OP("mos2-op");
+        Configure(op.BiasingParameters);
+        foreach (int _ in op.Run(Network("")))
+            Currents(op, sign*g);
+        if (shortChannel) return;
+        foreach (var drive in new[] { "g", "d", "b" })
+        {
+            var ac = new AC("mos2-ac", new[] { 1e7 });
+            Configure(ac.BiasingParameters);
+            foreach (int _ in ac.Run(Network(drive), AC.ExportSmallSignal))
+            {
+                var id = -ac.GetComplexCurrent("VD");
+                var ig = -ac.GetComplexCurrent("VG");
+                var source = -ac.GetComplexCurrent("VS");
+                var bulk = -ac.GetComplexCurrent("VB");
+                writer.WriteLine($"{ac.Frequency:R} {id.Real:R} {ig.Real:R} {source.Real:R} {bulk.Real:R}");
+                writer.WriteLine($"{ac.Frequency:R} {id.Imaginary:R} {ig.Imaginary:R} {source.Imaginary:R} {bulk.Imaginary:R}");
+            }
+        }
+    }
+
+    foreach (var (d,g,s,b) in new[] { (2.0,-0.5,0.0,-0.25), (0.25,2.0,0.0,-0.25),
+        (3.0,2.5,0.0,-0.5), (0.0,2.0,0.25,-0.25), (0.0,2.5,3.0,-0.5), (1.0,1.1,0.0,-0.75) })
+        Bias(d, g, s, b, false);
+    foreach (var gate in new[] { 0.3, 0.65, 0.75, 0.9, 1.15, 2.4 })
+        Bias(1.5, gate, 0.0, -0.25, true);
+    foreach (var gate in new[] { 1.25, 2.0, 3.0 })
+        Bias(3.0, gate, 0.0, -0.25, true, 1e5);
+
+    // Keep VGB fixed while the drain crosses the Meyer pinch-off boundary.
+    const double dt = 1.0 / 1073741824;
+    var run = new Transient("mos2-step", new FixedEuler { Step = dt, StopTime = 16 * dt });
+    Configure(run.BiasingParameters);
+    var network = new Circuit(
+        new VoltageSource("VD","d","0",new Sine(3*sign, -2.75*sign, 33554432.0)),
+        new VoltageSource("VG","g","0",2.5*sign),
+        new VoltageSource("VS","s","0",0.0),
+        new VoltageSource("VB","b","0",-0.5*sign),
+        Device(), Model());
+    foreach (int _ in run.Run(network, Transient.ExportTransient))
+        if (run.Time > 0) Currents(run, run.Time);
+
+    // Keep the junction shot contribution negligible. Normalize thermal
+    // power kT before converting the upstream V²/Hz to nV/√Hz.
+    var noise = new Noise("mos2-noise", "VG", "d", new[] { 1e3, 1e6, 1e9 });
+    Configure(noise.BiasingParameters);
+    var amp = new Circuit(
+        new VoltageSource("VG","g","0",sign*2.5),
+        new VoltageSource("VDD","supply","0",sign*4),
+        new Resistor("R","supply","d",2000.0),
+        Device("0", "0"), Model().SetParameter("is", 1e-24));
+    var input = new InputNoiseDensityExport(noise);
+    var output = new OutputNoiseDensityExport(noise);
+    var gain = System.Numerics.Complex.Zero;
+    double kt = matchConstants ? (1.380649e-23 * 300.15) / (Constants.Boltzmann * matchedKelvin) : 1;
+    foreach (int state in noise.Run(amp, Noise.ExportSmallSignal | Noise.ExportNoise))
+        if (state == Noise.ExportSmallSignal)
+            gain = noise.GetComplexVoltage("d");
+        else
+            writer.WriteLine($"{noise.Frequency:R} {gain.Real:R} {gain.Imaginary:R} {1e9*Math.Sqrt(input.Value*kt):R} {1e9*Math.Sqrt(output.Value*kt):R}");
 }

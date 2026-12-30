@@ -1,5 +1,8 @@
 use spicesharp::{Circuit, Complex64 as C, Definition, Element::*, Error, Point, Sweep};
 
+#[path = "reference/mos2.rs"]
+mod mos2;
+
 fn amplifier() -> Result<Circuit<'static>, Error> {
     Circuit::new([
         ("V1", "in", "0", Voltage(9.0)),
@@ -174,12 +177,13 @@ fn compare_with_spicesharp() -> Result<(), Box<dyn std::error::Error>> {
         nested_samples,
         grouped_samples,
         local_samples,
+        mos2::samples,
     ] {
         for row in samples()? {
             check(row, None)?;
         }
     }
-    assert_eq!(checked, 2926);
+    assert_eq!(checked, 3066);
     assert_eq!(lines.next(), None);
     Ok(())
 }

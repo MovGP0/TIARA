@@ -1,6 +1,6 @@
 # SpiceSharp in Rust
 
-This crate ports linear circuit analyses, diodes, bipolar transistors, JFETs and Level 1 MOSFETs from
+This crate ports linear circuit analyses, diodes, bipolar transistors, JFETs and Level 1 and 2 MOSFETs from
 [SpiceSharp v3.2.3](https://github.com/SpiceSharp/SpiceSharp/tree/34484fa6c66d636f6983626a0a770f75c0484553)
 to Rust. It has no dependency on TIARA or a .NET runtime. The upstream MIT
 copyright and permission notice is included in [LICENSE](LICENSE).
@@ -64,6 +64,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Diodes | [Junction tests](tests/diode.rs) check bias, reverse breakdown, AC admittance, series resistance, transient charge and convergence failures. | Unit area with a numerical shunt of 1 pS. [Temperature tests](tests/diode_temperature.rs) cover IS, N, RS, CJO, VJ, BV and IBV. TT is constant. |
 | Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | NPN and PNP at the [device temperature](#bipolar-temperature), with unit area. [Dynamic checks](tests/bipolar_dynamics.rs) cover charge, delay, initial voltages and restart. [Substrate checks](tests/bipolar_substrate.rs) cover bias, frequency response, stored charge and floating nodes. |
 | Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at the [device temperature](tests/mos1_temperature.rs). Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
+| [Level 2 MOSFETs](#level-2-mosfets) | [Channel tests](tests/mos2.rs) cover charge sharing, velocity saturation, weak inversion, four-terminal slopes, initial charge and noise. [Process tests](tests/mos2_parameters.rs) cover substrate doping and temperature. | The Rust API accepts explicit or process-derived parameters. The Netlist Editor currently accepts Level 1 model cards. |
 | [Noise](tests/noise.rs) | `Circuit::noise(input, positive, negative)?.at(hz)?` returns signed complex unit transfer, output V/√Hz, optional input V/√Hz or A/√Hz, and individual source densities. Tests derive expected values from thermal equilibrium, current balance and circuit impedances. | One-sided white resistor and frozen switch noise defaults to 27 °C. [Per-sweep resistor temperature tests](tests/resistor_temperature.rs) check local Johnson noise at fixed gain. `NoiseAnalysis::set_resistor_temperature` takes kelvin and expects the resistance to be evaluated at that temperature. Diode junction and series resistance at equilibrium or N=1 diffusion bias. The [diode](tests/diode_flicker.rs) and [JFET](tests/jfet_noise.rs) models accept KF and AF. The [Level 1 MOSFET](tests/mos1_noise.rs) includes channel, body junction, lead and [flicker noise](tests/mos1_flicker.rs). The [bipolar model](tests/bipolar_noise.rs) resolves intrinsic carrier, lead and [base flicker](tests/bipolar_flicker.rs) sources. Avalanche noise is unsupported. Input referral is undefined at zero gain. |
 | Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at the [device temperature](tests/jfet_temperature.rs). Channel, gate diffusion, flicker and lead resistance noise. |
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler, trapezoidal and [variable-step Gear 1–6](#transient-stepping). Gear tracks scalar storage, the intrinsic JFET gate junctions, all four bipolar charge branches and the five Level 1 MOSFET charge branches. |
@@ -73,7 +74,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Manual sampling or automatic subdivision at source corners, with optional adaptive error control. |
 | Simulation events and samplers | [Lifecycle tests](tests/simulation.rs) cover mask bits, execution order, repeats, reruns, independent sampling and adaptive rejection. | A synchronous Rust callback receives borrowed data. The live comparison checks the event sequence, times and voltages against SpiceSharp 3.2.3. |
 
-Other upstream families outside this implementation include higher MOS levels
+Other upstream families outside this implementation include Level 3 MOSFETs
 and coupled transmission lines.
 
 ## Reuse a circuit definition
@@ -386,7 +387,7 @@ The [bipolar tests](tests/gear_bipolar.rs) separate internal and external
 base charge, substrate charge and transport delay. Delay uses elapsed time
 even when the integration formula changes order.
 
-Level 1 MOSFETs retain intervals of charge change. Returning to the same
+Level 1 and 2 MOSFETs retain intervals of charge change. Returning to the same
 bias can leave a nonzero sum of Meyer gate charge increments. The
 [closed bias loop](tests/gear_mos1.rs) checks the implied currents against
 backward differences of the increments. This tests the chosen capacitance
@@ -532,7 +533,7 @@ The [rail tests](tests/jfet_rails.rs) check the actual supply current too.
 Use `settle_waveforms` at a corner to include outgoing rail slopes.
 `settle_lines` treats the supplied numbers as constant after the jump.
 
-Level 1 MOSFETs use the same voltage-loop calculation for GS, GD, GB,
+Level 1 and 2 MOSFETs use the same voltage-loop calculation for GS, GD, GB,
 BS and BD. Overlap, oxide partition and body depletion all contribute.
 The solver recomputes the outgoing capacitances when the channel changes
 region. It rejects an imposed change that would inject impulsive charge
@@ -1134,6 +1135,72 @@ current continuous. Gate-to-bulk transient charge follows the change in
 VGB, including constant overlap. The pinned .NET runtime gives zero current
 for an isolated CGBO step. Rust checks this case against C times ΔV / Δt.
 
+## Level 2 MOSFETs
+
+Use `Element::Mos2` with the same terminal order as Level 1. The example
+sets the nominal threshold and gain explicitly and uses the default
+100 nm oxide. The load resistor sets the external drain voltage.
+
+```rust
+use spicesharp::{Circuit, Element::*, Mos2Model};
+
+let mut model = Mos2Model::default();
+model.common.vto = 1.;
+model.common.kp = Some(50e-6);
+model.common.gamma = 0.4;
+model.common.geometry.width = 20e-6;
+model.common.geometry.length = 5e-6;
+model.vmax = 1e5;
+let circuit = Circuit::new([
+    ("VDD", "rail", "0", Voltage(5.)),
+    ("VG", "g", "0", Voltage(2.)),
+    ("R", "rail", "d", Resistor(1000.)),
+    ("M", "d", "0", Mos2("g", "0", model)),
+])?;
+let point = circuit.op()?;
+let [drain, gate, source, bulk] = point.mos_currents("M")?;
+assert!((drain + gate + source + bulk).abs() < 1e-14);
+let bias = model.channel_at([2., point.voltage("d")?, 0.])?;
+assert!(bias.gm > 0. && bias.vdsat < point.voltage("d")?);
+# Ok::<(), spicesharp::Error>(())
+```
+
+`channel_at` takes physical intrinsic VGS, VDS and VBS. Account for series
+drops first when using RD or RS. It reports channel current, gm, gds and
+gmb relative to the drawn terminals. The signed onset and saturation
+voltages refer to the conducting source, which swaps in reverse operation.
+`mos_currents` includes body junctions and displacement currents.
+
+The [channel equations](src/mos2.rs) integrate inversion charge to the
+drain or the Grove–Frohman pinch-off point. DELTA uses one finger's width,
+so changing the parallel multiplier preserves the threshold. NSUB and XJ
+set source and drain charge sharing. NFS enables weak inversion. UCRIT
+and UEXP control surface mobility. Positive VMAX selects the physical root
+of Baum's velocity saturation equation. Zero disables it. With zero LAMBDA,
+NSUB enables depletion-based channel shortening and NEFF sets the charge
+scale in the velocity-limited case.
+
+Use `Mos2Model::from_doping(channel, kelvin, tox, nsub, gate_type, nss)`
+to derive PHI, GAMMA, VTO and CJ. TOX is in metres, NSUB in cm⁻³ and NSS
+in cm⁻². Gate type is −1 for polysilicon of the substrate type, 0 for
+aluminium and +1 for opposite-type polysilicon. Setting `nsub` directly
+leaves explicit parameters intact. Use `at_temperature` on the nominal
+model before binding a circuit at a different temperature.
+
+The current and Meyer capacitance derivatives follow the active equations,
+including the implicit velocity limit. The calculation uses a continuous
+shortening limit at zero drain bias, a rational continuation under forward
+body bias and a smooth lower bound on effective length at punch-through.
+These choices can change slopes relative to the legacy implementation.
+Use `set_mos_ic` to initialize the five storage branches before stepping.
+
+Level 2 uses the SpiceSharp channel noise conductance `2 × abs(gm) / 3`.
+The shared solver also includes junction diffusion and lead thermal noise.
+For positive KF the default `Mos1Flicker::SpiceSharp` power density is
+`KF × abs(ID)^AF / (f M W L Cox²)`, using total channel current, effective
+length and oxide capacitance per area. Direct evaluation gives zero at zero
+current. An explicit flicker law overrides the default.
+
 ## TIARA integration
 
 The [simulation adapter](../tiara-simulation/src/linear.rs) binds parsed
@@ -1172,6 +1239,9 @@ the thermal voltage and MOS oxide capacitance per area. In the 100 nm
 MOS1 comparison, the runner multiplies the upstream thickness by
 `8.854214871 / 8.8541878188` to compensate for the difference in ε₀.
 The original input remains unchanged in the baseline and in Rust.
+The [MOS2 comparisons](tests/reference/mos2.rs) also rescale the upstream
+DELTA and UCRIT for silicon permittivity, NSUB and NFS for depletion width
+and surface charge, and thermal noise power for kT.
 The [Rust comparison](tests/reference.rs) checks all five fields of each row,
 including the independent variable where present. It rejects missing and
 extra rows. The tolerance per field is `1e-13 + 1e-10 * abs(reference)`.
@@ -1229,7 +1299,13 @@ material properties at other temperatures or upstream noise calculations.
 | Nested local solvers, parent link, tap, sensor current and load from −2 to +2 V | 5 |
 | Same local solvers, complex tap and sensor at 10, 100 and 1,000 Hz | 3 |
 | Same local solvers, backward Euler steps for a 256 Hz sine | 16 |
-| **Total** | **2,926** |
+| MOS2 terminal currents at six bias points in each polarity | 12 |
+| MOS2 real and imaginary terminal currents with gate, drain and bulk AC drives | 72 |
+| MOS2 short-channel DC with XJ, NSUB and NFS, including weak inversion | 12 |
+| MOS2 velocity saturation with VMAX | 6 |
+| MOS2 backward Euler steps crossing pinch-off | 32 |
+| MOS2 common-source gain and input and output noise at three frequencies | 6 |
+| **Total** | **3,066** |
 
 For nested AC exports, SpiceSharp 3.2.3 can leave the inner instance one
 frequency behind its parent. The comparison runner calls the child's
@@ -1252,7 +1328,7 @@ value to reproduce the upstream AC experiment. The solver itself includes
 the resistance derivative. [Terminal tests](tests/bipolar.rs) compare it to
 central differences of DC solutions for both polarities. For 16 reverse-bias
 base admittances, the test verifies the DC derivative and bounds the upstream
-difference by the reverse junction secants. The 2,926 rows count comparisons,
+difference by the reverse junction secants. The 3,066 rows count comparisons,
 including these different predictions.
 
 The second JFET configuration uses internal RD and RS in both runtimes.

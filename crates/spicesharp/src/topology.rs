@@ -46,7 +46,14 @@ pub fn problem<'a>(
                 false
             }
             Resistor(_) | Element::Custom(_) | Element::Diode(_) | Element::Switch(_) => false,
-            Element::Mos1(gate, bulk, ref model) => {
+            Element::Mos1(gate, bulk, ref model)
+            | Element::Mos2(
+                gate,
+                bulk,
+                crate::Mos2Model {
+                    common: ref model, ..
+                },
+            ) => {
                 paths.join(indices[bulk], d.n);
                 if dynamic && model.gate_storage() {
                     paths.join(indices[gate], d.n);

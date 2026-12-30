@@ -342,7 +342,7 @@ impl<'a> Circuit<'a> {
                 self.stamp_distributed(m, device, far, model, drive, stamps)?;
             }
             Element::Line(line) => self.stamp_line(m, device, line, 1., drive),
-            Element::Mos1(..) => stamps.mos1[name].load(m, p, n),
+            Element::Mos1(..) | Element::Mos2(..) => stamps.mos1[name].load(m, p, n),
             Element::Jfet(..) => stamps.jfet[name].load(m, p, n),
             Element::Bipolar(base, _) => {
                 stamps.bipolar[name].load(
@@ -467,7 +467,8 @@ impl<'a> Circuit<'a> {
                 | Element::Switch(_)
                 | Element::Bipolar(..)
                 | Element::Jfet(..)
-                | Element::Mos1(..) => false,
+                | Element::Mos1(..)
+                | Element::Mos2(..) => false,
                 _ => true,
             });
         let issue = if drive.hold_storage
@@ -514,12 +515,19 @@ impl<'a> Circuit<'a> {
                     lines.insert(name, [x[i], x[i + 1]]);
                     x[i]
                 }
-                Element::Mos1(_, _, ref model) => {
+                Element::Mos1(..) | Element::Mos2(..) => {
                     let stamp = &stamps.mos1[name];
                     if !drive.ac && (drive.s.re > 0. || drive.mos1.contains_key(name)) {
                         storage.insert(
                             name,
-                            stamp.state(model, &x, drive.s.re, drive.mos1.get(name))?,
+                            stamp.state(
+                                element
+                                    .mos_model()
+                                    .ok_or_else(|| Error::Unknown(name.into()))?,
+                                &x,
+                                drive.s.re,
+                                drive.mos1.get(name),
+                            )?,
                         );
                     }
                     let values = finite_currents(stamp.currents(&x))?;

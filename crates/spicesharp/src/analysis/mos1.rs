@@ -1,17 +1,49 @@
-//! Four-terminal Level 1 companion. Use the same oriented branch list
+//! Four-terminal MOS companion. Use the same oriented branch list
 //! for matrix assembly, displacement history and terminal currents.
 use super::{BTreeMap, C, Circuit, Drive, Element, Error, StampTarget};
 use crate::{
-    DiodeModel, Mos1Model,
+    DiodeModel, Mos1Model, Mos2Model,
     mos1::{Storage, junction},
 };
 
 pub(super) const BRANCHES: [(usize, usize); 5] = [(1, 2), (1, 0), (1, 3), (3, 2), (3, 0)];
 
+#[derive(Debug, Clone, Copy)]
+pub(super) enum Model<'a> {
+    One(&'a Mos1Model),
+    Two(&'a Mos2Model),
+}
+
+impl Element<'_> {
+    pub(super) const fn mos_model(&self) -> Option<Model<'_>> {
+        match self {
+            Self::Mos1(_, _, m) => Some(Model::One(m)),
+            Self::Mos2(_, _, m) => Some(Model::Two(m)),
+            _ => None,
+        }
+    }
+}
+
+impl<'a> Model<'a> {
+    pub(super) const fn common(self) -> &'a Mos1Model {
+        match self {
+            Self::One(m) => m,
+            Self::Two(m) => &m.common,
+        }
+    }
+
+    pub(super) fn evaluate(self, bias: [f64; 3]) -> crate::mos1::OperatingPoint {
+        match self {
+            Self::One(m) => m.evaluate(bias),
+            Self::Two(m) => m.evaluate(bias),
+        }
+    }
+}
+
 #[derive(Debug)]
 pub(super) struct Bias<'a, 'm> {
     pub name: &'a str,
-    pub model: &'m Mos1Model,
+    pub model: Model<'m>,
     pub nodes: [usize; 4],
     pub voltage: [f64; 3],
 }
@@ -21,9 +53,7 @@ pub(super) fn devices<'a, 'm>(circuit: &'m Circuit<'a>) -> Vec<Bias<'a, 'm>> {
         .devices
         .iter()
         .filter_map(|d| {
-            let Element::Mos1(_, _, model) = &d.element else {
-                return None;
-            };
+            let model = d.element.mos_model()?;
             Some(Bias {
                 name: d.name,
                 model,
@@ -51,10 +81,10 @@ pub(super) struct State {
 }
 
 impl State {
-    pub fn from_bias(model: &Mos1Model, physical: [f64; 3]) -> Result<Self, Error> {
-        let v = physical.map(|x| model.sign() * x);
+    pub fn from_bias(model: Model<'_>, physical: [f64; 3]) -> Result<Self, Error> {
+        let v = physical.map(|x| model.common().sign() * x);
         Ok(Self {
-            previous: model.storage(voltages(v), &model.evaluate(v))?,
+            previous: model.common().storage(voltages(v), &model.evaluate(v))?,
             derivative: [0.; 5],
             increment: [0.; 5],
         })
@@ -90,16 +120,12 @@ impl State {
         }
         self
     }
-    pub fn with_carry(
-        model: &Mos1Model,
-        voltage: [f64; 3],
-        carry: [f64; 5],
-    ) -> Result<Self, Error> {
+    pub fn with_carry(model: Model<'_>, voltage: [f64; 3], carry: [f64; 5]) -> Result<Self, Error> {
         if !carry.into_iter().all(f64::is_finite) {
             return Err(Error::NonFinite);
         }
         let mut state = Self::from_bias(model, voltage)?;
-        state.derivative = carry.map(|v| model.sign() * v);
+        state.derivative = carry.map(|v| model.common().sign() * v);
         Ok(state)
     }
     fn change(&self, now: &Storage, i: usize) -> (f64, f64) {
@@ -118,70 +144,81 @@ impl State {
     }
 }
 
-impl Mos1Model {
-    /// Physical voltages of active storage branches, in GS, GD, GB, BS, BD
-    /// order, at the supplied intrinsic [VGS, VDS, VBS] point.
-    ///
-    /// # Errors
-    /// Rejects invalid models and nonfinite junction states.
-    pub fn storage_voltages(&self, at: [f64; 3]) -> Result<[Option<f64>; 5], Error> {
-        let caps = self.storage_capacitances(at)?;
-        let v = voltages(at);
-        Ok(std::array::from_fn(|i| (caps[i] > 0.).then_some(v[i])))
-    }
+macro_rules! storage_api {
+    ($model:ty, $level:ident) => {
+        impl $model {
+            /// Physical voltages of active storage branches, in GS, GD, GB, BS, BD
+            /// order, at the supplied intrinsic [VGS, VDS, VBS] point.
+            ///
+            /// # Errors
+            /// Rejects invalid models and nonfinite junction states.
+            pub fn storage_voltages(&self, at: [f64; 3]) -> Result<[Option<f64>; 5], Error> {
+                let caps = self.storage_capacitances(at)?;
+                let v = voltages(at);
+                Ok(std::array::from_fn(|i| (caps[i] > 0.).then_some(v[i])))
+            }
 
-    /// Differential capacitances in GS, GD, GB, BS, BD order at the
-    /// supplied intrinsic [VGS, VDS, VBS] point, including overlaps.
-    ///
-    /// # Errors
-    /// Rejects invalid models and nonfinite junction states.
-    pub fn storage_capacitances(&self, at: [f64; 3]) -> Result<[f64; 5], Error> {
-        if !self.valid() {
-            return Err(Error::InvalidValue("MOS1 model".into()));
-        }
-        Ok(State::from_bias(self, at)?.previous.capacitance)
-    }
+            /// Differential capacitances in GS, GD, GB, BS, BD order at the
+            /// supplied intrinsic [VGS, VDS, VBS] point, including overlaps.
+            ///
+            /// # Errors
+            /// Rejects invalid models and nonfinite junction states.
+            pub fn storage_capacitances(&self, at: [f64; 3]) -> Result<[f64; 5], Error> {
+                if !self.valid() {
+                    return Err(Error::InvalidValue(stringify!($model).into()));
+                }
+                Ok(State::from_bias(Model::$level(self), at)?
+                    .previous
+                    .capacitance)
+            }
 
-    /// Whether a zero-time transition between intrinsic [VGS, VDS, VBS]
-    /// points preserves storage on both sides, including branches that
-    /// acquire capacitance only at the new bias.
-    ///
-    /// # Errors
-    /// Rejects invalid models and nonfinite junction states.
-    pub fn storage_continuous(&self, from: [f64; 3], to: [f64; 3]) -> Result<bool, Error> {
-        if !self.valid() {
-            return Err(Error::InvalidValue("MOS1 model".into()));
-        }
-        let old = State::from_bias(self, from)?;
-        Ok(old.continuous(&State::from_bias(self, to)?))
-    }
+            /// Whether a zero-time transition between intrinsic [VGS, VDS, VBS]
+            /// points preserves storage on both sides, including branches that
+            /// acquire capacitance only at the new bias.
+            ///
+            /// # Errors
+            /// Rejects invalid models and nonfinite junction states.
+            pub fn storage_continuous(&self, from: [f64; 3], to: [f64; 3]) -> Result<bool, Error> {
+                if !self.valid() {
+                    return Err(Error::InvalidValue(stringify!($model).into()));
+                }
+                let old = State::from_bias(Model::$level(self), from)?;
+                Ok(old.continuous(&State::from_bias(Model::$level(self), to)?))
+            }
 
-    /// Signed charge changes in GS, GD, GB, BS, BD order between two
-    /// intrinsic [VGS, VDS, VBS] points. Uses the same endpoint average
-    /// as the transient stamp, including in reverse mode.
-    ///
-    /// # Errors
-    /// Rejects invalid models, nonfinite voltages and unrepresentable charge.
-    pub fn charge_changes(&self, from: [f64; 3], to: [f64; 3]) -> Result<[f64; 5], Error> {
-        if !self.valid() {
-            return Err(Error::InvalidValue("MOS1 model".into()));
+            /// Signed charge changes in GS, GD, GB, BS, BD order between two
+            /// intrinsic [VGS, VDS, VBS] points. Uses the same endpoint average
+            /// as the transient stamp, including in reverse mode.
+            ///
+            /// # Errors
+            /// Rejects invalid models, nonfinite voltages and unrepresentable charge.
+            pub fn charge_changes(&self, from: [f64; 3], to: [f64; 3]) -> Result<[f64; 5], Error> {
+                if !self.valid() {
+                    return Err(Error::InvalidValue(stringify!($model).into()));
+                }
+                let model = Model::$level(self);
+                let old = State::from_bias(model, from)?;
+                let new = State::from_bias(model, to)?;
+                let delta =
+                    std::array::from_fn(|i| model.common().sign() * old.change(&new.previous, i).0);
+                if !delta.into_iter().all(f64::is_finite) {
+                    return Err(Error::NonFinite);
+                }
+                Ok(delta)
+            }
         }
-        let old = State::from_bias(self, from)?;
-        let new = State::from_bias(self, to)?;
-        let delta = std::array::from_fn(|i| self.sign() * old.change(&new.previous, i).0);
-        if !delta.into_iter().all(f64::is_finite) {
-            return Err(Error::NonFinite);
-        }
-        Ok(delta)
-    }
+    };
 }
+storage_api!(Mos1Model, One);
+storage_api!(Mos2Model, Two);
 
 impl Bias<'_, '_> {
     pub fn initialize(&mut self, dc: &[C]) {
-        self.voltage = bias(self.nodes, dc, self.model.sign());
+        self.voltage = bias(self.nodes, dc, self.model.common().sign());
     }
     pub fn stamp(&self, drive: &Drive<'_>) -> Result<Stamp, Error> {
-        let sign = self.model.sign();
+        let model = self.model.common();
+        let sign = model.sign();
         let point = self.model.evaluate(self.voltage);
         let (hi, lo) = if point.reverse { (2, 0) } else { (0, 2) };
         let offset = if drive.ac {
@@ -195,7 +232,7 @@ impl Bias<'_, '_> {
         };
         let v = voltages(self.voltage);
         let storage = if drive.ac || drive.s.re > 0. {
-            self.model.storage(v, &point)?
+            model.storage(v, &point)?
         } else {
             Storage::default()
         };
@@ -211,21 +248,21 @@ impl Bias<'_, '_> {
         // new endpoint capacitance on all three channel controls.
         let mut coupling = [[0.; 3]; 3];
         if let Some(old) = &history {
-            coupling = self.model.gate_gradients(&point);
+            coupling = model.gate_gradients(&point);
             for (i, row) in coupling.iter_mut().enumerate() {
                 let scale = 0.5 * drive.s.re * (v[i] - old.previous.voltage[i]);
                 *row = row.map(|gain| gain * scale);
             }
         }
-        let saturation = self.model.saturation();
+        let saturation = model.saturation();
         let mut branches = [[C::ZERO; 2]; 5];
         for (i, row) in branches.iter_mut().enumerate() {
             let (current, g) = if i >= 3 {
                 junction(
                     v[i],
                     saturation[4 - i],
-                    crate::thermal::voltage(self.model.kelvin),
-                    self.model.junction_shunt,
+                    crate::thermal::voltage(model.kelvin),
+                    model.junction_shunt,
                 )
             } else {
                 (0., 0.)
@@ -258,7 +295,7 @@ impl Bias<'_, '_> {
         }
         Ok(Stamp {
             nodes: self.nodes,
-            series: self.model.series(),
+            series: model.series(),
             hi,
             lo,
             gains: point.gains,
@@ -276,7 +313,8 @@ impl Bias<'_, '_> {
         stamps: &BTreeMap<&str, Stamp>,
         tolerances: &crate::Tolerances,
     ) -> Result<bool, Error> {
-        let raw = bias(self.nodes, x, self.model.sign());
+        let model = self.model.common();
+        let raw = bias(self.nodes, x, model.sign());
         if !raw.into_iter().all(f64::is_finite) {
             return Err(Error::NonFinite);
         }
@@ -284,9 +322,9 @@ impl Bias<'_, '_> {
         let old = voltages(self.voltage);
         let trial = voltages(raw);
         let mut converged = true;
-        for (i, saturation_current) in self.model.saturation().into_iter().enumerate() {
+        for (i, saturation_current) in model.saturation().into_iter().enumerate() {
             let limiter = DiodeModel {
-                kelvin: self.model.kelvin,
+                kelvin: model.kelvin,
                 saturation_current,
                 ..DiodeModel::default()
             };
@@ -327,7 +365,7 @@ pub(super) struct Stamp {
 impl Stamp {
     pub fn state(
         &self,
-        model: &Mos1Model,
+        model: Model<'_>,
         x: &[C],
         slope: f64,
         previous: Option<&State>,
@@ -417,50 +455,67 @@ mod tests {
                 gamma: 0.3,
                 ..Default::default()
             };
-            let mut drive = Drive {
-                s: C::from(1e9),
+            let level_two = Mos2Model {
+                common: model,
+                nfs: 5e10,
+                nsub: 1e16,
+                xj: 0.2e-6,
+                delta: 0.75,
+                vmax: 1e5,
+                uexp: 0.3,
                 ..Default::default()
             };
-            drive
-                .mos1
-                .insert("M", State::from_bias(&model, [0.25, 0.2, -0.1])?);
-            let mut device = Bias {
-                name: "M",
-                model: &model,
-                nodes: [0, 1, 2, 3],
-                voltage: [0.; 3],
-            };
-            let exact = |device: &mut Bias<'_, '_>, x: &[C]| -> Result<[C; 4], Error> {
-                device.initialize(x);
-                Ok(device.stamp(&drive)?.currents(x))
-            };
-            for dc in [
-                [0.35, 2., 0., -0.1],
-                [0., 2., 0.35, -0.1],
-                [0.01, 0.9, 0., -0.1],
-                [0., 0.9, 0.01, -0.1],
-            ] {
-                let x = dc.map(|v| C::from(model.sign() * v));
-                device.initialize(&x);
-                let tangent = device.stamp(&drive)?;
-                for terminal in 0..4 {
-                    let mut above = x;
-                    let mut below = x;
-                    let h = 1e-7;
-                    above[terminal].re += h;
-                    below[terminal].re -= h;
-                    let plus = exact(&mut device, &above)?;
-                    let minus = exact(&mut device, &below)?;
-                    let upper = tangent.currents(&above);
-                    let lower = tangent.currents(&below);
-                    for i in 0..4 {
-                        let numerical = (plus[i] - minus[i]).re / (2. * h);
-                        let slope = (upper[i] - lower[i]).re / (2. * h);
-                        assert!(
-                            (numerical - slope).abs() < 2e-9,
-                            "{dc:?} {terminal}->{i} {numerical} vs {slope}"
-                        );
-                    }
+            for law in [Model::One(&model), Model::Two(&level_two)] {
+                check_linearization(law)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn check_linearization(model: Model<'_>) -> Result<(), Error> {
+        let mut drive = Drive {
+            s: C::from(1e9),
+            ..Default::default()
+        };
+        drive
+            .mos1
+            .insert("M", State::from_bias(model, [0.25, 0.2, -0.1])?);
+        let mut device = Bias {
+            name: "M",
+            model,
+            nodes: [0, 1, 2, 3],
+            voltage: [0.; 3],
+        };
+        let exact = |device: &mut Bias<'_, '_>, x: &[C]| -> Result<[C; 4], Error> {
+            device.initialize(x);
+            Ok(device.stamp(&drive)?.currents(x))
+        };
+        for dc in [
+            [0.35, 2., 0., -0.1],
+            [0., 2., 0.35, -0.1],
+            [0.01, 0.9, 0., -0.1],
+            [0., 0.9, 0.01, -0.1],
+        ] {
+            let x = dc.map(|v| C::from(model.common().sign() * v));
+            device.initialize(&x);
+            let tangent = device.stamp(&drive)?;
+            for terminal in 0..4 {
+                let mut above = x;
+                let mut below = x;
+                let h = 1e-7;
+                above[terminal].re += h;
+                below[terminal].re -= h;
+                let plus = exact(&mut device, &above)?;
+                let minus = exact(&mut device, &below)?;
+                let upper = tangent.currents(&above);
+                let lower = tangent.currents(&below);
+                for i in 0..4 {
+                    let numerical = (plus[i] - minus[i]).re / (2. * h);
+                    let slope = (upper[i] - lower[i]).re / (2. * h);
+                    assert!(
+                        (numerical - slope).abs() < 2e-9,
+                        "{dc:?} {terminal}->{i} {numerical} vs {slope}"
+                    );
                 }
             }
         }
@@ -473,7 +528,7 @@ mod tests {
         for drain in [1., -1.] {
             let mut device = Bias {
                 name: "M",
-                model: &model,
+                model: Model::One(&model),
                 nodes: [0, 1, 2, 3],
                 voltage: [0.; 3],
             };

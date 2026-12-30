@@ -19,6 +19,7 @@ pub(super) fn remap<'a: 'b, 'b>(
         Bipolar(base, model) => Bipolar(node(base)?, model),
         Jfet(gate, model) => Jfet(node(gate)?, model),
         Mos1(gate, bulk, model) => Mos1(node(gate)?, node(bulk)?, model),
+        Element::Mos2(gate, bulk, model) => Element::Mos2(node(gate)?, node(bulk)?, model),
         Line(line) => Line(TransmissionLine {
             far: [node(line.far[0])?, node(line.far[1])?],
             ..line

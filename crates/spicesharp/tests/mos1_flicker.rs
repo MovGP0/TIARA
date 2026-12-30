@@ -2,10 +2,11 @@
 use spicesharp::{
     Channel, Circuit, Element::*, Error, Mos1Flicker, Mos1Geometry, Mos1Model, NoiseKind,
 };
-const LAWS: [Mos1Flicker; 3] = [
+const LAWS: [Mos1Flicker; 4] = [
     Mos1Flicker::Length,
     Mos1Flicker::Area,
     Mos1Flicker::Transconductance,
+    Mos1Flicker::SpiceSharp,
 ];
 const MU0: f64 = 1.256_637_061_27e-6;
 const EPS0: f64 = 1. / (MU0 * 299_792_458. * 299_792_458.);
@@ -76,6 +77,9 @@ fn current_probe_separates_channel_flicker_from_leakage_and_transfer() -> Result
                                 }
                                 Mos1Flicker::Area => id * id.sqrt() / (area * hz),
                                 Mos1Flicker::Transconductance => gm * gm / (area * hz * hz.sqrt()),
+                                Mos1Flicker::SpiceSharp => {
+                                    id * id.sqrt() / (m.sqrt() * area * hz * cox)
+                                }
                             };
                         assert!(
                             (measured - wanted).abs() <= 1e-9 * wanted,

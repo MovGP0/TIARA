@@ -47582,7 +47582,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:PQFN_8x8"
+		(property "Footprint" "TIARA:ONSemi_TDFNW-8_507AR_8.3x8.4mm_P2mm"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47595,7 +47595,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/FDMT800100DC-D.pdf"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/fdmt800100dc-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47607,7 +47607,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "24A Id, 100V Vds, N-Channel Dual Cool PowerTrench MOSFET, 2.95mOhm Ron, 111nC Qgmax, -55 to 150 °C, 8x8mm MLP"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 100V VDS, 24A ID (Ta=25°C, 1in² 2oz Cu on FR4), 2.95mOhm max RDS(on) at VGS=10V and ID=24A, 79nC typ and 111nC max Qg at VGS=10V, VDD=50V and ID=24A, TDFNW-8 (507AR)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47618,7 +47618,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "dual-cool-powertrench MOSFET fairchild"
+		(property "ki_keywords" "onsemi Fairchild Dual Cool 88 PowerTrench TDFNW-8 (507AR) N-Channel enhancement NMOS MOSFET avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47629,7 +47629,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PQFN*8x8*"
+		(property "ki_fp_filters" "ONSemi*507AR*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47666,7 +47666,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:PQFN_8x8"
+		(property "Footprint" "TIARA:ONSemi_TDFNW-8_507AR_8.3x8.4mm_P2mm"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47679,7 +47679,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/FDMT800120DC-D.pdf"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/fdmt800120dc-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47691,7 +47691,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "20A Id, 120V Vds, N-Channel Dual cool 88 PowerTrench MOSFET, 4.2mOhm Ron, 107nC Qgmax, -55 to 150 °C, 8x8mm MLP"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 120V VDS, 20A ID (Ta=25°C, 1in² 2oz Cu on FR4), 4.2mOhm max RDS(on) at VGS=10V and ID=20A, 76nC typ and 107nC max Qg at VGS=10V, VDD=60V and ID=20A, TDFNW-8 (507AR)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47702,7 +47702,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "dual-cool-powertrench MOSFET fairchild"
+		(property "ki_keywords" "onsemi Fairchild Dual Cool 88 PowerTrench TDFNW-8 (507AR) N-Channel enhancement NMOS MOSFET avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47713,7 +47713,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PQFN*8x8*"
+		(property "ki_fp_filters" "ONSemi*507AR*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47750,7 +47750,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:PQFN_8x8"
+		(property "Footprint" "TIARA:ONSemi_PQFN-8_483AQ_8x8mm_P2mm"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47763,7 +47763,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/FDMT800150DC-D.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/fdmt800150dc-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47775,7 +47775,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "15A Id, 150V Vds, N-Channel Dual cool PowerTrench MOSFET, 6.5mOhm Ron, 108nC Qgmax, -55 to 150 °C, 8x8mm MLP"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 150V VDS, 15A ID (Ta=25°C, 1in² 2oz Cu on FR4), 6.5mOhm max RDS(on) at VGS=10V and ID=15A, 77nC typ and 108nC max Qg at VGS=10V, VDD=75V and ID=15A, lifetime buy, PQFN-8 (483AQ)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47786,7 +47786,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "dual-cool-powertrench MOSFET fairchild"
+		(property "ki_keywords" "onsemi Fairchild Dual Cool 88 PowerTrench PQFN-8 (483AQ) N-Channel enhancement NMOS MOSFET avalanche lifetime buy LTB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47797,7 +47797,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PQFN*8x8*"
+		(property "ki_fp_filters" "ONSemi*483AQ*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47834,7 +47834,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:PQFN_8x8"
+		(property "Footprint" "TIARA:ONSemi_PQFN-8_483AQ_8x8mm_P2mm"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47847,7 +47847,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/FDMT800152DC-D.pdf"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/fdmt800152dc-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47859,7 +47859,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "13A Id, 150V Vds, N-Channel Dual Cool PowerTrench MOSFET, 9.0mOhm Ron, 83nC Qgmax, -55 to 150 °C, 8x8mm MLP"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 150V VDS, 13A ID (Ta=25°C, 1in² 2oz Cu on FR4), 9mOhm max RDS(on) at VGS=10V and ID=13A, 59nC typ and 83nC max Qg at VGS=10V, VDD=75V and ID=13A, lifetime buy, PQFN-8 (483AQ)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47870,7 +47870,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "dual-cool-powertrench MOSFET fairchild"
+		(property "ki_keywords" "onsemi Fairchild Dual Cool 88 PowerTrench PQFN-8 (483AQ) N-Channel enhancement NMOS MOSFET avalanche lifetime buy LTB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47881,7 +47881,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PQFN*8x8*"
+		(property "ki_fp_filters" "ONSemi*483AQ*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47895,6 +47895,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "FDMT80060DC"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -47925,7 +47926,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:PQFN_8x8"
+		(property "Footprint" "TIARA:ONSemi_TDFNW-8_507AR_8.3x8.4mm_P2mm"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47938,7 +47939,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/FDMT80060DC-D.pdf"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/fdmt80060dc-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47950,7 +47951,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "43A Id, 60V Vds, PowerTrench N-Channel Power MOSFET, 6.9mOhm Ron, Qg (typ) 7.9nC 8x8mm MLP"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 60V VDS, 43A ID (Ta=25°C, 1in² 2oz Cu on FR4), 1.1mOhm max RDS(on) at VGS=10V and ID=43A, 170nC typ and 238nC max Qg at VGS=10V, VDD=30V and ID=43A, TDFNW-8 (507AR)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47961,7 +47962,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "PowerTrench Power MOSFET N-MOS"
+		(property "ki_keywords" "onsemi Fairchild Dual Cool 88 PowerTrench TDFNW-8 (507AR) N-Channel enhancement NMOS MOSFET avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47972,7 +47973,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PQFN*8x8*"
+		(property "ki_fp_filters" "ONSemi*507AR*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48150,8 +48151,8 @@
 				)
 			)
 		)
-		(symbol "FDMT80060DC_1_1"
-			(pin passive line
+		(symbol "FDMT80060DC_1_0"
+			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
 				(name "G"
@@ -48206,6 +48207,152 @@
 				)
 			)
 		)
+		(symbol "FDMT80060DC_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "FDMT80080DC"
@@ -48232,7 +48379,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:PQFN_8x8"
+		(property "Footprint" "TIARA:ONSemi_PQFN-8_483AQ_8x8mm_P2mm"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48245,7 +48392,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/FDMT80080DC-D.pdf"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/fdmt80080dc-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48257,7 +48404,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "36A Id, 80V Vds, N-Channel Dual Cool PowerTrench MOSFET, 1.35mOhm Ron, 273nC Qgmax, -55 to 150 °C, 8x8mm MLP"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 80V VDS, 36A ID (Ta=25°C, 1in² 2oz Cu on FR4), 1.35mOhm max RDS(on) at VGS=10V and ID=36A, 195nC typ and 273nC max Qg at VGS=10V, VDD=40V and ID=36A, PQFN-8 (483AQ)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48268,7 +48415,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "dual-cool-powertrench MOSFET fairchild"
+		(property "ki_keywords" "onsemi Fairchild Dual Cool 88 PowerTrench PQFN-8 (483AQ) N-Channel enhancement NMOS MOSFET avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48279,7 +48426,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PQFN*8x8*"
+		(property "ki_fp_filters" "ONSemi*483AQ*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54937,6 +55084,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IPB180N10S4-02"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -54980,7 +55128,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IPB180N10S4_02-DS-v01_00-en.pdf?fileId=db3a30433d1d0bbe013d2129cf8a2f88"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/10/49/infineon-ipb180n10s4-02-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54992,7 +55140,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "180A Id, 100V Vds, OptiMOS-T2 N-Channel Power MOSFET, 2.5mOhm Ron, Qg (typ) 156nC, TO-263-6"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 100V VDS, 180A ID (Tc=25°C, VGS=10V, bond wire limit), 2.5mOhm max RDS(on) at VGS=10V and ID=100A, 156nC typ and 200nC max Qg at VGS=10V, VDD=80V and ID=180A, PG-TO263-7-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -55003,7 +55151,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "OptiMOS-T2 Power MOSFET N-MOS"
+		(property "ki_keywords" "Infineon OptiMOS-T2 AEC-Q101 D2PAK PG-TO263-7-3 N-Channel enhancement NMOS MOSFET avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -55192,8 +55340,8 @@
 				)
 			)
 		)
-		(symbol "IPB180N10S4-02_1_1"
-			(pin passive line
+		(symbol "IPB180N10S4-02_1_0"
+			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
 				(name "G"
@@ -55321,6 +55469,152 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "IPB180N10S4-02_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -56845,6 +57139,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IPT012N08N5"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -56888,7 +57183,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.infineon.com/dgdl/Infineon-IPT012N08N5-DS-v02_01-EN.pdf?fileId=5546d4624a75e5f1014aca59127a1eb9"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipt012n08n5-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56900,7 +57195,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "300A Id, 80V Vds, OptiMOS N-Channel Power MOSFET, 1.2mOhm Ron, Qg (typ) 178.0nC, PG-HSOF-8"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 80V VDS, 400A ID (Tc=25°C, VGS=10V), 56A ID (Ta=25°C, VGS=10V, RthJA=40K/W), 1.2mOhm max RDS(on) at VGS=10V and ID=150A, 178nC typ and 223nC max Qg at VGS=10V, VDD=40V and ID=100A, PG-HSOF-8 (TOLL)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56911,7 +57206,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "OptiMOS Power MOSFET N-MOS"
+		(property "ki_keywords" "Infineon OptiMOS 5 PG-HSOF-8 (TOLL) N-Channel enhancement NMOS MOSFET avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57100,7 +57395,7 @@
 				)
 			)
 		)
-		(symbol "IPT012N08N5_1_1"
+		(symbol "IPT012N08N5_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -57156,6 +57451,152 @@
 				)
 			)
 		)
+		(symbol "IPT012N08N5_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "IPT015N10N5"
@@ -57195,7 +57636,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.infineon.com/dgdl/Infineon-IPT015N10N5-DS-v02_01-EN.pdf?fileId=5546d4624a75e5f1014ac94680661aff"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipt015n10n5-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57207,7 +57648,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "300A Id, 100V Vds, OptiMOS N-Channel Power MOSFET, 1.5mOhm Ron, Qg (typ) 169.0nC, PG-HSOF-8"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 100V VDS, 353A ID (Tc=25°C, VGS=10V), 35A ID (Ta=25°C, VGS=10V, RthJA=40K/W), 1.5mOhm max RDS(on) at VGS=10V and ID=150A, 169nC typ and 211nC max Qg at VGS=10V, VDD=50V and ID=100A, PG-HSOF-8 (TOLL)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57218,7 +57659,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "OptiMOS Power MOSFET N-MOS"
+		(property "ki_keywords" "Infineon OptiMOS 5 PG-HSOF-8 (TOLL) N-Channel enhancement NMOS MOSFET avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57279,7 +57720,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.infineon.com/dgdl/Infineon-IPT020N10N3-DS-v02_00-en.pdf?fileId=db3a30433e9d5d11013e9e58035b0158"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipt020n10n3-ds-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57291,7 +57732,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "300A Id, 100V Vds, OptiMOS N-Channel Power MOSFET, 2.0mOhm Ron, Qg (typ) 156.0nC, PG-HSOF-8"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 100V VDS, 300A ID (Tc=25°C), 2mOhm max RDS(on) at VGS=10V and ID=150A, 156nC typ and 207nC max Qg at VGS=10V, VDD=50V and ID=100A, PG-HSOF-8-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57302,7 +57743,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "OptiMOS Power MOSFET N-MOS"
+		(property "ki_keywords" "Infineon OptiMOS 3 PG-HSOF-8-1 N-Channel enhancement NMOS MOSFET avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99443,6 +99884,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "STE40NC60"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -99452,7 +99894,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at 5.588 1.27 0)
+			(at 5.08 1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -99463,7 +99905,7 @@
 			)
 		)
 		(property "Value" "STE40NC60"
-			(at 5.588 -1.27 0)
+			(at 5.08 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -99496,7 +99938,7 @@
 				)
 			)
 		)
-		(property "Description" "PowerMesh II MOSFET, N-Channel, 600V Vds, 0.098Ω Rds(on), 40A Id, SOT-227 (minibloc, ISOTOP)"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 600V VDS, 40A ID (Tc=25°C), 130mOhm max RDS(on) at VGS=10V and ID=20A, 307.5nC typ and 430nC max Qg at VGS=10V, VDD=480V and ID=40A, SOT-227 (ISOTOP)"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99507,7 +99949,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "STMicroelectronics avalanche-tested power-mosfet"
+		(property "ki_keywords" "STMicroelectronics PowerMESH II isolated SOT-227 (ISOTOP) N-Channel enhancement NMOS MOSFET avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99696,7 +100138,7 @@
 				)
 			)
 		)
-		(symbol "STE40NC60_1_1"
+		(symbol "STE40NC60_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -99768,6 +100210,152 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "STE40NC60_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)

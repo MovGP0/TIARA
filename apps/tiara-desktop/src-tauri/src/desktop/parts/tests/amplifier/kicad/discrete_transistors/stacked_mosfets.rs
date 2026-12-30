@@ -12,6 +12,11 @@ const UDFN: &str = "DDGSDDDS";
 const DQK_N: &str = "DDGSDDSD";
 const DQK_P: &str = "SSGDSSDS";
 
+// Grouped package terminals and numbered source leads on power modules.
+const GROUPED: &str = "GSD";
+const D2PAK: &str = "GSSDSSS";
+const ISOTOP: &str = "SGDS";
+
 const PIN_LENGTH: i32 = 2_540_000;
 
 // Half the width of an IEC cathode bar, and the length of its hook.
@@ -186,6 +191,8 @@ pub(super) fn leadless(name: &str) -> bool {
 pub(super) fn leadless_pads(name: &str) -> Option<&'static [&'static [&'static str]]> {
     match leadless_roles(name)? {
         SOURCE_FIRST | DRAIN_FIRST => Some(&[&["1", "2", "3"]]),
+        D2PAK => Some(&[&["2", "3", "5", "6", "7"]]),
+        ISOTOP => Some(&[&["1", "4"]]),
         UDFN => Some(&[&["1", "2", "5", "6", "7"], &["4", "8"]]),
         DQK_N | DQK_P => Some(&[&["1", "2", "5", "6", "8"], &["4", "7"]]),
         _ => None,
@@ -195,6 +202,10 @@ pub(super) fn leadless_pads(name: &str) -> Option<&'static [&'static [&'static s
 // The terminal of each pad, in pad number order.
 fn leadless_roles(name: &str) -> Option<&'static str> {
     match name {
+        "FDMT80060DC" | "FDMT800100DC" | "FDMT800120DC" | "FDMT800150DC" | "FDMT800152DC"
+        | "FDMT80080DC" | "IPT012N08N5" | "IPT015N10N5" | "IPT020N10N3" => Some(GROUPED),
+        "IPB180N10S4-02" => Some(D2PAK),
+        "STE40NC60" => Some(ISOTOP),
         "AON6411" | "BSC13DN30NSFD" | "NTMFS016N06CT1G" | "DMN3008SFG" | "DMP3013SFV"
         | "DMT6008LFG" | "PSMN5R2-60YL" => Some(SOURCE_FIRST),
         "CSD25402Q3A" => Some(DRAIN_FIRST),
@@ -220,26 +231,27 @@ fn gate_diodes(name: &str) -> Option<&'static GateDiodes> {
 
 // Parts whose IEC body diode has a hooked cathode.
 fn avalanche(name: &str) -> bool {
-    matches!(
-        name,
-        "RQ6E080AJ"
-            | "FDC2512"
-            | "FDC86244"
-            | "IRF8721PBF-1"
-            | "FDS2734"
-            | "Si4162DY"
-            | "AON6411"
-            | "BSC13DN30NSFD"
-            | "NTMFS016N06CT1G"
-            | "DMN3008SFG"
-            | "DMP3013SFV"
-            | "DMT6008LFG"
-            | "PSMN5R2-60YL"
-            | "CSD16301Q2"
-            | "CSD17313Q2"
-            | "CSD19538Q2"
-            | "CSD25302Q2"
-    )
+    matches!(pad_roles(name), GROUPED | D2PAK | ISOTOP)
+        || matches!(
+            name,
+            "RQ6E080AJ"
+                | "FDC2512"
+                | "FDC86244"
+                | "IRF8721PBF-1"
+                | "FDS2734"
+                | "Si4162DY"
+                | "AON6411"
+                | "BSC13DN30NSFD"
+                | "NTMFS016N06CT1G"
+                | "DMN3008SFG"
+                | "DMP3013SFV"
+                | "DMT6008LFG"
+                | "PSMN5R2-60YL"
+                | "CSD16301Q2"
+                | "CSD17313Q2"
+                | "CSD19538Q2"
+                | "CSD25302Q2"
+        )
 }
 
 // 1 for N-channel parts, -1 for P-channel parts.

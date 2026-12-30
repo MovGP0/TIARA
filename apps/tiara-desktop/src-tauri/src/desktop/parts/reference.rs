@@ -24,6 +24,7 @@ fn index(table: &'static str) -> Prefixes {
 static CONNECTORS: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-connectors.tsv")));
 static DEVICES: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-devices.tsv")));
 
+static MAGNETICS: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-magnetics.tsv")));
 static TRANSISTORS: LazyLock<Prefixes> =
     LazyLock::new(|| index(include_str!("iec-transistors.tsv")));
 static DIODES: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-diodes.tsv")));
@@ -48,6 +49,8 @@ pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
             TRANSISTORS.get(name).copied()
         }
         "T" | "T?" => TRANSISTORS.get(name).copied(),
+        "L" | "L?" if name.starts_with("IND_") => MAGNETICS.get(name).copied(),
+        "FL" | "FL?" if name.starts_with("FIL_") => MAGNETICS.get(name).copied(),
         "D" | "D?" => DIODES.get(name).copied(),
         _ => None,
     }

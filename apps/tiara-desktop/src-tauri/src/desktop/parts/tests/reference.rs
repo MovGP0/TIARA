@@ -86,6 +86,10 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
             ][..],
         ),
         (
+            include_str!("../iec-magnetics.tsv"),
+            &["CBA", "RBB", "RFB"][..],
+        ),
+        (
             include_str!("../iec-transistors.tsv"),
             &["QAC", "TFA", "TFD"][..],
         ),
@@ -487,5 +491,41 @@ fn ic_transistor_prefix_requires_a_reviewed_name_and_unassigned_reference() -> R
         source.clone_into(&mut field.value);
         assert_eq!(iec_prefix(&symbol), expected);
     }
+    Ok(())
+}
+
+#[test]
+fn filter_and_coil_references_follow_the_selected_function() -> Result<(), String> {
+    let items = super::cern::library("Inductors & Transformers")?;
+    let mut count = 0;
+    for line in include_str!("../iec-magnetics.tsv").lines() {
+        let (_, name) = line.split_once('\t').ok_or("missing filter or coil")?;
+        let (base, code) = match name {
+            "FIL_MURATA_LFL21_TC" | "FIL_MURATA_NFA21SL" => ("FL", "RFB"),
+            _ if name.starts_with("IND_") => ("L", "CBA"),
+            _ => ("FL", "RBB"),
+        };
+        let item = super::cern::find(&items, name)?;
+        let Asset::Symbol(symbol) = &item.asset else {
+            return Err(name.to_owned());
+        };
+        assert_eq!(symbol.field("Reference"), base, "{name}");
+        assert_eq!(iec_prefix(symbol), Some(code), "{name}");
+        let mut editor = crate::Editor::default();
+        for (x, style, reference) in [
+            (0, 1, format!("{base}1")),
+            (60, 2, format!("{code}1")),
+            (120, 1, format!("{base}2")),
+        ] {
+            let placed = editor.place_model(&placement(item, 1, style)?, Point::new(x, 10))?;
+            assert_eq!(
+                placed.parts.last().ok_or("missing filter or coil")?.label,
+                reference,
+                "{name}"
+            );
+        }
+        count += 1;
+    }
+    assert_eq!(count, 16);
     Ok(())
 }

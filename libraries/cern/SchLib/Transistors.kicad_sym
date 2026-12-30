@@ -70667,6 +70667,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IHW30N160R2_h"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -70704,7 +70705,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-ihw30n160r2-ds-en.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -70713,7 +70714,25 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "1600V 30A TrenchStop® Reverse Conducting (RC-)IGBT with Monolithic Body Diode"
+		(property "Description" "Infineon IHW30N160R2 1600 V reverse-conducting IGBT, 60 A at TC = 25 °C, 30 A at TC = 100 °C, monolithic diode, TO-247 horizontal, discontinued, pad 4 at collector potential for direct tab mounting"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "IHW30N160R2 IGBT EOL"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "2,4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -70723,6 +70742,80 @@
 			)
 		)
 		(symbol "IHW30N160R2_h_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.302)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.302)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 6.35 270)
+				(length 1.27)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IHW30N160R2_h_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0)
@@ -70900,7 +70993,7 @@
 				)
 			)
 			(text "G"
-				(at 0.762 0 0)
+				(at 0.762 0.254 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -70926,82 +71019,229 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "IHW30N160R2_h_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.302)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.302)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 6.35 270)
-				(length 1.27)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.048)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.62 3.086) (xy 5.334 2.54) (xy 5.942 2.442)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.234 -0.352) (xy 5.842 -0.254) (xy 5.556 0.292)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.048) (xy 7.366 3.048) (xy 7.366 -0.508) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 0.8255) (xy 7.874 0.8255) (xy 7.366 1.7145) (xy 6.858 0.8255)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 1.7145) (xy 7.874 1.7145)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 3.048)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -0.508)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 5.08) (xy 6.35 5.08)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 5.08)
+				(radius 0.16)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G"
+				(at 0.762 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
+					(justify left bottom)
+				)
+			)
+			(text "C"
+				(at 5.08 5.842 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "E"
+				(at 5.08 -3.302 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "IHW30N160R2_v"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -71039,7 +71279,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-ihw30n160r2-ds-en.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -71048,7 +71288,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "1600V 30A TrenchStop® Reverse Conducting (RC-)IGBT with Monolithic Body Diode"
+		(property "Description" "Infineon IHW30N160R2 1600 V reverse-conducting IGBT, 60 A at TC = 25 °C, 30 A at TC = 100 °C, monolithic diode, TO-247 vertical, discontinued"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "IHW30N160R2 IGBT EOL"
 			(at 0 0 0)
 			(effects
 				(font
@@ -71058,6 +71307,62 @@
 			)
 		)
 		(symbol "IHW30N160R2_v_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.302)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.302)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IHW30N160R2_v_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0)
@@ -71223,7 +71528,7 @@
 				)
 			)
 			(text "G"
-				(at 0.762 0 0)
+				(at 0.762 0.254 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -71249,64 +71554,206 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "IHW30N160R2_v_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.302)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.302)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.048)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.62 3.086) (xy 5.334 2.54) (xy 5.942 2.442)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.234 -0.352) (xy 5.842 -0.254) (xy 5.556 0.292)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.048) (xy 7.366 3.048) (xy 7.366 -0.508) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 0.8255) (xy 7.874 0.8255) (xy 7.366 1.7145) (xy 6.858 0.8255)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 1.7145) (xy 7.874 1.7145)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 3.048)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -0.508)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G"
+				(at 0.762 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
+					(justify left bottom)
+				)
+			)
+			(text "C"
+				(at 5.08 5.842 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "E"
+				(at 5.08 -3.302 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "IKW15N120BH6_h"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -71344,7 +71791,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ikw15n120bh6-datasheet-en.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -71353,7 +71800,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "1200V 15A TrenchStop Fast Recovery Anti-Parallel Diode"
+		(property "Description" "Infineon IKW15N120BH6 1200 V TRENCHSTOP IGBT6, 30 A at TC = 25 °C, 15 A at TC = 100 °C, co-packaged fast antiparallel diode, TO-247 horizontal, not recommended for new designs, mounting hole 4 reserved for insulated mounting only"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "IKW15N120BH6 IGBT NRND"
 			(at 0 0 0)
 			(effects
 				(font
@@ -71363,197 +71819,6 @@
 			)
 		)
 		(symbol "IKW15N120BH6_h_1_0"
-			(polyline
-				(pts
-					(xy 2.794 0) (xy 3.81 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.683 -0.127) (xy 3.937 -0.127) (xy 3.937 3.048) (xy 3.683 3.048) (xy 3.683 -0.127)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 -0.762) (xy 4.572 -0.762) (xy 4.572 3.302) (xy 4.318 3.302) (xy 4.318 -0.762)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 1.778) (xy 6.35 3.048)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 0.762) (xy 6.35 -0.508)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 5.588 1.27)
-				(radius 3.048)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.842 0.508) (xy 5.182 -0.406) (xy 6.375 -0.559) (xy 5.842 0.508)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 3.556) (xy 7.366 3.048)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 6.35 3.556)
-				(radius 0.191)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -1.016) (xy 7.366 -0.508)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 6.35 -1.016)
-				(radius 0.191)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.366 3.048) (xy 7.366 -0.508)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.366 1.778) (xy 6.858 0.889) (xy 7.874 0.889) (xy 7.366 1.778)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 7.874 1.778)
-				(end 6.858 1.524)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(text "G"
-				(at 0.762 0 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "C"
-				(at 5.08 5.842 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left top)
-				)
-			)
-			(text "E"
-				(at 5.08 -3.302 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.794)
@@ -71608,7 +71873,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 10.16 1.27 180)
 				(length 1.524)
 				(name "NC"
@@ -71627,9 +71892,398 @@
 				)
 			)
 		)
+		(symbol "IKW15N120BH6_h_1_1"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 3.81 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.683 -0.127) (xy 3.937 -0.127) (xy 3.937 3.048) (xy 3.683 3.048) (xy 3.683 -0.127)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.318 -0.762) (xy 4.572 -0.762) (xy 4.572 3.302) (xy 4.318 3.302) (xy 4.318 -0.762)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 1.778) (xy 6.35 3.048)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 0.762) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.588 1.27)
+				(radius 3.048)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0.508) (xy 5.182 -0.406) (xy 6.375 -0.559) (xy 5.842 0.508)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.556) (xy 7.366 3.048)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 3.556)
+				(radius 0.191)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -1.016) (xy 7.366 -0.508)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 -1.016)
+				(radius 0.191)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.366 3.048) (xy 7.366 -0.508)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.366 1.778) (xy 6.858 0.889) (xy 7.874 0.889) (xy 7.366 1.778)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(rectangle
+				(start 7.874 1.778)
+				(end 6.858 1.524)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G"
+				(at 0.762 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "C"
+				(at 5.08 5.842 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "E"
+				(at 5.08 -3.302 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
+				)
+			)
+		)
+		(symbol "IKW15N120BH6_h_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.048)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.62 3.086) (xy 5.334 2.54) (xy 5.942 2.442)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.234 -0.352) (xy 5.842 -0.254) (xy 5.556 0.292)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.048) (xy 7.366 3.048) (xy 7.366 -0.508) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 0.8255) (xy 7.874 0.8255) (xy 7.366 1.7145) (xy 6.858 0.8255)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 1.7145) (xy 7.874 1.7145)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 3.048)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -0.508)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G"
+				(at 0.762 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "C"
+				(at 5.08 5.842 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "E"
+				(at 5.08 -3.302 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "IKW15N120BH6_hflip"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -71667,7 +72321,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ikw15n120bh6-datasheet-en.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -71676,7 +72330,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "1200V 15A TrenchStop Fast Recovery Anti-Parallel Diode"
+		(property "Description" "Infineon IKW15N120BH6 1200 V TRENCHSTOP IGBT6, 30 A at TC = 25 °C, 15 A at TC = 100 °C, co-packaged fast antiparallel diode, TO-247 flipped horizontal, not recommended for new designs"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "IKW15N120BH6 IGBT NRND"
 			(at 0 0 0)
 			(effects
 				(font
@@ -71686,6 +72349,62 @@
 			)
 		)
 		(symbol "IKW15N120BH6_hflip_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.302)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.302)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IKW15N120BH6_hflip_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0)
@@ -71851,7 +72570,7 @@
 				)
 			)
 			(text "G"
-				(at 0.762 0 0)
+				(at 0.762 0.254 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -71877,64 +72596,206 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "IKW15N120BH6_hflip_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.302)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.302)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.048)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.62 3.086) (xy 5.334 2.54) (xy 5.942 2.442)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.234 -0.352) (xy 5.842 -0.254) (xy 5.556 0.292)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.048) (xy 7.366 3.048) (xy 7.366 -0.508) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 0.8255) (xy 7.874 0.8255) (xy 7.366 1.7145) (xy 6.858 0.8255)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 1.7145) (xy 7.874 1.7145)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 3.048)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -0.508)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G"
+				(at 0.762 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
+					(justify left bottom)
+				)
+			)
+			(text "C"
+				(at 5.08 5.842 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "E"
+				(at 5.08 -3.302 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "IKW15N120BH6_v"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -71972,7 +72833,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ikw15n120bh6-datasheet-en.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -71981,7 +72842,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "1200V 15A TrenchStop Fast Recovery Anti-Parallel Diode"
+		(property "Description" "Infineon IKW15N120BH6 1200 V TRENCHSTOP IGBT6, 30 A at TC = 25 °C, 15 A at TC = 100 °C, co-packaged fast antiparallel diode, TO-247 vertical, not recommended for new designs"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "IKW15N120BH6 IGBT NRND"
 			(at 0 0 0)
 			(effects
 				(font
@@ -71991,6 +72861,62 @@
 			)
 		)
 		(symbol "IKW15N120BH6_v_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.302)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.302)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IKW15N120BH6_v_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0)
@@ -72156,7 +73082,7 @@
 				)
 			)
 			(text "G"
-				(at 0.762 0 0)
+				(at 0.762 0.254 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -72182,58 +73108,199 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "IKW15N120BH6_v_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.302)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.302)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.048)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.62 3.086) (xy 5.334 2.54) (xy 5.942 2.442)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.234 -0.352) (xy 5.842 -0.254) (xy 5.556 0.292)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.048) (xy 7.366 3.048) (xy 7.366 -0.508) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 0.8255) (xy 7.874 0.8255) (xy 7.366 1.7145) (xy 6.858 0.8255)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 1.7145) (xy 7.874 1.7145)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 3.048)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -0.508)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G"
+				(at 0.762 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
+					(justify left bottom)
+				)
+			)
+			(text "C"
+				(at 5.08 5.842 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "E"
+				(at 5.08 -3.302 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
 				)
 			)
 		)
@@ -85881,6 +86948,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IXA12IF1200PB"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -85918,7 +86986,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/littelfuse-discrete-igbts-ixa12if1200pb-datasheet?assetguid=f3bc80fc-48e4-4635-b74e-e5f7f05e9e55"
 			(at 0 0 0)
 			(effects
 				(font
@@ -85927,7 +86995,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "1200V 20A, High-Voltage Insulated Gate Bipolar Transistor (IGBT) with Diode"
+		(property "Description" "IXYS IXA12IF1200PB XPT IGBT, 1200 V, 20 A at TC 25 °C, 13 A at TC 100 °C, antiparallel SONIC diode, TO-220AB, obsolete"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "IXA12IF1200PB IGBT EOL"
 			(at 0 0 0)
 			(effects
 				(font
@@ -85937,6 +87014,62 @@
 			)
 		)
 		(symbol "IXA12IF1200PB_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.302)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.302)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IXA12IF1200PB_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0)
@@ -86102,7 +87235,7 @@
 				)
 			)
 			(text "G"
-				(at 0.762 0 0)
+				(at 0.762 0.254 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -86128,58 +87261,199 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "IXA12IF1200PB_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.302)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.302)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.048)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.62 3.086) (xy 5.334 2.54) (xy 5.942 2.442)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.234 -0.352) (xy 5.842 -0.254) (xy 5.556 0.292)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.048) (xy 7.366 3.048) (xy 7.366 -0.508) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 0.8255) (xy 7.874 0.8255) (xy 7.366 1.7145) (xy 6.858 0.8255)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 1.7145) (xy 7.874 1.7145)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 3.048)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -0.508)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G"
+				(at 0.762 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
+					(justify left bottom)
+				)
+			)
+			(text "C"
+				(at 5.08 5.842 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "E"
+				(at 5.08 -3.302 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
 				)
 			)
 		)
@@ -87244,6 +88518,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IXG50I4500KN"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -87281,7 +88556,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/littelfuse-power-semiconductors-ixg50i4500kn-not-to-be-shown-on-web-yet-datasheet?assetguid=544f10e4-8862-4a78-ac8e-9318fa2582f7"
 			(at 0 0 0)
 			(effects
 				(font
@@ -87290,7 +88565,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "4500V 88A Very High Voltage Single IGBT"
+		(property "Description" "IXYS IXG50I4500KN X2PT IGBT, 4500 V, 74 A at TC 25 °C, 52 A at TC 80 °C, 42 A at TC 100 °C, 70 A RMS per terminal, ISOPLUS264, isolated tab, CERN pad 3 corresponds to terminal 5"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "IXG50I4500KN IGBT"
 			(at 0 0 0)
 			(effects
 				(font
@@ -87300,6 +88584,62 @@
 			)
 		)
 		(symbol "IXG50I4500KN_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.302)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.302)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IXG50I4500KN_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0)
@@ -87384,7 +88724,7 @@
 				)
 			)
 			(text "G"
-				(at 0.762 0 0)
+				(at 0.762 0.254 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -87410,64 +88750,148 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "IXG50I4500KN_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.302)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.302)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.048)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.62 3.086) (xy 5.334 2.54) (xy 5.942 2.442)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.234 -0.352) (xy 5.842 -0.254) (xy 5.556 0.292)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "G"
+				(at 0.762 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
+					(justify left bottom)
+				)
+			)
+			(text "C"
+				(at 5.08 5.842 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "E"
+				(at 5.08 -3.302 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "IXGN200N170"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -87505,7 +88929,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/littelfuse-discrete-igbts-ixgn200n170-datasheet?assetguid=7E04C6CF-4F13-4544-A332-6F459D9482A9"
 			(at 0 0 0)
 			(effects
 				(font
@@ -87514,7 +88938,25 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "High-Voltage IGBT 1700V 160A"
+		(property "Description" "IXYS IXGN200N170 high-voltage IGBT, 1700 V, 160 A continuous at TC = 90 °C, isolated SOT-227B miniBLOC"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "IXGN200N170 IGBT"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "1,4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -87524,6 +88966,80 @@
 			)
 		)
 		(symbol "IXGN200N170_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.302)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.302)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -3.81 90)
+				(length 1.27)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IXGN200N170_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0)
@@ -87620,7 +89136,7 @@
 				)
 			)
 			(text "G"
-				(at 0.762 0 0)
+				(at 0.762 0.254 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -87646,82 +89162,171 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "IXGN200N170_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.302)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.302)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 -3.81 90)
-				(length 1.27)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.048)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.62 3.086) (xy 5.334 2.54) (xy 5.942 2.442)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.234 -0.352) (xy 5.842 -0.254) (xy 5.556 0.292)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 6.35 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 -2.54)
+				(radius 0.16)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G"
+				(at 0.762 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
+					(justify left bottom)
+				)
+			)
+			(text "C"
+				(at 5.08 5.842 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "E"
+				(at 5.08 -3.302 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "IXGR32N170H1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -87759,7 +89364,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/littelfuse-discrete-igbts-ixgr32n170-h1-datasheet?assetguid=0e602add-915e-408c-9bf9-b281fca06cef"
 			(at 0 0 0)
 			(effects
 				(font
@@ -87768,7 +89373,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "1700V, 20A, High-Voltage, Electrically Isolated Tab, Insulated Gate Bipolar Transistor (IGBT) with Diode"
+		(property "Description" "IXYS IXGR32N170H1 IGBT, 1700 V, 38 A at TC 25 °C, 20 A at TC 90 °C, antiparallel FRED, ISOPLUS247, isolated tab, obsolete"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "IXGR32N170H1 IGBT EOL"
 			(at 0 0 0)
 			(effects
 				(font
@@ -87778,6 +89392,62 @@
 			)
 		)
 		(symbol "IXGR32N170H1_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.302)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.302)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IXGR32N170H1_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0)
@@ -87943,7 +89613,7 @@
 				)
 			)
 			(text "G"
-				(at 0.762 0 0)
+				(at 0.762 0.254 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -87969,64 +89639,206 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "IXGR32N170H1_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.302)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.302)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.048)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.62 3.086) (xy 5.334 2.54) (xy 5.942 2.442)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.234 -0.352) (xy 5.842 -0.254) (xy 5.556 0.292)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.048) (xy 7.366 3.048) (xy 7.366 -0.508) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 0.8255) (xy 7.874 0.8255) (xy 7.366 1.7145) (xy 6.858 0.8255)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 1.7145) (xy 7.874 1.7145)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 3.048)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -0.508)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G"
+				(at 0.762 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
+					(justify left bottom)
+				)
+			)
+			(text "C"
+				(at 5.08 5.842 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "E"
+				(at 5.08 -3.302 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "IXYL60N450"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -88064,7 +89876,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/littelfuse-discrete-igbts-ixyl60n450-datasheet?assetguid=8b7cc084-f132-46fd-851a-9cac3da90a38"
 			(at 0 0 0)
 			(effects
 				(font
@@ -88073,7 +89885,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "4500V 38A Voltage Single XPT IGBT"
+		(property "Description" "IXYS IXYL60N450 XPT IGBT, 4500 V, 90 A at TC 25 °C, 38 A at TC 110 °C, integrated 5 Ω typical gate resistance, ISOPLUS i5-Pak, isolated tab"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "IXYL60N450 IGBT"
 			(at 0 0 0)
 			(effects
 				(font
@@ -88083,9 +89904,65 @@
 			)
 		)
 		(symbol "IXYL60N450_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 0.635)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.302)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.302)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IXYL60N450_1_1"
 			(polyline
 				(pts
-					(xy 2.794 0) (xy 3.81 0)
+					(xy 2.235 0) (xy 3.81 0)
 				)
 				(stroke
 					(width 0)
@@ -88167,7 +90044,7 @@
 				)
 			)
 			(text "G"
-				(at 0.762 0 0)
+				(at 0.762 0.7 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -88193,64 +90070,172 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0.635 -0.36) (xy 2.235 -0.36) (xy 2.235 0.36) (xy 0.635 0.36) (xy 0.635 -0.36)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.302)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "IXYL60N450_1_2"
+			(polyline
+				(pts
+					(xy 2.235 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.302)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.048)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.62 3.086) (xy 5.334 2.54) (xy 5.942 2.442)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.234 -0.352) (xy 5.842 -0.254) (xy 5.556 0.292)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.36) (xy 2.235 -0.36) (xy 2.235 0.36) (xy 0.635 0.36) (xy 0.635 -0.36)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "G"
+				(at 0.762 0.7 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
+					(justify left bottom)
+				)
+			)
+			(text "C"
+				(at 5.08 5.842 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "E"
+				(at 5.08 -3.302 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "IXYN100N120C3"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -88288,7 +90273,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/littelfuse-discrete-igbts-ixyn100n120c3-datasheet?assetguid=92dd9bf0-f279-4918-8f4f-83d44d9ddc86"
 			(at 0 0 0)
 			(effects
 				(font
@@ -88297,7 +90282,25 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "High-Speed IGBT for 20-50 kHz Switching"
+		(property "Description" "IXYS IXYN100N120C3 GenX3 XPT IGBT, 1200 V, 84 A continuous at TC = 110 °C, 20–50 kHz, isolated SOT-227B miniBLOC"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "IXYN100N120C3 IGBT"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "1,4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -88307,6 +90310,80 @@
 			)
 		)
 		(symbol "IXYN100N120C3_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.794)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 6.35 270)
+				(length 3.302)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 6.35 -3.81 90)
+				(length 3.302)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -3.81 90)
+				(length 1.27)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IXYN100N120C3_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0)
@@ -88403,7 +90480,7 @@
 				)
 			)
 			(text "G"
-				(at 0.762 0 0)
+				(at 0.762 0.254 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -88429,6 +90506,245 @@
 					(justify left bottom)
 				)
 			)
+		)
+		(symbol "IXYN100N120C3_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.048)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.62 3.086) (xy 5.334 2.54) (xy 5.942 2.442)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.234 -0.352) (xy 5.842 -0.254) (xy 5.556 0.292)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 6.35 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 -2.54)
+				(radius 0.16)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G"
+				(at 0.762 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "C"
+				(at 5.08 5.842 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "E"
+				(at 5.08 -3.302 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "IXYN100N120C3H1"
+		(body_styles "Standard" "IEC 60617")
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "T"
+			(at 3.81 5.08 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 3.81 -2.54 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/littelfuse-discrete-igbts-ixyn100n120c3h1-datasheet?assetguid=c505e71c-4629-4522-a8af-31fff9f31b51"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "IXYS IXYN100N120C3H1 GenX3 XPT IGBT with antiparallel Sonic diode, 1200 V, 60 A continuous at TC = 110 °C, 20–50 kHz, isolated SOT-227B miniBLOC"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "IXYN100N120C3H1 IGBT"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "1,4"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "IXYN100N120C3H1_1_0"
 			(pin passive line
 				(at 0 0 0)
 				(length 2.794)
@@ -88502,65 +90818,7 @@
 				)
 			)
 		)
-		(embedded_fonts no)
-	)
-	(symbol "IXYN100N120C3H1"
-		(pin_numbers
-			(hide yes)
-		)
-		(pin_names
-			(offset 1.27)
-			(hide yes)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "T"
-			(at 3.81 5.08 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "${DEVICE}"
-			(at 3.81 -2.54 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "High-Speed IGBT for 20-50 kHz Switching"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "IXYN100N120C3H1_1_0"
+		(symbol "IXYN100N120C3H1_1_1"
 			(polyline
 				(pts
 					(xy 2.794 0) (xy 3.81 0)
@@ -88738,7 +90996,7 @@
 				)
 			)
 			(text "G"
-				(at 0.762 0 0)
+				(at 0.762 0.254 0)
 				(effects
 					(font
 						(size 0.762 0.762)
@@ -88764,76 +91022,222 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.794)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "IXYN100N120C3H1_1_2"
+			(polyline
+				(pts
+					(xy 2.794 0) (xy 4.318 0) (xy 4.318 2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 6.35 270)
-				(length 3.302)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 2.794) (xy 4.826 2.032)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 6.35 -3.81 90)
-				(length 3.302)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 1.651) (xy 4.826 0.889)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 -3.81 90)
-				(length 1.27)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.826 0.508) (xy 4.826 -0.254)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 2.286) (xy 6.35 3.048)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.62 3.086) (xy 5.334 2.54) (xy 5.942 2.442)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 1.27) (xy 5.842 0.635)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.826 0.254) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.234 -0.352) (xy 5.842 -0.254) (xy 5.556 0.292)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.048) (xy 7.366 3.048) (xy 7.366 -0.508) (xy 6.35 -0.508)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 0.8255) (xy 7.874 0.8255) (xy 7.366 1.7145) (xy 6.858 0.8255)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.858 1.7145) (xy 7.874 1.7145)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 3.048)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.35 -0.508)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 6.35 -2.54)
+				)
+				(stroke
+					(width 0.18)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 -2.54)
+				(radius 0.16)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G"
+				(at 0.762 0.254 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
+					(justify left bottom)
+				)
+			)
+			(text "C"
+				(at 5.08 5.842 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left top)
+				)
+			)
+			(text "E"
+				(at 5.08 -3.302 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+					(justify left bottom)
 				)
 			)
 		)

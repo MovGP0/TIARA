@@ -190,4 +190,10 @@ On 2026-12-30 TIARA added BSC060P03, DMC2053UVTQ, FDC658AP,
 SI7145DP and SQJ461EP-T1 from revision 4fd4d5fefcf9755c4177e229bacf3c075b883a66.
 FDC658AP uses gate 3. SI7145DP and SQJ461EP-T1 use gate 4.
 SQJ461EP-T1 has drain 5. BSC060P03 has a protected gate.
+On 2026-12-30 TIARA added DIN EN 60617 views to 12 discrete IGBT layouts.
+Both styles use the same CERN terminal numbers. IXG50I4500KN uses CERN
+pad 3 for the third populated lead, numbered 5 in the supplier drawing.
+IXYL60N450 includes the gate resistor. On IHW30N160R2_h mounting pad 4
+is at collector potential. IKW15N120BH6_h reserves 4 for insulated
+mounting. Verify tab isolation and board connections before reuse.
 See ../README.md for the source revision and attribution.

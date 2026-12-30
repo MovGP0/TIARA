@@ -1,3 +1,4 @@
+mod igbt;
 mod power_switches;
 
 use super::Fixture;

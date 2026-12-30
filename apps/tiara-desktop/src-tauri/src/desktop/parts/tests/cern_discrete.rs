@@ -1,4 +1,5 @@
 mod biased_and_dual;
+mod dual_fets;
 mod field_effect;
 mod igbt;
 mod igbt_modules;

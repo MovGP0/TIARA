@@ -214,4 +214,10 @@ the compact footprints where 2 is source and 3 is the drain tab.
 BSP135 joins drains 2 and 4. Kelvin sources stay separately routable.
 UF3SC120016K4S and UJ4SC075006K4S show both stages of the cascode.
 Check fastening hardware and insulation on horizontal TO-247 boards.
+On 2026-12-30 TIARA added DIN EN 60617 views of 16 discrete and
+dual FET layouts. Check existing CPH6904-TL-E connections. Gate 6
+controls drain 1, gate 4 controls drain 3 and pin 2 is unused.
+FDPC8011S pin 8 is V+ with pad 9. Inspect existing wiring before
+updating older symbols. Keep FDPC8014S gate return 2 distinct from
+the switching power path. FDMS7608S source lands 5 to 7 share copper.
 See ../README.md for the source revision and attribution.

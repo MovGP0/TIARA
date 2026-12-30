@@ -1,4 +1,5 @@
 mod interfaces;
+mod optical_receivers;
 mod optocouplers;
 
 use super::{Asset, Fixture, Item, cern::find, files, wiring::verify_wired_styles};
@@ -137,7 +138,7 @@ fn single_channel_optocouplers_keep_nc_and_split_darlington_pads() -> Result<(),
         };
         check("1", "NC", "no_connect");
         check("2", "A", "passive");
-        check("3", "C", "passive");
+        check("3", "K", "passive");
         check("4", "NC", "no_connect");
         check("5", "GND", "power_in");
         check("6", "VO", "open_collector");

@@ -82,6 +82,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
             include_str!("../iec-devices.tsv"),
             &[
                 "KEB", "TFA", "TFC", "BAB", "TAB", "TBA", "TCB", "CF", "GFB", "KE", "KFA", "KFC",
+                "QAC",
             ][..],
         ),
         (
@@ -125,6 +126,7 @@ fn iec_reference_covers_named_styles_on_integrated_circuits() -> Result<(), Stri
         ("MC6800", "8-bit microprocessor", Some("KEB"), "U5", "KEB2"),
         ("STM32_Unknown", "Unreviewed Cortex MCU", None, "U6", "U7"),
         ("Not_AD797", "Synthetic part", None, "U8", "U9"),
+        ("TLP3021", "Phototriac switch", Some("QAC"), "U10", "QAC1"),
     ] {
         let file = format!("{name}.kicad_sym");
         let text = format!(

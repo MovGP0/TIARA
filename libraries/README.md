@@ -3611,3 +3611,11 @@ The 139 phototransistor layouts in [Isolator](kicad/Isolator.kicad_sym) have Sta
 Check existing board footprints before updating parts. [PC3H4 and PC3H4A](kicad/TIARA.pretty/Sharp_SOP-4_4.4x2.6mm_P1.27mm.kicad_mod) use 1.27 mm pitch. [Lite-On LTV-35xT](kicad/TIARA.pretty/LiteOn_SO-4_4.4x3.85mm_P2.54mm.kicad_mod), [single TCMT](kicad/TIARA.pretty/Vishay_SSOP-4_4.4x2.6mm_P1.27mm.kicad_mod) and [quad TCMT](kicad/TIARA.pretty/Vishay_SSOP-16_4.4x10.3mm_P1.27mm.kicad_mod) use manufacturer land drawings. SFH601-2X007 and SFH601-3X017 use 9.53 mm pad row spacing. Confirm the lead form on retired stock. Verify copper clearances, creepage and solder tolerances for the board. The component dielectric tests do not establish continuous working voltage.
 
 For [SFH617A](https://www.vishay.com/docs/83740/sfh617a.pdf#page=4) and [SFH620A / SFH6206](https://www.vishay.com/docs/83675/sfh620a.pdf#page=4), the 5300 Vrms proof test lasts one second. The one-minute withstand rating is 4470 Vrms. Check CTR with the stated LED current and collector-emitter voltage. Order-specific NRND and EOL notices apply only to the listed variants.
+
+## Optical receivers and switches
+
+All 432 [Isolator](kicad/Isolator.kicad_sym) symbols now offer Standard and IEC 60617 views. In the 77 optical receivers and switches, both views preserve the 485 visible wire anchors. New IEC placements use TFC for signal conversion, BAB for the MID400 voltage monitor and QAC for TLP302x phototriacs.
+
+When updating a schematic, check wiring near the 68 exposed NC terminals and eight restored pad 4 contacts. The [single-channel SO-8 parts](https://www.vishay.com/docs/84607/vo0600_vo0601_vo0611.pdf#page=1) have unused pads 1 and 4. Leave them separate from the output return on 5. EN is active high. Open-collector and open-drain outputs need pull-ups.
+
+Check the ordered package before routing. The [TIARA footprints](kicad/TIARA.pretty) distinguish Broadcom and Vishay narrow SO-8 lands, Lite-On 6N135S-L and 6N136S-L gull-wing leads, and the longer HCNW wide DIP. [VOA300](https://www.vishay.com/docs/80180/voa300.pdf#page=6) uses the 8 mm clearance SMDIP footprint. NSL-32 uses formed leads. Verify the board's manufacturing and insulation requirements separately.

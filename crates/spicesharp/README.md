@@ -65,7 +65,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | NPN and PNP at the [device temperature](#bipolar-temperature), with unit area. [Dynamic checks](tests/bipolar_dynamics.rs) cover charge, delay, initial voltages and restart. [Substrate checks](tests/bipolar_substrate.rs) cover bias, frequency response, stored charge and floating nodes. |
 | Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at the [device temperature](tests/mos1_temperature.rs). Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
 | [Level 2 MOSFETs](#level-2-mosfets) | [Channel tests](tests/mos2.rs) cover charge sharing, velocity saturation, weak inversion, four-terminal slopes, initial charge and noise. [Process tests](tests/mos2_parameters.rs) cover substrate doping and temperature. | Both the Rust API and the [Netlist Editor](../tiara-simulation/tests/edited_mos2.rs) accept explicit or process-derived parameters. |
-| [Level 3 MOSFETs](#level-3-mosfets) | [Channel tests](tests/mos3.rs) cover threshold feedback, gate mobility, velocity and length corrections, AC terminal slopes and noise. [Process tests](tests/mos3_parameters.rs) cover substrate, temperature and mask corrections. | The Rust API supports the Spice3f5 and NgSpice variants of SpiceSharp 3.2.3. |
+| [Level 3 MOSFETs](#level-3-mosfets) | [Channel tests](tests/mos3.rs) cover threshold feedback, gate mobility, velocity and length corrections, AC terminal slopes and noise. [Process tests](tests/mos3_parameters.rs) cover substrate, temperature and mask corrections. | The Rust API and [Netlist Editor](../tiara-simulation/tests/edited_mos3.rs) support the Spice3f5 and NgSpice variants of SpiceSharp 3.2.3. |
 | [Noise](tests/noise.rs) | `Circuit::noise(input, positive, negative)?.at(hz)?` returns signed complex unit transfer, output V/√Hz, optional input V/√Hz or A/√Hz, and individual source densities. Tests derive expected values from thermal equilibrium, current balance and circuit impedances. | One-sided white resistor and frozen switch noise defaults to 27 °C. [Per-sweep resistor temperature tests](tests/resistor_temperature.rs) check local Johnson noise at fixed gain. `NoiseAnalysis::set_resistor_temperature` takes kelvin and expects the resistance to be evaluated at that temperature. Diode junction and series resistance at equilibrium or N=1 diffusion bias. The [diode](tests/diode_flicker.rs) and [JFET](tests/jfet_noise.rs) models accept KF and AF. The [Level 1 MOSFET](tests/mos1_noise.rs) includes channel, body junction, lead and [flicker noise](tests/mos1_flicker.rs). The [bipolar model](tests/bipolar_noise.rs) resolves intrinsic carrier, lead and [base flicker](tests/bipolar_flicker.rs) sources. Avalanche noise is unsupported. Input referral is undefined at zero gain. |
 | Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at the [device temperature](tests/jfet_temperature.rs). Channel, gate diffusion, flicker and lead resistance noise. |
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler, trapezoidal and [variable-step Gear 1–6](#transient-stepping). Gear tracks scalar storage, the intrinsic JFET gate junctions, all four bipolar charge branches and the five charge branches of each MOSFET. |
@@ -1230,6 +1230,20 @@ length and oxide capacitance per area. Direct evaluation gives zero at zero
 current. An explicit flicker law overrides the default.
 
 ## Level 3 MOSFETs
+
+The [Netlist Editor example](https://github.com/MovGP0/TIARA/wiki/Netlist-editor#measure-a-level-3-mosfet-amplifier)
+uses a local `NMOS(LEVEL=3 ...)` model. PMOS also accepts `LEVEL=3`.
+The default follows Spice3f5. The TIARA model options `NGSPICE=1` and
+`BADMOS=1` enable the corresponding solver flags. Both default to zero.
+Use KAPPA and NSUB for channel shortening. Level 3 cards reject LAMBDA.
+
+The [editor](../tiara-simulation/tests/edited_mos3_process.rs) evaluates
+process overrides and the signed DELVT0 shift at nominal temperature.
+For each device, the corrected dimensions are `W + XW − 2 WD` and
+`L + XL − 2 LD`. Both must be positive. These dimensions also determine
+the [gate charge](../tiara-simulation/tests/edited_mos3_transient.rs).
+With positive KF and no explicit NLEV, the drawn `L − 2 LD` must also
+be positive.
 
 Use `Element::Mos3` in a Rust circuit. This common-source stage has 1 V
 of overdrive and equal channel width and length. THETA reduces mobility

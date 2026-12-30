@@ -206,6 +206,16 @@ impl Mos3Model {
             / self.common.geometry.width
     }
 
+    /// Validate an explicitly supplied NSUB at nominal temperature, before
+    /// any instance dimensions or mask corrections are available.
+    #[must_use]
+    pub fn valid_doping(&self) -> bool {
+        self.nsub > self.intrinsic_density()
+            && (self.nsub * 1e6).is_finite()
+            && self.alpha().is_finite()
+            && self.alpha() > 0.
+    }
+
     /// Validate process data and the dimensions used by channel and noise laws.
     #[must_use]
     pub fn valid(&self) -> bool {
@@ -221,10 +231,7 @@ impl Mos3Model {
             && (m.flicker_coefficient == 0.
                 || m.flicker_law != Some(Mos1Flicker::SpiceSharp)
                 || self.noise_dimensions().into_iter().all(positive))
-            && (self.nsub == 0.
-                || (self.nsub > self.intrinsic_density()
-                    && (self.nsub * 1e6).is_finite()
-                    && positive(self.alpha())))
+            && (self.nsub == 0. || self.valid_doping())
             && [self.kappa, self.theta, self.nfs, self.vmax, self.xj]
                 .into_iter()
                 .all(|v| v.is_finite() && v >= 0.)

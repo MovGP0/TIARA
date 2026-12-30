@@ -25,6 +25,7 @@ pub(super) fn canonical_fet(key: &str) -> String {
         "TREF" => "TNOM",
         "U0" => "UO",
         "VT0" => "VTO",
+        "DELVTO" => "DELVT0",
         name => name,
     }
     .into()

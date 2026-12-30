@@ -6,6 +6,8 @@ use super::*;
 
 #[path = "run_tests/mos2.rs"]
 mod mos2;
+#[path = "run_tests/mos3.rs"]
+mod mos3;
 
 const SOURCE: &str = "Divider\nVref a 0 2\nR7 a 0 1k\n.END";
 

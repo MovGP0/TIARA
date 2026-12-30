@@ -4,7 +4,7 @@
 use super::{
     Error, StepHistory, StoredEnergy, TransientHistory, TransientRule, VoltageForest, bound::Mode,
 };
-use spicesharp::{Element, Mos1Model, Mos1Step, Mos2Model, Point};
+use spicesharp::{Element, Mos1Model, Mos1Step, Mos2Model, Mos3Model, Point};
 
 /// Keep the channel law with the device through temperature changes,
 /// intrinsic node expansion and integration of the five stored charges.
@@ -12,6 +12,7 @@ use spicesharp::{Element, Mos1Model, Mos1Step, Mos2Model, Point};
 pub enum MosModel {
     One(Mos1Model),
     Two(Mos2Model),
+    Three(Mos3Model),
 }
 
 impl MosModel {
@@ -19,6 +20,7 @@ impl MosModel {
         match self {
             Self::One(m) => m,
             Self::Two(m) => &mut m.common,
+            Self::Three(m) => &mut m.common,
         }
     }
 
@@ -26,6 +28,7 @@ impl MosModel {
         match self {
             Self::One(m) => Element::Mos1(gate, body, *m),
             Self::Two(m) => Element::Mos2(gate, body, *m),
+            Self::Three(m) => Element::Mos3(gate, body, *m),
         }
     }
 }
@@ -136,6 +139,7 @@ impl BoundMosfet {
             let held = match &self.model {
                 MosModel::One(m) => m.storage_voltages(previous.voltage)?,
                 MosModel::Two(m) => m.storage_voltages(previous.voltage)?,
+                MosModel::Three(m) => m.storage_voltages(previous.voltage)?,
             };
             for (i, ((p, n), voltage)) in pairs.into_iter().zip(held).enumerate() {
                 if let Some(value) = voltage
@@ -193,6 +197,7 @@ impl BoundMosfet {
             && !match &self.model {
                 MosModel::One(m) => m.storage_continuous(previous.voltage, voltage)?,
                 MosModel::Two(m) => m.storage_continuous(previous.voltage, voltage)?,
+                MosModel::Three(m) => m.storage_continuous(previous.voltage, voltage)?,
             }
         {
             return Err(self.charge_conflict());
@@ -201,6 +206,7 @@ impl BoundMosfet {
             let delta = match &self.model {
                 MosModel::One(m) => m.charge_changes(previous.voltage, voltage)?,
                 MosModel::Two(m) => m.charge_changes(previous.voltage, voltage)?,
+                MosModel::Three(m) => m.charge_changes(previous.voltage, voltage)?,
             };
             for (i, change) in delta.into_iter().enumerate() {
                 let key = index + i;
@@ -246,6 +252,7 @@ impl super::Circuit {
             let caps = match &fet.model {
                 MosModel::One(m) => m.storage_capacitances(*bias)?,
                 MosModel::Two(m) => m.storage_capacitances(*bias)?,
+                MosModel::Three(m) => m.storage_capacitances(*bias)?,
             };
             for (i, (p, n)) in fet.storage_nodes().into_iter().enumerate() {
                 if let Some(rate) = slopes.difference(p, n)? {

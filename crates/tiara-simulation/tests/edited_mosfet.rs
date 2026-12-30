@@ -39,7 +39,7 @@ fn malformed_decks_select_the_offending_physical_field() {
         ("M1 d g s b foo IC=1,2,", "NMOS", ","),
         ("M1 d g s b foo IC=1,2,3,4", "NMOS", ","),
         ("M1 d g s b foo IC=1,2,\n+ bogus", "NMOS", "bogus"),
-        ("M1 d g s b foo", "NMOS(LEVEL=3)", "3"),
+        ("M1 d g s b foo", "NMOS(LEVEL=4)", "4"),
         ("M1 d g s b foo", "NMOS(LAMBDA=-1m)", "-1m"),
         ("M1 d g s b foo", "NMOS(KP=3m\n+ kp=1m)", "kp"),
         ("M1 d g s b foo", "NMOS(PHI=0)", "0"),

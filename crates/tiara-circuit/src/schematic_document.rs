@@ -1045,6 +1045,10 @@ pub struct Document {
     /// changed native records before this source can be used for a save.
     #[serde(skip)]
     native_source: Option<Arc<[u8]>>,
+    /// Original wizard input, never a template for native writes. The editable
+    /// projection can diverge from this snapshot after placement.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) native_macro_archive: Option<crate::macro_interface::NativeArchive>,
     /// Stable editor IDs in native decode order. Native record numbers can
     /// change after a deletion or insertion without changing editor IDs.
     #[serde(skip)]
@@ -1281,6 +1285,7 @@ impl Document {
             && self.saved_curves == other.saved_curves
             && self.virtual_labels == other.virtual_labels
             && self.native_classes == other.native_classes
+            && self.native_macro_archive == other.native_macro_archive
             && self.native_analysis_records == other.native_analysis_records
             && self.draft_analysis_parameters == other.draft_analysis_parameters
             && self.wires == other.wires
@@ -1559,6 +1564,26 @@ impl Document {
     /// The native file this document was read from, when there is one.
     pub(crate) fn native_source(&self) -> Option<&[u8]> {
         self.native_source.as_deref()
+    }
+
+    pub(crate) fn archive_macro_source(&mut self) {
+        self.detach_native_metadata();
+        self.native_macro_archive = self
+            .native_source
+            .take()
+            .map(crate::macro_interface::NativeArchive);
+    }
+
+    fn detach_native_metadata(&mut self) {
+        // The complete source retains the native-only BOM and module fields.
+        // Keep structured package selections and never discard a fault here.
+        for part in &mut self.parts {
+            part.native_bom = None;
+            part.native_module = None;
+        }
+        for body in self.macro_bodies.values_mut() {
+            body.detach_native_metadata();
+        }
     }
 
     pub(crate) fn native_ids(&self) -> &[u32] {

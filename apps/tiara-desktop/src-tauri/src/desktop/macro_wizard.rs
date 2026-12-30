@@ -216,11 +216,13 @@ pub async fn browse_macro_source(
     let Some(file) = rfd::AsyncFileDialog::new()
         .set_title("Choose a macro source")
         .add_filter(
-            "Verilog and VHDL designs, SPICE models, ZIP archives and TIARA drafts",
+            "Verilog and VHDL designs, SPICE models, ZIP archives and schematics",
             &[
                 "v", "sv", "vhd", "vhdl", "lib", "mod", "cir", "sp", "spice", "sub", "zip", "tsm",
+                "tsc",
             ],
         )
+        .add_filter("Schematics", &["tsm", "tsc"])
         .add_filter("VHDL designs", &["vhd", "vhdl"])
         .add_filter("Verilog and SystemVerilog designs", &["v", "sv"])
         .pick_file()

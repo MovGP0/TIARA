@@ -307,6 +307,57 @@ fn legacy_ground_identity_bytes_do_not_become_caption_counts() {
 }
 
 #[test]
+fn native_macro_pin_pose_is_independent_of_caption_and_survives_edit()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::schematic_document::Rotation;
+    let mut data = vec![0; 13];
+    data[8] = 2;
+    super::replace_component_label(0x46, &mut data, "VCC")?;
+    let pose = data.len();
+    data.extend([1, 1, 1, 0, 0, 0, 0xa5, 0x7f]);
+    let mut records = record(0x23b, 0x46, &data);
+    records.extend(record(0x204, 0x46, &data));
+    records.extend(record(0x7111, 0x55, b"opaque"));
+    records.extend(record(0xff, 0, &[]));
+    let source = circuit(&records, true);
+    let mut sheet = Sheet::holding(decode(&source)?);
+    let pin = &sheet.document().parts()[0];
+    assert_eq!(pin.rotation, Rotation::ThreeQuarters);
+    assert!(pin.mirrored);
+    assert_eq!(pin.pin_places()[0].1, pin.at);
+    assert_eq!(sheet.document().macro_ports(), [(pin.id, "VCC".into())]);
+    assert_eq!(checked::encode(sheet.document())?.0, source);
+    sheet.select(pin.id, false);
+    sheet.rotate_selection(true);
+    sheet.mirror_selection();
+    let saved = decode_container(&checked::encode(sheet.document())?.0)?;
+    data[pose..pose + 2].copy_from_slice(&[0, 0]);
+    assert_eq!(saved.records[0].data, data);
+    assert_eq!(saved.records[1..], decode_container(&source)?.records[1..]);
+    Ok(())
+}
+
+#[test]
+fn native_macro_pin_rejects_unverified_ports_instead_of_omitting_them()
+-> Result<(), Box<dyn std::error::Error>> {
+    for (tag, x, pose) in [
+        (0x297, 0, [0, 0]),
+        (0x23b, 1, [1, 0]),
+        (0x23b, 0, [4, 0]),
+        (0x23b, 0, [0, 2]),
+    ] {
+        let mut data = vec![0; 13];
+        data[0] = x;
+        super::replace_component_label(0x46, &mut data, "Port")?;
+        data.extend(pose);
+        let mut records = record(tag, 0x46, &data);
+        records.extend(record(0xff, 0, &[]));
+        assert!(super::read_macro_source(&circuit(&records, false)).is_err());
+    }
+    Ok(())
+}
+
+#[test]
 fn native_basic_record_kinds_match_the_registered_component_classes() {
     for (tag, kind) in [
         (0x203, "GND"),

@@ -126,6 +126,17 @@ fn current_source() -> SymbolDrawing {
     )
 }
 
+fn macro_pin() -> SymbolDrawing {
+    drawing(
+        "MacroPin",
+        vec![
+            line(0, 0, 5, 0),
+            path(&[(5, 0), (9, -4), (13, 0), (9, 4), (5, 0)]),
+        ],
+        &[("1", 0, 0, Facing::Left)],
+    )
+}
+
 // The open tap in analog/tap.tsc spans the same five squares as a
 // vertical voltmeter. The caption end is the positive terminal.
 fn voltage_tap() -> SymbolDrawing {
@@ -286,6 +297,7 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
             ],
         )
     });
+    static MACRO_PIN: LazyLock<SymbolDrawing> = LazyLock::new(macro_pin);
     static TAP: LazyLock<SymbolDrawing> = LazyLock::new(voltage_tap);
     static SPEAKER: LazyLock<SymbolDrawing> = LazyLock::new(speaker);
     if let Some(symbol) = arithmetic(tag).or_else(|| digital(tag)) {
@@ -301,6 +313,7 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
         "IS" => &CURRENT,
         "GND" => &GROUND,
         "Output" => &OUTPUT,
+        "MacroPin" => &MACRO_PIN,
         "Voltmeter" => &METER,
         "Speaker" => &SPEAKER,
         "VoltageTap" => &TAP,

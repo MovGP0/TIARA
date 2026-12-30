@@ -10,7 +10,7 @@ use super::{NativeContainer, NativeRecord, encode_obss_string, header, stock};
 
 const SCHEMATIC_MACRO: u16 = 0x0108;
 const REVISION: u16 = 0x17;
-const MACRO_PIN: u16 = 0x023b;
+use crate::stock_components::MACRO_PIN_TAG as MACRO_PIN;
 const DDB_PIN: u32 = 100;
 const MAX_SHAPE_BYTES: usize = 16 * 1024 * 1024;
 

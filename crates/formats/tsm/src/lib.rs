@@ -89,6 +89,21 @@ pub fn decode(bytes: &[u8]) -> Result<Macro, Error> {
     Tsm.import(bytes)
 }
 
+/// Project a TSC into an editable draft with the original file attached.
+///
+/// The draft mapper keeps native write templates and analysis state separate.
+///
+/// # Errors
+/// Reports an invalid source or unsupported draft properties.
+pub fn from_tsc(bytes: &[u8]) -> Result<Macro, Error> {
+    let circuit = tiara_circuit::schematic_file::read_macro_source(bytes).map_err(Error::Io)?;
+    let record = mapper::Mapper.to_record(&Macro {
+        circuit,
+        ..Macro::default()
+    })?;
+    mapper::Mapper.to_model(&record)
+}
+
 /// Writes a macro, making the folder it goes in if it is not there.
 ///
 /// # Errors

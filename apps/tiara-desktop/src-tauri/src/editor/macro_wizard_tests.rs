@@ -249,6 +249,87 @@ fn stale_and_cancelled_wizards_cannot_write_or_place() -> Result<(), Box<dyn std
 }
 
 #[test]
+fn native_macro_pin_wizard_preserves_source_connections_and_nested_archive()
+-> Result<(), Box<dyn std::error::Error>> {
+    use tiara_circuit::{netlist, schematic_document::WireKind, schematic_file::Tsc};
+    use tiara_format_ports::ExportMapper;
+    use tiara_format_tsc::Record;
+
+    let mut sheet = Sheet::default();
+    let r = sheet.place("R", Point::new(4, 5));
+    sheet.set_value(r, "1k");
+    for (a, b) in [(2, 4), (9, 11)] {
+        sheet.draw_wire(Point::new(a, 5), Point::new(b, 5), WireKind::Wire);
+    }
+    let mut native = Tsc.to_record(sheet.document())?;
+    let end = native.records.pop().ok_or("end")?;
+    for (tag, x, direction, label) in [
+        (0x23b, 16, 2, "IN"),
+        (0x204, 32, 0, "BlockPin"),
+        (0x23b, 88, 0, "OUT"),
+    ] {
+        let mut data = vec![x, 0, 40, 0, 0, 0, 0, 0, 3, u8::try_from(label.len())?];
+        data.extend(label.as_bytes());
+        data.extend([direction, 0, 1, 0, 0, 0, 0xab, 0xcd]);
+        native.records.push(Record {
+            tag,
+            version: 0x42,
+            data,
+        });
+    }
+    native.records.push(Record {
+        tag: 0x7111,
+        version: 0x55,
+        data: b"uninterpreted symbol".to_vec(),
+    });
+    native.records.push(end);
+    let bytes = tiara_format_tsc::encode(&native)?;
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("Resistor.TSC");
+    let out = dir.path().join("Stage.tsm");
+    let parent = dir.path().join("Parent.tsm");
+    fs::write(&path, &bytes)?;
+    let mut editor = Editor::default();
+    let spec = begin(&mut editor, &path)?;
+    assert_eq!(spec.pins.len(), 2);
+    fs::write(&path, b"changed")?;
+    assert!(editor.save_wizard(&spec, &out).is_err());
+    assert!(!out.exists());
+    fs::write(&path, &bytes)?;
+    editor.save_wizard(&spec, &out)?;
+    assert_eq!(fs::read(&path)?, bytes);
+    fs::remove_file(path)?;
+    let saved = SavedMacro::read(&out)?;
+    let interface = saved.body.macro_interface().ok_or("mapping")?;
+    assert_eq!(interface.terminals, ["OUT", "IN"]);
+    assert_eq!(interface.pins, spec.pins);
+    let placed = editor.place_wizard(&spec.token, Point::new(1, 1))?;
+    editor.save(&parent)?;
+    let reopened = macro_file::read(&parent)?;
+    let body = reopened
+        .circuit
+        .macro_body(placed.parts[0].id)
+        .ok_or("body")?;
+    assert!(body.same_contents(&saved.body));
+    assert_eq!(body.native_macro_archive(), Some(bytes.as_slice()));
+    let nets = netlist::nets(body);
+    for (port, name) in body.macro_ports() {
+        assert_eq!(body.native_component_class(port), Some(0x23b));
+        let net = nets
+            .iter()
+            .find(|net| net.parts.contains(&port))
+            .ok_or("net")?;
+        let contact = if name == "IN" { "1" } else { "2" };
+        assert!(net.pins.contains(&(body.parts()[0].id, contact.to_owned())));
+    }
+    let mut json: serde_json::Value = serde_json::from_slice(&fs::read(parent)?)?;
+    assert_eq!(json["version"], 53);
+    json["version"] = 52.into();
+    assert!(macro_file::decode(&serde_json::to_vec(&json)?).is_err());
+    Ok(())
+}
+
+#[test]
 fn schematic_macro_uses_only_declared_ports_and_protects_source()
 -> Result<(), Box<dyn std::error::Error>> {
     let path = temp("source.tsm");

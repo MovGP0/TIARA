@@ -287,8 +287,13 @@ impl Loaded {
             .unwrap_or_default()
             .to_ascii_lowercase();
         let (choices, input) = match ext.as_str() {
-            "tsm" => {
-                let draft = macro_file::decode(bytes).map_err(|e| e.to_string())?;
+            "tsm" | "tsc" => {
+                let draft = if ext == "tsc" {
+                    macro_file::from_tsc(bytes)
+                } else {
+                    macro_file::decode(bytes)
+                }
+                .map_err(|e| e.to_string())?;
                 let name = if draft.name.trim().is_empty() {
                     path.file_stem()
                         .unwrap_or_default()
@@ -307,7 +312,7 @@ impl Loaded {
             }
             _ => {
                 return Err(
-                    "Choose a Verilog or VHDL design, SPICE library, SPICE deck, ZIP or TIARA schematic draft (.tsm)."
+                    "Choose a Verilog or VHDL design, SPICE library, SPICE deck, ZIP or schematic (.tsm or .tsc)."
                         .into(),
                 );
             }

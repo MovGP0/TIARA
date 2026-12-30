@@ -12,6 +12,9 @@ struct StockComponent {
 
 pub(crate) const JUMPER: u16 = 3;
 pub(crate) const JUMPER_TAG: u16 = 0x201 + JUMPER;
+pub(crate) const MACRO_PIN: u16 = 58;
+pub(crate) const MACRO_PIN_TAG: u16 = 0x201 + MACRO_PIN;
+pub(crate) const FLAGGED_MACRO_PIN_TAG: u16 = 0x0297;
 pub(crate) const VOLTAGE_PIN: u16 = 4;
 pub(crate) const VOLTMETER: u16 = 5;
 pub(crate) const VOLTMETER_TAG: u16 = 0x201 + VOLTMETER;
@@ -37,7 +40,7 @@ pub(crate) const NODESET_1_TAG: u16 = 0x201 + NODESET_1;
 pub(crate) const SPEAKER: u16 = 60;
 pub(crate) const IMPEDANCE_METER: u16 = 98;
 
-const STOCK: [StockComponent; 25] = [
+const STOCK: [StockComponent; 26] = [
     StockComponent {
         code: 2,
         kind: "GND",
@@ -47,6 +50,11 @@ const STOCK: [StockComponent; 25] = [
         code: JUMPER,
         kind: "Terminal",
         aliases: &["Jumper"],
+    },
+    StockComponent {
+        code: MACRO_PIN,
+        kind: "MacroPin",
+        aliases: &["Macro Pin"],
     },
     StockComponent {
         code: VOLTAGE_PIN,

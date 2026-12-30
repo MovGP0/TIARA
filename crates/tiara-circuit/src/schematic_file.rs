@@ -19,6 +19,7 @@ use tiara_format_tsc::{
 use tiara_obss::END_TAG as END_RECORD_TAG;
 
 use crate::schematic_document::{Document, Id, Note, Part, Point, Rotation, Sheet, Wire, WireKind};
+use crate::stock_components::{FLAGGED_MACRO_PIN_TAG, MACRO_PIN_TAG};
 
 #[path = "schematic_file_ac_transfer.rs"]
 mod ac_transfer;
@@ -421,6 +422,43 @@ pub fn read_bytes_with_symbols(
     symbols: &mut crate::symbol_library::SymbolLibrary,
 ) -> Result<Document, Error> {
     decode_with_symbols(source, Some(symbols))
+}
+
+/// Read a captured wizard source. The draft mapper keeps an inert copy of
+/// the entire input, including records that have no editable representation.
+///
+/// # Errors
+/// Refuses undecodable circuits and ambiguous native terminal layouts.
+pub fn read_macro_source(source: &[u8]) -> Result<Document, String> {
+    let container = decode_container(source).map_err(|why| why.to_string())?;
+    for record in &container.records {
+        // FUN_019a39e0 creates a different class for DDB flag 4. Never omit
+        // one of these terminals or silently turn it into a scalar port.
+        if record.tag == FLAGGED_MACRO_PIN_TAG {
+            return Err(
+                "This circuit contains a flagged Macro Pin (0x0297) that TIARA cannot map.".into(),
+            );
+        }
+        if record.tag == MACRO_PIN_TAG
+            && (!native_point_on_grid(&record.data, 0)
+                || !component_label(record.version, &record.data).is_some_and(|(label, end)| {
+                    !label.contains(char::REPLACEMENT_CHARACTER)
+                        && has_component_body_pose(record.tag, record.version, &record.data[end..])
+                }))
+        {
+            return Err(
+                "A native Macro Pin has an unsupported label, position or orientation.".into(),
+            );
+        }
+    }
+    let mut document = project_container(
+        &container,
+        source,
+        Some(&mut crate::symbol_library::SymbolLibrary::default()),
+    )
+    .map_err(|why| why.to_string())?;
+    document.archive_macro_source();
+    Ok(document)
 }
 
 /// Checks the saved TSC mode and circuit parameters for a single DC operating point.
@@ -867,6 +905,11 @@ fn load_component_record(
     let pins = symbols
         .as_deref_mut()
         .and_then(|library| library.native_drawing(record.tag))
+        .or_else(|| {
+            (record.tag == MACRO_PIN_TAG)
+                .then(|| crate::symbol_library::native_fallback(record.tag).cloned())
+                .flatten()
+        })
         .map_or_else(Vec::new, |drawing| drawing.pins);
     sheet.load_native_identity(id, record.tag, pins, native_point_on_grid(&record.data, 0));
     if let Some(module) =
@@ -1008,6 +1051,9 @@ fn component_body_pose(tag: u16, version: u16, body: &[u8]) -> Option<(u8, bool)
 }
 
 fn has_component_body_pose(tag: u16, version: u16, body: &[u8]) -> bool {
+    if tag == MACRO_PIN_TAG {
+        return matches!(body, [0..=3, 0..=1, ..]);
+    }
     // The 7408 caption has the same direction in TC-01030600 and
     // TC-01030700. The gate bodies point in opposite directions.
     if digital::has_gate_header(tag, version)

@@ -268,7 +268,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
         </button>
       </div>;
     }
-    if (!source) { return <p className="macro-wizard-note">Browse for a VHDL design (.vhd or .vhdl), Verilog module (.v), SystemVerilog module in the Verilog subset (.sv), SPICE model, ZIP or TIARA draft (.tsm).
+    if (!source) { return <p className="macro-wizard-note">Browse for a schematic with named Macro Pins (.tsc or .tsm), a VHDL design (.vhd or .vhdl), Verilog module (.v), SystemVerilog module in the Verilog subset (.sv), SPICE model or ZIP.
       You can also use the current circuit with named Macro Pins or block terminals, or download a SPICE model.</p>; }
     return <>
       {!!source.members?.length && <label className="macro-wizard-stack">File in ZIP
@@ -303,6 +303,7 @@ export function MacroWizard({ onSource, onShapes, onPreview, onFinish, onCancel 
           <input type="checkbox" checked={embedded} disabled={source.schematic || source.mustEmbed || !source.canEmbed}
             aria-describedby={`${id}-embed`} onChange={(event) => setEmbed(event.target.checked)} />Embed source in the document</label>
         <p id={`${id}-embed`} className="macro-wizard-hint">{source.current ? "The macro includes a copy of this sheet, including unsaved edits."
+          : source.schematic && /\.tsc$/i.test(source.file) ? "TIARA saves the editable circuit and a copy of the original TSC file. Ordinary jumpers stay inside the macro."
           : source.schematic ? "Schematic macros are always embedded."
           : hdl ? `TIARA saves a copy of the ${hdlNames[hdl]} code in the macro. Use Edit Macro Properties to change a placed instance.`
           : source.mustEmbed ? "TIARA embeds the selected SPICE file. You can use this macro offline without the original download or ZIP."

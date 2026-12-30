@@ -5,7 +5,7 @@ import { mockTauri } from "./fixtures/tauri";
 
 type Call = { command: string; args: { spec?: MacroSpec; owner?: string; token?: string } };
 
-async function openWizard(page: Page, mode: "normal" | "missing" | "retry" = "normal")
+async function openWizard(page: Page, mode: "normal" | "missing" | "retry" | "tsc" = "normal")
 {
   await mockTauri(page, ({ empty, mode }) =>
   {
@@ -44,6 +44,10 @@ async function openWizard(page: Page, mode: "normal" | "missing" | "retry" = "no
             if (mode === "missing") { throw new Error("The draft has no Macro Pin components."); }
             return source;
           case "browse_macro_source":
+            if (mode === "tsc") {
+              return { ...source, token: "disk", file: "Divider.TSC", current: false,
+                choices: [{ ...source.choices[0], name: "Divider", terminals: ["OUT", "IN", "REF"] }] };
+            }
             if (mode === "normal" && count === 1) { return null; }
             if (mode === "normal" && count === 2) { throw new Error("Invalid draft."); }
             return { ...source, token: "disk", file: "Other.tsm", current: false,
@@ -67,7 +71,12 @@ async function openWizard(page: Page, mode: "normal" | "missing" | "retry" = "no
   await page.getByRole("menuitem", { name: "Tools", exact: true }).click();
   await page.locator('[data-command-id="mnMacroManager"]').click();
   const wizard = page.getByRole("dialog", { name: "New Macro Wizard" });
-  await wizard.getByRole("button", { name: "Use current circuit" }).click();
+  if (mode === "tsc") {
+    await expect(wizard).toContainText(".tsc");
+    await wizard.getByRole("button", { name: "Browse…" }).click();
+  } else {
+    await wizard.getByRole("button", { name: "Use current circuit" }).click();
+  }
   return wizard;
 }
 
@@ -76,6 +85,26 @@ function calls(page: Page, command: string)
   return page.evaluate(name => (window as unknown as { wizardCalls: Call[] }).wizardCalls
     .filter(call => call.command === name).map(call => call.args), command);
 }
+
+test("native TSC schematics embed the original file and expose just the advertised terminals", async ({ page }) =>
+{
+  const wizard = await openWizard(page, "tsc");
+  await expect(wizard.getByLabel("Source file")).toHaveText("Divider.TSC");
+  await expect(wizard).toContainText("Terminals: OUT, IN, REF");
+  await expect(wizard).toContainText("copy of the original TSC");
+  await expect(wizard.getByLabel("Embed source")).toBeChecked();
+  await expect(wizard.getByLabel("Embed source")).toBeDisabled();
+  await expect(wizard.getByLabel("Source excerpt")).toHaveCount(0);
+  if (process.env.TIARA_WIZARD_SCREENSHOTS) {
+    await wizard.screenshot({ path: process.env.TIARA_WIZARD_SCREENSHOTS + "/native-macro.png" });
+  }
+  const next = wizard.getByRole("button", { name: "Next", exact: true });
+  await next.click();
+  await next.click();
+  await expect(wizard.getByLabel(/^Pin \d+ terminal$/)).toHaveCount(3);
+  await wizard.getByRole("button", { name: "Save and place…" }).click();
+  await expect.poll(() => calls(page, "save_new_macro")).toMatchObject([{ spec: { name: "Divider", embed: true } }]);
+});
 
 test("the selected library, current sheet and manual pin mapping survive Back and canceled choices", async ({ page }) =>
 {

@@ -398,16 +398,20 @@ fn iec_transistor_references_apply_only_to_reviewed_parts() -> Result<(), String
         let Asset::Symbol(symbol) = &item.asset else {
             return Err(name.to_owned());
         };
-        assert_eq!(symbol.field("Reference"), "T", "{name}");
+        assert_eq!(
+            symbol.field("Reference"),
+            if name == "LSK389A_SOIC_8L" { "IC" } else { "T" },
+            "{name}"
+        );
         let expected = match name {
             "SFH350" => "TFD",
-            "CPH6904-TL-E" => "TFA",
+            "CPH6904-TL-E" | "LSK389A_SOIC_8L" | "BF998" | "MAT03" => "TFA",
             _ => "QAC",
         };
         assert_eq!(iec_prefix(symbol), Some(expected), "{name}");
         count += 1;
     }
-    assert_eq!(count, 120);
+    assert_eq!(count, 134);
     for name in [
         "IRF7451",
         "IXYN100N120C3H1",
@@ -424,19 +428,29 @@ fn iec_transistor_references_apply_only_to_reviewed_parts() -> Result<(), String
         "SI7234DP",
         "FDPC8011S",
         "2N7002BKS",
+        "BF998",
+        "LSK389A_SOIC_8L",
+        "MAT03",
+        "STL60N32N3LL",
+        "ZXGD3006E6",
         "SFH350",
     ] {
         let mut editor = crate::Editor::default();
         let item = super::cern::find(&items, name)?;
         let iec = match name {
             "SFH350" => "TFD1",
-            "CPH6904-TL-E" => "TFA1",
+            "CPH6904-TL-E" | "LSK389A_SOIC_8L" | "BF998" | "MAT03" => "TFA1",
             _ => "QAC1",
         };
-        for (x, style, reference) in [(0, 1, "T1"), (60, 2, iec), (120, 1, "T2")] {
+        let (first, next) = if name == "LSK389A_SOIC_8L" {
+            ("IC1", "IC2")
+        } else {
+            ("T1", "T2")
+        };
+        for (x, style, reference) in [(0, 1, first), (60, 2, iec), (120, 1, next)] {
             let placed = editor.place_model(&placement(item, 1, style)?, Point::new(x, 10))?;
             assert_eq!(
-                placed.parts.last().ok_or("missing power switch")?.label,
+                placed.parts.last().ok_or("missing transistor")?.label,
                 reference
             );
         }
@@ -449,6 +463,11 @@ fn iec_transistor_references_apply_only_to_reviewed_parts() -> Result<(), String
         "N-SIPMOS-D DM 1G 2D 3S 4D",
         "N-SIPMOS-D DM 1G 2S 3D",
         "CPC3981Z",
+        "3N163",
+        "3N163 [alt]",
+        "HFA3096BZ",
+        "HFA3127RZ",
+        "2N3810",
     ] {
         let item = super::cern::find(&items, name)?;
         let Asset::Symbol(symbol) = &item.asset else {

@@ -44,6 +44,7 @@ pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
         "J" | "J?" if name.starts_with("Conn_") || name.starts_with("Connector ") => Some("X"),
         "J" | "J?" => CONNECTORS.get(name).copied(),
         "U" | "U?" => DEVICES.get(name).copied(),
+        "IC" | "IC?" if name == "LSK389A_SOIC_8L" => TRANSISTORS.get(name).copied(),
         "T" | "T?" => TRANSISTORS.get(name).copied(),
         "D" | "D?" => DIODES.get(name).copied(),
         _ => None,

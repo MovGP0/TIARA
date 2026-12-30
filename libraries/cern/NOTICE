@@ -178,4 +178,7 @@ On 2026-12-30 TIARA incorporated AA52, AA52F, AA53 and LBA716 from
 CERN revision 4fd4d5fefcf9755c4177e229bacf3c075b883a66. Both views
 show the semiconductor stages. AA52 and AA52F support 350 mA continuous
 load. LBA716 has independent normally closed and normally open channels.
+On 2026-12-30 TIARA added DIN EN 60617 views for CN024DXX, HCPL-7720,
+MID400, RV1S9060A and TLP3910. MID400 and RV1S9060A have active-low
+outputs. The CN024D05 drawing is a functional DC switching equivalent.
 See ../README.md for the source revision and attribution.

@@ -8770,7 +8770,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.sensata.com/sites/default/files/a/sensata-cn-series-plug-in-pcb-mount-ssr-datasheet.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8779,7 +8779,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "24VDC Solid State Relay"
+		(property "Description" "Sensata Crydom CN024D05 polarized DC solid-state relay, 3 to 12 V DC input, 0 to 24 V DC output, 3.5 A, A1 and 13 positive"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8788,7 +8788,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "CN024DXX_1_0"
+		(symbol "CN024DXX_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 1.524 -2.54)
@@ -9078,6 +9078,107 @@
 					)
 				)
 			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 5.08)
+				(name "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -7.62 180)
+				(length 5.08)
+				(name "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "CN024DXX_1_2"
+			(rectangle (start 0 0) (end 10.16 -10.16) (stroke (width 0.254) (type solid)) (fill (type background)))
+			(polyline (pts (xy 0 -2.54) (xy 1.81 -2.54) (xy 1.81 -7.62) (xy 0 -7.62)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 1.22 -4.49) (xy 2.4 -4.49) (xy 1.81 -5.67) (xy 1.22 -4.49)) (stroke (width 0.135) (type solid)) (fill (type none)))
+			(polyline (pts (xy 1.22 -5.67) (xy 2.4 -5.67)) (stroke (width 0.15) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.74 -4.63) (xy 4.2 -4.63)) (stroke (width 0.13) (type solid)) (fill (type none)))
+			(polyline (pts (xy 4.52 -4.63) (xy 3.88 -4.7964) (xy 3.88 -4.4636) (xy 4.52 -4.63)) (stroke (width 0.065) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 2.74 -5.53) (xy 4.2 -5.53)) (stroke (width 0.13) (type solid)) (fill (type none)))
+			(polyline (pts (xy 4.52 -5.53) (xy 3.88 -5.6964) (xy 3.88 -5.3636) (xy 4.52 -5.53)) (stroke (width 0.065) (type solid)) (fill (type outline)))
+			(text "+" (at 1.01 -1.43 0) (effects (font (size 0.9 0.9))))
+			(text "-" (at 1.01 -8.7 0) (effects (font (size 0.9 0.9))))
+			(text "+" (at 9.12 -1.43 0) (effects (font (size 0.9 0.9))))
+			(text "-" (at 9.12 -8.7 0) (effects (font (size 0.9 0.9))))
+			(polyline (pts (xy 4.92 -3.8) (xy 4.92 -6.36)) (stroke (width 0.22) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.36 -3.7) (xy 5.36 -4.42)) (stroke (width 0.24) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.36 -4.72) (xy 5.36 -5.44)) (stroke (width 0.24) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.36 -5.74) (xy 5.36 -6.46)) (stroke (width 0.24) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.36 -4.06) (xy 6.81 -4.06) (xy 6.81 -2.54) (xy 10.16 -2.54)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.36 -6.1) (xy 6.81 -6.1) (xy 6.81 -7.62) (xy 10.16 -7.62)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 6.81 -6.1) (xy 6.81 -5.08)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 6.81 -5.08) (xy 5.71 -5.08)) (stroke (width 0.13) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.36 -5.08) (xy 6.06 -4.898) (xy 6.06 -5.262) (xy 5.36 -5.08)) (stroke (width 0.065) (type solid)) (fill (type outline)))
+			(circle (center 6.81 -6.1) (radius 0.18) (stroke (width 0.05) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 8.27 -2.54) (xy 8.27 -7.62)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.68 -5.67) (xy 8.86 -5.67) (xy 8.27 -4.49) (xy 7.68 -5.67)) (stroke (width 0.135) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.68 -4.49) (xy 8.86 -4.49)) (stroke (width 0.15) (type solid)) (fill (type none)))
+			(circle (center 8.27 -2.54) (radius 0.18) (stroke (width 0.05) (type solid)) (fill (type outline)))
+			(circle (center 8.27 -7.62) (radius 0.18) (stroke (width 0.05) (type solid)) (fill (type outline)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -10876,7 +10977,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://docs.broadcom.com/doc/AV02-0876EN"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10885,7 +10986,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "40ns Propagation Delay, CMOS Optocoupler"
+		(property "Description" "Broadcom HCPL-7720-000E non-inverting CMOS optocoupler, 25 MBd, 40 ns propagation delay, DIP-8, leave pins 3 and 7 open"
 			(at 0 0 0)
 			(effects
 				(font
@@ -10894,7 +10995,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "HCPL-7720_1_0"
+		(symbol "HCPL-7720_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 3.81 -2.54) (xy 3.81 -4.318)
@@ -10909,7 +11010,7 @@
 			)
 			(polyline
 				(pts
-					(xy 0 -5.08) (xy 0.762 -5.08)
+					(xy 0 -5.08) (xy 0.61 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -10920,14 +11021,14 @@
 				)
 			)
 			(circle
-				(center 1.016 -5.08)
-				(radius 0.254)
+				(center 0.94 -5.08)
+				(radius 0.33)
 				(stroke
 					(width 0)
 					(type solid)
 				)
 				(fill
-					(type outline)
+					(type none)
 				)
 			)
 			(circle
@@ -11520,6 +11621,187 @@
 					)
 				)
 			)
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VDD1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "VI"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "GND1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "VDD2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 20.32 -5.08 180)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "VO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "GND2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "HCPL-7720_1_2"
+			(rectangle (start 0 0) (end 15.24 -15.24) (stroke (width 0.254) (type solid)) (fill (type background)))
+			(text "VDD1" (at 2.15 -1.37 0) (effects (font (size 0.96 0.96))))
+			(text "GND1" (at 2.15 -13.83 0) (effects (font (size 0.96 0.96))))
+			(polyline (pts (xy 0 -2.54) (xy 2.72 -2.54) (xy 2.72 -3.78)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.72 -6.44) (xy 2.72 -12.7)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(circle (center 2.72 -12.7) (radius 0.18) (stroke (width 0.05) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 0 -5.08) (xy 1.72 -5.08)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(rectangle (start 1.72 -3.78) (end 3.73 -6.44) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "1" (at 2.725 -5.11 0) (effects (font (size 0.9 0.9))))
+			(polyline (pts (xy 4.45 -5.08) (xy 4.98 -5.08) (xy 4.98 -12.7) (xy 0 -12.7)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(circle (center 4.09 -5.08) (radius 0.36) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 4.32 -6.96) (xy 5.64 -6.96) (xy 4.98 -8.28) (xy 4.32 -6.96)) (stroke (width 0.135) (type solid)) (fill (type none)))
+			(polyline (pts (xy 4.32 -8.28) (xy 5.64 -8.28)) (stroke (width 0.15) (type solid)) (fill (type none)))
+			(polyline (pts (xy 6.12 -7.14) (xy 7.5 -7.14)) (stroke (width 0.13) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.81 -7.14) (xy 7.19 -7.3012) (xy 7.19 -6.9788) (xy 7.81 -7.14)) (stroke (width 0.065) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 6.12 -8.1) (xy 7.5 -8.1)) (stroke (width 0.13) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.81 -8.1) (xy 7.19 -8.2612) (xy 7.19 -7.9388) (xy 7.81 -8.1)) (stroke (width 0.065) (type solid)) (fill (type outline)))
+			(text "VDD2" (at 13.21 -1.4 0) (effects (font (size 0.96 0.96))))
+			(text "GND2" (at 13.21 -13.86 0) (effects (font (size 0.96 0.96))))
+			(polyline (pts (xy 8.08 -3.38) (xy 8.08 -12.7)) (stroke (width 0.11) (type dash)) (fill (type none)))
+			(polyline (pts (xy 8.08 -12.7) (xy 15.24 -12.7)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 15.24 -2.54) (xy 12.16 -2.54) (xy 12.16 -5.82)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 12.16 -9.42) (xy 12.16 -12.7)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(circle (center 12.16 -12.7) (radius 0.18) (stroke (width 0.05) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 9.19 -5.26) (xy 9.19 -12.7)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 8.53 -8.28) (xy 9.85 -8.28) (xy 9.19 -6.96) (xy 8.53 -8.28)) (stroke (width 0.135) (type solid)) (fill (type none)))
+			(polyline (pts (xy 8.53 -6.96) (xy 9.85 -6.96)) (stroke (width 0.15) (type solid)) (fill (type none)))
+			(circle (center 9.19 -12.7) (radius 0.18) (stroke (width 0.05) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 9.19 -5.26) (xy 10.37 -5.26) (xy 10.37 -7.62) (xy 10.74 -7.62)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(rectangle (start 10.74 -5.82) (end 13.58 -9.42) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "1" (at 12.16 -7.62 0) (effects (font (size 1 1))))
+			(circle (center 13.94 -7.62) (radius 0.36) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 14.3 -7.62) (xy 15.24 -7.62)) (stroke (width 0.14) (type solid)) (fill (type none)))
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -15158,7 +15440,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/mid400-d.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -15167,7 +15449,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "AC Line Monitor Logic-Out Device"
+		(property "Description" "onsemi MID400 AC line monitor, antiparallel LEDs, active-low open-collector output, AUX timing and sensitivity adjustment, DIP-8, EOL"
 			(at 0 0 0)
 			(effects
 				(font
@@ -15176,7 +15458,11 @@
 				(hide yes)
 			)
 		)
-		(symbol "MID400_1_0"
+		(property "ki_keywords" "AC line monitor optocoupler EOL"
+			(at 0 0 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(symbol "MID400_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 4.064 -2.54)
@@ -15736,7 +16022,184 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin open_collector inverted
+				(at 20.32 -10.16 180)
+				(length 5.08)
+				(name "VO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MID400_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.254) (type solid)) (fill (type background)))
+			(polyline (pts (xy 0 -2.54) (xy 4.37 -2.54) (xy 4.37 -10.16) (xy 0 -10.16)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.3 -2.54) (xy 2.3 -10.16)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(circle (center 2.3 -2.54) (radius 0.18) (stroke (width 0.05) (type solid)) (fill (type outline)))
+			(circle (center 2.3 -10.16) (radius 0.18) (stroke (width 0.05) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 1.64 -7.01) (xy 2.96 -7.01) (xy 2.3 -5.69) (xy 1.64 -7.01)) (stroke (width 0.135) (type solid)) (fill (type none)))
+			(polyline (pts (xy 1.64 -5.69) (xy 2.96 -5.69)) (stroke (width 0.15) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.71 -5.69) (xy 5.03 -5.69) (xy 4.37 -7.01) (xy 3.71 -5.69)) (stroke (width 0.135) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.71 -7.01) (xy 5.03 -7.01)) (stroke (width 0.15) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.58 -5.87) (xy 7.33 -5.87)) (stroke (width 0.13) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.64 -5.87) (xy 7.02 -6.0312) (xy 7.02 -5.7088) (xy 7.64 -5.87)) (stroke (width 0.065) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 5.58 -6.83) (xy 7.33 -6.83)) (stroke (width 0.13) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.64 -6.83) (xy 7.02 -6.9912) (xy 7.02 -6.6688) (xy 7.64 -6.83)) (stroke (width 0.065) (type solid)) (fill (type outline)))
+			(text "NC" (at 0.96 -5.08 0) (effects (font (size 0.75 0.75))))
+			(text "NC" (at 0.96 -12.7 0) (effects (font (size 0.75 0.75))))
+			(polyline (pts (xy 8.83 -2.54) (xy 8.83 -9.52)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 8.17 -6.69) (xy 9.49 -6.69) (xy 8.83 -5.37) (xy 8.17 -6.69)) (stroke (width 0.135) (type solid)) (fill (type none)))
+			(polyline (pts (xy 8.17 -5.37) (xy 9.49 -5.37)) (stroke (width 0.15) (type solid)) (fill (type none)))
+			(polyline (pts (xy 15.24 -2.54) (xy 8.83 -2.54)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 8.83 -9.52) (xy 8.83 -10.16) (xy 10.07 -10.16)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 8.83 -8.62) (xy 9.63 -8.62) (xy 9.63 -7.62) (xy 15.24 -7.62)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(circle (center 8.83 -8.62) (radius 0.18) (stroke (width 0.05) (type solid)) (fill (type outline)))
+			(rectangle (start 10.07 -9.03) (end 12.55 -11.31) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "1" (at 11.31 -10.17 0) (effects (font (size 0.96 0.96))))
+			(polyline (pts (xy 12.55 -10.16) (xy 15.24 -10.16)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 13.95 -10.97) (xy 13.4 -11.52) (xy 13.95 -12.07) (xy 14.5 -11.52) (xy 13.95 -10.97)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 13.4 -12.07) (xy 14.5 -12.07)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 11.31 -11.31) (xy 11.31 -15.24) (xy 15.24 -15.24)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(text "VCC" (at 13.14 -1.49 0) (effects (font (size 0.96 0.96))))
+			(text "AUX" (at 13.14 -6.53 0) (effects (font (size 0.96 0.96))))
+			(text "GND" (at 13.14 -16.33 0) (effects (font (size 0.96 0.96))))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VIN1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "N/C"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "VIN2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "N/C"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "AUX"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
 				(at 20.32 -10.16 180)
 				(length 5.08)
 				(name "VO"
@@ -83343,7 +83806,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/rv1s9060a-data-sheet-0?r=508141"
 			(at 0 0 0)
 			(effects
 				(font
@@ -83352,7 +83815,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Photocoupler, High CMR, 15Mbps CMOS Output, Low Forward-Current 3.3V/5V Operation"
+		(property "Description" "Renesas RV1S9060A high-speed optocoupler, 15 Mbps, active-low CMOS output, 2.7 to 5.5 V supply, LSO5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -83361,7 +83824,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "RV1S9060A_1_0"
+		(symbol "RV1S9060A_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 2.54 -2.54)
@@ -83897,7 +84360,122 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "Vo"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "RV1S9060A_1_2"
+			(rectangle (start 0 0) (end 15.24 -15.24) (stroke (width 0.254) (type solid)) (fill (type background)))
+			(polyline (pts (xy 0 -2.54) (xy 3.16 -2.54) (xy 3.16 -12.7) (xy 0 -12.7)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.47 -6.93) (xy 3.85 -6.93) (xy 3.16 -8.31) (xy 2.47 -6.93)) (stroke (width 0.135) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.47 -8.31) (xy 3.85 -8.31)) (stroke (width 0.15) (type solid)) (fill (type none)))
+			(polyline (pts (xy 4.19 -7.17) (xy 6.71 -7.17)) (stroke (width 0.13) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.03 -7.17) (xy 6.39 -7.3364) (xy 6.39 -7.0036) (xy 7.03 -7.17)) (stroke (width 0.065) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 4.19 -8.07) (xy 6.71 -8.07)) (stroke (width 0.13) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.03 -8.07) (xy 6.39 -8.2364) (xy 6.39 -7.9036) (xy 7.03 -8.07)) (stroke (width 0.065) (type solid)) (fill (type outline)))
+			(text "VDD" (at 13.11 -1.4 0) (effects (font (size 0.96 0.96))))
+			(text "GND" (at 13.11 -13.86 0) (effects (font (size 0.96 0.96))))
+			(polyline (pts (xy 7.31 -3.38) (xy 7.31 -12.7)) (stroke (width 0.11) (type dash)) (fill (type none)))
+			(polyline (pts (xy 7.31 -12.7) (xy 15.24 -12.7)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 15.24 -2.54) (xy 12.16 -2.54) (xy 12.16 -5.82)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 12.16 -9.42) (xy 12.16 -12.7)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(circle (center 12.16 -12.7) (radius 0.18) (stroke (width 0.05) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 8.42 -5.26) (xy 8.42 -12.7)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.76 -8.28) (xy 9.08 -8.28) (xy 8.42 -6.96) (xy 7.76 -8.28)) (stroke (width 0.135) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.76 -6.96) (xy 9.08 -6.96)) (stroke (width 0.15) (type solid)) (fill (type none)))
+			(circle (center 8.42 -12.7) (radius 0.18) (stroke (width 0.05) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 8.42 -5.26) (xy 10.37 -5.26) (xy 10.37 -7.62) (xy 10.74 -7.62)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(rectangle (start 10.74 -5.82) (end 13.58 -9.42) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "1" (at 12.16 -7.62 0) (effects (font (size 1 1))))
+			(polyline (pts (xy 13.58 -7.62) (xy 15.24 -7.62)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
 				(at 20.32 -7.62 180)
 				(length 5.08)
 				(name "Vo"
@@ -84619,7 +85197,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://toshiba.semicon-storage.com/info/TLP3910_datasheet_en_20220111.pdf?did=70690&prodName=TLP3910"
 			(at 0 0 0)
 			(effects
 				(font
@@ -84628,7 +85206,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Toshiba TLP3910 photovoltaic coupler, two series input LEDs, single isolated output"
+		(property "Description" "Toshiba TLP3910 single-channel photovoltaic coupler, two series input LEDs, common output cathodes on 4 and 5, pin 2 must stay open, SO6L"
 			(at 0 0 0)
 			(effects
 				(font
@@ -84646,7 +85224,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "TLP3910_1_0"
+		(symbol "TLP3910_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 2.54 -2.54)
@@ -85115,6 +85693,148 @@
 					)
 				)
 			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TLP3910_1_2"
+			(rectangle (start 0 0) (end 15.24 -15.24) (stroke (width 0.254) (type solid)) (fill (type background)))
+			(polyline (pts (xy 0 -2.54) (xy 3.1 -2.54) (xy 3.1 -12.7) (xy 0 -12.7)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 15.24 -2.54) (xy 8.65 -2.54) (xy 8.65 -12.7) (xy 15.24 -12.7)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.44 -4.42) (xy 3.76 -4.42) (xy 3.1 -5.74) (xy 2.44 -4.42)) (stroke (width 0.135) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.44 -5.74) (xy 3.76 -5.74)) (stroke (width 0.15) (type solid)) (fill (type none)))
+			(polyline (pts (xy 4.47 -4.6) (xy 6.92 -4.6)) (stroke (width 0.13) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.23 -4.6) (xy 6.61 -4.7612) (xy 6.61 -4.4388) (xy 7.23 -4.6)) (stroke (width 0.065) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 4.47 -5.56) (xy 6.92 -5.56)) (stroke (width 0.13) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.23 -5.56) (xy 6.61 -5.7212) (xy 6.61 -5.3988) (xy 7.23 -5.56)) (stroke (width 0.065) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 7.99 -4.42) (xy 9.31 -4.42) (xy 8.65 -5.74) (xy 7.99 -4.42)) (stroke (width 0.135) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.99 -5.74) (xy 9.31 -5.74)) (stroke (width 0.15) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.44 -9.5) (xy 3.76 -9.5) (xy 3.1 -10.82) (xy 2.44 -9.5)) (stroke (width 0.135) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.44 -10.82) (xy 3.76 -10.82)) (stroke (width 0.15) (type solid)) (fill (type none)))
+			(polyline (pts (xy 4.47 -9.68) (xy 6.92 -9.68)) (stroke (width 0.13) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.23 -9.68) (xy 6.61 -9.8412) (xy 6.61 -9.5188) (xy 7.23 -9.68)) (stroke (width 0.065) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 4.47 -10.64) (xy 6.92 -10.64)) (stroke (width 0.13) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.23 -10.64) (xy 6.61 -10.8012) (xy 6.61 -10.4788) (xy 7.23 -10.64)) (stroke (width 0.065) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 7.99 -9.5) (xy 9.31 -9.5) (xy 8.65 -10.82) (xy 7.99 -9.5)) (stroke (width 0.135) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.99 -10.82) (xy 9.31 -10.82)) (stroke (width 0.15) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -7.62) (xy 3.1 -7.62)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(circle (center 3.1 -7.62) (radius 0.18) (stroke (width 0.05) (type solid)) (fill (type outline)))
+			(text "DNC" (at 1.25 -6.65 0) (effects (font (size 0.72 0.72))))
+			(rectangle (start 10.24 -5.11) (end 12.98 -10.13) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "CTRL" (at 11.61 -7.62 0) (effects (font (size 0.62 0.62))))
+			(polyline (pts (xy 11.61 -2.54) (xy 11.61 -5.11)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(polyline (pts (xy 11.61 -10.13) (xy 11.61 -12.7)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(circle (center 11.61 -2.54) (radius 0.18) (stroke (width 0.05) (type solid)) (fill (type outline)))
+			(circle (center 11.61 -12.7) (radius 0.18) (stroke (width 0.05) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 15.24 -7.62) (xy 13.91 -7.62) (xy 13.91 -12.7)) (stroke (width 0.14) (type solid)) (fill (type none)))
+			(circle (center 13.91 -12.7) (radius 0.18) (stroke (width 0.05) (type solid)) (fill (type outline)))
+			(text "+" (at 14.03 -1.41 0) (effects (font (size 0.96 0.96))))
+			(text "-" (at 14.03 -13.85 0) (effects (font (size 0.96 0.96))))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)

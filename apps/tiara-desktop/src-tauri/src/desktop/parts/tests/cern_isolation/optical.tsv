@@ -4,13 +4,16 @@ AA53	1	1:A 2:K 3:NC:no_connect 4:D2 6:D1
 ACPL-M484	1	1:A 3:K 4:GND:power_in 5:VO:output 6:VCC:power_in
 AFBR-3905XXRZ	1	1:A 2:K 3:NF 4:NF 5:NF 6:VCC:power_in 7:GND:power_in 8:DATA_OUT:output:inverted
 AFBR-FS50B00	1	1:GND:power_in 2:GND:power_in 3:RX+:output 4:RX-:output 5:GND:power_in 6:VDDRX:power_in 7:GND:power_in 8:GND:power_in 9:SD:output 10:IMON:output 11:NC:no_connect 12:TXEN:input 13:NC:no_connect 14:GND:power_in 15:GND:power_in 16:NC:no_connect 17:GND:power_in 18:TX-:input 19:TX+:input 20:GND:power_in 21:GND:power_in 22:GND:power_in 23:FILT:bidirectional 24:VDDTX:power_in 25:RXEN:input 26:NC:no_connect 27:VDD15 28:GND:power_in 29:EP_GND:power_in
+CN024DXX	1	A1:A1:input A2:A2:input 13:13 14:14
 HCPL-315J	1	1:NC:no_connect 2:A 3:K 14:VEE:power_in 15:VO:output 16:VCC:power_in
 HCPL-315J	2	6:A 7:K 8:NC:no_connect 9:VEE:power_in 10:VO:output 11:VCC:power_in
+HCPL-7720	1	1:VDD1:power_in 2:VI:input 4:GND1:power_in 5:GND2:power_in 6:VO:output 8:VDD2:power_in
 HCPL-7840	1	1:VDD1:power_in 2:VIN+:input 3:VIN-:input 4:GND1:power_in 5:GND2:power_in 6:VOUT-:output 7:VOUT+:output 8:VDD2:power_in
 LBA716	1	1:A1 2:K1 3:A2 4:K2 5:OUT2B 6:OUT2A 7:OUT1B 8:OUT1A
 Logic Gate Optocoupler Type1	1	1:NC:no_connect 2:A 3:K 4:NC:no_connect 5:GND:power_in 6:NC:no_connect 7:VO:output 8:VCC:power_in
 Logic Gate Optocoupler Type2	1	1:A1 2:K1 3:K2 4:A2 5:GND:power_in 6:VO2:output 7:VO1:output 8:VCC:power_in
 Logic Gate Optocoupler Type3	1	1:A 2:K 3:NC:no_connect 4:VO:open_collector:inverted 5:GND:power_in 6:VCC:power_in
+MID400	1	1:VIN1:input 2:N/C:no_connect 3:VIN2:input 4:N/C:no_connect 5:GND:power_in 6:VO:open_collector:inverted 7:AUX:input 8:VCC:power_in
 OPTO-150	1	1:LED_INPUT 2:LED_INPUT 3:LED_GND 4:LED_GND
 Optocoupler Type1	1	1:A 3:K 4:E 6:C
 Optocoupler Type10	1	1:A 3:K 4:E 6:C
@@ -80,6 +83,8 @@ Optocoupler x4 Type7	3	5:A3 6:K3 11:C3 12:E3
 Optocoupler x4 Type7	4	7:K4 8:A4 9:E4 10:C4
 Optocoupler x4 Type8	1	1:A1 2:K1 3:K2 4:A2 5:A3 6:K3 7:K4 8:A4 9:E4 10:C4 11:C3 12:E3 13:E2 14:C2 15:C1 16:E1
 Optocoupler x4 Type9	1	1:A1 2:K1 3:A2 4:K2 5:A3 6:K3 7:A4 8:K4 9:E4 10:C4 11:E3 12:C3 13:E2 14:C2 15:E1 16:C1
+RV1S9060A	1	1:A:input 2:C:input 3:GND:power_in 4:Vo:output:inverted 5:VDD:power_in
 TCND5000	1	1:A_LED 2:A_PD 3:K_PD 4:K_LED
 TLP2770	1	1:A 2:NC:no_connect 3:K 4:GND:power_in 5:VO:output 6:VDD:power_in
+TLP3910	1	1:A:input 2:NC:no_connect 3:K:input 4:K 5:K 6:A
 VOM1271	1	1:A 2:K 3:VO- 4:VO+

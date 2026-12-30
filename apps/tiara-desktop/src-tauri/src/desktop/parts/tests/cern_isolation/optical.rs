@@ -9,6 +9,7 @@ fn cern_optical_package_pins_and_wiring_survive_both_views() -> Result<(), Strin
     let saved = fixture.0.join("optical.tsm");
     let items = library("Optocouplers")?;
     let mut contacts = 0;
+    assert_eq!(items.len(), 98);
     for row in include_str!("optical.tsv").lines() {
         let mut fields = row.split('\t');
         let name = fields.next().ok_or(row)?;
@@ -18,6 +19,7 @@ fn cern_optical_package_pins_and_wiring_survive_both_views() -> Result<(), Strin
         let groups: &[&[&str]] = match name {
             "Optocoupler Type9" => &[&["5", "6"]],
             "Optocoupler Type17" | "Optocoupler Type34" => &[&["6", "7"]],
+            "TLP3910" => &[&["4", "5"]],
             // The common nets here are external, from the two stacked pairs.
             "OPTO-150" => &[&["1", "2"], &["3", "4"]],
             "Optocoupler x4 Type5" => &[&["16", "9"], &["10", "15"]],
@@ -27,6 +29,9 @@ fn cern_optical_package_pins_and_wiring_survive_both_views() -> Result<(), Strin
         let (iec, second) = probe_groups(item, unit, 2, &[], &saved, groups)?;
         assert_eq!(standard, iec, "{name} unit {unit}");
         for body in [&first, &second] {
+            if name == "HCPL-7720" {
+                assert!(body.terminal("3").is_none() && body.terminal("7").is_none());
+            }
             assert_eq!(body.pins.len(), pins.split_whitespace().count(), "{name}");
             for pad in pins.split_whitespace() {
                 let mut spec = pad.split(':');
@@ -44,6 +49,6 @@ fn cern_optical_package_pins_and_wiring_survive_both_views() -> Result<(), Strin
         }
         contacts += first.pins.len();
     }
-    assert_eq!(contacts, 542);
+    assert_eq!(contacts, 571);
     Ok(())
 }

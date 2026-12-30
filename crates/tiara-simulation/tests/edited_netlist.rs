@@ -241,21 +241,48 @@ fn no_partial_dc_voltages_for_invalid_circuits_or_missing_model_support() {
 }
 
 #[test]
-fn dc_unknown_limit_applies_before_both_dense_solver_paths() {
+fn sparse_dc_and_ac_preserve_divider_voltages_above_the_dense_limit() {
     use std::fmt::Write as _;
-    for value in ["1k", "1f"] {
-        let mut text = String::from("Large\nVbias rail 0 5\n");
-        for i in 1..spicesharp::MAX_DENSE_UNKNOWNS {
-            writeln!(text, "R{i} n{i} rail {value}").unwrap();
-        }
-        text.push_str(".END\n");
-        let error = compile(&text).unwrap().dc_nodal_voltages().unwrap_err();
-        assert_eq!(
-            &text[error.bytes],
-            format!("R{}", spicesharp::MAX_DENSE_UNKNOWNS - 1)
-        );
-        assert!(error.message.contains("dense solver limit"));
+    // Two nodes and one voltage-source branch per divider.
+    let count = spicesharp::MAX_DENSE_UNKNOWNS / 3 + 1;
+    let mut text = String::from("Large\n");
+    for i in 0..count {
+        writeln!(
+            text,
+            "V{i} a{i} 0 DC 6 AC 3\nRa{i} a{i} b{i} 1k\nRb{i} b{i} 0 2k"
+        )
+        .unwrap();
     }
+    text.push_str(".END\n");
+    let dc = compile(&text).unwrap().dc_nodal_voltages().unwrap();
+    let ac = compile(&text).unwrap().ac_nodal_voltages(1000.).unwrap();
+    assert_eq!(dc.len(), 2 * count);
+    assert_eq!(ac.len(), 2 * count);
+    for node in dc {
+        let expected = if node.node.starts_with('a') { 6. } else { 4. };
+        assert!((node.volts - expected).abs() < 1e-10);
+    }
+    for node in ac {
+        let expected = if node.node.starts_with('a') { 3. } else { 2. };
+        assert!((node.magnitude - expected).abs() < 1e-10);
+    }
+}
+
+#[test]
+fn sparse_limit_locates_the_first_excess_voltage_branch() {
+    use std::fmt::Write as _;
+    let last = spicesharp::MAX_SPARSE_UNKNOWNS / 2;
+    let mut text = String::from("Large\n");
+    for i in 0..=last {
+        writeln!(text, "V{i} n{i} 0 5").unwrap();
+    }
+    text.push_str(".END\n");
+    let error = compile(&text).unwrap().dc_nodal_voltages().unwrap_err();
+    assert_eq!(&text[error.bytes], format!("V{last}"));
+    assert_eq!(
+        error.message,
+        spicesharp::Error::TooLarge(2 * (last + 1)).to_string()
+    );
 }
 
 const VT: f64 = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;

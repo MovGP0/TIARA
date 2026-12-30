@@ -8,6 +8,39 @@ const TRAPEZOIDAL: TransientIntegration = TransientIntegration {
 };
 
 #[test]
+fn oversized_dense_only_dc_and_ac_stamps_are_refused() {
+    // A negative resistor on a schematic forces both TIARA fallback paths.
+    let mut deck = a_netlist(&["V1 rail 0 1", "Rneg rail 0 -1k"]);
+    for i in 1..spicesharp::MAX_DENSE_UNKNOWNS {
+        deck.lines.push(format!("R{i} n{i} rail 1k"));
+    }
+    for result in [
+        operating_point(&deck),
+        crate::ac_solver::ac_nodal(&deck, 1000.),
+    ] {
+        assert!(
+            matches!(result, Err(Error::Beyond(reason)) if reason.contains("dense solver limit"))
+        );
+    }
+}
+
+#[test]
+fn sparse_sweeps_still_bound_the_result_table() {
+    let mut deck = a_netlist(&["V1 rail 0 1"]);
+    for i in 0..spicesharp::MAX_DENSE_UNKNOWNS {
+        deck.lines.push(format!("R{i} n{i} 0 1k"));
+    }
+    for result in [
+        dc_sweep(&deck, "V1", 0., 2500., 1.),
+        crate::ac_solver::ac_sweep(&deck, crate::spice_netlist::Sweep::Linear, 1250, 1., 1250.),
+    ] {
+        assert!(
+            matches!(result, Err(Error::Beyond(reason)) if reason.contains("table size limit"))
+        );
+    }
+}
+
+#[test]
 fn parallel_dc_sweep_preserves_order_values_and_cancellation() -> Result<(), Error> {
     let circuit = a_netlist(&["V1 a 0 0", "R1 a b 2k", "R2 b 0 1k"]);
     let sweep = || dc_sweep(&circuit, "V1", 6.0, -6.0, -0.5);

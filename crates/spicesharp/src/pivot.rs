@@ -47,10 +47,37 @@ impl Pivoting {
         size: usize,
         magnitude: impl Fn(usize, usize) -> f64,
     ) -> Result<usize, Error> {
+        self.select_rows(
+            name,
+            0..size,
+            |i| magnitude(i, 0),
+            |i| {
+                let mut largest = 0_f64;
+                for j in 1..size {
+                    let value = magnitude(i, j);
+                    if !value.is_finite() || value < 0. {
+                        return Err(Error::NonFinite);
+                    }
+                    largest = largest.max(value);
+                }
+                Ok(largest)
+            },
+        )
+    }
+
+    // The sparse solver visits only rows with a nonzero in the pivot column.
+    // Keep both the eligibility thresholds and the scaling rule identical.
+    pub(crate) fn select_rows(
+        self,
+        name: &str,
+        rows: impl Iterator<Item = usize> + Clone,
+        magnitude: impl Fn(usize) -> f64,
+        row_scale: impl Fn(usize) -> Result<f64, Error>,
+    ) -> Result<usize, Error> {
         let mut best = 0;
         let mut largest = 0.;
-        for i in 0..size {
-            let value = magnitude(i, 0);
+        for i in rows.clone() {
+            let value = magnitude(i);
             if !value.is_finite() || value < 0. {
                 return Err(Error::NonFinite);
             }
@@ -73,19 +100,12 @@ impl Pivoting {
         };
         let minimum = absolute.max(relative * largest);
         let mut rank = (0., 0.);
-        for i in 0..size {
-            let pivot = magnitude(i, 0);
+        for i in rows {
+            let pivot = magnitude(i);
             if pivot == 0. || pivot < minimum {
                 continue;
             }
-            let mut scale = pivot;
-            for j in 1..size {
-                let value = magnitude(i, j);
-                if !value.is_finite() || value < 0. {
-                    return Err(Error::NonFinite);
-                }
-                scale = scale.max(value);
-            }
+            let scale = pivot.max(row_scale(i)?);
             let candidate = (pivot / scale, pivot);
             if candidate > rank {
                 best = i;

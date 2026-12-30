@@ -60,11 +60,13 @@ pub use bipolar::{
     Polarity,
 };
 pub use diode::{DiodeModel, DiodeTemperature, GMIN as DEFAULT_JUNCTION_SHUNT, Junction};
-/// Maximum simultaneous equations, excluding the reference node.
+/// Maximum dimension of dense-only auxiliary systems, excluding ground.
 pub const MAX_DENSE_UNKNOWNS: usize = 2048;
+/// Maximum circuit matrix dimension, excluding the reference node.
+pub const MAX_SPARSE_UNKNOWNS: usize = 65_536;
 
 mod matrix;
-pub use matrix::MatrixExecution;
+pub use matrix::{MatrixExecution, SparseStats};
 mod sweep;
 mod switch;
 pub use switch::{Switch, SwitchControl, SwitchModel, SwitchStates};
@@ -125,6 +127,8 @@ pub enum Error {
     UnsupportedNoise(String, &'static str),
     InvalidSweep,
     TooLarge(usize),
+    /// Sparse coefficient storage or elimination fill reached its entry limit.
+    SparseFill(usize),
     Singular(String),
     /// A nonzero column failed an explicitly requested absolute pivot limit.
     Pivot(String),
@@ -150,7 +154,15 @@ impl fmt::Display for Error {
             Self::NotResistor(s) => write!(f, "{s} is not a resistor"),
             Self::InvalidExcitation(s) => write!(f, "{s} is not an independent source"),
             Self::InvalidSweep => f.write_str("Invalid sweep limits or spacing"),
+            Self::TooLarge(n) if *n > MAX_SPARSE_UNKNOWNS => write!(
+                f,
+                "{n} unknowns exceed the sparse solver limit of {MAX_SPARSE_UNKNOWNS}"
+            ),
             Self::TooLarge(n) => write!(f, "{n} unknowns exceed the dense solver limit"),
+            Self::SparseFill(n) => write!(
+                f,
+                "Sparse matrix exceeds the limit of {n} coefficients including fill-in"
+            ),
             Self::Pivot(detail) => write!(f, "PIVTOL rejected {detail}"),
             Self::Singular(s) => write!(f, "Singular circuit at {s}"),
             Self::NoConvergence(name) => {
@@ -409,7 +421,7 @@ impl<'a> Circuit<'a> {
         Ok(Self {
             tolerances: Tolerances::default(),
             pivoting: Pivoting::default(),
-            matrix_execution: None,
+            matrix_execution: matrix::use_sparse(labels.len()).then(|| MatrixExecution::new(false)),
             iteration_limit: 150,
             dispersion: Binding::new(&devices),
             devices,

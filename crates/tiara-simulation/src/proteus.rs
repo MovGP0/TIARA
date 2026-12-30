@@ -102,7 +102,7 @@ fn with_circuit<T>(
     initial: Option<(usize, f64)>,
     evaluate: impl FnOnce(&Circuit<'_>, &[String], &[String]) -> Result<T, String>,
 ) -> Result<T, String> {
-    if network.ground >= network.nets || network.nets > spicesharp::MAX_DENSE_UNKNOWNS + 1 {
+    if network.ground >= network.nets || network.nets > spicesharp::MAX_SPARSE_UNKNOWNS + 1 {
         return Err("Invalid DC network size or ground.".into());
     }
     let models = network

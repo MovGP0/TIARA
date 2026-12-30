@@ -19,7 +19,7 @@ impl Program {
         let mut nodes = BTreeMap::new();
         let mut branches = 0;
         for element in elements {
-            if element.reference.text.starts_with(['V', 'v'])
+            if element.reference.text.starts_with(['V', 'v', 'E', 'e'])
                 || (ac && element.reference.text.starts_with(['L', 'l']))
             {
                 branches += 1;
@@ -34,9 +34,9 @@ impl Program {
                         .or_insert(node.text.as_str());
                 }
             }
-            // Limit both the library matrix and the alternate stamp used
-            // for resistances below the library minimum before allocating.
-            if nodes.len() + branches > spicesharp::MAX_DENSE_UNKNOWNS {
+            // Locate the first card exceeding the sparse budget. SpiceSharp
+            // also counts internal model nodes when it builds the circuit.
+            if nodes.len() + branches > spicesharp::MAX_SPARSE_UNKNOWNS {
                 return Err(Diagnostic {
                     bytes: element.reference.bytes.clone(),
                     message: spicesharp::Error::TooLarge(nodes.len() + branches).to_string(),

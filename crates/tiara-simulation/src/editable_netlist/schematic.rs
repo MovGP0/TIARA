@@ -74,6 +74,7 @@ impl Program {
                 branches.push(name);
             }
         }
+        crate::dc_solver::check_table_size("AC", grid.len(), columns.len())?;
         let rows = crate::parallel::map_ordered(grid, |frequency| -> Result<_, Error> {
             let point = circuit.ac(frequency, &drives)?;
             let mut row = Vec::with_capacity(columns.len());

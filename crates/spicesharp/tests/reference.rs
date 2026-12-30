@@ -162,27 +162,81 @@ fn compare_with_spicesharp() -> Result<(), Box<dyn std::error::Error>> {
     for (row, reverse) in bipolar_samples()? {
         check(row, reverse)?;
     }
-    let mut compare = |row| check(row, None);
-    for row in dynamic_samples()? {
-        compare(row)?;
+    // Keep the remaining groups in the order written by the reference runner.
+    for samples in [
+        dynamic_samples,
+        restart_samples,
+        substrate_samples,
+        jfet_samples,
+        mos1_samples,
+        lifecycle_samples,
+        ladder_samples,
+    ] {
+        for row in samples()? {
+            check(row, None)?;
+        }
     }
-    for row in restart_samples()? {
-        compare(row)?;
-    }
-    for row in substrate_samples()? {
-        compare(row)?;
-    }
-    for row in jfet_samples()? {
-        compare(row)?;
-    }
-    for row in mos1_samples()? {
-        compare(row)?;
-    }
-    for row in lifecycle_samples()? {
-        compare(row)?;
-    }
-    assert_eq!(checked, 2858);
+    assert_eq!(checked, 2867);
     assert_eq!(lines.next(), None);
+    Ok(())
+}
+
+// Exercise the same large topology with changing right-hand sides and then
+// changing complex coefficients. The analytical checks also run without .NET.
+fn ladder_samples() -> Result<Vec<[f64; 5]>, Error> {
+    const SECTIONS: u32 = 2048;
+    let names: Vec<_> = (0..=SECTIONS)
+        .map(|k| [format!("n{k}"), format!("R{k}"), format!("C{k}")])
+        .collect();
+    let load = f64::from(SECTIONS) * 16.;
+    let mut parts = vec![("V", "n0", "0", Voltage(0.))];
+    for pair in names.windows(2) {
+        let [node, resistor, capacitor] = &pair[1];
+        parts.push((resistor, &pair[0][0], node, Resistor(16.)));
+        parts.push((capacitor, node, "0", Capacitor(1e-9)));
+    }
+    parts.push(("load", "n2048", "0", Resistor(load)));
+    let ladder = Circuit::new(parts)?;
+    let mut rows = vec![];
+    for sample in ladder.dc("V", Sweep::linear(-2., 2., 1.)?)? {
+        let (input, p) = sample?;
+        let quarter = p.voltage("n512")?;
+        let middle = p.voltage("n1024")?;
+        let end = p.voltage("n2048")?;
+        let current = p.current("V")?;
+        close(quarter, input * 7. / 8.);
+        close(middle, input * 3. / 4.);
+        close(end, input / 2.);
+        close(current, -input / (2. * load));
+        rows.push([input, quarter, middle, end, current]);
+    }
+    for sample in ladder.ac_sweep(Sweep::linear(1., 4., 1.)?, &[("V", C::ONE)]) {
+        let (hz, p) = sample?;
+        let v = p.voltage("n2048")?;
+        let i = p.current("V")?;
+        // Start with 1 V across the load. Apply KCL and KVL from the last
+        // shunt back to the input and normalize to a 1 V drive.
+        let shunt = C::new(0., std::f64::consts::TAU * hz * 1e-9);
+        let mut voltage = C::ONE;
+        let mut current = C::from(load.recip());
+        for _ in 0..SECTIONS {
+            current += shunt * voltage;
+            voltage += current * 16.;
+        }
+        let output = C::ONE / voltage;
+        let source = -current / voltage;
+        close(v.re, output.re);
+        close(v.im, output.im);
+        close(i.re, source.re);
+        close(i.im, source.im);
+        rows.push([hz, v.re, v.im, i.re, i.im]);
+    }
+    Ok(rows)
+}
+
+#[test]
+fn large_ladder_matches_series_division_and_complex_port_recurrence() -> Result<(), Error> {
+    assert_eq!(ladder_samples()?.len(), 9);
     Ok(())
 }
 

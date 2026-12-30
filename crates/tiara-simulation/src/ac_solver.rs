@@ -279,6 +279,7 @@ pub(crate) fn solve_grid(
         }
     }
 
+    crate::dc_solver::check_table_size("AC", grid.len(), columns.len())?;
     let rows = crate::parallel::map_ordered(grid, |frequency| -> Result<_, Error> {
         let solution = linear
             .as_ref()
@@ -488,6 +489,7 @@ fn frequency_matrix(
         return Err(Error::DoesNotSettle);
     }
 
+    crate::dc_solver::check_dense_size(size)?;
     let mut matrix = vec![vec![Complex::ZERO; size + 1]; size];
     let angular = std::f64::consts::TAU * frequency;
 

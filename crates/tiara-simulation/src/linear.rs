@@ -50,7 +50,9 @@ impl From<spicesharp::Error> for Error {
         match error {
             spicesharp::Error::Pivot(_) => Self::Pivot(error.to_string()),
             spicesharp::Error::MissingGround => Self::NoGround,
-            spicesharp::Error::TooLarge(_) => Self::Beyond(error.to_string()),
+            spicesharp::Error::TooLarge(_) | spicesharp::Error::SparseFill(_) => {
+                Self::Beyond(error.to_string())
+            }
             spicesharp::Error::Singular(_) | spicesharp::Error::NonFinite => Self::DoesNotSettle,
             _ => Self::Unreadable(error.to_string()),
         }

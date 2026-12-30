@@ -348,6 +348,7 @@ pub fn transfer(netlist: &Netlist, node: &str) -> Result<Ratio, Error> {
         return Err(Error::DoesNotSettle);
     }
 
+    crate::dc_solver::check_dense_size(size)?;
     let mut matrix = vec![vec![Ratio::zero(); size + 1]; size];
     stamp_passive_parts(netlist, &parts, &nodes, &mut matrix)?;
     stamp_voltage_sources(&parts, &nodes, size, &mut matrix)?;

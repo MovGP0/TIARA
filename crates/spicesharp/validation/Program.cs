@@ -487,3 +487,26 @@ foreach (int scenario in new[] { 3, 4 })
     foreach (int flag in run.Run(network, scenario == 3 ? Simulation.Exports : 0))
         Record(flag);
 }
+
+// 2,049 node voltages and one source current. Equal series and load
+// resistances make the DC output half the input. AC exercises every shunt.
+{
+    const int sections = 2048;
+    var ladder = new Circuit(new VoltageSource("V", "n0", "0", 0.0).SetParameter("acmag", 1.0));
+    for (int k = 1; k <= sections; k++)
+    {
+        ladder.Add(new Resistor($"R{k}", $"n{k - 1}", $"n{k}", 16));
+        ladder.Add(new Capacitor($"C{k}", $"n{k}", "0", 1e-9));
+    }
+    ladder.Add(new Resistor("load", $"n{sections}", "0", sections * 16));
+    var bias = new DC("ladder-dc", "V", -2.0, 2.0, 1.0);
+    foreach (int _ in bias.Run(ladder))
+        writer.WriteLine($"{bias.GetCurrentSweepValue()[0]:R} {bias.GetVoltage("n512"):R} {bias.GetVoltage("n1024"):R} {bias.GetVoltage("n2048"):R} {bias.GetCurrent("V"):R}");
+    var response = new AC("ladder-ac", new[] { 1.0, 2.0, 3.0, 4.0 });
+    foreach (int _ in response.Run(ladder, AC.ExportSmallSignal))
+    {
+        var v = response.GetComplexVoltage("n2048");
+        var i = response.GetComplexCurrent("V");
+        writer.WriteLine($"{response.Frequency:R} {v.Real:R} {v.Imaginary:R} {i.Real:R} {i.Imaginary:R}");
+    }
+}

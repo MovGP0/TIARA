@@ -2,30 +2,49 @@ use crate::{Complex64 as C, Error, Pivoting};
 
 mod program;
 pub use program::MatrixExecution;
+mod sparse;
+use sparse::Sparse;
+pub use sparse::SparseStats;
+
+pub const fn use_sparse(size: usize) -> bool {
+    size > 128
+}
+
+#[derive(Clone)]
+enum Storage {
+    Dense(Vec<Vec<C>>),
+    Sparse(Sparse),
+}
 
 /// Augmented MNA equations. Index zero is reserved for the reference node.
 /// Branch variables follow the node voltages.
 #[derive(Clone)]
 pub struct Matrix {
-    rows: Vec<Vec<C>>,
+    storage: Storage,
     size: usize,
 }
 
 impl Matrix {
     pub fn new(size: usize) -> Result<Self, Error> {
-        // Bound the allocation until sparse factorization is available.
-        if size > crate::MAX_DENSE_UNKNOWNS + 1 {
+        if size > crate::MAX_SPARSE_UNKNOWNS + 1 {
             return Err(Error::TooLarge(size - 1));
         }
         Ok(Self {
-            rows: vec![vec![C::ZERO; size + 1]; size],
+            storage: if use_sparse(size) {
+                Storage::Sparse(Sparse::new(size))
+            } else {
+                Storage::Dense(vec![vec![C::ZERO; size + 1]; size])
+            },
             size,
         })
     }
 
     pub fn add(&mut self, row: usize, col: usize, value: C) {
         if row != 0 && col != 0 {
-            self.rows[row][col] += value;
+            match &mut self.storage {
+                Storage::Dense(rows) => rows[row][col] += value,
+                Storage::Sparse(matrix) => matrix.add(row, col, value),
+            }
         }
     }
 
@@ -57,12 +76,17 @@ impl Matrix {
         pivoting: Pivoting,
         execution: Option<&MatrixExecution>,
     ) -> Result<Vec<C>, Error> {
-        for i in 1..self.size {
-            let (top, bottom) = self.rows.split_at_mut(i);
-            let row = &mut bottom[0];
-            row[self.size] = C::ZERO;
-            for j in 1..i {
-                std::mem::swap(&mut row[j], &mut top[j][i]);
+        match &mut self.storage {
+            Storage::Sparse(matrix) => matrix.transpose()?,
+            Storage::Dense(rows) => {
+                for i in 1..self.size {
+                    let (top, bottom) = rows.split_at_mut(i);
+                    let row = &mut bottom[0];
+                    row[self.size] = C::ZERO;
+                    for j in 1..i {
+                        std::mem::swap(&mut row[j], &mut top[j][i]);
+                    }
+                }
             }
         }
         self.source(p, C::ONE);
@@ -71,55 +95,68 @@ impl Matrix {
     }
 
     pub fn solve(
-        mut self,
+        self,
         names: &[&str],
         pivoting: Pivoting,
         execution: Option<&MatrixExecution>,
     ) -> Result<Vec<C>, Error> {
-        let program = execution.and_then(|mode| mode.program(self.size));
-        for (k, name) in names.iter().enumerate().skip(1) {
-            let pivot =
-                k + pivoting.select(name, self.size - k, |i, j| self.rows[k + i][k + j].norm())?;
-            self.rows.swap(k, pivot);
-            let (top, below) = self.rows.split_at_mut(k + 1);
-            let row = &top[k];
-            // Compile only after the actual numeric pivot is known. The
-            // right-hand side can change independently of the coefficients.
-            let code = program.map(|plan| plan.row(k, row, self.size));
-            for next in below {
-                if next[k] == C::ZERO {
-                    continue;
-                }
-                let scale = next[k].fdiv(row[k]);
-                if let Some(code) = &code
-                    && scale.is_finite()
-                {
-                    code.eliminate(row, next, scale);
-                    next[self.size] -= scale * row[self.size];
-                    continue;
-                }
-                for (value, coefficient) in next[k + 1..].iter_mut().zip(&row[k + 1..]) {
-                    *value -= scale * coefficient;
-                }
-            }
-        }
-        let mut x = vec![C::ZERO; self.size];
-        for i in (1..self.size).rev() {
-            let row = &self.rows[i];
-            let mut rhs = row[self.size];
-            for j in i + 1..self.size {
-                rhs -= row[j] * x[j];
-            }
-            x[i] = rhs.fdiv(row[i]);
-            if !x[i].is_finite() {
-                return Err(Error::NonFinite);
-            }
-        }
+        let solution = match self.storage {
+            Storage::Dense(rows) => solve_dense(rows, names, pivoting, execution)?,
+            Storage::Sparse(matrix) => matrix.solve(names, pivoting, execution)?,
+        };
         if let Some(mode) = execution {
             mode.record_solve();
         }
-        Ok(x)
+        Ok(solution)
     }
+}
+
+fn solve_dense(
+    mut rows: Vec<Vec<C>>,
+    names: &[&str],
+    pivoting: Pivoting,
+    execution: Option<&MatrixExecution>,
+) -> Result<Vec<C>, Error> {
+    let size = rows.len();
+    let program = execution.and_then(|mode| mode.program(size));
+    for (k, name) in names.iter().enumerate().skip(1) {
+        let pivot = k + pivoting.select(name, size - k, |i, j| rows[k + i][k + j].norm())?;
+        rows.swap(k, pivot);
+        let (top, below) = rows.split_at_mut(k + 1);
+        let row = &top[k];
+        // Compile only after the actual numeric pivot is known. The
+        // right-hand side can change independently of the coefficients.
+        let code = program.map(|plan| plan.row(k, row, size));
+        for next in below {
+            if next[k] == C::ZERO {
+                continue;
+            }
+            let scale = next[k].fdiv(row[k]);
+            if let Some(code) = &code
+                && scale.is_finite()
+            {
+                code.eliminate(row, next, scale);
+                next[size] -= scale * row[size];
+                continue;
+            }
+            for (value, coefficient) in next[k + 1..].iter_mut().zip(&row[k + 1..]) {
+                *value -= scale * coefficient;
+            }
+        }
+    }
+    let mut x = vec![C::ZERO; size];
+    for i in (1..size).rev() {
+        let row = &rows[i];
+        let mut rhs = row[size];
+        for j in i + 1..size {
+            rhs -= row[j] * x[j];
+        }
+        x[i] = rhs.fdiv(row[i]);
+        if !x[i].is_finite() {
+            return Err(Error::NonFinite);
+        }
+    }
+    Ok(x)
 }
 
 #[cfg(test)]

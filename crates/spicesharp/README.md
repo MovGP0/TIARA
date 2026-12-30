@@ -52,7 +52,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Upstream behavior | Rust checks | Current boundary |
 | --- | --- | --- |
 | Circuit binding and validation | [Topology checks](tests/linear.rs) exercise duplicate names, missing ground, floating islands and voltage loops. | Flat circuits. Biased circuits require DC paths. At nonzero frequency a linear circuit with zero DC drives can use the dynamic topology even if its DC solution is nonunique. |
-| Algebra | [Series RLC](tests/reference.rs) checks branch current and complex node voltages against impedance. | Dense modified nodal analysis with partial pivoting, limited to 2,048 unknowns. [Pivoting tests](tests/pivoting.rs) cover optional relative and absolute thresholds via `Circuit::with_pivoting`, including complex magnitude and adjoint solves. No sparse factorization. |
+| Algebra | [Series RLC and a 2,048-section RC ladder](tests/reference.rs) check real and complex responses. [A star network](tests/sparse.rs) checks fill and ordering reuse. | [Sparse modified nodal analysis](#sparse-modified-nodal-analysis) supports up to 65,536 unknowns. [Pivoting tests](tests/pivoting.rs) cover optional relative and absolute thresholds via `Circuit::with_pivoting`. |
 | OP and passive elements | [Bias tests](tests/linear.rs) check an open capacitor, shorted inductor and zero-ohm regularization. [Low resistance tests](tests/low_resistance.rs) cover branch currents, sweeps and thermal noise. | Low-resistance leads use a private branch current when they are at most 1 nΩ or over a million times smaller than a neighboring resistor. The output resistance of an ideal current source counts as infinite. Grounded shunts use their conductance when representable. Only a zero-ohm resistor uses the 1 pΩ numerical short. The caller supplies effective component values. The Netlist Editor evaluates local passive temperatures and scale before constructing the circuit. |
 | Independent and controlled sources | [Amplifier tests](tests/reference.rs) check all four controlled source types, forward references, signs and gain. | Current controls require a branch with a current unknown, such as a zero-volt sensor. |
 | DC, AC and sweeps | [Sweep tests](tests/linear.rs) cover direction, partial intervals, linear, octave and decade spacing, and AC superposition. | `Circuit::dc` sweeps one independent source. [Mixed DC points](tests/bias.rs) use `Circuit::op_at` with `DcOverride::Source` and `DcOverride::Resistance`. Pass effective ohms (at least 1 pΩ) and reuse the last accepted switch states within a sweep. Start each outer curve with `None`. AC uses complex peak phasors around the DC bias. |
@@ -71,6 +71,31 @@ When the two runtimes disagree, investigate the device equations first.
 
 Other upstream families outside this implementation include higher MOS levels,
 coupled transmission lines, subcircuits, custom behaviors and parallel groups.
+
+## Sparse modified nodal analysis
+
+The solver counts node voltages, branch currents and internal model variables.
+Ground is excluded. It uses dense rows through 127 unknowns. Starting at 128,
+it stamps only nonzero coefficients and tracks the rows containing each column.
+The sparse limit is 65,536 unknowns and 2,097,152 stored coefficients, including
+fill created during elimination. Exceeding either returns `Error::TooLarge` or
+`Error::SparseFill`. Auxiliary dense systems such as coupling groups retain
+their separate 2,048-unknown limit.
+
+The [ordering code](src/matrix/sparse/order.rs) estimates fill with the product
+of the off-diagonal row and column counts. For a missing diagonal it uses
+column degree. TIARA retains its own pivot policy. The largest magnitude in
+the chosen column wins by default, with diagonal preference on a tie.
+`PIVREL` enables scaled row selection and `PIVTOL` sets an absolute floor.
+The exact pivot sequence can differ from SpiceSharp 3.2.3.
+
+Repeated solves check the entire nonzero pattern and each numerical pivot.
+A pattern change starts a fresh ordering. If a pivot changes, the solver
+reorders the remaining equations. Forward and transposed noise solves keep
+separate orders. Numeric factors and right-hand sides belong to one solve.
+Pass a cloned `MatrixExecution` to `Circuit::with_matrix_execution` and read
+`sparse_stats()` for successful solves, complete order reuses and cumulative
+fill. Both settings of the dense row compiler enable sparse order reuse.
 
 ## Sample a transient at selected times
 
@@ -1062,7 +1087,9 @@ material properties at other temperatures or upstream noise calculations.
 | MOS1 transient currents with GS and GD overlaps, both polarities and integration methods | 128 |
 | Operating-point execution flags, repeat and rerun | 9 |
 | Transient sampler callbacks and regular exports with two masks | 12 |
-| **Total** | **2,858** |
+| 2,048-section RC ladder, DC tap voltages and source current from −2 to +2 V | 5 |
+| Same ladder, complex output voltage and source current from 1 to 4 Hz | 4 |
+| **Total** | **2,867** |
 
 The matched bipolar fixtures use zero Gmin in both engines to isolate
 transport and charge. The unadjusted table keeps the package default.
@@ -1080,7 +1107,7 @@ value to reproduce the upstream AC experiment. The solver itself includes
 the resistance derivative. [Terminal tests](tests/bipolar.rs) compare it to
 central differences of DC solutions for both polarities. For 16 reverse-bias
 base admittances, the test verifies the DC derivative and bounds the upstream
-difference by the reverse junction secants. The 2,858 rows count comparisons,
+difference by the reverse junction secants. The 2,867 rows count comparisons,
 including these different predictions.
 
 The second JFET configuration uses internal RD and RS in both runtimes.

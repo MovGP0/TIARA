@@ -1078,6 +1078,25 @@ fn stamp_vccs(
 
 pub(crate) const DC_INDUCTOR_CONDUCTANCE: f64 = 1e9;
 
+/// Keep the quadratic allocations in TIARA's fallback solvers bounded even
+/// when a deck is within the sparse solver's limit.
+pub(crate) fn check_dense_size(size: usize) -> Result<(), Error> {
+    if size > spicesharp::MAX_DENSE_UNKNOWNS {
+        return Err(spicesharp::Error::TooLarge(size).into());
+    }
+    Ok(())
+}
+
+// Sparse solves still produce a dense result table, one row per sample.
+pub(crate) fn check_table_size(kind: &str, rows: usize, columns: usize) -> Result<(), Error> {
+    if rows.saturating_mul(columns) > crate::dc_sweep::MAX_RESULT_CELLS {
+        return Err(Error::Beyond(format!(
+            "{kind} result exceeds the table size limit"
+        )));
+    }
+    Ok(())
+}
+
 /// Builds the linear circuit equations and solves for voltages and branch currents.
 fn solve_once(parts: &[Part], measure_inductors: bool) -> Result<Table, Error> {
     let touches_ground = parts
@@ -1106,6 +1125,7 @@ fn solve_once(parts: &[Part], measure_inductors: bool) -> Result<Table, Error> {
         return Err(Error::DoesNotSettle);
     }
 
+    check_dense_size(size)?;
     let mut matrix = vec![vec![0.0_f64; size + 1]; size];
     let at = |name: &str| -> Option<usize> { nodes.get(name).copied() };
 
@@ -1291,6 +1311,7 @@ pub fn dc_sweep(
         |trial, value| {
             trial.lines[which] = swept(&netlist.lines[which], value)?;
             let mut table = operating_point(trial)?;
+            check_table_size("DC", values.len(), table.columns.len() + 1)?;
             let mut row = Vec::with_capacity(table.columns.len() + 1);
             if value.to_bits() == values[0].to_bits() {
                 table.columns.insert(0, source.to_owned());

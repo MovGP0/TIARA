@@ -1,5 +1,7 @@
 use super::*;
 
+mod large;
+
 const NAMES: &[&str] = &["0", "a", "b", "c"];
 
 fn system(first: C, extra: C, x: &[C]) -> Result<Matrix, Error> {

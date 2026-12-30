@@ -12,6 +12,20 @@ fn a_netlist(lines: &[&str]) -> Netlist {
 }
 
 #[test]
+fn dense_limit_counts_source_branches_in_both_symbolic_solvers() {
+    let mut deck = a_netlist(&["V1 rail 0 1"]);
+    for i in 1..spicesharp::MAX_DENSE_UNKNOWNS {
+        deck.lines.push(format!("R{i} n{i} rail 1k"));
+    }
+    for error in [
+        transfer(&deck, "rail").unwrap_err(),
+        crate::algebra::transfer(&deck, "rail").unwrap_err(),
+    ] {
+        assert!(matches!(error, Error::Beyond(reason) if reason.contains("dense solver limit")));
+    }
+}
+
+#[test]
 fn a_divider_of_resistors_has_no_s_in_it_at_all() {
     let found = transfer(&a_netlist(&["V1 1 0 1", "R1 1 2 1k", "R2 2 0 1k"]), "2").unwrap();
     // Half, and a constant: no powers of s anywhere.

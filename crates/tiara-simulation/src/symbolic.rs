@@ -323,6 +323,7 @@ pub fn transfer(netlist: &Netlist, node: &str) -> Result<Ratio, Error> {
         return Err(Error::DoesNotSettle);
     }
 
+    crate::dc_solver::check_dense_size(size)?;
     let mut matrix = vec![vec![Ratio::zero(); size + 1]; size];
 
     for part in &parts {

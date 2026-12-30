@@ -9,8 +9,8 @@ use std::sync::{Arc, OnceLock};
 
 /// Per-analysis matrix policy and shared elimination program.
 ///
-/// Clones share a bounded cache across sweep workers. Numeric coefficients,
-/// right-hand sides and pivot choices always stay local to each solve.
+/// Clones share a bounded cache across sweep workers. Each solve owns its
+/// coefficients and right-hand side and checks every cached pivot again.
 #[derive(Clone, Debug)]
 pub struct MatrixExecution(Arc<Execution>);
 
@@ -18,15 +18,18 @@ pub struct MatrixExecution(Arc<Execution>);
 struct Execution {
     solves: AtomicUsize,
     program: Option<OnceLock<Program>>,
+    sparse: OnceLock<super::sparse::Cache>,
 }
 
 impl MatrixExecution {
-    /// Create an empty program, or select ordinary full-row elimination.
+    /// Enable or disable compiled updates for dense rows. Sparse systems
+    /// reuse structural ordering in either mode.
     #[must_use]
     pub fn new(enabled: bool) -> Self {
         Self(Arc::new(Execution {
             solves: AtomicUsize::new(0),
             program: enabled.then(OnceLock::new),
+            sparse: OnceLock::new(),
         }))
     }
 
@@ -44,6 +47,19 @@ impl MatrixExecution {
 
     pub(super) fn record_solve(&self) {
         self.0.solves.fetch_add(1, Ordering::Relaxed);
+    }
+
+    /// Sparse factorization counters across workers sharing this policy.
+    #[must_use]
+    pub fn sparse_stats(&self) -> super::SparseStats {
+        self.0
+            .sparse
+            .get()
+            .map_or_else(super::SparseStats::default, super::sparse::Cache::stats)
+    }
+
+    pub(super) fn sparse_cache(&self) -> &super::sparse::Cache {
+        self.0.sparse.get_or_init(super::sparse::Cache::default)
     }
 
     pub(super) fn program(&self, size: usize) -> Option<&Program> {

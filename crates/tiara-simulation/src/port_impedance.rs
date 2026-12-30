@@ -173,13 +173,13 @@ impl ImpedanceNetwork {
             }
         }
         let positive = indices[a].ok_or(Error::DoesNotSettle)?;
-        match solve_current(self.matrix(&indices, size), positive) {
+        match solve_current(self.matrix(&indices, size)?, positive) {
             Ok(value) if value == Complex::ZERO => Ok(PortImpedance::Short),
             Ok(impedance) => finite_port(impedance, reciprocal(impedance)),
             Err(_) => {
                 // At a parallel resonance a current drive can be singular.
                 // A voltage drive still measures the zero input admittance.
-                let admittance = solve_voltage(self.matrix(&indices, size + 1), positive)?;
+                let admittance = solve_voltage(self.matrix(&indices, size + 1)?, positive)?;
                 if admittance == Complex::ZERO {
                     Ok(PortImpedance::Open)
                 } else {
@@ -226,7 +226,7 @@ impl ImpedanceNetwork {
                 size += 1;
             }
         }
-        let mut matrix = self.matrix(&indices, size);
+        let mut matrix = self.matrix(&indices, size).map_err(|why| why.to_string())?;
         matrix[indices[hi].ok_or("Missing Kelvin force channel")?][size] = Complex::of(AMPS);
         let volts = solve_scaled(matrix).map_err(|why| why.to_string())?;
         let at = |node: usize| indices[node].map_or(0.0, |row| volts[row].real);
@@ -320,7 +320,8 @@ impl ImpedanceNetwork {
         found
     }
 
-    fn matrix(&self, indices: &[Option<usize>], size: usize) -> Vec<Vec<Complex>> {
+    fn matrix(&self, indices: &[Option<usize>], size: usize) -> Result<Vec<Vec<Complex>>, Error> {
+        crate::dc_solver::check_dense_size(size)?;
         let mut matrix = vec![vec![Complex::ZERO; size + 1]; size];
         for branch in &self.branches {
             stamp_two_terminal(
@@ -329,7 +330,7 @@ impl ImpedanceNetwork {
                 &mut matrix,
             );
         }
-        matrix
+        Ok(matrix)
     }
 }
 
@@ -447,6 +448,57 @@ mod tests {
             lines: lines.iter().map(|line| (*line).to_owned()).collect(),
             ..Netlist::default()
         }
+    }
+
+    #[test]
+    fn dense_limit_only_counts_the_measured_island() -> Result<(), String> {
+        let mut circuit = deck(&["Rsmall a b 2k"]);
+        for i in 0..=spicesharp::MAX_DENSE_UNKNOWNS {
+            circuit.lines.push(format!("R{i} p{i} common 1k"));
+        }
+        let graph =
+            ImpedanceNetwork::for_active_meter(&circuit, None).map_err(|e| e.to_string())?;
+        let large = [Some("p0"), Some("common")];
+        assert!(
+            matches!(graph.measure(large), Err(Error::Beyond(reason)) if reason.contains("dense solver limit"))
+        );
+        assert!(
+            graph
+                .kelvin(large, large)
+                .unwrap_err()
+                .contains("dense solver limit")
+        );
+
+        let small = [Some("a"), Some("b")];
+        for result in [
+            graph.measure(small).map_err(|e| e.to_string())?,
+            graph.kelvin(small, small)?,
+        ] {
+            let PortImpedance::Finite { impedance, .. } = result else {
+                panic!("expected the isolated resistor");
+            };
+            assert!((impedance.real - 2000.).abs() < 1e-10);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn dense_limit_counts_the_resonant_voltage_drive_branch() -> Result<(), Error> {
+        // At resonance the first current-drive equation cancels exactly.
+        // The extra voltage-drive branch then exceeds the matrix budget.
+        let mut circuit = deck(&["L1 p n 1", "C1 p n 1"]);
+        for i in 1..spicesharp::MAX_DENSE_UNKNOWNS {
+            circuit.lines.push(format!("R{i} n load{i} 1k"));
+        }
+        let graph = ImpedanceNetwork::from_netlist(&circuit, Some(std::f64::consts::TAU.recip()))?;
+        let error = graph.measure([Some("p"), Some("n")]).unwrap_err();
+        assert_eq!(
+            error,
+            Error::from(spicesharp::Error::TooLarge(
+                spicesharp::MAX_DENSE_UNKNOWNS + 1
+            ))
+        );
+        Ok(())
     }
 
     #[test]

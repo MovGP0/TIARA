@@ -400,54 +400,28 @@ fn iec_transistor_references_apply_only_to_reviewed_parts() -> Result<(), String
         };
         assert_eq!(
             symbol.field("Reference"),
-            if name == "LSK389A_SOIC_8L" { "IC" } else { "T" },
+            if matches!(name, "LSK389A_SOIC_8L" | "QPD1013") {
+                "IC"
+            } else {
+                "T"
+            },
             "{name}"
         );
         let expected = match name {
             "SFH350" => "TFD",
-            "CPH6904-TL-E" | "LSK389A_SOIC_8L" | "BF998" | "MAT03" => "TFA",
+            "CPH6904-TL-E" | "LSK389A_SOIC_8L" | "BF998" | "MAT03" | "BLF202" | "BLF574"
+            | "MAPC-A1103" | "QPD1013" => "TFA",
             _ => "QAC",
         };
         assert_eq!(iec_prefix(symbol), Some(expected), "{name}");
         count += 1;
-    }
-    assert_eq!(count, 134);
-    for name in [
-        "IRF7451",
-        "IXYN100N120C3H1",
-        "IHW30N160R2_h",
-        "FF150R12RT4_a",
-        "BCR185W",
-        "MMUN2211L",
-        "MDC3105LT1G",
-        "C3M0075120K_v",
-        "UJ4SC075006K4S_v",
-        "IPN80R4K5P7",
-        "BSS84",
-        "CPH6904-TL-E",
-        "SI7234DP",
-        "FDPC8011S",
-        "2N7002BKS",
-        "BF998",
-        "LSK389A_SOIC_8L",
-        "MAT03",
-        "STL60N32N3LL",
-        "ZXGD3006E6",
-        "SFH350",
-    ] {
         let mut editor = crate::Editor::default();
-        let item = super::cern::find(&items, name)?;
-        let iec = match name {
-            "SFH350" => "TFD1",
-            "CPH6904-TL-E" | "LSK389A_SOIC_8L" | "BF998" | "MAT03" => "TFA1",
-            _ => "QAC1",
-        };
-        let (first, next) = if name == "LSK389A_SOIC_8L" {
-            ("IC1", "IC2")
-        } else {
-            ("T1", "T2")
-        };
-        for (x, style, reference) in [(0, 1, first), (60, 2, iec), (120, 1, next)] {
+        let base = symbol.field("Reference");
+        for (x, style, reference) in [
+            (0, 1, format!("{base}1")),
+            (60, 2, format!("{expected}1")),
+            (120, 1, format!("{base}2")),
+        ] {
             let placed = editor.place_model(&placement(item, 1, style)?, Point::new(x, 10))?;
             assert_eq!(
                 placed.parts.last().ok_or("missing transistor")?.label,
@@ -455,7 +429,13 @@ fn iec_transistor_references_apply_only_to_reviewed_parts() -> Result<(), String
             );
         }
     }
-    // General-purpose pairs and depletion FETs need circuit context.
+    assert_eq!(count, 140);
+    Ok(())
+}
+
+#[test]
+fn general_purpose_transistors_keep_the_library_reference() -> Result<(), String> {
+    let items = super::cern::library("Transistors")?;
     for name in [
         "DMMT3904W",
         "DMMT3906W",
@@ -481,5 +461,31 @@ fn iec_transistor_references_apply_only_to_reviewed_parts() -> Result<(), String
     };
     "Unreviewed".clone_into(&mut part.name);
     assert_eq!(iec_prefix(&part), None);
+    Ok(())
+}
+
+#[test]
+fn ic_transistor_prefix_requires_a_reviewed_name_and_unassigned_reference() -> Result<(), String> {
+    let items = super::cern::library("Transistors")?;
+    let item = super::cern::find(&items, "QPD1013")?;
+    let Asset::Symbol(mut symbol) = item.asset.clone() else {
+        return Err("missing QPD1013".into());
+    };
+    for (name, source, expected) in [
+        ("QPD1013", "IC?", Some("TFA")),
+        ("QPD1013", "IC12", None),
+        ("LSK389A_SOIC_8L", "IC", Some("TFA")),
+        ("IRF7451", "IC", None),
+        ("Other", "IC?", None),
+    ] {
+        name.clone_into(&mut symbol.name);
+        let field = symbol
+            .fields
+            .iter_mut()
+            .find(|f| f.name == "Reference")
+            .ok_or("missing reference")?;
+        source.clone_into(&mut field.value);
+        assert_eq!(iec_prefix(&symbol), expected);
+    }
     Ok(())
 }

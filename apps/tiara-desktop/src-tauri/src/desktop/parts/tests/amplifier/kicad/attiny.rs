@@ -1,5 +1,7 @@
 use tiara_parts::Component;
 
+mod programming;
+
 const LIB: &str = "MCU_Microchip_ATtiny";
 
 fn package(name: &str) -> (&str, &str) {
@@ -19,21 +21,30 @@ pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
     }
     match package(name) {
         ("13", "MM") => Some(&[&["5", "11"]]),
-        ("13" | "25" | "45" | "85", "M") | ("24" | "44" | "84", "M" | "MM") => {
-            Some(&[&["8", "21"]])
-        }
-        ("24" | "44" | "84", "CC") => Some(&[&["D2", "D3"]]),
+        ("13" | "25" | "45" | "85", "M")
+        | ("24" | "44" | "84" | "2313" | "4313", "M" | "MM")
+        | ("20" | "40", "MM") => Some(&[&["8", "21"]]),
+        ("261" | "461" | "861", "M") => Some(&[&["5", "33"]]),
+        ("20" | "24" | "44" | "84", "CC") => Some(&[&["D2", "D3"]]),
         _ => None,
     }
 }
 
 #[test]
 fn attiny_package_and_port_wiring_match_both_styles() -> Result<(), String> {
-    super::check_libraries([(LIB, 70)], check)
+    super::check_libraries([(LIB, 127)], check)
 }
 
 fn check(component: &Component, name: &str, style: u16) {
     let (model, case) = package(name);
+    if !matches!(model, "13" | "25" | "45" | "85" | "24" | "44" | "84") {
+        programming::check(component, name, style, model, case);
+        return;
+    }
+    check_classic(component, name, style, model, case);
+}
+
+fn check_classic(component: &Component, name: &str, style: u16, model: &str, case: &str) {
     let dual_port = matches!(model, "24" | "44" | "84");
     let pins: Vec<_> = component.pins.iter().filter(|p| p.style == style).collect();
     let pin = |pad: &str| {

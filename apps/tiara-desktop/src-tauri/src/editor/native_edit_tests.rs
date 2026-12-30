@@ -902,13 +902,19 @@ fn native_root_edits_keep_independent_nested_macro_bodies_and_opaque_bytes() -> 
     editor.edit(Edit::Select {
         id: Some(opened.parts[0].id.number()),
     })?;
-    editor.edit(Edit::Move { dx: 3, dy: 4 })?;
+    // Both source macros start at (4, 5). Separate their full symbols before rotation.
+    assert!(
+        editor
+            .edit(Edit::Move { dx: 3, dy: 4 })
+            .is_err_and(|e| e.contains("overlap"))
+    );
+    editor.edit(Edit::Move { dx: 20, dy: 4 })?;
     editor.save(&path)?;
     editor.edit(Edit::Rotate {})?;
     editor.save(&path)?;
     let mut reopened = Editor::default();
     let result = reopened.open(&path)?;
-    assert_eq!(result.parts[0].at, Point::new(7, 9));
+    assert_eq!(result.parts[0].at, Point::new(24, 9));
     assert_eq!(result.parts[1].at, Point::new(4, 5));
     for (index, part) in result.parts.iter().enumerate() {
         let body = reopened.sheet.document().macro_body(part.id).unwrap();

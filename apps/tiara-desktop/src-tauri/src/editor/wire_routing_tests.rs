@@ -149,6 +149,116 @@ fn resistors(xs: &[i32]) -> Result<Editor, String> {
 }
 
 #[test]
+fn component_motion_checks_subgrid_extents_in_all_modes() -> Result<(), String> {
+    for automatic in [false, true] {
+        let mut editor = resistors(&[0, 20])?;
+        let original = editor.snapshot();
+        let id = original.parts[1].id.number();
+        editor.edit(Edit::Select { id: Some(id) })?;
+        // The resistor centers are on different grid lines, but their bodies overlap.
+        let target = Point::new(0, 1);
+        let from = original.parts[1].at;
+        for edit in [
+            Edit::Move { dx: -20, dy: 1 },
+            Edit::Drag {
+                id,
+                selected: vec![id],
+                from,
+                to: target,
+            },
+            Edit::ComponentPlacement(ComponentPlacement {
+                id,
+                owner: editor.interactive_owner(),
+                from,
+                at: target,
+                rotation: Rotation::None,
+                from_rotation: Rotation::None,
+            }),
+        ] {
+            assert!(
+                editor
+                    .edit_with_wire_routing(edit, automatic)
+                    .is_err_and(|e| e.contains("overlap"))
+            );
+            assert_eq!(editor.snapshot().parts, original.parts);
+        }
+        let safe = editor.edit_with_wire_routing(Edit::Move { dx: -20, dy: 2 }, automatic)?;
+        assert_eq!(safe.parts[1].at, Point::new(0, 2));
+        assert_eq!(editor.edit(Edit::Undo {})?.parts, original.parts);
+        assert_eq!(editor.edit(Edit::Undo {})?.parts.len(), 1);
+    }
+    Ok(())
+}
+
+#[test]
+fn group_frames_protect_open_space_and_sibling_borders() -> Result<(), String> {
+    let mut editor = resistors(&[0, 20, 40, 60])?;
+    let ids: Vec<_> = editor
+        .snapshot()
+        .parts
+        .iter()
+        .map(|p| p.id.number())
+        .collect();
+    editor.edit(Edit::SelectMany {
+        ids: ids[..2].to_vec(),
+        add: false,
+    })?;
+    let grouped = editor.edit(Edit::Group {})?;
+    let group = grouped.groups[0].id;
+    editor.edit(Edit::Select { id: Some(ids[2]) })?;
+    let drag = Edit::Drag {
+        id: ids[2],
+        from: Point::new(40, 0),
+        to: Point::new(10, 0),
+        selected: vec![ids[2]],
+    };
+    #[cfg(feature = "desktop")]
+    assert!(
+        editor
+            .route_preview(&drag, false)
+            .is_err_and(|e| e.contains("group"))
+    );
+    assert!(editor.edit(drag).is_err_and(|e| e.contains("group")));
+    editor.edit(Edit::SelectMany {
+        ids: ids[..2].to_vec(),
+        add: false,
+    })?;
+    assert!(
+        editor
+            .edit(Edit::Move { dx: 30, dy: 0 })
+            .is_err_and(|e| e.contains("group"))
+    );
+    editor.edit(Edit::SelectMany {
+        ids: ids[2..].to_vec(),
+        add: false,
+    })?;
+    let pair = editor.edit(Edit::Group {})?;
+    // At 8 grid steps only the padded outlines intersect.
+    assert!(
+        editor
+            .edit(Edit::Move { dx: -12, dy: 0 })
+            .is_err_and(|e| e.contains("overlap"))
+    );
+    assert_eq!(editor.snapshot().groups, pair.groups);
+    assert_eq!(editor.snapshot().parts, pair.parts);
+    let clear = editor.edit(Edit::Move { dx: -11, dy: 0 })?;
+    assert_eq!(clear.parts[2].at, Point::new(29, 0));
+    editor.edit(Edit::FocusGroup { id: Some(group) })?;
+    editor.edit(Edit::Select { id: Some(ids[0]) })?;
+    assert_eq!(
+        editor.edit(Edit::Move { dx: 4, dy: 0 })?.parts[0].at,
+        Point::new(4, 0)
+    );
+    editor.edit(Edit::Select { id: Some(ids[1]) })?;
+    assert!(
+        editor
+            .edit(Edit::Move { dx: 1, dy: 0 })
+            .is_err_and(|e| e.contains("overlap"))
+    );
+    Ok(())
+}
+
+#[test]
 fn automatic_wiring_prefers_a_detour_and_drag_and_keyboard_keep_the_two_pins() -> Result<(), String>
 {
     let mut editor = resistors(&[0, 20, 10])?;
@@ -200,7 +310,8 @@ fn automatic_wiring_shifts_one_free_blocker_only_as_a_last_resort() -> Result<()
     };
     let routed = editor.edit_with_wire_routing(connect(), true)?;
     assert_eq!(routed.parts[..2], before.parts[..2]);
-    assert_eq!(routed.parts[2].at.y.abs(), 1);
+    // Both resistor bodies extend 0.75 grid units past their center lines.
+    assert_eq!(routed.parts[2].at.y.abs(), 2);
     assert_eq!(routed.wires.len(), 1);
     let nets = tiara_circuit::netlist::nets(editor.sheet.document());
     assert_eq!(nets[0].parts, [before.parts[0].id, before.parts[1].id]);

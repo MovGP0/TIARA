@@ -36,6 +36,7 @@ async function openSheet(page: Page, docked = false)
           {
             throw "Auto Wire would change electrical connections. Choose another position.";
           }
+          if (edit.type === "drag" && edit.to.x === 15) { throw "The moved component would overlap another component."; }
           if (edit.type === "drag") { return drag; }
           if (edit.type !== "wire" && edit.type !== "bus") { throw new Error("Unexpected preview"); }
           if (edit.to.x === 18) { await new Promise<void>(resolve => Reflect.set(window, "resumeRoute", resolve)); }
@@ -134,6 +135,19 @@ test("a late route cannot replace the latest wire preview or keep a displaced pa
   expect(await previews()).toContainEqual({ id: "main", owner: "main:[]", edit });
   await click(20, 7);
   await expect.poll(commits).toEqual([edit]);
+});
+
+test("manual movement still previews a collision without changing the wires", async ({ page }) =>
+{
+  const { sheet, move, commits } = await openSheet(page, true);
+  await move(10, 10); await page.mouse.down(); await move(15, 4);
+  const warning = page.getByRole("alert").filter({ hasText: "overlap another component" });
+  await expect(warning).toBeVisible();
+  await expect(sheet.locator('[data-wire-id="3"] line:last-child')).toHaveAttribute("x1", "156");
+  await page.keyboard.press("Escape"); await page.mouse.up();
+  await expect(warning).toHaveCount(0);
+  await expect(sheet.locator('[data-part-id="1"]')).toHaveAttribute("transform", "translate(120 120)");
+  expect(await commits()).toEqual([]);
 });
 
 test("a detached pane honors manual mode and previews against its own document when Auto Wire resumes", async ({ page }) =>

@@ -58,6 +58,7 @@ fn preview_placement_clipboard_and_reopen_keep_duplicate_model_names_distinct() 
     assert_eq!(pasted.parts[2].at, Point::new(17, 18));
     assert_eq!(editor.edit(Edit::Undo {})?.parts.len(), 2);
     editor.edit(Edit::Redo {})?;
+    editor.edit(Edit::Move { dx: 20, dy: 0 })?;
     editor.edit(Edit::Rotate {})?;
     let rotated = editor.edit(Edit::Mirror {})?;
     assert_eq!(rotated.parts[2].pins, pasted.parts[2].pins);

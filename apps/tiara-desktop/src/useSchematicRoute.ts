@@ -26,9 +26,10 @@ export function useSchematicRoute(sheet: Snapshot, edit: RouteEdit | undefined, 
   const groupDrag = edit?.type === "drag" && sheet.groups?.some(group =>
     group.members.includes(edit.id) || (edit.selected.includes(edit.id) && edit.selected.some(id => group.members.includes(id))));
   const autoWire = groupDrag || (preference === undefined ? dockSetting : preference);
+  const previewEnabled = autoWire || edit?.type === "drag";
   useEffect(() =>
   {
-    if (!native || !id || !owner || !autoWire || !edit) { setReply(undefined); return; }
+    if (!native || !id || !owner || !previewEnabled || !edit) { setReply(undefined); return; }
     let active = true;
     // Send at most one snapped point per frame. A slow request cannot queue
     // every intermediate point or paint over a newer gesture.
@@ -51,8 +52,8 @@ export function useSchematicRoute(sheet: Snapshot, edit: RouteEdit | undefined, 
     };
     let frame = requestAnimationFrame(request);
     return () => { active = false; cancelAnimationFrame(frame); };
-  }, [id, owner, sheet, edit, autoWire]);
-  const current = autoWire && reply?.sheet === sheet && reply.edit === edit ? reply : undefined;
+  }, [id, owner, sheet, edit, previewEnabled]);
+  const current = previewEnabled && reply?.sheet === sheet && reply.edit === edit ? reply : undefined;
   return { autoWire: autoWire ?? true, route: current?.route, warning: current?.warning };
 }
 

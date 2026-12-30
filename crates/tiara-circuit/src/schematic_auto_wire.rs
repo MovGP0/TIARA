@@ -46,7 +46,10 @@ impl Drawing<'_> {
         clear_path(self.from, self.to, self.kind, &bodies, self.doc.wires())
     }
 
-    fn nudge(&self) -> Option<(usize, Point, Path)> {
+    fn nudge(
+        &self,
+        permitted: impl Fn(&Document, Id, i32, i32) -> bool,
+    ) -> Option<(usize, Point, Path)> {
         if self.kind != WireKind::Wire || self.bounds.len() > 1024 || self.doc.wires.len() > 4096 {
             return None;
         }
@@ -105,6 +108,7 @@ impl Drawing<'_> {
                         .iter()
                         .any(|(&id, &other)| id != part.id && b.overlaps(other))
                         || self.doc.wires.iter().any(|w| b.intersects(w.from, w.to))
+                        || !permitted(self.doc, part.id, dx, dy)
                     {
                         continue;
                     }
@@ -128,6 +132,7 @@ impl Sheet {
         to: Point,
         kind: WireKind,
         bounds: &BTreeMap<Id, Body>,
+        permitted: impl Fn(&Document, Id, i32, i32) -> bool,
     ) -> Result<(), String> {
         if from == to {
             return Ok(());
@@ -147,7 +152,7 @@ impl Sheet {
                 }
             }
             Err(why) => {
-                let (index, at, path) = drawing.nudge().ok_or(why)?;
+                let (index, at, path) = drawing.nudge(permitted).ok_or(why)?;
                 self.remember();
                 self.document.parts[index].at = at;
                 for (from, to) in path {

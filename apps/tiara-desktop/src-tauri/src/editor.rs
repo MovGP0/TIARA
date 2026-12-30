@@ -24,6 +24,7 @@ mod groups;
 #[cfg(test)]
 #[path = "../../../../tests/fixtures/measurements/symbols.rs"]
 mod measurement_symbols;
+mod movement;
 mod routing;
 mod symbols;
 #[cfg(feature = "desktop")]
@@ -837,6 +838,7 @@ impl Editor {
         );
         let renumber = matches!(&edit, Edit::Renumber {});
         let policy = groups::Policy::for_edit(&edit);
+        let moving = edit.changes_placement();
         let route = automatic || groups::needs_routing(self.sheet.document(), &edit);
         let mut candidate = self.sheet.clone();
         Self::apply_edit(
@@ -849,7 +851,7 @@ impl Editor {
         )?;
         let renamed = renumber && !candidate.document().same_contents(self.sheet.document());
         policy.check(&mut candidate, self.sheet.document())?;
-        let snapshot = self.install_sheet(candidate, selection_only)?;
+        let snapshot = self.install_sheet(candidate, selection_only, moving)?;
         if renamed {
             self.clear_analysis_repeat();
         }
@@ -872,16 +874,24 @@ impl Editor {
         selection_only: bool,
     ) -> Result<Snapshot, String> {
         candidate.finish_group_edit(self.sheet.document(), false)?;
-        self.install_sheet(candidate, selection_only)
+        self.install_sheet(candidate, selection_only, false)
     }
 
     fn install_sheet(
         &mut self,
         candidate: Sheet,
         selection_only: bool,
+        moving: bool,
     ) -> Result<Snapshot, String> {
         if self.native_file {
             schematic_file::validate_write(&candidate).map_err(|error| error.to_string())?;
+        }
+        if moving {
+            movement::validate(
+                self.sheet.document(),
+                candidate.document(),
+                &self.projected_symbols,
+            )?;
         }
         self.sheet = candidate;
         if !selection_only {

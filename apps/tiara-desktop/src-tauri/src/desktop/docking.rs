@@ -168,13 +168,15 @@ pub(super) fn refresh<R: Runtime>(window: &WebviewWindow<R>, id: &str) {
 pub(super) fn preview_schematic_route<R: Runtime>(
     window: WebviewWindow<R>,
     state: EditorState<'_>,
+    preferences: EditorPreferenceState<'_>,
     id: String,
     owner: String,
     edit: Edit,
 ) -> Result<crate::editor::RoutePreview, String> {
     check_target(window.label(), &id)?;
+    let automatic = auto_wire(preferences)?;
     with_workspace(&state, |workspace| {
-        workspace.preview_route(&id, &owner, &edit)
+        workspace.preview_route(&id, &owner, &edit, automatic)
     })
 }
 

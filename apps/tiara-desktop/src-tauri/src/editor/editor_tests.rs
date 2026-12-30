@@ -298,6 +298,13 @@ fn migrated_clipboard_and_transform_commands_use_core_history() -> Result<(), St
     assert_eq!(pasted.parts.len(), 2);
     assert_eq!(pasted.parts[1].at, Point::new(7, 8));
     assert_eq!(pasted.parts[1].pins, pasted.parts[0].pins);
+    assert!(
+        editor
+            .edit(Edit::RotateLeft {})
+            .is_err_and(|e| e.contains("overlap"))
+    );
+    assert_eq!(editor.snapshot().parts, pasted.parts);
+    editor.edit(Edit::Move { dx: 8, dy: 0 })?;
     let rotated = editor.edit(Edit::RotateLeft {})?;
     assert_eq!(
         rotated.parts[1].rotation,

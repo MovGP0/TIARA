@@ -21,9 +21,10 @@ impl Workspace {
         id: &str,
         owner: &str,
         edit: &Edit,
+        automatic: bool,
     ) -> Result<crate::editor::RoutePreview, String> {
         let index = self.pane_index(id, Some(owner))?;
-        self.open[index].editor.route_preview(edit)
+        self.open[index].editor.route_preview(edit, automatic)
     }
 
     pub(crate) fn pane_title(&self, id: &str) -> Result<String, String> {

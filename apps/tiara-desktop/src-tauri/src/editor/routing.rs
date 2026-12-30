@@ -46,17 +46,15 @@ fn local_bounds(part: &Part, supplied: Option<Bounds>) -> Bounds {
     bounds
 }
 
-// A grid line intersects the drawing only if it lies inside the measured extent.
-#[allow(clippy::cast_possible_truncation)]
-fn body(part: &Part, bounds: Bounds) -> Body {
-    let mut oriented = bounds;
+pub(super) fn oriented(part: &Part, supplied: Option<Bounds>) -> Bounds {
+    let mut oriented = local_bounds(part, supplied);
     if part.mirrored {
         (oriented.left, oriented.right) = (-oriented.right, -oriented.left);
     }
     let Bounds {
         left,
-        right,
         top,
+        right,
         bottom,
     } = oriented;
     let (left, right, top, bottom) = match part.rotation {
@@ -65,6 +63,23 @@ fn body(part: &Part, bounds: Bounds) -> Body {
         Rotation::Half => (-right, -left, -bottom, -top),
         Rotation::ThreeQuarters => (top, bottom, -right, -left),
     };
+    Bounds {
+        left,
+        top,
+        right,
+        bottom,
+    }
+}
+
+// A grid line intersects the drawing only if it lies inside the measured extent.
+#[allow(clippy::cast_possible_truncation)]
+const fn body(part: &Part, bounds: Bounds) -> Body {
+    let Bounds {
+        left,
+        top,
+        right,
+        bottom,
+    } = bounds;
     Body {
         left: part.at.x.saturating_add(left.ceil() as i32),
         right: part.at.x.saturating_add(right.floor() as i32),
@@ -81,7 +96,7 @@ fn obstacles(sheet: &Sheet, symbols: &[PartSymbol]) -> Bodies {
         .iter()
         .filter(|part| !part.hidden)
         .map(|part| {
-            let local = local_bounds(part, mapped.get(&part.id.number()).copied());
+            let local = oriented(part, mapped.get(&part.id.number()).copied());
             (part.id, body(part, local))
         })
         .collect()
@@ -128,7 +143,14 @@ pub(super) fn apply(
                 WireKind::Wire
             };
             if let Some(bounds) = bounds {
-                sheet.draw_clear_wire(*from, *to, kind, &bounds)?;
+                let layout = std::cell::OnceCell::new();
+                sheet.draw_clear_wire(*from, *to, kind, &bounds, |before, id, dx, dy| {
+                    layout
+                        .get_or_init(|| {
+                            super::movement::Layout::project(before, symbols.unwrap_or_default())
+                        })
+                        .permits_nudge(id.number(), dx, dy)
+                })?;
             } else {
                 sheet.draw_wire(*from, *to, kind);
             }
@@ -163,15 +185,27 @@ struct Position {
 
 #[cfg(feature = "desktop")]
 impl super::Editor {
-    pub(super) fn route_preview(&self, edit: &Edit) -> Result<RoutePreview, String> {
+    pub(super) fn route_preview(
+        &self,
+        edit: &Edit,
+        automatic: bool,
+    ) -> Result<RoutePreview, String> {
         if !edit.routes_wires() {
             return Err("Only wiring and movement can be previewed.".into());
         }
         let source = self.sheet.document();
         let mut candidate = Sheet::holding(source.clone());
-        apply(&mut candidate, edit, Some(&self.projected_symbols))?;
+        let route = automatic || super::groups::needs_routing(source, edit);
+        apply(
+            &mut candidate,
+            edit,
+            route.then_some(self.projected_symbols.as_slice()),
+        )?;
         super::groups::Policy::for_edit(edit).check(&mut candidate, source)?;
         let document = candidate.document();
+        if edit.changes_placement() {
+            super::movement::validate(source, document, &self.projected_symbols)?;
+        }
         let start = if matches!(edit, Edit::Wire { .. } | Edit::Bus { .. }) {
             source.wires().len()
         } else {

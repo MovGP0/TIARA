@@ -111,6 +111,7 @@ fn registry_identity_controls_history_clipboard_rendering_and_solver_refusal() -
     assert_eq!(copied.parts[1].registry, placed.parts[0].registry);
     assert_eq!(editor.edit(Edit::Undo {})?.parts, placed.parts);
     editor.edit(Edit::Redo {})?;
+    editor.edit(Edit::Move { dx: 20, dy: 0 })?;
     editor.edit(Edit::Rotate {})?;
     let mirrored = editor.edit(Edit::Mirror {})?;
     assert_eq!(mirrored.parts[1].pins, placed.parts[0].pins);

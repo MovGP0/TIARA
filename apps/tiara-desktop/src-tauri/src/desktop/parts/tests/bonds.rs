@@ -314,23 +314,40 @@ fn slug_shares_only_its_own_anode_even_after_rotation_and_reload() -> Result<(),
 
 #[test]
 fn unwired_slug_cannot_pick_up_an_overlapping_foreign_pin() -> Result<(), String> {
+    use tiara_circuit::schematic_document::{Sheet, WireKind};
     let f = Fixture::new()?;
-    let mut editor = Editor::default();
+    // Imported sheets can contain overlaps that interactive placement rejects.
+    let mut sheet = Sheet::default();
     let entry = led("LED_AVAGO_ASMT-MYB9", 1)?;
+    let pins = Editor::default().preview_model(&entry)?.part.pins;
     let at = Point::new(30, 30);
-    let state = editor.place_model(&entry, at)?;
-    let anode = pad(&state.parts[0], "1")?;
-    let slug = pad(&state.parts[0], "3")?;
-    let other = editor.place_model(&entry, Point::new(at.x, at.y + slug.y - anode.y))?;
-    assert_eq!(pad(&other.parts[1], "1")?, slug);
-    editor.edit(Edit::Wire {
-        from: anode,
-        to: Point::new(anode.x - 4, anode.y),
-    })?;
-    let doc = save(&mut editor, &f.0.join("overlap.tsm"))?;
+    let first = sheet.place_catalogue(entry.identity(), at, pins.clone());
+    let anode = pad(&sheet.document().parts()[0], "1")?;
+    let slug = pad(&sheet.document().parts()[0], "3")?;
+    let other = sheet.place_catalogue(
+        entry.identity(),
+        Point::new(at.x, at.y + slug.y - anode.y),
+        pins,
+    );
+    sheet
+        .draw_wire(anode, Point::new(anode.x - 4, anode.y), WireKind::Wire)
+        .ok_or("missing anode wire")?;
+    let path = f.0.join("overlap.tsm");
+    macro_file::write(
+        &path,
+        &macro_file::Macro {
+            circuit: sheet.project_document(),
+            ..macro_file::Macro::default()
+        },
+    )
+    .map_err(|why| why.to_string())?;
+    let doc = macro_file::read(&path)
+        .map_err(|why| why.to_string())?
+        .circuit;
+    assert_eq!(pad(&doc.parts()[1], "1")?, slug);
     let net = netlist::net_at(&doc, slug).ok_or("lost slug")?;
-    assert_eq!(net.parts, [state.parts[0].id]);
-    assert!(netlist::loose_pins(&doc).contains(&(other.parts[1].id, "1".into())));
+    assert_eq!(net.parts, [first]);
+    assert!(netlist::loose_pins(&doc).contains(&(other, "1".into())));
     Ok(())
 }
 

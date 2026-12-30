@@ -550,7 +550,7 @@ fn insert_owns_the_saved_body_and_undo_restores_the_sheet() -> Result<(), Box<dy
     assert_eq!(first.selected, [first.parts[0].id.number()]);
     assert!(editor.place_wizard(&pending.token, at).is_err());
     let another = insert(&mut editor, &file)?;
-    let both = editor.place_wizard(&another.token, Point::new(9, 2))?;
+    let both = editor.place_wizard(&another.token, Point::new(32, 4))?;
     assert_ne!(both.parts[0].label, both.parts[1].label);
     fs::remove_file(file)?;
     editor.sheet.undo();

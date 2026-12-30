@@ -814,7 +814,13 @@ fn regulator_inputs_need_drive_and_outputs_conflict_even_with_a_flag() -> Result
                 .find(|(n, _)| *n == "3")
                 .ok_or("output")?
                 .1;
-            editor.place_model(&power("PWR_FLAG")?, at)?;
+            let branch = Point::new(at.x + 4, at.y);
+            let flag = Point::new(branch.x + 8, branch.y);
+            editor.edit(crate::Edit::Wire {
+                from: branch,
+                to: flag,
+            })?;
+            editor.place_model(&power("PWR_FLAG")?, flag)?;
         } else {
             let row = report
                 .rows

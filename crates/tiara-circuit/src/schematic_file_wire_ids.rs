@@ -6,7 +6,7 @@ use super::{
     Error, FIRST_ANALYSIS_TAG, FIRST_COMPONENT_TAG, GROUND_RECORD_TAG, NativeRecord,
     WIRE_RECORD_TAG, component_label, read_u16, texts,
 };
-use crate::schematic_document::WireIdentifier;
+use crate::schematic_document::{WireIdentifier, WireKind};
 
 // The document IDs used by the stock writer are compacted when a file is
 // reopened. A new component can therefore reuse a surviving component's ID.
@@ -85,6 +85,26 @@ fn name_field(record: &NativeRecord) -> Option<Range<usize>> {
     let field = string_field(data, at)?;
     data.get(field.end)?;
     Some(field)
+}
+
+// FUN_017c0c80 reads Show ID immediately after the counted name. The bus
+// flag follows two other bytes. Older geometry-only records have no flag.
+pub(super) fn kind(record: &NativeRecord) -> WireKind {
+    let flag = name_field(record).and_then(|field| record.data.get(field.end + 3));
+    if flag.is_some_and(|&bus| bus != 0) {
+        WireKind::Bus
+    } else {
+        WireKind::Wire
+    }
+}
+
+pub(super) fn mark_bus(record: &mut NativeRecord) -> Result<(), Error> {
+    let field = name_field(record).ok_or(Error::NativeWriteUnsupported)?;
+    *record
+        .data
+        .get_mut(field.end + 3)
+        .ok_or(Error::NativeWriteUnsupported)? = 1;
+    Ok(())
 }
 
 pub(super) fn internal_field(record: &NativeRecord) -> Option<Range<usize>> {
@@ -166,7 +186,7 @@ pub(super) fn apply(
     identifier: Option<&WireIdentifier>,
 ) -> Result<(), Error> {
     let existing = read(record);
-    let desired = identifier.map(|id| (id.name.as_str(), id.visible));
+    let desired = assignment(identifier);
     if existing
         .as_ref()
         .map(|(name, visible)| (name.as_str(), *visible))
@@ -186,6 +206,12 @@ pub(super) fn apply(
         .data
         .splice(field, iter::once(length).chain(bytes).chain(iter::once(0)));
     Ok(())
+}
+
+pub(super) fn assignment(identifier: Option<&WireIdentifier>) -> Option<(&str, bool)> {
+    identifier
+        .filter(|id| !id.name.is_empty())
+        .map(|id| (id.name.as_str(), id.visible))
 }
 
 /// An empty variable list, no attached reference, empty strings, and flags for 0x17.

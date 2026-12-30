@@ -259,6 +259,7 @@ impl Rack {
             nets: timing::Waveforms::new(),
             lanes: Vec::new(),
             inputs: std::collections::BTreeMap::new(),
+            buses: Vec::new(),
             next_ps: None,
         };
         for (channel, lane) in analyzer.settings.channels.iter().zip(analyzer.nets) {

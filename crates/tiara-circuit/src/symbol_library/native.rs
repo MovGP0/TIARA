@@ -354,6 +354,36 @@ fn gate(mark: &str) -> SymbolDrawing {
     )
 }
 
+// The single contact lies at the native origin. The slashed lead and
+// display frame are TIARA's own drawing for an aggregate probe.
+static BUS_OUTPUT: LazyLock<SymbolDrawing> = LazyLock::new(|| {
+    drawing(
+        "Q",
+        vec![
+            line(0, 0, 12, 0),
+            line(3, 5, 9, -5),
+            path(&[(12, -9), (44, -9), (44, 9), (12, 9), (12, -9)]),
+            path(&[(19, -4), (16, -4), (16, 4), (19, 4)]),
+            line(23, 3, 23, 4),
+            line(28, 3, 28, 4),
+            line(33, 3, 33, 4),
+            path(&[(37, -4), (40, -4), (40, 4), (37, 4)]),
+        ],
+        &[("1", 0, 0, Facing::Left)],
+    )
+});
+static PULSE: LazyLock<SymbolDrawing> = LazyLock::new(|| {
+    drawing(
+        "PSG",
+        vec![
+            path(&[(-36, -10), (-12, -10), (-12, 10), (-36, 10), (-36, -10)]),
+            path(&[(-32, 4), (-28, 4), (-28, -4), (-20, -4), (-20, 4), (-16, 4)]),
+            line(-12, 0, 0, 0),
+        ],
+        &[("1", 0, 0, Facing::Right)],
+    )
+});
+
 fn digital(tag: u16) -> Option<&'static SymbolDrawing> {
     use crate::schematic_file::digital;
     static INVERTER: LazyLock<SymbolDrawing> = LazyLock::new(|| {
@@ -424,6 +454,8 @@ fn digital(tag: u16) -> Option<&'static SymbolDrawing> {
         digital::OR => &OR,
         digital::XOR => &XOR,
         digital::FPGA_PIN => &BOARD_PIN,
+        digital::BUS_OUTPUT => &BUS_OUTPUT,
+        digital::SINGLE_PULSE => &PULSE,
         digital::DIGITAL_LOW => &LOW,
         digital::HIGH_LOW_SWITCH => &SWITCH,
         digital::LOGIC_INDICATOR_2 => &PROBE,

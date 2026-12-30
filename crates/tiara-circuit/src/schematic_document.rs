@@ -622,10 +622,19 @@ pub struct Wire {
     pub identifier: Option<WireIdentifier>,
 }
 
+impl Wire {
+    /// Named wire ID, excluding anonymous groups used to retain bends.
+    #[must_use]
+    pub fn named_identifier(&self) -> Option<&WireIdentifier> {
+        self.identifier.as_ref().filter(|id| !id.name.is_empty())
+    }
+}
+
 /// A stored wire ID shared by the projected segments of a native wire.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WireIdentifier {
     pub group: Id,
+    /// Empty for a native polyline with no user-assigned name.
     pub name: String,
     pub visible: bool,
 }
@@ -1238,9 +1247,11 @@ impl Document {
                 .iter()
                 .filter(|wire| {
                     self.selection.contains(&wire.id)
-                        || internal
-                            .iter()
-                            .any(|net| net.holds(wire.from) && net.holds(wire.to))
+                        || internal.iter().any(|net| {
+                            net.is_a_bus == (wire.kind == WireKind::Bus)
+                                && net.holds(wire.from)
+                                && net.holds(wire.to)
+                        })
                 })
                 .cloned()
                 .collect(),
@@ -2713,18 +2724,29 @@ impl Sheet {
 
     /// Loads a polyline without creating history and assigns one ID to its display label.
     pub(crate) fn load_wire(&mut self, points: &[Point], name: Option<(String, bool)>) {
+        self.load_path(points, name, WireKind::Wire);
+    }
+
+    pub(crate) fn load_path(
+        &mut self,
+        points: &[Point],
+        name: Option<(String, bool)>,
+        kind: WireKind,
+    ) {
+        let group = Id(self.document.next_id + 1);
         let identifier = name.map(|(name, visible)| WireIdentifier {
-            group: Id(self.document.next_id + 1),
+            group,
             name,
             visible,
         });
-        for segment in points.windows(2).filter(|segment| segment[0] != segment[1]) {
+        let segments = points.windows(2).filter(|segment| segment[0] != segment[1]);
+        for segment in segments {
             let id = self.document.take_id();
             self.document.wires.push(Wire {
                 id,
                 from: segment[0],
                 to: segment[1],
-                kind: WireKind::Wire,
+                kind,
                 identifier: identifier.clone(),
             });
         }

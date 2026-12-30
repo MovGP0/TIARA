@@ -234,7 +234,7 @@ impl ExportMapper<Document, Schematic> for Draft {
             items.push(Item::Component(component(part)?));
         }
         for w in doc.wires() {
-            if w.kind != WireKind::Wire || w.identifier.is_some() {
+            if w.kind != WireKind::Wire || w.named_identifier().is_some() {
                 return Err(invalid(
                     "XML export cannot preserve buses or wire identifiers",
                 ));

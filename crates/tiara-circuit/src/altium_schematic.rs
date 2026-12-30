@@ -177,7 +177,7 @@ impl ExportMapper<Document, Sheet> for Mapper {
             let start = location(wire.from)?;
             let end = location(wire.to)?;
             result.wires.push(Wire { start, end });
-            if let Some(label) = &wire.identifier
+            if let Some(label) = wire.named_identifier()
                 && names
                     .insert(wire.from, &label.name)
                     .is_some_and(|s| s != &label.name)

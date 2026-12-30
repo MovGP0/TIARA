@@ -19,8 +19,8 @@ pub use hdl_debug::DebugTrace;
 use hdl_debug::Recorder;
 pub(crate) use schematic::LAST_TICK;
 pub use schematic::{
-    Lane, TimingResult, analyze, analyze_debug, analyze_with_inputs, picoseconds, step_sequence,
-    step_sequence_with_mode,
+    Bus, Lane, TimingResult, analyze, analyze_debug, analyze_with_inputs, picoseconds,
+    step_sequence, step_sequence_with_mode,
 };
 use stimulus::Driver;
 use storage::{Memory, Register};

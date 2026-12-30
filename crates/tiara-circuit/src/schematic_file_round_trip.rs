@@ -83,11 +83,8 @@ pub(super) fn validate(document: &Document, reopened: &Document, ids: &[u32]) ->
         if actual.from != expected.from
             || actual.to != expected.to
             || actual.kind != expected.kind
-            || actual.identifier.as_ref().map(|id| (&id.name, id.visible))
-                != expected
-                    .identifier
-                    .as_ref()
-                    .map(|id| (&id.name, id.visible))
+            || super::wire_ids::assignment(actual.identifier.as_ref())
+                != super::wire_ids::assignment(expected.identifier.as_ref())
         {
             return Err(Error::NativeWriteUnsupported);
         }

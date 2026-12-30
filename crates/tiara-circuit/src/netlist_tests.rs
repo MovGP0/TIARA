@@ -391,14 +391,32 @@ fn a_part_taken_out_of_the_circuit_joins_nothing() {
 }
 
 #[test]
-fn a_bus_says_so_and_carries_it_along_the_whole_net() {
-    let mut sheet = Sheet::default();
-    sheet.draw_wire(Point::new(0, 0), Point::new(4, 0), WireKind::Bus);
-    sheet.draw_wire(Point::new(4, 0), Point::new(8, 0), WireKind::Wire);
-
-    let found = nets(sheet.document());
-    assert_eq!(found.len(), 1);
-    assert!(found[0].is_a_bus);
+fn a_bus_continues_across_a_scalar_tap_without_collecting_its_pin() {
+    let tap = Point::new(4, 0);
+    for order in [
+        [WireKind::Bus, WireKind::Wire],
+        [WireKind::Wire, WireKind::Bus],
+    ] {
+        let mut sheet = Sheet::default();
+        for kind in order {
+            let end = if kind == WireKind::Bus {
+                Point::default()
+            } else {
+                Point::new(4, 4)
+            };
+            sheet.draw_wire(tap, end, kind);
+        }
+        sheet.draw_wire(tap, Point::new(8, 0), WireKind::Bus);
+        let output = sheet.place_pinned("Output", tap, vec![Pin::new("1", Point::default())]);
+        let found = nets(sheet.document());
+        assert_eq!(found.len(), 2);
+        let bus = found.iter().find(|net| net.is_a_bus).unwrap();
+        assert!(bus.holds(Point::default()) && bus.holds(Point::new(8, 0)));
+        assert!(bus.pins.is_empty() && bus.holds(tap));
+        let scalar = net_at(sheet.document(), tap).unwrap();
+        assert!(!scalar.is_a_bus && scalar.holds(Point::new(4, 4)));
+        assert_eq!(scalar.pins, [(output, "1".into())]);
+    }
 }
 
 #[test]

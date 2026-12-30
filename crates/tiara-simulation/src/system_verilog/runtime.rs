@@ -114,6 +114,7 @@ pub(super) fn simulate(modules: &[Module], top: &str, end: u64) -> Result<Run, S
             nets: machine.waves,
             lanes: machine.lanes,
             inputs: BTreeMap::new(),
+            buses: Vec::new(),
             next_ps: None,
         },
         report,

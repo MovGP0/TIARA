@@ -782,7 +782,14 @@ fn decode_records_at_depth(
             break;
         }
         if record.tag == WIRE_RECORD_TAG {
-            sheet.load_wire(&wire_points(&record.data)?, wire_ids::read(record));
+            let points = wire_points(&record.data)?;
+            // Even an unnamed tap may bend. Preserve its group so only the
+            // first and last points can select a bus, never its corners.
+            let name = wire_ids::read(record).or_else(|| {
+                (points.windows(2).filter(|p| p[0] != p[1]).nth(1).is_some())
+                    .then(|| (String::new(), false))
+            });
+            sheet.load_path(&points, name, wire_ids::kind(record));
         } else if let Some(kind) = markers::kind(record.tag) {
             let marker = markers::decode(record, kind)?;
             sheet.load_analysis_marker(
@@ -953,7 +960,7 @@ fn load_component_record(
         .as_deref_mut()
         .and_then(|library| library.native_drawing(record.tag))
         .or_else(|| {
-            (record.tag == MACRO_PIN_TAG)
+            matches!(record.tag, MACRO_PIN_TAG | digital::BUS_OUTPUT)
                 .then(|| crate::symbol_library::native_fallback(record.tag).cloned())
                 .flatten()
         })
@@ -991,7 +998,7 @@ fn load_component_record(
     {
         sheet.load_stock_footprint(id, record.tag);
     }
-    if digital::symbol_code(record.tag).is_some() {
+    if digital::known_class(record.tag) {
         sheet.load_native_digital(id, digital::decode(record));
     }
     if let Some((model, fields)) = properties {
@@ -1214,6 +1221,9 @@ fn component_kind(tag: u16, label: &str) -> String {
     }
     if tag == digital::FPGA_PIN {
         return "FpgaPin".into();
+    }
+    if tag == digital::BUS_OUTPUT {
+        return "BusOutput".into();
     }
     if tag == digital::DIGITAL_LOW {
         return "DigitalLow".into();
@@ -1556,6 +1566,29 @@ pub(crate) fn wire_template_on_grid(record: &NativeRecord) -> Result<bool, Error
         .all(|at| native_point_on_grid(points, at)))
 }
 
+/// Grid-rounded vertices cannot prove that a tap actually reaches a bus.
+pub(crate) fn off_grid_wires(document: &Document) -> Result<BTreeSet<u32>, Error> {
+    let ids = document
+        .wires()
+        .iter()
+        .map(|wire| wire.id.number())
+        .collect();
+    let mut rounded = BTreeSet::new();
+    for (id, record) in source_records(document, &ids)? {
+        if !wire_template_on_grid(&record)? {
+            rounded.insert(id);
+        }
+    }
+    for wire in document.wires() {
+        if let Some(record) = document.native_paste_record(wire.id)
+            && !wire_template_on_grid(record)?
+        {
+            rounded.insert(wire.id.number());
+        }
+    }
+    Ok(rounded)
+}
+
 pub(crate) fn same_wire_metadata(left: &NativeRecord, right: &NativeRecord) -> Result<bool, Error> {
     fn metadata(record: &NativeRecord) -> Result<(&[u8], &[u8]), Error> {
         let (_, tail) = wire_point_data(&record.data)?;
@@ -1592,7 +1625,7 @@ pub(crate) fn place_clipboard_wire(
     wire.from = shift_native_point(&mut record.data, 10, wire.from)?;
     wire.to = shift_native_point(&mut record.data, 14, wire.to)?;
     record.data.copy_within(10..18, 0);
-    validate_wire_state(wire)?;
+    validate_wire_state(template, wire)?;
     Ok(record)
 }
 
@@ -1977,7 +2010,7 @@ fn encode_original_wire_record(
         original_ids.insert(id);
         let wire = document.wires().iter().find(|wire| wire.id.number() == id);
         if let Some(wire) = wire {
-            validate_wire_state(wire)?;
+            validate_wire_state(record, wire)?;
             unchanged &= wire.from == segment[0]
                 && wire.to == segment[1]
                 && current.first().is_none_or(|(_, previous): &(_, &Wire)| {
@@ -2028,8 +2061,8 @@ const fn validate_part_state(part: &Part) -> Result<(), Error> {
     Ok(())
 }
 
-fn validate_wire_state(wire: &Wire) -> Result<(), Error> {
-    if wire.kind != WireKind::Wire {
+fn validate_wire_state(template: &NativeRecord, wire: &Wire) -> Result<(), Error> {
+    if wire.kind != wire_ids::kind(template) {
         return Err(Error::NativeWriteUnsupported);
     }
     Ok(())
@@ -2248,7 +2281,7 @@ fn validate_ground_state(part: &Part) -> Result<(), Error> {
 }
 
 fn encode_wire_from_template(record: &NativeRecord, wire: &Wire) -> Result<NativeRecord, Error> {
-    validate_wire_state(wire)?;
+    validate_wire_state(record, wire)?;
     let count = usize::from(read_u16(&record.data, 8).ok_or(Error::NativeWriteUnsupported)?);
     let tail_at = 10_usize
         .checked_add(count.checked_mul(4).ok_or(Error::NativeWriteUnsupported)?)
@@ -2269,7 +2302,7 @@ fn encode_wire_from_template(record: &NativeRecord, wire: &Wire) -> Result<Nativ
 }
 
 fn encode_wire_segment(template: &NativeRecord, wire: &Wire) -> Result<NativeRecord, Error> {
-    validate_wire_state(wire)?;
+    validate_wire_state(template, wire)?;
     let mut record = if wire_points(&template.data)? == [wire.from, wire.to] {
         template.clone()
     } else {
@@ -2319,7 +2352,6 @@ fn join_wire_segments(previous: &mut NativeRecord, next: &NativeRecord) -> bool 
 }
 
 fn encode_new_wire(wire: &Wire) -> Result<NativeRecord, Error> {
-    validate_wire_state(wire)?;
     let mut record = NativeRecord {
         tag: WIRE_RECORD_TAG,
         version: CURRENT_WIRE_VERSION,
@@ -2327,6 +2359,9 @@ fn encode_new_wire(wire: &Wire) -> Result<NativeRecord, Error> {
     };
     record.data.extend(wire_ids::EMPTY_TAIL);
     wire_ids::apply(&mut record, wire.identifier.as_ref())?;
+    if wire.kind == WireKind::Bus {
+        wire_ids::mark_bus(&mut record)?;
+    }
     Ok(record)
 }
 

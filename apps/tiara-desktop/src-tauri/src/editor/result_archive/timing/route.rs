@@ -52,7 +52,7 @@ fn route(document: &Document, native: bool, legacy: bool) -> Result<Route, Strin
             {
                 continue;
             }
-            if matches!(tag, 0x0205 | 0x0287) {
+            if tag == 0x0205 || matches!(devices.get(&part.id), Some(digital::Device::BusOutput)) {
                 output |= path.is_empty();
                 continue;
             }
@@ -151,6 +151,14 @@ mod tests {
         assert!(result.repeat_timing && result.result.is_some());
         assert_ne!(editor.open_timing(true)?, general);
         assert_eq!(editor.analysis_status().pages.len(), 1);
+        Ok(())
+    }
+
+    #[test]
+    fn timing_route_accepts_a_verified_bus_as_the_only_output() -> Result<(), String> {
+        let editor = fixture("digital/bus-output.tsc")?;
+        assert_eq!(route(editor.sheet.document(), true, false)?, Route::General);
+        assert_eq!(route(editor.sheet.document(), true, true)?, Route::Legacy);
         Ok(())
     }
 

@@ -2,7 +2,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::{Error, NativeRecord, WIRE_RECORD_TAG, wire_point_data, wire_record_with_points};
+use super::{
+    Error, NativeRecord, WIRE_RECORD_TAG, WireKind, wire_ids, wire_point_data,
+    wire_record_with_points,
+};
 
 type Vertex = [u8; 4];
 
@@ -36,6 +39,7 @@ pub(super) fn split_added(
         }
         if record.tag == WIRE_RECORD_TAG {
             let (points, tail) = wire_point_data(&record.data)?;
+            let bus = wire_ids::kind(&record) == WireKind::Bus;
             let mut start = 0;
             let first = points.first_chunk::<4>();
             let last = points.last_chunk::<4>();
@@ -46,7 +50,7 @@ pub(super) fn split_added(
                 if vertex != first
                     && vertex != last
                     && vertex != previous
-                    && vertex.is_some_and(|vertex| junctions.contains_key(vertex))
+                    && vertex.is_some_and(|vertex| junctions.contains_key(&(*vertex, bus)))
                 {
                     records.push(wire_record_with_points(
                         &record,
@@ -70,13 +74,16 @@ pub(super) fn split_added(
     Ok(())
 }
 
-fn contacts(records: &[NativeRecord]) -> Result<BTreeMap<Vertex, BTreeSet<Vertex>>, Error> {
-    let mut contacts: BTreeMap<Vertex, BTreeSet<Vertex>> = BTreeMap::new();
+type Contacts = BTreeMap<(Vertex, bool), BTreeSet<Vertex>>;
+
+fn contacts(records: &[NativeRecord]) -> Result<Contacts, Error> {
+    let mut contacts = Contacts::new();
     for record in records
         .iter()
         .filter(|record| record.tag == WIRE_RECORD_TAG)
     {
         let (points, _) = wire_point_data(&record.data)?;
+        let bus = wire_ids::kind(record) == WireKind::Bus;
         // Compare coordinates in native eighth-grid units. A visual crossing
         // has no pair of consecutive vertices meeting at the crossing point.
         let mut vertices = points.as_chunks::<4>().0.iter();
@@ -85,8 +92,8 @@ fn contacts(records: &[NativeRecord]) -> Result<BTreeMap<Vertex, BTreeSet<Vertex
         };
         for to in vertices {
             if from != to {
-                contacts.entry(*from).or_default().insert(*to);
-                contacts.entry(*to).or_default().insert(*from);
+                contacts.entry((*from, bus)).or_default().insert(*to);
+                contacts.entry((*to, bus)).or_default().insert(*from);
             }
             from = to;
         }

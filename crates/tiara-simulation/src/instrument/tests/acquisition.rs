@@ -18,6 +18,7 @@ fn trace() -> TimingResult {
         .into(),
         lanes: Vec::new(),
         inputs: BTreeMap::new(),
+        buses: Vec::new(),
         next_ps: None,
     }
 }

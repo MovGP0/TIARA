@@ -38,7 +38,7 @@ pub struct Net {
     /// This is what a netlist for a simulator is written from: a part on a
     /// net is not enough, it has to say which of its pins.
     pub pins: Vec<(Id, String)>,
-    /// Whether any of the lines making it up is a bus rather than a wire.
+    /// Buses and scalar wires are separate even where their endpoints coincide.
     pub is_a_bus: bool,
     // Direct native pin contacts stay restricted to verified terminals
     // even when a jumper also connects them to a wire elsewhere.
@@ -91,6 +91,32 @@ pub fn wire_nets(wires: &[Wire]) -> Vec<Net> {
     joined_wires(wires, std::iter::empty())
 }
 
+/// Return the two physical ends of each scalar wire, including a bent
+/// native wire projected onto several segments.
+///
+/// A disconnected fragment
+/// after editing has its own ends. Pass the sheet's wires in drawing order.
+pub fn scalar_wire_endpoints(wires: &[Wire]) -> impl Iterator<Item = (&Wire, Point)> {
+    let continues = |a: &Wire, b: &Wire| {
+        let consecutive = a.to == b.from;
+        consecutive && a.kind == b.kind && a.identifier.is_some() && a.identifier == b.identifier
+    };
+    wires
+        .iter()
+        .enumerate()
+        .filter(|(_, w)| w.kind == WireKind::Wire)
+        .flat_map(move |(i, wire)| {
+            let start = i == 0 || !continues(&wires[i - 1], wire);
+            let end = wires.get(i + 1).is_none_or(|next| !continues(wire, next));
+            [
+                start.then_some((wire, wire.from)),
+                end.then_some((wire, wire.to)),
+            ]
+            .into_iter()
+            .flatten()
+        })
+}
+
 fn sheet_wires(document: &Document) -> Vec<Net> {
     // A project label can land directly on a single pin. It needs a site
     // even if its only peer is a power symbol or an invisible input.
@@ -105,10 +131,9 @@ fn sheet_wires(document: &Document) -> Vec<Net> {
         let mut wires = document
             .wires()
             .iter()
-            .filter(|w| on_segment(at, w.from, w.to));
+            .filter(|w| w.kind == WireKind::Wire && on_segment(at, w.from, w.to));
         let wire = wires.next()?;
-        (wire.kind == WireKind::Wire && wire.from != at && wire.to != at && wires.next().is_none())
-            .then_some((at, wire.from))
+        (wire.from != at && wire.to != at && wires.next().is_none()).then_some((at, wire.from))
     });
     joined_wires(
         document.wires(),
@@ -120,54 +145,43 @@ fn joined_wires(wires: &[Wire], links: impl Iterator<Item = (Point, Point)>) -> 
     // Every wire joins its two ends. Places are given a number and the
     // numbers are merged until nothing more merges, which is the whole of
     // working out what is joined to what.
-    let mut of_place: BTreeMap<Point, usize> = BTreeMap::new();
+    let mut of_place = BTreeMap::new();
     let mut joined: Vec<usize> = Vec::new();
-    let mut buses: Vec<bool> = Vec::new();
 
     for wire in wires {
-        let from = number_of(wire.from, &mut of_place, &mut joined, &mut buses);
-        let to = number_of(wire.to, &mut of_place, &mut joined, &mut buses);
+        let bus = wire.kind == WireKind::Bus;
+        let from = number_of((wire.from, bus), &mut of_place, &mut joined);
+        let to = number_of((wire.to, bus), &mut of_place, &mut joined);
         merge(&mut joined, from, to);
-        if wire.kind == WireKind::Bus {
-            let root = root_of(&joined, from);
-            if let Some(flag) = buses.get_mut(root) {
-                *flag = true;
-            }
-        }
     }
 
     // Virtual edges only join endpoints. Their dashed display routes must
     // never solder intervening wires or change the order of physical nets.
     for (a, b) in links {
-        let from = number_of(a, &mut of_place, &mut joined, &mut buses);
-        let to = number_of(b, &mut of_place, &mut joined, &mut buses);
+        let from = number_of((a, false), &mut of_place, &mut joined);
+        let to = number_of((b, false), &mut of_place, &mut joined);
         merge(&mut joined, from, to);
     }
 
     // Gather the places under the number each ended up with, keeping the
     // order they were first seen so the numbering follows the drawing.
-    let mut order: Vec<usize> = Vec::new();
+    let mut order = Vec::new();
     let mut places: BTreeMap<usize, Vec<Point>> = BTreeMap::new();
-    let mut bus: BTreeMap<usize, bool> = BTreeMap::new();
-    let mut seen: Vec<(Point, usize)> = of_place.into_iter().collect();
+    let mut seen: Vec<_> = of_place.into_iter().collect();
     seen.sort_by_key(|(_, number)| *number);
 
-    for (place, number) in seen {
+    for ((place, is_a_bus), number) in seen {
         let root = root_of(&joined, number);
-        if !order.contains(&root) {
-            order.push(root);
+        if number == root {
+            order.push((root, is_a_bus));
         }
         places.entry(root).or_default().push(place);
-        let is_a_bus = buses.get(number).copied().unwrap_or_default()
-            || buses.get(root).copied().unwrap_or_default();
-        let flag = bus.entry(root).or_default();
-        *flag = *flag || is_a_bus;
     }
 
     order
         .into_iter()
         .enumerate()
-        .map(|(at, root)| Net {
+        .map(|(at, (root, is_a_bus))| Net {
             #[allow(
                 clippy::cast_possible_truncation,
                 reason = "a sheet does not hold four thousand million nets"
@@ -176,7 +190,7 @@ fn joined_wires(wires: &[Wire], links: impl Iterator<Item = (Point, Point)>) -> 
             places: places.remove(&root).unwrap_or_default(),
             parts: Vec::new(),
             pins: Vec::new(),
-            is_a_bus: bus.remove(&root).unwrap_or_default(),
+            is_a_bus,
             contacts: Vec::new(),
         })
         .collect()
@@ -217,6 +231,21 @@ pub fn connected_wires(document: &Document) -> Vec<Net> {
     found
 }
 
+// A scalar pin at a bus tap belongs to the scalar net regardless of drawing
+// order. Keep a bus-only attachment for diagnostics when there is no wire.
+fn attachment(nets: &[Net], accepts: impl Fn(&Net) -> bool) -> Option<usize> {
+    let mut bus = None;
+    for (index, net) in nets.iter().enumerate() {
+        if accepts(net) {
+            if !net.is_a_bus {
+                return Some(index);
+            }
+            bus = Some(index);
+        }
+    }
+    bus
+}
+
 fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Clone) -> Vec<Net> {
     let mut found = sheet_wires(document);
     let power_sites = add_contacts(document, parts.clone(), &mut found);
@@ -232,11 +261,10 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
             continue;
         }
         if part.pins.is_empty() {
-            if let Some(net) = found
-                .iter_mut()
-                .find(|net| !net.terminal_only() && net.holds(part.at))
+            if let Some(index) =
+                attachment(&found, |net| !net.terminal_only() && net.holds(part.at))
             {
-                net.parts.push(part.id);
+                found[index].parts.push(part.id);
             }
             continue;
         }
@@ -253,7 +281,7 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
             if bonded_part {
                 bonded.locations.insert((part.id, name), at);
             }
-            let Some((index, net)) = found.iter_mut().enumerate().find(|(_, net)| {
+            let Some(index) = attachment(&found, |net| {
                 net.holds(at)
                     && (!net.terminal_only()
                         || direct_contact(document, part)
@@ -262,6 +290,7 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
             }) else {
                 continue;
             };
+            let net = &mut found[index];
             if !net.parts.contains(&part.id) {
                 net.parts.push(part.id);
             }
@@ -358,7 +387,7 @@ fn join_common_pad((id, name): Pad<'_>, sites: &[Point], nets: &mut [Net], joine
     let mut first: Option<usize> = None;
     let mut free = Vec::new();
     for &at in sites {
-        let Some(index) = nets.iter().position(|net| net.has_wire_at(at)) else {
+        let Some(index) = attachment(nets, |net| net.has_wire_at(at)) else {
             free.push(at);
             continue;
         };
@@ -686,11 +715,13 @@ fn add_contacts<'a>(
         if parts.len() < 2 && !marker_points.contains(&place) && !shared.contains(&place) {
             continue;
         }
-        if nets.iter().any(|net| net.holds(place))
-            || document
-                .wires()
-                .iter()
-                .any(|wire| on_segment(place, wire.from, wire.to))
+        if nets
+            .iter()
+            .any(|net| (parts.len() < 2 || !net.is_a_bus) && net.holds(place))
+            || document.wires().iter().any(|wire| {
+                (parts.len() < 2 || wire.kind == WireKind::Wire)
+                    && on_segment(place, wire.from, wire.to)
+            })
         {
             continue;
         }
@@ -711,7 +742,9 @@ fn add_contacts<'a>(
     power_sites
 }
 
-pub(crate) fn on_segment(at: Point, from: Point, to: Point) -> bool {
+/// Exact grid hit test for a wire or bus, including both endpoints.
+#[must_use]
+pub fn on_segment(at: Point, from: Point, to: Point) -> bool {
     if !(from.x.min(to.x)..=from.x.max(to.x)).contains(&at.x)
         || !(from.y.min(to.y)..=from.y.max(to.y)).contains(&at.y)
     {
@@ -727,7 +760,10 @@ pub(crate) fn on_segment(at: Point, from: Point, to: Point) -> bool {
 /// The net at a place, if there is one.
 #[must_use]
 pub fn net_at(document: &Document, place: Point) -> Option<Net> {
-    nets(document).into_iter().find(|net| net.holds(place))
+    nets(document)
+        .into_iter()
+        .filter(|net| net.holds(place))
+        .min_by_key(|net| net.is_a_bus)
 }
 
 /// The parts that join no net at all.
@@ -807,15 +843,13 @@ pub fn loose_pins(document: &Document) -> Vec<(Id, String)> {
 
 /// The number a place goes by, giving it one if it has none yet.
 fn number_of(
-    place: Point,
-    of_place: &mut BTreeMap<Point, usize>,
+    place: (Point, bool),
+    of_place: &mut BTreeMap<(Point, bool), usize>,
     joined: &mut Vec<usize>,
-    buses: &mut Vec<bool>,
 ) -> usize {
     let next = joined.len();
     *of_place.entry(place).or_insert_with(|| {
         joined.push(next);
-        buses.push(false);
         next
     })
 }

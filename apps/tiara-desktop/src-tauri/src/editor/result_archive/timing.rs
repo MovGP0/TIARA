@@ -16,6 +16,7 @@ use tiara_simulation::digital_solver::timing::{self, TimingResult};
 use super::{AnalysisRun, Editor, PreparedResultArchive, project_pages};
 use crate::ComponentLibrary;
 
+mod bus;
 mod route;
 
 #[cfg(test)]
@@ -115,7 +116,10 @@ impl PreparedTiming {
             } else {
                 "model propagation delays"
             };
-            page.summary = format!("{} signals, {mode}", result.lanes.len());
+            page.summary = format!(
+                "{} signals, {mode}",
+                result.lanes.len() + result.buses.len()
+            );
         }
         Ok((self.owner, pages))
     }
@@ -151,6 +155,15 @@ const fn axis(caption: &str, orientation: u8, upper: f64) -> NewChartAxis<'_> {
     }
 }
 
+const fn state(level: PulseLevel) -> DigitalState {
+    match level {
+        PulseLevel::Low => DigitalState::Low,
+        PulseLevel::High => DigitalState::High,
+        PulseLevel::DontCare => DigitalState::Indeterminate,
+        PulseLevel::HighImpedance => DigitalState::HighImpedance,
+    }
+}
+
 fn lane_transitions(
     result: &TimingResult,
     lane: &timing::Lane,
@@ -173,12 +186,7 @@ fn lane_transitions(
         .iter()
         .map(|edge| DigitalTransition {
             time: seconds(edge.at_ps),
-            state: match edge.level {
-                PulseLevel::Low => DigitalState::Low,
-                PulseLevel::High => DigitalState::High,
-                PulseLevel::DontCare => DigitalState::Indeterminate,
-                PulseLevel::HighImpedance => DigitalState::HighImpedance,
-            },
+            state: state(edge.level),
         })
         .collect())
 }
@@ -197,16 +205,31 @@ fn encode_named(result: &TimingResult, title: &[u8]) -> std::io::Result<Vec<u8>>
     let mut channels = Vec::new();
     let mut curves = Vec::new();
     let mut grids = Vec::new();
-    for (lane, trace) in result.lanes.iter().zip(&traces) {
+    let buses = result
+        .buses
+        .iter()
+        .map(|group| bus::Trace::new(result, group))
+        .collect::<std::io::Result<Vec<_>>>()?;
+    let scalar = result
+        .lanes
+        .iter()
+        .zip(&traces)
+        .map(|(lane, trace)| (lane.name.as_str(), NewDigitalSamples::Scalar(trace)));
+    let grouped = result
+        .buses
+        .iter()
+        .zip(&buses)
+        .map(|(group, trace)| (group.name.as_str(), trace.samples()));
+    for (name, samples) in scalar.chain(grouped) {
         let signal_id = u16::try_from(axes.len())
             .map_err(|_| std::io::Error::other("Too many digital lanes"))?;
         let pair = [0, axes.len()];
-        axes.push(axis(&lane.name, 3, 1.0));
+        axes.push(axis(name, 3, 1.0));
         grids.push(pair);
         channels.push(NewDigitalChannel {
-            name: &lane.name,
+            name,
             signal_id,
-            samples: NewDigitalSamples::Scalar(trace),
+            samples,
         });
         curves.push(NewChartCurve {
             provider_id: 1,

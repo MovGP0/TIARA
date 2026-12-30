@@ -40,6 +40,7 @@ fn capture(serial: Serial, lanes: &[(usize, &str)], step: u64) -> Option<Capture
         nets: BTreeMap::new(),
         lanes: Vec::new(),
         inputs: BTreeMap::new(),
+        buses: Vec::new(),
         next_ps: None,
     };
     for &(lane, bits) in lanes {
@@ -442,6 +443,7 @@ fn observe_preserves_lane_trigger_and_ignores_unsettled_samples() {
     };
     let mut trace = TimingResult {
         end_ps: 40 * BIT,
+        buses: Vec::new(),
         next_ps: Some(10 * BIT),
         lanes: Vec::new(),
         inputs: BTreeMap::new(),

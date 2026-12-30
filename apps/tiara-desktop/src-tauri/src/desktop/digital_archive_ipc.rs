@@ -136,8 +136,99 @@ impl Client {
 }
 
 #[test]
+fn digital_archive_ipc_bus_output_follows_declaration_order() -> Checked<()> {
+    let client = Client::new(crate::Workspace::digital_archive_fixture("bus-output.tsc")?)?;
+    let setup = client.invoke("open_digital_timing", json!({}))?;
+    assert_eq!(setup["repeatTiming"], false);
+    let status = client.invoke(
+        "run_digital_timing",
+        json!({"endTime": "50n", "ideal": true, "owner": setup["owner"]}),
+    )?;
+    let lanes = status["result"]["archive"]["plots"][0]["digital"]
+        .as_array()
+        .ok_or("Missing bus output lanes")?;
+    // Sources occur in Q2, Q0, Q3, Q1 order. The high bit walks from Q0
+    // to Q3, then the displayed word becomes ZX01 at 40 ns.
+    let expected = [
+        ("Q0", &[(0, "1"), (10, "0"), (40, "1")][..]),
+        ("Q1", &[(0, "0"), (10, "1"), (20, "0")][..]),
+        ("Q2", &[(0, "0"), (20, "1"), (30, "0"), (40, "X")][..]),
+        ("Q3", &[(0, "0"), (30, "1"), (40, "Z")][..]),
+    ];
+    let (word, bits) = lanes.split_last().ok_or("Missing grouped word")?;
+    assert_eq!(bits.len(), expected.len());
+    for (lane, (name, edges)) in bits.iter().zip(expected) {
+        assert_eq!(lane["sourceName"], name);
+        assert_eq!(lane["name"], name);
+        let events = lane["events"].as_array().ok_or("Missing bus transitions")?;
+        assert_eq!(events.len(), edges.len(), "{name}");
+        for (event, &(ns, level)) in events.iter().zip(edges) {
+            let actual = event["time"].as_f64().ok_or("Missing edge time")?;
+            assert!(
+                f64::from(ns).mul_add(-1e-9, actual).abs() < 1e-15,
+                "{name} at {ns} ns"
+            );
+            assert_eq!(event["value"], level, "{name} at {ns} ns");
+        }
+    }
+    assert_eq!(word["name"], "Q");
+    assert_eq!(word["members"], json!(["Q3", "Q2", "Q1", "Q0"]));
+    let events = word["events"].as_array().ok_or("Missing word events")?;
+    let words = ["0001", "0010", "0100", "1000", "ZX01"];
+    assert_eq!(events.len(), words.len());
+    for (event, (tick, value)) in events.iter().zip((0..).zip(words)) {
+        assert_eq!(event["value"], value);
+        assert!(
+            f64::from(tick)
+                .mul_add(-10e-9, event["time"].as_f64().ok_or("Missing word time")?)
+                .abs()
+                < 1e-15
+        );
+    }
+    let id = status["result"]["id"]
+        .as_str()
+        .ok_or("Missing timing page")?;
+    save_filtered_word(&client, id, word)?;
+    Ok(())
+}
+
+fn save_filtered_word(client: &Client, id: &str, word: &Value) -> Checked<()> {
+    let mut previous = word["pen"].clone();
+    previous["title"] = word["name"].clone();
+    previous["visible"] = json!(true);
+    previous["rangeOffset"] = Value::Null;
+    previous["selectedChannels"] = json!([]);
+    previous["bus"] = word["bus"].clone();
+    let mut next = previous.clone();
+    next["bus"] = json!({"numbers":2,"checked":[true,false,true,false]});
+    client.invoke(
+        "stage_result_archive_pens",
+        json!({
+            "pageId":id, "plot":0, "curves":[4], "previous":previous, "presentation":next
+        }),
+    )?;
+    let directory = tempfile::tempdir()?;
+    let path = directory.path().join("bus-output.tdr");
+    {
+        let state = client.app.state::<Mutex<crate::Workspace>>();
+        let mut workspace = state.lock().map_err(|why| why.to_string())?;
+        let prepared = workspace.active_mut().prepare_result_archive_save(id)?;
+        workspace.finish_result_archive_save(&prepared, &path)?;
+    }
+    let mut workspace = crate::Workspace::default();
+    let editor = workspace.active_mut();
+    let (owner, pages) = editor.prepare_result_archive().read(path)?;
+    let reopened = serde_json::to_value(editor.finish_result_archive(&owner, pages)?)?;
+    let saved = &reopened["result"]["archive"]["plots"][0]["digital"][4];
+    assert_eq!(saved["bus"], next["bus"]);
+    assert_eq!(saved["members"], word["members"]);
+    assert_eq!(saved["events"], word["events"]);
+    Ok(())
+}
+
+#[test]
 fn digital_archive_ipc_preserves_all_edges_after_zoom_and_hide() -> Checked<()> {
-    let client = Client::new(crate::Workspace::digital_archive_fixture()?)?;
+    let client = Client::new(crate::Workspace::digital_archive_fixture("adder.tsc")?)?;
     let invoke = |cmd: &str, body| client.invoke(cmd, body);
     let setup = invoke("open_digital_timing", json!({}))?;
     assert_eq!(setup["repeatTiming"], false);
@@ -260,7 +351,7 @@ fn system_verilog_publishes_counter_and_rejects_stale_requests() -> Checked<()> 
 
 #[test]
 fn debug_hdl_publishes_plain_timing_without_hdl_and_rejects_another_document() -> Checked<()> {
-    let mut workspace = crate::Workspace::digital_archive_fixture()?;
+    let mut workspace = crate::Workspace::digital_archive_fixture("adder.tsc")?;
     let owner = workspace.active_mut().interactive_owner();
     let client = Client::new(workspace)?;
     let request = json!({"owner":owner, "endTime":"1m", "ideal":false});

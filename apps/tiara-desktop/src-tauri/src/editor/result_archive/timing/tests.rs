@@ -2,12 +2,15 @@ use super::{PulseLevel, TimingResult, encode, project_pages, timing};
 
 #[cfg(feature = "ipc-tests")]
 impl crate::Workspace {
-    pub(crate) fn digital_archive_fixture() -> Result<Self, String> {
+    pub(crate) fn digital_archive_fixture(file: &str) -> Result<Self, String> {
         let mut workspace = Self::default();
         let editor = workspace.active_mut();
         *editor = crate::editor::digital::tests::fixture_editor();
-        editor
-            .open(&std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc"))?;
+        editor.open(
+            &std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
+                .join("digital")
+                .join(file),
+        )?;
         Ok(workspace)
     }
 }
@@ -39,6 +42,7 @@ fn timing_result() -> TimingResult {
             },
         ],
         inputs: std::collections::BTreeMap::new(),
+        buses: Vec::new(),
         next_ps: None,
     }
 }
@@ -69,6 +73,40 @@ fn digital_timing_binds_by_net_in_probe_order_and_keeps_simultaneous_events()
             assert_eq!(event.value, state);
         }
     }
+    Ok(())
+}
+
+#[test]
+fn digital_timing_bus_merges_unequal_streams_without_losing_same_tick_changes()
+-> Result<(), Box<dyn std::error::Error>> {
+    use super::tdr::{
+        self,
+        DigitalState::{High, HighImpedance, Indeterminate, Low},
+    };
+    let mut result = timing_result();
+    result.buses.push(timing::Bus {
+        name: "Pair".into(),
+        members: vec![("D0".into(), 2), ("D1".into(), 9)],
+    });
+    let bytes = encode(&result)?;
+    let archive = tdr::decode(&bytes)?;
+    let bus = archive.objects[0].digital_bus(2)?;
+    assert_eq!(bus.name, "Pair");
+    assert_eq!(bus.members, ["D0", "D1"]);
+    assert!(bus.selector.is_empty());
+    let expected = [
+        (0.0, [High, Indeterminate]),
+        (3e-12, [Low, Indeterminate]),
+        (42e-12, [Low, HighImpedance]),
+        (42e-12, [Low, High]),
+    ];
+    assert_eq!(bus.transitions.len(), expected.len());
+    for (event, (time, states)) in bus.transitions.iter().zip(expected) {
+        assert_eq!(event.time.to_bits(), f64::to_bits(time));
+        assert_eq!(event.states, states);
+    }
+    result.buses[0].members[0].1 = 77;
+    assert!(encode(&result).is_err_and(|e| e.to_string().contains("D0")));
     Ok(())
 }
 

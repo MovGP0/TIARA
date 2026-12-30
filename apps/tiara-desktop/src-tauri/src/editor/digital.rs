@@ -172,10 +172,26 @@ fn validate_connections(
         used.insert(gate.output);
         used.extend(&gate.inputs);
     }
+    // Static settling has no bus resolver. A scalar wire can end on
+    // a bus without sharing the bus's electrical net.
+    let trunks: Vec<_> = document
+        .wires()
+        .iter()
+        .filter(|wire| wire.kind == tiara_circuit::schematic_document::WireKind::Bus)
+        .collect();
+    let taps: std::collections::BTreeSet<_> =
+        tiara_circuit::netlist::scalar_wire_endpoints(document.wires())
+            .filter_map(|(_, at)| {
+                trunks
+                    .iter()
+                    .any(|bus| tiara_circuit::netlist::on_segment(at, bus.from, bus.to))
+                    .then_some(at)
+            })
+            .collect();
     for net in nets.iter().filter(|net| used.contains(&net.number)) {
-        if net.is_a_bus {
+        if net.is_a_bus || net.places.iter().any(|at| taps.contains(at)) {
             return Err(format!(
-                "N{}: digital bus expansion is not implemented.",
+                "N{}: static gates cannot perform digital bus expansion. Use Digital Timing Analysis with a bus output.",
                 net.number
             ));
         }

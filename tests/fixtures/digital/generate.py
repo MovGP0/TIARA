@@ -34,13 +34,17 @@ def point(pos):
     return pack("<hh", pos[0] * 8, pos[1] * 8)
 
 
-def wire(a, b):
+def wire(a, b, *, name="", bus=False, version=0x17):
     ends = point(a) + point(b)
-    tail = bytes(6) + b"\xff\xff" + short("") * 2 + b"\1" + bytes(6)
-    return record(0x100, 0x17, ends + pack("<H", 2) + ends + tail)
+    tail = bytes(6) + b"\xff\xff" + short("") + short(name)
+    tail += bytes([1, 0, 0, bus, 0])  # Show ID and bus are separate flags.
+    if version >= 0x17:
+        tail += bytes(2)
+    return record(0x100, version, ends + pack("<H", 2) + ends + tail)
 
 
-def component(tag, version, at, label, props, count, identity, turns, mirror, package, unit, swaps):
+def component(tag, version, at, label, props, count, identity, turns, mirror, package, unit, swaps,
+              *, property_state=1):
     caption = wide(label) if version >= 0x44 else short(label)
     pose = pack("<BBI", -turns % 4, mirror, count)
     head = point(at)
@@ -58,7 +62,7 @@ def component(tag, version, at, label, props, count, identity, turns, mirror, pa
         body += b"\0"
     if version >= 0x47:
         body += b"\0" + wide("test")
-    return record(tag, version, head + body + b"\1" + props)
+    return record(tag, version, head + body + bytes([property_state]) + props)
 
 
 # Test-only pin positions in grid squares. A pin on a single-terminal part
@@ -219,6 +223,32 @@ def adder(name, version, tech="", *, fixed_low=False):
     if tech == "HC":
         c.level("VCC", 12, supply=True, at=(15, 15))
     c.save(name)
+
+
+def bus_output():
+    # Walk a high bit from Q0 to Q3, then show all four levels simultaneously.
+    # The display reads Q3..Q0. Neither record order nor height orders the bits.
+    words = ("0001", "0010", "0100", "1000", "ZX01")
+    c = Circuit(0x42)
+    for row, bit in enumerate((2, 0, 3, 1)):
+        levels = [word[3 - bit] for word in words]
+        edges = [(i * 10e-9, "01XZ".index(level)) for i, level in enumerate(levels)
+                 if i == 0 or level != levels[i - 1]]
+        c.pulse(f"Q{bit}", edges, label=f"Drive{bit}", at=(10, 10 + 4 * row), reference="")
+
+    # Display mode 0, empty member filter, enabled. Each field has a state byte.
+    display = (40, 30)
+    props = b"\0\0" + short("") + b"\0\0"
+    c.records.append(component(0x287, c.version, display, "Q", props, 1, "T_BUS_OUTPUT_FOR_TESTING",
+                               0, False, "NOPCB (IO)", 1, (), property_state=0))
+    # Explicit native wires replace the generator's automatic one-pin stubs.
+    # Records 6, 7..10 and 11 are the bus, four independent nets and the tap.
+    c.records.append(wire((30, 6), (30, 34), name="Q[0-3]", bus=True, version=0x16))
+    for name, (source,) in c.nets.items():
+        c.records.append(wire(source, (30, source[1]), name=name, version=0x16))
+    c.nets.clear()
+    c.records.append(wire(display, (30, 30), version=0x16))
+    c.save("bus-output")
 
 
 def native_half_adder(revised=False):
@@ -619,6 +649,7 @@ if __name__ == "__main__":
     adder("adder-wide", 0x44)
     adder("adder-low", 0x44, fixed_low=True)
     adder("adder-hc", 0x42, "HC")
+    bus_output()
     native_half_adder()
     native_half_adder(True)
     switches()

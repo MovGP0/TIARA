@@ -71,7 +71,11 @@ impl Scope<'_> {
                 return Err(format!("{} shorts distinct external nets", title(contact)));
             }
         }
-        for net in connections.pins.values_mut() {
+        let members = connections
+            .buses
+            .values_mut()
+            .flat_map(|bus| bus.members.iter_mut().map(|(_, net)| net));
+        for net in connections.pins.values_mut().chain(members) {
             if let Some(&mapped) = mapping.get(net) {
                 *net = mapped;
             } else {
@@ -92,7 +96,17 @@ impl Scope<'_> {
 
 pub(super) fn scopes(document: &Document) -> Result<(Vec<Scope<'_>>, u32), String> {
     let connections = Connections::new(document)?;
-    let mut next = connections.pins.values().copied().max().unwrap_or_default();
+    let members = connections
+        .buses
+        .values()
+        .flat_map(|bus| bus.members.iter().map(|(_, net)| *net));
+    let mut next = connections
+        .pins
+        .values()
+        .copied()
+        .chain(members)
+        .max()
+        .unwrap_or_default();
     let mut scopes = vec![Scope {
         document,
         connections,

@@ -68,6 +68,8 @@ pub struct DigitalRecord {
     deny_unknown_fields
 )]
 pub enum Model {
+    /// Version 55 preserves a native bus output's all-members mode.
+    BusOutput,
     /// Version 25 keeps the switch state and both output voltages.
     HighLowSwitch {
         high: bool,

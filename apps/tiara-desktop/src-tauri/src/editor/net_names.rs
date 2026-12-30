@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Serialize;
-use tiara_circuit::schematic_document::{Document, Id, Point};
+use tiara_circuit::schematic_document::{Document, Id, Point, WireKind};
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -27,8 +27,8 @@ pub(super) fn of_document(document: &Document) -> Vec<NetName> {
         .wires()
         .iter()
         .filter_map(|wire| {
-            let id = wire.identifier.as_ref()?;
-            (!id.name.is_empty() && groups.insert(id.group)).then(|| NetName {
+            let id = wire.named_identifier()?;
+            groups.insert(id.group).then(|| NetName {
                 at: Point::new(
                     i32::midpoint(wire.from.x, wire.to.x),
                     i32::midpoint(wire.from.y, wire.to.y),
@@ -42,13 +42,17 @@ pub(super) fn of_document(document: &Document) -> Vec<NetName> {
     let named_points = document
         .wires()
         .iter()
-        .filter(|wire| wire.identifier.is_some())
-        .flat_map(|wire| [wire.from, wire.to])
+        .filter(|wire| wire.named_identifier().is_some())
+        .flat_map(|wire| [wire.from, wire.to].map(|at| (at, wire.kind == WireKind::Bus)))
         .collect::<BTreeSet<_>>();
     names.extend(
         tiara_circuit::netlist::connected_wires(document)
             .into_iter()
-            .filter(|net| !net.places.iter().any(|at| named_points.contains(at)))
+            .filter(|net| {
+                !net.places
+                    .iter()
+                    .any(|at| named_points.contains(&(*at, net.is_a_bus)))
+            })
             .filter_map(|net| {
                 net.places.first().map(|at| NetName {
                     at: *at,
@@ -74,7 +78,7 @@ pub(super) fn wire_selection(document: &Document, id: u32) -> Result<Vec<Id>, St
         .ok_or("Select a wire segment.")?;
     let net = tiara_circuit::netlist::connected_wires(document)
         .into_iter()
-        .find(|net| net.holds(wire.from))
+        .find(|net| net.is_a_bus == (wire.kind == WireKind::Bus) && net.holds(wire.from))
         .ok_or("The wire is no longer connected.")?;
     // A bus carries multiple independent members. Do not select all of
     // their branches as though they belonged to one scalar signal.
@@ -85,7 +89,33 @@ pub(super) fn wire_selection(document: &Document, id: u32) -> Result<Vec<Id>, St
     Ok(document
         .wires()
         .iter()
-        .filter(|segment| points.contains(&segment.from))
+        .filter(|segment| segment.kind == WireKind::Wire && points.contains(&segment.from))
         .map(|segment| segment.id)
         .collect())
+}
+
+#[test]
+fn bus_tap_selection_keeps_scalar_and_group_separate() -> Result<(), String> {
+    use tiara_circuit::schematic_document::Sheet;
+    for order in [
+        [WireKind::Bus, WireKind::Wire],
+        [WireKind::Wire, WireKind::Bus],
+    ] {
+        let mut sheet = Sheet::default();
+        let tap = Point::new(0, 0);
+        for kind in order {
+            let to = if kind == WireKind::Bus {
+                Point::new(0, 5)
+            } else {
+                Point::new(5, 0)
+            };
+            sheet.draw_wire(tap, to, kind);
+        }
+        let doc = sheet.document();
+        assert_eq!(of_document(doc).len(), 2);
+        for wire in doc.wires() {
+            assert_eq!(wire_selection(doc, wire.id.number())?, [wire.id]);
+        }
+    }
+    Ok(())
 }

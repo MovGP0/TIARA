@@ -148,7 +148,7 @@ fn project(doc: &Document, name: &str, terminals: &[Id]) -> io::Result<Netlist> 
     }
     let mut names = BTreeMap::new();
     for wire in doc.wires() {
-        if let Some(id) = &wire.identifier
+        if let Some(id) = wire.named_identifier()
             && names
                 .insert(wire.from, &id.name)
                 .is_some_and(|old| old != &id.name)

@@ -28,7 +28,7 @@ impl Part {
     /// A draft clipboard only carries data already validated by the circuit.
     /// A native class by itself cannot create a timing model or a contact.
     pub(super) fn retains_timing(&self, class: u16) -> bool {
-        (self.native_digital.is_some() && digital::symbol_code(class).is_some())
+        (self.native_digital.is_some() && digital::known_class(class))
             || (self.has_verified_grid_origin() && contact(class, self))
     }
 }
@@ -49,7 +49,7 @@ impl Document {
         let model = match &part.native_digital {
             Some(Ok(device)) => DigitalModel::Device(device.as_ref().clone()),
             Some(Err(_)) => DigitalModel::Unavailable,
-            None if digital::symbol_code(class).is_some() => DigitalModel::Unavailable,
+            None if digital::known_class(class) => DigitalModel::Unavailable,
             None if grid.is_some() && contact(class, part) => DigitalModel::Contact,
             None => return None,
         };
@@ -73,7 +73,7 @@ impl Document {
                     digital::validate_for(class, &device)?;
                     part.native_digital = Some(Ok(Arc::new(device)));
                 }
-                DigitalModel::Unavailable if digital::symbol_code(class).is_some() => {
+                DigitalModel::Unavailable if digital::known_class(class) => {
                     part.native_digital =
                         Some(Err("native digital model unavailable in this draft"));
                 }
@@ -93,8 +93,7 @@ impl Document {
         let timing = self.has_digital_models();
         for part in &self.parts {
             if let Some(class) = self.native_component_class(part.id) {
-                if timing && digital::symbol_code(class).is_some() && part.native_digital.is_none()
-                {
+                if timing && digital::known_class(class) && part.native_digital.is_none() {
                     return Err("Incomplete native digital models.");
                 }
                 if !timing && part.has_verified_grid_origin() && contact(class, part) {

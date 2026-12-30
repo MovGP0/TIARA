@@ -2,9 +2,12 @@
 //! component registry and SPICE decks. Record classes select the device, even after a
 //! user changes the part's visible caption.
 
+#[path = "schematic_file_digital_bus.rs"]
+mod bus;
 #[path = "schematic_file_digital_fpga.rs"]
 mod fpga;
 pub use crate::pulse_level::PulseLevel;
+pub use bus::{BusOutput, bus_outputs};
 pub use fpga::FpgaPin;
 use std::collections::BTreeMap;
 
@@ -31,6 +34,7 @@ pub const SINGLE_PULSE: u16 = 0x06b1;
 pub const SINGLE_CLOCK: u16 = 0x06b2;
 pub const HIGH_LOW_SWITCH: u16 = 0x2b01;
 pub const FPGA_PIN: u16 = 0x0291;
+pub const BUS_OUTPUT: u16 = 0x0287;
 pub const DIGITAL_LOW: u16 = 0x2b02;
 pub const DIGITAL_HIGH: u16 = 0x2b03;
 
@@ -57,6 +61,7 @@ pub const fn single_terminal(tag: u16) -> bool {
             | SINGLE_PULSE
             | SINGLE_CLOCK
             | FPGA_PIN
+            | BUS_OUTPUT
             | DIGITAL_LOW
             | DIGITAL_HIGH
             | HIGH_LOW_SWITCH
@@ -94,6 +99,10 @@ pub(crate) const fn symbol_code(tag: u16) -> Option<u16> {
         DIGITAL_HIGH => Some(10498),
         _ => None,
     }
+}
+
+pub(crate) const fn known_class(tag: u16) -> bool {
+    tag == BUS_OUTPUT || symbol_code(tag).is_some()
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -167,6 +176,9 @@ pub enum Device {
         volts: f64,
     },
     LogicIndicator,
+    /// Passive tap with the default all-members display. The connected
+    /// bus declaration supplies the member names, independently of the caption.
+    BusOutput,
     /// Revision 44 of 0661 has a separate display property before
     /// the ground reference. Keep its code without assigning a color.
     LogicIndicatorDisplay {
@@ -398,6 +410,7 @@ pub(super) const fn has_single_terminal_header(tag: u16, version: u16) -> bool {
         DIGITAL_SUPPLY => matches!(version, 0x42 | 0x44 | 0x45),
         HIGH_LOW_SWITCH => matches!(version, 0x41 | 0x42 | 0x44..=0x47),
         FPGA_PIN => matches!(version, 0x44..=0x46),
+        BUS_OUTPUT => version == 0x42,
         DIGITAL_LOW | DIGITAL_HIGH => matches!(version, 0x39 | 0x41 | 0x42 | 0x44..=0x47),
         SINGLE_PULSE => matches!(version, 0x41..=0x47),
         SINGLE_CLOCK => matches!(version, 0x41..=0x46),
@@ -506,6 +519,15 @@ fn validate_jk_delays(delays: [f64; 2]) -> Result<(), &'static str> {
 
 pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
     let start = data_start(record)?;
+    if record.tag == BUS_OUTPUT {
+        // FUN_01cf7770 reads a state byte before each property. Include
+        // the first state consumed by property_header. FUN_015267a0 skips
+        // suppressed outputs. Only the default revision 42 layout is verified.
+        return match &record.data[start - 1..] {
+            [0, 0, 0, 1, 0, 0, 0] => Ok(Device::BusOutput),
+            _ => Err("unsupported bus output display, selection or suppression"),
+        };
+    }
     if record.tag == FPGA_PIN {
         let (_, pos) = component_label(record.version, &record.data).ok_or("missing caption")?;
         return FpgaPin::read(
@@ -740,6 +762,7 @@ pub(crate) fn validate_for(tag: u16, device: &Device) -> Result<(), &'static str
             clock.validate()
         }
         Device::FpgaPin(pin) if tag == FPGA_PIN => pin.validate(),
+        Device::BusOutput if tag == BUS_OUTPUT => Ok(()),
         Device::DigitalLow if tag == DIGITAL_LOW => Ok(()),
         Device::DigitalHigh if tag == DIGITAL_HIGH => Ok(()),
         Device::HighLowSwitch(switch) if tag == HIGH_LOW_SWITCH => switch.validate(),

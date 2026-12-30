@@ -341,6 +341,26 @@ fn native_ground_refusals_are_atomic_and_own_tsm_ground_keeps_transform_support(
 }
 
 #[test]
+fn native_bus_edit_survives_undo_redo_and_reopen() -> Result<(), String> {
+    let path = native_file("native-bus.tsc")?;
+    let mut editor = Editor::default();
+    editor.open(&path)?;
+    let from = Point::new(1, 2);
+    let to = Point::new(3, 4);
+    let edited = editor.edit(Edit::Bus { from, to })?;
+    assert_eq!(edited.wires[0].kind, WireKind::Bus);
+    assert!(editor.edit(Edit::Undo {})?.wires.is_empty());
+    editor.edit(Edit::Redo {})?;
+    editor.save(&path)?;
+    let reopened = Editor::default().open(&path)?;
+    assert_eq!(reopened.wires.len(), 1);
+    let bus = &reopened.wires[0];
+    assert_eq!((bus.from, bus.to, bus.kind), (from, to, WireKind::Bus));
+    std::fs::remove_file(path).map_err(|why| why.to_string())?;
+    Ok(())
+}
+
+#[test]
 fn native_refusals_and_failed_saves_preserve_selection_history_and_checkpoint() -> Result<(), String>
 {
     let path = native_file("native-atomic.tsc")?;
@@ -374,7 +394,7 @@ fn native_refusals_and_failed_saves_preserve_selection_history_and_checkpoint() 
         Edit::Lock { locked: true },
         Edit::Bus {
             from: Point::new(1, 2),
-            to: Point::new(3, 4),
+            to: Point::new(40_000, 4),
         },
         Edit::Shape {
             kind: ShapeKind::Line,

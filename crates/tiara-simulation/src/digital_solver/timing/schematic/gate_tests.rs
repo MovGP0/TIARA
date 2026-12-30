@@ -16,6 +16,7 @@ fn indicator_display_code_only_observes_pin_one() {
         vec![Pin::new("1", Point::new(0, 0))],
     );
     let connections = Connections {
+        buses: super::BTreeMap::new(),
         pins: [((id, "1".into()), 7)].into(),
         grounds: super::BTreeSet::new(),
     };
@@ -61,6 +62,7 @@ fn two_pin_sources_drive_only_pin_two_and_need_ground_on_pin_one() {
     );
     let part = &sheet.document().parts()[0];
     let mut nets = super::Connections {
+        buses: super::BTreeMap::new(),
         pins: [((id, "2".to_owned()), 7), ((id, "1".to_owned()), 8)].into(),
         grounds: [8].into(),
     };
@@ -90,6 +92,7 @@ fn jk_gate_delay_overrides_reach_the_clocked_register() {
     );
     let part = &sheet.document().parts()[0];
     let nets = Connections {
+        buses: super::BTreeMap::new(),
         pins: pins
             .into_iter()
             .zip(1..)

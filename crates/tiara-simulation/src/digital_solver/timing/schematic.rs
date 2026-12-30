@@ -21,10 +21,19 @@ pub struct Lane {
 }
 
 #[derive(Debug)]
+pub struct Bus {
+    pub name: String,
+    /// Local bit names and resolved, global net numbers in declaration order.
+    pub members: Vec<(String, u32)>,
+}
+
+#[derive(Debug)]
 pub struct TimingResult {
     pub end_ps: u64,
     pub nets: Waveforms,
     pub lanes: Vec<Lane>,
+    /// Explicit groups only. Similar scalar names alone never form a bus.
+    pub buses: Vec<Bus>,
     /// External pulses and switches that may be changed during stepping.
     pub inputs: BTreeMap<u32, String>,
     /// First undisplayed event time, only present in step-by-step mode.
@@ -116,6 +125,7 @@ enum Storage {
 }
 
 struct Connections {
+    buses: BTreeMap<Id, digital::BusOutput>,
     pins: BTreeMap<(Id, String), u32>,
     grounds: BTreeSet<u32>,
 }
@@ -126,13 +136,9 @@ impl Connections {
             return Err(message);
         }
         let mut pins = BTreeMap::new();
-        for net in crate::netlist::nets(document) {
-            if net.is_a_bus {
-                return Err(format!(
-                    "N{} is a bus. Digital timing requires scalar pins.",
-                    net.number
-                ));
-            }
+        let nets = crate::netlist::nets(document);
+        let buses = digital::bus_outputs(document, &nets)?;
+        for net in nets.into_iter().filter(|net| !net.is_a_bus) {
             for (id, name) in net.pins {
                 if pins.insert((id, name.clone()), net.number).is_some() {
                     return Err(format!("Part #{} has ambiguous pin {name}", id.number()));
@@ -140,6 +146,7 @@ impl Connections {
             }
         }
         let mut result = Self {
+            buses,
             pins,
             grounds: BTreeSet::new(),
         };
@@ -355,6 +362,11 @@ fn level_driver(
 }
 
 fn probe(part: &Part, net: u32) -> (u32, Lane) {
+    let (index, name) = probe_name(part);
+    (index, Lane { name, net })
+}
+
+fn probe_name(part: &Part) -> (u32, String) {
     let label = title(part);
     let (index, name) = label
         .rsplit_once(':')
@@ -362,13 +374,7 @@ fn probe(part: &Part, net: u32) -> (u32, Lane) {
             (!name.is_empty()).then_some((number.parse::<u32>().ok()?, name))
         })
         .unwrap_or((u32::MAX, &label));
-    (
-        index,
-        Lane {
-            name: name.to_owned(),
-            net,
-        },
-    )
+    (index, name.to_owned())
 }
 
 /// Resolve a schematic and plot its numbered Output probes in channel order.
@@ -570,6 +576,40 @@ mod hierarchy;
 #[cfg(test)]
 mod native_macro_tests;
 
+#[cfg(test)]
+#[test]
+fn bus_output_orders_bits_and_preserves_four_levels_without_installed_symbols() {
+    use digital::PulseLevel::{DontCare, High, HighImpedance, Low};
+    use tiara_circuit::{schematic_file, symbol_library::SymbolLibrary};
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/bus-output.tsc");
+    let doc = schematic_file::read_with_symbols(&path, &mut SymbolLibrary::default()).unwrap();
+    for ideal in [true, false] {
+        let run = analyze(&doc, &|_| None, 50e-9, ideal).unwrap();
+        assert_eq!(run.inputs.len(), 4);
+        assert_eq!(run.buses.len(), 1);
+        assert_eq!(run.buses[0].name, "Q");
+        assert_eq!(run.lanes.len(), 4);
+        for (i, lane) in run.lanes.iter().enumerate() {
+            assert_eq!(lane.name, format!("Q{i}"));
+            assert_eq!(run.buses[0].members[i], (lane.name.clone(), lane.net));
+            assert_eq!(run.inputs[&lane.net], format!("Drive{i}"));
+            let events = &run.nets[&lane.net];
+            for step in 0..4 {
+                let edge = events
+                    .iter()
+                    .rev()
+                    .find(|e| e.at_ps <= step * 10_000)
+                    .unwrap();
+                assert_eq!(edge.level, if step == i as u64 { High } else { Low });
+            }
+            assert_eq!(
+                events.last().unwrap().level,
+                [High, Low, DontCare, HighImpedance][i]
+            );
+        }
+    }
+}
+
 #[derive(Default)]
 struct Network {
     gates: Vec<TimedGate>,
@@ -578,6 +618,7 @@ struct Network {
     inputs: BTreeMap<u32, String>,
     shared: BTreeSet<u32>,
     probes: Vec<(u32, Lane)>,
+    buses: Vec<Bus>,
     board_pins: Vec<(u32, String)>,
 }
 
@@ -635,6 +676,29 @@ impl Network {
         Ok(())
     }
 
+    fn add_bus(&mut self, scope: &hierarchy::Scope<'_>, part: &Part) -> Result<(), String> {
+        let bus = scope
+            .connections
+            .buses
+            .get(&part.id)
+            .ok_or_else(|| format!("{} has no bus assignment", title(part)))?;
+        let (index, name) = probe_name(part);
+        self.buses.push(Bus {
+            name: format!("{}{name}", scope.path),
+            members: bus.members.clone(),
+        });
+        for (name, net) in &bus.members {
+            self.probes.push((
+                index,
+                Lane {
+                    name: name.clone(),
+                    net: *net,
+                },
+            ));
+        }
+        Ok(())
+    }
+
     fn add_part(
         &mut self,
         scope: &hierarchy::Scope<'_>,
@@ -648,6 +712,7 @@ impl Network {
         let connections = &scope.connections;
         let class = document.native_component_class(part.id);
         let (gate, delay) = match device {
+            Some(Device::BusOutput) => return self.add_bus(scope, part),
             // FUN_015232c0 routes registry codes 1120 and 1121 alike
             // to a passive observation of pin 1, independent of the option.
             Some(
@@ -785,6 +850,7 @@ fn run(
         mut inputs,
         shared,
         probes,
+        buses,
         board_pins,
     } = network;
     validate_inputs(&mut inputs, shared, changes)?;
@@ -814,6 +880,7 @@ fn run(
         end_ps,
         nets,
         lanes,
+        buses,
         inputs,
         next_ps,
     })

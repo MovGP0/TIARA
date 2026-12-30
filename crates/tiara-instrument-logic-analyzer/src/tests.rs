@@ -31,6 +31,7 @@ fn counter() -> (Settings, [Option<u32>; 16], TimingResult) {
             nets,
             lanes: Vec::new(),
             inputs: BTreeMap::new(),
+            buses: Vec::new(),
             next_ps: None,
         },
     )

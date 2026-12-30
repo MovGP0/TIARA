@@ -74,6 +74,7 @@ fn batches_continue_rc_history_and_a_failed_tail_cannot_change_charge() -> Resul
         .into(),
         inputs: BTreeMap::new(),
         lanes: Vec::new(),
+        buses: Vec::new(),
         next_ps: None,
     };
     let mut host = Acquisition::transient(
@@ -195,6 +196,7 @@ fn sine_reversed_leads_and_logic_share_the_edge_tick() -> Result<(), String> {
         .into(),
         inputs: BTreeMap::new(),
         lanes: Vec::new(),
+        buses: Vec::new(),
         next_ps: None,
     };
     let mut host = Acquisition::transient(

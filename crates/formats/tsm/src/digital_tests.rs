@@ -21,6 +21,22 @@ fn export(circuit: Document) -> Result<Vec<u8>, crate::Error> {
 }
 
 #[test]
+fn bus_output_keeps_its_group_and_requires_a_bus_aware_reader() -> TestResult {
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/bus-output.tsc");
+    let circuit = schematic_file::read(&path)?;
+    let bindings = |doc: &Document| digital::bus_outputs(doc, &tiara_circuit::netlist::nets(doc));
+    let expected = bindings(&circuit)?;
+    assert_eq!(expected.len(), 1);
+    let bytes = export(circuit)?;
+    assert_eq!(bindings(&Tsm.import(&bytes)?.circuit)?, expected);
+    let mut json: Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(json["version"], 55);
+    json["version"] = 54.into();
+    assert!(Tsm.import(&serde_json::to_vec(&json)?).is_err());
+    Ok(())
+}
+
+#[test]
 fn nested_half_adders_preserve_gate_models_and_pulse_rows() -> TestResult {
     for name in ["digital/adder.tsc", "digital/adder-wide.tsc"] {
         let circuit = schematic_file::read(&Path::new(env!("TIARA_TEST_FIXTURES")).join(name))?;

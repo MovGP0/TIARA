@@ -416,6 +416,10 @@ fn a_fine_native_wire_is_retained_until_an_unrepresentable_movement_is_requested
     let source = circuit(&records, false);
     let mut sheet = Sheet::holding(decode(&source).unwrap());
     assert_eq!(super::encode(sheet.document()).unwrap(), source);
+    assert_eq!(
+        super::off_grid_wires(sheet.document()).unwrap(),
+        std::collections::BTreeSet::from([sheet.document().wires()[0].id.number()])
+    );
     sheet.select(sheet.document().wires()[0].id, false);
     // Raw 1 shifted one cell left becomes -7, which projects to 0 rather than -1.
     sheet.move_selection(-1, 0);
@@ -476,6 +480,53 @@ fn native_wire_ids_read_the_versioned_fields_and_keep_the_original_bytes()
         assert_eq!(id.group, first.id);
         assert_eq!(second.identifier.as_ref(), Some(id));
         assert_eq!(checked::encode(&document)?.0, bytes);
+    }
+    Ok(())
+}
+
+#[test]
+fn native_bus_flags_are_independent_of_show_id_and_preserved_on_edit()
+-> Result<(), Box<dyn std::error::Error>> {
+    for version in [0x16, 0x17] {
+        let mut records = named_wire(version, &[(8, 8), (24, 8)], b"Q[0-3]", false);
+        let flag = records.len() - if version == 0x16 { 2 } else { 4 };
+        records[flag] = 1;
+        records.extend(named_wire(version, &[(24, 8), (24, 32)], b"Q0", true));
+        records.extend(record(0xff, 0, &[]));
+        let source = circuit(&records, false);
+        let mut sheet = Sheet::holding(decode(&source)?);
+        let [bus, tap] = sheet.document().wires() else {
+            return Err("Missing wires".into());
+        };
+        assert_eq!(bus.kind, WireKind::Bus);
+        assert_eq!(tap.kind, WireKind::Wire);
+        assert!(!bus.identifier.as_ref().unwrap().visible);
+        assert!(tap.identifier.as_ref().unwrap().visible);
+        assert_eq!(checked::encode(sheet.document())?.0, source);
+        sheet.select(bus.id, false);
+        sheet.move_selection(1, 0);
+        let doc = decode(&checked::encode(sheet.document())?.0)?;
+        assert_eq!(doc.wires()[0].kind, WireKind::Bus);
+        assert_eq!(doc.wires()[0].from, Point::new(2, 1));
+    }
+    Ok(())
+}
+
+#[test]
+fn a_new_bus_touching_an_unnamed_bend_does_not_create_a_tap_on_reopen()
+-> Result<(), Box<dyn std::error::Error>> {
+    let mut records = named_wire(0x17, &[(8, 8), (24, 8), (24, 32)], b"", false);
+    records.extend(record(0xff, 0, &[]));
+    let mut sheet = Sheet::holding(decode(&circuit(&records, false))?);
+    sheet.draw_wire(Point::new(3, 1), Point::new(7, 1), WireKind::Bus);
+    let reopened = decode(&checked::encode(sheet.document())?.0)?;
+    for doc in [sheet.document(), &reopened] {
+        assert_eq!(doc.wires()[2].kind, WireKind::Bus);
+        assert!(doc.wires().iter().all(|w| w.named_identifier().is_none()));
+        let ends: Vec<_> = crate::netlist::scalar_wire_endpoints(doc.wires())
+            .map(|(_, at)| at)
+            .collect();
+        assert_eq!(ends, [Point::new(1, 1), Point::new(3, 4)]);
     }
     Ok(())
 }

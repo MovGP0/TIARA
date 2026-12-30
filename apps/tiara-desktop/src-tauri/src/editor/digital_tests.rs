@@ -1608,6 +1608,24 @@ fn bus_and_conflicting_outputs_are_refused_and_ground_is_only_allowed_on_inputs(
 }
 
 #[test]
+fn static_logic_distinguishes_bus_taps_from_unconnected_crossings() {
+    let library = library(vec![entry("nand", "nand", "TNAnd2Gate", 1006)]);
+    for (x, tap) in [(-2, true), (-1, false)] {
+        let mut editor = Editor::default();
+        nand(&mut editor);
+        editor
+            .sheet
+            .draw_wire(Point::new(x, -1), Point::new(x, 1), WireKind::Bus);
+        let result = editor.digital_timing(&library);
+        if tap {
+            assert!(result.unwrap_err().contains("digital bus expansion"));
+        } else {
+            assert_eq!(result.unwrap().gates, 1);
+        }
+    }
+}
+
+#[test]
 fn digital_analysis_uses_the_active_macro_scope_without_changing_it_or_its_parent() {
     let library = library(vec![entry("nand", "nand", "TNAnd2Gate", 1006)]);
     let mut body = Editor::default();

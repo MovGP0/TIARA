@@ -14,6 +14,22 @@ The draft uses React and Tauri 2. Circuit edits, undo, formats, connectivity,
 and analysis use `tiara-core`. There is no second circuit model or
 solver in JavaScript.
 
+## Workbench and settings
+
+Open **View → Tool Windows** to show Components, Templates, Properties or
+Results. Drag a side tab to a rail or the center to dock or float it.
+Right-click a circuit or Python tab to split the editor, rejoin groups
+or move the tab into a desktop window. See the [docking guide](https://github.com/MovGP0/TIARA/wiki/Editor-docking).
+
+Select two or more parts and their wiring and choose **Save selection…**
+in **Templates**. Use **Place** on a sheet of the same format, then click
+to place the preview or press Escape. See [reusable subcircuits](https://github.com/MovGP0/TIARA/wiki/Editor-templates).
+
+Press **Ctrl+,** in the schematic editor or choose **View → Options…**
+to [search settings](https://github.com/MovGP0/TIARA/wiki/Editor-settings).
+Use **View → Appearance** for themes and backgrounds and
+**View → Active Editor** for the schematic display switches.
+
 ## Saved symbols
 
 In the left **Components** panel click the **Library manager** icon.
@@ -113,7 +129,7 @@ invalid folder leaves native symbols as named placeholders.
 
 ### Author troubleshooting exercises
 
-Open **View → Exam Manager** on the main sheet of a TIARA draft to assign
+Open **View → Tool Windows → Exam Manager** on the main sheet of a TIARA draft to assign
 component values, answer choices and ordered hints to individual versions.
 **Test version in new tab** opens a separate circuit with the chosen values
 and no answer key. The authoring tab keeps using the original values for
@@ -274,12 +290,12 @@ Keep the original drill files for machining.
 
 ### Showing component units and tolerances
 
-Use **View → Units** to add units to numeric resistance, capacitance,
+Use **View → Active Editor → Units** to add units to numeric resistance, capacitance,
 inductance, voltage and current labels on the schematic and print page.
 Waveform expressions, model names and values that already have units stay
 unchanged.
 
-Use **View → Tolerance** to show the saved relative tolerance of a native
+Use **View → Active Editor → Tolerance** to show the saved relative tolerance of a native
 resistor, capacitor or inductor. For example, with **Units** enabled a
 resistor can read **4.7 kΩ ±5%**. The same label appears in print preview.
 Drafts and exported macros that carry these percentages need TSM version 13 or later.
@@ -298,7 +314,7 @@ the catalogue used for the board. For example, select **TINA** for
 `TINA.PCB/TINA.PDB` under `TIARA_TINA_HOME`. The TINA option also looks
 for imported databases when the installed file is absent.
 
-**View → Package Numbers** shows physical pad identifiers beside the
+**View → Active Editor → Package Numbers** shows physical pad identifiers beside the
 corresponding pins on the sheet and in print preview. The setting starts
 on and persists independently of **Values**. Several pads on one pin
 appear together. Switching libraries refreshes the labels without editing
@@ -1150,8 +1166,11 @@ The component editor also follows the keyboard navigation in OpenIdea's
 `src/ui/Tabs.tsx` at revision `51cdf6a99d17e16ded84d79fa4b65f44141f4e34`.
 Use Left, Right, Home or End to focus a tab and Enter to open it.
 
-The draft has fixed panel positions. It does not copy OpenIdea's tool-window
-registration system, drag docking, IDE plugins, code editor, or AI services.
+The docking and settings interactions also draw on OpenIdea's
+`src/editor/core/view/EditorArea.tsx` and
+`src/features/settings/dialog/SettingsDialog.tsx`. TIARA implements its own
+tab groups, desktop windows and preference search in `src/docking` and
+`src/editor-options`.
 All toolbar and component graphics are TIARA-owned SVG geometry. The native
 Windows `.ico` and application PNG are generated from `src/brand.svg` with
 `tauri icon`. They are executable resources, not bitmap component or toolbar

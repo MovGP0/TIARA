@@ -202,17 +202,40 @@ test("every reachable reference menu level retains item order and stays inside t
   await page.setViewportSize({ width: 900, height: 620 });
   await mockNative(page);
   interface Entry { id: string; label: string; visible: boolean; separator: boolean; enabled: boolean; children: Entry[] }
+  function groupedView(entries: Entry[]): Entry[]
+  {
+    const item = (id: string, children: Entry[] = []): Entry =>
+      ({ id, label: id, visible: true, separator: id === "-", enabled: true, children });
+    const command = (id: string) => entries.find(entry => entry.id === id && entry.visible)!;
+    const separator = item("-");
+    const language = entries.filter(entry => entry.id === "mnLanguage" && entry.visible);
+    const groups = [
+      item("view-tools", [command("mnComponentBar"), item("view-templates"), item("view-properties"), item("view-results"),
+        separator, command("mnFaultManager")]),
+      item("view-appearance", [command("mnToolBar"), ...language, separator, item("theme-light"), item("theme-dark"),
+        item("theme-contrast"), separator, item("sheet-black"), item("plot-black")]),
+      item("view-editor", [command("mnNormalView"), command("mnPageLayoutView"), separator,
+        command("mnGrid"), command("mnPinMarkers"), command("mnAppendValueToLabel"), command("mnAppendUnitToLabel"),
+        command("mnAppendToleranceToLabel"), command("mnShowLabels"), command("mnShowWireIDs"), command("mnPackageNumbers"),
+        separator, command("mnBreadBoardView"), command("mn2DView"), separator,
+        ...entries.filter(entry => entry.id === "mnTransientStatistics" && entry.visible), command("mnShowDigitalNodeStates")]),
+      separator, command("Zoom"), command("mnRedraw"), item("view-analysis-results"),
+      separator, item("draft-drawing-preferences"), command("mnEditorOptions"),
+    ];
+    // Check the reference IDs as a multiset so a repeated command cannot replace a missing one.
+    const ids = (rows: Entry[]): string[] => rows.filter(row => row.visible && !row.separator)
+      .flatMap(row => [row.id, ...ids(row.children)]);
+    const reference = ids(entries);
+    expect(ids(groups).filter(id => reference.includes(id)).sort()).toEqual(reference.sort());
+    return groups;
+  }
   async function check(entries: Entry[], popupId: string, rootId?: string)
   {
     const popup = page.locator(`[id="${popupId}"]`);
-    const visible = entries.filter((item) => item.visible);
+    const visible = (rootId === "View" ? groupedView(entries) : entries).filter((item) => item.visible);
     const ids = await popup.locator(":scope > button").evaluateAll((items) => items.map((item) => item.getAttribute("data-command-id")));
     const expected = visible.filter((item) => !item.separator).map((item) => item.id);
     if (rootId === "mnFile") { expected.push("recover-autosave"); }
-    if (rootId === "View")
-    {
-      expected.push("sheet-black", "plot-black", "theme-light", "theme-dark", "theme-contrast");
-    }
     if (rootId === "mnTM")
     {
       const after = expected.indexOf("mnConfigFPGA") + 1;
@@ -220,9 +243,23 @@ test("every reachable reference menu level retains item order and stays inside t
       expected.splice(after, 0, "draft-fpga-project");
       await expect(popup.locator(':scope > [data-command-id="mnConfigFPGA"] + button')).toHaveAttribute("data-command-id", "draft-fpga-project");
     }
-    expect(ids.filter(id => id && (!id.startsWith("draft-") || id === "draft-fpga-project"))).toEqual(expected);
-    const extraSeparator = rootId && ["mnFile", "View", "mnAnalysis", "mnTM"].includes(rootId);
+    expect(ids.filter(id => id && (!id.startsWith("draft-") || id === "draft-fpga-project" || rootId === "View"))).toEqual(expected);
+    const extraSeparator = rootId && ["mnFile", "mnAnalysis", "mnTM"].includes(rootId);
     await expect(popup.getByRole("separator")).toHaveCount(visible.filter((item) => item.separator).length + Number(!!extraSeparator));
+    if (rootId === "View" || rootId?.startsWith("view-"))
+    {
+      expect(await popup.locator(":scope > *").evaluateAll(rows => rows.map(row =>
+        row.getAttribute("role") === "separator" ? "-" : row.getAttribute("data-command-id"))))
+        .toEqual(visible.map(item => item.separator ? "-" : item.id));
+    }
+    if (rootId === "view-tools")
+    {
+      await expect(popup.getByRole("menuitemcheckbox").locator(".menu-caption")).toHaveText(["Components", "Templates", "Properties", "Results", "Exam Manager"]);
+    }
+    if (rootId === "Zoom")
+    {
+      await expect(popup.locator('[data-command-id="mnZoomWindow"]')).toHaveAttribute("aria-checked", "false");
+    }
     const bounds = (await popup.boundingBox())!;
     expect(bounds.x).toBeGreaterThanOrEqual(7);
     expect(bounds.y).toBeGreaterThanOrEqual(7);
@@ -234,7 +271,7 @@ test("every reachable reference menu level retains item order and stays inside t
       await row.hover();
       await expect(row).toHaveAttribute("aria-expanded", "true");
       const childId = (await row.getAttribute("aria-controls"))!;
-      await check(entry.children, childId);
+      await check(entry.children, childId, entry.id);
       await page.locator(`[id="${childId}"]`).focus();
       await page.keyboard.press("Escape");
       await expect(page.locator(`[id="${childId}"]`)).toHaveCount(0);
@@ -250,6 +287,12 @@ test("every reachable reference menu level retains item order and stays inside t
   }
 });
 
+async function viewGroup(page: Page, group: "editor" | "appearance")
+{
+  await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  await page.locator(`[data-command-id="view-${group}"]`).click();
+}
+
 test("reference view checkboxes and zoom commands change the actual sheet", async ({ page }) =>
 {
   await mockNative(page);
@@ -259,16 +302,16 @@ test("reference view checkboxes and zoom commands change the actual sheet", asyn
     ["mnShowLabels", ".part-label"], ["mnAppendValueToLabel", ".part-value"],
   ])
   {
-    await view.click();
+    await viewGroup(page, "editor");
     const item = page.locator(`[data-command-id="${id}"]`);
     await expect(item).toHaveAttribute("aria-checked", "true"); await item.click();
     await expect(page.locator(target).first()).not.toBeVisible();
-    await view.click(); await expect(item).toHaveAttribute("aria-checked", "false"); await item.click();
+    await viewGroup(page, "editor"); await expect(item).toHaveAttribute("aria-checked", "false"); await item.click();
     await expect(page.locator(target).first()).toBeVisible();
   }
-  await view.click(); await page.locator('[data-command-id="mnToolBar"]').click();
+  await viewGroup(page, "appearance"); await page.locator('[data-command-id="mnToolBar"]').click();
   await expect(page.getByLabel("Editor toolbar")).toHaveCount(0);
-  await view.click(); await page.locator('[data-command-id="mnToolBar"]').click();
+  await viewGroup(page, "appearance"); await page.locator('[data-command-id="mnToolBar"]').click();
   await expect(page.getByLabel("Editor toolbar")).toBeVisible();
   for (const [id, scale] of [["ZoomIn", "1.25"], ["ZoomOut", "1"], ["ZoomNormal", "1"]])
   {
@@ -634,7 +677,7 @@ test("2D View is editor-wide, remains selected after a write failure and never c
   const before = await calls();
   for (let attempt = 0; attempt < 3; attempt++)
   {
-    await page.getByRole("menuitem", { name: "View", exact: true }).click();
+    await viewGroup(page, "editor");
     const item = page.locator('[data-command-id="mn2DView"]');
     await expect(item).toHaveAttribute("aria-checked", "true");
     await expect(page.locator('[data-command-id="mn3DView"]')).toHaveCount(0);
@@ -661,12 +704,12 @@ test("Normal View selects the persisted radio value without changing zoom or edi
   const zoom = await canvas.getAttribute("data-zoom");
   for (let repeat = 0; repeat < 2; repeat++)
   {
-    await page.getByRole("menuitem", { name: "View", exact: true }).click();
+    await viewGroup(page, "editor");
     const normal = page.locator('[data-command-id="mnNormalView"]');
     await expect(normal).toHaveAttribute("aria-checked", repeat ? "true" : "false");
     await normal.click();
   }
-  await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  await viewGroup(page, "editor");
   await expect(page.locator('[data-command-id="mnNormalView"]')).toHaveAttribute("aria-checked", "true");
   expect(await canvas.getAttribute("data-zoom")).toBe(zoom);
   const calls = await page.evaluate(() => (window as unknown as { __testCalls: { command: string }[] }).__testCalls);
@@ -679,11 +722,12 @@ test("Page Layout View and Normal View remain mutually exclusive on repeated cho
   await mockNative(page);
   for (const [command, selected] of [["mnPageLayoutView", true], ["mnPageLayoutView", true], ["mnNormalView", false], ["mnNormalView", false]] as const)
   {
-    await page.getByRole("menuitem", { name: "View", exact: true }).click();
+    await viewGroup(page, "editor");
     await page.locator(`[data-command-id="${command}"]`).click();
-    await page.getByRole("menuitem", { name: "View", exact: true }).click();
+    await viewGroup(page, "editor");
     await expect(page.locator('[data-command-id="mnPageLayoutView"]')).toHaveAttribute("aria-checked", String(selected));
     await expect(page.locator('[data-command-id="mnNormalView"]')).toHaveAttribute("aria-checked", String(!selected));
+    await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
   }
 });

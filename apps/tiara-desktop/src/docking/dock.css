@@ -1,0 +1,29 @@
+.dock-space { position: relative; flex: 1; min-height: 0; min-width: 0; background: var(--frame); }
+.dock-group, .dock-content { position: absolute; overflow: hidden; min-width: 0; background: var(--panel); }
+.dock-group, .dock-content:not([hidden]) { display: flex; flex-direction: column; }
+.dock-strip { display: flex; height: 41px; flex: none; border-bottom: 1px solid var(--line); }
+.dock-strip .editor-tabs { flex: 1; min-width: 0; height: 100%; padding: 0 4px; border-bottom: 0; scrollbar-width: none; }
+.dock-tab { display: flex; height: 100%; flex: none; }
+.dock-strip .editor-tab { touch-action: none; user-select: none; }
+.dock-options { font-size: 19px; flex: none; width: 30px; color: var(--muted); }
+.dock-space[data-split] .tab-trail { display: none; }
+.dock-group[data-primary=false] .editor-tab.active { border-bottom-color: var(--grid); }
+.dock-space[data-split] .dock-content > .editor-toolbar { overflow: auto; scrollbar-width: thin; flex: none; }
+.dock-space[data-split] .dock-content > .editor-toolbar > button { flex: none; }
+.dock-divider { position: absolute; touch-action: none; background: var(--frame); cursor: col-resize; }
+.dock-divider[aria-orientation=horizontal] { cursor: row-resize; }
+.dock-divider:hover, .dock-divider:focus-visible { background: var(--accent); }
+.dock-preview, .dock-ghost { pointer-events: none; z-index: 45; position: absolute; }
+.dock-preview > div { position: absolute; inset: 0; background: var(--accent-soft); border: 2px solid var(--accent); }
+.dock-preview > [data-zone=left] { right: 50%; }
+.dock-preview > [data-zone=right] { left: 50%; }
+.dock-preview > [data-zone=top] { bottom: 50%; }
+.dock-preview > [data-zone=bottom] { top: 50%; }
+.dock-menu, .dock-ghost {
+  position: fixed; background: var(--raised); color: var(--text); box-shadow: 0 6px 22px #0005;
+  border: 1px solid var(--grid); border-radius: 6px; padding: 5px; font-size: 12px; z-index: 65;
+}
+.dock-ghost { padding: 7px 12px; }
+.dock-menu { min-width: 220px; max-width: min(340px, 96vw); max-height: 85vh; overflow-y: auto; }
+.dock-menu button { display: block; width: 100%; text-align: left; padding: 7px 12px; overflow-wrap: anywhere; }
+.dock-menu button:focus-visible { outline: 0; background: var(--accent-soft); }

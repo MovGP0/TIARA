@@ -1,0 +1,133 @@
+use super::*;
+use crate::{EditorPreferences, Workspace};
+use serde_json::{Value, json};
+use std::sync::Mutex;
+use tauri::{
+    Listener,
+    ipc::{CallbackFn, InvokeBody},
+    test::{self, MockRuntime},
+    webview::InvokeRequest,
+};
+
+type Checked<T> = Result<T, Box<dyn std::error::Error>>;
+
+fn call(window: &WebviewWindow<MockRuntime>, command: &str, body: Value) -> Result<Value, String> {
+    let request = InvokeRequest {
+        cmd: command.into(),
+        callback: CallbackFn(0),
+        error: CallbackFn(1),
+        url: url::Url::parse("http://tauri.localhost").map_err(|why| why.to_string())?,
+        body: InvokeBody::Json(body),
+        headers: tauri::http::HeaderMap::new(),
+        invoke_key: test::INVOKE_KEY.to_owned(),
+    };
+    test::get_ipc_response(window, request)
+        .map_err(|why| why.to_string())?
+        .deserialize()
+        .map_err(|why| why.to_string())
+}
+
+#[test]
+fn child_edits_undo_and_save_target_only_its_original_document() -> Checked<()> {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("detached.tsm");
+    let mut workspace = Workspace::default();
+    let first = workspace.active_mut().save(&path)?.document_id;
+    let active = workspace.new_document(false).document_id;
+    let app = test::mock_builder()
+        .manage(Mutex::new(workspace))
+        .manage(Mutex::new(EditorPreferences::read(
+            &dir.path().join("editor.ini"),
+        )))
+        .manage(ExitPending::default())
+        .manage(python_shell::Store::default())
+        .invoke_handler(|invoke| {
+            dispatch(
+                invoke,
+                tauri::generate_handler![
+                    super::dock_open,
+                    super::dock_snapshot,
+                    super::dock_edit,
+                    super::dock_save,
+                    super::dock_done
+                ],
+            )
+        })
+        .build(test::mock_context(test::noop_assets()))?;
+    let main = WebviewWindowBuilder::new(&app, MAIN, WebviewUrl::default()).build()?;
+    let args = json!({"id":first});
+    call(&main, "dock_open", args.clone())?;
+    call(&main, "dock_open", args.clone())?;
+    assert_eq!(app.webview_windows().len(), 2);
+    let child = app
+        .get_webview_window(&format!("dock-{first}"))
+        .ok_or("missing child")?;
+    assert_eq!(
+        child.url()?.query(),
+        Some(format!("detached={first}").as_str())
+    );
+    assert!(call(&child, "dock_snapshot", json!({"id":active})).is_err());
+    assert!(call(&child, "dock_done", json!({"id":active})).is_err());
+    assert!(call(&child, "edit", json!({})).is_err_and(|e| e.contains(WRONG_PANE)));
+    assert!(call(&main, "dock_open", json!({"id":"document-1/?path"})).is_err());
+    assert!(call(&main, "dock_open", json!({"id":"python"})).is_err());
+    let edit = |kind: &str| {
+        call(
+            &child,
+            "dock_edit",
+            json!({"id":first,"edit":{"type":kind}}),
+        )
+    };
+    assert!(edit("cut").is_err());
+    assert!(
+        call(
+            &child,
+            "dock_edit",
+            json!({"id":first,"owner":"expired","edit":{"type":"undo"}})
+        )
+        .is_err()
+    );
+    let wire = json!({"id":first,"edit":{"type":"wire","from":{"x":2,"y":1},"to":{"x":8,"y":1}}});
+    let changed = call(&child, "dock_edit", wire.clone())?;
+    assert_eq!(changed["documentId"], first);
+    assert_eq!(changed["modified"], true);
+    assert_eq!(changed["name"], "detached.tsm");
+    assert_eq!(edit("undo")?["wires"], json!([]));
+    assert_eq!(edit("redo")?["wires"], changed["wires"]);
+    assert_eq!(call(&child, "dock_save", args.clone())?["modified"], false);
+    assert_eq!(
+        call(&main, "dock_snapshot", args.clone())?["wires"],
+        changed["wires"]
+    );
+    let state = app.state::<Mutex<Workspace>>();
+    {
+        let mut ws = state.lock().map_err(|_| "lock")?;
+        assert_eq!(ws.snapshot().document_id, active);
+        assert!(ws.snapshot().wires.is_empty());
+        assert_eq!(ws.activate(&first)?.wires.len(), 1);
+        let prepared = ws.prepare_close();
+        ws.finish_close(&prepared, true)?;
+    }
+    assert!(call(&child, "dock_edit", wire).is_err());
+    let (tx, rx) = std::sync::mpsc::channel();
+    main.listen("tiara:dock-return", move |event| {
+        let _ = tx.send(event.payload().to_owned());
+    });
+    call(&child, "dock_done", args)?;
+    // MockRuntime destroys the window without simulating platform callbacks.
+    assert!(child_event(
+        &child.as_ref().window(),
+        &WindowEvent::Destroyed
+    ));
+    assert_eq!(rx.try_recv()?, serde_json::to_string(&first)?);
+    Ok(())
+}
+
+#[test]
+fn python_channel_is_scoped_to_one_window() -> Checked<()> {
+    let key = "f0101010f0101010f0101010f0101010";
+    assert!(pane_url(PYTHON, Some(key))?.ends_with(key));
+    assert!(pane_url(PYTHON, Some("a&other=x")).is_err());
+    assert!(pane_url(PYTHON, None).is_err());
+    Ok(())
+}

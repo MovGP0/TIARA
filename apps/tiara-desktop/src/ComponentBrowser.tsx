@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import * as bridge from "./bridge";
 import { Icon } from "./Icon";
+import { ToolPanel, type ToolDock } from "./docking/ToolWindows";
 import { allComponents, libraryGroup, Pages, SavedPreview, SavedRows, useSymbolGroups, type ImportedProps } from "./parts/ImportedSymbols";
 import { libraryLabel, type SymbolSelection } from "./parts/symbolSelection";
 import { SymbolBody, SymbolPreview } from "./Symbol";
@@ -59,7 +60,7 @@ function description(kind: Kind)
 
 type BrowserProps = {
   editable: boolean; tool: Tool; onChoose: (kind: Kind | "select") => void; onChooseModel: (id: number, name: string) => void;
-  onChooseComponent: (id: string, name: string) => void; nativeDocument: boolean; visible: boolean;
+  onChooseComponent: (id: string, name: string) => void; nativeDocument: boolean; dock: ToolDock;
   initial?: LibrarySnapshot; symbolRevision: number; imported: ImportedProps;
 };
 
@@ -70,7 +71,7 @@ export function ComponentBrowser(props: BrowserProps)
   return <Inventory key={props.initial?.revision ?? "initial-library"} {...props} groupId={groupId} setGroupId={setGroupId} />;
 }
 
-function Inventory({ editable, tool, onChoose, onChooseModel, onChooseComponent, nativeDocument, visible, initial, symbolRevision, imported, groupId, setGroupId }:
+function Inventory({ editable, tool, onChoose, onChooseModel, onChooseComponent, nativeDocument, dock, initial, symbolRevision, imported, groupId, setGroupId }:
   BrowserProps & { groupId: string; setGroupId: (value: string) => void })
 {
   const [library, setLibrary] = useState<LibrarySnapshot>(initial ?? bridge.emptyLibrary);
@@ -89,7 +90,7 @@ function Inventory({ editable, tool, onChoose, onChooseModel, onChooseComponent,
   const nativePlacement = nativeDocument && !!component?.nativeKind;
   const [componentBusy, setComponentBusy] = useState(false);
   const [componentError, setComponentError] = useState("");
-  const active = visible && !imported.managerOpen;
+  const active = dock.visible && !imported.managerOpen;
   const saved = useSymbolGroups(active, groupId, text, setGroupId);
   const all = groupId === allComponents || (!groupId && saved.libraries.length > 0);
   const local = groupId.startsWith("library:");
@@ -208,13 +209,11 @@ function Inventory({ editable, tool, onChoose, onChooseModel, onChooseComponent,
   const pending = (saved.pending && (local || all)) || (searchModels && loading);
   const modelTotal = searchModels ? page.total : 0;
   const savedTotal = saved.page?.total ?? 0;
-  return <aside className="library island" aria-label="Component library panel" hidden={!visible}>
-    <div className="panel-heading">
-      <strong>Components</strong>
-      <span className="subtle">{entries.length + savedTotal + modelTotal}</span>
+  return <ToolPanel dock={dock} actions={<>
+      {!dock.grouped && <span className="subtle">{entries.length + savedTotal + modelTotal}</span>}
       <button title="Library manager" aria-label="Library manager" disabled={!imported.available}
         onClick={() => manage()}><Icon name="library" /></button>
-    </div>
+    </>}>
     <div className="search-field"><Icon name="search" /><input aria-label="Find components" placeholder="Find a component…" maxLength={200} value={text}
       onChange={(event) => { clearChoice(); saved.reset(); setText(event.target.value); }} /></div>
     <label className="library-filter">Group<select aria-label="Component group" value={all ? allComponents : local || models ? groupId : group.id}
@@ -284,5 +283,5 @@ function Inventory({ editable, tool, onChoose, onChooseModel, onChooseComponent,
     {!local && !all && !models && <div className="library-foot"><span className="status-dot" /> {group.imported ? "Imported registration" : hasRegistry ? "Installed component library" : "TIARA basic symbols"}
       <p>{group.imported ? group.registration ?? group.name : library.installed || registrations.length ? "Choose All components to search every group." : "No installed component library was found."}</p>
     </div>}
-  </aside>;
+  </ToolPanel>;
 }

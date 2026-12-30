@@ -73,10 +73,16 @@ async function open(page: Page, data = snapshot())
 async function view(page: Page, command: string)
 {
   await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  await page.locator('[data-command-id="view-editor"]').click();
   return page.locator('[data-command-id="' + command + '"]');
 }
 
-async function closeMenu(page: Page) { await page.keyboard.press("Escape"); }
+async function closeMenu(page: Page)
+{
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+}
 
 async function expectNumbers(scope: Locator)
 {

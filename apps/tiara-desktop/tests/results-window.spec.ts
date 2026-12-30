@@ -485,6 +485,7 @@ test("workbench themes persist and keep analysis and schematic ink legible", asy
   await expect(theme).toHaveValue("contrast");
   await dialog.getByRole("button", { name: "Close Analysis results" }).click();
   await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  await page.locator('[data-command-id="view-appearance"]').click();
   await page.locator('[data-command-id="theme-light"]').click();
   await expect(workbench).toHaveAttribute("data-theme", "light");
   await page.getByRole("button", { name: "Open Analysis results", exact: true }).click();

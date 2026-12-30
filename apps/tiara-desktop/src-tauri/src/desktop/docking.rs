@@ -1,0 +1,225 @@
+//! Desktop windows are disposable views. The workspace still owns every
+//! circuit, undo stack, save checkpoint and unsaved-document prompt.
+use super::{
+    EditorPreferenceState, EditorState, ExitPending, auto_wire, python_shell, save_destination,
+    with_workspace,
+};
+use crate::{Edit, Snapshot};
+use std::sync::atomic::Ordering;
+use tauri::{
+    AppHandle, Emitter, Manager, Runtime, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
+    Window, WindowEvent, ipc::Invoke,
+};
+
+const PREFIX: &str = "dock-";
+const MAIN: &str = "main";
+const PYTHON: &str = "python";
+const WRONG_PANE: &str = "This editor window belongs to a different tab.";
+
+#[cfg(all(test, feature = "ipc-tests"))]
+mod tests;
+
+// Main-window commands usually operate on the active circuit. A detached
+// editor must never accidentally invoke one of them against a different tab.
+pub(super) fn dispatch<R: Runtime>(
+    invoke: Invoke<R>,
+    next: impl FnOnce(Invoke<R>) -> bool,
+) -> bool {
+    if invoke.message.webview_ref().label().starts_with(PREFIX)
+        && !matches!(
+            invoke.message.command(),
+            "dock_snapshot" | "dock_edit" | "dock_save" | "dock_done"
+        )
+    {
+        invoke.resolver.reject(WRONG_PANE);
+        return true;
+    }
+    next(invoke)
+}
+
+fn check_target(label: &str, id: &str) -> Result<(), String> {
+    if label == MAIN || label.strip_prefix(PREFIX) == Some(id) {
+        Ok(())
+    } else {
+        Err(WRONG_PANE.into())
+    }
+}
+
+fn check_exit(exiting: &ExitPending) -> Result<(), String> {
+    if exiting.0.load(Ordering::Acquire) {
+        return Err("Complete the application close question first.".into());
+    }
+    Ok(())
+}
+
+pub(super) fn child_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) -> bool {
+    let Some(id) = window.label().strip_prefix(PREFIX) else {
+        return false;
+    };
+    if matches!(event, WindowEvent::Destroyed) {
+        // Both the title-bar close and Dock back return the same tab once.
+        let _ = window.emit_to(MAIN, "tiara:dock-return", id);
+    }
+    true
+}
+
+pub(super) fn close_children<R: Runtime>(app: &AppHandle<R>) {
+    for (label, view) in app.webview_windows() {
+        if label.starts_with(PREFIX) {
+            let _ = view.destroy();
+        }
+    }
+}
+
+// WebView2 window creation must run outside the calling UI thread.
+#[tauri::command(async)]
+pub(super) fn dock_open<R: Runtime>(
+    window: WebviewWindow<R>,
+    state: EditorState<'_>,
+    exiting: State<'_, ExitPending>,
+    python: State<'_, python_shell::Store>,
+    id: String,
+    python_dock_id: Option<String>,
+) -> Result<(), String> {
+    if window.label() != MAIN {
+        return Err(WRONG_PANE.into());
+    }
+    check_exit(&exiting)?;
+    // Only the literal "python" or a current document's generated id can
+    // enter the URL. No path, script text or arbitrary URL crosses the IPC.
+    let title = if id == PYTHON {
+        python.check_open()?;
+        "Python Shell".to_owned()
+    } else {
+        with_workspace(&state, |workspace| workspace.pane_title(&id))?
+    };
+    let label = format!("{PREFIX}{id}");
+    if let Some(view) = window.get_webview_window(&label) {
+        view.unminimize()
+            .and_then(|()| view.set_focus())
+            .map_err(|why| why.to_string())?;
+        return Ok(());
+    }
+
+    // Keep no workspace lock while creating a window, then recheck its owner.
+    let url = WebviewUrl::App(pane_url(&id, python_dock_id.as_deref())?.into());
+    let view = WebviewWindowBuilder::new(window.app_handle(), label, url)
+        .title(format!("{title} · TIARA"))
+        .inner_size(1080.0, 740.0)
+        .min_inner_size(480.0, 320.0)
+        .disable_drag_drop_handler()
+        .build()
+        .map_err(|why| why.to_string())?;
+    let verified = check_exit(&exiting).and_then(|()| {
+        if id == PYTHON {
+            python.check_open()
+        } else {
+            with_workspace(&state, |workspace| workspace.pane_title(&id).map(drop))
+        }
+    });
+    if verified.is_err() {
+        let _ = view.destroy();
+    }
+    verified
+}
+
+fn pane_url(id: &str, channel: Option<&str>) -> Result<String, String> {
+    let mut path = format!("index.html?detached={id}");
+    if id == PYTHON {
+        let channel = channel
+            .filter(|key| {
+                key.len() == 32
+                    && key
+                        .bytes()
+                        .all(|b| b.is_ascii_digit() || matches!(b, b'a'..=b'f'))
+            })
+            .ok_or("Missing or invalid Python window identity.")?;
+        path.push_str("&pythonDockId=");
+        path.push_str(channel);
+    }
+    Ok(path)
+}
+
+#[tauri::command]
+pub(super) fn dock_snapshot<R: Runtime>(
+    window: WebviewWindow<R>,
+    state: EditorState<'_>,
+    id: String,
+    owner: Option<String>,
+) -> Result<Snapshot, String> {
+    check_target(window.label(), &id)?;
+    with_workspace(&state, |workspace| {
+        workspace.pane_snapshot(&id, owner.as_deref())
+    })
+}
+
+pub(super) fn refresh<R: Runtime>(window: &WebviewWindow<R>, id: &str) {
+    // All listeners filter on the document id. The IPC reply remains the
+    // authoritative result even if the receiving window has already closed.
+    let _ = window.emit("tiara:dock-refresh", id);
+}
+
+#[tauri::command]
+pub(super) fn dock_edit<R: Runtime>(
+    window: WebviewWindow<R>,
+    state: EditorState<'_>,
+    preferences: EditorPreferenceState<'_>,
+    exiting: State<'_, ExitPending>,
+    id: String,
+    owner: Option<String>,
+    edit: Edit,
+) -> Result<Snapshot, String> {
+    check_target(window.label(), &id)?;
+    let automatic =
+        matches!(&edit, Edit::Wire { .. } | Edit::Bus { .. }) && auto_wire(preferences)?;
+    let snapshot = with_workspace(&state, |workspace| {
+        check_exit(&exiting)?;
+        workspace.edit_pane(&id, owner.as_deref(), edit, automatic)
+    })?;
+    refresh(&window, &id);
+    Ok(snapshot)
+}
+
+#[tauri::command]
+pub(super) async fn dock_save<R: Runtime>(
+    window: WebviewWindow<R>,
+    state: EditorState<'_>,
+    exiting: State<'_, ExitPending>,
+    id: String,
+    owner: Option<String>,
+    save_as: Option<bool>,
+) -> Result<Snapshot, String> {
+    check_target(window.label(), &id)?;
+    let prepared = with_workspace(&state, |workspace| {
+        check_exit(&exiting)?;
+        workspace.prepare_pane_save(&id, owner.as_deref())
+    })?;
+    let path = if let Some(path) = prepared.path().filter(|_| !save_as.unwrap_or_default()) {
+        Some(path.to_owned())
+    } else {
+        save_destination(&prepared).await
+    };
+    let snapshot = with_workspace(&state, |workspace| {
+        check_exit(&exiting)?;
+        if let Some(path) = path.as_deref() {
+            if window.get_webview_window(window.label()).is_none() {
+                return Err("The saving window was closed.".into());
+            }
+            workspace.finish_save(&prepared, Some(path))?;
+        }
+        workspace.pane_snapshot(&id, None)
+    })?;
+    if path.is_some() {
+        refresh(&window, &id);
+    }
+    Ok(snapshot)
+}
+
+#[tauri::command]
+pub(super) fn dock_done<R: Runtime>(window: WebviewWindow<R>, id: String) -> Result<(), String> {
+    check_target(window.label(), &id)?;
+    if let Some(view) = window.get_webview_window(&format!("{PREFIX}{id}")) {
+        view.destroy().map_err(|why| why.to_string())?;
+    }
+    Ok(())
+}

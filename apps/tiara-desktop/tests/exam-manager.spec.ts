@@ -63,6 +63,7 @@ async function setup(page: Page, format: "tsm" | "tsc" = "tsm")
   const view = page.getByRole("menuitem", { name: "View", exact: true });
   const command = page.locator('[data-command-id="mnFaultManager"]');
   await view.click();
+  await page.locator('[data-command-id="view-tools"]').click();
   await expect(command.locator("kbd")).toBeEmpty();
   if (format === "tsm") { await command.click(); }
   const panel = page.getByRole("complementary", { name: "Exam Manager" });
@@ -139,6 +140,7 @@ test("inserting, editing, reverting and testing faults leave the original intact
   await button("Close Exam Manager").click();
   await expect(panel).toBeHidden();
   await view.click();
+  await page.locator('[data-command-id="view-tools"]').click();
   await command.click();
   await expect(version).toHaveValue("0");
   const calls = await page.evaluate(() => (window as unknown as { examCalls: ExamAction[] }).examCalls);

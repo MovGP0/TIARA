@@ -33,6 +33,9 @@ import { MacroWizard } from "./macro-wizard/MacroWizard";
 import { LogicDesignDialog, newFunction } from "./logic-design/LogicDesignDialog";
 import { FilterDesignDialog } from "./filter-design/FilterDesignDialog";
 import { PythonShell } from "./python-shell/PythonShell";
+import { DockSpace } from "./docking/DockSpace";
+import { ToolPanel, useToolWindows } from "./docking/ToolWindows";
+import { Templates } from "./docking/Templates";
 import { SerialMonitor } from "./serial-monitor/SerialMonitor";
 import type { MonitorInfo } from "./serial-monitor/types";
 import { SourceCode } from "./shared/SourceCode";
@@ -52,10 +55,12 @@ import { draftPlacementReason } from "./draftSymbols";
 import type { Menu } from "./MenuBar";
 import { enabledMenuCommand, referenceMenus, referenceShortcut } from "./referenceMenus";
 import type { MenuActions } from "./referenceMenus";
+import { groupViewItems } from "./viewMenu";
 import { Schematic } from "./Schematic";
 import { LiveImpedances, meterValue, NodalProbe } from "./nodal-probe";
 import type { NodalVoltageReading } from "./nodal-probe";
-import type { DisplayOptions, SchematicHandle } from "./Schematic";
+import type { SchematicHandle } from "./Schematic";
+import { setDisplay, toggleDisplay, useDisplayOptions } from "./editor-options/display";
 import { SymbolPreview } from "./Symbol";
 import { emptySnapshot, palette } from "./types";
 import { defaultAc, defaultDc, defaultTemperature, defaultTransient, emptyAnalysis, runText } from "./analysis";
@@ -167,7 +172,7 @@ import type { Camera } from "./geometry";
 import { InteractiveController, INTERACTIVE_INTERVAL_MS } from "./interactive/controller";
 import { canStartInteractive, canStopInteractive, interactiveModeState } from "./interactive/availability";
 import type { InteractiveOperation, InteractiveStatus } from "./interactive/types";
-import { boundPanelSize, packageNumbersPreference, panelSizes, readTolerancePreference, readWorkbenchLayout, saveTolerancePreference, saveWorkbenchLayout } from "./workbenchLayout";
+import { boundPanelSize, panelSizes, readWorkbenchLayout, saveWorkbenchLayout } from "./workbenchLayout";
 import type { PanelSide, WorkbenchLayout } from "./workbenchLayout";
 import { setTheme, useBlackCanvas, useTheme } from "./workbenchTheme";
 
@@ -279,7 +284,6 @@ export function Workbench()
   const [python, setPython] = useState<(PythonSession & { owner: string; noteId?: number }) | null>(null);
   const [pythonActive, setPythonActive] = useState(false);
   const [pythonMenu, setPythonMenu] = useState<HTMLSpanElement | null>(null);
-  const [pythonTab, setPythonTab] = useState<HTMLSpanElement | null>(null);
   useEffect(() =>
   {
     if (python) { return () => { void bridge.pythonShell.close(python.session).catch(reason => setError(String(reason))); }; }
@@ -318,9 +322,12 @@ export function Workbench()
   const sheetBackground = useBlackCanvas("schematic");
   const plotBackground = useBlackCanvas("results");
   const [layout, setLayout] = useState(readWorkbenchLayout);
-  const { library, properties, showToolbar, sizes: { left: leftWidth, right: rightWidth, bottom: bottomHeight } } = layout;
+  const { showToolbar, sizes: { left: leftWidth, right: rightWidth, bottom: bottomHeight } } = layout;
+  const tools = useToolWindows(layout, changeLayout, !!exam);
+  const library = tools.library.visible;
+  const properties = tools.properties.visible;
   const [examWidth, setExamWidth] = useState(312);
-  const inspectorWidth = exam ? examWidth : properties ? rightWidth : 0;
+  const inspectorWidth = exam ? examWidth : tools.right ? rightWidth : 0;
   // A new run can reveal the results panel without changing its saved visibility.
   const [results, setResults] = useState(layout.results);
   useEffect(() => saveWorkbenchLayout(layout), [layout]);
@@ -342,12 +349,7 @@ export function Workbench()
   const [reconciliation, setReconciliation] = useState<{ owner: string; initial: bridge.ReconciliationReview }>();
   const [titleError, setTitleError] = useState("");
   const [pictureProperties, setPictureProperties] = useState<{ owner: string; id: number; info: PicturePropertyInfo } | null>(null);
-  const [display, setDisplay] = useState<DisplayOptions>(() => ({
-    grid: true, pins: true, labels: true, values: true, tolerance: readTolerancePreference(),
-    packageNumbers: packageNumbersPreference.read(),
-  }));
-  useEffect(() => packageNumbersPreference.save(!!display.packageNumbers), [display.packageNumbers]);
-  useEffect(() => saveTolerancePreference(!!display.tolerance), [display.tolerance]);
+  const display = useDisplayOptions();
   // View > Show Digital Node States only filters what the sheet draws. It starts
   // checked so step-by-step levels keep appearing as they did before the command
   // existed, and it never touches the session that produces those levels.
@@ -2657,7 +2659,7 @@ export function Workbench()
     mnPinMarkers: { checked: display.pins, run: () => setDisplay({ ...display, pins: !display.pins }) },
     mnShowLabels: { checked: display.labels, run: () => setDisplay({ ...display, labels: !display.labels }) },
     // FUN_01c8e8b0 clears dependent annotations when values are hidden.
-    mnAppendValueToLabel: { checked: display.values, run: () => setDisplay({ ...display, values: !display.values, units: false, tolerance: false }) },
+    mnAppendValueToLabel: { checked: display.values, run: () => setDisplay(toggleDisplay(display, "values")) },
     mnPackageNumbers: { checked: !!display.packageNumbers, run: () => setDisplay({ ...display, packageNumbers: !display.packageNumbers }) },
     mnAppendToleranceToLabel: { checked: !!display.tolerance, disabled: !display.values, run: () => setDisplay({ ...display, tolerance: !display.tolerance }) },
     mnAppendUnitToLabel: { checked: !!display.units, disabled: !display.values, run: () => setDisplay({ ...display, units: !display.units }) },
@@ -2741,14 +2743,14 @@ export function Workbench()
       { id: "draft-example", label: "Open voltage divider", disabled: !available, run: () => { setTool("select"); void perform(() => fileAction(() => bridge.newDocument("example"))); } },
     ],
     View: [
-      { label: "Analysis results", ...analysisResultsAction },
+      { id: "view-analysis-results", label: "Analysis results", ...analysisResultsAction },
       { id: "draft-drawing-preferences", label: "Drawing Preferences...", disabled: !available || drawingPreferences != null, run: () =>
       {
         void rulesOperation(async () => setDrawingPreferences(await bridge.openDrawingPreferences())).catch((reason) => setError(String(reason)));
       } },
-      { label: library ? "Hide component library" : "Show component library", run: () => changeLayout({ library: !library }) },
-      { label: properties && !exam ? "Hide properties" : "Show properties", run: toggleProperties },
-      { label: results ? "Hide results" : "Show results", run: () => changeResultsVisibility(!results) },
+      { id: "view-templates", label: "Templates", checked: tools.templates.visible, run: () => changeLayout({ templates: !tools.templates.visible }) },
+      { id: "view-properties", label: "Properties", checked: properties && !exam, run: toggleProperties },
+      { id: "view-results", label: "Results", checked: results, run: () => changeResultsVisibility(!results) },
       { id: "sheet-black", label: "Black schematic background", checked: sheetBackground.black, run: sheetBackground.toggle },
       { id: "plot-black", label: "Black results background", checked: plotBackground.black, run: plotBackground.toggle },
       { id: "theme-light", label: "Use light theme", checked: theme === "light", run: () => setTheme("light") },
@@ -2762,6 +2764,8 @@ export function Workbench()
       { id: "draft-netlist", label: "SPICE netlist", disabled: !tsmEditable, run: () => { void perform(bridge.readNetlist, "Netlist"); } },
     ],
   }, menuState);
+  const view = menus.find(menu => menu.id === "View");
+  if (view) { view.items = groupViewItems(view.items); }
   const measurementItems = menus.find(menu => menu.id === "mnTM")?.items;
   const fpgaIndex = measurementItems?.findIndex(item => item.id === "mnConfigFPGA") ?? -1;
   if (measurementItems && fpgaIndex >= 0)
@@ -2772,6 +2776,9 @@ export function Workbench()
   }
   function changeLayout(change: Partial<WorkbenchLayout>)
   {
+    if (change.templates) { tools.show("templates"); }
+    if (change.library && !change.properties) { tools.show("library"); }
+    if (change.properties && !change.library) { tools.show("properties"); }
     setLayout((current) => ({ ...current, ...change }));
   }
   function changeResultsVisibility(visible: boolean)
@@ -2821,6 +2828,12 @@ export function Workbench()
     }
     if (event.key === "F5") { event.preventDefault(); if (!busy) { actions.mnRedraw.run?.(); } return; }
     if (event.defaultPrevented || event.isComposing) { return; }
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key === ",")
+    {
+      event.preventDefault();
+      if (!event.repeat && !actions.mnEditorOptions.disabled) { actions.mnEditorOptions.run?.(); }
+      return;
+    }
     if (examTool && event.key === "Escape") { event.preventDefault(); armExam(null); return; }
     if (event.key !== "F1" && event.target instanceof Element &&
       (event.target.matches("input, textarea, select") || event.target.closest(".analysis-table"))) { return; }
@@ -2895,38 +2908,61 @@ export function Workbench()
       <div className="title-actions"><button aria-label="Toggle theme" title="Toggle theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><Icon name="sun" /></button></div>
     </header>
     {!bridge.native && <div className="preview-banner">Layout preview · Start the Tauri desktop to edit, open, save, and solve circuits.</div>}
-    <div className="work-area" style={{ "--left-width": `${library ? leftWidth : 0}px`, "--right-width": `${inspectorWidth}px`, "--right-limit": exam ? "max(300px, 40vw)" : "23vw", "--bottom-height": `${results ? bottomHeight : 0}px` } as CSSProperties}>
+    <div className="work-area" style={{ "--left-width": `${tools.left ? leftWidth : 0}px`, "--right-width": `${inspectorWidth}px`, "--right-limit": exam ? "max(300px, 40vw)" : "23vw", "--bottom-height": `${results ? bottomHeight : 0}px` } as CSSProperties}>
       <nav className="activity-rail" aria-label="Tool windows">
         <button aria-label="Component library" title="Component library" aria-pressed={library} onClick={() => changeLayout({ library: !library })}><Icon name="library" /></button>
+        <button aria-label="Templates" title="Templates" aria-pressed={tools.templates.visible} onClick={() => changeLayout({ templates: !tools.templates.visible })}><Icon name="templates" /></button>
         <button aria-label="Results panel" title="Results panel" aria-pressed={results} onClick={() => changeResultsVisibility(!results)}><Icon name="results" /></button>
         <span className="rail-spacer" /><img src={appIcon} width="24" height="24" alt="" />
       </nav>
-      <div className="panel-grid" data-library={library} data-properties={properties || !!exam} data-results={results}>
-        <ComponentBrowser editable={editable} tool={tool} onChoose={choose} visible={library} nativeDocument={document.format === "tsc"}
+      <div className="panel-grid" data-library={tools.left} data-properties={tools.right} data-results={results}>
+        <ComponentBrowser editable={editable} tool={tool} onChoose={choose} dock={tools.library} nativeDocument={document.format === "tsc"}
           imported={{ available, canPlace: tsmEditable, managerOpen: !!partsDialog || pcbComponentWizard, onManage: manageParts,
             onPlace: ({ id, unit, style }, name) => chooseLibraryPart(id, unit, style, name) }}
           initial={reloadedLibrary ?? undefined} symbolRevision={symbolRevision}
           onChooseModel={(id, name) => { setModelName(name); choose(`model:${id}`); }}
           onChooseComponent={(id, name) => { setModelName(name); choose(`component:${id}`); }} />
-        {library && separator("left")}
+        <Templates dock={tools.templates} document={document} editable={editable}
+          place={async id => {
+            const owner = document.interactiveOwner;
+            if (!owner || !editable) { return; }
+            await perform(async () => {
+              const { document: staged } = await bridge.schematicTemplates({ type: "stage", id, owner });
+              if (!staged?.pendingSelection || staged.interactiveOwner !== owner) {
+                throw new Error("The template could not be prepared for this sheet.");
+              }
+              setRenameDuplicateWireIds(null);
+              setClipboardPlacement({ type: "pasteSelection", owner, preview: staged.pendingSelection });
+              setTool("pasteSelection");
+              schematic.current?.focus();
+              return staged;
+            });
+          }} />
+        {tools.left && separator("left")}
         <main className="editor island" inert={!pythonActive && !!netlistEditor && netlistDocked} data-locked={schematicLocked ?? true}>
-          <div className="editor-tabs" role="tablist" aria-label="Open circuits">
-            {(document.documents ?? [{ id: document.documentId ?? "preview", name: document.name, modified: document.modified }]).map((tab) =>
-              <button key={tab.id} role="tab" aria-selected={!pythonActive && tab.id === (document.documentId ?? "preview")}
-                className={`editor-tab${!pythonActive && tab.id === (document.documentId ?? "preview") ? " active" : ""}`}
-                disabled={!available} onClick={() => {
-                  setPythonActive(false);
-                  if (tab.id !== document.documentId) { void perform(() => fileAction(() => bridge.activateDocument(tab.id))); }
-                }}>
-                <Icon name="circuit" /><span>{tab.name}</span>{tab.modified && <span className="dirty-dot" aria-label="Unsaved changes" />}
-              </button>)}
-            <span className="py-slot" ref={setPythonTab} />
+          <DockSpace sheet={document} busy={!available} pythonActive={pythonActive} cameras={cameras.current} onError={setError}
+            onActivate={async id => {
+              if (id === "python") { setPythonActive(true); return true; }
+              setPythonActive(false);
+              if (id && id === (document.documentId ?? "preview")) { return true; }
+              let succeeded = false;
+              await perform(() => fileAction(() => id ? bridge.activateDocument(id) : bridge.newDocument()), undefined,
+                () => { succeeded = true; });
+              return succeeded;
+            }}
+            onRefresh={snapshot => {
+              void (snapshot ? Promise.resolve(snapshot) : bridge.readSnapshot()).then(next => {
+                setDocument(prev => next.documentId === prev.documentId && !running.current ? next :
+                  { ...prev, documents: prev.documents?.map(tab => next.documents?.find(item => item.id === tab.id) ?? tab) });
+              }).catch(why => setError(String(why)));
+            }}
+            trail={<>
             {!!document.macroDepth && !pythonActive && <button disabled={busy} onClick={() => { void leaveMacroScope().catch((reason) => setError(String(reason))); }}>Back to parent sheet</button>}
             {document.optimizationTarget && <span className="target-status" role="status">Target: {document.optimizationTarget.label}{document.optimizationTarget.node != null ? ` · V(${document.optimizationTarget.node})` : " · no net"}</span>}
             {document.controlObject && <span className="control-status" role="status">Control: {document.controlObject.label}</span>}
-            <span className="tab-trail">{pythonActive ? "CODE EDITOR" : document.macroDepth ? `MACRO LEVEL ${document.macroDepth}` : "SCHEMATIC EDITOR"}</span></div>
-          {python && pythonTab && <PythonShell key={python.session} info={python} active={pythonActive}
-            tab={pythonTab} menu={pythonMenu} onActivate={() => setPythonActive(true)}
+            <span className="tab-trail">{pythonActive ? "CODE EDITOR" : document.macroDepth ? `MACRO LEVEL ${document.macroDepth}` : "SCHEMATIC EDITOR"}</span></>}
+          python={python ? props => <PythonShell key={python.session} info={python} {...props}
+            menu={pythonMenu} onActivate={() => setPythonActive(true)}
             editable={document.access === "edit" && python.owner === document.interactiveOwner && available}
             onClose={() => {
               setPythonActive(false); setPython(null);
@@ -2938,7 +2974,7 @@ export function Workbench()
               // The annotation needs a visible SVG for its first text measurement.
               setPythonActive(false);
               setDocument(snapshot); setTool("select"); setNetlist(""); setRulesReveal(snapshot.selected);
-            })} />}
+            })} /> : undefined}>
           {showToolbar && <div className="editor-toolbar" aria-label="Editor toolbar">
             {(["select", "pan", "wire"] as const).map((item) => <button key={item} title={item === "select" ? "Select (S)" : item === "pan" ? "Pan (H)" : "Wire: click two points (W)"} aria-label={item === "select" ? "Select" : item === "pan" ? "Pan" : "Wire"} aria-pressed={tool === item} disabled={item === "wire" && !editable} onClick={() => choose(item)}><Icon name={item === "select" ? "pointer" : item} /></button>)}
             <button title="Net label (N) — click a pin or wire" aria-label="Net label" aria-keyshortcuts="N"
@@ -3005,6 +3041,7 @@ export function Workbench()
             onTextProperties={openTextProperties}
             onTextLink={followSchematicLink}
             onEdit={(action) => editable || action.type === "select" || action.type === "selectMany" || action.type === "selectNet" ? edit(action) : Promise.resolve()} onCursor={setCursor} onEscape={() => examTool ? armExam(null) : setTool("select")} />
+          </DockSpace>
         </main>
         {netlistEditor && <NetlistEditorWindow key={netlistEditor.getSnapshot().info.session} controller={netlistEditor}
           docked={netlistDocked} onToggleDock={toggleNetlistDock}
@@ -3018,14 +3055,13 @@ export function Workbench()
             requestAnimationFrame(() => { if (!netlistCurrent.current) { schematic.current?.focus(); } });
             if (netlistEditor.getSnapshot().exitRequested) { void bridge.closeApplication().catch((reason) => setError(String(reason))); }
           }} />}
-        {(properties || exam) && separator("right")}
+        {tools.right && separator("right")}
         {exam && <aside className="island" aria-label="Exam Manager" data-exam-manager style={{ gridArea: "properties" }}>
           <ExamManager key={componentOwner} state={exam} parts={document.parts} busy={busy} run={runExam}
             openLessons={() => { armExam(null); setLessonOwner(componentOwner); }}
             tool={examTool} arm={armExam} target={examTarget} clearTarget={() => setExamTarget(null)} />
         </aside>}
-        {properties && !exam && <aside className="properties island" aria-label="Properties panel">
-          <div className="panel-heading"><strong>Properties</strong><button title="Hide properties" aria-label="Hide properties" onClick={() => changeLayout({ properties: false })}><Icon name="close" /></button></div>
+        {layout.properties && !exam && <ToolPanel dock={tools.properties}>
           {document.interactiveOwner && <QuickMeters key={document.interactiveOwner} sheet={document}
             request={meterRequest} available={available} dismissOnEscape={tool === "select"} onDismiss={() => schematic.current?.focus()} />}
           <InstrumentRack sheet={document} open={request =>
@@ -3104,7 +3140,7 @@ export function Workbench()
               : <p className="property-help">This marker has no editable label.</p>)}
             <p className="property-help">Arrow keys move the selection one grid step.</p>
           </div> : <div className="empty-properties"><Icon name="properties" /><strong>Select a component</strong><p>Its values and position will appear here.</p><span className="section-label">DOCUMENT</span><dl><dt>Components</dt><dd>{document.parts.length}</dd><dt>Wires</dt><dd>{document.wires.length}</dd><dt>Shapes</dt><dd>{document.shapes.length}</dd><dt>Notes</dt><dd>{document.notes.length}</dd></dl></div>}
-        </aside>}
+        </ToolPanel>}
         {results && separator("bottom")}
         {results && <section className="results island" aria-label="Results">
           <div className="results-tabs" role="tablist" aria-label="Results views">

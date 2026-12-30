@@ -754,6 +754,13 @@ export async function readSnapshot(): Promise<Snapshot>
 {
   return native ? invoke("snapshot") : structuredClone(emptySnapshot);
 }
+export interface CircuitTemplate { id: string; name: string; format: "tsm" | "tsc"; parts: number; wires: number }
+export type TemplateAction = { type: "list" } | { type: "create"; owner: string; name: string } |
+  { type: "rename"; id: string; name: string } | { type: "remove"; id: string } |
+  { type: "stage" | "replace"; id: string; owner: string };
+export function schematicTemplates(action: TemplateAction): Promise<{ templates: CircuitTemplate[]; document?: Snapshot }> {
+  return requireNative("schematic_templates", { action });
+}
 export async function editDocument(edit: Edit): Promise<Snapshot>
 {
   if (edit.type === "optimizationTarget") { return requireNative("set_optimization_target", { id: edit.id }); }

@@ -168,6 +168,7 @@ async function setup(page: Page, capture = false)
   }, { sheet: divider(), set });
   await page.goto("http://127.0.0.1:1422/");
   await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  await page.locator('[data-command-id="view-tools"]').click();
   await page.locator('[data-command-id="mnFaultManager"]').click();
   const panel = page.getByRole("complementary", { name: "Exam Manager" });
   if (shots && capture) { await panel.screenshot({ path: folder + "lesson-entry.png" }); }

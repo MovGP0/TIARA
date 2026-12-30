@@ -3,7 +3,7 @@ import { defaultAc, defaultTransient } from "../src/analysis";
 import { emptySnapshot, type Snapshot } from "../src/types";
 import { mockTauri } from "./fixtures/tauri";
 
-// View > Show Digital Node States (mnShowDigitalNodeStates) hides and restores
+// View > Active Editor > Show Digital Node States hides and restores
 // the sheet levels published by Digital Step-by-Step. The fixture timeline is
 // independent of the solver: Input_A rises at 200 µs and Sum follows 42 ns later.
 async function openDigitalCircuit(page: Page)
@@ -45,6 +45,7 @@ const toggleItem = (page: Page) => page.locator('[data-command-id="mnShowDigital
 async function toggleFromMenu(page: Page, expected: boolean)
 {
   await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  await page.locator('[data-command-id="view-editor"]').click();
   const item = toggleItem(page);
   await expect(item).toHaveAttribute("role", "menuitemcheckbox");
   await expect(item).toBeEnabled();
@@ -69,7 +70,9 @@ test("Show Digital Node States is checked by default and harmless without a digi
   await toggleFromMenu(page, false);
   await expect(anyLevel(page)).toHaveCount(0);
   await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  await page.locator('[data-command-id="view-editor"]').click();
   await expect(toggleItem(page)).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   expect(await calls()).not.toContain("digital_steps");
 });
@@ -149,9 +152,14 @@ test("the View menu toggles digital node states from the keyboard", async ({ pag
   async function focusToggle()
   {
     await page.keyboard.press("Alt+v");
+    await expect(page.locator('[data-command-id="view-tools"]')).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(page.locator('[data-command-id="view-editor"]')).toBeFocused();
+    await page.keyboard.press("ArrowRight");
     const toggle = toggleItem(page);
     await expect(toggle).toBeVisible();
-    const items = page.getByRole("menu").locator("button:enabled");
+    const items = page.getByRole("menu", { name: "Active Editor" }).locator("button:enabled");
     await expect(items.first()).toBeFocused();
     for (let i = 0; i < await items.count() && !await toggle.evaluate(item => item.matches(":focus")); i++)
     {

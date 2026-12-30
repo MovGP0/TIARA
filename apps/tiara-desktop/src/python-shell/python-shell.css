@@ -6,10 +6,11 @@
   border: 1px solid var(--grid); color: var(--accent-bright); padding: 6px 12px;
 }
 .py-slot { display: contents; }
+.py-detached { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; width: 100%; }
+.py-detached > p { padding: 12px; }
 .workbench[data-python] > .status-bar,
 .workbench[data-python] .work-area > :not(.panel-grid),
 .workbench[data-python] .panel-grid > :not(.editor),
-.workbench[data-python] .editor > :not(.editor-tabs, .python-shell),
 .workbench[data-python] .editor-tabs > :is(.control-status, .target-status) { display: none; }
 .workbench[data-python] .panel-grid { display: flex; padding: 0 8px 6px; }
 .workbench[data-python] .editor { flex: 1; }

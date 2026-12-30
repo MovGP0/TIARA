@@ -3,6 +3,7 @@ const paths = {
   unlocked: "M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0 M12 14v3",
   circuit: "M3 5h18v14H3z M7 9h4v6H7z M15 9h2m-2 3h2m-2 3h2",
   library: "M4 4h4v16H4z M10 4h4v16h-4z M16 5l4-1 3 15-4 1z",
+  templates: "M3 3h7v6H3z M14 15h7v6h-7z M10 6h7v9 M7 9v9h7 M5 18h4",
   properties: "M4 6h16M4 12h16M4 18h16 M8 3v6m8 0v6m-6 0v6",
   results: "M4 4v16h16M7 15l4-6 4 4 5-9",
   pointer: "M5 3l14 10-7 1-3 7z",

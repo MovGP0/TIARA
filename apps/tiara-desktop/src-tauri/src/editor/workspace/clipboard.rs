@@ -4,6 +4,8 @@ use tiara_circuit::schematic_document::{
 };
 use tiara_circuit::schematic_file::EmbeddedPicture;
 
+mod templates;
+
 use super::super::{
     Edit, FormattedNote, PartSymbol, PictureProjection, formatted_text, schematic_pictures, symbols,
 };
@@ -78,6 +80,7 @@ struct PendingSelection {
     owner: String,
     selection: SchematicClipboard,
     duplicate_wire_ids: Vec<String>,
+    template: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -131,15 +134,7 @@ impl Workspace {
         let sequence = captured
             .then(crate::result_image::schematic_sequence)
             .flatten();
-        let footprints = matches!(edit, Edit::Footprints { .. });
-        let snapshot =
-            self.open[self.active]
-                .editor
-                .edit_in_library(edit, automatic, &self.packages)?;
-        if footprints {
-            // A successful replacement may have read newer catalogue data.
-            self.packages.clear();
-        }
+        let snapshot = self.edit_at(self.active, edit, automatic)?;
         if captured {
             self.clipboard.selection = self.active().sheet.clipboard().clone();
             #[cfg(all(windows, feature = "desktop"))]
@@ -149,6 +144,23 @@ impl Workspace {
             }
         }
         Ok((self.decorate(snapshot), captured))
+    }
+
+    pub(super) fn edit_at(
+        &mut self,
+        index: usize,
+        edit: Edit,
+        automatic: bool,
+    ) -> Result<Snapshot, String> {
+        let footprints = matches!(edit, Edit::Footprints { .. });
+        let snapshot = self.open[index]
+            .editor
+            .edit_in_library(edit, automatic, &self.packages)?;
+        if footprints {
+            // A successful replacement may have read newer catalogue data.
+            self.packages.clear();
+        }
+        Ok(snapshot)
     }
 
     #[cfg(any(all(windows, feature = "desktop"), test))]
@@ -190,7 +202,7 @@ impl Workspace {
     }
 
     pub(crate) fn stage_clipboard_selection(&mut self) -> Snapshot {
-        self.stage_selection(self.clipboard.selection.clone())
+        self.stage_selection(self.clipboard.selection.clone(), false)
     }
 
     #[cfg(any(all(windows, feature = "desktop"), test))]
@@ -203,10 +215,10 @@ impl Workspace {
             Some(&mut self.active_mut().symbols),
         )
         .map_err(|error| format!("Could not paste the TINA schematic selection: {error}"))?;
-        Ok(self.stage_selection(selection))
+        Ok(self.stage_selection(selection, false))
     }
 
-    fn stage_selection(&mut self, selection: SchematicClipboard) -> Snapshot {
+    fn stage_selection(&mut self, selection: SchematicClipboard, template: bool) -> Snapshot {
         if selection.is_empty() {
             return self.snapshot();
         }
@@ -235,6 +247,7 @@ impl Workspace {
             owner,
             selection,
             duplicate_wire_ids: preview.duplicate_wire_ids.clone(),
+            template,
         });
         let mut snapshot = self.snapshot();
         snapshot.pending_selection = Some(preview);
@@ -287,6 +300,17 @@ impl Workspace {
             at.y.checked_sub(anchor.y)
                 .ok_or("Paste exceeds the document coordinate range")?;
         let selection = pending.selection.clone();
+        let labels = if pending.template {
+            // Templates already carry the fresh names shown in the preview.
+            // Never let a regular clipboard preference override their wiring.
+            let current = selection.prepare_template(self.active().sheet.document())?;
+            if !selection.document().same_contents(current.document()) {
+                return Err("Template names changed. Start placement again.".into());
+            }
+            PasteLabels::Preserve
+        } else {
+            labels
+        };
         let editor = self.active_mut();
         let mut candidate = editor.sheet.clone();
         let previous = candidate.clipboard().clone();

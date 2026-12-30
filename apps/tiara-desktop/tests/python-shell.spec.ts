@@ -14,6 +14,7 @@ interface Args {
   source: string;
   prompt: boolean;
   website?: string;
+  pythonDockId?: string;
 }
 
 async function setup(page: Page, missing = false)
@@ -30,9 +31,11 @@ async function setup(page: Page, missing = false)
     let id = 0;
     Object.assign(window, { isTauri: true, pyCalls: calls, __TAURI_INTERNALS__: {
       invoke: async (name: string, args: Args) => {
-        if (name.includes("python_shell") || name === "open_website") { calls.push({ name, args }); }
+        if (name.includes("python_shell") || name === "open_website" || name.startsWith("dock_")) { calls.push({ name, args }); }
         switch (name)
         {
+          case "dock_snapshot": return structuredClone(sheet);
+          case "dock_open": return;
           case "analysis_status": return { sources: [], result: null, canRepeat: false };
           case "library_snapshot": return { installed: false, totalModels: 0, categories: [], groups: [] };
           case "open_python_shell":
@@ -267,6 +270,90 @@ test("settings apply to new scripts and cancelled changes have no effect", async
   await page.getByRole("menuitem", { name: "File", exact: true }).click();
   await page.getByRole("menuitem", { name: /Open…/ }).click();
   await expect(editor).toHaveValue("print(2)");
+});
+
+test("splitting the Python tab keeps a live circuit, script draft and resized terminal", async ({ page }) => {
+  await setup(page);
+  const shell = await open(page);
+  const source = shell.getByLabel("Python source");
+  await source.fill("print('split')");
+  await source.press("F5");
+  const terminal = shell.getByLabel("Terminal", { exact: true });
+  await expect(terminal).toHaveValue(/2.50 V/);
+  await shell.getByLabel("Resize terminal").press("ArrowUp");
+  const tab = page.getByRole("tab", { name: /noname.py/ });
+  await tab.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Split right" }).click();
+  await expect(page.getByRole("tablist", { name: "Split editors" })).toBeVisible();
+  await expect.poll(() => calls(page, "dock_snapshot")).toHaveLength(1);
+  await expect(page.locator(".circuit-pane .canvas-area")).toBeVisible();
+  const divider = page.getByRole("separator", { name: "Resize editor groups" });
+  await divider.press("ArrowRight");
+  await expect(divider).toHaveAttribute("aria-valuenow", "55");
+  await expect(source).toHaveValue("print('split')");
+  await tab.press("Shift+F10");
+  await page.getByRole("menuitem", { name: "Unsplit all" }).click();
+  await expect(divider).toHaveCount(0);
+  await expect(terminal).toHaveValue(/2.50 V/);
+  await expect(shell.getByLabel("Resize terminal")).toHaveAttribute("aria-valuenow", "35");
+  await expect(source).toHaveValue("print('split')");
+  expect(await calls(page, "open_python_shell")).toHaveLength(1);
+});
+
+test("a second webview edits the original Python session and docks with its last keystroke", async ({ page, context }) => {
+  await setup(page);
+  const shell = await open(page);
+  const source = shell.getByLabel("Python source");
+  await source.fill("print('before')");
+  await source.press("F5");
+  await expect(shell.getByLabel("Terminal", { exact: true })).toHaveValue(/2.50 V/);
+  const tab = page.getByRole("tab", { name: /noname.py/ });
+  await tab.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Move to new window" }).click();
+  await expect(tab).toHaveCount(0);
+  await expect(page.getByRole("tablist", { name: "Open circuits" }).getByRole("tab")).toHaveAttribute("aria-selected", "true");
+  await expect.poll(() => calls(page, "dock_open")).toHaveLength(1);
+  const [{ pythonDockId }] = await calls(page, "dock_open");
+  expect(pythonDockId).toMatch(/^[a-f0-9]{32}$/);
+
+  // Only native window creation and destruction are mocked. These pages use
+  // separate React roots and communicate over the production channel.
+  const child = await context.newPage();
+  await child.exposeFunction("returnEditor", () => page.evaluate(() =>
+    Reflect.get(window, "__TAURI_INTERNALS__").invoke("plugin:event|emit", { event: "tiara:dock-return", payload: "python" })));
+  await mockTauri(child, () => {
+    Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: {
+      metadata: { currentWindow: { label: "dock-python" } },
+      invoke: async (name: string, args: { id: string }) => {
+        if (name === "dock_done" && args.id === "python") { return Reflect.get(window, "returnEditor")(); }
+        throw new Error("Unexpected detached command " + name);
+      },
+    } });
+  });
+  await child.goto(page.url() + "?detached=python&pythonDockId=" + pythonDockId);
+  const floating = child.getByLabel("Python source");
+  const output = child.getByLabel("Terminal", { exact: true });
+  await expect(floating).toHaveValue("print('before')");
+  await expect(output).toHaveValue(/2.50 V/);
+  await floating.fill("wait");
+  await floating.press("F5");
+  await child.getByRole("button", { name: "Stop" }).click();
+  await expect(output).toHaveValue("Cancelled\n>>>  ");
+  await floating.press("Control+s");
+  await expect(child.locator(".py-filename")).toHaveText("Divider.py");
+  await child.getByLabel("Collapse terminal").click();
+  await expect(output).toBeHidden();
+  await floating.fill("");
+  await floating.pressSequentially("print(42)");
+  await child.getByRole("button", { name: "Dock in main window" }).click();
+  await expect(source).toHaveValue("print(42)");
+  await child.close();
+  await expect(page.getByRole("tab", { name: /Divider.py/ })).toHaveAttribute("aria-selected", "true");
+  await shell.getByLabel("Expand terminal").click();
+  await expect(shell.getByLabel("Terminal", { exact: true })).toHaveValue("Cancelled\n>>>  ");
+  expect(await calls(page, "open_python_shell")).toHaveLength(1);
+  expect(await calls(page, "close_python_shell")).toHaveLength(0);
+  expect((await calls(page, "python_shell_run")).at(-1)).toMatchObject({ session: "1", source: "wait" });
 });
 
 test("Stop, timeout and image replacement leave the terminal ready on a narrow screen", async ({ page }) => {

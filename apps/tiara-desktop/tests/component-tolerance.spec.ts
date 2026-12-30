@@ -37,6 +37,7 @@ async function open(page: Page)
 async function view(page: Page, command: string)
 {
   await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  await page.locator('[data-command-id="view-editor"]').click();
   return page.locator('[data-command-id="' + command + '"]');
 }
 
@@ -122,6 +123,8 @@ test("Tolerance persists across reloads until Values clears the preference", asy
   await (await view(page, "mnAppendValueToLabel")).click();
   await expect(values).toHaveCount(0);
   await page.reload();
+  await expect(await view(page, "mnAppendValueToLabel")).toHaveAttribute("aria-checked", "false");
+  await page.locator('[data-command-id="mnAppendValueToLabel"]').click();
   await expect(values).toHaveText(labels(false, false));
 });
 

@@ -186,6 +186,7 @@ test("black schematic background keeps light controls, visible ink and white pri
   const select = async (command: string) =>
   {
     await page.getByRole("menuitem", {name:"View",exact:true}).click();
+    await page.locator('[data-command-id="view-appearance"]').click();
     await page.locator('[data-command-id="' + command + '"]').click();
   };
   await select("theme-light");

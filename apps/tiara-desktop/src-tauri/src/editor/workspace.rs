@@ -17,6 +17,8 @@ mod autosave;
 #[cfg(any(feature = "desktop", test))]
 mod clipboard;
 mod close;
+#[cfg(feature = "desktop")]
+mod docking;
 pub(super) mod packages;
 #[cfg(feature = "desktop")]
 mod pcb_export;
@@ -136,6 +138,11 @@ pub struct PreparedSave {
 }
 
 impl PreparedSave {
+    #[cfg(feature = "desktop")]
+    pub(crate) fn document_id(&self) -> &str {
+        &self.owner
+    }
+
     #[must_use]
     pub fn path(&self) -> Option<&Path> {
         self.path.as_deref()
@@ -390,9 +397,13 @@ impl Workspace {
     }
 
     #[must_use]
-    pub fn decorate(&self, mut snapshot: Snapshot) -> Snapshot {
-        snapshot.document_id = self.open[self.active].id();
-        snapshot.name = self.open[self.active].name();
+    pub fn decorate(&self, snapshot: Snapshot) -> Snapshot {
+        self.decorate_at(self.active, snapshot)
+    }
+
+    fn decorate_at(&self, index: usize, mut snapshot: Snapshot) -> Snapshot {
+        snapshot.document_id = self.open[index].id();
+        snapshot.name = self.open[index].name();
         self.packages.annotate(&mut snapshot);
         #[cfg(feature = "desktop")]
         {

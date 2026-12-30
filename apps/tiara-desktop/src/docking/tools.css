@@ -1,0 +1,33 @@
+.panel-grid > .tool-panel[hidden] { display: none; }
+.panel-grid > .tool-panel[data-side=left] { grid-area: library; }
+.panel-grid > .tool-panel[data-side=right] { grid-area: properties; }
+.panel-grid > .tool-panel:not([data-side=floating]) { width: auto !important; height: auto !important; }
+.panel-grid > .tool-panel[data-side=floating] {
+  grid-area: auto; position: fixed; z-index: 36; resize: both; overflow: auto; box-shadow: 0 14px 42px #0006;
+  width: 280px; min-width: 190px; max-width: 95vw; height: min(520px, 70vh); min-height: 180px; max-height: 94vh;
+  border: 1px solid var(--grid);
+}
+.panel-grid > .tool-panel[data-side=floating]:focus-within { z-index: 39; }
+.tool-panel .panel-heading.tool-heading {
+  position: sticky; top: 0; z-index: 1; background: var(--panel); justify-content: start; gap: 1px;
+  padding: 0 6px; border-bottom: 1px solid var(--line); margin-bottom: 6px; height: 41px;
+}
+.tool-heading [role=tablist] { display: flex; align-items: stretch; height: 100%; min-width: 0; margin-right: auto; }
+.tool-panel .panel-heading.tool-heading button {
+  display: flex; justify-content: center; align-items: center; padding: 4px; margin: 0; min-width: 21px;
+}
+.tool-panel .panel-heading.tool-heading [role=tab] {
+  flex: 1 1 auto; touch-action: none; border-radius: 0; padding: 0 5px; font-size: 12px; cursor: grab; min-width: 0;
+}
+.tool-panel .panel-heading.tool-heading [aria-selected=true] { box-shadow: inset 0 -2px var(--accent); color: var(--text); font-weight: 600; }
+.tool-heading [role=tab] span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tool-heading .subtle { margin-right: 4px; }
+.tool-heading > button { flex: none; }
+.tool-panel .tool-heading button .icon { width: 14px; height: 14px; }
+.tool-hint {
+  position: fixed; pointer-events: none; z-index: 70; border: 2px solid var(--accent); background: var(--accent-soft);
+  width: min(205px, 21vw); top: 50px; bottom: 30px; border-radius: 8px;
+}
+.tool-hint[data-target=left] { left: 44px; }
+.tool-hint[data-target=right] { right: 44px; }
+.tool-hint[data-target=floating] { width: 260px; height: 300px; }

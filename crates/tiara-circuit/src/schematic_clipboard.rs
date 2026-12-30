@@ -19,6 +19,31 @@ pub enum PasteLabels {
 pub struct SchematicClipboard(Arc<Document>, Arc<[DetachedLabel]>);
 
 impl SchematicClipboard {
+    /// Reserve independent references for the preview and committed template.
+    /// Pin paths follow the renamed device, while equal net labels in the
+    /// selection always receive the same replacement.
+    ///
+    /// # Errors
+    /// Rejects ambiguous paths, unsupported global signals or exhausted names.
+    pub fn prepare_template(&self, destination: &Document) -> Result<Self, String> {
+        let original = self.document();
+        validate_template(original)?;
+        if !self.1.is_empty() {
+            return Err("A standalone label cannot be placed as a template.".into());
+        }
+        let mut incoming = original.clone();
+        resolve_label_collisions(
+            &destination.parts,
+            &mut incoming.parts,
+            str::to_ascii_lowercase,
+        )?;
+        resolve_wire_id_collisions(&destination.wires, &mut incoming.wires)?;
+        incoming.renumber_pin_paths(original)?;
+        isolate_template_names(destination, &mut incoming)?;
+        validate_template(&incoming)?;
+        Ok(Self(Arc::new(incoming), Arc::default()))
+    }
+
     pub(crate) fn from_native(
         mut document: Document,
         source: &[u8],
@@ -158,7 +183,48 @@ impl Sheet {
     /// # Errors
     /// Leaves the prior clipboard in place if its source cannot be read.
     pub fn capture_selection(&mut self) -> Result<(), Error> {
+        if let Some(selection) = self.collect_selection(&self.document)? {
+            self.clipboard = selection;
+        }
+        Ok(())
+    }
+
+    /// Capture selected parts, their internal wiring and explicitly selected
+    /// objects without cloning undo history or disturbing the user's clipboard.
+    ///
+    /// # Errors
+    /// Rejects missing components, dangling labels and incomplete wiring.
+    pub fn template_selection(&self) -> Result<SchematicClipboard, String> {
         let source = &self.document;
+        if source.selected_parts().len() < 2 {
+            return Err("Select at least two components for a template.".into());
+        }
+        // Use the same boundary as editing the selected components in isolation.
+        // Nets shared with outside components require explicit wire selection.
+        let mut scope = source
+            .editing_scope()
+            .ok_or("Select the template components.")?;
+        scope.selection = scope.element_ids();
+        if source
+            .virtual_labels
+            .iter()
+            .any(|entry| source.is_selected(entry.id) && !scope.is_selected(entry.end.id))
+        {
+            return Err("Select each template label's component or wire as well.".into());
+        }
+        let selection = self
+            .collect_selection(&scope)
+            .map_err(|why| why.to_string())?
+            .ok_or("No components to save.")?;
+        let copied = selection.document();
+        validate_template(copied)?;
+        if template_nets(source, &scope.selection) != template_nets(copied, &scope.selection) {
+            return Err("The selection would disconnect template pins. Select the connecting wires and labels as well.".into());
+        }
+        Ok(selection)
+    }
+
+    fn collect_selection(&self, source: &Document) -> Result<Option<SchematicClipboard>, Error> {
         let selected = &source.selection;
         let mut copied = Document {
             parts: source
@@ -220,10 +286,10 @@ impl Sheet {
         };
         let detached = source.detached_labels();
         if copied.is_empty() && detached.is_empty() {
-            return Ok(());
+            return Ok(None);
         }
         copied.copy_virtual_labels(source, selected);
-        if let Some(native) = std::iter::once(source)
+        if let Some(native) = std::iter::once(&self.document)
             .chain(
                 self.outer
                     .iter()
@@ -241,8 +307,7 @@ impl Sheet {
                     .or_insert_with(|| Arc::new(record));
             }
         }
-        self.clipboard = SchematicClipboard(Arc::new(copied), detached.into());
-        Ok(())
+        Ok(Some(SchematicClipboard(Arc::new(copied), detached.into())))
     }
 
     /// Cuts the selected objects, retaining the sheet's usual lock behavior.
@@ -308,7 +373,7 @@ impl Sheet {
             return Err("The sheet has no IDs left for pasted objects.".into());
         }
         if labels == PasteLabels::ResolveCollisions {
-            resolve_label_collisions(&self.document.parts, &mut source.parts)?;
+            resolve_label_collisions(&self.document.parts, &mut source.parts, str::to_owned)?;
         }
         if rename_duplicate_wire_ids {
             resolve_wire_id_collisions(&self.document.wires, &mut source.wires)?;
@@ -484,18 +549,115 @@ impl Sheet {
     }
 }
 
-fn resolve_label_collisions(existing: &[Part], incoming: &mut [Part]) -> Result<(), String> {
-    let mut used: BTreeSet<_> = existing.iter().map(|part| part.label.clone()).collect();
+fn template_nets(document: &Document, selected: &BTreeSet<Id>) -> Vec<Vec<(Id, String)>> {
+    // Include wire identities and unpinned native components too. A missing
+    // link to a selected dangling stub would be invisible in a pin-only check.
+    let mut starts = BTreeMap::<Point, Vec<Id>>::new();
+    for wire in document.wires.iter().filter(|w| selected.contains(&w.id)) {
+        starts.entry(wire.from).or_default().push(wire.id);
+    }
+    let unpinned = document
+        .parts
+        .iter()
+        .filter(|part| selected.contains(&part.id) && part.pins.is_empty())
+        .map(|part| part.id)
+        .collect::<BTreeSet<_>>();
+    let mut groups = Vec::new();
+    for mut net in crate::netlist::nets(document) {
+        net.pins.retain(|(id, _)| selected.contains(id));
+        for id in net.parts.iter().filter(|id| unpinned.contains(id)) {
+            net.pins.push((*id, String::new()));
+        }
+        for point in net.places {
+            if let Some(ids) = starts.remove(&point) {
+                net.pins
+                    .extend(ids.into_iter().map(|id| (id, String::new())));
+            }
+        }
+        if net.pins.len() > 1 {
+            net.pins.sort_unstable();
+            groups.push(net.pins);
+        }
+    }
+    groups.sort_unstable();
+    groups
+}
+
+fn validate_template(document: &Document) -> Result<(), String> {
+    if document.parts.len() < 2 {
+        return Err("Select at least two components for a template.".into());
+    }
+    if let Some(error) = document.virtual_connection_errors().first() {
+        return Err(format!(
+            "Include the target of every template connection. {error}"
+        ));
+    }
+    if document.parts.iter().any(|part| {
+        document.is_jumper(part)
+            || crate::library_symbol::power_label(part).is_some()
+            || !crate::library_symbol::supplies(part).is_empty()
+    }) {
+        return Err("Templates cannot isolate global jumpers, power labels or hidden supplies. Use explicit wires or local net labels.".into());
+    }
+    Ok(())
+}
+
+fn isolate_template_names(destination: &Document, incoming: &mut Document) -> Result<(), String> {
+    if incoming.virtual_labels.is_empty() {
+        return Ok(());
+    }
+    let existing = destination.virtual_connections().0;
+    let labels = incoming.virtual_connections().0;
+    let used: BTreeSet<_> = existing.iter().filter_map(LabelStatus::net_name).collect();
+    let mut reserved: BTreeSet<String> = used
+        .iter()
+        .copied()
+        .chain(labels.iter().filter_map(LabelStatus::net_name))
+        .map(str::to_owned)
+        .collect();
+    let mut replacements = BTreeMap::new();
+    for (entry, status) in incoming.virtual_labels.iter_mut().zip(&labels) {
+        let Some(name) = status.net_name().filter(|name| used.contains(name)) else {
+            continue;
+        };
+        let replacement = match replacements.entry(name) {
+            std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
+            std::collections::btree_map::Entry::Vacant(entry) => entry.insert(
+                (2..=u32::MAX)
+                    .map(|n| format!("{name}_{n}"))
+                    .find(|candidate| reserved.insert(candidate.clone()))
+                    .ok_or("No available name for a template net.")?,
+            ),
+        };
+        let prefix = if entry.label.starts_with('@') {
+            "@"
+        } else {
+            ""
+        };
+        entry.label = format!("{prefix}{replacement}");
+    }
+    if !incoming.valid_virtual_labels() {
+        return Err("A renamed template net is too long or invalid. Shorten its label.".into());
+    }
+    Ok(())
+}
+
+fn resolve_label_collisions(
+    existing: &[Part],
+    incoming: &mut [Part],
+    key: fn(&str) -> String,
+) -> Result<(), String> {
+    let mut used: BTreeSet<_> = existing.iter().map(|part| key(&part.label)).collect();
     let mut first_available = BTreeMap::new();
     for part in incoming {
-        if part.label.is_empty() || used.insert(part.label.clone()) {
+        if part.label.is_empty() || used.insert(key(&part.label)) {
             continue;
         }
         let designator = part.reference_prefix();
         let start = first_available.entry(designator.to_owned()).or_insert(1);
         let (number, label) = (*start..i32::MAX)
             .map(|number| (number, format!("{designator}{number}")))
-            .find(|(_, label)| used.insert(label.clone()))
+            .find(|(_, label)| used.insert(key(label)))
             .ok_or("No available number for a pasted component label.")?;
         *start = number + 1;
         part.label = label;

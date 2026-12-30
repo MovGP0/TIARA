@@ -135,7 +135,9 @@ test("Switching the PCB library refreshes package numbers at once, restores them
 {
   await open(page);
   await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  await page.locator('[data-command-id="view-editor"]').click();
   await expect(page.locator('[data-command-id="mnPackageNumbers"]')).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   const sheet = page.locator(".schematic");
   await expectLabels(sheet, "ALTIUM");

@@ -38,6 +38,7 @@ test("panel and toolbar choices survive circuit switches and a workbench reload"
   await properties.click();
   await results.click();
   await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  await page.locator('[data-command-id="view-appearance"]').click();
   await page.locator('[data-command-id="mnToolBar"]').click();
   const second = page.getByRole("tab", { name: "Second circuit" });
   await second.click();

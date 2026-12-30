@@ -96,7 +96,8 @@ test("the browser groups virtual instruments separately without an installation"
 {
   await page.goto("/");
   const groups = page.getByRole("combobox", { name: "Component group" });
-  await expect(page.getByLabel("Component library panel").getByRole("tablist")).toHaveCount(0);
+  await expect(page.getByLabel("Component library panel").getByRole("tab")).toHaveText(["Components"]);
+  await expect(page.getByRole("tab", { name: "Installed Models" })).toHaveCount(0);
   const [basic, ...remaining] = mainReference.componentGroups;
   await expect(groups.locator("option")).toHaveText(["All components", basic, "Instruments", ...remaining.filter(group => group !== "Meters")]);
   await expect(groups.locator("optgroup")).toHaveAttribute("label", "Built-in");
@@ -192,7 +193,7 @@ test("one component search pages saved symbols and installed models without repe
   }, emptySnapshot);
   await page.goto("/");
   const panel = page.getByLabel("Component library panel");
-  await expect(panel.getByRole("tab")).toHaveCount(0);
+  await expect(panel.getByRole("tab")).toHaveText(["Components"]);
   await panel.getByLabel("Find components").fill("mixed");
   await expect(panel.getByText("1–102 of 104")).toBeVisible();
   await expect(panel.getByText("Mixed resistor")).toBeVisible();

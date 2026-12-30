@@ -17,6 +17,7 @@ mod batch_simulation_ipc;
 mod component_bar;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod digital_archive_ipc;
+mod docking;
 mod equation_clipboard;
 mod equation_export;
 #[cfg(all(test, feature = "ipc-tests"))]
@@ -63,6 +64,7 @@ mod symbolic_response_ipc;
 mod system_verilog;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod temperature_optimization_ipc;
+mod templates;
 mod tina_import;
 mod title_blocks;
 
@@ -3137,7 +3139,10 @@ async fn save_destination(prepared: &crate::PreparedSave) -> Option<std::path::P
 }
 
 #[tauri::command]
-async fn save_all_documents(state: EditorState<'_>) -> Result<Snapshot, String> {
+async fn save_all_documents(
+    window: tauri::WebviewWindow,
+    state: EditorState<'_>,
+) -> Result<Snapshot, String> {
     let requests = with_workspace(&state, |workspace| Ok(workspace.prepare_save_all()))?;
     for prepared in requests {
         let path = if let Some(path) = prepared.path() {
@@ -3151,6 +3156,12 @@ async fn save_all_documents(state: EditorState<'_>) -> Result<Snapshot, String> 
         with_workspace(&state, |workspace| {
             workspace.finish_save(&prepared, Some(&path))
         })?;
+        if window
+            .get_webview_window(&format!("dock-{}", prepared.document_id()))
+            .is_some()
+        {
+            docking::refresh(&window, prepared.document_id());
+        }
     }
     snapshot(state)
 }
@@ -3276,6 +3287,9 @@ pub fn run() -> tauri::Result<()> {
             app.manage(parts::Store::new(
                 app.path().app_local_data_dir()?.join("symbols-v1"),
             ));
+            app.manage(templates::Store(
+                app.path().app_local_data_dir()?.join("templates-v1"),
+            ));
             Ok(())
         })
         .manage(Mutex::new(Workspace::default()))
@@ -3298,10 +3312,11 @@ pub fn run() -> tauri::Result<()> {
         .manage(proteus::Store::default())
         .manage(ExitPending::default())
         .manage(Mutex::new(ComponentLibrary::from_environment()))
-        .invoke_handler(COMMAND_HANDLER)
+        .invoke_handler(|invoke| docking::dispatch(invoke, COMMAND_HANDLER))
         .on_window_event(guard_window_close)
         .on_page_load(|view, payload| {
             if view.label() == "main" && payload.event() == tauri::webview::PageLoadEvent::Started {
+                docking::close_children(view.app_handle());
                 view.state::<python_shell::Store>().reset();
                 view.state::<serial_monitor::Store>().reset();
             }
@@ -3310,6 +3325,12 @@ pub fn run() -> tauri::Result<()> {
 }
 
 const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::generate_handler![
+    docking::dock_open,
+    docking::dock_snapshot,
+    docking::dock_edit,
+    docking::dock_save,
+    docking::dock_done,
+    templates::schematic_templates,
     select_text_save_as,
     write_text_equation,
     open_text_equation,
@@ -3664,7 +3685,11 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
 ];
 
 fn guard_window_close(window: &tauri::Window, event: &tauri::WindowEvent) {
+    if docking::child_event(window, event) {
+        return;
+    }
     if matches!(event, tauri::WindowEvent::Destroyed) && window.label() == "main" {
+        docking::close_children(window.app_handle());
         window.state::<python_shell::Store>().reset();
         window.state::<serial_monitor::Store>().reset();
         window.state::<autosave::Store>().finish();

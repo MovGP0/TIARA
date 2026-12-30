@@ -473,6 +473,7 @@ test("stored wire IDs respect visibility and pasting asks how to handle duplicat
   await expect(sheet.getByText("OUT", { exact: true })).toBeVisible();
   await expect(sheet.getByText("MON", { exact: true })).toHaveCount(0);
   await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  await page.locator('[data-command-id="view-editor"]').click();
   await page.locator('[data-command-id="mnShowWireIDs"]').click();
   await expect(sheet.getByText("MON", { exact: true })).toBeVisible();
 

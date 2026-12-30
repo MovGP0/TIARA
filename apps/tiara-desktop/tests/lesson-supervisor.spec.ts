@@ -90,6 +90,7 @@ async function setup(page: Page, initial: "student" | "report")
     roster, initial, ready: attempt("", "ready") });
   await page.goto("http://127.0.0.1:1422/");
   await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  await page.locator('[data-command-id="view-tools"]').click();
   await page.locator('[data-command-id="mnFaultManager"]').click();
   await page.getByRole("complementary", { name: "Exam Manager" }).getByRole("button", { name: "Task sets" }).click();
   const dialog = page.getByRole("dialog", { name: "Task sets", exact: true });

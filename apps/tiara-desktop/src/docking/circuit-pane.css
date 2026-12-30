@@ -1,0 +1,66 @@
+.circuit-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
+  overflow: hidden;
+  background: var(--panel);
+}
+.circuit-pane > .editor-tabs { gap: 8px; }
+.circuit-pane > .editor-tabs > [role=tablist] { display: flex; height: 100%; min-width: 0; }
+.circuit-pane .editor-tab { min-width: 0; flex-shrink: 1; }
+.circuit-pane .dirty-dot { flex: none; }
+.circuit-pane .circuit-return {
+  flex: none;
+  padding: 6px 8px;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--accent-bright);
+  white-space: nowrap;
+}
+.circuit-pane .editor-toolbar { gap: 6px; }
+.circuit-tools {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.circuit-tools button { flex: none; color: var(--muted); padding: 6px; }
+.circuit-tools button[aria-pressed=true] { color: var(--accent-bright); }
+.circuit-tools select {
+  font: inherit;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text);
+  background: var(--raised);
+  padding: 4px;
+  width: 136px;
+  min-width: 90px;
+}
+.circuit-pane .canvas-area { overflow: hidden; }
+.circuit-pane .canvas-hint p { display: none; }
+.circuit-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--warning);
+  font-size: 12px;
+}
+.circuit-error span { flex: 1; overflow-wrap: anywhere; max-height: 6em; overflow-y: auto; }
+.circuit-error button { color: var(--text); padding: 4px; }
+.circuit-pane > [role=status] { margin: auto; color: var(--muted); }
+@container (max-width: 430px) {
+  .circuit-pane .editor-toolbar { padding-inline: 3px; gap: 2px; }
+  .circuit-pane .circuit-return span, .circuit-tools .separator { display: none; }
+  .circuit-tools button { padding: 5px; }
+  .circuit-pane .zoom-controls { right: 4px; bottom: 4px; }
+  .circuit-pane .zoom-controls button { padding-inline: 3px; }
+}

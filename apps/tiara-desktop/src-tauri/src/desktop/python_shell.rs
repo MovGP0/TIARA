@@ -78,6 +78,14 @@ impl Drop for Operation {
 }
 
 impl Store {
+    pub(super) fn check_open(&self) -> Result<(), String> {
+        if self.slot.lock().map_err(|_| EXPIRED)?.is_some() {
+            Ok(())
+        } else {
+            Err(EXPIRED.into())
+        }
+    }
+
     fn get(&self, token: &str) -> Result<Arc<Session>, String> {
         self.slot
             .lock()

@@ -1,0 +1,15 @@
+.templates.tool-panel:not([hidden]) { display: flex; flex-direction: column; font-size: 12px; }
+.templates .search-field input { min-width: 0; }
+.template-capture, .template-error { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.template-error { color: var(--warning); overflow-wrap: anywhere; }
+.template-list { flex: 1; overflow: auto; padding: 0 12px; }
+.template-list section { overflow-wrap: anywhere; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.template-list section > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.template-list p, .template-capture p { color: var(--muted); line-height: 1.5; margin: 6px 0; }
+.template-list button, .template-capture button, .template-error button { border: 1px solid var(--grid); padding: 5px 8px; }
+.template-list button { font-size: 11px; }
+.template-capture button, .template-list .place-template { color: var(--accent-bright); background: var(--accent-soft); }
+.template-capture button { width: 100%; }
+.template-dialog label { display: grid; gap: 6px; }
+.template-dialog input { padding: 8px; color: var(--text); background: var(--sheet); border: 1px solid var(--grid); }
+.template-dialog p { line-height: 1.5; overflow-wrap: anywhere; }

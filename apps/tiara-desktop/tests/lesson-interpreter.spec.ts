@@ -64,6 +64,7 @@ async function setup(page: Page, mode: Mode)
   }, { sheet, set, mode, dc, ac, direct, phasor });
   await page.goto("http://127.0.0.1:1422/");
   await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  await page.locator('[data-command-id="view-tools"]').click();
   await page.locator('[data-command-id="mnFaultManager"]').click();
   await page.getByRole("button", { name: "Task sets", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Task sets", exact: true });

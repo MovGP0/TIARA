@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
-export function TerminalSplit({ children, expanded }: { children: ReactNode; expanded: boolean })
+export function TerminalSplit({ children, expanded, height, onResize }: {
+  children: ReactNode; expanded: boolean; height: number; onResize: (value: number) => void;
+})
 {
-  const [height, setHeight] = useState(30);
-  function resize(value: number) { setHeight(Math.max(15, Math.min(75, Math.round(value)))); }
+  function resize(value: number) { onResize(Math.max(15, Math.min(75, Math.round(value)))); }
   return <>
     {expanded && <div role="separator" aria-label="Resize terminal" tabIndex={0} aria-orientation="horizontal"
       aria-valuenow={height} aria-valuemin={15} aria-valuemax={75} aria-valuetext={height + "%"} className="py-divider"

@@ -248,10 +248,8 @@ fn stale_and_cancelled_wizards_cannot_write_or_place() -> Result<(), Box<dyn std
     Ok(())
 }
 
-#[test]
-fn native_macro_pin_wizard_preserves_source_connections_and_nested_archive()
--> Result<(), Box<dyn std::error::Error>> {
-    use tiara_circuit::{netlist, schematic_document::WireKind, schematic_file::Tsc};
+fn native_stage(divider: bool) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    use tiara_circuit::{schematic_document::WireKind, schematic_file::Tsc};
     use tiara_format_ports::ExportMapper;
     use tiara_format_tsc::Record;
 
@@ -261,13 +259,22 @@ fn native_macro_pin_wizard_preserves_source_connections_and_nested_archive()
     for (a, b) in [(2, 4), (9, 11)] {
         sheet.draw_wire(Point::new(a, 5), Point::new(b, 5), WireKind::Wire);
     }
+    if divider {
+        let low = sheet.place("R", Point::new(13, 5));
+        sheet.set_value(low, "1k");
+        for (a, b) in [(11, 13), (18, 20)] {
+            sheet.draw_wire(Point::new(a, 5), Point::new(b, 5), WireKind::Wire);
+        }
+    }
     let mut native = Tsc.to_record(sheet.document())?;
     let end = native.records.pop().ok_or("end")?;
-    for (tag, x, direction, label) in [
-        (0x23b, 16, 2, "IN"),
-        (0x204, 32, 0, "BlockPin"),
-        (0x23b, 88, 0, "OUT"),
-    ] {
+    let mut terminals = vec![(0x23b, 16, 2, "IN"), (0x23b, 88, 0, "OUT")];
+    if divider {
+        terminals.push((0x23b, 160, 3, "REF"));
+    } else {
+        terminals.push((0x204, 32, 0, "BlockPin"));
+    }
+    for (tag, x, direction, label) in terminals {
         let mut data = vec![x, 0, 40, 0, 0, 0, 0, 0, 3, u8::try_from(label.len())?];
         data.extend(label.as_bytes());
         data.extend([direction, 0, 1, 0, 0, 0, 0xab, 0xcd]);
@@ -277,13 +284,22 @@ fn native_macro_pin_wizard_preserves_source_connections_and_nested_archive()
             data,
         });
     }
-    native.records.push(Record {
-        tag: 0x7111,
-        version: 0x55,
-        data: b"uninterpreted symbol".to_vec(),
-    });
+    if !divider {
+        native.records.push(Record {
+            tag: 0x7111,
+            version: 0x55,
+            data: b"uninterpreted symbol".to_vec(),
+        });
+    }
     native.records.push(end);
-    let bytes = tiara_format_tsc::encode(&native)?;
+    Ok(tiara_format_tsc::encode(&native)?)
+}
+
+#[test]
+fn native_macro_pin_wizard_preserves_source_connections_and_nested_archive()
+-> Result<(), Box<dyn std::error::Error>> {
+    use tiara_circuit::netlist;
+    let bytes = native_stage(false)?;
     let dir = tempfile::tempdir()?;
     let path = dir.path().join("Resistor.TSC");
     let out = dir.path().join("Stage.tsm");
@@ -326,6 +342,98 @@ fn native_macro_pin_wizard_preserves_source_connections_and_nested_archive()
     assert_eq!(json["version"], 53);
     json["version"] = 52.into();
     assert!(macro_file::decode(&serde_json::to_vec(&json)?).is_err());
+    Ok(())
+}
+
+fn wire_divider(sheet: &mut Sheet) -> Result<Point, String> {
+    use tiara_circuit::schematic_document::WireKind;
+    let stock = |kind| {
+        tiara_circuit::draft_symbols::definition(kind)
+            .unwrap()
+            .pins
+            .iter()
+            .map(|p| Pin::new(&p.name, Point::new(p.x, p.y)))
+            .collect()
+    };
+    sheet.place_pinned_with_value("V", Point::new(0, 3), stock("V"), "10");
+    sheet.place_pinned("GND", Point::new(0, 6), stock("GND"));
+    let part = sheet.document().parts()[0].clone();
+    let mut output = None;
+    for (name, at) in part.pin_places() {
+        let other = match name {
+            "Pin-IN" => Point::new(0, 0),
+            "Pin-REF" => Point::new(0, 6),
+            "Pin-OUT" => {
+                output = Some(at);
+                at.moved(0, 2)
+            }
+            _ => return Err(name.to_owned()),
+        };
+        sheet.draw_wire(at, other, WireKind::Wire);
+    }
+    output.ok_or_else(|| "Missing tap".into())
+}
+
+#[test]
+fn native_divider_reversed_pins_solve_and_export_after_source_removal()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::editor::SpiceExportOptions;
+    use tiara_circuit::spice_netlist;
+    use tiara_simulation::spice_export::{MacroMode, ProgressReporter};
+    struct Silent;
+    impl ProgressReporter for Silent {
+        fn show(&mut self, _: &str) {}
+        fn close(&mut self) {}
+    }
+
+    let temp = tempfile::tempdir()?;
+    let file = |name: &str| temp.path().join(name);
+    fs::write(file("Divider.tsc"), native_stage(true)?)?;
+    let mut wizard = Editor::default();
+    let spec = begin(&mut wizard, &file("Divider.tsc"))?;
+    assert_eq!(
+        spec.pins.iter().map(|p| p.terminal).collect::<Vec<_>>(),
+        [2, 1, 0]
+    );
+    wizard.save_wizard(&spec, &file("Divider.tsm"))?;
+    fs::remove_file(file("Divider.tsc"))?;
+    let mut editor = Editor::default();
+    let pending = insert(&mut editor, &file("Divider.tsm"))?;
+    let id = editor
+        .place_wizard(&pending.token, Point::new(25, 10))?
+        .parts[0]
+        .id;
+    fs::remove_file(file("Divider.tsm"))?;
+    let output = wire_divider(&mut editor.sheet)?;
+    editor.save(&file("Parent.tsm"))?;
+    let mut fresh = Editor::default();
+    fresh.open(&file("Parent.tsm"))?;
+    let graph = fresh.sheet.document();
+    let node = |at| spice_netlist::node_at(graph, at).ok_or("missing node");
+    let tap = node(output)?;
+    let high = node(Point::new(0, 0))?;
+    let deck = spice_netlist::of(graph, "Native divider");
+    assert!(deck.wanting.is_empty(), "{:?}", deck.wanting);
+    let point = tiara_simulation::dc_solver::operating_point(&deck)?;
+    let actual = point.column(&format!("V({tap})")).ok_or("tap")?[0];
+    assert!((actual - 10. * 1000. / (1000. + 1000.)).abs() < 1e-10);
+    let info = fresh.open_spice_export()?;
+    let options = SpiceExportOptions {
+        transient: false,
+        macro_mode: MacroMode::Content,
+        ..Default::default()
+    };
+    let prepared = fresh.prepare_spice_export(&info.session, options, Path::new(""))?;
+    fresh.export_spice(&prepared, Some(&file("Divider.cir")), &mut Silent)?;
+    let text = fs::read_to_string(file("Divider.cir"))?;
+    let prefix = format!("RXM{}_", id.number());
+    for line in [
+        format!("{prefix}R1 {high} {tap} 1e3"),
+        format!("{prefix}R2 {tap} 0 1e3"),
+    ] {
+        assert!(deck.lines.contains(&line), "{:?}", deck.lines);
+        assert!(text.lines().any(|actual| actual == line), "{text}");
+    }
     Ok(())
 }
 

@@ -430,8 +430,40 @@ pub fn read_bytes_with_symbols(
 /// # Errors
 /// Refuses undecodable circuits and ambiguous native terminal layouts.
 pub fn read_macro_source(source: &[u8]) -> Result<Document, String> {
+    let mut document = decode_macro_source(source, false)?;
+    document.archive_macro_source();
+    Ok(document)
+}
+
+/// Rebuild the electrical models skipped by the editable draft serializer.
+/// A standalone analysis setting must never silently change the parent deck.
+pub(crate) fn macro_simulation_source(source: &[u8]) -> Result<Document, String> {
+    decode_macro_source(source, true)
+}
+
+fn decode_macro_source(source: &[u8], simulation: bool) -> Result<Document, String> {
     let container = decode_container(source).map_err(|why| why.to_string())?;
+    if simulation {
+        let settings = operating_point::read_run_settings(&container.records, false)?;
+        if settings.shunt_conductance != 0. {
+            return Err("A native macro has a nonzero shunt conductance.".into());
+        }
+        if header::parameter_rows(&container.records).is_none() {
+            return Err("The native macro global parameter assignments are invalid.".into());
+        }
+    }
     for record in &container.records {
+        if simulation && record.tag == WIRE_RECORD_TAG {
+            let (points, _) = wire_point_data(&record.data).map_err(|why| why.to_string())?;
+            if points
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .any(|p| !native_point_on_grid(p, 0))
+            {
+                return Err("A native macro wire is off the connection grid.".into());
+            }
+        }
         // FUN_019a39e0 creates a different class for DDB flag 4. Never omit
         // one of these terminals or silently turn it into a scalar port.
         if record.tag == FLAGGED_MACRO_PIN_TAG {
@@ -451,14 +483,12 @@ pub fn read_macro_source(source: &[u8]) -> Result<Document, String> {
             );
         }
     }
-    let mut document = project_container(
+    project_container(
         &container,
         source,
         Some(&mut crate::symbol_library::SymbolLibrary::default()),
     )
-    .map_err(|why| why.to_string())?;
-    document.archive_macro_source();
-    Ok(document)
+    .map_err(|why| why.to_string())
 }
 
 /// Checks the saved TSC mode and circuit parameters for a single DC operating point.

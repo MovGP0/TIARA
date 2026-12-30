@@ -39,6 +39,25 @@ fn convert(sheet: &Sheet, requests: &StockExportAnalyses) -> Result<GeneratedNet
 }
 
 #[test]
+fn ac_export_preserves_native_macro_dc_source_excitation() {
+    let requests = StockExportAnalyses {
+        ac_transfer: Some(Analysis::Ac {
+            sweep: Sweep::Decade,
+            points: 10,
+            from: "1".into(),
+            to: "1k".into(),
+        }),
+        ..Default::default()
+    };
+    let sources = ["VXM3_VS1 1 0 DC 5e0 AC 0", "IXM3_IS1 1 0 DC 1e-3 AC 0"];
+    for target in [SpiceTarget::Tina, SpiceTarget::LtSpice, SpiceTarget::Xyce] {
+        let mut lines = sources.map(str::to_owned);
+        decorate_statements(&requests, target, &mut lines).unwrap();
+        assert_eq!(lines, sources);
+    }
+}
+
+#[test]
 fn power_markers_bind_a_divider_for_dc_and_export_without_extra_cards() {
     let mut sheet = Sheet::default();
     let place = |sheet: &mut Sheet, kind: &str, x, y, value: &str| {

@@ -192,6 +192,15 @@ fn decorate_statements(
         if requests.ac_transfer.is_some() && matches!(kind, b'V' | b'I') {
             let mut fields = line.split_whitespace();
             let label = fields.next().ok_or("Missing source name.")?;
+            // Native DC supplies already carry their explicit small-signal
+            // excitation. A second AC clause would change the exported model.
+            if fields
+                .clone()
+                .skip(2)
+                .any(|word| word.eq_ignore_ascii_case("AC"))
+            {
+                continue;
+            }
             let value = fields
                 .next_back()
                 .ok_or("Missing source value.")?

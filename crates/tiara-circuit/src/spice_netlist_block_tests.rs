@@ -69,3 +69,101 @@ fn missing_wires_stubs_buses_and_shorted_ports_are_refused() {
     sheet.draw_wire(out, out.moved(2, 0), WireKind::Wire);
     assert!(mapped(&sheet, "1").is_err_and(|e| e.contains("no inner component")));
 }
+
+fn native_stage(
+    kind: &str,
+    fault: ComponentFault,
+    initial: Option<&str>,
+) -> Result<Document, Box<dyn std::error::Error>> {
+    use crate::{
+        schematic_file::{StorageStartup, Tsc},
+        symbol_library::SymbolLibrary,
+    };
+    use tiara_format_ports::Export;
+    let mut sheet = Sheet::holding(schematic_file::new_document()?);
+    let id = schematic_file::place_stock(
+        &mut sheet,
+        &mut SymbolLibrary::default(),
+        kind,
+        Point::new(4, 5),
+        "0.5",
+    )?;
+    if initial.is_some() || fault != ComponentFault::Normal {
+        let part = sheet.document().parts()[0].clone();
+        let startup = initial.map(|value| StorageStartup {
+            enabled: true,
+            value: value.to_owned(),
+        });
+        sheet.set_passive_properties(id, part.label, part.value, startup.as_ref(), fault)?;
+    }
+    for (a, b) in [(2, 4), (9, 11)] {
+        sheet.draw_wire(Point::new(a, 5), Point::new(b, 5), WireKind::Wire);
+    }
+    let mut bytes = Vec::new();
+    Tsc.export(sheet.document(), &mut bytes)?;
+    Ok(schematic_file::read_macro_source(&bytes)?)
+}
+
+fn cards(body: &Document) -> Result<Vec<String>, String> {
+    let mut expansion = Expansion::new(9);
+    expansion.block(body, &[], &[], &Bindings::default())?;
+    expansion.finish(&mut BTreeSet::new())
+}
+
+#[test]
+fn native_models_require_original_geometry_and_electrical_identity() -> Checked {
+    let source = native_stage("R", ComponentFault::Normal, None)?;
+    let id = source.parts()[0].id;
+    let mut sheet = Sheet::holding(source);
+    sheet.set_value(id, "600");
+    assert!(cards(sheet.document()).is_err_and(|why| why.contains("R1") && why.contains("value")));
+    sheet.undo();
+    sheet.select(id, false);
+    sheet.rotate_selection(true);
+    assert!(cards(sheet.document()).is_err_and(|why| why.contains("geometry")));
+    sheet.undo();
+    sheet.draw_wire(Point::new(2, 5), Point::new(11, 5), WireKind::Wire);
+    assert!(cards(sheet.document()).is_err_and(|why| why.contains("wiring")));
+    let mut stale = sheet.document().clone();
+    stale.native_macro_archive = None;
+    assert!(cards(&stale).is_err_and(|why| why.contains("missing native macro source")));
+    Ok(())
+}
+
+#[test]
+fn native_macro_refuses_saved_faults_startup_and_unknown_excitations() -> Checked {
+    for (kind, fault, initial, message) in [
+        ("R", ComponentFault::Open, None, "fault"),
+        ("L", ComponentFault::Short, None, "fault"),
+        ("C", ComponentFault::Normal, Some("0.25"), "startup"),
+        ("VG", ComponentFault::Normal, None, "0x0211"),
+    ] {
+        let doc = native_stage(kind, fault, initial)?;
+        let why = cards(&doc).unwrap_err();
+        assert!(
+            why.contains(message) && why.contains(&doc.parts()[0].label),
+            "{why}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn native_block_devices_keep_terminal_order_and_private_node_names() -> Checked {
+    for (kind, designator) in [("R", "R"), ("C", "C"), ("L", "L"), ("VS", "V"), ("IS", "I")] {
+        let doc = native_stage(kind, ComponentFault::Normal, None)?;
+        let lines = cards(&doc)?;
+        let fields: Vec<_> = lines[0].split_whitespace().collect();
+        assert!(
+            fields[0].starts_with(&format!("{designator}XM9_")),
+            "{lines:?}"
+        );
+        assert_eq!(&fields[1..3], ["XM9_N1", "XM9_N2"], "{kind}");
+        if matches!(kind, "VS" | "IS") {
+            assert_eq!(&fields[3..], ["DC", "5e-1", "AC", "0"]);
+        } else {
+            assert_eq!(fields[3], "5e-1");
+        }
+    }
+    Ok(())
+}

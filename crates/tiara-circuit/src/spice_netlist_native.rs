@@ -30,6 +30,7 @@ impl<'a> Excitation<'a> {
 
 pub(super) struct Environment<'a> {
     programs: BTreeMap<String, String>,
+    instance: &'a str,
     pub(super) document: &'a Document,
     pub(super) references: BTreeMap<Id, String>,
     pub(super) ambient: f64,
@@ -50,6 +51,7 @@ impl<'a> Environment<'a> {
     ) -> Self {
         Self {
             programs: BTreeMap::new(),
+            instance: "",
             document,
             references: super::element_references(document),
             ambient,
@@ -58,6 +60,37 @@ impl<'a> Environment<'a> {
             stepped: case.map(|case| &case.components),
             source_directory,
         }
+    }
+
+    /// Generated parasitics and internal nodes need the same instance
+    /// isolation as the visible elements. A part ID is local to one sheet.
+    pub(super) fn for_block(
+        document: &'a Document,
+        bindings: &'a Bindings,
+        prefix: &'a str,
+    ) -> Result<Self, String> {
+        let ambient = crate::schematic_file::ambient_temperature(document)?;
+        let mut env = Self::new(
+            document,
+            Excitation::Saved(None),
+            bindings,
+            ambient,
+            None,
+            None,
+        );
+        env.instance = prefix;
+        for name in env.references.values_mut() {
+            // element_references guarantees an ASCII SPICE designator.
+            *name = format!(
+                "{}{prefix}{name}",
+                char::from(name.as_bytes()[0]).to_ascii_uppercase()
+            );
+        }
+        Ok(env)
+    }
+
+    fn local_id(&self, part: &Part) -> String {
+        format!("{}{}", self.instance, part.id.number())
     }
 
     pub(super) fn into_programs(self) -> Option<std::sync::Arc<super::NativePrograms>> {
@@ -249,7 +282,7 @@ pub(super) fn append(
                 terminals,
                 &excitation,
                 model.resistance(),
-                part,
+                &environment.local_id(part),
                 names,
                 lines,
             )?;
@@ -278,7 +311,8 @@ impl Environment<'_> {
         let (value, celsius) = self
             .passive_value(part, model)
             .map_err(|reason| fail(&reason))?;
-        let losses = Losses::new(part, model, self.bindings).map_err(|why| fail(&why))?;
+        let losses =
+            Losses::new(&self.local_id(part), model, self.bindings).map_err(|why| fail(&why))?;
         losses
             .reserve(&name.to_ascii_uppercase(), names)
             .map_err(|why| fail(&why))?;
@@ -449,11 +483,10 @@ fn temperature_clause(celsius: f64) -> String {
 
 impl Losses {
     fn new(
-        part: &Part,
+        id: &str,
         model: &crate::schematic_file::passives::Model,
         bindings: &Bindings,
     ) -> Result<Self, String> {
-        let id = part.id.number();
         Ok(Self {
             parallel: model
                 .parallel_resistance(bindings)?
@@ -929,7 +962,7 @@ fn append_source(
     (from, to): (&str, &str),
     excitation: &str,
     resistance: Option<f64>,
-    part: &Part,
+    id: &str,
     names: &mut BTreeSet<String>,
     lines: &mut Vec<String>,
 ) -> Result<(), String> {
@@ -937,14 +970,14 @@ fn append_source(
         lines.push(format!("{name} {from} {to} {excitation}"));
         return Ok(());
     };
-    let resistor = format!("R_TIARA_SOURCE_{}", part.id.number());
+    let resistor = format!("R_TIARA_SOURCE_{id}");
     if !names.insert(resistor.clone()) {
         return Err(format!(
             "{name}: its internal resistance name is already in use"
         ));
     }
     if name.starts_with(['V', 'v']) {
-        let internal = format!("tiara_source_{}", part.id.number());
+        let internal = format!("tiara_source_{id}");
         lines.push(format!("{name} {internal} {to} {excitation}"));
         lines.push(format!("{resistor} {from} {internal} {ohms:e}"));
     } else {
@@ -1120,7 +1153,6 @@ mod tests {
     fn finite_source_resistances_are_series_for_voltage_and_parallel_for_current() {
         let mut sheet = Sheet::default();
         let id = sheet.place("VS", Point::new(0, 0));
-        let part = &sheet.document().parts()[0];
         let mut names = BTreeSet::new();
         let mut lines = Vec::new();
         append_source(
@@ -1128,7 +1160,7 @@ mod tests {
             ("1", "0"),
             "DC 5e0 AC 0",
             Some(10.0),
-            part,
+            &id.number().to_string(),
             &mut names,
             &mut lines,
         )
@@ -1152,7 +1184,7 @@ mod tests {
             ("0", "1"),
             "DC 2e0 AC 0",
             Some(20.0),
-            part,
+            &id.number().to_string(),
             &mut names,
             &mut lines,
         )

@@ -1,11 +1,87 @@
 //! Bind saved schematic block ports to the enclosing placement's nodes.
 //! Each child document owns its part IDs, wires, ground symbols and jumpers.
-use super::super::{BTreeMap, BTreeSet, Document, GROUND, Id, Net, netlist, number_the_nodes};
+use super::super::{
+    BTreeMap, BTreeSet, Document, GROUND, Id, Net, native, netlist, number_the_nodes,
+};
 use super::{Bindings, Expansion, Part};
+use crate::schematic_file::{self, ComponentFault};
+use crate::stock_components::{JUMPER_TAG, MACRO_PIN_TAG};
 
 #[cfg(test)]
 #[path = "spice_netlist_block_tests.rs"]
 mod tests;
+
+/// Drafts preserve the original bytes, but deliberately skip native model
+/// caches. Reconstruct them without accessing the path in the wizard. Never
+/// solve a stale snapshot in place of a changed schematic.
+fn verified_source(body: &Document, archive: &[u8]) -> Result<Document, String> {
+    let source = schematic_file::macro_simulation_source(archive)?;
+    if source.parts().len() != body.parts().len()
+        || source.wires() != body.wires()
+        || source.global_parameters() != body.global_parameters()
+        || body.has_virtual_labels()
+    {
+        return Err("Native macro components, wiring or parameters changed. Rebuild the macro from its TSC.".into());
+    }
+    let saved: BTreeMap<_, _> = body.parts().iter().map(|p| (p.id, p)).collect();
+    for part in source.parts() {
+        let name = &part.label;
+        let class = source
+            .native_component_class(part.id)
+            .ok_or_else(|| format!("{name}: missing native macro class."))?;
+        if !part.has_verified_grid_origin() {
+            return Err(format!(
+                "{name}: native macro terminal geometry is off grid."
+            ));
+        }
+        let current = saved
+            .get(&part.id)
+            .ok_or_else(|| format!("{name}: missing native macro component."))?;
+        if body.native_component_class(part.id) != Some(class)
+            || part.kind != current.kind
+            || part.pins != current.pins
+            || part.at != current.at
+            || part.rotation != current.rotation
+            || part.mirrored != current.mirrored
+            || part.hidden != current.hidden
+            || current.registry.is_some()
+            || current.catalogue.is_some()
+            || body.macro_body(part.id).is_some()
+        {
+            return Err(format!(
+                "{name}: native macro class 0x{class:04X} or terminal geometry changed."
+            ));
+        }
+        if part.value != current.value || part.label != current.label {
+            return Err(format!(
+                "{name}: native macro value or label changed. Rebuild from the edited TSC."
+            ));
+        }
+        if !matches!(
+            class,
+            MACRO_PIN_TAG | JUMPER_TAG | 0x020a..=0x020c | 0x020e | 0x020f
+        ) && !super::super::native_ground(class)
+        {
+            return Err(format!(
+                "{name}: unsupported native macro class 0x{class:04X}."
+            ));
+        }
+        if [part, *current].iter().any(|p| {
+            p.component_fault()
+                .is_some_and(|fault| fault != ComponentFault::Normal)
+        }) {
+            return Err(format!(
+                "{name}: native macro fault settings are unsupported."
+            ));
+        }
+        if current.native_storage_startup_bytes().is_some()
+            && current.native_storage_startup_bytes() != part.native_storage_startup_bytes()
+        {
+            return Err(format!("{name}: native macro startup settings changed."));
+        }
+    }
+    Ok(source)
+}
 
 #[derive(Debug)]
 struct Wiring {
@@ -112,6 +188,11 @@ impl Expansion {
         if body.has_spice_command_data() {
             return Err(crate::spice_commands::PROCESSING_UNSUPPORTED.into());
         }
+        let source = body
+            .native_macro_archive()
+            .map(|bytes| verified_source(body, bytes))
+            .transpose()?;
+        let body = source.as_ref().unwrap_or(body);
         let prefix = self.enter(None)?;
         let wiring = Wiring::bind(body, ports, ordered, &prefix)?;
         let locals;
@@ -123,6 +204,10 @@ impl Expansion {
             &locals
         };
         let start = self.lines.len();
+        let mut environment = source
+            .as_ref()
+            .map(|doc| native::Environment::for_block(doc, bindings, &prefix))
+            .transpose()?;
         for part in body.parts().iter().filter(|p| !p.hidden) {
             if ports.contains(&part.id) {
                 continue;
@@ -131,10 +216,39 @@ impl Expansion {
                 netlist::validate_jumper(part, &wiring.nets)?;
                 continue;
             }
-            if part.registry.is_some()
-                || part.catalogue.is_some()
-                || body.native_component_class(part.id).is_some()
-            {
+            if let Some(class) = body.native_component_class(part.id) {
+                let env = environment.as_mut().ok_or_else(|| {
+                    format!(
+                        "{}: missing native macro source for class 0x{class:04X}.",
+                        part.label
+                    )
+                })?;
+                if part
+                    .saved_storage_initial_value(bindings)
+                    .map_err(|why| format!("{}: {why}", part.label))?
+                    .is_some_and(|v| v != 0.)
+                {
+                    return Err(format!(
+                        "{}: native macro startup values are unsupported.",
+                        part.label
+                    ));
+                }
+                let mut cards = Vec::new();
+                native::append(
+                    class,
+                    part,
+                    &wiring.nets,
+                    &wiring.numbers,
+                    &mut self.names,
+                    &mut cards,
+                    env,
+                )?;
+                for card in cards {
+                    self.emit(card)?;
+                }
+                continue;
+            }
+            if part.registry.is_some() || part.catalogue.is_some() {
                 return Err(format!(
                     "{}: installed components in editable blocks have no verified mapping.",
                     part.label

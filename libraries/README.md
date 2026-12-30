@@ -3603,3 +3603,11 @@ ADuM1255ASA+ and ADuM1255AWA+ have one-way clock transfer from SCL1 to SCL2. The
 ISOW774x pin 8 can be used as EN or as an active-low fault output. On ADN465x, select LDO1 on pad 3 or LDO2 on pad 18 when using the corresponding regulator. Wire pads 3 and 9 together and pads 12 and 18 together on the board. Either side can also use direct 2.5 V power with the corresponding VIN and VDD tied externally.
 
 Check exposed returns and unused terminals after updating a symbol. For ADuM5211, ADuM540x, ADuM541x and ADuM764x the symbol records documented internal ground bonds. Connect the specified returns on the board as well. Keep ISO121x SUB thermal copper separate from ground and from other SUB pads. Package isolation ratings do not establish PCB creepage.
+
+## Phototransistor optocouplers
+
+The 139 phototransistor layouts in [Isolator](kicad/Isolator.kicad_sym) have Standard and IEC 60617 views. New IEC placements use TFC. Both drawings keep the visible wire endpoints. Check the newly exposed NC contact on pad 3 of six-lead packages and leave it unwired. The LED pair on AC inputs accepts either polarity. ILD74 and ILQ74 alternate input and output pin order between channels.
+
+Check existing board footprints before updating parts. [PC3H4 and PC3H4A](kicad/TIARA.pretty/Sharp_SOP-4_4.4x2.6mm_P1.27mm.kicad_mod) use 1.27 mm pitch. [Lite-On LTV-35xT](kicad/TIARA.pretty/LiteOn_SO-4_4.4x3.85mm_P2.54mm.kicad_mod), [single TCMT](kicad/TIARA.pretty/Vishay_SSOP-4_4.4x2.6mm_P1.27mm.kicad_mod) and [quad TCMT](kicad/TIARA.pretty/Vishay_SSOP-16_4.4x10.3mm_P1.27mm.kicad_mod) use manufacturer land drawings. SFH601-2X007 and SFH601-3X017 use 9.53 mm pad row spacing. Confirm the lead form on retired stock. Verify copper clearances, creepage and solder tolerances for the board. The component dielectric tests do not establish continuous working voltage.
+
+For [SFH617A](https://www.vishay.com/docs/83740/sfh617a.pdf#page=4) and [SFH620A / SFH6206](https://www.vishay.com/docs/83675/sfh620a.pdf#page=4), the 5300 Vrms proof test lasts one second. The one-minute withstand rating is 4470 Vrms. Check CTR with the stated LED current and collector-emitter voltage. Order-specific NRND and EOL notices apply only to the listed variants.

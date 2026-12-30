@@ -1,4 +1,5 @@
 mod interfaces;
+mod optocouplers;
 
 use super::{Asset, Fixture, Item, cern::find, files, wiring::verify_wired_styles};
 use std::path::Path;

@@ -242,4 +242,10 @@ layouts. Two empty Hexa-Path alternatives regain their six units each.
 Recheck WE-SL pin 1, the external Laird links and the isolated SER
 mounting contacts before reuse. No WE-UCF connection changes are
 included while supplier pin assignments disagree.
+On 2026-12-30 TIARA added IEC 60617 views of 23 Mini-Circuits RF
+transformers, including the supplemental TC4-1TX and TRS1-182-75 from
+CERN revision 4fd4d5fe. Check pin 2 center taps, the TCM2-1T unused pad,
+both 43X PCB links and the TT1618 and TT1618-1 land pitches before reuse.
+TC4-1TX, TCM1-83X, TRS1-182-75 and TRS2-252 use the documented + pinouts.
+Confirm the exact ordering suffix and termination for existing stock.
 See ../README.md for the source revision and attribution.

@@ -124,4 +124,9 @@ On 2026-12-30 TIARA added DIN EN 60617 views for 19 wideband, high-speed
 and RF amplifier layouts. Corrections cover differential polarity, native
 clock and active-low styles, shared RF and DC ports, thermal connections,
 ground and output bonds, lifecycle information and manufacturer links.
+On 2026-12-30 TIARA updated 20 microwave and RF layouts and added a
+bonded tab variant for DF782 and FG873. Changes include IEC views, GaN
+transistor terminals, bias and bypass ports, passive NC contacts and
+lifecycle information. Before using TGA3042-SM, check that the footprint
+has a grounded center pad 17 and a distinct gate bias pad 16.
 See ../README.md for the source revision and attribution.

@@ -138,6 +138,10 @@ pub struct EditorSettings {
     #[serde(alias = "SavePictureAsGIF")]
     pub save_picture_as_gif: bool,
 
+    /// Zoom at the pointer instead of scrolling. Preserve TIARA's existing default.
+    #[serde(rename = "MouseWheelZooming", alias = "mouse_wheel_zooming")]
+    pub mouse_wheel_zooming: bool,
+
     /// Enables the four extended targets in the SPICE export options.
     #[serde(alias = "ExtendedSpiceExport")]
     pub extended_spice_export: bool,
@@ -193,6 +197,7 @@ impl Default for EditorSettings {
             autosave_history: DEFAULT_HISTORY,
             bom_headings: [const { String::new() }; 4],
             save_picture_as_gif: false,
+            mouse_wheel_zooming: true,
             extended_spice_export: false,
 
             language: "English".to_owned(),

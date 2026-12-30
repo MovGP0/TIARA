@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useWheelZoom } from "./workbenchTheme";
 import type { MouseEvent, PointerEvent, Ref } from "react";
 import appIcon from "./brand/icon.svg";
 import { fitCamera, fitPageWidth, fitWholePage, fitWindow, GRID, snap, worldPoint, zoomAt } from "./geometry";
@@ -137,6 +138,18 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     }
   }, [page, size.width, size.height]);
   const [cursor, setCursor] = useState<Point>({ x: 0, y: 0 });
+  const wheelZoom = useWheelZoom();
+  const wheelAnchor = useRef<Point | null>(null);
+  // Keep the placement preview and coordinates under a stationary mouse after scrolling.
+  useLayoutEffect(() =>
+  {
+    if (!wheelAnchor.current) { return; }
+    const world = worldPoint(wheelAnchor.current, camera);
+    wheelAnchor.current = null;
+    const at = tool === "marker:Input" || tool === "marker:Output" ? snapMarkerEndpoint(world) : snap(world);
+    setCursor(at);
+    onCursor(at);
+  }, [camera, tool, onCursor]);
   const [wireStart, setWireStart] = useState<Point | null>(null);
   const shapeDraft = useShapeDraft(document, tool, onEdit);
   const examArmed = tool === "insertFault" || tool === "revertFault";
@@ -286,14 +299,27 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     const wheel = (event: WheelEvent) =>
     {
       event.preventDefault();
-      if (componentDrag.current || selectionDrag.current || zoomWindow.current || markerDrag.current) { return; }
+      if (pan.current || componentDrag.current || selectionDrag.current || zoomWindow.current || markerDrag.current) { return; }
       const bounds = svg.getBoundingClientRect();
       const anchor = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
-      setCamera((current) => zoomAt(current, Math.exp(-event.deltaY * 0.0015), anchor));
+      const pixels = (page: number) => event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? page
+        : event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
+      if (wheelZoom || event.ctrlKey || event.metaKey)
+      {
+        if (!event.deltaY) { return; }
+        const factor = Math.exp(-event.deltaY * pixels(bounds.height) * 0.0015);
+        setCamera(current => zoomAt(current, factor, anchor));
+        return;
+      }
+      const horizontal = event.shiftKey && !event.deltaX;
+      const dx = (horizontal ? event.deltaY : event.deltaX) * pixels(bounds.width);
+      const dy = horizontal ? 0 : event.deltaY * pixels(bounds.height);
+      wheelAnchor.current = anchor;
+      setCamera(current => ({ x: current.x - dx, y: current.y - dy, scale: current.scale }));
     };
     svg.addEventListener("wheel", wheel, { passive: false });
     return () => { observer.disconnect(); svg.removeEventListener("wheel", wheel); };
-  }, []);
+  }, [wheelZoom]);
   useEffect(() => { setWireStart(null); }, [tool]);
   // Fit embedded read-only sheets once the SVG has its actual dimensions.
   // Answer and hint updates keep the same circuit ID and preserve manual zoom.

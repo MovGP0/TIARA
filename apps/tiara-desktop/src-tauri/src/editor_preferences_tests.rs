@@ -35,6 +35,7 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
         autosave_minutes: 5,
         autosave_history: 5,
         save_picture_as_gif: false,
+        mouse_wheel_zooming: Some(true),
         bom_headings: Some([const { String::new() }; 4]),
     };
     assert_eq!(preferences.schematic_options(), defaults);
@@ -45,6 +46,7 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
         autosave_minutes: 0,
         autosave_history: 18,
         save_picture_as_gif: true,
+        mouse_wheel_zooming: Some(false),
         bom_headings: Some(["Part", "", "Bin", "Code"].map(str::to_owned)),
     };
     for options in [&changed, &defaults] {
@@ -55,6 +57,7 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
             autosave_minutes: options.autosave_minutes,
             autosave_history: options.autosave_history,
             save_picture_as_gif: options.save_picture_as_gif,
+            mouse_wheel_zooming: options.mouse_wheel_zooming.unwrap_or_default(),
             bom_headings: options.bom_headings.clone().unwrap_or_default(),
             ..original.clone()
         };
@@ -65,6 +68,26 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
     blocked.set_schematic_options(defaults.clone())?;
     assert!(blocked.set_schematic_options(changed).is_err());
     assert_eq!(blocked.schematic_options(), defaults);
+    Ok(())
+}
+
+#[test]
+fn schematic_options_preserve_scroll_when_older_clients_save() -> Result<(), String> {
+    let file = SettingsFile::new().map_err(|why| why.to_string())?;
+    std::fs::write(&file.0, r#"{"MouseWheelZooming":false}"#).map_err(|why| why.to_string())?;
+    let mut prefs = EditorPreferences::read(&file.0);
+    assert_eq!(prefs.schematic_options().mouse_wheel_zooming, Some(false));
+    prefs.set_schematic_options(SchematicEditorOptions {
+        mouse_wheel_zooming: None,
+        renumber_on_paste: false,
+        ..prefs.schematic_options()
+    })?;
+    let reopened = EditorPreferences::read(&file.0);
+    assert_eq!(
+        reopened.schematic_options().mouse_wheel_zooming,
+        Some(false)
+    );
+    assert!(!reopened.schematic_options().renumber_on_paste);
     Ok(())
 }
 
@@ -226,6 +249,7 @@ fn schematic_options_transport_names_save_picture_as_gif_in_camel_case() -> Resu
         autosave_minutes: 15,
         autosave_history: 7,
         save_picture_as_gif: true,
+        mouse_wheel_zooming: Some(false),
         bom_headings: None,
     };
     let value = serde_json::to_value(&options).map_err(|why| why.to_string())?;
@@ -237,6 +261,7 @@ fn schematic_options_transport_names_save_picture_as_gif_in_camel_case() -> Resu
             "autosaveMinutes": 15,
             "autosaveHistory": 7,
             "savePictureAsGif": true,
+            "mouseWheelZooming": false,
         })
     );
     assert_eq!(

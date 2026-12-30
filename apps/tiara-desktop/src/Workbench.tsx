@@ -174,7 +174,7 @@ import { canStartInteractive, canStopInteractive, interactiveModeState } from ".
 import type { InteractiveOperation, InteractiveStatus } from "./interactive/types";
 import { boundPanelSize, panelSizes, readWorkbenchLayout, saveWorkbenchLayout } from "./workbenchLayout";
 import type { PanelSide, WorkbenchLayout } from "./workbenchLayout";
-import { setTheme, useBlackCanvas, useTheme } from "./workbenchTheme";
+import { restoreWheelZoom, setTheme, useBlackCanvas, useTheme } from "./workbenchTheme";
 
 interface DocumentView
 {
@@ -935,7 +935,7 @@ export function Workbench()
     setModelName(choice.name); setTool(choice.tool);
   }
   const [outputTab, setOutputTab] = useState("Output");
-  const [output, setOutput] = useState("Ready. Open the voltage divider from File, then run DC operating point.\n\nMiddle-drag to pan · Wheel to zoom · Home to fit · R/C/L/V/G to place · W to wire · N for net labels");
+  const [output, setOutput] = useState("Ready. Open the voltage divider from File, then run DC operating point.\n\nMiddle-drag to pan · Ctrl+wheel to zoom · Home to fit · R/C/L/V/G to place · W to wire · N for net labels");
   const [netlist, setNetlist] = useState("");
   const [analysis, setAnalysis] = useState(emptyAnalysis);
   const [resultsWindow, setResultsWindow] = useState(false);
@@ -1083,6 +1083,7 @@ export function Workbench()
   useEffect(() =>
   {
     if (bridge.native) { void bridge.readAutoWire().then(setAutoWire).catch((reason) => setError(String(reason))); }
+    if (bridge.native) { void restoreWheelZoom(bridge.readSchematicEditorOptions).catch(reason => setError(String(reason))); }
     if (bridge.native) { void bridge.readSchematicLock().then(setSchematicLocked).catch((reason) => setError(String(reason))); }
   }, []);
   useEffect(() =>
@@ -2975,7 +2976,7 @@ export function Workbench()
               setPythonActive(false);
               setDocument(snapshot); setTool("select"); setNetlist(""); setRulesReveal(snapshot.selected);
             })} /> : undefined}>
-          {showToolbar && <div className="editor-toolbar" aria-label="Editor toolbar">
+          {showToolbar && <div className="editor-toolbar schematic-toolbar" role="toolbar" aria-label="Editor toolbar">
             {(["select", "pan", "wire"] as const).map((item) => <button key={item} title={item === "select" ? "Select (S)" : item === "pan" ? "Pan (H)" : "Wire: click two points (W)"} aria-label={item === "select" ? "Select" : item === "pan" ? "Pan" : "Wire"} aria-pressed={tool === item} disabled={item === "wire" && !editable} onClick={() => choose(item)}><Icon name={item === "select" ? "pointer" : item} /></button>)}
             <button title="Net label (N) — click a pin or wire" aria-label="Net label" aria-keyshortcuts="N"
               aria-pressed={tool === "netLabel"} disabled={!tsmEditable || !componentOwner}
@@ -2997,25 +2998,26 @@ export function Workbench()
             </button>
             <button title="Open Gerber layers, drill files, a Gerber job or a fabrication ZIP" aria-label="Open Gerber" disabled={!available || gerberOpening} onClick={() => { void openGerber(); }}><GerberIcon /></button>
             <button title="Save circuit (Ctrl+S)" aria-label="Save circuit" disabled={!available} onClick={() => { void perform(bridge.saveDocument); }}><Icon name="save" /></button>
-            <span className="separator" />
-            <button className="run-button" title="DC operating point (Ctrl+Alt+D)" disabled={!canRunDc} onClick={() => { void runAnalysis({ type: "operatingPoint" }); }}><Icon name="run" /><span>Run DC</span></button>
-            <button className="run-button" data-reference-control="ToolInteractive" aria-label="Interactive mode On/Off"
-              aria-pressed={interactiveActive} aria-busy={interactiveStarting || interactiveStopping} disabled={interactiveDisabled}
-              title={interactiveMessage ?? "Interactive mode On/Off"} onClick={() =>
-              {
-                setError("");
-                if (interactiveActive)
+            <div className="analysis-tools">
+              <button className="run-button" title="DC operating point (Ctrl+Alt+D)" disabled={!canRunDc} onClick={() => { void runAnalysis({ type: "operatingPoint" }); }}><Icon name="run" /><span>Run DC</span></button>
+              <button className="run-button" data-reference-control="ToolInteractive" aria-label="Interactive mode On/Off"
+                aria-pressed={interactiveActive} aria-busy={interactiveStarting || interactiveStopping} disabled={interactiveDisabled}
+                title={interactiveMessage ?? "Interactive mode On/Off"} onClick={() =>
                 {
-                  void interactiveController.stop();
-                }
-                else
-                {
-                  startInteractive();
-                }
-              }}><Icon name={interactiveActive ? "stop" : "run"} /><span>{interactiveActive ? "Stop" : "Interactive"} {interactiveName}</span></button>
-            <fieldset className="interactive-mode-selector" disabled={!available} data-reference-control="ToolInteractModeSelect" title="Select interactive mode">
-              <MenuBar label="Interactive mode selector" menus={[interactiveModeMenu(menus)]} />
-            </fieldset>
+                  setError("");
+                  if (interactiveActive)
+                  {
+                    void interactiveController.stop();
+                  }
+                  else
+                  {
+                    startInteractive();
+                  }
+                }}><Icon name={interactiveActive ? "stop" : "run"} /><span>{interactiveActive ? "Stop" : "Interactive"} {interactiveName}</span></button>
+              <fieldset className="interactive-mode-selector" disabled={!available} data-reference-control="ToolInteractModeSelect" title="Select interactive mode">
+                <MenuBar label="Interactive mode selector" menus={[interactiveModeMenu(menus)]} />
+              </fieldset>
+            </div>
           </div>}
           {probePage && <NodalProbe reading={probeReading} sourceCurrent={document.format === "tsc" && analysis.result?.domain === "point"}
             onClose={() => { setTool("select"); schematic.current?.focus(); }} />}

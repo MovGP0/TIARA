@@ -21,6 +21,9 @@ pub struct SchematicEditorOptions {
     pub autosave_history: u32,
     /// Stores future raster imports and bitmap pastes as GIF.
     pub save_picture_as_gif: bool,
+    /// Older clients omit the wheel preference and preserve its current value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mouse_wheel_zooming: Option<bool>,
     /// Omitted by older clients. An empty string explicitly restores a caption.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bom_headings: Option<[String; 4]>,
@@ -168,6 +171,7 @@ impl EditorPreferences {
             autosave_minutes: self.settings.autosave_minutes,
             autosave_history: self.settings.autosave_history,
             save_picture_as_gif: self.settings.save_picture_as_gif,
+            mouse_wheel_zooming: Some(self.settings.mouse_wheel_zooming),
             bom_headings: Some(self.settings.bom_headings.clone()),
         }
     }
@@ -214,6 +218,9 @@ impl EditorPreferences {
             autosave_minutes: options.autosave_minutes,
             autosave_history: options.autosave_history,
             save_picture_as_gif: options.save_picture_as_gif,
+            mouse_wheel_zooming: options
+                .mouse_wheel_zooming
+                .unwrap_or(self.settings.mouse_wheel_zooming),
             bom_headings: headings,
             ..self.settings.clone()
         };

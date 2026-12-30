@@ -797,6 +797,10 @@ for (const viewport of [{ width: 1440, height: 960 }, { width: 900, height: 620 
       expect(fill?.height).toBeCloseTo(bounds!.height, 1);
       expect(bounds!.height).toBeGreaterThan(180);
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(viewport.width);
+      const toolbar = page.getByRole("toolbar", { name: "Editor toolbar" });
+      await expect(toolbar.getByRole("button", { name: "Run DC", exact: true })).toBeInViewport({ ratio: 0.99 });
+      await expect(toolbar.getByRole("menubar", { name: "Interactive mode selector" })).toBeInViewport({ ratio: 0.99 });
+      expect(await toolbar.evaluate(bar => bar.scrollWidth <= bar.clientWidth && bar.scrollHeight <= bar.clientHeight)).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
     }
     const before = (await page.locator(".schematic").boundingBox())!.width;

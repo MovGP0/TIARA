@@ -4,7 +4,7 @@ import { parameterDefaults, type BomHeadings } from "../bill-of-materials/types"
 import * as bridge from "../bridge";
 import { editorFont, FontControls, saveEditorFont } from "../python-shell/EditorSettings";
 import { Dialog } from "../shared/Dialog";
-import { setTheme, useBlackCanvas, useTheme, type Theme } from "../workbenchTheme";
+import { setTheme, setWheelZoom, useBlackCanvas, useTheme, type Theme } from "../workbenchTheme";
 import { setDisplay, toggleDisplay, useDisplayOptions } from "./display";
 import { SettingsBrowser, type SettingsPage } from "./SettingsBrowser";
 import "./editor-options.css";
@@ -16,6 +16,7 @@ export interface SchematicEditorOptions
   autosaveMinutes: number;
   autosaveHistory: number;
   savePictureAsGif: boolean;
+  mouseWheelZooming?: boolean;
   bomHeadings?: BomHeadings;
 }
 
@@ -77,6 +78,7 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
     {
       await bridge.setSchematicEditorOptions({ ...options, autosaveMinutes: Number(minutes), autosaveHistory: Number(history) });
       setDisplay(display);
+      if (options.mouseWheelZooming !== undefined) { setWheelZoom(options.mouseWheelZooming); }
       setTheme(theme);
       if (sheet.black !== blackSheet) { sheet.toggle(); }
       if (plot.black !== blackPlot) { plot.toggle(); }
@@ -107,6 +109,15 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
       </label>,
     })) },
     { title: "Editing", rows: [
+      { keywords: "schematic mouse wheel operating mode scroll pan zoom cursor touchpad horizontal", control: <>
+        <div role="group" aria-label="Mouse wheel">Mouse wheel
+          <label><input type="radio" name="mouse-wheel" checked={options.mouseWheelZooming === false}
+            onChange={() => change({ mouseWheelZooming: false })} />Scroll</label>
+          <label><input type="radio" name="mouse-wheel" checked={options.mouseWheelZooming !== false}
+            onChange={() => change({ mouseWheelZooming: true })} />Zoom</label>
+        </div>
+        <small>Ctrl+wheel zooms at the pointer in either mode. In Scroll mode, hold Shift to scroll horizontally.</small>
+      </> },
       { keywords: "renumber components on paste clipboard references", control:
         <label><input type="checkbox" checked={options.renumberOnPaste}
           onChange={event => change({ renumberOnPaste: event.target.checked })} />Renumber Components on Paste</label> },

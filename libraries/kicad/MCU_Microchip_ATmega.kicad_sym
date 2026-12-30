@@ -61683,7 +61683,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc7799.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc7799.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61694,7 +61694,7 @@
 				)
 			)
 		)
-		(property "Description" "16MHz, 16kB Flash, 512B SRAM, 512B EEPROM, TQFP-32"
+		(property "Description" "16MHz, 16kB Flash, 512B SRAM, 512B EEPROM, USB 2.0, TQFP-32"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61705,7 +61705,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB debugWIRE"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61765,7 +61765,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc7799.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc7799.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61776,7 +61776,7 @@
 				)
 			)
 		)
-		(property "Description" "16MHz, 16kB Flash, 512B SRAM, 512B EEPROM, QFN-32"
+		(property "Description" "16MHz, 16kB Flash, 512B SRAM, 512B EEPROM, USB 2.0, QFN-32"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61787,7 +61787,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB debugWIRE"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61812,6 +61812,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATmega16U4-A"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -61851,7 +61852,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61862,7 +61863,7 @@
 				)
 			)
 		)
-		(property "Description" "16MHz, 16kB Flash, 1.25kB SRAM, 512B EEPROM, USB 2.0, TQFP-44"
+		(property "Description" "16MHz, 16kB Flash, 1.25kB SRAM, 512B EEPROM, USB 2.0, JTAG, TQFP-44"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61873,7 +61874,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB"
+		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB JTAG"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61895,7 +61896,7 @@
 				)
 			)
 		)
-		(symbol "ATmega16U4-A_0_1"
+		(symbol "ATmega16U4-A_1_1"
 			(rectangle
 				(start -12.7 -43.18)
 				(end 12.7 43.18)
@@ -61907,8 +61908,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATmega16U4-A_1_1"
 			(pin bidirectional line
 				(at 15.24 -17.78 180)
 				(length 2.54)
@@ -61926,6 +61925,8 @@
 						)
 					)
 				)
+				(alternate "AIN0" input line)
+				(alternate "INT6" input line)
 			)
 			(pin power_in line
 				(at -2.54 45.72 270)
@@ -61981,7 +61982,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at -2.54 -45.72 90)
 				(length 2.54)
 				(name "UGND"
@@ -62052,6 +62053,8 @@
 						)
 					)
 				)
+				(alternate "PCINT0" input line)
+				(alternate "~{SS}" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 15.24 35.56 180)
@@ -62070,6 +62073,8 @@
 						)
 					)
 				)
+				(alternate "PCINT1" input line)
+				(alternate "SCK" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 15.24 33.02 180)
@@ -62088,6 +62093,9 @@
 						)
 					)
 				)
+				(alternate "MOSI" bidirectional line)
+				(alternate "PCINT2" input line)
+				(alternate "PDI" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 30.48 180)
@@ -62106,6 +62114,9 @@
 						)
 					)
 				)
+				(alternate "MISO" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "PDO" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 20.32 180)
@@ -62124,6 +62135,10 @@
 						)
 					)
 				)
+				(alternate "OC0A" output line)
+				(alternate "OC1C" output line)
+				(alternate "PCINT7" input line)
+				(alternate "~{RTS}" output line)
 			)
 			(pin input line
 				(at -15.24 38.1 0)
@@ -62232,6 +62247,9 @@
 						)
 					)
 				)
+				(alternate "INT0" input line)
+				(alternate "OC0B" output line)
+				(alternate "SCL" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -62250,6 +62268,8 @@
 						)
 					)
 				)
+				(alternate "INT1" input line)
+				(alternate "SDA" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 15.24 2.54 180)
@@ -62268,6 +62288,8 @@
 						)
 					)
 				)
+				(alternate "INT2" input line)
+				(alternate "RXD1" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -62286,6 +62308,8 @@
 						)
 					)
 				)
+				(alternate "INT3" input line)
+				(alternate "TXD1" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -5.08 180)
@@ -62304,6 +62328,8 @@
 						)
 					)
 				)
+				(alternate "XCK1" bidirectional line)
+				(alternate "~{CTS}" input line)
 			)
 			(pin passive line
 				(at 0 -45.72 90)
@@ -62359,6 +62385,8 @@
 						)
 					)
 				)
+				(alternate "ADC8" input line)
+				(alternate "ICP1" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -7.62 180)
@@ -62377,6 +62405,9 @@
 						)
 					)
 				)
+				(alternate "ADC9" input line)
+				(alternate "T1" input line)
+				(alternate "~{OC4D}" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -10.16 180)
@@ -62395,6 +62426,9 @@
 						)
 					)
 				)
+				(alternate "ADC10" input line)
+				(alternate "OC4D" output line)
+				(alternate "T0" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 27.94 180)
@@ -62413,6 +62447,8 @@
 						)
 					)
 				)
+				(alternate "ADC11" input line)
+				(alternate "PCINT4" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 25.4 180)
@@ -62431,6 +62467,10 @@
 						)
 					)
 				)
+				(alternate "ADC12" input line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT5" input line)
+				(alternate "~{OC4B}" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 22.86 180)
@@ -62449,6 +62489,10 @@
 						)
 					)
 				)
+				(alternate "ADC13" input line)
+				(alternate "OC1B" output line)
+				(alternate "OC4B" output line)
+				(alternate "PCINT6" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 15.24 180)
@@ -62467,6 +62511,8 @@
 						)
 					)
 				)
+				(alternate "OC3A" output line)
+				(alternate "~{OC4A}" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 12.7 180)
@@ -62485,6 +62531,9 @@
 						)
 					)
 				)
+				(alternate "CLKO" output line)
+				(alternate "ICP3" input line)
+				(alternate "OC4A" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -15.24 180)
@@ -62503,6 +62552,7 @@
 						)
 					)
 				)
+				(alternate "~{HWB}" input line)
 			)
 			(pin passive line
 				(at 0 45.72 270)
@@ -62559,6 +62609,8 @@
 						)
 					)
 				)
+				(alternate "ADC7" input line)
+				(alternate "TDI" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -33.02 180)
@@ -62577,6 +62629,8 @@
 						)
 					)
 				)
+				(alternate "ADC6" input line)
+				(alternate "TDO" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -30.48 180)
@@ -62595,6 +62649,8 @@
 						)
 					)
 				)
+				(alternate "ADC5" input line)
+				(alternate "TMS" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -27.94 180)
@@ -62613,6 +62669,8 @@
 						)
 					)
 				)
+				(alternate "ADC4" input line)
+				(alternate "TCK" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -25.4 180)
@@ -62631,6 +62689,7 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -22.86 180)
@@ -62649,6 +62708,895 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+			)
+			(pin passive line
+				(at -15.24 22.86 0)
+				(length 2.54)
+				(name "AREF"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -45.72 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 45.72 270)
+				(length 2.54)
+				(hide yes)
+				(name "AVCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATmega16U4-A_1_2"
+			(rectangle
+				(start -12.7 -43.18)
+				(end 12.7 43.18)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at 0 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at 0 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -3 0) (xy 3 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at 0 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin bidirectional line
+				(at 15.24 -17.78 180)
+				(length 2.54)
+				(name "PE6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN0" input line)
+				(alternate "INT6" input line)
+			)
+			(pin power_in line
+				(at -2.54 45.72 270)
+				(length 2.54)
+				(name "UVCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -15.24 10.16 0)
+				(length 2.54)
+				(name "D-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -15.24 12.7 0)
+				(length 2.54)
+				(name "D+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -45.72 90)
+				(length 2.54)
+				(name "UGND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -15.24 5.08 0)
+				(length 2.54)
+				(name "UCAP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 17.78 0)
+				(length 2.54)
+				(name "VBUS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 38.1 180)
+				(length 2.54)
+				(name "PB0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT0" input line)
+				(alternate "~{SS}" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 15.24 35.56 180)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT1" input line)
+				(alternate "SCK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 15.24 33.02 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MOSI" bidirectional line)
+				(alternate "PCINT2" input line)
+				(alternate "PDI" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 30.48 180)
+				(length 2.54)
+				(name "PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MISO" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "PDO" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 20.32 180)
+				(length 2.54)
+				(name "PB7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "OC0A" output line)
+				(alternate "OC1C" output line)
+				(alternate "PCINT7" input line)
+				(alternate "~{RTS}" output line)
+			)
+			(pin input line
+				(at -15.24 38.1 0)
+				(length 2.54)
+				(name "~{RESET}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 45.72 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -45.72 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -15.24 27.94 0)
+				(length 2.54)
+				(name "XTAL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 33.02 0)
+				(length 2.54)
+				(name "XTAL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "PD0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "INT0" input line)
+				(alternate "OC0B" output line)
+				(alternate "SCL" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PD1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "INT1" input line)
+				(alternate "SDA" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PD2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "INT2" input line)
+				(alternate "RXD1" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "PD3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "INT3" input line)
+				(alternate "TXD1" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "PD5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "XCK1" bidirectional line)
+				(alternate "~{CTS}" input line)
+			)
+			(pin passive line
+				(at 0 -45.72 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 45.72 270)
+				(length 2.54)
+				(name "AVCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "PD4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC8" input line)
+				(alternate "ICP1" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -7.62 180)
+				(length 2.54)
+				(name "PD6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC9" input line)
+				(alternate "T1" input line)
+				(alternate "~{OC4D}" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -10.16 180)
+				(length 2.54)
+				(name "PD7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC10" input line)
+				(alternate "OC4D" output line)
+				(alternate "T0" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 27.94 180)
+				(length 2.54)
+				(name "PB4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC11" input line)
+				(alternate "PCINT4" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 25.4 180)
+				(length 2.54)
+				(name "PB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC12" input line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT5" input line)
+				(alternate "~{OC4B}" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 22.86 180)
+				(length 2.54)
+				(name "PB6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC13" input line)
+				(alternate "OC1B" output line)
+				(alternate "OC4B" output line)
+				(alternate "PCINT6" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 15.24 180)
+				(length 2.54)
+				(name "PC6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "OC3A" output line)
+				(alternate "~{OC4A}" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 12.7 180)
+				(length 2.54)
+				(name "PC7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CLKO" output line)
+				(alternate "ICP3" input line)
+				(alternate "OC4A" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -15.24 180)
+				(length 2.54)
+				(name "~{HWB}/PE2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "~{HWB}" input line)
+			)
+			(pin passive line
+				(at 0 45.72 270)
+				(length 2.54)
+				(hide yes)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -45.72 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -35.56 180)
+				(length 2.54)
+				(name "PF7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC7" input line)
+				(alternate "TDI" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -33.02 180)
+				(length 2.54)
+				(name "PF6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC6" input line)
+				(alternate "TDO" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -30.48 180)
+				(length 2.54)
+				(name "PF5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC5" input line)
+				(alternate "TMS" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -27.94 180)
+				(length 2.54)
+				(name "PF4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC4" input line)
+				(alternate "TCK" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -25.4 180)
+				(length 2.54)
+				(name "PF1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -22.86 180)
+				(length 2.54)
+				(name "PF0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
 			)
 			(pin passive line
 				(at -15.24 22.86 0)
@@ -62710,6 +63658,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATmega16U4-M"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -62749,7 +63698,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62760,7 +63709,7 @@
 				)
 			)
 		)
-		(property "Description" "16MHz, 16kB Flash, 1.25kB SRAM, 512B EEPROM, USB 2.0, QFN-44"
+		(property "Description" "16MHz, 16kB Flash, 1.25kB SRAM, 512B EEPROM, USB 2.0, JTAG, QFN-44"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62771,7 +63720,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB"
+		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB JTAG"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62793,7 +63742,7 @@
 				)
 			)
 		)
-		(symbol "ATmega16U4-M_0_1"
+		(symbol "ATmega16U4-M_1_1"
 			(rectangle
 				(start -12.7 -43.18)
 				(end 12.7 43.18)
@@ -62805,8 +63754,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATmega16U4-M_1_1"
 			(pin bidirectional line
 				(at 15.24 -17.78 180)
 				(length 2.54)
@@ -62824,6 +63771,8 @@
 						)
 					)
 				)
+				(alternate "AIN0" input line)
+				(alternate "INT6" input line)
 			)
 			(pin power_in line
 				(at -2.54 45.72 270)
@@ -62879,7 +63828,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at -2.54 -45.72 90)
 				(length 2.54)
 				(name "UGND"
@@ -62950,6 +63899,8 @@
 						)
 					)
 				)
+				(alternate "PCINT0" input line)
+				(alternate "~{SS}" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 15.24 35.56 180)
@@ -62968,6 +63919,8 @@
 						)
 					)
 				)
+				(alternate "PCINT1" input line)
+				(alternate "SCK" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 15.24 33.02 180)
@@ -62986,6 +63939,9 @@
 						)
 					)
 				)
+				(alternate "MOSI" bidirectional line)
+				(alternate "PCINT2" input line)
+				(alternate "PDI" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 30.48 180)
@@ -63004,6 +63960,9 @@
 						)
 					)
 				)
+				(alternate "MISO" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "PDO" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 20.32 180)
@@ -63022,6 +63981,10 @@
 						)
 					)
 				)
+				(alternate "OC0A" output line)
+				(alternate "OC1C" output line)
+				(alternate "PCINT7" input line)
+				(alternate "~{RTS}" output line)
 			)
 			(pin input line
 				(at -15.24 38.1 0)
@@ -63130,6 +64093,9 @@
 						)
 					)
 				)
+				(alternate "INT0" input line)
+				(alternate "OC0B" output line)
+				(alternate "SCL" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -63148,6 +64114,8 @@
 						)
 					)
 				)
+				(alternate "INT1" input line)
+				(alternate "SDA" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 15.24 2.54 180)
@@ -63166,6 +64134,8 @@
 						)
 					)
 				)
+				(alternate "INT2" input line)
+				(alternate "RXD1" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -63184,6 +64154,8 @@
 						)
 					)
 				)
+				(alternate "INT3" input line)
+				(alternate "TXD1" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -5.08 180)
@@ -63202,6 +64174,8 @@
 						)
 					)
 				)
+				(alternate "XCK1" bidirectional line)
+				(alternate "~{CTS}" input line)
 			)
 			(pin passive line
 				(at 0 -45.72 90)
@@ -63257,6 +64231,8 @@
 						)
 					)
 				)
+				(alternate "ADC8" input line)
+				(alternate "ICP1" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -7.62 180)
@@ -63275,6 +64251,9 @@
 						)
 					)
 				)
+				(alternate "ADC9" input line)
+				(alternate "T1" input line)
+				(alternate "~{OC4D}" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -10.16 180)
@@ -63293,6 +64272,9 @@
 						)
 					)
 				)
+				(alternate "ADC10" input line)
+				(alternate "OC4D" output line)
+				(alternate "T0" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 27.94 180)
@@ -63311,6 +64293,8 @@
 						)
 					)
 				)
+				(alternate "ADC11" input line)
+				(alternate "PCINT4" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 25.4 180)
@@ -63329,6 +64313,10 @@
 						)
 					)
 				)
+				(alternate "ADC12" input line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT5" input line)
+				(alternate "~{OC4B}" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 22.86 180)
@@ -63347,6 +64335,10 @@
 						)
 					)
 				)
+				(alternate "ADC13" input line)
+				(alternate "OC1B" output line)
+				(alternate "OC4B" output line)
+				(alternate "PCINT6" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 15.24 180)
@@ -63365,6 +64357,8 @@
 						)
 					)
 				)
+				(alternate "OC3A" output line)
+				(alternate "~{OC4A}" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 12.7 180)
@@ -63383,6 +64377,9 @@
 						)
 					)
 				)
+				(alternate "CLKO" output line)
+				(alternate "ICP3" input line)
+				(alternate "OC4A" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -15.24 180)
@@ -63401,6 +64398,7 @@
 						)
 					)
 				)
+				(alternate "~{HWB}" input line)
 			)
 			(pin passive line
 				(at 0 45.72 270)
@@ -63457,6 +64455,8 @@
 						)
 					)
 				)
+				(alternate "ADC7" input line)
+				(alternate "TDI" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -33.02 180)
@@ -63475,6 +64475,8 @@
 						)
 					)
 				)
+				(alternate "ADC6" input line)
+				(alternate "TDO" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -30.48 180)
@@ -63493,6 +64495,8 @@
 						)
 					)
 				)
+				(alternate "ADC5" input line)
+				(alternate "TMS" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -27.94 180)
@@ -63511,6 +64515,8 @@
 						)
 					)
 				)
+				(alternate "ADC4" input line)
+				(alternate "TCK" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -25.4 180)
@@ -63529,6 +64535,7 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -22.86 180)
@@ -63547,6 +64554,914 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+			)
+			(pin passive line
+				(at -15.24 22.86 0)
+				(length 2.54)
+				(name "AREF"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -45.72 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 45.72 270)
+				(length 2.54)
+				(hide yes)
+				(name "AVCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -45.72 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATmega16U4-M_1_2"
+			(rectangle
+				(start -12.7 -43.18)
+				(end 12.7 43.18)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at 0 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at 0 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -3 0) (xy 3 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at 0 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin bidirectional line
+				(at 15.24 -17.78 180)
+				(length 2.54)
+				(name "PE6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN0" input line)
+				(alternate "INT6" input line)
+			)
+			(pin power_in line
+				(at -2.54 45.72 270)
+				(length 2.54)
+				(name "UVCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -15.24 10.16 0)
+				(length 2.54)
+				(name "D-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -15.24 12.7 0)
+				(length 2.54)
+				(name "D+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -45.72 90)
+				(length 2.54)
+				(name "UGND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -15.24 5.08 0)
+				(length 2.54)
+				(name "UCAP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 17.78 0)
+				(length 2.54)
+				(name "VBUS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 38.1 180)
+				(length 2.54)
+				(name "PB0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT0" input line)
+				(alternate "~{SS}" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 15.24 35.56 180)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT1" input line)
+				(alternate "SCK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 15.24 33.02 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MOSI" bidirectional line)
+				(alternate "PCINT2" input line)
+				(alternate "PDI" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 30.48 180)
+				(length 2.54)
+				(name "PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MISO" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "PDO" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 20.32 180)
+				(length 2.54)
+				(name "PB7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "OC0A" output line)
+				(alternate "OC1C" output line)
+				(alternate "PCINT7" input line)
+				(alternate "~{RTS}" output line)
+			)
+			(pin input line
+				(at -15.24 38.1 0)
+				(length 2.54)
+				(name "~{RESET}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 45.72 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -45.72 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -15.24 27.94 0)
+				(length 2.54)
+				(name "XTAL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 33.02 0)
+				(length 2.54)
+				(name "XTAL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "PD0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "INT0" input line)
+				(alternate "OC0B" output line)
+				(alternate "SCL" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PD1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "INT1" input line)
+				(alternate "SDA" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PD2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "INT2" input line)
+				(alternate "RXD1" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "PD3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "INT3" input line)
+				(alternate "TXD1" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "PD5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "XCK1" bidirectional line)
+				(alternate "~{CTS}" input line)
+			)
+			(pin passive line
+				(at 0 -45.72 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 45.72 270)
+				(length 2.54)
+				(name "AVCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "PD4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC8" input line)
+				(alternate "ICP1" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -7.62 180)
+				(length 2.54)
+				(name "PD6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC9" input line)
+				(alternate "T1" input line)
+				(alternate "~{OC4D}" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -10.16 180)
+				(length 2.54)
+				(name "PD7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC10" input line)
+				(alternate "OC4D" output line)
+				(alternate "T0" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 27.94 180)
+				(length 2.54)
+				(name "PB4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC11" input line)
+				(alternate "PCINT4" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 25.4 180)
+				(length 2.54)
+				(name "PB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC12" input line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT5" input line)
+				(alternate "~{OC4B}" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 22.86 180)
+				(length 2.54)
+				(name "PB6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC13" input line)
+				(alternate "OC1B" output line)
+				(alternate "OC4B" output line)
+				(alternate "PCINT6" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 15.24 180)
+				(length 2.54)
+				(name "PC6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "OC3A" output line)
+				(alternate "~{OC4A}" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 12.7 180)
+				(length 2.54)
+				(name "PC7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CLKO" output line)
+				(alternate "ICP3" input line)
+				(alternate "OC4A" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -15.24 180)
+				(length 2.54)
+				(name "~{HWB}/PE2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "~{HWB}" input line)
+			)
+			(pin passive line
+				(at 0 45.72 270)
+				(length 2.54)
+				(hide yes)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -45.72 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -35.56 180)
+				(length 2.54)
+				(name "PF7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC7" input line)
+				(alternate "TDI" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -33.02 180)
+				(length 2.54)
+				(name "PF6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC6" input line)
+				(alternate "TDO" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -30.48 180)
+				(length 2.54)
+				(name "PF5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC5" input line)
+				(alternate "TMS" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -27.94 180)
+				(length 2.54)
+				(name "PF4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC4" input line)
+				(alternate "TCK" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -25.4 180)
+				(length 2.54)
+				(name "PF1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -22.86 180)
+				(length 2.54)
+				(name "PF0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
 			)
 			(pin passive line
 				(at -15.24 22.86 0)
@@ -63662,7 +65577,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63673,7 +65588,7 @@
 				)
 			)
 		)
-		(property "Description" "16MHz, 16kB Flash, 1.25kB SRAM, 512B EEPROM, USB 2.0, RC Osc, TQFP-44"
+		(property "Description" "16MHz, 16kB Flash, 1.25kB SRAM, 512B EEPROM, USB 2.0, JTAG, internal RC default, TQFP-44"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63684,7 +65599,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB"
+		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB JTAG"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63744,7 +65659,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63755,7 +65670,7 @@
 				)
 			)
 		)
-		(property "Description" "16MHz, 16kB Flash, 1.25kB SRAM, 512B EEPROM, USB 2.0, RC Osc, QFN-44"
+		(property "Description" "16MHz, 16kB Flash, 1.25kB SRAM, 512B EEPROM, USB 2.0, JTAG, internal RC default, QFN-44"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -63766,7 +65681,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB"
+		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB JTAG"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99210,7 +101125,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc7799.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc7799.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99221,7 +101136,7 @@
 				)
 			)
 		)
-		(property "Description" "16MHz, 32kB Flash, 1kB SRAM, 1kB EEPROM, TQFP-32"
+		(property "Description" "16MHz, 32kB Flash, 1kB SRAM, 1kB EEPROM, USB 2.0, TQFP-32"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99232,7 +101147,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB debugWIRE"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99292,7 +101207,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc7799.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc7799.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99303,7 +101218,7 @@
 				)
 			)
 		)
-		(property "Description" "16MHz, 32kB Flash, 1kB SRAM, 1kB EEPROM, QFN-32"
+		(property "Description" "16MHz, 32kB Flash, 1kB SRAM, 1kB EEPROM, USB 2.0, QFN-32"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99314,7 +101229,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB debugWIRE"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99374,7 +101289,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99385,7 +101300,7 @@
 				)
 			)
 		)
-		(property "Description" "16MHz, 32kB Flash, 2.5kB SRAM, 1kB EEPROM, USB 2.0, TQFP-44"
+		(property "Description" "16MHz, 32kB Flash, 2.5kB SRAM, 1kB EEPROM, USB 2.0, JTAG, TQFP-44"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99396,7 +101311,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB"
+		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB JTAG"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99456,7 +101371,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99467,7 +101382,7 @@
 				)
 			)
 		)
-		(property "Description" "16MHz, 32kB Flash, 2.5kB SRAM, 1kB EEPROM, USB 2.0, QFN-44"
+		(property "Description" "16MHz, 32kB Flash, 2.5kB SRAM, 1kB EEPROM, USB 2.0, JTAG, QFN-44"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99478,7 +101393,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB"
+		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB JTAG"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99538,7 +101453,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99549,7 +101464,7 @@
 				)
 			)
 		)
-		(property "Description" "16MHz, 32kB Flash, 2.5kB SRAM, 1kB EEPROM, USB 2.0, RC Osc, TQFP-44"
+		(property "Description" "16MHz, 32kB Flash, 2.5kB SRAM, 1kB EEPROM, USB 2.0, JTAG, internal RC default, TQFP-44"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99560,7 +101475,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB"
+		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB JTAG"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99620,7 +101535,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99631,7 +101546,7 @@
 				)
 			)
 		)
-		(property "Description" "16MHz, 32kB Flash, 2.5kB SRAM, 1kB EEPROM, USB 2.0, RC Osc, QFN-44"
+		(property "Description" "16MHz, 32kB Flash, 2.5kB SRAM, 1kB EEPROM, USB 2.0, JTAG, internal RC default, QFN-44"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99642,7 +101557,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB"
+		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB JTAG"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -161099,6 +163014,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATmega8U2-A"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -161138,7 +163054,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc7799.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc7799.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -161149,7 +163065,7 @@
 				)
 			)
 		)
-		(property "Description" "16MHz, 8kB Flash, 512B SRAM, 512B EEPROM, TQFP-32"
+		(property "Description" "16MHz, 8kB Flash, 512B SRAM, 512B EEPROM, USB 2.0, TQFP-32"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -161160,7 +163076,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB debugWIRE"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -161182,7 +163098,7 @@
 				)
 			)
 		)
-		(symbol "ATmega8U2-A_0_1"
+		(symbol "ATmega8U2-A_1_1"
 			(rectangle
 				(start -15.24 -33.02)
 				(end 15.24 33.02)
@@ -161194,8 +163110,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATmega8U2-A_1_1"
 			(pin input line
 				(at -17.78 22.86 0)
 				(length 2.54)
@@ -161231,6 +163145,7 @@
 						)
 					)
 				)
+				(alternate "XTAL2" output line)
 			)
 			(pin power_in line
 				(at 0 -35.56 90)
@@ -161285,6 +163200,8 @@
 						)
 					)
 				)
+				(alternate "AIN2" input line)
+				(alternate "PCINT11" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 -10.16 180)
@@ -161303,6 +163220,8 @@
 						)
 					)
 				)
+				(alternate "INT0" input line)
+				(alternate "OC0B" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 -12.7 180)
@@ -161321,6 +163240,8 @@
 						)
 					)
 				)
+				(alternate "AIN0" input line)
+				(alternate "INT1" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 -15.24 180)
@@ -161339,6 +163260,9 @@
 						)
 					)
 				)
+				(alternate "AIN1" input line)
+				(alternate "INT2" input line)
+				(alternate "RXD1" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 -17.78 180)
@@ -161357,6 +163281,8 @@
 						)
 					)
 				)
+				(alternate "INT3" input line)
+				(alternate "TXD1" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 -20.32 180)
@@ -161375,6 +163301,8 @@
 						)
 					)
 				)
+				(alternate "AIN3" input line)
+				(alternate "INT5" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 -22.86 180)
@@ -161393,6 +163321,9 @@
 						)
 					)
 				)
+				(alternate "AIN4" input line)
+				(alternate "PCINT12" input line)
+				(alternate "XCK1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 17.78 -25.4 180)
@@ -161411,6 +163342,9 @@
 						)
 					)
 				)
+				(alternate "AIN5" input line)
+				(alternate "INT6" input line)
+				(alternate "~{RTS}" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 -27.94 180)
@@ -161429,6 +163363,11 @@
 						)
 					)
 				)
+				(alternate "AIN6" input line)
+				(alternate "INT7" input line)
+				(alternate "T0" input line)
+				(alternate "~{CTS}" input line)
+				(alternate "~{HWB}" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 27.94 180)
@@ -161447,6 +163386,8 @@
 						)
 					)
 				)
+				(alternate "PCINT0" input line)
+				(alternate "~{SS}" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 17.78 25.4 180)
@@ -161465,6 +163406,8 @@
 						)
 					)
 				)
+				(alternate "PCINT1" input line)
+				(alternate "SCLK" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 17.78 22.86 180)
@@ -161483,6 +163426,9 @@
 						)
 					)
 				)
+				(alternate "MOSI" bidirectional line)
+				(alternate "PCINT2" input line)
+				(alternate "PDI" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 20.32 180)
@@ -161501,6 +163447,9 @@
 						)
 					)
 				)
+				(alternate "MISO" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "PDO" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 17.78 180)
@@ -161519,6 +163468,8 @@
 						)
 					)
 				)
+				(alternate "PCINT4" input line)
+				(alternate "T1" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 15.24 180)
@@ -161537,6 +163488,7 @@
 						)
 					)
 				)
+				(alternate "PCINT5" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 12.7 180)
@@ -161555,6 +163507,7 @@
 						)
 					)
 				)
+				(alternate "PCINT6" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 10.16 180)
@@ -161573,6 +163526,9 @@
 						)
 					)
 				)
+				(alternate "OC0A" output line)
+				(alternate "OC1C" output line)
+				(alternate "PCINT7" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 -5.08 180)
@@ -161591,6 +163547,9 @@
 						)
 					)
 				)
+				(alternate "CLKO" output line)
+				(alternate "ICP1" input line)
+				(alternate "INT4" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 -2.54 180)
@@ -161609,6 +163568,8 @@
 						)
 					)
 				)
+				(alternate "OC1A" output line)
+				(alternate "PCINT8" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 27.94 0)
@@ -161627,6 +163588,8 @@
 						)
 					)
 				)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 0 180)
@@ -161645,6 +163608,8 @@
 						)
 					)
 				)
+				(alternate "OC1B" output line)
+				(alternate "PCINT9" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 2.54 180)
@@ -161663,6 +163628,665 @@
 						)
 					)
 				)
+				(alternate "PCINT10" input line)
+			)
+			(pin passive line
+				(at -17.78 5.08 0)
+				(length 2.54)
+				(name "UCAP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -35.56 90)
+				(length 2.54)
+				(name "UGND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 12.7 0)
+				(length 2.54)
+				(name "D+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 10.16 0)
+				(length 2.54)
+				(name "D-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 35.56 270)
+				(length 2.54)
+				(name "UVCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 35.56 270)
+				(length 2.54)
+				(name "AVCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATmega8U2-A_1_2"
+			(rectangle
+				(start -15.24 -33.02)
+				(end 15.24 33.02)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at 0 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at 0 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -3 0) (xy 3 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at 0 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin input line
+				(at -17.78 22.86 0)
+				(length 2.54)
+				(name "XTAL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 17.78 0)
+				(length 2.54)
+				(name "PC0/XTAL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "XTAL2" output line)
+			)
+			(pin power_in line
+				(at 0 -35.56 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 35.56 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 5.08 180)
+				(length 2.54)
+				(name "PC2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN2" input line)
+				(alternate "PCINT11" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 -10.16 180)
+				(length 2.54)
+				(name "PD0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "INT0" input line)
+				(alternate "OC0B" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 -12.7 180)
+				(length 2.54)
+				(name "PD1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN0" input line)
+				(alternate "INT1" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 -15.24 180)
+				(length 2.54)
+				(name "PD2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN1" input line)
+				(alternate "INT2" input line)
+				(alternate "RXD1" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 -17.78 180)
+				(length 2.54)
+				(name "PD3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "INT3" input line)
+				(alternate "TXD1" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 -20.32 180)
+				(length 2.54)
+				(name "PD4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN3" input line)
+				(alternate "INT5" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 -22.86 180)
+				(length 2.54)
+				(name "PD5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN4" input line)
+				(alternate "PCINT12" input line)
+				(alternate "XCK1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 17.78 -25.4 180)
+				(length 2.54)
+				(name "PD6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN5" input line)
+				(alternate "INT6" input line)
+				(alternate "~{RTS}" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 -27.94 180)
+				(length 2.54)
+				(name "~{HWB}/PD7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN6" input line)
+				(alternate "INT7" input line)
+				(alternate "T0" input line)
+				(alternate "~{CTS}" input line)
+				(alternate "~{HWB}" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 27.94 180)
+				(length 2.54)
+				(name "PB0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT0" input line)
+				(alternate "~{SS}" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 17.78 25.4 180)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT1" input line)
+				(alternate "SCLK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 17.78 22.86 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MOSI" bidirectional line)
+				(alternate "PCINT2" input line)
+				(alternate "PDI" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 20.32 180)
+				(length 2.54)
+				(name "PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MISO" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "PDO" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 17.78 180)
+				(length 2.54)
+				(name "PB4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT4" input line)
+				(alternate "T1" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 15.24 180)
+				(length 2.54)
+				(name "PB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT5" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 12.7 180)
+				(length 2.54)
+				(name "PB6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT6" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 10.16 180)
+				(length 2.54)
+				(name "PB7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "OC0A" output line)
+				(alternate "OC1C" output line)
+				(alternate "PCINT7" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 -5.08 180)
+				(length 2.54)
+				(name "PC7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CLKO" output line)
+				(alternate "ICP1" input line)
+				(alternate "INT4" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 -2.54 180)
+				(length 2.54)
+				(name "PC6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "OC1A" output line)
+				(alternate "PCINT8" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 27.94 0)
+				(length 2.54)
+				(name "PC1/~{RESET}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 0 180)
+				(length 2.54)
+				(name "PC5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "OC1B" output line)
+				(alternate "PCINT9" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 2.54 180)
+				(length 2.54)
+				(name "PC4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT10" input line)
 			)
 			(pin passive line
 				(at -17.78 5.08 0)
@@ -161776,6 +164400,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATmega8U2-M"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -161815,7 +164440,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc7799.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc7799.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -161826,7 +164451,7 @@
 				)
 			)
 		)
-		(property "Description" "16MHz, 8kB Flash, 512B SRAM, 512B EEPROM, QFN-32"
+		(property "Description" "16MHz, 8kB Flash, 512B SRAM, 512B EEPROM, USB 2.0, QFN-32"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -161837,7 +164462,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller MegaAVR USB debugWIRE"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -161859,7 +164484,7 @@
 				)
 			)
 		)
-		(symbol "ATmega8U2-M_0_1"
+		(symbol "ATmega8U2-M_1_1"
 			(rectangle
 				(start -15.24 -33.02)
 				(end 15.24 33.02)
@@ -161871,8 +164496,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATmega8U2-M_1_1"
 			(pin input line
 				(at -17.78 22.86 0)
 				(length 2.54)
@@ -161908,6 +164531,7 @@
 						)
 					)
 				)
+				(alternate "XTAL2" output line)
 			)
 			(pin power_in line
 				(at 0 -35.56 90)
@@ -161962,6 +164586,8 @@
 						)
 					)
 				)
+				(alternate "AIN2" input line)
+				(alternate "PCINT11" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 -10.16 180)
@@ -161980,6 +164606,8 @@
 						)
 					)
 				)
+				(alternate "INT0" input line)
+				(alternate "OC0B" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 -12.7 180)
@@ -161998,6 +164626,8 @@
 						)
 					)
 				)
+				(alternate "AIN0" input line)
+				(alternate "INT1" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 -15.24 180)
@@ -162016,6 +164646,9 @@
 						)
 					)
 				)
+				(alternate "AIN1" input line)
+				(alternate "INT2" input line)
+				(alternate "RXD1" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 -17.78 180)
@@ -162034,6 +164667,8 @@
 						)
 					)
 				)
+				(alternate "INT3" input line)
+				(alternate "TXD1" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 -20.32 180)
@@ -162052,6 +164687,8 @@
 						)
 					)
 				)
+				(alternate "AIN3" input line)
+				(alternate "INT5" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 -22.86 180)
@@ -162070,6 +164707,9 @@
 						)
 					)
 				)
+				(alternate "AIN4" input line)
+				(alternate "PCINT12" input line)
+				(alternate "XCK1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 17.78 -25.4 180)
@@ -162088,6 +164728,9 @@
 						)
 					)
 				)
+				(alternate "AIN5" input line)
+				(alternate "INT6" input line)
+				(alternate "~{RTS}" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 -27.94 180)
@@ -162106,6 +164749,11 @@
 						)
 					)
 				)
+				(alternate "AIN6" input line)
+				(alternate "INT7" input line)
+				(alternate "T0" input line)
+				(alternate "~{CTS}" input line)
+				(alternate "~{HWB}" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 27.94 180)
@@ -162124,6 +164772,8 @@
 						)
 					)
 				)
+				(alternate "PCINT0" input line)
+				(alternate "~{SS}" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 17.78 25.4 180)
@@ -162142,6 +164792,8 @@
 						)
 					)
 				)
+				(alternate "PCINT1" input line)
+				(alternate "SCLK" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 17.78 22.86 180)
@@ -162160,6 +164812,9 @@
 						)
 					)
 				)
+				(alternate "MOSI" bidirectional line)
+				(alternate "PCINT2" input line)
+				(alternate "PDI" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 20.32 180)
@@ -162178,6 +164833,9 @@
 						)
 					)
 				)
+				(alternate "MISO" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "PDO" output line)
 			)
 			(pin bidirectional line
 				(at 17.78 17.78 180)
@@ -162196,6 +164854,8 @@
 						)
 					)
 				)
+				(alternate "PCINT4" input line)
+				(alternate "T1" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 15.24 180)
@@ -162214,6 +164874,7 @@
 						)
 					)
 				)
+				(alternate "PCINT5" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 12.7 180)
@@ -162232,6 +164893,7 @@
 						)
 					)
 				)
+				(alternate "PCINT6" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 10.16 180)
@@ -162250,6 +164912,9 @@
 						)
 					)
 				)
+				(alternate "OC0A" output line)
+				(alternate "OC1C" output line)
+				(alternate "PCINT7" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 -5.08 180)
@@ -162268,6 +164933,9 @@
 						)
 					)
 				)
+				(alternate "CLKO" output line)
+				(alternate "ICP1" input line)
+				(alternate "INT4" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 -2.54 180)
@@ -162286,6 +164954,8 @@
 						)
 					)
 				)
+				(alternate "OC1A" output line)
+				(alternate "PCINT8" input line)
 			)
 			(pin bidirectional line
 				(at -17.78 27.94 0)
@@ -162304,6 +164974,8 @@
 						)
 					)
 				)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 0 180)
@@ -162322,6 +164994,8 @@
 						)
 					)
 				)
+				(alternate "OC1B" output line)
+				(alternate "PCINT9" input line)
 			)
 			(pin bidirectional line
 				(at 17.78 2.54 180)
@@ -162340,6 +165014,684 @@
 						)
 					)
 				)
+				(alternate "PCINT10" input line)
+			)
+			(pin passive line
+				(at -17.78 5.08 0)
+				(length 2.54)
+				(name "UCAP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -35.56 90)
+				(length 2.54)
+				(name "UGND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 12.7 0)
+				(length 2.54)
+				(name "D+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 10.16 0)
+				(length 2.54)
+				(name "D-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 35.56 270)
+				(length 2.54)
+				(name "UVCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 35.56 270)
+				(length 2.54)
+				(name "AVCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -35.56 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATmega8U2-M_1_2"
+			(rectangle
+				(start -15.24 -33.02)
+				(end 15.24 33.02)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at 0 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at 0 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -3 0) (xy 3 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at 0 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin input line
+				(at -17.78 22.86 0)
+				(length 2.54)
+				(name "XTAL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 17.78 0)
+				(length 2.54)
+				(name "PC0/XTAL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "XTAL2" output line)
+			)
+			(pin power_in line
+				(at 0 -35.56 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 35.56 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 5.08 180)
+				(length 2.54)
+				(name "PC2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN2" input line)
+				(alternate "PCINT11" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 -10.16 180)
+				(length 2.54)
+				(name "PD0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "INT0" input line)
+				(alternate "OC0B" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 -12.7 180)
+				(length 2.54)
+				(name "PD1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN0" input line)
+				(alternate "INT1" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 -15.24 180)
+				(length 2.54)
+				(name "PD2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN1" input line)
+				(alternate "INT2" input line)
+				(alternate "RXD1" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 -17.78 180)
+				(length 2.54)
+				(name "PD3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "INT3" input line)
+				(alternate "TXD1" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 -20.32 180)
+				(length 2.54)
+				(name "PD4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN3" input line)
+				(alternate "INT5" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 -22.86 180)
+				(length 2.54)
+				(name "PD5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN4" input line)
+				(alternate "PCINT12" input line)
+				(alternate "XCK1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 17.78 -25.4 180)
+				(length 2.54)
+				(name "PD6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN5" input line)
+				(alternate "INT6" input line)
+				(alternate "~{RTS}" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 -27.94 180)
+				(length 2.54)
+				(name "~{HWB}/PD7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN6" input line)
+				(alternate "INT7" input line)
+				(alternate "T0" input line)
+				(alternate "~{CTS}" input line)
+				(alternate "~{HWB}" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 27.94 180)
+				(length 2.54)
+				(name "PB0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT0" input line)
+				(alternate "~{SS}" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 17.78 25.4 180)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT1" input line)
+				(alternate "SCLK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 17.78 22.86 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MOSI" bidirectional line)
+				(alternate "PCINT2" input line)
+				(alternate "PDI" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 20.32 180)
+				(length 2.54)
+				(name "PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "MISO" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "PDO" output line)
+			)
+			(pin bidirectional line
+				(at 17.78 17.78 180)
+				(length 2.54)
+				(name "PB4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT4" input line)
+				(alternate "T1" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 15.24 180)
+				(length 2.54)
+				(name "PB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT5" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 12.7 180)
+				(length 2.54)
+				(name "PB6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT6" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 10.16 180)
+				(length 2.54)
+				(name "PB7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "OC0A" output line)
+				(alternate "OC1C" output line)
+				(alternate "PCINT7" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 -5.08 180)
+				(length 2.54)
+				(name "PC7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CLKO" output line)
+				(alternate "ICP1" input line)
+				(alternate "INT4" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 -2.54 180)
+				(length 2.54)
+				(name "PC6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "OC1A" output line)
+				(alternate "PCINT8" input line)
+			)
+			(pin bidirectional line
+				(at -17.78 27.94 0)
+				(length 2.54)
+				(name "PC1/~{RESET}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 0 180)
+				(length 2.54)
+				(name "PC5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "OC1B" output line)
+				(alternate "PCINT9" input line)
+			)
+			(pin bidirectional line
+				(at 17.78 2.54 180)
+				(length 2.54)
+				(name "PC4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PCINT10" input line)
 			)
 			(pin passive line
 				(at -17.78 5.08 0)

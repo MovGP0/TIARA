@@ -150,7 +150,8 @@ fn powerpak_parts_keep_package_and_rating_conditions() -> Result<(), String> {
                 found.insert(item.name.as_str());
             }
         }
-        let listed: BTreeSet<_> = package.parts.iter().map(|part| part.0).collect();
+        let mut listed: BTreeSet<_> = package.parts.iter().map(|part| part.0).collect();
+        listed.extend(super::vishay::parts_on(&footprint));
         assert_eq!(found, listed, "{footprint}");
 
         for &part in package.parts {
@@ -217,9 +218,34 @@ fn on_layers(pad: &tiara_parts::Pad, layers: &[&str]) -> bool {
 }
 
 #[test]
-fn powerpak_land_patterns_keep_gate_three_sources_and_drain() -> Result<(), String> {
+fn powerpak_land_patterns_keep_three_sources_gate_and_drain() -> Result<(), String> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../libraries/kicad/TIARA.pretty");
-    for package in PACKAGES {
+    // Vishay 63818 specifies larger lands than the older AN913 drawing.
+    // The drain rectangles overlap. Paste windows are TIARA's initial layout.
+    let so8l = Package {
+        footprint: "Vishay_PowerPAK_SO-8L_Single_P1.27mm",
+        label: "SO-8L",
+        logic_id: 0,
+        parts: &[],
+        pitch: 1.27,
+        lead_x: -2.715,
+        lead_size: [0.82, 0.41],
+        drain: &[
+            ([1.055, 0.0], [4.14, 4.061]),
+            ([2.87, 0.0], [0.51, 5.0]),
+            ([0.0, 0.0], [0.61, 5.251]),
+        ],
+        windows: &[
+            ([0.075, 0.0], [1.05, 1.15]),
+            ([0.075, 1.35], [1.05, 1.15]),
+            ([1.325, 0.0], [1.05, 1.15]),
+            ([1.325, 1.35], [1.05, 1.15]),
+            ([2.87, 0.6], [0.4, 1.0]),
+            ([2.87, 1.8], [0.4, 1.0]),
+            ([0.0, 2.328], [0.4, 0.4]),
+        ],
+    };
+    for package in PACKAGES.iter().chain([&so8l]) {
         let name = package.footprint;
         let items = files::load(&dir.join(format!("{name}.kicad_mod")), None)?;
         let Asset::Footprint(model) = &items.first().ok_or("missing footprint")?.asset else {

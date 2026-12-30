@@ -84537,7 +84537,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:PowerPAK_SO-8L_Single"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_SO-8L_Single_P1.27mm"
 			(at 5.08 -7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84562,7 +84562,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-60A Id, -40V Vds, 7 mOhm Ron, PowerPAK SO-8L"
+		(property "Description" "P-Channel MOSFET, -40V Vds, -60A Id (Tc=25°C, package limit), 7mOhm Rds(on) max at Vgs=-10V and Id=-10A, PowerPAK SO-8L"
 			(at 5.08 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84574,7 +84574,7 @@
 				(justify left)
 			)
 		)
-		(property "ki_keywords" "P-Channel MOSFET"
+		(property "ki_keywords" "P-Channel MOSFET PMOS PFET Automotive AEC-Q101 avalanche Vishay PowerPAK SO-8L"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84585,7 +84585,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PowerPAK*SO*8L*Single*"
+		(property "ki_fp_filters" "Vishay?PowerPAK?SO-8L?Single?P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85097,6 +85097,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "SQJQ131EL"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -85127,7 +85128,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88"
+		(property "Footprint" "TIARA:Vishay_PowerPAK_8x8L_BWL_P2mm"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85152,7 +85153,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-280A Id, 30V Vds, P-Channel MOSFET, 1.4mOhm Ron, 82nC Qgd, -55 to 175 °C, LFPAK88"
+		(property "Description" "P-Channel MOSFET, -30V Vds, -280A Id (Tc=25°C), 1.4mOhm Rds(on) max at Vgs=-10V and Id=-10A, 82nC Qgd typ at Vds=-15V and Id=-30A, -55 to 175°C, PowerPAK 8x8L BWL"
 			(at 2.54 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85163,7 +85164,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET P-MOS Automotive AEC-Q101 PowerPAK 8x8L"
+		(property "ki_keywords" "P-Channel MOSFET PMOS PFET Automotive AEC-Q101 avalanche Vishay PowerPAK 8x8L BWL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85174,7 +85175,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "LFPAK88*"
+		(property "ki_fp_filters" "Vishay?PowerPAK?8x8L?BWL?P2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85352,7 +85353,7 @@
 				)
 			)
 		)
-		(symbol "SQJQ131EL_1_1"
+		(symbol "SQJQ131EL_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -85443,6 +85444,116 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "SQJQ131EL_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.54) (xy 0.508 -2.54) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.333 0.381) (xy 1.841 0) (xy 1.333 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.302 -0.508) (xy 2.794 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.81 -0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -90433,6 +90544,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Si7141DP"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -90488,7 +90600,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-60A Id, -20V Vds, 1.9 mOhm Ron, PowerPAK-8"
+		(property "Description" "P-Channel MOSFET, -20V Vds, -60A Id (Tc=25°C, package limit), -42.7A Id (Ta=25°C, 10s), 1.9mOhm Rds(on) max at Vgs=-10V and Id=-25A, PowerPAK SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90499,7 +90611,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "P-Channel MOSFET"
+		(property "ki_keywords" "P-Channel MOSFET PMOS PFET avalanche Vishay PowerPAK SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90510,7 +90622,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PowerPAK*SO*Single*"
+		(property "ki_fp_filters" "PowerPAK?SO-8?Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90688,7 +90800,7 @@
 				)
 			)
 		)
-		(symbol "Si7141DP_1_1"
+		(symbol "Si7141DP_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -90782,9 +90894,120 @@
 				)
 			)
 		)
+		(symbol "Si7141DP_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.54) (xy 0.508 -2.54) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.333 0.381) (xy 1.841 0) (xy 1.333 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.302 -0.508) (xy 2.794 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.81 -0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Si7336ADP"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -90840,7 +91063,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "30A Id, 30V Vds, 2.4mOhm Ron, PowerPAK-8"
+		(property "Description" "N-Channel MOSFET, 30V Vds, 30A Id (Ta=25°C, 1in² FR4), 3mOhm Rds(on) max at Vgs=10V and Id=25A, PowerPAK SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90851,7 +91074,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "N-Channel MOSFET NMOS NFET avalanche Vishay PowerPAK SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90862,7 +91085,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PowerPAK*SO*Single*"
+		(property "ki_fp_filters" "PowerPAK?SO-8?Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91040,7 +91263,7 @@
 				)
 			)
 		)
-		(symbol "Si7336ADP_1_1"
+		(symbol "Si7336ADP_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -91134,6 +91357,116 @@
 				)
 			)
 		)
+		(symbol "Si7336ADP_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.54) (xy 0.508 -2.54) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.841 0.381) (xy 1.333 0) (xy 1.841 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Si7450DP"
@@ -91185,7 +91518,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5.3A Id, 200V Vds, 80mOhm Ron, PowerPAK-8"
+		(property "Description" "N-Channel MOSFET, 200V Vds, 19.8A Id (Tc=25°C), 3.2A Id (Ta=25°C, steady state), 80mOhm Rds(on) max at Vgs=10V and Id=4A, PowerPAK SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91196,7 +91529,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "N-Channel MOSFET NMOS NFET avalanche Vishay PowerPAK SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91207,7 +91540,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PowerPAK*SO*Single*"
+		(property "ki_fp_filters" "PowerPAK?SO-8?Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91269,7 +91602,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-35A Id, -30V Vds, 0.0123 Ohm Ron, PowerPAK-8"
+		(property "Description" "P-Channel MOSFET, -30V Vds, -35A Id (Tc=25°C, package limit), -13.9A Id (Ta=25°C, 10s), 12.3mOhm Rds(on) max at Vgs=-10V and Id=-13.9A, PowerPAK 1212-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91280,7 +91613,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "P-Channel MOSFET"
+		(property "ki_keywords" "P-Channel MOSFET PMOS PFET avalanche Vishay PowerPAK 1212-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91291,7 +91624,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*PowerPAK*1212*Single*"
+		(property "ki_fp_filters" "Vishay?PowerPAK?1212-8?Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92028,7 +92361,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "SiA449DJ"
-		(extends "SiA453EDJ")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -92064,7 +92405,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/62644/sia449dj.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/62644/sia449dj.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92076,7 +92417,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-12A Id, -30V Vds, P-Channel MOSFET, PowerPAK SC70-6"
+		(property "Description" "P-Channel MOSFET, -30V Vds, -12A Id (Tc=25°C, package limit), -10.4A Id (Ta=25°C, 5s), 20mOhm Rds(on) max at Vgs=-10V and Id=-6A, PowerPAK SC70-6L"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92087,7 +92428,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "P-Channel MOSFET"
+		(property "ki_keywords" "P-Channel MOSFET PMOS PFET Vishay PowerPAK SC70-6L"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92098,7 +92439,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*PowerPAK*SC70*Single*"
+		(property "ki_fp_filters" "Vishay?PowerPAK?SC70-6L?Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92106,12 +92447,346 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "SiA449DJ_0_1"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 1.778) (xy 3.302 1.778) (xy 3.302 -1.778) (xy 0.762 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.508) (xy 0.762 -0.508)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.27) (xy 0.762 -2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 1.27 0.381) (xy 1.27 -0.381) (xy 2.286 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 2.921 -0.381) (xy 3.683 -0.381) (xy 3.81 -0.254)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 -0.381) (xy 2.921 0.254) (xy 3.683 0.254) (xy 3.302 -0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "SiA449DJ_1_0"
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SiA449DJ_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.54) (xy 0.508 -2.54) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.333 0.381) (xy 1.841 0) (xy 1.333 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.302 -0.508) (xy 2.794 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "SiA453EDJ"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -92155,7 +92830,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/62864/sia453edj.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/62864/sia453edj.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92167,7 +92842,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-10A Id, -30V Vds, P-Channel MOSFET"
+		(property "Description" "P-Channel MOSFET, -30V Vds, -24A Id (Tc=25°C), -10A Id (Ta=25°C, 5s), 18.5mOhm Rds(on) max at Vgs=-10V and Id=-5A, gate-source ESD protection (4kV HBM typ), PowerPAK SC70-6L"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92178,7 +92853,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "P-Channel MOSFET"
+		(property "ki_keywords" "P-Channel MOSFET PMOS PFET avalanche gate-source ESD clamp HBM Vishay PowerPAK SC70-6L"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92189,7 +92864,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*PowerPAK*SC70*Single*"
+		(property "ki_fp_filters" "Vishay?PowerPAK?SC70-6L?Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92367,7 +93042,7 @@
 				)
 			)
 		)
-		(symbol "SiA453EDJ_1_1"
+		(symbol "SiA453EDJ_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -92386,7 +93061,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
 				(name "G"
@@ -92423,9 +93098,180 @@
 				)
 			)
 		)
+		(symbol "SiA453EDJ_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.032) (xy 0.508 -2.032) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.333 0.381) (xy 1.841 0) (xy 1.333 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.302 -0.508) (xy 2.794 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.81 -0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.65 0) (xy -1.65 -3.81) (xy 0.254 -3.81) (xy 0.254 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -1.524) (xy -1.142 -1.524) (xy -1.65 -0.635) (xy -2.158 -1.524)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -0.635) (xy -1.142 -0.635) (xy -1.142 -0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -2.286) (xy -1.142 -2.286) (xy -1.65 -3.175) (xy -2.158 -2.286)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -3.175) (xy -1.142 -3.175) (xy -1.142 -2.921)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "SiA462DJ"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -92478,7 +93324,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "12A Id, 30V Vds, N-Channel MOSFET, Rds 18mΩ PowerPAK, SC70-6"
+		(property "Description" "N-Channel MOSFET, 30V Vds, 12A Id (Tc=25°C, package limit), 12A Id (Ta=25°C, 5s, package limit), 18mOhm Rds(on) max at Vgs=10V and Id=9A, PowerPAK SC70-6L"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92489,7 +93335,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "NMOS NFET Vishay"
+		(property "ki_keywords" "N-Channel MOSFET NMOS NFET Vishay PowerPAK SC70-6L"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92500,7 +93346,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*PowerPAK*SC70*Single*"
+		(property "ki_fp_filters" "Vishay?PowerPAK?SC70-6L?Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92678,7 +93524,7 @@
 				)
 			)
 		)
-		(symbol "SiA462DJ_1_1"
+		(symbol "SiA462DJ_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -92697,7 +93543,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
 				(name "G"
@@ -92731,6 +93577,116 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "SiA462DJ_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.54) (xy 0.508 -2.54) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.841 0.381) (xy 1.333 0) (xy 1.841 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -92785,7 +93741,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "60A Id, 125V Vds N-Channel MOSFET, 9.6mOhm Ron, 19.4 nC Qg(typ), PowerPAK-8"
+		(property "Description" "N-Channel MOSFET, 125V Vds, 60A Id (Tc=25°C, package limit), 16.4A Id (Ta=25°C, 10s), 11.5mOhm Rds(on) max at Vgs=10V and Id=20A, PowerPAK SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92796,7 +93752,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "NMOS NFET Vishay"
+		(property "ki_keywords" "N-Channel MOSFET NMOS NFET avalanche Vishay PowerPAK SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92807,7 +93763,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "PowerPAK*SO*Single*"
+		(property "ki_fp_filters" "PowerPAK?SO-8?Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92821,6 +93777,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "SiS415DNT"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -92876,7 +93833,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-35A Id, -20V Vds, P-Channel MOSFET, PowerPAK 1212-8 Single"
+		(property "Description" "P-Channel MOSFET, -20V Vds, -35A Id (Tc=25°C, package limit), -22.6A Id (Ta=25°C, 10s), 4mOhm Rds(on) max at Vgs=-10V and Id=-20A, PowerPAK 1212-8, thin 0.8mm max"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92887,7 +93844,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "P-Channel MOSFET"
+		(property "ki_keywords" "P-Channel MOSFET PMOS PFET avalanche Vishay PowerPAK 1212-8 thin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92898,7 +93855,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*PowerPAK*1212*Single*"
+		(property "ki_fp_filters" "Vishay?PowerPAK?1212-8?Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93076,7 +94033,7 @@
 				)
 			)
 		)
-		(symbol "SiS415DNT_1_1"
+		(symbol "SiS415DNT_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -93133,7 +94090,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
 				(name "G"
@@ -93167,6 +94124,116 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "SiS415DNT_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.54) (xy 0.508 -2.54) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.333 0.381) (xy 1.841 0) (xy 1.333 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.302 -0.508) (xy 2.794 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.81 -0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -93221,7 +94288,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-35A Id, -40V Vds, P-Channel MOSFET, PowerPAK 1212-8 Single"
+		(property "Description" "P-Channel MOSFET, -40V Vds, -35A Id (Tc=25°C, package limit), -13.3A Id (Ta=25°C, 10s), 11.7mOhm Rds(on) max at Vgs=-10V and Id=-15A, PowerPAK 1212-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93232,7 +94299,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "P-Channel MOSFET"
+		(property "ki_keywords" "P-Channel MOSFET PMOS PFET avalanche Vishay PowerPAK 1212-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93243,7 +94310,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*PowerPAK*1212*Single*"
+		(property "ki_fp_filters" "Vishay?PowerPAK?1212-8?Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93257,6 +94324,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "SiS454DN"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -93312,7 +94380,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "35A Id, 20V Vds, N-Channel MOSFET, PowerPAK 1212-8 Single"
+		(property "Description" "N-Channel MOSFET, 20V Vds, 35A Id (Tc=25°C, package limit), 25A Id (Ta=25°C, 10s), 3.7mOhm Rds(on) max at Vgs=10V and Id=20A, PowerPAK 1212-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93323,7 +94391,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "N-Channel MOSFET NMOS NFET avalanche Vishay PowerPAK 1212-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93334,7 +94402,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*PowerPAK*1212*Single*"
+		(property "ki_fp_filters" "Vishay?PowerPAK?1212-8?Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93512,7 +94580,7 @@
 				)
 			)
 		)
-		(symbol "SiS454DN_1_1"
+		(symbol "SiS454DN_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -93606,6 +94674,116 @@
 				)
 			)
 		)
+		(symbol "SiS454DN_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.54) (xy 0.508 -2.54) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.841 0.381) (xy 1.333 0) (xy 1.841 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "SiSS27DN"
@@ -93645,7 +94823,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/62847/siss27dn.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/62847/siss27dn.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93657,7 +94835,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-50A Id, -30V Vds, P-Channel MOSFET, PowerPAK 1212-8 Single"
+		(property "Description" "P-Channel MOSFET, -30V Vds, -50A Id (Tc=25°C, package limit), -23A Id (Ta=25°C, 10s), 5.6mOhm Rds(on) max at Vgs=-10V and Id=-15A, PowerPAK 1212-8S"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93668,7 +94846,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "P-Channel MOSFET"
+		(property "ki_keywords" "P-Channel MOSFET PMOS PFET avalanche Vishay PowerPAK 1212-8S"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93679,7 +94857,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*PowerPAK*1212*Single*"
+		(property "ki_fp_filters" "Vishay?PowerPAK?1212-8?Single"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -272,19 +272,13 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
     ) {
         return cypress::fx2lp_stacks(name);
     }
+    if let Some(pads) = discrete_transistors::connected_pads(name, unit) {
+        return pads;
+    }
     match name {
         "W5100" | "W5500" | "W5100S-L" | "W5100S-Q" | "W6100-L" | "W6100-Q" => {
             return ethernet::wiznet::connected_pads(name);
         }
-        _ if discrete_transistors::has_dual_drains(name) => {
-            return if unit == 1 {
-                &[&["7", "8"]]
-            } else {
-                &[&["5", "6"]]
-            };
-        }
-        _ if discrete_transistors::is_powerpak(name) => return &[&["2", "3", "4"]],
-        _ if discrete_transistors::is_avalanche(name) => return &[&["1", "2", "3"]],
         "320S14-U" => return &[&["4", "11"]],
         "EA_DOGL128X-6" | "EA_DOGM128X-6" => return &[&["26", "33"]],
         "OLED-128O064D" => return &[&["1", "30"]],

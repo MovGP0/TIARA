@@ -131,7 +131,7 @@ pub(super) fn check(component: &Component, name: &str) {
 
 // The outside vertical leg crosses the body diode. Each rail must
 // meet a broken channel segment and the inner end of its respective pin.
-fn check_rails(component: &Component, name: &str, unit: u16) {
+pub(super) fn check_rails(component: &Component, name: &str, unit: u16) {
     let lines = super::iec_unit_lines(component, unit);
     let inner = |role| {
         let pin = super::unit_pin(component, name, role, unit);

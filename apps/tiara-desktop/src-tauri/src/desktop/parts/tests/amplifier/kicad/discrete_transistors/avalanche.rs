@@ -63,7 +63,11 @@ pub(in super::super) fn is_avalanche(name: &str) -> bool {
 // The hook on the drain side distinguishes the avalanche diode from the
 // plain cathode bar on the other MOSFETs.
 pub(super) fn valid_hook(name: &str, unit: u16, end: Point, rest: &[Point]) -> bool {
-    if is_avalanche(name) || super::directfet::contains(name) || super::so8::avalanche(name, unit) {
+    if is_avalanche(name)
+        || super::directfet::contains(name)
+        || super::vishay::avalanche(name)
+        || super::so8::avalanche(name, unit)
+    {
         matches!(rest, [hook] if hook[0] == end[0] && hook[1].signum() == end[1].signum() && hook[1].abs() < end[1].abs())
     } else {
         rest.is_empty()
@@ -365,11 +369,35 @@ pub(super) fn check_arrow_clearance(lines: &[&[Point]], tip: Point, name: &str) 
             _ => None,
         })
         .unwrap_or_else(|| panic!("{name} substrate tie"));
-    assert!(tip[0] - channel > 203_200, "{name} arrow touches channel");
     assert!(
         lines.iter().any(|line| {
-            matches!(**line, [a, point, b] if point == tip && tie - a[0].max(b[0]) > 203_200)
+            matches!(**line, [a, point, b] if point == tip
+                && arrow_clears_rails([a[0], tip[0], b[0]], channel, tie))
         }),
-        "{name} arrow touches source tie"
+        "{name} arrow touches channel or source tie"
     );
+}
+
+fn arrow_clears_rails(xs: [i32; 3], channel: i32, tie: i32) -> bool {
+    xs.into_iter()
+        .all(|x| x - channel > 203_200 && tie - x > 203_200)
+}
+
+#[test]
+fn either_end_of_the_arrow_must_clear_both_rails() {
+    let channel = 1_016_000;
+    let tie = 2_159_000;
+    for xs in [
+        [1_841_000, 1_333_000, 1_841_000],
+        [1_333_000, 1_841_000, 1_333_000],
+    ] {
+        assert!(arrow_clears_rails(xs, channel, tie));
+        for index in 0..3 {
+            for edge in [channel + 203_200, tie - 203_200] {
+                let mut touching = xs;
+                touching[index] = edge;
+                assert!(!arrow_clears_rails(touching, channel, tie));
+            }
+        }
+    }
 }

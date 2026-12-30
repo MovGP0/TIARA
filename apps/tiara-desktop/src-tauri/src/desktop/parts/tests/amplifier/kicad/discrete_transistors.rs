@@ -9,6 +9,24 @@ mod networks;
 mod powerpak;
 mod so8;
 mod special;
+mod vishay;
+
+pub(super) fn connected_pads(name: &str, unit: u16) -> Option<&'static [&'static [&'static str]]> {
+    if has_dual_drains(name) {
+        return Some(if unit == 1 {
+            &[&["7", "8"]]
+        } else {
+            &[&["5", "6"]]
+        });
+    }
+    if is_powerpak(name) || name == "SQJQ131EL" {
+        return Some(&[&["2", "3", "4"]]);
+    }
+    if is_avalanche(name) || vishay::stacked_sources(name) {
+        return Some(&[&["1", "2", "3"]]);
+    }
+    None
+}
 
 use tiara_parts::{
     Component, Terminal,
@@ -82,7 +100,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 394)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 408)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -174,6 +192,7 @@ fn check(component: &Component, name: &str) {
         "BCP56" | "PZT3904" => ("Q_NPN", "BCEC"),
         "BC557" => ("Q_PNP", "CBE"),
         _ if directfet::contains(name) => return directfet::check(component, name),
+        _ if vishay::contains(name) => return vishay::check(component, name),
         _ if is_powerpak(name) => ("Q_NMOS", "GSSSD"),
         _ if is_avalanche(name) => ("Q_NMOS", "SSSGD"),
         _ if is_dual_fet(name) => return dual_fet::check(component, name),
@@ -322,7 +341,7 @@ fn check_mosfet(component: &Component, name: &str, unit: u16, polarity: i32) {
 
     check_gate_and_source(component, name, unit, &lines);
     check_enhancement_channel(&lines, tip[0], name);
-    if is_avalanche(name) || directfet::contains(name) {
+    if is_avalanche(name) || directfet::contains(name) || vishay::contains(name) {
         avalanche::check_arrow_clearance(&lines, tip, name);
     }
 
@@ -330,7 +349,11 @@ fn check_mosfet(component: &Component, name: &str, unit: u16, polarity: i32) {
     let diodes: Vec<_> = lines
         .iter()
         .filter_map(|line| match *line {
-            [start, corner, apex, end] if start == end && start[1] == corner[1] => {
+            [start, corner, apex, end]
+                if start == end
+                    && start[1] == corner[1]
+                    && (!vishay::clamped(name) || apex[0] > tip[0]) =>
+            {
                 Some((*apex, (apex[1] - start[1]).signum()))
             }
             _ => None,
@@ -388,8 +411,10 @@ fn check_gate_and_source(component: &Component, name: &str, unit: u16, lines: &[
         [p.position_nm[0] + p.length_nm, p.position_nm[1]]
     };
     assert!(
-        lines.iter().any(|line| if lfpak33::contains(name) || is_powerpak(name) || directfet::contains(name) {
-            lfpak33::valid_gate(line, start("G"), inner)
+        lines.iter().any(|line| if lfpak33::contains(name) || is_powerpak(name) || directfet::contains(name) || vishay::contains(name) {
+            // SiA453EDJ leaves room below its gate for the ESD clamp return.
+            let gate_y = if vishay::clamped(name) { -2_032_000 } else { inner };
+            lfpak33::valid_gate(line, start("G"), gate_y)
         } else {
             matches!(**line, [lead, _, bend, gate]
                 if lead == start("G") && bend[1] == inner &&

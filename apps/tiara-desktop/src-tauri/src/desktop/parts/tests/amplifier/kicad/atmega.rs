@@ -5,12 +5,13 @@ mod lcd;
 mod m1_and_mega0;
 mod usb;
 mod xmega;
+mod xmega_be;
 
 const LIB: &str = "MCU_Microchip_ATmega";
 
 pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
     if let Some(part) = name.strip_prefix("ATxmega") {
-        return xmega::bonds(part);
+        return xmega_be::bonds(part).or_else(|| xmega::bonds(part));
     }
     let (model, suffix) = name.strip_prefix("ATmega")?.split_once('-')?;
     let package = suffix.trim_start_matches(|c: char| c.is_ascii_digit());
@@ -80,12 +81,16 @@ pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
 
 #[test]
 fn atmega_parts_keep_package_specific_power_and_port_wiring() -> Result<(), String> {
-    super::check_libraries([(LIB, 378)], check)
+    super::check_libraries([(LIB, 396)], check)
 }
 
 fn check(component: &Component, name: &str, style: u16) {
     if name.starts_with("ATxmega") {
-        xmega::check(component, name, style);
+        if xmega_be::supports(name) {
+            xmega_be::check(component, name, style);
+        } else {
+            xmega::check(component, name, style);
+        }
         return;
     }
     let family = name
@@ -120,6 +125,10 @@ fn check(component: &Component, name: &str, style: u16) {
         check_classic(component, name, model, style);
         return;
     }
+    check_48_through_328(component, name, style);
+}
+
+fn check_48_through_328(component: &Component, name: &str, style: u16) {
     let pins: Vec<_> = component.pins.iter().filter(|p| p.style == style).collect();
     let pin = |pad: &str| {
         pins.iter()

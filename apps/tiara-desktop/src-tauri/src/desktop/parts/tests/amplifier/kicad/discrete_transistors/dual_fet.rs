@@ -1,7 +1,8 @@
 use super::{Component, Geometry, check_mosfet};
 
 pub(in super::super) fn is_dual_fet(name: &str) -> bool {
-    super::directfet::dual(name)
+    super::independent_pairs::contains(name)
+        || super::directfet::dual(name)
         || super::is_so8_pair(name)
         || name.starts_with("Q_Dual_NMOS_")
         || name.starts_with("Q_Dual_PMOS_")

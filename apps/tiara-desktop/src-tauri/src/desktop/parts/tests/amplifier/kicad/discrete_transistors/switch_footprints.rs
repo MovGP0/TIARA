@@ -1,0 +1,144 @@
+use super::super::{Asset, Path, files};
+use super::powerpak::close;
+use tiara_parts::Pad;
+
+const TSOT: &str = "ONSemi_TSOT-23-6_419BL_2.95x1.5mm_P0.95mm";
+const FULL_PAK: &str = "Infineon_TO-220F-5_117P_StaggerEven_Vertical";
+
+// The loaded pads and the raw text with its whitespace collapsed.
+fn load(name: &str) -> Result<(Vec<Pad>, String), String> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad/TIARA.pretty")
+        .join(format!("{name}.kicad_mod"));
+    let items = files::load(&path, None)?;
+    let Asset::Footprint(model) = &items.first().ok_or("missing footprint")?.asset else {
+        return Err(format!("{name} is not a footprint"));
+    };
+    let text = std::fs::read_to_string(&path).map_err(|error| format!("{name}: {error}"))?;
+    let compact = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    Ok((model.pads.clone(), compact))
+}
+
+fn find<'a>(pads: &'a [Pad], number: &str) -> Result<&'a Pad, String> {
+    pads.iter()
+        .find(|pad| pad.number == number)
+        .ok_or_else(|| format!("missing pad {number}"))
+}
+
+// Checks the copper outline, which must be the same on every copper layer.
+fn check_copper(pad: &Pad, shape: &str, position: [f64; 2], size: [f64; 2]) {
+    let number = &pad.number;
+    assert_eq!(pad.shape, shape, "pad {number} shape");
+    assert!(close(pad.position_mm, position), "pad {number} position");
+    assert!(close(pad.size_mm, size), "pad {number} size");
+    assert!(
+        pad.angle.abs() < 1e-6 && close(pad.offset_mm, [0.0; 2]),
+        "pad {number} orientation or offset"
+    );
+    assert!(
+        !pad.has_shape_overrides && pad.copper_faces.is_empty(),
+        "pad {number} has other copper"
+    );
+}
+
+// Every pad has exactly these layers, and nothing else uses copper, mask or
+// paste. The footprint's own layer entry is the one further use of copper.
+fn check_layers(text: &str, pads: usize, layers: &str, paste: usize) {
+    let entry = format!("(layers {layers})");
+    for (needle, expected) in [
+        ("(pad ", pads),
+        (entry.as_str(), pads),
+        (".Cu\"", pads + 1),
+        (".Mask\"", pads),
+        (".Paste\"", paste),
+        // Mask and paste margins come from the board, not from overrides.
+        ("(solder_", 0),
+    ] {
+        assert_eq!(text.matches(needle).count(), expected, "{needle} uses");
+    }
+}
+
+// Whether a graphic starting with this geometry is on the given layer.
+fn has_graphic(text: &str, geometry: &str, layer: &str) -> bool {
+    let layer = format!("(layer \"{layer}\")");
+    text.split("(fp_")
+        .skip(1)
+        .any(|graphic| graphic.starts_with(geometry) && graphic.contains(&layer))
+}
+
+fn check_courtyard(text: &str, geometry: &str) {
+    assert_eq!(text.matches(".CrtYd\"").count(), 1, "courtyard count");
+    assert!(has_graphic(text, geometry, "F.CrtYd"), "courtyard size");
+}
+
+#[test]
+fn tsot_419bl_keeps_its_land_pattern() -> Result<(), String> {
+    let (pads, text) = load(TSOT)?;
+    assert_eq!(pads.len(), 6);
+    // Counter-clockwise from the upper left; Y grows downwards.
+    for (number, position) in [
+        ("1", [-1.3, -0.95]),
+        ("2", [-1.3, 0.0]),
+        ("3", [-1.3, 0.95]),
+        ("4", [1.3, 0.95]),
+        ("5", [1.3, 0.0]),
+        ("6", [1.3, -0.95]),
+    ] {
+        let pad = find(&pads, number)?;
+        check_copper(pad, "rect", position, [1.0, 0.7]);
+        assert_eq!(pad.kind, "smd", "pad {number} kind");
+        assert!(pad.drill_mm.is_none(), "pad {number} drill");
+    }
+    check_layers(&text, 6, r#""F.Cu" "F.Mask" "F.Paste""#, 6);
+    check_courtyard(&text, "rect (start -2.05 -2.15) (end 2.05 1.85)");
+    Ok(())
+}
+
+#[test]
+fn full_pak_117p_keeps_its_staggered_holes() -> Result<(), String> {
+    let (pads, text) = load(FULL_PAK)?;
+    assert_eq!(pads.len(), 5);
+    // Even pins are 2.055 mm in front of the odd row.
+    for (number, shape, position) in [
+        ("1", "roundrect", [0.0, 0.0]),
+        ("2", "circle", [1.7, 2.055]),
+        ("3", "circle", [3.4, 0.0]),
+        ("4", "circle", [5.1, 2.055]),
+        ("5", "circle", [6.8, 0.0]),
+    ] {
+        let pad = find(&pads, number)?;
+        check_copper(pad, shape, position, [2.1; 2]);
+        assert_eq!(pad.kind, "thru_hole", "pad {number} kind");
+        assert!(
+            pad.drill_mm.is_some_and(|drill| close(drill, [1.6; 2])),
+            "pad {number} drill"
+        );
+    }
+    // The corner ratio of 0.45 applies to the 2.1 mm side.
+    let radius = find(&pads, "1")?
+        .corner_radius_mm
+        .ok_or("pad 1 has no corner radius")?;
+    assert!(0.45f64.mul_add(-2.1, radius).abs() < 1e-6, "pad 1 corners");
+
+    // Through-hole pads open the mask on both sides and take no paste.
+    check_layers(&text, 5, r#""*.Cu" "*.Mask""#, 0);
+    check_courtyard(&text, "rect (start -2.5 -4.95) (end 9.3 3.4)");
+    Ok(())
+}
+
+#[test]
+fn full_pak_117p_keeps_its_rear_face_and_step() -> Result<(), String> {
+    let (_, text) = load(FULL_PAK)?;
+    // The mounting face is 4.225 mm behind the odd pins, away from the even
+    // pins, and the 4.70 mm deep body ends 0.475 mm in front of them.
+    let body = "poly (pts (xy -1.665 -4.225) (xy 8.465 -4.225) \
+                (xy 8.465 0.475) (xy -0.665 0.475) (xy -1.665 -0.525) )";
+    assert!(has_graphic(&text, body, "F.Fab"), "body outline");
+    // The step is 2.70 mm in front of the mounting face, across the body.
+    let step = "line (start -1.665 -1.525) (end 8.465 -1.525)";
+    assert!(has_graphic(&text, step, "F.Fab"), "body step");
+    // The silkscreen marks the mounting face 0.12 mm outside the body.
+    let rear = "line (start -1.785 -4.345) (end 8.585 -4.345)";
+    assert!(has_graphic(&text, rear, "F.SilkS"), "rear silkscreen");
+    Ok(())
+}

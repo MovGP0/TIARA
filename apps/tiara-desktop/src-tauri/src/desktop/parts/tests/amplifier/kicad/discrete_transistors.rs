@@ -9,6 +9,7 @@ mod dual_cool;
 mod dual_fet;
 mod dualgate;
 mod egan;
+mod independent_pairs;
 mod jfet;
 mod jfet_packages;
 mod kelvin;
@@ -22,6 +23,7 @@ mod onsemi_488aa;
 mod power_mosfets;
 mod power_packages;
 mod powerpak;
+mod shared_fets;
 mod silicon_carbide;
 mod silicon_carbide_pads;
 mod small_pmos;
@@ -30,9 +32,18 @@ mod small_switches;
 mod so8;
 mod special;
 mod stacked_mosfets;
+mod switch_footprints;
+mod switch_ratings;
+mod switches;
 mod vishay;
 
 pub(super) fn connected_pads(name: &str, unit: u16) -> Option<&'static [&'static [&'static str]]> {
+    if name == "DMG9926UDM" {
+        return Some(&[&["2", "5"]]);
+    }
+    if name == "FDC6330L" {
+        return Some(&[&["2", "3"]]);
+    }
     if has_dual_drains(name) {
         return Some(if unit == 1 {
             &[&["7", "8"]]
@@ -136,7 +147,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 583)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 595)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -246,6 +257,9 @@ fn check(component: &Component, name: &str) {
         _ if vishay::contains(name) => return vishay::check(component, name),
         _ if is_powerpak(name) => ("Q_NMOS", "GSSSD"),
         _ if is_avalanche(name) => ("Q_NMOS", "SSSGD"),
+        _ if independent_pairs::contains(name) => return independent_pairs::check(component, name),
+        _ if shared_fets::contains(name) => return shared_fets::check(component, name),
+        _ if switches::contains(name) => return switches::check(component, name),
         _ if is_dual_fet(name) => return dual_fet::check(component, name),
         "DMP3099L" => ("Q_PMOS", "GSD"),
         "BC547" => ("Q_NPN", "CBE"),

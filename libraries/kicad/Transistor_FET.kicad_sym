@@ -43218,7 +43218,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN6075S.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN6075S.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43230,7 +43230,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "2.5A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 60V VDS, 2.5A ID (Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu), 85mOhm max RDS(on) at VGS=10V and ID=3.2A, ±20V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43241,7 +43241,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43385,7 +43385,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN6140L.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN6140L.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43397,7 +43397,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "2.3A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 60V VDS, 2.3A ID (Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu), 140mOhm max RDS(on) at VGS=10V and ID=1.8A, ±20V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43408,7 +43408,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44309,7 +44309,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN67D7L.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN67D7L.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44321,7 +44321,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.21A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 60V VDS, 0.21A ID (Ta=25°C, VGS=10V, 1in² board, high coverage 2oz Cu), 5Ohm max RDS(on) at VGS=10V and ID=0.5A, ±40V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44332,7 +44332,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44393,7 +44393,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN67D8L.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN67D8L.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44405,7 +44405,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.21A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 60V VDS, 0.23A ID (Ta=25°C, VGS=10V, 1in² board, high coverage 2oz Cu), 5Ohm max RDS(on) at VGS=10V and ID=0.5A, ±30V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44416,7 +44416,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -45094,7 +45094,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-3.8A Id, -30V Vds, P-Channel MOSFET, SOT-23"
+		(property "Description" "P-Channel MOSFET, -30V VDS, -3.8A ID (Ta=25°C, VGS=-10V, t≤5s, 0.5in² pads, 2oz Cu), 65mOhm max RDS(on) at VGS=-10V and ID=-3.8A, ±20V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -45105,7 +45105,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "P-Channel MOSFET"
+		(property "ki_keywords" "Diodes P-Channel PMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77964,7 +77964,16 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRF840A"
-		(extends "Q_NMOS_GDS")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -77987,7 +77996,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
+		(property "Footprint" "TIARA:Vishay_TO-220AB_92506_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78012,7 +78021,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "N-Channel MOSFET, 8A Id, 500V Vds, 850mΩ Rds, TO-220"
+		(property "Description" "N-Channel MOSFET, 500V VDS, 8A ID (Tc=25°C, VGS=10V), 850mOhm max RDS(on) at VGS=10V and ID=4.8A, ±30V VGS, avalanche rated, TO-220AB"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78023,7 +78032,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Vishay Siliconix avalanche-rated"
+		(property "ki_keywords" "Vishay Siliconix N-Channel NMOS MOSFET TO-220AB enhancement avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78034,7 +78043,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "ki_fp_filters" "Vishay_TO-220AB_92506_Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -78042,6 +78051,375 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "IRF840A_0_1"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.508) (xy 0.762 -0.508)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.27) (xy 0.762 -2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "IRF840A_1_0"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IRF840A_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -83189,7 +83567,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5.3A Id, 30V Vds, 27mOhm Rds, N-Channel HEXFET Power MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 30V VDS, 5.3A ID (Ta=25°C, VGS=10V), 27mOhm max RDS(on) at VGS=10V and ID=5.2A, ±20V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83200,7 +83578,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel HEXFET MOSFET Logic-Level"
+		(property "ki_keywords" "Infineon International Rectifier HEXFET Micro3 N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83273,7 +83651,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1.2A Id, 60V Vds, 480mOhm Rds, N-Channel HEXFET Power MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 60V VDS, 1.2A ID (Ta=25°C, VGS=10V), 480mOhm max RDS(on) at VGS=10V and ID=1.2A, ±16V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83284,7 +83662,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel HEXFET MOSFET"
+		(property "ki_keywords" "Infineon International Rectifier HEXFET Micro3 N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83441,7 +83819,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "6.3A Id, 20V Vds, 21mOhm Rds, N-Channel StrongIRFET Power MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 20V VDS, 6.3A ID (Ta=25°C, VGS=10V), 21mOhm max RDS(on) at VGS=4.5V and ID=6.3A, ±12V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83452,7 +83830,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel StrongIRFET MOSFET Load switch"
+		(property "ki_keywords" "Infineon International Rectifier HEXFET Micro3 N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85123,7 +85501,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.5A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 60V VDS, 0.2A ID (Ta=25°C, 1x0.75in FR-4, recommended pads), 5Ohm max RDS(on) at VGS=10V and ID=0.2A, ±20V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85134,7 +85512,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103782,7 +104160,16 @@
 		(embedded_fonts no)
 	)
 	(symbol "SP2002KNC"
-		(extends "Q_NMOS_GSD")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -103827,7 +104214,7 @@
 				)
 			)
 		)
-		(property "Description" "0.75A Id, 20Vds, 250mOhm@4.5V Rdson N-Channel MOSFET, DFN1006-3L"
+		(property "Description" "N-Channel MOSFET, 20V VDS, 0.75A ID (Ta=25°C), 380mOhm max RDS(on) at VGS=4.5V and ID=0.5A, ±12V VGS, gate ESD protection, DFN1006-3L"
 			(at 0 -16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103838,7 +104225,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "transistor NMOS N-MOS N-MOSFET"
+		(property "ki_keywords" "Siliup N-Channel NMOS MOSFET DFN1006-3L enhancement ESD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103857,6 +104244,481 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "SP2002KNC_0_1"
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 0.508 -2.54) (xy 0.508 -3.175) (xy -2.286 -3.175) (xy -2.286 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -2.286 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 -1.397) (xy -2.667 -1.27) (xy -1.905 -1.27) (xy -1.778 -1.143)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.286 -1.27) (xy -2.667 -0.635) (xy -1.905 -0.635) (xy -2.286 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.508) (xy 0.762 -0.508)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.27) (xy 0.762 -2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.286 -2.032) (xy -1.905 -2.667) (xy -2.667 -2.667) (xy -2.286 -2.032)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.778 -1.905) (xy -1.905 -2.032) (xy -2.667 -2.032) (xy -2.794 -2.159)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 -2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.921 0.381) (xy 3.683 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "SP2002KNC_1_0"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SP2002KNC_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.032) (xy 0.508 -2.032) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.841 0.381) (xy 1.333 0) (xy 1.841 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.65 0) (xy -1.65 -3.81) (xy 0.254 -3.81) (xy 0.254 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -0.635) (xy -1.142 -0.635) (xy -1.65 -1.524) (xy -2.158 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -1.524) (xy -1.142 -1.524) (xy -1.142 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -3.175) (xy -1.142 -3.175) (xy -1.65 -2.286) (xy -2.158 -3.175)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -2.286) (xy -1.142 -2.286) (xy -1.142 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -109283,7 +110145,16 @@
 		(embedded_fonts no)
 	)
 	(symbol "Si1308EDL"
-		(extends "Q_NMOS_GSD")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -109306,7 +110177,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-323_SC-70"
+		(property "Footprint" "TIARA:Vishay_SC-70-3_AN826"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109331,7 +110202,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "30V Vds, 1.4A Id, N-Channel MOSFET, SC-70"
+		(property "Description" "N-Channel MOSFET, 30V VDS, 1.4A ID (Tc=25°C), 132mOhm max RDS(on) at VGS=10V and ID=1.4A, ±12V VGS, gate ESD protection, SC-70"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109342,7 +110213,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Vishay Siliconix N-Channel NMOS MOSFET SC-70 enhancement ESD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109353,7 +110224,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?323*"
+		(property "ki_fp_filters" "Vishay_SC-70-3_AN826"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109361,6 +110232,481 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Si1308EDL_0_1"
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 0.508 -2.54) (xy 0.508 -3.175) (xy -2.286 -3.175) (xy -2.286 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -2.286 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 -0.508) (xy -2.667 -0.635) (xy -1.905 -0.635) (xy -1.778 -0.762)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.286 -0.635) (xy -2.667 -1.27) (xy -1.905 -1.27) (xy -2.286 -0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.508) (xy 0.762 -0.508)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.27) (xy 0.762 -2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.286 -2.667) (xy -1.905 -2.032) (xy -2.667 -2.032) (xy -2.286 -2.667)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.778 -2.794) (xy -1.905 -2.667) (xy -2.667 -2.667) (xy -2.794 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 -2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.921 0.381) (xy 3.683 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Si1308EDL_1_0"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Si1308EDL_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.032) (xy 0.508 -2.032) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.841 0.381) (xy 1.333 0) (xy 1.841 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.65 0) (xy -1.65 -3.81) (xy 0.254 -3.81) (xy 0.254 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -1.524) (xy -1.142 -1.524) (xy -1.65 -0.635) (xy -2.158 -1.524)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -0.635) (xy -1.142 -0.635) (xy -1.142 -0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -2.286) (xy -1.142 -2.286) (xy -1.65 -3.175) (xy -2.158 -2.286)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -3.175) (xy -1.142 -3.175) (xy -1.142 -2.921)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -115551,7 +116897,16 @@
 		(embedded_fonts no)
 	)
 	(symbol "T2N7002AK"
-		(extends "Q_NMOS_GSD")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -115587,7 +116942,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://toshiba.semicon-storage.com/info/docget.jsp?did=29712&prodName=T2N7002AK"
+		(property "Datasheet" "https://toshiba-semicon-storage.com/info/T2N7002AK_datasheet_en_20150401.pdf?did=29712&prodName=T2N7002AK"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -115599,7 +116954,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "60V Vds, 0.2A Id, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 60V VDS, 0.2A ID (Ta=25°C), 3.9Ohm max RDS(on) at VGS=10V and ID=0.1A, ±20V VGS, gate ESD protection, series gate resistor, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -115610,7 +116965,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Toshiba N-Channel NMOS MOSFET SOT-23 enhancement ESD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -115629,6 +116984,529 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "T2N7002AK_0_1"
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 0.508 -2.54) (xy 0.508 -3.175) (xy -2.286 -3.175) (xy -2.286 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -2.286 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 -1.397) (xy -2.667 -1.27) (xy -1.905 -1.27) (xy -1.778 -1.143)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.286 -1.27) (xy -2.667 -0.635) (xy -1.905 -0.635) (xy -2.286 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -0.8255 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.8255 0.254) (xy -0.0635 0.254) (xy -0.0635 -0.254) (xy -0.8255 -0.254) (xy -0.8255 0.254)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.0635 0) (xy 0.254 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.508) (xy 0.762 -0.508)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.27) (xy 0.762 -2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.286 -2.032) (xy -1.905 -2.667) (xy -2.667 -2.667) (xy -2.286 -2.032)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.778 -1.905) (xy -1.905 -2.032) (xy -2.667 -2.032) (xy -2.794 -2.159)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 -2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.921 0.381) (xy 3.683 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "T2N7002AK_1_0"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "T2N7002AK_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0.254) (xy -0.381 0.254) (xy -0.381 -0.254) (xy -1.27 -0.254) (xy -1.27 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.381 0) (xy 0 0) (xy 0 -2.032) (xy 0.508 -2.032) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.841 0.381) (xy 1.333 0) (xy 1.841 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.65 0) (xy -1.65 -3.81) (xy 0.254 -3.81) (xy 0.254 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -0.635) (xy -1.142 -0.635) (xy -1.65 -1.524) (xy -2.158 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -1.524) (xy -1.142 -1.524) (xy -1.142 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -3.175) (xy -1.142 -3.175) (xy -1.65 -2.286) (xy -2.158 -3.175)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -2.286) (xy -1.142 -2.286) (xy -1.142 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -116689,7 +118567,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "3.9A Id, 20V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 20V VDS, 3.2A ID (Ta=25°C), 65mOhm max RDS(on) at VGS=4.5V and ID=3.2A, ±8V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116700,7 +118578,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Taiwan Semiconductor N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

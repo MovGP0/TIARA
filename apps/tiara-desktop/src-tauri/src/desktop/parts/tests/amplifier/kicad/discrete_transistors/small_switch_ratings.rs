@@ -5,6 +5,21 @@ use std::collections::BTreeSet;
 // Package name in the metadata, footprint and footprint filter.
 type Package = (&'static str, &'static str, &'static str);
 
+const DFN_1006: Package = (
+    "DFN1006-3L",
+    "Package_DFN_QFN:Diodes_DFN1006-3",
+    "*DFN1006*",
+);
+const TO_220_AB: Package = (
+    "TO-220AB",
+    "TIARA:Vishay_TO-220AB_92506_Vertical",
+    "Vishay_TO-220AB_92506_Vertical",
+);
+const SC_70: Package = (
+    "SC-70",
+    "TIARA:Vishay_SC-70-3_AN826",
+    "Vishay_SC-70-3_AN826",
+);
 const TO_92: Package = ("TO-92", "Package_TO_SOT_THT:TO-92_Inline", "TO?92*");
 const TO_92_WIDE: Package = ("TO-92", "Package_TO_SOT_THT:TO-92_Inline_Wide", "TO?92*");
 const SOT_23: Package = ("SOT-23", "Package_TO_SOT_SMD:SOT-23", "SOT?23*");
@@ -47,6 +62,10 @@ type Part = (
 #[rustfmt::skip]
 const MAKERS: &[(&str, &[Part])] = &[
     ("Vishay Siliconix", &[
+        ("IRF840A", "https://www.vishay.com/docs/91065/91065.pdf",
+            TO_220_AB, "500V", ("8A", "Tc=25°C, VGS=10V"), ("850mOhm", "10V", "4.8A")),
+        ("Si1308EDL", "https://www.vishay.com/docs/63399/si1308edl.pdf",
+            SC_70, "30V", ("1.4A", "Tc=25°C"), ("132mOhm", "10V", "1.4A")),
         ("2N7000", "https://www.vishay.com/docs/70226/70226.pdf",
             TO_92, "60V", ("0.2A", TA25), ("5Ohm", "10V", "0.5A")),
         ("BS250", "https://datasheet.octopart.com/BS250-Vishay-datasheet-88570.pdf",
@@ -125,6 +144,18 @@ const MAKERS: &[(&str, &[Part])] = &[
             SOT_23, "60V", ("1.2A", ZETEX_HIGH), ("250mOhm", "10V", "1.8A")),
     ]),
     ("Diodes", &[
+        ("DMN6075S", "https://www.diodes.com/assets/Datasheets/DMN6075S.pdf",
+            SOT_23, "60V", ("2.5A", "Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu"), ("85mOhm", "10V", "3.2A")),
+        ("DMN6140L", "https://www.diodes.com/assets/Datasheets/DMN6140L.pdf",
+            SOT_23, "60V", ("2.3A", "Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu"), ("140mOhm", "10V", "1.8A")),
+        ("DMN67D7L", "https://www.diodes.com/assets/Datasheets/DMN67D7L.pdf",
+            SOT_23, "60V", ("0.21A", HIGH_COPPER), ("5Ohm", "10V", "0.5A")),
+        ("DMN67D8L", "https://www.diodes.com/assets/Datasheets/DMN67D8L.pdf",
+            SOT_23, "60V", ("0.23A", HIGH_COPPER), ("5Ohm", "10V", "0.5A")),
+        ("DMP3099L", "https://www.diodes.com/assets/Datasheets/DMP3099L.pdf",
+            SOT_23, "-30V", ("-3.8A", "Ta=25°C, VGS=-10V, t≤5s, 0.5in² pads, 2oz Cu"), ("65mOhm", "-10V", "-3.8A")),
+        ("MMBF170", "https://www.diodes.com/assets/Datasheets/ds30104.pdf",
+            SOT_23, "60V", ("0.2A", "Ta=25°C, 1x0.75in FR-4, recommended pads"), ("5Ohm", "10V", "0.2A")),
         ("DMG2302U", "https://www.diodes.com/assets/Datasheets/DMG2302U.pdf",
             SOT_23, "20V", ("4.2A", "Ta=25°C, minimum pads"), ("90mOhm", "4.5V", "3.6A")),
         ("DMG3402L", "https://www.diodes.com/assets/Datasheets/DMG3402L.pdf",
@@ -205,6 +236,26 @@ const MAKERS: &[(&str, &[Part])] = &[
     ("AOS Alpha Omega", &[
         ("AO3400A", "https://www.aosmd.com/pdfs/datasheet/AO3400A.pdf",
             SOT_23, "30V", ("5.7A", TA25), ("26.5mOhm", "10V", "5.7A")),
+    ]),
+    ("Infineon International Rectifier HEXFET Micro3", &[
+        ("IRLML0030", "https://www.infineon.com/dgdl/irlml0030pbf.pdf?fileId=5546d462533600a401535664773825df",
+            SOT_23, "30V", ("5.3A", "Ta=25°C, VGS=10V"), ("27mOhm", "10V", "5.2A")),
+        ("IRLML2060", "https://www.infineon.com/dgdl/irlml2060pbf.pdf?fileId=5546d462533600a401535664b7fb25ee",
+            SOT_23, "60V", ("1.2A", "Ta=25°C, VGS=10V"), ("480mOhm", "10V", "1.2A")),
+        ("IRLML6244", "https://www.infineon.com/dgdl/Infineon-IRLML6244-DataSheet-v01_01-EN.pdf?fileId=5546d462533600a4015356686fed261f",
+            SOT_23, "20V", ("6.3A", "Ta=25°C, VGS=10V"), ("21mOhm", "4.5V", "6.3A")),
+    ]),
+    ("Siliup", &[
+        ("SP2002KNC", "https://www.siliup.com/upload/pdf/202310/SP2002KNC.pdf",
+            DFN_1006, "20V", ("0.75A", TA25), ("380mOhm", "4.5V", "0.5A")),
+    ]),
+    ("Toshiba", &[
+        ("T2N7002AK", "https://toshiba-semicon-storage.com/info/T2N7002AK_datasheet_en_20150401.pdf?did=29712&prodName=T2N7002AK",
+            SOT_23, "60V", ("0.2A", TA25), ("3.9Ohm", "10V", "0.1A")),
+    ]),
+    ("Taiwan Semiconductor", &[
+        ("TSM2302CX", "https://services.taiwansemi.com/storage/resources/datasheet/TSM2302CX_F2406.pdf",
+            SOT_23, "20V", ("3.2A", TA25), ("65mOhm", "4.5V", "3.2A")),
     ]),
     ("Texas Instruments", &[
         ("CSD13380F3", "https://www.ti.com/lit/ds/symlink/csd13380f3.pdf",
@@ -288,6 +339,8 @@ fn check_description(component: &Component, part: &Part) {
     let single = single_protection(name);
     for (fact, expected) in [
         (", gate ESD protection, ", clamped(name)),
+        (", series gate resistor, ", name == "T2N7002AK"),
+        (", avalanche rated, ", name == "IRF840A"),
         (
             ", gate protection diode and 16Ohm typ gate resistor, ",
             single,
@@ -394,7 +447,7 @@ fn small_switches_keep_package_ratings_and_protection() -> Result<(), String> {
             check_keywords(component, name, maker, case);
         }
     }
-    assert_eq!(names.len(), 73);
+    assert_eq!(names.len(), 87);
     let listed = items.iter().filter(|item| contains(&item.name)).count();
     assert_eq!(listed, names.len(), "each part appears once in the library");
     Ok(())

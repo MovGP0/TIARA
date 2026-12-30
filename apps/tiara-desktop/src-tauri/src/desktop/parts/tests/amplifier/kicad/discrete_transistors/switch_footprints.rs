@@ -180,3 +180,90 @@ fn zetex_sot23_keeps_its_minimum_pads() -> Result<(), String> {
     check_courtyard(&text, "rect (start -1.8 -1.8) (end 1.8 1.8)");
     Ok(())
 }
+
+#[test]
+fn sc70_an826_keeps_its_minimum_pads() -> Result<(), String> {
+    let (pads, text) = load("Vishay_SC-70-3_AN826")?;
+    assert_eq!(pads.len(), 3);
+    // Pins 1 and 2 are on the left, pin 3 is centred on the right.
+    for (number, position) in [
+        ("1", [-0.8965, -0.622]),
+        ("2", [-0.8965, 0.622]),
+        ("3", [0.8965, 0.0]),
+    ] {
+        let pad = find(&pads, number)?;
+        check_copper(pad, "rect", position, [0.65, 0.56]);
+        assert_eq!(pad.kind, "smd", "pad {number} kind");
+        assert!(pad.drill_mm.is_none(), "pad {number} drill");
+    }
+
+    // Column spacing in X and lead pitch in Y, then the copper gaps left
+    // between the equally sized pads.
+    let first = find(&pads, "1")?;
+    let columns = find(&pads, "3")?.position_mm[0] - first.position_mm[0];
+    let pitch = find(&pads, "2")?.position_mm[1] - first.position_mm[1];
+    assert!(close([columns, pitch], [1.793, 1.244]), "pad pitch");
+    let gaps = [columns - first.size_mm[0], pitch - first.size_mm[1]];
+    assert!(close(gaps, [1.143, 0.684]), "pad gaps");
+
+    check_layers(&text, 3, r#""F.Cu" "F.Mask" "F.Paste""#, 3);
+    check_courtyard(&text, "rect (start -1.48 -1.35) (end 1.48 1.35)");
+    // The silkscreen triangle points down at pad 1 from above it.
+    let marker = "poly (pts (xy -1.15 -1.11) (xy -1.29 -1.28) (xy -1.01 -1.28) )";
+    assert!(has_graphic(&text, marker, "F.SilkS"), "pin 1 marker");
+    // The body outline is chamfered at the pin 1 corner only.
+    let body = "poly (pts (xy -0.325 -1) (xy 0.625 -1) (xy 0.625 1) \
+                (xy -0.625 1) (xy -0.625 -0.7) )";
+    assert!(has_graphic(&text, body, "F.Fab"), "body outline");
+    Ok(())
+}
+
+#[test]
+fn to220ab_92506_keeps_its_land_pattern() -> Result<(), String> {
+    let (pads, text) = load("Vishay_TO-220AB_92506_Vertical")?;
+    assert_eq!(pads.len(), 3);
+    // One straight row from pin 1 at the origin; only pin 1 is rectangular.
+    for (number, shape, position) in [
+        ("1", "rect", [0.0, 0.0]),
+        ("2", "oval", [2.54, 0.0]),
+        ("3", "oval", [5.08, 0.0]),
+    ] {
+        let pad = find(&pads, number)?;
+        check_copper(pad, shape, position, [1.9, 2.6]);
+        assert_eq!(pad.kind, "thru_hole", "pad {number} kind");
+        assert!(
+            pad.drill_mm.is_some_and(|drill| close(drill, [1.4; 2])),
+            "pad {number} drill"
+        );
+    }
+    // The 2.54 mm pitch less the 1.9 mm pad width leaves 0.64 mm of gap.
+    for (left, right) in [("1", "2"), ("2", "3")] {
+        let (first, second) = (find(&pads, left)?, find(&pads, right)?);
+        let pitch = second.position_mm[0] - first.position_mm[0];
+        let gap = pitch - f64::midpoint(first.size_mm[0], second.size_mm[0]);
+        assert!(
+            close([pitch, gap], [2.54, 0.64]),
+            "pads {left} and {right} pitch or gap"
+        );
+    }
+    // The drill is the finished size, so its limits are stated on the drawing.
+    let hole = r#"text user "FINISHED PTH 1.40+/-0.05;"#;
+    assert!(has_graphic(&text, hole, "Cmts.User"), "finished hole note");
+
+    // Through-hole pads open the mask on both sides and take no paste.
+    check_layers(&text, 3, r#""*.Cu" "*.Mask""#, 0);
+    check_courtyard(&text, "rect (start -3.15 -3.75) (end 8.25 2.4)");
+
+    // The tab is on the negative Y side of the body.
+    let body = "rect (start -2.64 -3.225) (end 7.72 1.857)";
+    assert!(has_graphic(&text, body, "F.Fab"), "body outline");
+    let tab = "line (start -2.64 -1.885) (end 7.72 -1.885)";
+    assert!(has_graphic(&text, tab, "F.Fab"), "tab line");
+
+    // The only silkscreen polygon is the filled triangle pointing at pin 1.
+    let marker = "poly (pts (xy -1.35 0) (xy -1.95 -0.4) (xy -1.95 0.4) ) \
+                  (stroke (width 0.12) (type solid) ) (fill yes)";
+    assert_eq!(text.matches("(fp_poly ").count(), 1, "marker count");
+    assert!(has_graphic(&text, marker, "F.SilkS"), "pin 1 marker");
+    Ok(())
+}

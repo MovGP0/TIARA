@@ -11,6 +11,7 @@ const PARTS: &[(&str, &[&str])] = &[
             "BSP129",
             "BUK7880-55A",
             "BUK9832-55A",
+            "IRF840A",
             "NDT3055L",
             "ZXMP4A16G",
         ],
@@ -78,6 +79,19 @@ const PARTS: &[(&str, &[&str])] = &[
             "ZXMN3B14F",
             "ZXMN3F30FH",
             "ZXMN6A07F",
+            "DMN6075S",
+            "DMN6140L",
+            "DMN67D7L",
+            "DMN67D8L",
+            "DMP3099L",
+            "IRLML0030",
+            "IRLML2060",
+            "IRLML6244",
+            "MMBF170",
+            "SP2002KNC",
+            "Si1308EDL",
+            "T2N7002AK",
+            "TSM2302CX",
             "CSD13380F3",
             "CSD25480F3",
         ],
@@ -110,12 +124,21 @@ pub(super) fn contains(name: &str) -> bool {
 
 // Two opposed diodes between gate and source.
 pub(super) fn clamped(name: &str) -> bool {
-    matches!(name, "2N7002K" | "2SK3019" | "DMG1012T" | "DMN60H080DS")
+    matches!(
+        name,
+        "2N7002K"
+            | "2SK3019"
+            | "DMG1012T"
+            | "DMN60H080DS"
+            | "SP2002KNC"
+            | "Si1308EDL"
+            | "T2N7002AK"
+    )
 }
 
 // Clamps joined at their cathodes. Other parts in this table join the anodes.
 pub(super) fn common_cathode(name: &str) -> bool {
-    name == "2SK3019"
+    matches!(name, "2SK3019" | "T2N7002AK" | "SP2002KNC")
 }
 
 // One gate diode ahead of a series gate resistor.
@@ -123,8 +146,13 @@ pub(super) fn single_protection(name: &str) -> bool {
     matches!(name, "CSD13380F3" | "CSD25480F3")
 }
 
+// A series gate resistor follows the protection diodes.
+pub(super) fn series_gate(name: &str) -> bool {
+    single_protection(name) || name == "T2N7002AK"
+}
+
 pub(super) fn avalanche(name: &str) -> bool {
-    matches!(name, "BUK7880-55A" | "BUK9832-55A" | "BSS214NW")
+    matches!(name, "BUK7880-55A" | "BUK9832-55A" | "BSS214NW" | "IRF840A")
 }
 
 pub(super) fn depletion(name: &str) -> bool {
@@ -133,7 +161,7 @@ pub(super) fn depletion(name: &str) -> bool {
 
 // 1 for N-channel parts, -1 for P-channel parts.
 pub(super) fn polarity(name: &str) -> i32 {
-    if matches!(name, "BS250" | "ZXMP4A16G" | "CSD25480F3") {
+    if matches!(name, "BS250" | "ZXMP4A16G" | "CSD25480F3" | "DMP3099L") {
         -1
     } else {
         1
@@ -245,6 +273,9 @@ pub(super) fn check_protection(component: &Component, name: &str) {
         check_single_clamp(&lines, name);
     } else {
         super::vishay::check_gate_clamp(component, name);
+        if series_gate(name) {
+            check_series_clamp(&lines, name, gate_end(component, name));
+        }
     }
 }
 
@@ -465,6 +496,84 @@ pub(super) fn check_standard_clamp(component: &Component, name: &str) {
             if from.min(to) < upper[0] && upper[0] < from.max(to))),
         "{name} Standard clamp must meet the gate lead"
     );
+    if series_gate(name) {
+        check_standard_series_gate(&lines, name, gate_end(component, name), upper[0]);
+    }
+}
+
+// Inner end of the gate pin.
+fn gate_end(component: &Component, name: &str) -> Point {
+    let gate = super::pin(component, name, "G");
+    [gate.position_nm[0] + gate.length_nm, gate.position_nm[1]]
+}
+
+// The clamp leaves the gate lead between the pin and the resistor. Any line
+// around the resistor must cross its middle, where only the resistor and the
+// clamp return may pass.
+fn check_resistor_after_clamp(
+    lines: &[&[Point]],
+    name: &str,
+    pin_end: Point,
+    clamp_x: i32,
+    (left, right): (i32, i32),
+) {
+    assert!(
+        (pin_end[0] + 1..left).contains(&clamp_x),
+        "{name} clamp must join the pin side of the resistor"
+    );
+    assert!(
+        lines.contains(&[pin_end, [left, 0]].as_slice()),
+        "{name} gate pin must meet the resistor"
+    );
+    let middle = i32::midpoint(left, right);
+    let crossing: Vec<_> = lines
+        .iter()
+        .filter(|line| {
+            line.iter().any(|point| point[0] <= middle)
+                && line.iter().any(|point| point[0] >= middle)
+        })
+        .collect();
+    let returns = crossing
+        .iter()
+        .filter(|line| line.contains(&[clamp_x, 0]))
+        .count();
+    assert!(
+        !bypassed(lines, (left, right)) && crossing.len() == 2 && returns == 1,
+        "{name} series resistor is bypassed: {crossing:?}"
+    );
+}
+
+// Both IEC clamp diodes share one branch ahead of the series resistor.
+fn check_series_clamp(lines: &[&[Point]], name: &str, pin_end: Point) {
+    let mut gate = diodes(lines);
+    gate.retain(|(apex, _)| apex[0] < 0);
+    let &[(first, _), (second, _)] = gate.as_slice() else {
+        panic!("{name} needs two gate diodes: {gate:?}")
+    };
+    assert_eq!(first[0], second[0], "{name} clamp branch");
+    let Some(edges) = resistor(lines) else {
+        panic!("{name} needs one series gate resistor")
+    };
+    check_resistor_after_clamp(lines, name, pin_end, first[0], edges);
+}
+
+// The Standard resistor must also drive the gate plate directly.
+fn check_standard_series_gate(lines: &[&[Point]], name: &str, pin_end: Point, clamp_x: i32) {
+    let Some(edges) = resistor(lines) else {
+        panic!("{name} needs one Standard series gate resistor")
+    };
+    check_resistor_after_clamp(lines, name, pin_end, clamp_x, edges);
+    let segments = vertical_segments(lines);
+    assert!(
+        lines.iter().any(|line| matches!(**line, [start, plate]
+            if start == [edges.1, 0]
+                && plate[1] == 0
+                && (edges.1 + 1..STANDARD_CHANNEL - STANDARD_PEN).contains(&plate[0])
+                && segments
+                    .iter()
+                    .any(|&(x, bottom, top)| x == plate[0] && bottom < 0 && top > 0))),
+        "{name} Standard resistor must drive the gate plate"
+    );
 }
 
 const DIODE_UP: [Point; 4] = [
@@ -534,4 +643,51 @@ fn depletion_channel_rejects_enhancement_segments() {
     let centre = [[635_000, 635_000], [635_000, -635_000]];
     let lower = [[635_000, -2_032_000], [635_000, -3_048_000]];
     check_depletion_channel(&[&upper, &centre, &lower], 1_016_000, "BSP129");
+}
+
+const GATE_LEAD: [Point; 2] = [[-2_540_000, 0], [-1_397_000, 0]];
+const RESISTOR_EDGES: (i32, i32) = (-1_397_000, -381_000);
+
+#[test]
+fn series_resistor_after_the_clamp_is_accepted() {
+    check_resistor_after_clamp(
+        &[&GATE_LEAD, &RESISTOR, &CLAMP_BRANCH],
+        "T2N7002AK",
+        GATE_LEAD[0],
+        CLAMP_BRANCH[0][0],
+        RESISTOR_EDGES,
+    );
+}
+
+#[test]
+#[should_panic(expected = "clamp must join the pin side of the resistor")]
+fn clamp_after_the_series_resistor_is_rejected() {
+    let mut branch = CLAMP_BRANCH;
+    branch[0][0] = 0;
+    branch[1][0] = 0;
+    check_resistor_after_clamp(
+        &[&GATE_LEAD, &RESISTOR, &branch],
+        "T2N7002AK",
+        GATE_LEAD[0],
+        branch[0][0],
+        RESISTOR_EDGES,
+    );
+}
+
+#[test]
+#[should_panic(expected = "series resistor is bypassed")]
+fn detour_around_the_series_resistor_is_rejected() {
+    let detour = [
+        GATE_LEAD[0],
+        [-2_540_000, 1_000_000],
+        [0, 1_000_000],
+        [0, 0],
+    ];
+    check_resistor_after_clamp(
+        &[&GATE_LEAD, &RESISTOR, &CLAMP_BRANCH, &detour],
+        "T2N7002AK",
+        GATE_LEAD[0],
+        CLAMP_BRANCH[0][0],
+        RESISTOR_EDGES,
+    );
 }

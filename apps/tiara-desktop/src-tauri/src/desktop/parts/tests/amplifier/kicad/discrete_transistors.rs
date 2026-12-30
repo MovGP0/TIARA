@@ -285,7 +285,6 @@ fn check(component: &Component, name: &str) {
         _ if shared_fets::contains(name) => return shared_fets::check(component, name),
         _ if switches::contains(name) => return switches::check(component, name),
         _ if is_dual_fet(name) => return dual_fet::check(component, name),
-        "DMP3099L" => ("Q_PMOS", "GSD"),
         "BC547" => ("Q_NPN", "CBE"),
         "IPT60R055CM8" => ("Q_NMOS", "GSSD"),
         // The protected relay driver has its own artwork.
@@ -592,7 +591,7 @@ fn check_gate_and_source(component: &Component, name: &str, unit: u16, lines: &[
         let p = unit_pin(component, name, role, unit);
         [p.position_nm[0] + p.length_nm, p.position_nm[1]]
     };
-    if small_switches::single_protection(name) {
+    if small_switches::series_gate(name) {
         small_switches::check_series_gate(lines, name, start("G"));
     } else {
         assert!(

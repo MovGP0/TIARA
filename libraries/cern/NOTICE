@@ -226,4 +226,10 @@ Keep HFA3127RZ thermal pad 17 independent of its five transistors.
 STL60N32N3LL uses separate drain lands 2 to 4, source lands 5 to 7
 and switching node 9. Use one net per copper island. RUM001L02 and
 the generic catalogue layout have different wire positions.
+On 2026-12-30 TIARA added DIN EN 60617 views of four RF amplifiers
+and two power switches. Review BLF202 pin 3 (gate) and pin 5 (source)
+before reuse. Connect its thermal pad 9 to source. BLF574 pins 3 and 4
+are gates. For BLF574 and MAPC-A1103, wire the common source flange 5
+externally. The CERN cutouts have only four board contacts. Check gate
+drive before using IGC037S12S1, an N-channel enhancement GaN device.
 See ../README.md for the source revision and attribution.

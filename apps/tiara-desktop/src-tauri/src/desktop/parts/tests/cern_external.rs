@@ -269,3 +269,31 @@ fn rf_gan_source_flanges_stay_external_to_the_copper() -> Result<(), String> {
     }
     Ok(())
 }
+
+#[test]
+fn push_pull_rf_sources_wire_through_the_flange_only() -> Result<(), String> {
+    let f = Fixture::new()?;
+    let items = library("Transistors")?;
+    for (name, terminals) in [
+        ("BLF574", ["D1", "D2", "G1", "G2"]),
+        ("MAPC-A1103", ["G1", "D1", "G2", "D2"]),
+    ] {
+        let device = find(&items, name)?;
+        let body = verify_wired_styles(device, 1, &f.0.join(format!("{name}.tsm")))?;
+        assert_eq!(body.pins.len(), 5);
+        for (number, label) in ["1", "2", "3", "4"].into_iter().zip(terminals) {
+            check(&body, number, label, "passive")?;
+        }
+        check(&body, "5", "S", "passive")?;
+        let leads = compare(device, &["1", "2", "3", "4"])?;
+        assert_eq!(leads.external_pins, ["5"]);
+        assert_eq!(leads.mapping.ok_or("Missing gate/drain mapping")?.len(), 4);
+        assert!(
+            compare(device, &["1", "2", "3", "4", "5"])?
+                .mapping
+                .is_none()
+        );
+        assert_eq!(compare(device, &["1", "2", "4"])?.missing, ["3"]);
+    }
+    Ok(())
+}

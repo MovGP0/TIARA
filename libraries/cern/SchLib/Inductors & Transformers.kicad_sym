@@ -179099,6 +179099,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_TRIAD_CSE185L"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -179131,7 +179132,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.triadmagnetics.com/Asset/CSE185L.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -179140,7 +179141,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50Hz/400Hz, Current Sense / Low Frequency Transformers 1:50 2A T/H"
+		(property "Description" "Triad CSE185L, 50–400 Hz current-sense transformer, 1:50 primary to sense turns, 3 A RMS max, open frame, through-hole"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "Triad Magnetics CSE185L CT current transformer low frequency sensor 1:50 3A THT"
 			(at 0 0 0)
 			(effects
 				(font
@@ -179150,6 +179160,152 @@
 			)
 		)
 		(symbol "XFMR_TRIAD_CSE185L_1_0"
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "PDOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "P"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -2.54 180)
+				(length 5.08)
+				(name "SDOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -7.62 180)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -15.24 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_TRIAD_CSE185L_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 1.778 -2.54)
@@ -179174,23 +179330,11 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.524 -5.08) (xy 1.778 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(circle
 				(center 1.778 -1.778)
 				(radius 0.254)
 				(stroke
-					(width -0.0001)
+					(width 0)
 					(type solid)
 				)
 				(fill
@@ -179250,7 +179394,7 @@
 					(xy 3.302 -2.54) (xy 3.302 -7.62)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
 				)
 				(fill
@@ -179262,7 +179406,7 @@
 					(xy 4.318 -2.54) (xy 4.318 -7.62)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
 				)
 				(fill
@@ -179273,7 +179417,7 @@
 				(center 5.842 -1.778)
 				(radius 0.254)
 				(stroke
-					(width -0.0001)
+					(width 0)
 					(type solid)
 				)
 				(fill
@@ -179328,25 +179472,12 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 6.096 -5.08) (xy 5.842 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(rectangle
 				(start 7.62 0)
 				(end 0 -17.78)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
-					(color 128 0 0 1)
 				)
 				(fill
 					(type background)
@@ -179376,154 +179507,142 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "XFMR_TRIAD_CSE185L_1_2"
+			(rectangle
+				(start 0 0)
+				(end 7.62 -17.78)
+				(stroke
+					(width 0.1524)
+					(type solid)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type background)
 				)
 			)
-			(pin passive line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 1.905 -2.54) (xy 1.905 -1.27) (xy 4.445 -1.27) (xy 4.445 -2.16)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -12.7 0)
-				(length 5.08)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.445 -2.92) (xy 4.445 -4.7)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -15.24 0)
-				(length 5.08)
-				(name "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.445 -5.46) (xy 4.445 -7.24)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -2.54 180)
-				(length 5.08)
-				(name "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.445 -8) (xy 4.445 -8.89) (xy 1.905 -8.89) (xy 1.905 -7.62) (xy 0 -7.62)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -7.62 180)
-				(length 5.08)
-				(name "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 4.445 -2.54)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -12.7 180)
-				(length 5.08)
-				(name "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 4.445 -2.54)
+				(mid 3.175 -3.81)
+				(end 4.445 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -15.24 180)
-				(length 5.08)
-				(name "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 4.445 -5.08)
+				(mid 3.175 -6.35)
+				(end 4.445 -7.62)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.445 -7.62) (xy 7.62 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0.953 -1.524)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.667 -1.524)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_TRIAD_CSE186L"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -179556,7 +179675,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.triadmagnetics.com/Asset/CSE186L.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -179565,7 +179684,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50Hz/400Hz, Current Sense / Low Frequency Transformers 1:166 10A T/H"
+		(property "Description" "Triad CSE186L, 50–400 Hz current-sense transformer, 1:166 primary to sense turns, 10 A RMS max, open frame, through-hole"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "Triad Magnetics CSE186L CT current transformer low frequency sensor 1:166 10A THT"
 			(at 0 0 0)
 			(effects
 				(font
@@ -179575,6 +179703,116 @@
 			)
 		)
 		(symbol "XFMR_TRIAD_CSE186L_1_0"
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "1A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "2A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -2.54 180)
+				(length 5.08)
+				(name "SDOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -7.62 180)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_TRIAD_CSE186L_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 1.778 -2.54)
@@ -179599,23 +179837,11 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 1.524 -5.08) (xy 1.778 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(circle
 				(center 1.778 -1.778)
 				(radius 0.254)
 				(stroke
-					(width -0.0001)
+					(width 0)
 					(type solid)
 				)
 				(fill
@@ -179675,7 +179901,7 @@
 					(xy 3.302 -2.54) (xy 3.302 -7.62)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
 				)
 				(fill
@@ -179687,7 +179913,7 @@
 					(xy 4.318 -2.54) (xy 4.318 -7.62)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
 				)
 				(fill
@@ -179698,7 +179924,7 @@
 				(center 5.842 -1.778)
 				(radius 0.254)
 				(stroke
-					(width -0.0001)
+					(width 0)
 					(type solid)
 				)
 				(fill
@@ -179745,18 +179971,6 @@
 				(start 5.842 -7.62)
 				(mid 5.207 -6.985)
 				(end 5.842 -6.35)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.096 -5.08) (xy 5.842 -5.08)
-				)
 				(stroke
 					(width 0)
 					(type solid)
@@ -179769,9 +179983,8 @@
 				(start 7.62 0)
 				(end 0 -15.24)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
-					(color 128 0 0 1)
 				)
 				(fill
 					(type background)
@@ -179801,118 +180014,142 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "A1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "XFMR_TRIAD_CSE186L_1_2"
+			(rectangle
+				(start 0 0)
+				(end 7.62 -15.24)
+				(stroke
+					(width 0.1524)
+					(type solid)
 				)
-				(number "A1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type background)
 				)
 			)
-			(pin passive line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "A2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 1.905 -2.54) (xy 1.905 -1.27) (xy 4.445 -1.27) (xy 4.445 -2.16)
 				)
-				(number "A2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -12.7 0)
-				(length 5.08)
-				(name "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.445 -2.92) (xy 4.445 -4.7)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -2.54 180)
-				(length 5.08)
-				(name "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.445 -5.46) (xy 4.445 -7.24)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -7.62 180)
-				(length 5.08)
-				(name "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.445 -8) (xy 4.445 -8.89) (xy 1.905 -8.89) (xy 1.905 -7.62) (xy 0 -7.62)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -12.7 180)
-				(length 5.08)
-				(name "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 4.445 -2.54)
 				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 4.445 -2.54)
+				(mid 3.175 -3.81)
+				(end 4.445 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 4.445 -5.08)
+				(mid 3.175 -6.35)
+				(end 4.445 -7.62)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.445 -7.62) (xy 7.62 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0.953 -1.524)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.667 -1.524)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_TRIAD_CST-1005"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -179929,7 +180166,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -11.43 0)
+			(at 3.81 -12.065 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -179945,7 +180182,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://catalog.triadmagnetics.com/Asset/CST-1005.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -179954,7 +180191,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "5A, 50/60Hz Current Transformers"
+		(property "Description" "5 A window current transformer, 50/60 Hz, 1000:1 current ratio, pin 3 mechanical only"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "Triad Magnetics CST-1005 window through conductor current sense transformer"
 			(at 0 0 0)
 			(effects
 				(font
@@ -179964,13 +180210,69 @@
 			)
 		)
 		(symbol "XFMR_TRIAD_CST-1005_1_0"
+			(pin passive line
+				(at 12.7 -2.54 180)
+				(length 5.08)
+				(name "S1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -5.08 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -7.62 180)
+				(length 5.08)
+				(name "S2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_TRIAD_CST-1005_1_1"
 			(polyline
 				(pts
 					(xy -2.54 -2.54) (xy 1.778 -2.54)
 				)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.16608)
+					(type dash)
 					(color 0 0 128 1)
 				)
 				(fill
@@ -179982,8 +180284,8 @@
 					(xy -2.54 -7.62) (xy 1.778 -7.62)
 				)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.16608)
+					(type dash)
 					(color 0 0 128 1)
 				)
 				(fill
@@ -180045,7 +180347,7 @@
 					(xy 3.302 -2.54) (xy 3.302 -7.62)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1016)
 					(type solid)
 				)
 				(fill
@@ -180057,7 +180359,7 @@
 					(xy 3.81 -2.54) (xy 3.81 -7.62)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1016)
 					(type solid)
 				)
 				(fill
@@ -180069,7 +180371,7 @@
 					(xy 4.318 -2.54) (xy 4.318 -7.62)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1016)
 					(type solid)
 				)
 				(fill
@@ -180135,23 +180437,11 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 6.096 -5.08) (xy 5.842 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(rectangle
 				(start 7.62 0)
 				(end 0 -10.16)
 				(stroke
-					(width 0.0254)
+					(width 0.1016)
 					(type solid)
 					(color 128 0 0 1)
 				)
@@ -180183,57 +180473,147 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -2.54 180)
-				(length 5.08)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "L1"
+				(at -1.27 -1.524 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
-			(pin passive line
-				(at 12.7 -5.08 180)
-				(length 5.08)
-				(name "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "L2"
+				(at -1.27 -8.636 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
-			(pin passive line
-				(at 12.7 -7.62 180)
-				(length 5.08)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "XFMR_TRIAD_CST-1005_1_2"
+			(arc
+				(start 3.81 -2.54)
+				(mid 2.54 -3.81)
+				(end 3.81 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.81 -5.08)
+				(mid 2.54 -6.35)
+				(end 3.81 -7.62)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 7.62 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -7.62) (xy 7.62 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -0.38) (xy 3.81 -2.16)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.92) (xy 3.81 -4.7)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -5.46) (xy 3.81 -7.24)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -8.0) (xy 3.81 -9.78)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 3.048 -0.889)
+				(radius 0.225)
+				(stroke
+					(width 0.12)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 4.826 -1.778)
+				(radius 0.225)
+				(stroke
+					(width 0.12)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "N=1"
+				(at 1.27 -1.27 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
@@ -180241,6 +180621,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_TRIAD_CST-1010"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -180257,7 +180638,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -11.43 0)
+			(at 3.81 -12.065 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -180273,7 +180654,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://catalog.triadmagnetics.com/Asset/CST-1010.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -180282,7 +180663,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50Hz/400Hz, Current Sense / Low Frequency Transformers 1:166 10A T/H"
+		(property "Description" "10 A window current transformer, 50/60 Hz, 1000:1 current ratio, pin 3 mechanical only"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "Triad Magnetics CST-1010 window through conductor current sense transformer"
 			(at 0 0 0)
 			(effects
 				(font
@@ -180292,13 +180682,69 @@
 			)
 		)
 		(symbol "XFMR_TRIAD_CST-1010_1_0"
+			(pin passive line
+				(at 12.7 -2.54 180)
+				(length 5.08)
+				(name "S1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -5.08 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -7.62 180)
+				(length 5.08)
+				(name "S2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_TRIAD_CST-1010_1_1"
 			(polyline
 				(pts
 					(xy -2.54 -2.54) (xy 1.778 -2.54)
 				)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.16608)
+					(type dash)
 					(color 0 0 128 1)
 				)
 				(fill
@@ -180310,8 +180756,8 @@
 					(xy -2.54 -7.62) (xy 1.778 -7.62)
 				)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.16608)
+					(type dash)
 					(color 0 0 128 1)
 				)
 				(fill
@@ -180373,7 +180819,7 @@
 					(xy 3.302 -2.54) (xy 3.302 -7.62)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1016)
 					(type solid)
 				)
 				(fill
@@ -180385,7 +180831,7 @@
 					(xy 3.81 -2.54) (xy 3.81 -7.62)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1016)
 					(type solid)
 				)
 				(fill
@@ -180397,7 +180843,7 @@
 					(xy 4.318 -2.54) (xy 4.318 -7.62)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1016)
 					(type solid)
 				)
 				(fill
@@ -180463,23 +180909,11 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 6.096 -5.08) (xy 5.842 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(rectangle
 				(start 7.62 0)
 				(end 0 -10.16)
 				(stroke
-					(width 0.0254)
+					(width 0.1016)
 					(type solid)
 					(color 128 0 0 1)
 				)
@@ -180511,57 +180945,147 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -2.54 180)
-				(length 5.08)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "L1"
+				(at -1.27 -1.524 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
-			(pin passive line
-				(at 12.7 -5.08 180)
-				(length 5.08)
-				(name "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "L2"
+				(at -1.27 -8.636 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
-			(pin passive line
-				(at 12.7 -7.62 180)
-				(length 5.08)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "XFMR_TRIAD_CST-1010_1_2"
+			(arc
+				(start 3.81 -2.54)
+				(mid 2.54 -3.81)
+				(end 3.81 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.81 -5.08)
+				(mid 2.54 -6.35)
+				(end 3.81 -7.62)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 7.62 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -7.62) (xy 7.62 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -0.38) (xy 3.81 -2.16)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.92) (xy 3.81 -4.7)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -5.46) (xy 3.81 -7.24)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -8.0) (xy 3.81 -9.78)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 3.048 -0.889)
+				(radius 0.225)
+				(stroke
+					(width 0.12)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 4.826 -1.778)
+				(radius 0.225)
+				(stroke
+					(width 0.12)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "N=1"
+				(at 1.27 -1.27 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
@@ -180569,6 +181093,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_TRIAD_CST206-1A"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -180585,7 +181110,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -11.43 0)
+			(at 3.81 -12.065 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -180601,7 +181126,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://catalog.triadmagnetics.com/Asset/CST206-1A.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -180610,7 +181135,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "110A Current Sensing Transformer"
+		(property "Description" "110 A rms window current transformer, 20-200 kHz, 100 secondary turns, 14 mH minimum, no tap"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "Triad Magnetics CST206-1A window through conductor current sense transformer"
 			(at 0 0 0)
 			(effects
 				(font
@@ -180620,13 +181154,51 @@
 			)
 		)
 		(symbol "XFMR_TRIAD_CST206-1A_1_0"
+			(pin passive line
+				(at 12.7 -2.54 180)
+				(length 5.08)
+				(name "S1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -7.62 180)
+				(length 5.08)
+				(name "S2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_TRIAD_CST206-1A_1_1"
 			(polyline
 				(pts
 					(xy -2.54 -2.54) (xy 2.286 -2.54)
 				)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.18562)
+					(type dash)
 					(color 0 0 128 1)
 				)
 				(fill
@@ -180638,8 +181210,8 @@
 					(xy -2.54 -7.62) (xy 2.286 -7.62)
 				)
 				(stroke
-					(width 0)
-					(type solid)
+					(width 0.18562)
+					(type dash)
 					(color 0 0 128 1)
 				)
 				(fill
@@ -180749,7 +181321,7 @@
 				(start 7.62 0)
 				(end 0 -10.16)
 				(stroke
-					(width 0.0254)
+					(width 0.1016)
 					(type solid)
 					(color 128 0 0 1)
 				)
@@ -180781,39 +181353,169 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -2.54 180)
-				(length 5.08)
-				(name "S1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 1.905 -1.778)
+				(radius 0.225)
+				(stroke
+					(width 0.12)
+					(type solid)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 5.334 -1.778)
+				(radius 0.225)
+				(stroke
+					(width 0.12)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "ST"
+				(at -1.27 -1.524 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
-			(pin passive line
-				(at 12.7 -7.62 180)
-				(length 5.08)
-				(name "S2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "FN"
+				(at -1.27 -8.636 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			)
+		)
+		(symbol "XFMR_TRIAD_CST206-1A_1_2"
+			(arc
+				(start 3.81 -2.54)
+				(mid 2.54 -3.81)
+				(end 3.81 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.81 -5.08)
+				(mid 2.54 -6.35)
+				(end 3.81 -7.62)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 7.62 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -7.62) (xy 7.62 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -0.38) (xy 3.81 -2.16)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.92) (xy 3.81 -4.7)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -5.46) (xy 3.81 -7.24)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -8.0) (xy 3.81 -9.78)
+				)
+				(stroke
+					(width 0.14)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 3.048 -0.889)
+				(radius 0.225)
+				(stroke
+					(width 0.12)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 4.826 -1.778)
+				(radius 0.225)
+				(stroke
+					(width 0.12)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "N=1"
+				(at 1.27 -1.27 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
@@ -180821,6 +181523,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_TRIAD_FS48-750-C2"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -180837,7 +181540,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 7.62 -21.59 0)
+			(at 7.62 -22.225 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -180853,7 +181556,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://catalog.triadmagnetics.com/Asset/FS48-750-C2.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -180862,7 +181565,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "36VA Split Pack Class 2/3 Power Transformer"
+		(property "Description" "36 VA Class 3 split-bobbin transformer, 115/230 V 50/60 Hz primary, two 24 V 0.75 A secondaries"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "Triad Magnetics FS48-750-C2 split pack Class 3 transformer power AC"
 			(at 0 0 0)
 			(effects
 				(font
@@ -180872,6 +181584,152 @@
 			)
 		)
 		(symbol "XFMR_TRIAD_FS48-750-C2_1_0"
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "PRI1_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "PRI1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "PRI2_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "PRI2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "SEC1_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "SEC1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "SEC2_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 20.32 -17.78 180)
+				(length 5.08)
+				(name "SEC2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_TRIAD_FS48-750-C2_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 2.54 -2.54) (xy 2.54 -3.175)
@@ -181091,7 +181949,7 @@
 					(xy 7.366 -2.54) (xy 7.366 -17.78)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1016)
 					(type solid)
 				)
 				(fill
@@ -181103,7 +181961,7 @@
 					(xy 7.874 -2.54) (xy 7.874 -17.78)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1016)
 					(type solid)
 				)
 				(fill
@@ -181280,7 +182138,7 @@
 				(start 15.24 0)
 				(end 0 -20.32)
 				(stroke
-					(width 0.0254)
+					(width 0.1016)
 					(type solid)
 					(color 128 0 0 1)
 				)
@@ -181368,154 +182226,357 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "XFMR_TRIAD_FS48-750-C2_1_2"
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 7.62 -17.78)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 5.715 -2.54)
+				(mid 6.35 -3.175)
+				(end 5.715 -3.81)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -12.7 0)
-				(length 5.08)
-				(name "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 5.715 -3.81)
+				(mid 6.35 -4.445)
+				(end 5.715 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -17.78 0)
-				(length 5.08)
-				(name "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 5.715 -5.08)
+				(mid 6.35 -5.715)
+				(end 5.715 -6.35)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 20.32 -2.54 180)
-				(length 5.08)
-				(name "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 5.715 -6.35)
+				(mid 6.35 -6.985)
+				(end 5.715 -7.62)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 20.32 -7.62 180)
-				(length 5.08)
-				(name "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 5.715 -2.54)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 20.32 -12.7 180)
-				(length 5.08)
-				(name "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 5.715 -7.62)
 				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 20.32 -17.78 180)
-				(length 5.08)
-				(name "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 4.445 -3.429)
+				(radius 0.225)
+				(stroke
+					(width 0.12)
+					(type solid)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(arc
+				(start 5.715 -12.7)
+				(mid 6.35 -13.335)
+				(end 5.715 -13.97)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 5.715 -13.97)
+				(mid 6.35 -14.605)
+				(end 5.715 -15.24)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 5.715 -15.24)
+				(mid 6.35 -15.875)
+				(end 5.715 -16.51)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 5.715 -16.51)
+				(mid 6.35 -17.145)
+				(end 5.715 -17.78)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -12.7) (xy 5.715 -12.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -17.78) (xy 5.715 -17.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 4.445 -13.589)
+				(radius 0.225)
+				(stroke
+					(width 0.12)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(arc
+				(start 9.525 -2.54)
+				(mid 8.89 -3.175)
+				(end 9.525 -3.81)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 9.525 -3.81)
+				(mid 8.89 -4.445)
+				(end 9.525 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 9.525 -5.08)
+				(mid 8.89 -5.715)
+				(end 9.525 -6.35)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 9.525 -6.35)
+				(mid 8.89 -6.985)
+				(end 9.525 -7.62)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -7.62) (xy 9.525 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.795 -3.429)
+				(radius 0.225)
+				(stroke
+					(width 0.12)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(arc
+				(start 9.525 -12.7)
+				(mid 8.89 -13.335)
+				(end 9.525 -13.97)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 9.525 -13.97)
+				(mid 8.89 -14.605)
+				(end 9.525 -15.24)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 9.525 -15.24)
+				(mid 8.89 -15.875)
+				(end 9.525 -16.51)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 9.525 -16.51)
+				(mid 8.89 -17.145)
+				(end 9.525 -17.78)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -12.7) (xy 9.525 -12.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -17.78) (xy 9.525 -17.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.795 -13.589)
+				(radius 0.225)
+				(stroke
+					(width 0.12)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_TRIAD_SP-21"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -181548,7 +182609,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://catalog.triadmagnetics.com/Asset/SP-21.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -181557,7 +182618,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50mW Audio Transformer Primary (Z=10k, Secondary Z=2k)"
+		(property "Description" "Triad Magnetics SP-21 audio matching transformer, 10 kΩ CT to 2 kΩ CT, 2.24:1 turns, 50 mW, 300 Hz–100 kHz"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "Triad Magnetics SP-21 audio center tap red spec TF5S21ZZ 50mW impedance matching transformer 10k 2k"
 			(at 0 0 0)
 			(effects
 				(font
@@ -181567,6 +182637,116 @@
 			)
 		)
 		(symbol "XFMR_TRIAD_SP-21_1_0"
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "PRI_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "PRI_CT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "PRI"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 5.08)
+				(name "SEC_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -10.16 180)
+				(length 5.08)
+				(name "SEC_CT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -17.78 180)
+				(length 5.08)
+				(name "SEC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_TRIAD_SP-21_1_1"
 			(polyline
 				(pts
 					(xy 0 -5.08) (xy 3.175 -5.08) (xy 3.175 -5.715)
@@ -181691,7 +182871,7 @@
 				(center 4.445 -5.08)
 				(radius 0.254)
 				(stroke
-					(width -0.0001)
+					(width 0)
 					(type solid)
 				)
 				(fill
@@ -181798,7 +182978,7 @@
 				(center 5.715 -2.54)
 				(radius 0.254)
 				(stroke
-					(width -0.0001)
+					(width 0)
 					(type solid)
 				)
 				(fill
@@ -182106,142 +183286,350 @@
 				)
 			)
 			(text "PRI"
-				(at 2.032 -3.81 0)
+				(at 1.778 -3.81 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "Z=10k"
-				(at 2.794 -16.51 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "Z=2k"
-				(at 7.62 -19.05 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
+						(size 0.762 0.762)
 					)
 				)
 			)
 			(text "SEC"
-				(at 7.874 -1.27 0)
+				(at 8.382 -1.27 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.762 0.762)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "PD1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "10 kΩ"
+				(at 2.54 -19.05 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -10.16 0)
-				(length 5.08)
-				(name "P2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "2 kΩ"
+				(at 7.62 -19.05 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -15.24 0)
-				(length 5.08)
-				(name "P3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "XFMR_TRIAD_SP-21_1_2"
+			(polyline
+				(pts
+					(xy 5.08 -4.445) (xy 5.08 -15.875)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -5.08)
+				(mid 4.064 -5.715)
+				(end 3.429 -6.35)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -6.35)
+				(mid 4.064 -6.985)
+				(end 3.429 -7.62)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -7.62)
+				(mid 4.064 -8.255)
+				(end 3.429 -8.89)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -8.89)
+				(mid 4.064 -9.525)
+				(end 3.429 -10.16)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -10.16)
+				(mid 4.064 -10.795)
+				(end 3.429 -11.43)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -11.43)
+				(mid 4.064 -12.065)
+				(end 3.429 -12.7)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -12.7)
+				(mid 4.064 -13.335)
+				(end 3.429 -13.97)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -13.97)
+				(mid 4.064 -14.605)
+				(end 3.429 -15.24)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 3.429 -5.08)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 3.429 -15.24)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 3.429 -10.16)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 -4.191)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(arc
+				(start 6.731 -5.08)
+				(mid 6.096 -5.715)
+				(end 6.731 -6.35)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.731 -6.35)
+				(mid 6.096 -6.985)
+				(end 6.731 -7.62)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.731 -7.62)
+				(mid 6.096 -8.255)
+				(end 6.731 -8.89)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.731 -8.89)
+				(mid 6.096 -9.525)
+				(end 6.731 -10.16)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.731 -10.16)
+				(mid 6.096 -10.795)
+				(end 6.731 -11.43)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.731 -11.43)
+				(mid 6.096 -12.065)
+				(end 6.731 -12.7)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.731 -12.7)
+				(mid 6.096 -13.335)
+				(end 6.731 -13.97)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.731 -13.97)
+				(mid 6.096 -14.605)
+				(end 6.731 -15.24)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -2.54) (xy 6.731 -2.54) (xy 6.731 -5.08)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -17.78) (xy 6.731 -17.78) (xy 6.731 -15.24)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -10.16) (xy 6.731 -10.16)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 7.62 -4.191)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "10 kΩ"
+				(at 2.54 -19.05 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
-			(pin passive line
-				(at 15.24 -2.54 180)
-				(length 5.08)
-				(name "SD4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 15.24 -10.16 180)
-				(length 5.08)
-				(name "S5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 15.24 -17.78 180)
-				(length 5.08)
-				(name "S6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "2 kΩ"
+				(at 7.62 -19.05 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
@@ -182249,6 +183637,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_TRIAD_TY-141P"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -182281,7 +183670,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://catalog.triadmagnetics.com/Asset/TY-141P.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -182290,7 +183679,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10A, 50/60Hz Current Transformers"
+		(property "Description" "Triad Magnetics TY-141P audio transformer, 10 kΩ CT to 10 kΩ CT, 1:1 turns, 100 mW, 200 Hz–15 kHz"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "Triad Magnetics TY-141P audio center tap 1:1 10k 100mW isolation transformer"
 			(at 0 0 0)
 			(effects
 				(font
@@ -182300,6 +183698,116 @@
 			)
 		)
 		(symbol "XFMR_TRIAD_TY-141P_1_0"
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "PRI_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "PRI_CT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "PRI"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -2.54 180)
+				(length 5.08)
+				(name "SEC_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -5.08 180)
+				(length 5.08)
+				(name "SEC_CT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -7.62 180)
+				(length 5.08)
+				(name "SEC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_TRIAD_TY-141P_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 1.778 -2.54)
@@ -182340,7 +183848,7 @@
 				(center 1.524 -1.778)
 				(radius 0.254)
 				(stroke
-					(width -0.0001)
+					(width 0)
 					(type solid)
 				)
 				(fill
@@ -182400,7 +183908,7 @@
 					(xy 3.302 -2.54) (xy 3.302 -7.62)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
 				)
 				(fill
@@ -182412,7 +183920,7 @@
 					(xy 4.318 -2.54) (xy 4.318 -7.62)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
 				)
 				(fill
@@ -182423,7 +183931,7 @@
 				(center 5.842 -1.778)
 				(radius 0.254)
 				(stroke
-					(width -0.0001)
+					(width 0)
 					(type solid)
 				)
 				(fill
@@ -182526,118 +184034,215 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "XFMR_TRIAD_TY-141P_1_2"
+			(polyline
+				(pts
+					(xy 3.81 -1.905) (xy 3.81 -8.255)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 2.032 -2.54)
+				(mid 2.667 -3.175)
+				(end 2.032 -3.81)
+				(stroke
+					(width 0.1524)
+					(type solid)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 2.032 -3.81)
+				(mid 2.667 -4.445)
+				(end 2.032 -5.08)
+				(stroke
+					(width 0.1524)
+					(type solid)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -2.54 180)
-				(length 5.08)
-				(name "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 2.032 -5.08)
+				(mid 2.667 -5.715)
+				(end 2.032 -6.35)
+				(stroke
+					(width 0.1524)
+					(type solid)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -5.08 180)
-				(length 5.08)
-				(name "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 2.032 -6.35)
+				(mid 2.667 -6.985)
+				(end 2.032 -7.62)
+				(stroke
+					(width 0.1524)
+					(type solid)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -7.62 180)
-				(length 5.08)
-				(name "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 2.032 -2.54)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 2.032 -7.62)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 2.032 -5.08)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.143 -1.651)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(arc
+				(start 5.588 -2.54)
+				(mid 4.953 -3.175)
+				(end 5.588 -3.81)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 5.588 -3.81)
+				(mid 4.953 -4.445)
+				(end 5.588 -5.08)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 5.588 -5.08)
+				(mid 4.953 -5.715)
+				(end 5.588 -6.35)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 5.588 -6.35)
+				(mid 4.953 -6.985)
+				(end 5.588 -7.62)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 5.588 -2.54)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -7.62) (xy 5.588 -7.62)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -5.08) (xy 5.588 -5.08)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.477 -1.651)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_TRIAD_TY-250P"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -182670,7 +184275,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://catalog.triadmagnetics.com/Asset/TY-250P.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -182679,7 +184284,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "20kHz-200KhZ, Audio Transformer"
+		(property "Description" "Triad Magnetics TY-250P audio transformer, 1 kΩ CT primary, dual secondaries for 1 kΩ CT series (1:1) or 250 Ω parallel (2:1), 20 mW, 20 Hz–20 kHz"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "Triad Magnetics TY-250P audio center tap dual secondary series parallel audio transformer 1k 250ohm 20mW"
 			(at 0 0 0)
 			(effects
 				(font
@@ -182689,6 +184303,152 @@
 			)
 		)
 		(symbol "XFMR_TRIAD_TY-250P_1_0"
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "PRI_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "PRI_CT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "PRI"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -2.54 180)
+				(length 5.08)
+				(name "SEC1_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -7.62 180)
+				(length 5.08)
+				(name "SEC1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -12.7 180)
+				(length 5.08)
+				(name "SEC2_DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -17.78 180)
+				(length 5.08)
+				(name "SEC2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_TRIAD_TY-250P_1_1"
 			(polyline
 				(pts
 					(xy 0 -5.08) (xy 1.778 -5.08)
@@ -182729,7 +184489,7 @@
 				(center 1.524 -4.318)
 				(radius 0.254)
 				(stroke
-					(width -0.0001)
+					(width 0)
 					(type solid)
 				)
 				(fill
@@ -182837,7 +184597,7 @@
 					(xy 3.302 -2.54) (xy 3.302 -17.78)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
 				)
 				(fill
@@ -182849,7 +184609,7 @@
 					(xy 4.318 -2.54) (xy 4.318 -17.78)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
 				)
 				(fill
@@ -182860,7 +184620,7 @@
 				(center 5.842 -1.778)
 				(radius 0.254)
 				(stroke
-					(width -0.0001)
+					(width 0)
 					(type solid)
 				)
 				(fill
@@ -182919,7 +184679,7 @@
 				(center 5.842 -11.938)
 				(radius 0.254)
 				(stroke
-					(width -0.0001)
+					(width 0)
 					(type solid)
 				)
 				(fill
@@ -183034,147 +184794,342 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "NC"
+				(at 1.27 -17.78 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -10.16 0)
-				(length 5.08)
-				(name "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "XFMR_TRIAD_TY-250P_1_2"
+			(polyline
+				(pts
+					(xy 3.81 -1.905) (xy 3.81 -18.415)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -15.24 0)
-				(length 5.08)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 2.032 -5.08)
+				(mid 2.667 -5.715)
+				(end 2.032 -6.35)
+				(stroke
+					(width 0.1524)
+					(type solid)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -17.78 0)
-				(length 5.08)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 2.032 -6.35)
+				(mid 2.667 -6.985)
+				(end 2.032 -7.62)
+				(stroke
+					(width 0.1524)
+					(type solid)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -2.54 180)
-				(length 5.08)
-				(name "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 2.032 -7.62)
+				(mid 2.667 -8.255)
+				(end 2.032 -8.89)
+				(stroke
+					(width 0.1524)
+					(type solid)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -7.62 180)
-				(length 5.08)
-				(name "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 2.032 -8.89)
+				(mid 2.667 -9.525)
+				(end 2.032 -10.16)
+				(stroke
+					(width 0.1524)
+					(type solid)
 				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -12.7 180)
-				(length 5.08)
-				(name "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 2.032 -10.16)
+				(mid 2.667 -10.795)
+				(end 2.032 -11.43)
+				(stroke
+					(width 0.1524)
+					(type solid)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -17.78 180)
-				(length 5.08)
-				(name "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(arc
+				(start 2.032 -11.43)
+				(mid 2.667 -12.065)
+				(end 2.032 -12.7)
+				(stroke
+					(width 0.1524)
+					(type solid)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.032 -12.7)
+				(mid 2.667 -13.335)
+				(end 2.032 -13.97)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.032 -13.97)
+				(mid 2.667 -14.605)
+				(end 2.032 -15.24)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 2.032 -5.08)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 2.032 -15.24)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 2.032 -10.16)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.143 -4.191)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(arc
+				(start 5.588 -2.54)
+				(mid 4.953 -3.175)
+				(end 5.588 -3.81)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 5.588 -3.81)
+				(mid 4.953 -4.445)
+				(end 5.588 -5.08)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 5.588 -5.08)
+				(mid 4.953 -5.715)
+				(end 5.588 -6.35)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 5.588 -6.35)
+				(mid 4.953 -6.985)
+				(end 5.588 -7.62)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 5.588 -2.54)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -7.62) (xy 5.588 -7.62)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.477 -1.651)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(arc
+				(start 5.588 -12.7)
+				(mid 4.953 -13.335)
+				(end 5.588 -13.97)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 5.588 -13.97)
+				(mid 4.953 -14.605)
+				(end 5.588 -15.24)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 5.588 -15.24)
+				(mid 4.953 -15.875)
+				(end 5.588 -16.51)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 5.588 -16.51)
+				(mid 4.953 -17.145)
+				(end 5.588 -17.78)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -12.7) (xy 5.588 -12.7)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -17.78) (xy 5.588 -17.78)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.477 -11.811)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "NC"
+				(at 1.27 -17.78 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)

@@ -257,4 +257,8 @@ and DXW21BN7511SL07 from CERN 4fd4d5fe with IEC 60617 alternatives.
 Keep the BCR mounting pads isolated and connect the Murata unbalanced
 return on 4 externally. Review CD542 lands and Murata paste openings
 against supplier drawings. No copper changes are included here.
+On 2026-12-31 TIARA reviewed nine Triad transformers and added IEC
+60617 alternatives. Pin 3 is mechanical on CST-1005 and CST-1010.
+Keep TY-250P pin 1 open. Check CSE186L A1 and FS48-750-C2 lead spacing
+against actual parts before fabrication. No footprint edits included.
 See ../README.md for the source revision and attribution.

@@ -38,6 +38,7 @@ mod cern_rf;
 mod cern_rf_transformers;
 mod cern_selectors;
 mod cern_timing;
+mod cern_triad;
 mod cern_windings;
 mod common_pad;
 mod connector_catalogue;

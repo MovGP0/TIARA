@@ -493,7 +493,7 @@ impl Workspace {
     }
 
     #[cfg(feature = "desktop")]
-    pub(crate) fn new_logic_draft(
+    pub(crate) fn new_generated_draft(
         &mut self,
         document: tiara_circuit::schematic_document::Document,
     ) -> Snapshot {

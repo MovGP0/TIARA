@@ -23,6 +23,7 @@ mod equation_export;
 mod exam_manager_ipc;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod fault_ipc;
+mod filter_design;
 mod gerber;
 mod graphics;
 mod ibis;
@@ -3370,6 +3371,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     toggle_schematic_lock,
     exam_manager,
     lesson::lesson,
+    filter_design::check_filter_design,
+    filter_design::create_filter_schematic,
     logic_design::analyze_logic_design,
     logic_design::create_logic_schematic,
     page_layout,

@@ -61,6 +61,18 @@
         { "type": "circle", "cx": 0, "cy": 0, "r": 20 }
       ]
     },
+    "G": {
+      "nativeStock": false,
+      "bounds": { "left": -36, "top": -22, "right": 36, "bottom": 36 },
+      "pins": [
+        { "name": "1", "x": -3, "y": 0 }, { "name": "2", "x": 3, "y": 0 },
+        { "name": "3", "x": -1, "y": 3 }, { "name": "4", "x": 1, "y": 3 }
+      ],
+      "elements": [
+        { "type": "path", "d": "M-36 0H-22L0-22 22 0 0 22-22 0M22 0H36M-11 0H10M3-6L10 0 3 6" },
+        { "type": "path", "d": "M-12 36V10M12 36V10M-22 24h7m-3.5-3.5v7M15 24h7" }
+      ]
+    },
     "I": {
       "nativeStock": true,
       "reference": "TIARA-owned id_component_current_source.svg: upward current arrow; leads extended to grid terminals",

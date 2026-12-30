@@ -47,6 +47,7 @@ pub mod elf_project_lists;
 pub mod fault_editor;
 pub mod field_accessors;
 pub mod field_reach;
+pub mod filter_design;
 pub mod filter_report;
 pub mod forwarding_routines;
 pub mod fpga_constraints;

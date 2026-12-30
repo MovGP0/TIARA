@@ -31,6 +31,8 @@ import { IbisDialog } from "./ibis/IbisDialog";
 import type { IbisDraft, IbisSelection } from "./ibis/types";
 import { MacroWizard } from "./macro-wizard/MacroWizard";
 import { LogicDesignDialog, newFunction } from "./logic-design/LogicDesignDialog";
+import { FilterDesignDialog } from "./filter-design/FilterDesignDialog";
+import { newFilter } from "./filter-design/settings";
 import { MacroProperties } from "./macro-wizard/MacroProperties";
 import type { MacroPropertiesDraft, MacroPropertiesSpec, MacroRequest } from "./macro-wizard/types";
 import { TitleBlockDialog } from "./title-block/TitleBlock";
@@ -995,8 +997,9 @@ export function Workbench()
       else { setOutput("No result pages."); setOutputTab("Output"); }
     });
   }
-  const [dialog, setDialog] = useState<"dc" | "transient" | "ac" | "acNodal" | "acTime" | "network" | "multisine" | "temperature" | "series" | "spectrum" | "timing" | "systemVerilog" | "imageImport" | "logicDesign" | null>(null);
+  const [dialog, setDialog] = useState<"dc" | "transient" | "ac" | "acNodal" | "acTime" | "network" | "multisine" | "temperature" | "series" | "spectrum" | "timing" | "systemVerilog" | "imageImport" | "logicDesign" | "filterDesign" | null>(null);
   const [logicDesign, setLogicDesign] = useState(newFunction);
+  const [filterDesign, setFilterDesign] = useState(newFilter);
   const [timingEnd, setTimingEnd] = useState("");
   function openDigitalTiming()
   {
@@ -1149,6 +1152,15 @@ export function Workbench()
     const status = await bridge.readAnalysisStatus();
     acceptAnalysisStatus(status);
     return status;
+  }
+  function createDesign(action: () => Promise<Snapshot>)
+  {
+    return rulesOperation(async () =>
+    {
+      setDocument(await fileAction(action));
+      setRulesReveal([]);
+      setDialog(null);
+    });
   }
   async function fileAction(action: () => Promise<Snapshot>): Promise<Snapshot>
   {
@@ -2538,6 +2550,7 @@ export function Workbench()
         run: () => choose(item.tool) }];
     })),
     LogicConverter1: { disabled: !available, run: () => { setError(""); setDialog("logicDesign"); } },
+    FilterDesign1: { disabled: !available, run: () => { setError(""); setDialog("filterDesign"); } },
     mnBlock: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () => void openBlockWizard() },
     mnMacro: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () => void insertMacro() },
     mnMacroManager: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () =>
@@ -3199,13 +3212,10 @@ export function Workbench()
         setDocument(await fileAction(() => bridge.importSchematicImage(componentOwner, name, circuit)));
         setDialog(null);
       })} />}
+    {dialog === "filterDesign" && <FilterDesignDialog draft={filterDesign} onChange={setFilterDesign} busy={busy}
+      onClose={() => setDialog(null)} onCreate={spec => createDesign(() => bridge.createFilterSchematic(spec))} />}
     {dialog === "logicDesign" && <LogicDesignDialog draft={logicDesign} onChange={setLogicDesign} busy={busy}
-      onClose={() => setDialog(null)} onCreate={(input) => rulesOperation(async () =>
-      {
-        setDocument(await fileAction(() => bridge.createLogicSchematic(input)));
-        setRulesReveal([]);
-        setDialog(null);
-      })} />}
+      onClose={() => setDialog(null)} onCreate={input => createDesign(() => bridge.createLogicSchematic(input))} />}
     {dialog === "systemVerilog" && document.interactiveOwner && <SystemVerilogDialog
       key={document.interactiveOwner} initialSource={counterBench} owner={document.interactiveOwner}
       onClose={() => setDialog(null)} onResult={seriesDrawn} />}

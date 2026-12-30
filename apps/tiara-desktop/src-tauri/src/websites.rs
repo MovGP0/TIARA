@@ -9,6 +9,7 @@ use serde::Deserialize;
 pub enum Website {
     Wiki,
     LogicDesign,
+    FilterDesign,
     Repository,
     License,
     Downloads,
@@ -22,6 +23,7 @@ impl Website {
         match self {
             Self::Wiki => "https://github.com/MovGP0/TIARA/wiki",
             Self::LogicDesign => "https://github.com/MovGP0/TIARA/wiki/Editor-logic-design",
+            Self::FilterDesign => "https://github.com/MovGP0/TIARA/wiki/Editor-filter-design",
             Self::Repository => "https://github.com/MovGP0/TIARA",
             Self::License => "https://github.com/MovGP0/TIARA/blob/main/LICENSE",
             Self::Downloads => "https://movgp0.github.io/TIARA/",
@@ -63,6 +65,10 @@ mod tests {
             (
                 "logicDesign",
                 "https://github.com/MovGP0/TIARA/wiki/Editor-logic-design",
+            ),
+            (
+                "filterDesign",
+                "https://github.com/MovGP0/TIARA/wiki/Editor-filter-design",
             ),
             ("repository", "https://github.com/MovGP0/TIARA"),
             (

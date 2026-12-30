@@ -50,7 +50,7 @@ fn instrument_assets_follow_the_electrical_channel_order() {
 fn shared_draft_asset_has_authored_bodies_and_explicit_terminal_contracts() {
     let source = include_str!("../../../glyph/symbols/draft.json");
     let catalogue: Catalogue = serde_json::from_str(source).unwrap();
-    assert_eq!(catalogue.symbols.len(), 11);
+    assert_eq!(catalogue.symbols.len(), 12);
     assert!(source.contains("\"spdxLicenseIdentifier\": \"MIT\""));
     for kind in catalogue.symbols.keys().map(String::as_str) {
         let definition = definition(kind).unwrap();
@@ -69,6 +69,12 @@ fn shared_draft_asset_has_authored_bodies_and_explicit_terminal_contracts() {
                 Pin::new("K", Point::new(3, 0)),
             ],
             "GND" => vec![Pin::new("0", Point::new(0, 0))],
+            "G" => vec![
+                Pin::new("1", Point::new(-3, 0)),
+                Pin::new("2", Point::new(3, 0)),
+                Pin::new("3", Point::new(-1, 3)),
+                Pin::new("4", Point::new(1, 3)),
+            ],
             "V" => vec![
                 Pin::new("+", Point::new(0, -3)),
                 Pin::new("-", Point::new(0, 3)),

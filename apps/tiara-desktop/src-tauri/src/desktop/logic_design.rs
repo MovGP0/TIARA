@@ -21,7 +21,7 @@ pub async fn create_logic_schematic(
         tauri::async_runtime::spawn_blocking(move || verified_draft(variables, &expression))
             .await
             .map_err(|why| why.to_string())??;
-    with_workspace(&state, |workspace| Ok(workspace.new_logic_draft(draft)))
+    with_workspace(&state, |workspace| Ok(workspace.new_generated_draft(draft)))
 }
 
 #[cfg(all(test, feature = "ipc-tests"))]

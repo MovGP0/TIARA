@@ -15,7 +15,8 @@
 /// How the filter is to be built.
 ///
 /// Implements Ghidra function `FUN_01192ee0` at `0x01192EE0`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Realisation {
     /// Out of resistors, capacitors and inductors alone.
     Passive,
@@ -34,7 +35,8 @@ pub const REALISATION_WORDS: [(Realisation, &str); 2] = [
 /// Which family of response was asked for.
 ///
 /// Implements Ghidra function `FUN_01192ee0` at `0x01192EE0`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Approximation {
     /// Flattest in the passband.
     Butterworth,
@@ -62,7 +64,8 @@ pub const APPROXIMATION_WORDS: [(Approximation, &str); 4] = [
 /// Which part of the spectrum the filter keeps.
 ///
 /// Implements Ghidra function `FUN_01192ee0` at `0x01192EE0`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Selectivity {
     /// Keeps what is above.
     Highpass,

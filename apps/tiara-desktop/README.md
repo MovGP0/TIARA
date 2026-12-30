@@ -325,6 +325,16 @@ The file keeps the component, footprint, unit and pin swaps. Reopening it
 looks up the pad labels in your current PCB library. An unavailable library
 leaves the labels blank and preserves the selection for later use.
 
+### Filter Design
+
+Open **Tools → Filter Design** with **Ctrl+Shift+F**. Choose **Check** to
+preview a Butterworth or Chebyshev I filter, inspect the component values
+and download the SPICE deck. **Build** opens an editable draft in its own
+tab. TIARA checks the voltage and phase at the output of the generated
+circuit at each specified edge before opening it.
+The [Filter Design walkthrough](https://github.com/MovGP0/TIARA/wiki/Editor-filter-design)
+explains the terminations, active implementation and measurement points.
+
 ### Logic Design
 
 Open **Tools → Logic Design** with **Ctrl+Shift+L**. Try the three-input

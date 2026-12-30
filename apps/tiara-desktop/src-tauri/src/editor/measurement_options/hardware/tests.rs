@@ -6,6 +6,7 @@ use std::sync::{Arc, mpsc};
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 type Inventory = Arc<Mutex<Result<Vec<Device>, String>>>;
 
+mod fault_mapping_ipc;
 mod testcard_ipc;
 
 fn device(id: &str) -> Device {
@@ -58,6 +59,10 @@ impl Drop for Driver {
 }
 
 impl Connection for Driver {
+    fn fault_switches(&self) -> Option<&dyn FaultSwitches> {
+        self.1.starts_with("slot-switch").then_some(self)
+    }
+
     fn testcard_slot(&self) -> Option<&dyn Slot> {
         if self.1 == "slot-plain" {
             Some(&self.0)

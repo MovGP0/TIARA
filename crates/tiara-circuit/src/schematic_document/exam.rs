@@ -1,5 +1,7 @@
 //! Exam authoring for TIARA drafts. Version zero is the working circuit.
-//! Other versions record only replacement values against stable, sheet-local IDs.
+//!
+//! Other versions record replacement values against stable, sheet-local IDs.
+//! Each version can also carry a switch pattern for an external fault generator.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, LazyLock};
@@ -21,8 +23,19 @@ pub struct Exam {
 #[serde(deny_unknown_fields)]
 pub struct Version {
     pub faults: Vec<Fault>,
+    /// Switches 1 through 8 occupy bits 0 through 7. A set bit means Off.
+    #[serde(rename = "offMask", default, skip_serializing_if = "all_switches_on")]
+    pub off_mask: u8,
     pub answers: Vec<Answer>,
     pub hints: Vec<Hint>,
+}
+
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "Serde passes a reference to skip_serializing_if"
+)]
+const fn all_switches_on(mask: &u8) -> bool {
+    *mask == 0
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -52,6 +65,11 @@ pub struct Hint {
 pub enum Action {
     NewVersion,
     DeleteVersion,
+    /// Only the dedicated hardware command may create this action.
+    #[serde(skip_deserializing)]
+    MapHardware {
+        mask: u8,
+    },
     SetFault {
         id: u32,
         value: String,
@@ -129,6 +147,15 @@ fn check_text(text: &str, kind: &str) -> Result<(), String> {
 
 impl Exam {
     #[must_use]
+    pub fn has_switch_settings(&self) -> bool {
+        self.original.off_mask != 0
+            || self
+                .variants
+                .iter()
+                .any(|(_, version)| version.off_mask != 0)
+    }
+
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.variants.is_empty() && self.original == Version::default()
     }
@@ -191,6 +218,7 @@ impl Exam {
             Action::SetFault { .. } | Action::Revert { .. } | Action::RevertAll if number == 0 => {
                 return Err("Select or create a numbered version to edit faults.".into());
             }
+            Action::MapHardware { mask } => version.off_mask = mask,
             Action::SetFault { id, value } => version.set_fault(document, id, value.trim())?,
             Action::Revert { id } => {
                 let i = version

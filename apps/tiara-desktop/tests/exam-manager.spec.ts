@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { join } from "node:path";
 import { emptySnapshot, type ExamAction, type ExamManagerState } from "../src/types";
 import { mockTauri } from "./fixtures/tauri";
 
@@ -15,17 +16,39 @@ async function setup(page: Page, format: "tsm" | "tsc" = "tsm")
     }));
     const exam: ExamManagerState = { token: "", version: 0, versions: [], eligible: [1, 2], faults: [], hints: [], answers: [] };
     const calls: ExamAction[] = [];
+    const masks = new Map<number, number>();
+    type Mapping = { owner: string; token: string; mask: number; reservation: string | null };
+    const hardware = { connected: false, fail: false, writes: [] as Mapping[], hold: null as Promise<void> | null };
+    Reflect.set(window, "examHardware", hardware);
     let visible = false;
     Object.assign(window, { isTauri: true, examCalls: calls, __TAURI_INTERNALS__: {
-      invoke: async (command: string, args: { owner: string; token: string | null; action: ExamAction; id?: string }) =>
+      invoke: async (command: string, args: { owner: string; token: string | null; action: ExamAction | Mapping; id?: string }) =>
       {
         if (command === "analysis_status") { return { sources: [], result: null, canRepeat: false }; }
         if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
         if (command === "activate_document") { active = documents.find(doc => doc.id === args.id)!; }
+        if (command === "read_fault_mapping" || command === "map_exam_fault")
+        {
+          const action = args.action;
+          if (!("owner" in action) || action.owner !== "exam:[]" || !visible || action.token !== exam.token) { throw new Error("Stale exam"); }
+          if (command === "read_fault_mapping")
+          {
+            const mask = masks.get(exam.version) ?? 0;
+            return hardware.connected
+              ? { mask, device: "Training board", reservation: "device-1", unavailable: null }
+              : { mask, device: null, reservation: null, unavailable: "No device is reserved." };
+          }
+          hardware.writes.push(action);
+          await hardware.hold;
+          if (action.reservation && hardware.fail) { throw new Error("Device disconnected. Reopen this mapping."); }
+          masks.set(exam.version, action.mask);
+          exam.token = "mapping-" + hardware.writes.length;
+        }
         if (command === "exam_manager")
         {
           if (args.owner !== "exam:[]" || args.token !== (visible ? exam.token : null)) { throw new Error("Stale exam"); }
           const action = args.action;
+          if (!("type" in action)) { throw new Error("Expected an exam action."); }
           calls.push(action);
           switch (action.type)
           {
@@ -86,6 +109,116 @@ test("Exam Manager is unavailable on native circuits", async ({ page }) =>
 {
   const { command } = await setup(page, "tsc");
   await expect(command).toBeDisabled();
+});
+
+test("fault switches belong to a version and cancel never writes a mapping", async ({ page }) =>
+{
+  const { panel, button, dialog, ok } = await setup(page);
+  const open = button("Map to hardware…");
+  const first = dialog.getByRole("switch", { name: "Switch 1" });
+  const last = dialog.getByRole("switch", { name: "Switch 8" });
+  const close = dialog.getByRole("button", { name: "Cancel" });
+  const writes = () => page.evaluate(() => Reflect.get(window, "examHardware").writes);
+  await open.click();
+  await expect(dialog).toHaveAccessibleName("Map Fault to Hardware");
+  await expect(dialog.getByRole("switch", { checked: true })).toHaveCount(8);
+  await expect(dialog.getByRole("checkbox")).toHaveCount(0);
+  await expect(dialog).toContainText("No device is reserved.");
+  await expect(first).toBeFocused();
+  await first.press("Space");
+  await expect(dialog.getByLabel("Switch summary")).toContainText("0x01");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await open.click();
+  await expect(first).toBeChecked();
+  await last.click();
+  await expect(dialog.getByLabel("Switch summary")).toContainText("0x80");
+  await close.click();
+  expect(await writes()).toEqual([]);
+  await button("New version").click();
+  await open.click();
+  await expect(dialog).toContainText("Version 1");
+  await first.click();
+  await last.click();
+  await expect(dialog.getByLabel("Switch summary")).toHaveText("6 on · 2 off · 0x81");
+  const path = process.env.TIARA_TEXT_SCREENSHOTS;
+  if (path) { await dialog.screenshot({ path: join(path, "fault-mapping-offline.png") }); }
+  await ok.click();
+  await expect(dialog).toHaveCount(0);
+  expect(await writes()).toEqual([{ owner: "exam:[]", token: "revision-2", mask: 129, reservation: null }]);
+  await panel.getByLabel("Current circuit").selectOption("0");
+  await open.click();
+  await expect(dialog.getByRole("switch", { checked: true })).toHaveCount(8);
+  await close.click();
+  await panel.getByLabel("Current circuit").selectOption("1");
+  await open.click();
+  await expect(first).not.toBeChecked();
+  await expect(last).not.toBeChecked();
+  await expect(dialog.getByRole("switch", { checked: true })).toHaveCount(6);
+});
+
+test("hardware output requires opt-in on each open and a failed send keeps the draft", async ({ page }) =>
+{
+  const { button, dialog, ok } = await setup(page);
+  await page.evaluate(() => { Reflect.get(window, "examHardware").connected = true; });
+  const writes = () => page.evaluate(() => Reflect.get(window, "examHardware").writes);
+  const open = button("Map to hardware…");
+  const output = dialog.getByRole("checkbox", { name: "Also send to Training board" });
+  const send = dialog.getByRole("button", { name: "Save and send" });
+  const second = dialog.getByRole("switch", { name: "Switch 2" });
+  await button("New version").click();
+  await open.click();
+  await expect(output).not.toBeChecked();
+  await dialog.getByRole("switch", { name: "Switch 5" }).click();
+  await ok.click();
+  await expect(dialog).toHaveCount(0);
+  expect(await writes()).toEqual([{ owner: "exam:[]", token: "revision-2", mask: 16, reservation: null }]);
+  await open.click();
+  await second.click();
+  await output.check();
+  await expect(dialog).toContainText("Undo cannot reverse");
+  const path = process.env.TIARA_TEXT_SCREENSHOTS;
+  if (path) { await dialog.screenshot({ path: join(path, "fault-mapping.png") }); }
+  await page.evaluate(() => { Reflect.get(window, "examHardware").fail = true; });
+  await send.click();
+  await expect(dialog.getByRole("alert")).toContainText("Device disconnected");
+  await expect(second).not.toBeChecked();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await page.evaluate(() => { Reflect.get(window, "examHardware").fail = false; });
+  await open.click();
+  await expect(output).not.toBeChecked();
+  await expect(second).toBeChecked();
+  await second.click();
+  await output.check();
+  await send.click();
+  await expect(dialog).toHaveCount(0);
+  expect((await writes()).slice(1)).toEqual(Array(2).fill({ owner: "exam:[]", token: "mapping-1", mask: 18, reservation: "device-1" }));
+});
+
+test("a pending switch command ignores duplicate submissions and Escape", async ({ page }) =>
+{
+  const { button, dialog } = await setup(page);
+  await page.evaluate(() => {
+    const hardware = Reflect.get(window, "examHardware");
+    hardware.connected = true;
+    hardware.hold = new Promise<void>(resolve => { hardware.release = resolve; });
+  });
+  await button("Map to hardware…").click();
+  await dialog.getByRole("checkbox").check();
+  await dialog.getByRole("switch", { name: "Switch 3" }).click();
+  await dialog.locator("form").evaluate((form: HTMLFormElement) => {
+    form.requestSubmit();
+    form.requestSubmit();
+  });
+  await expect(dialog).toHaveAttribute("aria-busy", "true");
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible();
+  await page.evaluate(() => Reflect.get(window, "examHardware").release());
+  await expect(dialog).toHaveCount(0);
+  expect(await page.evaluate(() => Reflect.get(window, "examHardware").writes)).toEqual([
+    { owner: "exam:[]", token: "revision-1", mask: 4, reservation: "device-1" },
+  ]);
 });
 
 test("inserting, editing, reverting and testing faults leave the original intact", async ({ page }) =>

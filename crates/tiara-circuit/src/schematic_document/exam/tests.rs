@@ -71,6 +71,43 @@ fn original_is_protected_and_variants_do_not_renumber() -> Result<(), String> {
 }
 
 #[test]
+fn hardware_mapping_is_version_local_and_preserves_undo_history() -> Result<(), String> {
+    let mut sheet = Sheet::default();
+    let id = place(&mut sheet, "R", "1k");
+    let map = |mask| Action::MapHardware { mask };
+    assert!(serde_json::from_str::<Action>(r#"{"type":"mapHardware","mask":1}"#).is_err());
+    sheet.edit_exam(0, map(0))?;
+    assert!(sheet.document().exam().is_empty());
+    sheet.edit_exam(0, map(1))?;
+    let first = sheet.edit_exam(0, Action::NewVersion)?;
+    let second = sheet.edit_exam(first, Action::NewVersion)?;
+    assert_eq!(version(sheet.document(), first)?.off_mask, 0);
+    sheet.mark_saved();
+    let switches_two_and_eight = (1 << 1) | (1 << 7);
+    sheet.edit_exam(first, map(switches_two_and_eight))?;
+    assert!(sheet.is_modified());
+    sheet.undo();
+    assert!(!sheet.is_modified());
+    sheet.edit_exam(first, map(0))?;
+    assert!(sheet.edit_exam(3, map(1)).is_err());
+    assert!(sheet.can_redo());
+    sheet.redo();
+    sheet.edit_exam(first, fault(id, "2k"))?;
+    sheet.edit_exam(first, Action::RevertAll)?;
+    assert_eq!(
+        version(sheet.document(), first)?.off_mask,
+        switches_two_and_eight
+    );
+    assert_eq!(version(sheet.document(), second)?.off_mask, 0);
+    assert_eq!(version(sheet.document(), 0)?.off_mask, 1);
+    assert_eq!(sheet.document().parts()[0].value, "1k");
+    sheet.edit_exam(first, Action::DeleteVersion)?;
+    assert_eq!(sheet.edit_exam(second, Action::NewVersion)?, first);
+    assert_eq!(version(sheet.document(), first)?.off_mask, 0);
+    Ok(())
+}
+
+#[test]
 fn version_changes_are_atomic_and_unchanged_actions_preserve_redo() -> Result<(), String> {
     let mut sheet = Sheet::default();
     let first = place(&mut sheet, "R", "1k");
@@ -232,6 +269,7 @@ fn preview_strips_author_data_and_respects_sheet_local_identity()
     sheet.edit_exam(0, Action::NewVersion)?;
     sheet.edit_exam(1, fault(id, "2k"))?;
     sheet.edit_exam(1, answer(None, "secret", true))?;
+    sheet.edit_exam(1, Action::MapHardware { mask: u8::MAX })?;
     let body = sheet.document().clone();
     let block = sheet.place("Macro", Point::new(30, 0));
     assert!(sheet.set_macro_body(block, body));
@@ -245,6 +283,7 @@ fn preview_strips_author_data_and_respects_sheet_local_identity()
         "1k"
     );
     assert!(!serde_json::to_string(&preview)?.contains("secret"));
+    assert!(!serde_json::to_string(&preview)?.contains("offMask"));
     assert_eq!(decoded.parts()[0].value, "1k");
     assert_eq!(version(&decoded, 1)?.answers[0].text, "secret");
     Ok(())

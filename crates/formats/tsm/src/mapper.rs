@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 58;
+const VERSION: u32 = 59;
 
 mod digital;
 
@@ -161,18 +161,25 @@ pub(super) fn document_version(document: &Document) -> u32 {
     minimum_version(document, false)
 }
 
+fn has_labeled_power_markers(document: &Document) -> bool {
+    document.parts().iter().any(|part| {
+        (part.kind != "GND" || !part.value.is_empty())
+            && tiara_circuit::draft_symbols::power_marker(part)
+    })
+}
+
 fn sheet_version(document: &Document, legacy_labels: bool) -> u32 {
     use tiara_circuit::macro_interface::Source;
+    if document.exam().has_switch_settings() {
+        return 59;
+    }
     if document.has_draft_design() {
         return 58;
     }
     if !document.groups().is_empty() {
         return 57;
     }
-    if document.parts().iter().any(|part| {
-        (part.kind != "GND" || !part.value.is_empty())
-            && tiara_circuit::draft_symbols::power_marker(part)
-    }) {
+    if has_labeled_power_markers(document) {
         return 54;
     }
     if document.native_macro_archive().is_some() {

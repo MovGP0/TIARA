@@ -1,6 +1,6 @@
 //! A USB reservation need not have a testcard slot. Only a provider can
 //! identify an inserted board. The client never supplies a name or a path.
-use super::Session;
+use super::{FaultSwitches, Session};
 use serde::Serialize;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -19,6 +19,10 @@ pub(in crate::editor::measurement_options) trait Card:
 {
     fn name(&self) -> &str;
 
+    fn fault_switches(&self) -> Option<&dyn FaultSwitches> {
+        None
+    }
+
     /// Stop pending acquisitions and queued board operations. On failure
     /// the provider retains its context so the user can retry Close.
     fn stop_pending(&mut self) -> Result<(), String>;
@@ -26,8 +30,8 @@ pub(in crate::editor::measurement_options) trait Card:
 
 #[derive(Debug)]
 pub(super) struct Board {
-    token: String,
-    card: Box<dyn Card>,
+    pub(super) token: String,
+    pub(super) card: Box<dyn Card>,
 }
 
 #[derive(Serialize)]

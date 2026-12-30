@@ -3249,7 +3249,7 @@ export function Workbench()
           }} />}
         {tools.right && separator("right")}
         {exam && <aside className="island" aria-label="Exam Manager" data-exam-manager style={{ gridArea: "properties" }}>
-          <ExamManager key={componentOwner} state={exam} parts={document.parts} busy={busy} run={runExam}
+          <ExamManager key={componentOwner} owner={componentOwner} state={exam} parts={document.parts} busy={busy} run={runExam}
             openLessons={() => { armExam(null); setLessonOwner(componentOwner); }}
             tool={examTool} arm={armExam} target={examTarget} clearTarget={() => setExamTarget(null)} />
         </aside>}

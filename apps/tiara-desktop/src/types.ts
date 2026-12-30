@@ -163,6 +163,7 @@ export interface ExamManagerState
 export type ExamAction =
   | { type: "toggle" }
   | { type: "selectVersion"; version: number }
+  | { type: "mapHardware"; mask: number; reservation: string | null }
   | { type: "newVersion" | "deleteVersion" | "revertAll" | "testVersion" }
   | { type: "setFault"; id: number; value: string }
   | { type: "revert"; id: number }

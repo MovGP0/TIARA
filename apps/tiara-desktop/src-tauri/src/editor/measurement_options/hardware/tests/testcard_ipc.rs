@@ -9,6 +9,10 @@ struct FixtureBoard {
 }
 
 impl Card for FixtureBoard {
+    fn fault_switches(&self) -> Option<&dyn FaultSwitches> {
+        (self.name == "Fault board").then_some(&self.events)
+    }
+
     fn name(&self) -> &'static str {
         self.name
     }
@@ -38,6 +42,7 @@ impl Slot for Driver {
         let name = match self.1.as_str() {
             "slot-empty" => return Err("No testcard is inserted.".into()),
             "slot-unnamed" => "  ",
+            "slot-switch-board" => "Fault board",
             _ => "Example RLC board",
         };
         Ok(Box::new(FixtureBoard {

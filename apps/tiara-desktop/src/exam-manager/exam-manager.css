@@ -75,3 +75,34 @@
   padding: 7px;
 }
 .exam-controls select:focus-visible, .exam-editor textarea:focus-visible { outline: 2px solid var(--accent); }
+.fault-mapping .dialog-fields { display: grid; gap: 12px; font-size: 13px; overflow-wrap: anywhere; }
+.fault-mapping .exam-position strong { color: inherit; font-weight: 600; }
+.fault-mapping output, .fault-mapping small { color: var(--muted); line-height: 1.5; }
+.fault-mapping output code { color: var(--accent-bright); }
+.fault-mapping p, .fault-mapping .dialog-check { margin: 0; line-height: 1.5; }
+.fault-switches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 6px 12px; }
+.fault-switches button
+{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 12px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  font: inherit;
+}
+.fault-switches button:focus-visible { outline: 2px solid var(--accent); }
+.fault-switches span { color: var(--muted); display: flex; align-items: center; gap: 7px; }
+.fault-switches span::after
+{
+  content: "";
+  width: 28px;
+  height: 16px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 8px center, currentColor 5px, transparent 6px) var(--line);
+}
+.fault-switches [aria-checked="true"] span { color: var(--accent-bright); }
+.fault-switches [aria-checked="true"] span::after
+{
+  background: radial-gradient(circle at 20px center, var(--sheet) 5px, transparent 6px) currentColor;
+}

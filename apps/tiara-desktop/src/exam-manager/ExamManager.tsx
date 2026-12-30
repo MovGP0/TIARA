@@ -1,12 +1,15 @@
 import { useRef, useState } from "react";
 import type { ExamAction, ExamManagerState, Snapshot } from "../types";
 import { Icon } from "../Icon";
+import { readFaultMapping, type FaultMapping } from "../bridge";
 import { ExamEditor, type Editor } from "./ExamEditor";
+import { FaultMappingDialog } from "./FaultMappingDialog";
 import "./exam-manager.css";
 
 type Tool = "insert" | "revert" | null;
 interface Props
 {
+  owner?: string;
   state: ExamManagerState;
   parts: Snapshot["parts"];
   busy: boolean;
@@ -18,13 +21,15 @@ interface Props
   openLessons: () => void;
 }
 
-export function ExamManager({ state, parts, busy, run, tool, arm, target, clearTarget, openLessons }: Props)
+export function ExamManager({ owner, state, parts, busy, run, tool, arm, target, clearTarget, openLessons }: Props)
 {
   const { version, versions, answers, hints, faults } = state;
   const [advisor, setAdvisor] = useState(false);
   const [answerIndex, selectAnswer] = useState(0);
   const [hintIndex, selectHint] = useState(0);
   const [draft, setDraft] = useState<Editor>();
+  const [reading, setReading] = useState(false);
+  const [mapping, setMapping] = useState<{ token: string; version: number; info: FaultMapping }>();
   const [error, setError] = useState("");
   const pending = useRef(false);
   const editor: Editor | undefined = target === null ? draft : { kind: "fault", id: target };
@@ -37,6 +42,7 @@ export function ExamManager({ state, parts, busy, run, tool, arm, target, clearT
   {
     setError("");
     setDraft(undefined);
+    setMapping(undefined);
     clearTarget();
     arm(null);
   }
@@ -45,6 +51,21 @@ export function ExamManager({ state, parts, busy, run, tool, arm, target, clearT
   {
     reset();
     setDraft(next);
+  }
+
+  async function openMapping()
+  {
+    if (!owner || busy || pending.current) { return; }
+    reset();
+    pending.current = true;
+    setReading(true);
+    try
+    {
+      const info = await readFaultMapping(owner, state.token);
+      setMapping({ token: state.token, version, info });
+    }
+    catch (why) { setError(String(why)); }
+    finally { pending.current = false; setReading(false); }
   }
 
   async function send(action: ExamAction)
@@ -84,10 +105,10 @@ export function ExamManager({ state, parts, busy, run, tool, arm, target, clearT
   }}>
     <header className="panel-heading">
       <strong>Exam Manager</strong>
-      <button className="lesson-open" disabled={busy} onClick={openLessons}>Task sets</button>
-      <button disabled={busy} aria-label="Close Exam Manager" onClick={() => void send({ type: "toggle" })}><Icon name="close" /></button>
+      <button className="lesson-open" disabled={busy || reading} onClick={openLessons}>Task sets</button>
+      <button disabled={busy || reading} aria-label="Close Exam Manager" onClick={() => void send({ type: "toggle" })}><Icon name="close" /></button>
     </header>
-    <fieldset className="exam-controls" disabled={busy}>
+    <fieldset className="exam-controls" disabled={busy || reading}>
       <section aria-label="Fault insertion">
         <h3>Current circuit</h3>
         <div className="exam-actions">
@@ -114,6 +135,9 @@ export function ExamManager({ state, parts, busy, run, tool, arm, target, clearT
             </button></li>;
           })}
         </ul>}
+        <div className="exam-actions">
+          <button disabled={!owner} onClick={() => void openMapping()}>{reading ? "Loading mapping…" : "Map to hardware…"}</button>
+        </div>
         <button className="exam-test" onClick={() => void send({ type: "testVersion" })} title="Open a separate copy for analysis">
           <Icon name="run" />Test version in new tab
         </button>
@@ -169,8 +193,10 @@ export function ExamManager({ state, parts, busy, run, tool, arm, target, clearT
           <p>Using all hints costs {hints.reduce((sum, item) => sum + item.penalty, 0)}%.</p>
         </>}
       </section>
-      {error && !editor && <p role="alert">{error}</p>}
+      {error && !editor && !mapping && <p role="alert">{error}</p>}
     </fieldset>
+    {mapping && <FaultMappingDialog version={mapping.version} info={mapping.info} stale={mapping.token !== state.token}
+      busy={busy} error={error} submit={send} cancel={reset} />}
     {editor && <ExamEditor editor={editor} state={state} part={editor.kind === "fault" ? partIndex.get(editor.id) : undefined}
       busy={busy} error={error} submit={send} cancel={reset} />}
   </div>;

@@ -99,6 +99,7 @@ fn exam_manager_uses_the_selected_version_only_in_its_test_copy()
     assert_eq!(deleted["examManager"]["version"], 0);
     assert!(send(&deleted, json!({"type":"deleteVersion"})).is_err());
     assert!(send(&deleted, json!({"type":"mapHardware"})).is_err());
+    assert!(send(&deleted, json!({"type":"mapHardware","mask":129})).is_err());
     let hidden = send(&deleted, json!({"type":"toggle"}))?;
     assert!(hidden.get("examManager").is_none());
     assert!(send(&deleted, json!({"type":"newVersion"})).is_err());

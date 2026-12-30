@@ -60,7 +60,9 @@ pub(super) fn with_commands(
         .manage(HardwareState(Mutex::new(provider)))
         .invoke_handler(tauri::generate_handler![
             measurement_options,
-            super::hardware::measurement_hardware
+            super::hardware::measurement_hardware,
+            super::hardware::fault_mapping::read_fault_mapping,
+            super::hardware::fault_mapping::map_exam_fault
         ])
         .build(test::mock_context(test::noop_assets()))?;
     let window = WebviewWindowBuilder::new(&app, "main", tauri::WebviewUrl::default()).build()?;

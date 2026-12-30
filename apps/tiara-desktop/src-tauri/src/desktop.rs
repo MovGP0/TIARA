@@ -3455,6 +3455,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     schematic_locked,
     toggle_schematic_lock,
     exam_manager,
+    crate::editor::measurement_options::hardware::fault_mapping::read_fault_mapping,
+    crate::editor::measurement_options::hardware::fault_mapping::map_exam_fault,
     lesson::lesson,
     filter_design::check_filter_design,
     design_tool::design_tool_open,

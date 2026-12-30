@@ -94,7 +94,7 @@ impl Editor {
         })
     }
 
-    fn check_exam(&self, owner: &str, token: Option<&str>, action: &Command) -> Result<(), String> {
+    fn check_exam(&self, owner: &str, token: Option<&str>, toggle: bool) -> Result<(), String> {
         if self.interactive_owner() != owner {
             return Err(STALE.into());
         }
@@ -103,16 +103,46 @@ impl Editor {
         }
         let visible = self.exam_manager.visible;
         if visible && token != Some(self.exam_token().as_str())
-            || !visible
-                && (token.is_some() || !matches!(action, Command::Panel(Navigation::Toggle)))
+            || !visible && (token.is_some() || !toggle)
         {
             return Err(STALE.into());
         }
         Ok(())
     }
+
+    pub(super) fn exam_switch_mask(&self, owner: &str, token: &str) -> Result<u8, String> {
+        self.check_exam(owner, Some(token), false)?;
+        self.sheet
+            .document()
+            .exam()
+            .version(self.displayed_version())
+            .map(|version| version.off_mask)
+            .ok_or_else(|| STALE.into())
+    }
 }
 
 impl Workspace {
+    // Validate a prospective history entry before calling the optional switch
+    // service. No document mutation on failure, no fallible edit after dispatch.
+    pub(super) fn map_exam_switches(
+        &mut self,
+        owner: &str,
+        token: &str,
+        mask: u8,
+        dispatch: impl FnOnce(&Self) -> Result<(), String>,
+    ) -> Result<Snapshot, String> {
+        let editor = self.active();
+        editor.check_exam(owner, Some(token), false)?;
+        let mut candidate = editor.sheet.clone();
+        candidate.edit_exam(editor.displayed_version(), Action::MapHardware { mask })?;
+        dispatch(self)?;
+        let editor = self.active_mut();
+        editor.sheet = candidate;
+        editor.exam_manager.revision = editor.exam_manager.revision.wrapping_add(1);
+        self.reconcile_interactive();
+        Ok(self.snapshot())
+    }
+
     pub(crate) fn exam_manager(
         &mut self,
         owner: &str,
@@ -120,7 +150,11 @@ impl Workspace {
         command: Command,
     ) -> Result<Snapshot, String> {
         let editor = self.active_mut();
-        editor.check_exam(owner, token, &command)?;
+        editor.check_exam(
+            owner,
+            token,
+            matches!(command, Command::Panel(Navigation::Toggle)),
+        )?;
         let current = editor.displayed_version();
         let selected = match command {
             Command::Panel(Navigation::Toggle) => {

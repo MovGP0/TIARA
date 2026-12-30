@@ -9,6 +9,8 @@ use std::sync::{
 };
 use tauri::State;
 
+pub mod fault_mapping;
+use fault_mapping::FaultSwitches;
 mod testcard;
 use testcard::{Board, CardInfo, Slot};
 
@@ -49,6 +51,9 @@ pub(super) trait Hardware: Send {
 // Dropping a connection relinquishes all resources belonging to its owner.
 pub(super) trait Connection: Send + std::fmt::Debug {
     fn information(&mut self, device: &Device) -> Result<String, String>;
+    fn fault_switches(&self) -> Option<&dyn FaultSwitches> {
+        None
+    }
     fn testcard_slot(&self) -> Option<&dyn Slot> {
         None
     }

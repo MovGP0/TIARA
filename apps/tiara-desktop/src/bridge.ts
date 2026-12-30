@@ -13,7 +13,24 @@ import type { ExamAction, PictureProperties, PicturePropertyInfo, PulseDraft, Pu
 
 export function examManager(owner: string, token: string | null, action: ExamAction): Promise<Snapshot>
 {
+  if (action.type === "mapHardware")
+  {
+    return requireNative("map_exam_fault", { action: { owner, token, mask: action.mask, reservation: action.reservation } });
+  }
   return requireNative("exam_manager", { owner, token, action });
+}
+
+export interface FaultMapping
+{
+  mask: number;
+  device: string | null;
+  reservation: string | null;
+  unavailable: string | null;
+}
+
+export function readFaultMapping(owner: string, token: string): Promise<FaultMapping>
+{
+  return requireNative("read_fault_mapping", { action: { owner, token } });
 }
 
 export function lesson(owner: string, token: string | null, action: LessonAction): Promise<LessonState | null>

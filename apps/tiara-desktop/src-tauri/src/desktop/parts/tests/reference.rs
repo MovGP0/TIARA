@@ -541,6 +541,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 94);
+    assert_eq!(count, 105);
     Ok(())
 }

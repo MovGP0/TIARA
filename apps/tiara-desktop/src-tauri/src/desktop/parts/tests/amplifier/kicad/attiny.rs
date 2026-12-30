@@ -1,5 +1,6 @@
 use tiara_parts::Component;
 
+mod parallel;
 mod programming;
 mod updi;
 
@@ -22,8 +23,8 @@ pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
     }
     match package(name) {
         ("13", "MM") => Some(&[&["5", "11"]]),
-        ("13" | "25" | "45" | "85", "M")
-        | ("24" | "44" | "84" | "2313" | "4313", "M" | "MM")
+        ("13" | "25" | "43" | "45" | "85" | "1634", "M")
+        | ("24" | "44" | "84" | "441" | "841" | "2313" | "4313", "M" | "MM")
         | ("20" | "40", "MM") => Some(&[&["8", "21"]]),
         ("261" | "461" | "861", "M") => Some(&[&["5", "33"]]),
         ("20" | "24" | "44" | "84", "CC") => Some(&[&["D2", "D3"]]),
@@ -35,17 +36,34 @@ pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
             "807" | "1607" | "417" | "817" | "1617" | "3217" | "427" | "827" | "1627" | "3227",
             "M",
         ) => Some(&[&["3", "25"]]),
+        ("26", "P" | "S") => Some(&[&["6", "16"]]),
+        ("26" | "48" | "88" | "828", "M") => Some(&[&["5", "21", "33"]]),
+        ("28", "A") => Some(&[&["4", "18"], &["5", "21"]]),
+        ("28", "M") => Some(&[&["4", "18"], &["5", "21", "33"]]),
+        ("28", "P") => Some(&[&["7", "20"], &["8", "22"]]),
+        ("48" | "88" | "828", "A") => Some(&[&["5", "21"]]),
+        ("48" | "88", "MM") => Some(&[&["4", "18", "29"]]),
+        ("48" | "88", "P") => Some(&[&["8", "22"]]),
+        ("48" | "88", "CC") => Some(&[&["C1", "C6"]]),
+        ("87" | "167", "M") => Some(&[&["21", "33"]]),
         _ => None,
     }
 }
 
 #[test]
 fn attiny_package_and_port_wiring_match_both_styles() -> Result<(), String> {
-    super::check_libraries([(LIB, 182)], check)
+    super::check_libraries([(LIB, 222)], check)
 }
 
 fn check(component: &Component, name: &str, style: u16) {
     let (model, case) = package(name);
+    if matches!(
+        model,
+        "26" | "28" | "43" | "48" | "88" | "87" | "167" | "441" | "841" | "828" | "1634"
+    ) {
+        parallel::check(component, name, style, model, case);
+        return;
+    }
     if component
         .pins
         .iter()

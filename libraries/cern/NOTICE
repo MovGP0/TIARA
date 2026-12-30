@@ -232,4 +232,9 @@ before reuse. Connect its thermal pad 9 to source. BLF574 pins 3 and 4
 are gates. For BLF574 and MAPC-A1103, wire the common source flange 5
 externally. The CERN cutouts have only four board contacts. Check gate
 drive before using IGC037S12S1, an N-channel enhancement GaN device.
+On 2026-12-30 TIARA added IEC 60617 views of 16 filters and coupled
+inductors. Review FN405 line and load assignments and the non-A
+SRF0703 winding orientation against supplier drawings before reuse.
+The original CERN board patterns need separate corrections. Check
+the actual order and revision for BNX filter ratings and lifecycle.
 See ../README.md for the source revision and attribution.

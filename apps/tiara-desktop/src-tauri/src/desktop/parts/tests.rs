@@ -19,6 +19,7 @@ mod cern_devices;
 mod cern_discrete;
 mod cern_external;
 mod cern_fasteners;
+mod cern_filters;
 mod cern_finder;
 mod cern_graphics;
 mod cern_interface;

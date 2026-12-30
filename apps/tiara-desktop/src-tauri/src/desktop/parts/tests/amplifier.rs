@@ -1,6 +1,7 @@
 mod adcmp;
 mod analog_devices;
 mod comparator;
+mod differential;
 mod drivers;
 mod kicad;
 mod line_stages;

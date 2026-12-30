@@ -100,4 +100,8 @@ On 2026-12-28 TIARA added DIN EN 60617 alternatives for 12 more Standard
 Logic entries and both styles for 100EP16VA and 74HC7541D. Changes cover
 VBB and NC pins, EP16 bias, 75LBC179 output polarity, three-state and
 input roles, exposed pads, metadata and bank controls.
+On 2026-12-30 TIARA added DIN EN 60617 alternatives for 30 differential
+amplifier layouts, corrected terminal roles and labels, added 12 NC pads
+and two thermal pads, and updated descriptions, links and MAX44205
+lifecycle keywords. THS4524 includes a local supply bond in unit 5.
 See ../README.md for the source revision and attribution.

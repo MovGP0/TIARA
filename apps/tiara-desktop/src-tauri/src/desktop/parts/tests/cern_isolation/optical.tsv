@@ -1,9 +1,13 @@
+AA52	1	1:A 2:K 3:NC:no_connect 4:D2 6:D1
+AA52F	1	1:A 2:K 3:NC:no_connect 4:D2 6:D1
+AA53	1	1:A 2:K 3:NC:no_connect 4:D2 6:D1
 ACPL-M484	1	1:A 3:K 4:GND:power_in 5:VO:output 6:VCC:power_in
 AFBR-3905XXRZ	1	1:A 2:K 3:NF 4:NF 5:NF 6:VCC:power_in 7:GND:power_in 8:DATA_OUT:output:inverted
 AFBR-FS50B00	1	1:GND:power_in 2:GND:power_in 3:RX+:output 4:RX-:output 5:GND:power_in 6:VDDRX:power_in 7:GND:power_in 8:GND:power_in 9:SD:output 10:IMON:output 11:NC:no_connect 12:TXEN:input 13:NC:no_connect 14:GND:power_in 15:GND:power_in 16:NC:no_connect 17:GND:power_in 18:TX-:input 19:TX+:input 20:GND:power_in 21:GND:power_in 22:GND:power_in 23:FILT:bidirectional 24:VDDTX:power_in 25:RXEN:input 26:NC:no_connect 27:VDD15 28:GND:power_in 29:EP_GND:power_in
 HCPL-315J	1	1:NC:no_connect 2:A 3:K 14:VEE:power_in 15:VO:output 16:VCC:power_in
 HCPL-315J	2	6:A 7:K 8:NC:no_connect 9:VEE:power_in 10:VO:output 11:VCC:power_in
 HCPL-7840	1	1:VDD1:power_in 2:VIN+:input 3:VIN-:input 4:GND1:power_in 5:GND2:power_in 6:VOUT-:output 7:VOUT+:output 8:VDD2:power_in
+LBA716	1	1:A1 2:K1 3:A2 4:K2 5:OUT2B 6:OUT2A 7:OUT1B 8:OUT1A
 Logic Gate Optocoupler Type1	1	1:NC:no_connect 2:A 3:K 4:NC:no_connect 5:GND:power_in 6:NC:no_connect 7:VO:output 8:VCC:power_in
 Logic Gate Optocoupler Type2	1	1:A1 2:K1 3:K2 4:A2 5:GND:power_in 6:VO2:output 7:VO1:output 8:VCC:power_in
 Logic Gate Optocoupler Type3	1	1:A 2:K 3:NC:no_connect 4:VO:open_collector:inverted 5:GND:power_in 6:VCC:power_in

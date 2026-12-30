@@ -174,4 +174,8 @@ NC terminals against existing boards. On ISQ203 the input and output
 order alternates. ACNW3190 pins 5 and 6 are VEE, pin 7 is the output.
 Check the ground pad on AFBR-FS50B00. OPTO-150's two flying leads
 are shown graphically and have no PCB pad numbers.
+On 2026-12-30 TIARA incorporated AA52, AA52F, AA53 and LBA716 from
+CERN revision 4fd4d5fefcf9755c4177e229bacf3c075b883a66. Both views
+show the semiconductor stages. AA52 and AA52F support 350 mA continuous
+load. LBA716 has independent normally closed and normally open channels.
 See ../README.md for the source revision and attribution.

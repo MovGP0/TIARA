@@ -44,6 +44,6 @@ fn cern_optical_package_pins_and_wiring_survive_both_views() -> Result<(), Strin
         }
         contacts += first.pins.len();
     }
-    assert_eq!(contacts, 519);
+    assert_eq!(contacts, 542);
     Ok(())
 }

@@ -1,3 +1,5 @@
+mod power_switches;
+
 use super::Fixture;
 use super::cern::{check, find, library};
 use super::wiring::{probe_groups, probe_unit, verify_bonded_styles, verify_wired_styles};

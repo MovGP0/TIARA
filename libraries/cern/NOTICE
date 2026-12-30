@@ -181,4 +181,9 @@ load. LBA716 has independent normally closed and normally open channels.
 On 2026-12-30 TIARA added DIN EN 60617 views for CN024DXX, HCPL-7720,
 MID400, RV1S9060A and TLP3910. MID400 and RV1S9060A have active-low
 outputs. The CN024D05 drawing is a functional DC switching equivalent.
+On 2026-12-30 TIARA updated 24 CERN multi-lead power MOSFETs.
+Both views preserve the original pad positions and numbering. The
+exposed pad on the eight nine-site drawings belongs to the drain.
+Check lifecycle flags against exact ordering codes, including packing
+suffixes. Current limits depend on board cooling and case temperature.
 See ../README.md for the source revision and attribution.

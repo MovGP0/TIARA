@@ -76,6 +76,56 @@ const MAKERS: &[(&str, &[Part])] = &[
             SOT_223, "55V", ("12A", "Tsp=25°C, VGS=5V"), ("32mOhm", "5V", "8A")),
     ]),
     ("Diodes", &[
+        ("DMG2302U", "https://www.diodes.com/assets/Datasheets/DMG2302U.pdf",
+            SOT_23, "20V", ("4.2A", "Ta=25°C, minimum pads"), ("90mOhm", "4.5V", "3.6A")),
+        ("DMG3402L", "https://www.diodes.com/assets/Datasheets/DMG3402L.pdf",
+            SOT_23, "30V", ("4A", "Ta=25°C, t≤5s, 1in FR-4 board, minimum pads, 2oz Cu"), ("52mOhm", "10V", "4A")),
+        ("DMG3404L", "https://www.diodes.com/assets/Datasheets/DMG3404L.pdf",
+            SOT_23, "30V", ("5.8A", "Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu"), ("25mOhm", "10V", "5.8A")),
+        ("DMG3406L", "https://www.diodes.com/assets/Datasheets/DMG3406L.pdf",
+            SOT_23, "30V", ("3.6A", "Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu"), ("50mOhm", "10V", "3.6A")),
+        ("DMG3414U", "https://www.diodes.com/assets/Datasheets/ds31739.pdf",
+            SOT_23, "20V", ("4.2A", "Ta=25°C, t≤10s, 2oz Cu"), ("25mOhm", "4.5V", "8.2A")),
+        ("DMG3418L", "https://www.diodes.com/assets/Datasheets/DMG3418L.pdf",
+            SOT_23, "30V", ("4A", "Ta=25°C, t≤10s, 2oz Cu"), ("60mOhm", "10V", "4A")),
+        ("DMN10H220L", "https://www.diodes.com/assets/Datasheets/DMN10H220L.pdf",
+            SOT_23, "100V", ("1.6A", "Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu"), ("220mOhm", "10V", "1.6A")),
+        ("DMN10H700S", "https://www.diodes.com/assets/Datasheets/DMN10H700S.pdf",
+            SOT_23, "100V", ("0.7A", "Ta=25°C, VGS=10V, 1in² pad, 2oz Cu"), ("700mOhm", "10V", "1.5A")),
+        ("DMN13H750S", "https://www.diodes.com/assets/Datasheets/DMN13H750S.pdf",
+            SOT_23, "130V", ("1A", "Ta=25°C, VGS=10V, 1in² pad, 2oz Cu"), ("750mOhm", "10V", "2A")),
+        ("DMN2040U", "https://www.diodes.com/assets/Datasheets/DMN2040U.pdf",
+            SOT_23, "20V", ("6A", "Ta=25°C, VGS=4.5V, 1in² pad, 2oz Cu"), ("25mOhm", "4.5V", "8.2A")),
+        ("DMN2041L", "https://www.diodes.com/assets/Datasheets/products_inactive_data/DMN2041L.pdf",
+            SOT_23, "20V", ("6.4A", "Ta=25°C, minimum pads"), ("28mOhm", "4.5V", "6A")),
+        ("DMN2050L", "https://www.diodes.com/assets/Datasheets/ds31502.pdf",
+            SOT_23, "20V", ("5.9A", "Ta=25°C, 2oz Cu"), ("29mOhm", "4.5V", "5A")),
+        ("DMN2056U", "https://www.diodes.com/assets/Datasheets/DMN2056U.pdf",
+            SOT_23, "20V", ("4A", "Ta=25°C, VGS=4.5V, 1in² bottom plate, 2oz Cu"), ("38mOhm", "4.5V", "3.6A")),
+        ("DMN2058U", "https://www.diodes.com/assets/Datasheets/DMN2058U.pdf",
+            SOT_23, "20V", ("4.6A", "Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu"), ("35mOhm", "10V", "6A")),
+        ("DMN2075U", "https://www.diodes.com/assets/Datasheets/DMN2075U.pdf",
+            SOT_23, "20V", ("4.2A", "Ta=25°C, minimum pads"), ("38mOhm", "4.5V", "3.6A")),
+        ("DMN2230U", "https://www.diodes.com/assets/Datasheets/ds31180.pdf",
+            SOT_23, "20V", ("2A", "Ta=25°C, minimum pads"), ("110mOhm", "4.5V", "2.5A")),
+        ("DMN24H11DS", "https://www.diodes.com/assets/Datasheets/DMN24H11DS.pdf",
+            SOT_23, "240V", ("0.27A", "Ta=25°C, VGS=10V, 1in² pad, 2oz Cu"), ("11Ohm", "10V", "0.3A")),
+        ("DMN24H3D5L", "https://www.diodes.com/assets/Datasheets/DMN24H3D5L.pdf",
+            SOT_23, "240V", ("0.48A", "Ta=25°C, VGS=10V, 1in² pad, 2oz Cu"), ("3.5Ohm", "10V", "0.3A")),
+        ("DMN3042L", "https://www.diodes.com/assets/Datasheets/DMN3042L.pdf",
+            SOT_23, "30V", ("5.8A", "Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu"), ("26.5mOhm", "10V", "5.8A")),
+        ("DMN3051L", "https://www.diodes.com/assets/Datasheets/ds31347.pdf",
+            SOT_23, "30V", ("4.5A", HIGH_COPPER), ("38mOhm", "10V", "5.8A")),
+        ("DMN30H4D0L", "https://www.diodes.com/assets/Datasheets/DMN30H4D0L.pdf",
+            SOT_23, "300V", ("0.25A", "Ta=25°C, VGS=10V, 1in² pad, 2oz Cu"), ("4Ohm", "10V", "0.3A")),
+        ("DMN3110S", "https://www.diodes.com/assets/Datasheets/DMN3110S.pdf",
+            SOT_23, "30V", ("3.3A", "Ta=25°C, VGS=10V, 1in² pad, 2oz Cu"), ("73mOhm", "10V", "3.1A")),
+        ("DMN3150L", "https://www.diodes.com/assets/Datasheets/ds31126.pdf",
+            SOT_23, "30V", ("3.8A", "Ta=25°C, t≤5s, FR-4"), ("54mOhm", "10V", "3.8A")),
+        ("DMN3300U", "https://www.diodes.com/assets/Datasheets/ds31181.pdf",
+            SOT_23, "30V", ("2A", "Ta=25°C, VGS=4.5V, 1in² pad, 2oz Cu"), ("150mOhm", "4.5V", "4.5A")),
+        ("DMN3404L", "https://www.diodes.com/assets/Datasheets/ds31787.pdf",
+            SOT_23, "30V", ("5.8A", "Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu"), ("28mOhm", "10V", "5.8A")),
         ("2N7002E", "https://www.diodes.com/assets/Datasheets/ds30376.pdf",
             SOT_23, "60V", ("0.3A", HIGH_COPPER), ("3Ohm", "10V", "0.25A")),
         ("2N7002H", "https://www.diodes.com/assets/Datasheets/2N7002H.pdf",
@@ -116,6 +166,16 @@ const MAKERS: &[(&str, &[Part])] = &[
 ];
 
 use super::small_switches::{avalanche, clamped, contains, depletion, polarity, single_protection};
+
+// A datasheet referral leaves the original part available for existing designs.
+fn suggested_replacement(name: &str) -> Option<&'static str> {
+    match name {
+        "DMG2302U" | "DMN2075U" => Some("DMN2056U"),
+        "DMN2041L" => Some("DMN2040U"),
+        "DMN2230U" => Some("DMN2025U"),
+        _ => None,
+    }
+}
 
 // Gate drive grade and technology.
 fn grade(name: &str) -> &'static str {
@@ -166,6 +226,23 @@ fn check_description(component: &Component, part: &Part) {
     ] {
         assert_eq!(description.contains(fact), expected, "{name} {fact:?}");
     }
+    let replacement = suggested_replacement(name);
+    assert_eq!(
+        description.contains("NRND"),
+        replacement.is_some(),
+        "{name} NRND"
+    );
+    if let Some(alternative) = replacement {
+        let expected = format!(
+            ", {case}, not recommended for new designs (NRND), Diodes suggests {alternative}"
+        );
+        assert!(
+            description.ends_with(&expected),
+            "{name} referral: {description}"
+        );
+        assert!(!description.contains("discontinued") && !description.contains("obsolete"));
+        return;
+    }
     let suffix = match name {
         "BSP129" => "SOT-223, BSP129H6327XTSA1 active, BSP129H6906XTSA1 discontinued",
         "BS108" => "BS108ZL1G formed leads, TO-92",
@@ -212,6 +289,11 @@ fn check_keywords(component: &Component, name: &str, maker: &str, case: &str) {
         rated,
         gate,
         grade(name),
+        if suggested_replacement(name).is_some() {
+            "NRND"
+        } else {
+            ""
+        },
     ]
     .join(" ");
     let required: BTreeSet<&str> = required.split_whitespace().collect();
@@ -249,7 +331,7 @@ fn small_switches_keep_package_ratings_and_protection() -> Result<(), String> {
             check_keywords(component, name, maker, case);
         }
     }
-    assert_eq!(names.len(), 28);
+    assert_eq!(names.len(), 53);
     let listed = items.iter().filter(|item| contains(&item.name)).count();
     assert_eq!(listed, names.len(), "each part appears once in the library");
     Ok(())

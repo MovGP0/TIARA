@@ -38175,7 +38175,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMG2302U.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMG2302U.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38187,7 +38187,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "4.2A Id, 20V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 20V VDS, 4.2A ID (Ta=25°C, minimum pads), 90mOhm max RDS(on) at VGS=4.5V and ID=3.6A, ±8V VGS, SOT-23, not recommended for new designs (NRND), Diodes suggests DMN2056U"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38198,7 +38198,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38259,7 +38259,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMG3402L.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMG3402L.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38271,7 +38271,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "4A Id, 30V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 30V VDS, 4A ID (Ta=25°C, t≤5s, 1in FR-4 board, minimum pads, 2oz Cu), 52mOhm max RDS(on) at VGS=10V and ID=4A, ±12V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38282,7 +38282,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38343,7 +38343,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMG3404L.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMG3404L.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38355,7 +38355,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5.8A Id, 30V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 30V VDS, 5.8A ID (Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu), 25mOhm max RDS(on) at VGS=10V and ID=5.8A, ±20V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38366,7 +38366,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38427,7 +38427,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMG3406L.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMG3406L.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38439,7 +38439,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "3.6A Id, 30V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 30V VDS, 3.6A ID (Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu), 50mOhm max RDS(on) at VGS=10V and ID=3.6A, ±20V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38450,7 +38450,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38511,7 +38511,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/ds31739.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/ds31739.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38523,7 +38523,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "4.2A Id, 20V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 20V VDS, 4.2A ID (Ta=25°C, t≤10s, 2oz Cu), 25mOhm max RDS(on) at VGS=4.5V and ID=8.2A, ±8V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38534,7 +38534,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38595,7 +38595,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMG3418L.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMG3418L.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38607,7 +38607,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "4A Id, 30V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 30V VDS, 4A ID (Ta=25°C, t≤10s, 2oz Cu), 60mOhm max RDS(on) at VGS=10V and ID=4A, ±12V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38618,7 +38618,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39476,7 +39476,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN10H220L.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN10H220L.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39488,7 +39488,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1.6A Id, 100V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 100V VDS, 1.6A ID (Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu), 220mOhm max RDS(on) at VGS=10V and ID=1.6A, ±16V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39499,7 +39499,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39560,7 +39560,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN10H700S.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN10H700S.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39572,7 +39572,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.7A Id, 100V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 100V VDS, 0.7A ID (Ta=25°C, VGS=10V, 1in² pad, 2oz Cu), 700mOhm max RDS(on) at VGS=10V and ID=1.5A, ±20V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39583,7 +39583,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39644,7 +39644,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN13H750S.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN13H750S.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39656,7 +39656,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1A Id, 130V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 130V VDS, 1A ID (Ta=25°C, VGS=10V, 1in² pad, 2oz Cu), 750mOhm max RDS(on) at VGS=10V and ID=2A, ±20V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39667,7 +39667,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39740,7 +39740,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "20V Vds, 6A Id, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 20V VDS, 6A ID (Ta=25°C, VGS=4.5V, 1in² pad, 2oz Cu), 25mOhm max RDS(on) at VGS=4.5V and ID=8.2A, ±12V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39751,7 +39751,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39824,7 +39824,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "6.4A Id, 20V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 20V VDS, 6.4A ID (Ta=25°C, minimum pads), 28mOhm max RDS(on) at VGS=4.5V and ID=6A, ±12V VGS, SOT-23, not recommended for new designs (NRND), Diodes suggests DMN2040U"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39835,7 +39835,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39896,7 +39896,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/ds31502.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/ds31502.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39908,7 +39908,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5.9A Id, 20V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 20V VDS, 5.9A ID (Ta=25°C, 2oz Cu), 29mOhm max RDS(on) at VGS=4.5V and ID=5A, ±12V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39919,7 +39919,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39980,7 +39980,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN2056U.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN2056U.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39992,7 +39992,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "4A Id, 20V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 20V VDS, 4A ID (Ta=25°C, VGS=4.5V, 1in² bottom plate, 2oz Cu), 38mOhm max RDS(on) at VGS=4.5V and ID=3.6A, ±8V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40003,7 +40003,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40064,7 +40064,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN2058U.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN2058U.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40076,7 +40076,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "4.6A Id, 20V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 20V VDS, 4.6A ID (Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu), 35mOhm max RDS(on) at VGS=10V and ID=6A, ±12V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40087,7 +40087,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40148,7 +40148,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN2075U.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN2075U.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40160,7 +40160,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "4.2A Id, 20V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 20V VDS, 4.2A ID (Ta=25°C, minimum pads), 38mOhm max RDS(on) at VGS=4.5V and ID=3.6A, ±8V VGS, SOT-23, not recommended for new designs (NRND), Diodes suggests DMN2056U"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40171,7 +40171,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40232,7 +40232,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/ds31180.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/ds31180.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40244,7 +40244,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "2A Id, 20V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 20V VDS, 2A ID (Ta=25°C, minimum pads), 110mOhm max RDS(on) at VGS=4.5V and ID=2.5A, ±12V VGS, SOT-23, not recommended for new designs (NRND), Diodes suggests DMN2025U"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40255,7 +40255,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40316,7 +40316,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN24H11DS.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN24H11DS.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40328,7 +40328,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.27A Id, 240V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 240V VDS, 0.27A ID (Ta=25°C, VGS=10V, 1in² pad, 2oz Cu), 11Ohm max RDS(on) at VGS=10V and ID=0.3A, ±20V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40339,7 +40339,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40400,7 +40400,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN24H3D5L.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN24H3D5L.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40412,7 +40412,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.48A Id, 240V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 240V VDS, 0.48A ID (Ta=25°C, VGS=10V, 1in² pad, 2oz Cu), 3.5Ohm max RDS(on) at VGS=10V and ID=0.3A, ±20V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40423,7 +40423,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41501,7 +41501,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN3042L.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN3042L.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41513,7 +41513,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5.8A Id, 30V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 30V VDS, 5.8A ID (Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu), 26.5mOhm max RDS(on) at VGS=10V and ID=5.8A, ±12V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41524,7 +41524,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41585,7 +41585,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/ds31347.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/ds31347.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41597,7 +41597,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5.8A Id, 30V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 30V VDS, 4.5A ID (Ta=25°C, VGS=10V, 1in² board, high coverage 2oz Cu), 38mOhm max RDS(on) at VGS=10V and ID=5.8A, ±20V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41608,7 +41608,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41669,7 +41669,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN30H4D0L.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN30H4D0L.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41681,7 +41681,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.25A Id, 300V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 300V VDS, 0.25A ID (Ta=25°C, VGS=10V, 1in² pad, 2oz Cu), 4Ohm max RDS(on) at VGS=10V and ID=0.3A, ±20V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41692,7 +41692,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41753,7 +41753,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN3110S.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN3110S.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41765,7 +41765,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "3.3A Id, 30V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 30V VDS, 3.3A ID (Ta=25°C, VGS=10V, 1in² pad, 2oz Cu), 73mOhm max RDS(on) at VGS=10V and ID=3.1A, ±20V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41776,7 +41776,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41837,7 +41837,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/ds31126.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/ds31126.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41849,7 +41849,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "3.8A Id, 30V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 30V VDS, 3.8A ID (Ta=25°C, t≤5s, FR-4), 54mOhm max RDS(on) at VGS=10V and ID=3.8A, ±12V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41860,7 +41860,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43050,7 +43050,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/ds31181.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/ds31181.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43062,7 +43062,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "2A Id, 30V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 30V VDS, 2A ID (Ta=25°C, VGS=4.5V, 1in² pad, 2oz Cu), 150mOhm max RDS(on) at VGS=4.5V and ID=4.5A, ±12V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43073,7 +43073,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43134,7 +43134,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/ds31787.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/ds31787.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43146,7 +43146,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5.8A Id, 30V Vds, N-Channel MOSFET, SOT-23"
+		(property "Description" "N-Channel MOSFET, 30V VDS, 5.8A ID (Ta=25°C, VGS=10V, 1in² bottom plate, 2oz Cu), 28mOhm max RDS(on) at VGS=10V and ID=5.8A, ±20V VGS, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43157,7 +43157,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Diodes N-Channel NMOS MOSFET SOT-23 enhancement"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

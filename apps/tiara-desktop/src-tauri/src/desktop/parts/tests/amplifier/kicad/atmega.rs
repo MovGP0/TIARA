@@ -2,6 +2,7 @@ use tiara_parts::Component;
 
 mod bus_and_adc;
 mod lcd;
+mod m1_and_mega0;
 mod usb;
 
 const LIB: &str = "MCU_Microchip_ATmega";
@@ -10,6 +11,9 @@ pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
     let (model, suffix) = name.strip_prefix("ATmega")?.split_once('-')?;
     let package = suffix.trim_start_matches(|c: char| c.is_ascii_digit());
     let family = model.trim_end_matches(char::is_alphabetic);
+    if m1_and_mega0::supports(family) {
+        return m1_and_mega0::bonds(family, package);
+    }
     if usb::supports(family) {
         return usb::bonds(family, package);
     }
@@ -72,7 +76,7 @@ pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
 
 #[test]
 fn atmega_parts_keep_package_specific_power_and_port_wiring() -> Result<(), String> {
-    super::check_libraries([(LIB, 319)], check)
+    super::check_libraries([(LIB, 336)], check)
 }
 
 fn check(component: &Component, name: &str, style: u16) {
@@ -80,6 +84,10 @@ fn check(component: &Component, name: &str, style: u16) {
         .trim_start_matches("ATmega")
         .split_once('-')
         .map(|(model, _)| model.trim_end_matches(char::is_alphabetic));
+    if let Some(model) = family.filter(|model| m1_and_mega0::supports(model)) {
+        m1_and_mega0::check(component, name, model, style);
+        return;
+    }
     if let Some(model) = family.filter(|model| usb::supports(model)) {
         usb::check(component, name, model, style);
         return;

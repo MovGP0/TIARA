@@ -97,6 +97,11 @@ pub(super) async fn serial_monitor_action(
     session: String,
     action: Action,
 ) -> Result<Reply, String> {
+    if let Action::Sequence { sequence } = action {
+        return with_editor(&state, |editor| {
+            store.session(&session)?.apply_sequence(editor, sequence)
+        });
+    }
     let monitor = store.session(&session)?;
     let settings = with_editor(&state, |editor| {
         if let Err(why) = monitor.verify(editor) {
@@ -108,10 +113,7 @@ pub(super) async fn serial_monitor_action(
         Err(why) => return Ok(Reply::lost(why)),
         Ok(settings) => settings,
     };
-    if matches!(
-        action,
-        Action::Poll | Action::Disconnect | Action::Sequence { .. }
-    ) {
+    if matches!(action, Action::Poll | Action::Disconnect) {
         return monitor.action(action, &settings);
     }
     let reply = tauri::async_runtime::spawn_blocking(move || monitor.action(action, &settings))

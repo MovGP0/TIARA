@@ -21,9 +21,9 @@ function headingPosition(left: number, top: number, pane: HTMLElement | null)
   };
 }
 
-interface Props { info: MonitorInfo; onClose: () => void }
+interface Props { info: MonitorInfo; onProjectChange: () => Promise<void>; onClose: () => void }
 
-export function SerialMonitor({ info, onClose }: Props)
+export function SerialMonitor({ info, onProjectChange, onClose }: Props)
 {
   const title = useId();
   const pane = useRef<HTMLElement>(null);
@@ -121,6 +121,8 @@ export function SerialMonitor({ info, onClose }: Props)
     connection(reply.connected && !reply.issue);
     if (reply.issue) { throw reply.issue; }
     setSequence(value);
+    try { await onProjectChange(); }
+    catch (reason) { setError("Sequence applied, but refreshing the sheet failed. " + String(reason)); }
   }
 
   return <section ref={pane} className="serial-monitor island" role="dialog" aria-modal="false" aria-labelledby={title}
@@ -184,10 +186,11 @@ export function SerialMonitor({ info, onClose }: Props)
         <div className="serial-row">
           <button type="submit" className="serial-primary" disabled={busy || !available}>{connected ? "Disconnect" : "Connect"}</button>
           <span className="toolbar-spacer" />
-          <span>Timed sequence · {!listening && sequence.enabled ? "On" : "Off"}</span>
-          <button type="button" disabled={busy || listening} onClick={() => void run("edit")}>Set…</button>
+          <span>Timed sequence · {info.sequenceIssue ? "Unavailable" : !listening && sequence.enabled ? "On" : "Off"}</span>
+          <button type="button" disabled={busy || listening || !!info.sequenceIssue} onClick={() => void run("edit")}>Set…</button>
         </div>
       </form>
+      {info.sequenceIssue && <p>{info.sequenceIssue}</p>}
       {(!available || error) && <p role="alert">{error || info.issue || "Choose a digital circuit with a readable gate output, then reopen the monitor."}</p>}
       <div className="serial-row">
         <label htmlFor={title + "-rx"}>Received data</label>

@@ -46,6 +46,7 @@ export function SequenceDialog({ session, initial, onApply, onClose }: Props)
         placeholder={'0m, "PING\\r"\n10m, 0x41, 0x0d'} />
     </label>
     <p>Start each line with the time in seconds (10m means 10 ms), then add quoted text or a list of bytes. Separate entries with commas.</p>
-    <p>Applies on the next connection. The CR and LF options only affect manual sends.</p>
+    <p>Save the sheet to keep this sequence, even when disabled. Enabled sequences run the next time you choose Connect with a TX input.</p>
+    <p>The CR and LF options only affect manual sends.</p>
   </Dialog>;
 }

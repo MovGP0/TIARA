@@ -1000,6 +1000,8 @@ pub struct Document {
     global_parameters: crate::global_parameters::GlobalParameters,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     spice_commands: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) draft_sequence: Option<Arc<crate::schematic_file::SerialSequence>>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) saved_curves: BTreeMap<String, Vec<SavedCurve>>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1275,6 +1277,7 @@ impl Document {
             && self.exam == other.exam
             && self.global_parameters == other.global_parameters
             && self.spice_commands == other.spice_commands
+            && self.draft_sequence == other.draft_sequence
             && self.saved_curves == other.saved_curves
             && self.virtual_labels == other.virtual_labels
             && self.native_classes == other.native_classes
@@ -1713,6 +1716,14 @@ impl Sheet {
             }
         }
         Ok(())
+    }
+
+    pub(crate) fn set_draft_sequence(&mut self, sequence: crate::schematic_file::SerialSequence) {
+        let next = (sequence.enabled || !sequence.text.is_empty()).then_some(sequence);
+        if self.document.draft_sequence.as_deref() != next.as_ref() {
+            self.remember();
+            self.document.draft_sequence = next.map(Arc::new);
+        }
     }
 
     pub(crate) fn set_native_analysis_records(

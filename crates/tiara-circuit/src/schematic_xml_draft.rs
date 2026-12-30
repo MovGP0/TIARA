@@ -214,6 +214,7 @@ impl ExportMapper<Document, Schematic> for Draft {
         if !doc.global_parameters().is_empty()
             || !doc.spice_commands().is_empty()
             || doc.draft_analysis_parameters.is_some()
+            || doc.draft_sequence.is_some()
             || doc.macro_interface().is_some()
         {
             return Err(invalid(

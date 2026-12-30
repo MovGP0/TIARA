@@ -1,8 +1,8 @@
 use super::{Store, read_sequence};
-use crate::{ComponentLibrary, Workspace};
+use crate::{ComponentLibrary, Edit, Workspace};
 use serde_json::{Value, json};
 use std::path::Path;
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
 use tauri::{
     Manager, WebviewWindow, WebviewWindowBuilder,
     ipc::{CallbackFn, InvokeBody},
@@ -58,6 +58,14 @@ impl Client {
             .map_err(|why| why.to_string())?
             .deserialize()
             .map_err(|why| why.to_string())
+    }
+
+    fn workspace(&self) -> Checked<MutexGuard<'_, Workspace>> {
+        self.app
+            .state::<Mutex<Workspace>>()
+            .inner()
+            .lock()
+            .map_err(|_| "lock".into())
     }
 
     fn open(&self) -> Result<Value, String> {
@@ -120,12 +128,7 @@ fn gate_output_is_polled_once_and_a_different_channel_requires_reconnect() -> Ch
     assert_eq!(client.action(&info, poll.clone())?["received"], "");
     client.action(&info, json!({"type":"advance"}))?;
     assert_eq!(client.action(&info, poll.clone())?["received"], "A");
-    client
-        .app
-        .state::<Mutex<Workspace>>()
-        .lock()
-        .map_err(|_| "lock")?
-        .new_document(false);
+    client.workspace()?.new_document(false);
     let lost = client.action(&info, poll)?;
     assert_eq!(lost["connected"], false);
     assert!(
@@ -163,6 +166,92 @@ fn timed_sequence_is_staged_validated_and_replayed_before_manual_traffic() -> Ch
         client.action(&next, json!({"type":"poll"}))?["received"],
         "OK\rA\nµ"
     );
+    Ok(())
+}
+
+fn sequence(enabled: bool, text: &str) -> Value {
+    json!({"type":"sequence","sequence":{"enabled":enabled,"text":text}})
+}
+
+#[test]
+fn draft_sequences_survive_reopen_and_wait_for_connect() -> Checked<()> {
+    let folder = tempfile::tempdir()?;
+    for enabled in [false, true] {
+        let client = Client::new(true)?;
+        let info = client.open()?;
+        let update = sequence(enabled, "0, \"µ\"\n2m, 0x41");
+        client.action(&info, update.clone())?;
+        let edited = client.workspace()?.snapshot();
+        assert!(edited.modified && edited.can_undo);
+        client.close(&info)?;
+        let path = folder.path().join(format!("sequence-{enabled}.tsm"));
+        assert!(!client.workspace()?.active_mut().save(&path)?.modified);
+
+        let mut fresh = Client::new(false)?;
+        let loaded = fresh.workspace()?.active_mut().open(&path)?;
+        assert!(!loaded.modified && !loaded.can_undo);
+        fresh.owner = loaded.interactive_owner;
+        let restored = fresh.open()?;
+        assert_eq!(restored["sequence"], update["sequence"]);
+        let poll = json!({"type":"poll"});
+        let idle = fresh.action(&restored, poll.clone())?;
+        assert_eq!(idle["connected"], false);
+        assert_eq!(idle["received"], "");
+        fresh.action(&restored, connect(&restored, "RX")?)?;
+        let received = fresh.action(&restored, poll)?;
+        assert_eq!(received["connected"], true);
+        assert_eq!(received["received"], if enabled { "µA" } else { "" });
+        assert!(!fresh.workspace()?.snapshot().modified);
+        fresh.close(&restored)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn failed_or_repeated_edits_preserve_serial_history() -> Checked<()> {
+    let client = Client::new(true)?;
+    let info = client.open()?;
+    let update = sequence(false, "0, \"ready\"");
+    client.action(&info, update.clone())?;
+    client.action(&info, update.clone())?;
+    let undone = client.workspace()?.active_mut().edit(Edit::Undo {})?;
+    assert!(!undone.modified && !undone.can_undo && undone.can_redo);
+    let stale = client.action(&info, update.clone())?;
+    assert!(stale["issue"].is_string());
+    client.close(&info)?;
+
+    let reset = client.open()?;
+    assert_eq!(reset["sequence"], info["sequence"]);
+    assert!(client.action(&reset, sequence(true, "1m, 0x100")).is_err());
+    let unchanged = client.workspace()?.snapshot();
+    assert!(!unchanged.modified && !unchanged.can_undo && unchanged.can_redo);
+    client.close(&reset)?;
+    let redone = client.workspace()?.active_mut().edit(Edit::Redo {})?;
+    assert!(redone.modified && redone.can_undo && !redone.can_redo);
+    assert_eq!(client.open()?["sequence"], update["sequence"]);
+    Ok(())
+}
+
+#[test]
+fn a_stale_monitor_cannot_change_another_sheet() -> Checked<()> {
+    let client = Client::new(true)?;
+    let original = client.workspace()?.snapshot().document_id;
+    let info = client.open()?;
+    let update = sequence(true, "1m, 0x41");
+    client.action(&info, update.clone())?;
+    let other = client.workspace()?.new_document(false);
+    let stale = client.action(&info, sequence(false, "0, 0x42"))?;
+    assert!(stale["issue"].is_string());
+    client.close(&info)?;
+    let second = client.call(
+        "open_serial_monitor",
+        json!({"owner":other.interactive_owner}),
+    )?;
+    assert_eq!(second["sequence"], info["sequence"]);
+    assert!(!client.workspace()?.snapshot().modified);
+    client.close(&second)?;
+    client.workspace()?.activate(&original)?;
+    assert_eq!(client.open()?["sequence"], update["sequence"]);
     Ok(())
 }
 

@@ -1058,10 +1058,11 @@ export function Workbench()
     setDialog(null);
     showAnalysisCurves(status);
   }
-  async function refreshProject()
+  async function refreshProject(owner?: string)
   {
     const snapshot = await bridge.readSnapshot();
-    setDocument(current => current.documentId === snapshot.documentId ? snapshot : current);
+    setDocument(current => current.documentId === snapshot.documentId &&
+      (!owner || (current.interactiveOwner === owner && snapshot.interactiveOwner === owner)) ? snapshot : current);
   }
   const [frequencySettings, setFrequencySettings] = useState<Record<string, FrequencySettings>>({});
   const frequencyKey = `${document.interactiveOwner}:${dialog}`;
@@ -3158,6 +3159,7 @@ export function Workbench()
         </section>}
       </div>
       {serial && serial.owner === document.interactiveOwner && <SerialMonitor key={serial.session} info={serial}
+        onProjectChange={() => refreshProject(serial.owner)}
         onClose={() => { setSerial(null); schematic.current?.focus(); }} />}
       {componentExplorer && <ComponentExplorerWindow initial={componentExplorer} activation={explorerActivation}
         revision={JSON.stringify([document.documents, document.documentId, document.macroDepth, document.parts, document.wires, document.virtualLabels, document.notes, document.shapes])}

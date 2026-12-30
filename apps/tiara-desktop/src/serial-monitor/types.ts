@@ -5,6 +5,7 @@ export interface MonitorInfo {
   inputs: Channel[];
   outputs: Channel[];
   issue: string | null;
+  sequenceIssue?: string | null;
   sequence: Sequence;
 }
 

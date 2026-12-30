@@ -24,6 +24,9 @@ use crate::schematic_document::{Document, Id, Note, Part, Point, Rotation, Sheet
 mod ac_transfer;
 #[path = "schematic_file_ac_views.rs"]
 mod ac_views;
+#[path = "schematic_file_serial.rs"]
+mod serial;
+pub use serial::SerialSequence;
 #[path = "schematic_file_adder.rs"]
 pub(crate) mod adder;
 #[path = "schematic_file_round_trip.rs"]
@@ -752,6 +755,7 @@ const fn is_managed_analysis_record(tag: u16) -> bool {
             | ac_views::TAG
             | transient::TRANSIENT_SETUP_TAG
             | operating_point::ANALYSIS_PARAMETERS_TAG
+            | serial::TAG
     )
 }
 
@@ -1272,7 +1276,7 @@ fn validate_export(document: &Document) -> Result<(), Error> {
     if document.generator_matching() {
         return Err(Error::NativeGeneratorMatchingUnsupported);
     }
-    if document.has_virtual_labels() {
+    if document.has_virtual_labels() || document.draft_sequence.is_some() {
         return Err(Error::NativeWriteUnsupported);
     }
     if document.has_spice_command_data() {

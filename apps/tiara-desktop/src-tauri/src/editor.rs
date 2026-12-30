@@ -473,8 +473,6 @@ pub enum Format {
 pub struct Editor {
     document_generation: u64,
     #[cfg(feature = "desktop")]
-    serial_sequence: Option<Box<(String, serial_monitor::Sequence)>>,
-    #[cfg(feature = "desktop")]
     exam_manager: exam_manager::Panel,
     #[cfg(feature = "desktop")]
     lesson: Option<Box<lesson::Classroom>>,
@@ -528,8 +526,6 @@ impl Default for Editor {
     fn default() -> Self {
         Self {
             document_generation: NEXT_DOCUMENT.fetch_add(1, Ordering::Relaxed),
-            #[cfg(feature = "desktop")]
-            serial_sequence: None,
             #[cfg(feature = "desktop")]
             exam_manager: exam_manager::Panel::default(),
             #[cfg(feature = "desktop")]

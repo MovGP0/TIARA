@@ -11,6 +11,7 @@ interface Fixture {
   release?: () => void;
   drop: boolean;
   conflict: boolean;
+  refresh?: "stale" | "failed";
 }
 
 const serial = (page: Page) => page.getByRole("dialog", { name: "Serial monitor", exact: true });
@@ -41,6 +42,10 @@ async function setup(page: Page, options: Partial<MonitorInfo> = {})
         if (name.includes("serial")) { fixture.calls.push({ name, args }); }
         switch (name) {
           case "analysis_status": return { sources: [], result: null, canRepeat: false };
+          case "snapshot":
+            if (fixture.refresh === "stale") { return { ...sheet, interactiveOwner: "other-scope" }; }
+            if (fixture.refresh === "failed") { throw new Error("Cannot read the latest snapshot"); }
+            return structuredClone(sheet);
           case "activate_document":
             sheet.documentId = String(args.id);
             sheet.interactiveOwner = args.id + ":[]";
@@ -78,6 +83,8 @@ async function setup(page: Page, options: Partial<MonitorInfo> = {})
                   break;
                 case "sequence":
                   if (action.sequence.text === "bad") { throw new Error("Invalid time at line 1"); }
+                  info.sequence = structuredClone(action.sequence);
+                  sheet.modified = sheet.canUndo = sheet.documents[0].modified = true;
                   break;
               }
               return { ...reply, connected };
@@ -184,6 +191,8 @@ test("polling and manual sends are serialized, and disconnects preserve drafts f
 
 test("timed transmission is staged, validated and committed only on OK", async ({ page }) => {
   const panel = await setup(page);
+  const dirty = page.locator('[data-dock-tab="draft"]').getByLabel("Unsaved changes");
+  const undo = page.getByRole("button", { name: "Undo", exact: true });
   const set = panel.getByRole("button", { name: "Set…" });
   await set.click();
   const dialog = page.getByRole("dialog", { name: "Timed sequence", exact: true });
@@ -204,14 +213,78 @@ test("timed transmission is staged, validated and committed only on OK", async (
   await dialog.getByText("OK", { exact: true }).click();
   await expect(dialog.getByRole("alert")).toContainText("Invalid time at line 1");
   await expect(text).toHaveValue("bad");
+  await expect(dirty).toHaveCount(0);
   await text.fill("2m, 0x41");
   await dialog.getByLabel("Enable").check();
   await dialog.getByText("OK", { exact: true }).click();
   await expect(dialog).toHaveCount(0);
+  await expect(dirty).toBeVisible();
+  await expect(undo).toBeEnabled();
   expect((await fixture(page)).actions.at(-1)).toEqual({ type: "sequence", sequence: { enabled: true, text: "2m, 0x41" } });
   await set.click();
   await expect(text).toHaveValue("2m, 0x41");
   await expect(dialog.getByLabel("Enable")).toBeChecked();
+});
+
+test("saved sequences stay idle on open and disabled text remains editable on reopen", async ({ page }) => {
+  const panel = await setup(page, { sequence: { enabled: true, text: '1m, "START"' } });
+  await expect(panel.getByText("Timed sequence · On")).toBeVisible();
+  await expect(panel.getByRole("status")).toHaveText("Disconnected");
+  expect((await fixture(page)).actions).toEqual([]);
+  const set = panel.getByRole("button", { name: "Set…" });
+  await set.click();
+  const dialog = page.getByRole("dialog", { name: "Timed sequence", exact: true });
+  await expect(dialog.getByText(/Save the sheet/)).toContainText("Connect");
+  await dialog.getByLabel("Enable").uncheck();
+  const text = dialog.getByRole("textbox", { name: "Sequence", exact: true });
+  await text.fill("5m, 0x41");
+  await dialog.getByText("OK", { exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await panel.getByLabel("Close Serial monitor").click();
+  await expect(panel).toHaveCount(0);
+  await open(page);
+  await expect(panel.getByText("Timed sequence · Off")).toBeVisible();
+  await set.click();
+  await expect(dialog.getByLabel("Enable")).not.toBeChecked();
+  await expect(text).toHaveValue("5m, 0x41");
+  await expect(text).toBeEditable();
+  expect((await fixture(page)).actions).toEqual([{ type: "sequence", sequence: { enabled: false, text: "5m, 0x41" } }]);
+});
+
+test("unsupported sequence storage leaves manual UART available", async ({ page }) => {
+  const panel = await setup(page, { sequenceIssue: "This native record cannot store a timed sequence." });
+  await expect(panel.getByText(/native record/)).toBeVisible();
+  await expect(panel.getByText("Set…")).toBeDisabled();
+  await panel.getByRole("button", { name: "Connect", exact: true }).click();
+  await panel.getByLabel("Send now").fill("Hi");
+  await panel.getByText("Send", { exact: true }).click();
+  await expect(panel.getByLabel("Send now")).toHaveValue("");
+  expect((await fixture(page)).actions.at(-1)).toMatchObject({ type: "send", text: "Hi" });
+});
+
+test("a sequence refresh from a different scope cannot replace the active sheet", async ({ page }) => {
+  const panel = await setup(page);
+  await panel.getByText("Set…").click();
+  const dialog = page.getByRole("dialog", { name: "Timed sequence", exact: true });
+  await dialog.getByLabel("Enable").check();
+  await fixture(page, { refresh: "stale" });
+  await dialog.getByText("OK", { exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(panel.getByText("Timed sequence · On")).toBeVisible();
+  await expect(page.locator('[data-dock-tab="draft"]').getByLabel("Unsaved changes")).toHaveCount(0);
+});
+
+test("a failed refresh reports the error without asking to resubmit an accepted edit", async ({ page }) => {
+  const panel = await setup(page);
+  await panel.getByText("Set…").click();
+  const dialog = page.getByRole("dialog", { name: "Timed sequence", exact: true });
+  await dialog.getByLabel("Enable").check();
+  await fixture(page, { refresh: "failed" });
+  await dialog.getByText("OK", { exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(panel.getByRole("alert")).toContainText("Sequence applied");
+  await expect(panel.getByText("Timed sequence · On")).toBeVisible();
+  expect((await fixture(page)).actions).toHaveLength(1);
 });
 
 test("listen-only advances simulation without TX and fits narrow windows", async ({ page }) => {

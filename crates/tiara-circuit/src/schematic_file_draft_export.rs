@@ -54,6 +54,9 @@ fn validate(document: &Document) -> Result<(), String> {
     {
         return Err("TSC draft export cannot preserve macro interfaces or bodies.".into());
     }
+    if document.draft_sequence.is_some() {
+        return Err("TSC draft export cannot preserve timed serial sequences.".into());
+    }
     if document.draft_analysis_parameters.is_some() {
         return Err("TSC draft export cannot preserve custom draft analysis parameters.".into());
     }

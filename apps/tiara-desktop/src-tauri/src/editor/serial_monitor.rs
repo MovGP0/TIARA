@@ -5,18 +5,15 @@ use crate::ComponentLibrary;
 use encoding_rs::WINDOWS_1252;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Mutex;
+use std::sync::{Mutex, RwLock};
+use tiara_circuit::schematic_file::SerialSequence as Sequence;
 use tiara_core::hterm::{LineEndings, prepare_nul_terminated_payload};
 use tiara_simulation::digital_solver::timing::{self, Waveforms};
 
 mod sequence;
 mod uart;
 
-#[derive(Clone, Debug, Default, Deserialize, Serialize)]
-pub struct Sequence {
-    enabled: bool,
-    text: String,
-}
+const BUSY: &str = "The Serial monitor is busy.";
 
 #[derive(Clone, Serialize)]
 struct Channel {
@@ -25,11 +22,13 @@ struct Channel {
 }
 
 #[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Info {
     pub session: String,
     inputs: Vec<Channel>,
     outputs: Vec<Channel>,
     issue: Option<String>,
+    sequence_issue: Option<String>,
     sequence: Sequence,
 }
 
@@ -71,9 +70,9 @@ impl Reply {
 
 pub struct Source {
     owner: String,
-    document: Document,
+    document: RwLock<Document>,
     classes: Result<BTreeMap<String, String>, String>,
-    sequence: Sequence,
+    sequence: Result<Sequence, String>,
 }
 
 pub struct Monitor {
@@ -93,13 +92,9 @@ impl Editor {
         }
         let document = self.sheet.document();
         Ok(Source {
-            sequence: self
-                .serial_sequence
-                .as_deref()
-                .filter(|(key, _)| *key == owner)
-                .map_or_else(Sequence::default, |(_, value)| value.clone()),
+            sequence: self.sheet.serial_sequence(),
             owner,
-            document: document.clone(),
+            document: RwLock::new(document.clone()),
             classes: library.logic_classes(document),
         })
     }
@@ -111,8 +106,9 @@ impl Source {
         // The digital solver bounds timestamps to the exact integer range of binary64.
         #[allow(clippy::cast_precision_loss)]
         let end = end_ps as f64 / 1e12;
+        let document = self.document.read().map_err(|_| BUSY)?;
         timing::analyze_with_inputs(
-            &self.document,
+            &document,
             &|kind| classes.get(kind).cloned(),
             end,
             false,
@@ -126,7 +122,8 @@ impl Source {
             inputs: Vec::new(),
             outputs: Vec::new(),
             issue: None,
-            sequence: self.sequence.clone(),
+            sequence_issue: self.sequence.as_ref().err().cloned(),
+            sequence: self.sequence.as_ref().ok().cloned().unwrap_or_default(),
         };
         match self.analyze(1_000_000, &Waveforms::new()) {
             Ok(trace) => {
@@ -169,27 +166,39 @@ impl Monitor {
     }
 
     pub fn verify(&self, editor: &Editor) -> Result<(), String> {
+        let document = self.source.document.read().map_err(|_| BUSY)?;
         if editor.interactive_owner() != self.source.owner
-            || !editor.sheet.document().same_contents(&self.source.document)
+            || !editor.sheet.document().same_contents(&document)
         {
             return Err("The schematic changed. Close and reopen the Serial monitor to refresh its channels.".into());
         }
         Ok(())
     }
 
-    pub fn settings(&self, editor: &mut Editor, action: &Action) -> Result<Sequence, String> {
-        if let Action::Sequence { sequence } = action {
-            sequence::parse(&sequence.text)?;
-            editor.serial_sequence = Some(Box::new((self.source.owner.clone(), sequence.clone())));
+    // Keep an active replay on its original messages. Update the comparison
+    // snapshot only after the sheet accepts the edit, so undo invalidates it.
+    pub fn apply_sequence(&self, editor: &mut Editor, sequence: Sequence) -> Result<Reply, String> {
+        if let Err(why) = self.verify(editor) {
+            return Ok(Reply::lost(why));
         }
-        if !matches!(action, Action::Connect { .. }) {
-            return Ok(Sequence::default());
+        sequence::parse(&sequence.text)?;
+        let link = self.link.try_lock().map_err(|_| BUSY)?;
+        let mut document = self.source.document.try_write().map_err(|_| BUSY)?;
+        editor.sheet.set_serial_sequence(sequence)?;
+        document.clone_from(editor.sheet.document());
+        drop(document);
+        Ok(Reply {
+            connected: link.is_some(),
+            received: String::new(),
+            issue: None,
+        })
+    }
+
+    pub fn settings(&self, editor: &Editor, action: &Action) -> Result<Sequence, String> {
+        if matches!(action, Action::Connect { .. }) && self.info.sequence_issue.is_none() {
+            return editor.sheet.serial_sequence();
         }
-        Ok(editor
-            .serial_sequence
-            .as_deref()
-            .filter(|(owner, _)| *owner == self.source.owner)
-            .map_or_else(Sequence::default, |(_, sequence)| sequence.clone()))
+        Ok(Sequence::default())
     }
 
     fn connect(&self, config: Config, settings: &Sequence) -> Result<Link, String> {
@@ -232,7 +241,9 @@ impl Monitor {
                 *slot = Some(self.connect(config, settings)?);
             }
             Action::Disconnect => *slot = None,
-            Action::Sequence { .. } => {}
+            Action::Sequence { .. } => {
+                return Err("Use the owning sheet to edit timed sequences.".into());
+            }
             Action::Poll => {
                 if let Some(link) = slot.as_mut() {
                     received = WINDOWS_1252

@@ -399,8 +399,13 @@ fn iec_power_switch_references_apply_only_to_reviewed_parts() -> Result<(), Stri
         assert_eq!(iec_prefix(symbol), Some("QAC"), "{name}");
         count += 1;
     }
-    assert_eq!(count, 68);
-    for name in ["IRF7451", "IXYN100N120C3H1", "IHW30N160R2_h"] {
+    assert_eq!(count, 75);
+    for name in [
+        "IRF7451",
+        "IXYN100N120C3H1",
+        "IHW30N160R2_h",
+        "FF150R12RT4_a",
+    ] {
         let mut editor = crate::Editor::default();
         let item = super::cern::find(&items, name)?;
         for (x, style, reference) in [(0, 1, "T1"), (60, 2, "QAC1"), (120, 1, "T2")] {

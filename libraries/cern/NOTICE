@@ -112,4 +112,8 @@ On 2026-12-30 TIARA added DIN EN 60617 alternatives for eight precision
 amplifier layouts, ten NC contacts, terminal roles and connection notes.
 MCP629-E-ML and MCP659-E-ML now use pad 12 for IN+ and 13 for IN- on
 channel D. Verify both nets in existing designs before board updates.
+On 2026-12-30 TIARA added DIN EN 60617 views for eleven isolation,
+charge amplifier, switched integrator and reference layouts. Corrections
+cover the A225 timing output and case bonds, switched and isolated pin
+roles, lifted IVC102U leads, lifecycle metadata and datasheet links.
 See ../README.md for the source revision and attribution.

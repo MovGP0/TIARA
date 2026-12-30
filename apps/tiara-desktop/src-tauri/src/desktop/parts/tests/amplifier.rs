@@ -2,6 +2,7 @@ mod adcmp;
 mod analog_devices;
 mod buffers;
 mod comparator;
+mod converters;
 mod differential;
 mod drivers;
 mod kicad;
@@ -2206,13 +2207,12 @@ fn has_layout(channels: &[(&str, &[&[CernLead]])], name: &str) -> bool {
     channels.iter().any(|(id, _)| *id == base)
 }
 
-fn check_cern_unit_body(
+fn check_cern_pin_map(
     name: &str,
     unit: usize,
-    part: &tiara_circuit::schematic_document::Part,
+    body: &tiara_parts::drawing::Drawing,
     leads: &[CernLead],
 ) -> Result<(), String> {
-    let body = library_symbol::embedded(part).ok_or(name)?;
     assert_eq!(body.pins.len(), leads.len(), "{name} unit {unit}");
     for &(pad, label, role) in leads {
         let pin = body
@@ -2221,6 +2221,21 @@ fn check_cern_unit_body(
         assert_eq!(pin.name, label, "{name} unit {unit} pad {pad}");
         assert_eq!(pin.electrical, role, "{name} unit {unit} pad {pad}");
         assert!(!pin.hidden, "{name} unit {unit} pad {pad}");
+    }
+    Ok(())
+}
+
+fn check_cern_unit_body(
+    name: &str,
+    unit: usize,
+    part: &tiara_circuit::schematic_document::Part,
+    leads: &[CernLead],
+) -> Result<(), String> {
+    let body = library_symbol::embedded(part).ok_or(name)?;
+    check_cern_pin_map(name, unit, body, leads)?;
+    if has_layout(converters::CHANNELS, name) {
+        converters::check(name, body);
+        return Ok(());
     }
     if has_layout(precision::CHANNELS, name) {
         return precision::check(name, body);
@@ -2327,6 +2342,7 @@ fn check_cern_shared_pads(name: &str, seen: &mut Vec<(String, Point)>, places: &
 
 fn cern_unit_bonds(model: &str, unit: usize) -> &'static [&'static [&'static str]] {
     match model {
+        "A225" => &[&["4", "2", "9"]],
         "LT6018xDE" => &[&["7", "13"]],
         "MCP629-E-ML" | "MCP659-E-ML" if unit == 5 => &[&["11", "17"]],
         "BUF802IRGT" => &[&["5", "8"]],
@@ -2357,6 +2373,7 @@ fn cern_unit_bonds(model: &str, unit: usize) -> &'static [&'static [&'static str
 
 fn cern_single_layout(model: &str) -> bool {
     buffers::single_layout(model)
+        || has_layout(converters::CHANNELS, model)
         || matches!(model, "MCP629-E-ML" | "MCP659-E-ML")
         || (has_layout(line_stages::CHANNELS, model) && model != "TLV3604")
         || (has_layout(supplement::CHANNELS, model)
@@ -2424,6 +2441,7 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
         .chain(supplement::CHANNELS)
         .chain(buffers::CHANNELS)
         .chain(precision::CHANNELS)
+        .chain(converters::CHANNELS)
         .chain(line_stages::CHANNELS)
     {
         for suffix in ["", " [alt]"] {

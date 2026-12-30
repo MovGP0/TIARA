@@ -4,11 +4,13 @@ mod darlington;
 mod digital;
 mod directfet;
 mod dnh0008a;
+mod dso87;
 mod dual;
 mod dual_cool;
 mod dual_fet;
 mod dualgate;
 mod egan;
+mod gan;
 mod independent_pairs;
 mod jfet;
 mod jfet_packages;
@@ -56,6 +58,27 @@ pub(super) fn connected_pads(name: &str, unit: u16) -> Option<&'static [&'static
     }
     if is_avalanche(name) || vishay::stacked_sources(name) {
         return Some(&[&["1", "2", "3"]]);
+    }
+    match name {
+        "PGA26E07BA" | "PGA26E19BA" | "IGLD60R070D1" | "IGLD60R190D1" => {
+            return Some(&[&["1", "2", "3", "4"], &["5", "6", "9"]]);
+        }
+        "SGT65R65AL" => return Some(&[&["1", "2"], &["5", "6", "7", "8"]]),
+        "IGO60R070D1" => {
+            return Some(&[
+                &["1", "2", "3", "4", "5", "6", "7", "21"],
+                &["9", "10"],
+                &["13", "14", "15", "16", "17", "18"],
+            ]);
+        }
+        "IGOT60R070D1" => {
+            return Some(&[
+                &["1", "2", "3", "4", "5", "6", "7"],
+                &["9", "10"],
+                &["13", "14", "15", "16", "17", "18"],
+            ]);
+        }
+        _ => {}
     }
     if kelvin::contains(name) {
         return Some(&[&["3", "4", "5"], &["6", "7", "8", "9", "10"]]);
@@ -147,7 +170,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 595)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 608)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -242,6 +265,7 @@ fn check(component: &Component, name: &str) {
         _ if jfet_packages::contains(name) => return jfet_packages::check(component, name),
         _ if small_pmos::contains(name) => return small_pmos::check(component, name),
         _ if power_mosfets::contains(name) => return power_mosfets::check(component, name),
+        _ if gan::contains(name) => return gan::check(component, name),
         _ if kelvin::contains(name) => return kelvin::check(component, name),
         _ if dualgate::contains(name) => return dualgate::check(component, name),
         _ if stacked_mosfets::six_leads(name)

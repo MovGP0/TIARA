@@ -56600,6 +56600,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "GS66502B"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -56644,7 +56645,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://gansystems.com/wp-content/uploads/2020/04/GS66502B-DS-Rev-200402.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-gs66502b-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56656,7 +56657,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "Bottom-side cooled 650 V E-mode GaN transistor, 7.5A Id, GaN_PX"
+		(property "Description" "7.5A Id at Tc=25°C, 650V Vds, 260mOhm max Rds(on) at VGS=6V, Id=2.25A, enhancement-mode GaN transistor, GaNPX-3, GS66502BTRXUMA1 discontinued (EOL)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56667,7 +56668,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "gan hemt bottom-side-cooled enhancement-mode"
+		(property "ki_keywords" "GaN enhancement normally-off GaN Systems discontinued obsolete EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56689,128 +56690,7 @@
 				)
 			)
 		)
-		(symbol "GS66502B_0_1"
-			(polyline
-				(pts
-					(xy 0 2.286) (xy 2.54 2.286)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy -2.54 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 0.635)
-				(radius 2.794)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.905 -1.27) (xy 0.889 -0.889) (xy 0.889 -1.651) (xy 1.905 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.286) (xy 2.54 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -1.27) (xy 0 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -2.54) (xy 2.54 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "GS66502B_1_1"
-			(polyline
-				(pts
-					(xy 0 0.889) (xy 0 2.54)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0.254) (xy 0 -0.254)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -0.889) (xy 0 -1.524)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
+		(symbol "GS66502B_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -56866,6 +56746,178 @@
 				)
 			)
 		)
+		(symbol "GS66502B_1_1"
+			(polyline
+				(pts
+					(xy 0 1.778) (xy 0 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0.381) (xy 0 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -0.889) (xy 0 -1.778)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 2.54 1.27) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy -1.016 0.381) (xy -1.016 -0.381) (xy 0 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "GS66502B_1_2"
+			(polyline
+				(pts
+					(xy 0 1.778) (xy 0 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0.381) (xy 0 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -0.889) (xy 0 -1.778)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 0.381) (xy 0 0) (xy -0.762 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 2.54 1.27) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "GS66504B"
@@ -56905,7 +56957,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://gansystems.com/wp-content/uploads/2020/04/GS66504B-DS-Rev-200402.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-gs66504b-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56917,7 +56969,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "Bottom-side cooled 650 V E-mode GaN transistor, 15A Id, GaN_PX"
+		(property "Description" "15A Id at Tc=25°C, 650V Vds, 130mOhm max Rds(on) at VGS=6V, Id=4.5A, enhancement-mode GaN transistor, GaNPX-3, GS66504BTRXUMA1 discontinued (EOL)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56928,7 +56980,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "gan hemt bottom-side-cooled enhancement-mode"
+		(property "ki_keywords" "GaN enhancement normally-off GaN Systems discontinued obsolete EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56953,6 +57005,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "GS66508B"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -56997,7 +57050,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://gansystems.com/wp-content/uploads/2020/04/GS66508B-DS-Rev-200402.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-gs66508b-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57009,7 +57062,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "Bottom-side cooled 650 V E-mode GaN transistor, 30A Id, GaN_PX"
+		(property "Description" "30A Id at Tc=25°C, 650V Vds, 63mOhm max Rds(on) at VGS=6V, Id=9A, enhancement-mode GaN transistor, GaNPX-4, GS66508BTRXUMA1 discontinued (EOL)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57020,7 +57073,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "gan hemt bottom side cooled 650v enhancement mode 30a Id"
+		(property "ki_keywords" "GaN enhancement normally-off GaN Systems Kelvin source sense discontinued obsolete EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57042,163 +57095,7 @@
 				)
 			)
 		)
-		(symbol "GS66508B_0_1"
-			(polyline
-				(pts
-					(xy -2.54 -2.54) (xy 0 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 2.286) (xy 2.54 2.286)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy -2.54 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -2.54) (xy 2.54 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 0.635)
-				(radius 2.794)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.905 -1.27) (xy 0.889 -0.889) (xy 0.889 -1.651) (xy 1.905 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.286) (xy 2.54 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -1.27) (xy 0 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 -1.27)
-				(radius 0.127)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -2.54) (xy 2.54 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "GS66508B_1_1"
-			(polyline
-				(pts
-					(xy 0 0.889) (xy 0 2.54)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0.254) (xy 0 -0.254)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -0.889) (xy 0 -1.524)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
+		(symbol "GS66508B_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -57269,6 +57166,224 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "GS66508B_1_1"
+			(polyline
+				(pts
+					(xy 0 1.778) (xy 0 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0.381) (xy 0 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -0.889) (xy 0 -1.778)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 2.54 1.27) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy 1.27 -2.54) (xy 1.27 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy -1.016 0.381) (xy -1.016 -0.381) (xy 0 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.27 -1.27)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "GS66508B_1_2"
+			(polyline
+				(pts
+					(xy 0 1.778) (xy 0 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0.381) (xy 0 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -0.889) (xy 0 -1.778)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 0.381) (xy 0 0) (xy -0.762 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 2.54 1.27) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy 1.27 -2.54) (xy 1.27 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 -1.27)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
@@ -57821,6 +57936,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IGLD60R070D1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -57865,7 +57981,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IGLD60R070D1-DataSheet-v02_00-EN.pdf?fileId=5546d46265f064ff016685f03f056511"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-igld60r070d1-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57877,7 +57993,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "15A Id, 600V Vds, 70mOhm, N-Channel GaN MOSFET, LSON-8"
+		(property "Description" "15A Id at Tc=25°C, 600V Vds, 70mOhm max Rds(on) at IG=26.1mA, Id=8A, enhancement-mode GaN transistor, PG-LSON-8-1, IGLD60R070D1AUMA3 discontinued (EOL)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57888,7 +58004,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel GaN MOSFET"
+		(property "ki_keywords" "GaN enhancement normally-off Infineon CoolGaN Kelvin source sense discontinued obsolete EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57910,91 +58026,7 @@
 				)
 			)
 		)
-		(symbol "IGLD60R070D1_0_1"
-			(polyline
-				(pts
-					(xy -2.54 0) (xy 0.254 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 -2.54) (xy -2.54 -3.175) (xy 2.54 -3.175)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 1.905) (xy 0.254 -1.905) (xy 0.254 -1.905)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.651 0)
-				(radius 2.8194)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54) (xy 2.54 1.27) (xy 0.254 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 -3.175)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-		)
-		(symbol "IGLD60R070D1_1_1"
+		(symbol "IGLD60R070D1_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -58110,7 +58142,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 2.54)
-				(name "SS"
+				(name "SK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -58163,6 +58195,200 @@
 				)
 			)
 		)
+		(symbol "IGLD60R070D1_1_1"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0.381) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.254 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 1.27) (xy 2.54 1.27) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy 1.27 -2.54) (xy 1.27 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -0.762 0.381) (xy -0.762 -0.381) (xy 0.254 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.27 -1.27)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "IGLD60R070D1_1_2"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0.381) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.254 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 1.27) (xy 2.54 1.27) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy 1.27 -2.54) (xy 1.27 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 0.381) (xy 0.254 0) (xy -0.762 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 -1.27)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "IGLD60R190D1"
@@ -58202,7 +58428,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IGLD60R190D1-DataSheet-v02_00-EN.pdf?fileId=5546d46269e1c019016a6d78ff5e2aba"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-igld60r190d1-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58214,7 +58440,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "10A Id, 600V Vds, 190mOhm, N-Channel GaN MOSFET, LSON-8"
+		(property "Description" "10A Id at Tc=25°C, 600V Vds, 190mOhm max Rds(on) at IG=9.6mA, Id=5A, enhancement-mode GaN transistor, PG-LSON-8-1, IGLD60R190D1AUMA3 discontinued (EOL)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58225,7 +58451,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel GaN MOSFET"
+		(property "ki_keywords" "GaN enhancement normally-off Infineon CoolGaN Kelvin source sense discontinued obsolete EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58250,6 +58476,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IGO60R070D1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -58294,7 +58521,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IGO60R070D1-DataSheet-v02_01-EN.pdf?fileId=5546d46265f064ff016685f053216514"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-igo60r070d1-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58306,7 +58533,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "31A Id, 600V Vds, 70mOhm, N-Channel GaN MOSFET, PD-DSO-20-85"
+		(property "Description" "31A Id at Tc=25°C, 600V Vds, 70mOhm max Rds(on) at IG=26.1mA, Id=8A, enhancement-mode GaN transistor, PG-DSO-20-85, IGO60R070D1AUMA2 discontinued (EOL)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58317,7 +58544,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel GaN MOSFET"
+		(property "ki_keywords" "GaN enhancement normally-off Infineon CoolGaN Kelvin source sense discontinued obsolete EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58339,91 +58566,7 @@
 				)
 			)
 		)
-		(symbol "IGO60R070D1_0_1"
-			(polyline
-				(pts
-					(xy -2.54 0) (xy 0.254 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 -2.54) (xy -2.54 -3.175) (xy 2.54 -3.175)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 1.905) (xy 0.254 -1.905) (xy 0.254 -1.905)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.651 0)
-				(radius 2.8194)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54) (xy 2.54 1.27) (xy 0.254 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 -3.175)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-		)
-		(symbol "IGO60R070D1_1_1"
+		(symbol "IGO60R070D1_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -58559,7 +58702,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 2.54)
-				(name "SS"
+				(name "SK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -58743,10 +58886,281 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -1.905 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -1.27 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -0.635 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IGO60R070D1_1_1"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0.381) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.254 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 1.27) (xy 2.54 1.27) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy 1.27 -2.54) (xy 1.27 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -0.762 0.381) (xy -0.762 -0.381) (xy 0.254 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.27 -1.27)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "IGO60R070D1_1_2"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0.381) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.254 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 1.27) (xy 2.54 1.27) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy 1.27 -2.54) (xy 1.27 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 0.381) (xy 0.254 0) (xy -0.762 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 -1.27)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "IGOT60R070D1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -58778,7 +59192,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:Infineon_PG-DSO-20-87"
+		(property "Footprint" "TIARA:Infineon_PG-DSO-20-87_CW"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58791,7 +59205,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IGOT60R070D1-DataSheet-v02_11-EN.pdf?fileId=5546d46265f064ff016685fa65066523"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-igot60r070d1-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58803,7 +59217,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "31A Id, 600V Vds, 70mOhm, N-Channel GaN MOSFET, PD-DSO-20-87"
+		(property "Description" "31A Id at Tc=25°C, 600V Vds, 70mOhm max Rds(on) at IG=26.1mA, Id=8A, enhancement-mode GaN transistor, PG-DSO-20-87, IGOT60R070D1AUMA1 and IGOT60R070D1AUMA3 discontinued (EOL)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58814,7 +59228,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel GaN MOSFET"
+		(property "ki_keywords" "GaN enhancement normally-off Infineon CoolGaN Kelvin source sense discontinued obsolete EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58825,7 +59239,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Infineon*PG*DSO*87*"
+		(property "ki_fp_filters" "Infineon*DSO*20*87*CW*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58836,91 +59250,7 @@
 				)
 			)
 		)
-		(symbol "IGOT60R070D1_0_1"
-			(polyline
-				(pts
-					(xy -2.54 0) (xy 0.254 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 -2.54) (xy -2.54 -3.175) (xy 2.54 -3.175)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 1.905) (xy 0.254 -1.905) (xy 0.254 -1.905)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.651 0)
-				(radius 2.8194)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54) (xy 2.54 1.27) (xy 0.254 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 -3.175)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-		)
-		(symbol "IGOT60R070D1_1_1"
+		(symbol "IGOT60R070D1_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -59056,7 +59386,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 2.54)
-				(name "SS"
+				(name "SK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -59221,6 +59551,276 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -1.905 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -1.27 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -0.635 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 1.27 0)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IGOT60R070D1_1_1"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0.381) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.254 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 1.27) (xy 2.54 1.27) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy 1.27 -2.54) (xy 1.27 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -0.762 0.381) (xy -0.762 -0.381) (xy 0.254 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.27 -1.27)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "IGOT60R070D1_1_2"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0.381) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.254 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 1.27) (xy 2.54 1.27) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy 1.27 -2.54) (xy 1.27 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 0.381) (xy 0.254 0) (xy -0.762 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 -1.27)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
 		)
 		(embedded_fonts no)
 	)
@@ -59261,7 +59861,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IGT40R070D1%20E8220-DataSheet-v02_00-EN.pdf?fileId=5546d4626afcd350016b269dd8f34ec4"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-igt40r070d1-e8220-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59273,7 +59873,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "31A Id, 400V Vds, 70mOhm, N-Channel GaN MOSFET, HSOF-8"
+		(property "Description" "31A Id at Tc=25°C, 400V Vds, 70mOhm max Rds(on) at IG=26.1mA, Id=8A, enhancement-mode GaN transistor, PG-HSOF-8-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59284,7 +59884,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel GaN MOSFET"
+		(property "ki_keywords" "GaN enhancement normally-off Infineon CoolGaN Kelvin source sense"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59309,6 +59909,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IGT60R070D1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -59353,7 +59954,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IGT60R070D1-DataSheet-v02_01-EN.pdf?fileId=5546d46265f064ff016686028dd56526"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-igt60r070d1-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59365,7 +59966,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "31A Id, 600V Vds, 70mOhm, N-Channel GaN MOSFET, HSOF-8"
+		(property "Description" "31A Id at Tc=25°C, 600V Vds, 70mOhm max Rds(on) at IG=26.1mA, Id=8A, enhancement-mode GaN transistor, PG-HSOF-8-3, IGT60R070D1ATMA4 discontinued (EOL)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59376,7 +59977,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel GaN MOSFET"
+		(property "ki_keywords" "GaN enhancement normally-off Infineon CoolGaN Kelvin source sense discontinued obsolete EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59398,91 +59999,7 @@
 				)
 			)
 		)
-		(symbol "IGT60R070D1_0_1"
-			(polyline
-				(pts
-					(xy -2.54 0) (xy 0.254 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 -2.54) (xy -2.54 -3.175) (xy 2.54 -3.175)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 1.905) (xy 0.254 -1.905) (xy 0.254 -1.905)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.651 0)
-				(radius 2.8194)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54) (xy 2.54 1.27) (xy 0.254 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 -3.175)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-		)
-		(symbol "IGT60R070D1_1_1"
+		(symbol "IGT60R070D1_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -59504,7 +60021,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 2.54)
-				(name "SS"
+				(name "SK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -59556,6 +60073,200 @@
 				)
 			)
 		)
+		(symbol "IGT60R070D1_1_1"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0.381) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.254 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 1.27) (xy 2.54 1.27) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy 1.27 -2.54) (xy 1.27 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -0.762 0.381) (xy -0.762 -0.381) (xy 0.254 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.27 -1.27)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "IGT60R070D1_1_2"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0.381) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.254 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 1.27) (xy 2.54 1.27) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 -1.27) (xy 2.54 -1.27) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy 1.27 -2.54) (xy 1.27 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 0.381) (xy 0.254 0) (xy -0.762 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 -1.27)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "IGT60R190D1S"
@@ -59595,7 +60306,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IGT60R190D1S-DataSheet-v03_01-EN.pdf?fileId=5546d46265f064ff016685fa29796520"
+		(property "Datasheet" "https://components101.com/sites/default/files/2021-03/IGT60R190D1S-Datasheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59607,7 +60318,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "12.5A Id, 600V Vds, 190mOhm, N-Channel GaN MOSFET, HSOF-8"
+		(property "Description" "12.5A Id at Tc=25°C, 600V Vds, 190mOhm max Rds(on) at IG=9.6mA, Id=5A, enhancement-mode GaN transistor, PG-HSOF-8-3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59618,7 +60329,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel GaN MOSFET"
+		(property "ki_keywords" "GaN enhancement normally-off Infineon CoolGaN Kelvin source sense"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84236,6 +84947,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "PGA26E07BA"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -84279,7 +84991,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://industrial.panasonic.com/content/data/SC/ds/ds4/PGA26E07BA_E.pdf"
+		(property "Datasheet" "https://datasheet.octopart.com/PGA26E07BA-Panasonic-datasheet-180977455.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84291,7 +85003,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "26A Id, 600V Vds, 56mOhm, N-Channel GaN MOSFET, DFN-8"
+		(property "Description" "31A Id at Tc=25°C, 600V Vds, 56mOhm typ Rds(on) at IG=26.1mA, Id=8A, enhancement-mode GaN transistor, HSON-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84302,7 +85014,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel GaN MOSFET"
+		(property "ki_keywords" "GaN enhancement normally-off Panasonic Kelvin source sense"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84324,197 +85036,7 @@
 				)
 			)
 		)
-		(symbol "PGA26E07BA_0_1"
-			(polyline
-				(pts
-					(xy -2.54 -2.54) (xy -2.54 -3.175) (xy 2.54 -3.175)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 1.905) (xy 0.254 -1.905)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 0) (xy -2.54 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 2.286) (xy 0.762 1.27)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 0.508) (xy 0.762 -0.508)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -1.27) (xy 0.762 -2.286)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 1.651 0)
-				(radius 2.794)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54) (xy 2.54 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 2.54 -1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 -3.175)
-				(radius 0.2794)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "PGA26E07BA_1_1"
+		(symbol "PGA26E07BA_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -84593,7 +85115,7 @@
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
-				(name "S2"
+				(name "S"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -84612,7 +85134,7 @@
 				(at 2.54 -5.08 90)
 				(length 2.54)
 				(hide yes)
-				(name "S2"
+				(name "S"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -84630,7 +85152,7 @@
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 2.54)
-				(name "S1"
+				(name "SK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -84667,7 +85189,7 @@
 				(at 2.54 -5.08 90)
 				(length 2.54)
 				(hide yes)
-				(name "S2"
+				(name "S"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -84680,6 +85202,200 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "PGA26E07BA_1_1"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.508 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.508 1.27) (xy 0.508 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.508 -0.635) (xy 0.508 0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.508 1.905) (xy 2.54 1.905) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.508 0) (xy 2.54 0) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy -1.27 -2.54) (xy -1.27 -1.27) (xy 2.54 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.508 0) (xy -0.508 0.381) (xy -0.508 -0.381) (xy 0.508 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.27)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "PGA26E07BA_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.508 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.508 1.27) (xy 0.508 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.508 -0.635) (xy 0.508 0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.508 1.905) (xy 2.54 1.905) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.508 0) (xy 2.54 0) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy -1.27 -2.54) (xy -1.27 -1.27) (xy 2.54 -1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.254 0.381) (xy 0.508 0) (xy -0.254 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 -1.27)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
@@ -84722,7 +85438,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://industrial.panasonic.com/content/data/SC/ds/ds4/PGA26E19BA_E.pdf"
+		(property "Datasheet" "https://datasheet.octopart.com/PGA26E19BA-Panasonic-datasheet-138897790.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84734,7 +85450,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "13A Id, 600V Vds, 140mOhm, N-Channel GaN MOSFET, DFN-8"
+		(property "Description" "15A Id at Tc=25°C, 600V Vds, 190mOhm max Rds(on) at IG=10mA, Id=5A, enhancement-mode GaN transistor, HSON-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84745,7 +85461,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel GaN MOSFET"
+		(property "ki_keywords" "GaN enhancement normally-off Panasonic Kelvin source sense"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101637,6 +102353,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "SGT65R65AL"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -101693,7 +102410,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "650V, 49mΩ typ., 25A Id, enhancement mode PowerGaN transistor, ST_PowerFLAT_HV-8"
+		(property "Description" "25A Id at Tc=25°C, 650V Vds, 65mOhm max Rds(on) at VGS=6V, Id=15A, enhancement-mode GaN transistor, PowerFLAT 5x6 HV"
 			(at 0.254 -13.208 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101704,7 +102421,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "gan hemt bottom-side-cooled e-mode kelvin"
+		(property "ki_keywords" "GaN enhancement normally-off ST PowerGaN G-HEMT Kelvin source sense"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101726,163 +102443,7 @@
 				)
 			)
 		)
-		(symbol "SGT65R65AL_0_1"
-			(polyline
-				(pts
-					(xy -2.54 -2.54) (xy 0 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 2.286) (xy 2.54 2.286)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy -2.54 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -2.54) (xy 2.54 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 0.635)
-				(radius 2.794)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.905 -1.27) (xy 0.889 -0.889) (xy 0.889 -1.651) (xy 1.905 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.286) (xy 2.54 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -1.27) (xy 0 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 -1.27)
-				(radius 0.127)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -2.54) (xy 2.54 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "SGT65R65AL_1_1"
-			(polyline
-				(pts
-					(xy 0 0.889) (xy 0 2.54)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0.254) (xy 0 -0.254)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -0.889) (xy 0 -1.524)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
+		(symbol "SGT65R65AL_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -102029,6 +102590,224 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "SGT65R65AL_1_1"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.905) (xy 0 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0.381) (xy 0 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -0.889) (xy 0 -1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.397) (xy 2.54 1.397) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.397) (xy 2.54 -1.397) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy 1.778 -2.54) (xy 1.778 -1.397)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.508 -1.092) (xy 1.27 -1.397) (xy 0.508 -1.702) (xy 0.508 -1.092)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.778 -1.397)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "SGT65R65AL_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.905) (xy 0 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0.381) (xy 0 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -0.889) (xy 0 -1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.397) (xy 2.54 1.397) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.397) (xy 2.54 -1.397) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.016) (xy 1.27 -1.397) (xy 0.762 -1.778)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy 1.778 -2.54) (xy 1.778 -1.397)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.778 -1.397)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)

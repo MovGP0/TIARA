@@ -45,7 +45,7 @@ const LIFECYCLE_TERMS: [&str; 6] = [
     "end of life",
 ];
 
-const PARTS: [Part; 12] = [
+const PARTS: [Part; 25] = [
     Part {
         name: "BSD235C",
         package: SOT_363,
@@ -129,6 +129,124 @@ const PARTS: [Part; 12] = [
         datasheet: "https://www.onsemi.com/pdf/datasheet/fdmc8032l-d.pdf",
         description: "Dual N-channel enhancement MOSFET, independent, 40V VDS, 7A ID (Ta=25°C, 1in² copper), 20mOhm max RDS(on) at VGS=10V and ID=7A, Last Shipments, Power33 (511DG)",
         lifecycle: LAST_SHIPMENTS,
+    },
+    Part {
+        name: "GS66502B",
+        package: (
+            "Transistor_Power:GaN_Systems_GaNPX-3_5x6.6mm_Drain2.93x0.6mm",
+            "GaN?Systems?GaNPX*5x6.6mm*Drain2.93x0.6mm*",
+        ),
+        datasheet: "https://www.infineon.com/assets/row/public/documents/24/49/infineon-gs66502b-datasheet-en.pdf",
+        description: "7.5A Id at Tc=25°C, 650V Vds, 260mOhm max Rds(on) at VGS=6V, Id=2.25A, enhancement-mode GaN transistor, GaNPX-3, GS66502BTRXUMA1 discontinued (EOL)",
+        lifecycle: DISCONTINUED,
+    },
+    Part {
+        name: "GS66504B",
+        package: (
+            "Transistor_Power:GaN_Systems_GaNPX-3_5x6.6mm_Drain3.76x0.6mm",
+            "GaN?Systems?GaNPX*5x6.6mm*Drain3.76x0.6mm*",
+        ),
+        datasheet: "https://www.infineon.com/assets/row/public/documents/24/49/infineon-gs66504b-datasheet-en.pdf",
+        description: "15A Id at Tc=25°C, 650V Vds, 130mOhm max Rds(on) at VGS=6V, Id=4.5A, enhancement-mode GaN transistor, GaNPX-3, GS66504BTRXUMA1 discontinued (EOL)",
+        lifecycle: DISCONTINUED,
+    },
+    Part {
+        name: "GS66508B",
+        package: (
+            "Transistor_Power:GaN_Systems_GaNPX-4_7x8.4mm",
+            "GaN?Systems?GaNPX*7x8.4mm*",
+        ),
+        datasheet: "https://www.infineon.com/assets/row/public/documents/24/49/infineon-gs66508b-datasheet-en.pdf",
+        description: "30A Id at Tc=25°C, 650V Vds, 63mOhm max Rds(on) at VGS=6V, Id=9A, enhancement-mode GaN transistor, GaNPX-4, GS66508BTRXUMA1 discontinued (EOL)",
+        lifecycle: DISCONTINUED,
+    },
+    Part {
+        name: "PGA26E07BA",
+        package: (
+            "Package_DFN_QFN:Panasonic_HSON-8_8x8mm_P2.00mm",
+            "Panasonic*HSON*8x8mm*P2.00mm*",
+        ),
+        datasheet: "https://datasheet.octopart.com/PGA26E07BA-Panasonic-datasheet-180977455.pdf",
+        description: "31A Id at Tc=25°C, 600V Vds, 56mOhm typ Rds(on) at IG=26.1mA, Id=8A, enhancement-mode GaN transistor, HSON-8",
+        lifecycle: UNMARKED,
+    },
+    Part {
+        name: "PGA26E19BA",
+        package: (
+            "Package_DFN_QFN:Panasonic_HSON-8_8x8mm_P2.00mm",
+            "Panasonic*HSON*8x8mm*P2.00mm*",
+        ),
+        datasheet: "https://datasheet.octopart.com/PGA26E19BA-Panasonic-datasheet-138897790.pdf",
+        description: "15A Id at Tc=25°C, 600V Vds, 190mOhm max Rds(on) at IG=10mA, Id=5A, enhancement-mode GaN transistor, HSON-8",
+        lifecycle: UNMARKED,
+    },
+    Part {
+        name: "SGT65R65AL",
+        package: (
+            "Package_SON:ST_PowerFLAT_HV-8_5x6mm",
+            "ST?PowerFLAT?HV*5x6mm*",
+        ),
+        datasheet: "https://www.st.com/resource/en/datasheet/sgt65r65al.pdf",
+        description: "25A Id at Tc=25°C, 650V Vds, 65mOhm max Rds(on) at VGS=6V, Id=15A, enhancement-mode GaN transistor, PowerFLAT 5x6 HV",
+        lifecycle: UNMARKED,
+    },
+    Part {
+        name: "IGLD60R070D1",
+        package: ("Package_SON:Infineon_PG-LSON-8-1", "Infineon*PG*LSON*1*"),
+        datasheet: "https://www.infineon.com/assets/row/public/documents/24/49/infineon-igld60r070d1-datasheet-en.pdf",
+        description: "15A Id at Tc=25°C, 600V Vds, 70mOhm max Rds(on) at IG=26.1mA, Id=8A, enhancement-mode GaN transistor, PG-LSON-8-1, IGLD60R070D1AUMA3 discontinued (EOL)",
+        lifecycle: DISCONTINUED,
+    },
+    Part {
+        name: "IGLD60R190D1",
+        package: ("Package_SON:Infineon_PG-LSON-8-1", "Infineon*PG*LSON*1*"),
+        datasheet: "https://www.infineon.com/assets/row/public/documents/24/49/infineon-igld60r190d1-datasheet-en.pdf",
+        description: "10A Id at Tc=25°C, 600V Vds, 190mOhm max Rds(on) at IG=9.6mA, Id=5A, enhancement-mode GaN transistor, PG-LSON-8-1, IGLD60R190D1AUMA3 discontinued (EOL)",
+        lifecycle: DISCONTINUED,
+    },
+    Part {
+        name: "IGO60R070D1",
+        package: ("Package_SO:Infineon_PG-DSO-20-85", "Infineon*PG*DSO*85*"),
+        datasheet: "https://www.infineon.com/assets/row/public/documents/24/49/infineon-igo60r070d1-datasheet-en.pdf",
+        description: "31A Id at Tc=25°C, 600V Vds, 70mOhm max Rds(on) at IG=26.1mA, Id=8A, enhancement-mode GaN transistor, PG-DSO-20-85, IGO60R070D1AUMA2 discontinued (EOL)",
+        lifecycle: DISCONTINUED,
+    },
+    Part {
+        name: "IGOT60R070D1",
+        package: ("TIARA:Infineon_PG-DSO-20-87_CW", "Infineon*DSO*20*87*CW*"),
+        datasheet: "https://www.infineon.com/assets/row/public/documents/24/49/infineon-igot60r070d1-datasheet-en.pdf",
+        description: "31A Id at Tc=25°C, 600V Vds, 70mOhm max Rds(on) at IG=26.1mA, Id=8A, enhancement-mode GaN transistor, PG-DSO-20-87, IGOT60R070D1AUMA1 and IGOT60R070D1AUMA3 discontinued (EOL)",
+        lifecycle: DISCONTINUED,
+    },
+    Part {
+        name: "IGT60R070D1",
+        package: (
+            "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-3_ThermalVias",
+            "Infineon*PG*HSOF*3*",
+        ),
+        datasheet: "https://www.infineon.com/assets/row/public/documents/24/49/infineon-igt60r070d1-datasheet-en.pdf",
+        description: "31A Id at Tc=25°C, 600V Vds, 70mOhm max Rds(on) at IG=26.1mA, Id=8A, enhancement-mode GaN transistor, PG-HSOF-8-3, IGT60R070D1ATMA4 discontinued (EOL)",
+        lifecycle: DISCONTINUED,
+    },
+    Part {
+        name: "IGT40R070D1_E8220",
+        package: (
+            "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-3_ThermalVias",
+            "Infineon*PG*HSOF*3*",
+        ),
+        datasheet: "https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-igt40r070d1-e8220-datasheet-en.pdf",
+        description: "31A Id at Tc=25°C, 400V Vds, 70mOhm max Rds(on) at IG=26.1mA, Id=8A, enhancement-mode GaN transistor, PG-HSOF-8-3",
+        lifecycle: UNMARKED,
+    },
+    Part {
+        name: "IGT60R190D1S",
+        package: (
+            "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-3_ThermalVias",
+            "Infineon*PG*HSOF*3*",
+        ),
+        datasheet: "https://components101.com/sites/default/files/2021-03/IGT60R190D1S-Datasheet.pdf",
+        description: "12.5A Id at Tc=25°C, 600V Vds, 190mOhm max Rds(on) at IG=9.6mA, Id=5A, enhancement-mode GaN transistor, PG-HSOF-8-3",
+        lifecycle: UNMARKED,
     },
 ];
 

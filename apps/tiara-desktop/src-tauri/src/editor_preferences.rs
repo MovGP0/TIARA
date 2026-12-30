@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use tiara_circuit::page_setup::{Orientation, PageSetup, Paper};
 use tiara_core::editor_settings::{
     AUTOSAVE_HISTORY_MAX, AUTOSAVE_MINUTES_MAX, AcBaseFunction, EditorSettings, MeasurementUnit,
+    color_schemes::{ColorSchemes, Scheme},
 };
 
 pub struct EditorPreferences {
@@ -33,6 +34,8 @@ pub struct SchematicEditorOptions {
     /// Omitted by older clients. An empty string explicitly restores a caption.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bom_headings: Option<[String; 4]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color_schemes: Option<ColorSchemes>,
 }
 
 #[cfg(any(feature = "desktop", test))]
@@ -192,6 +195,7 @@ impl EditorPreferences {
             resume_workspace: Some(!self.settings.start_as_new),
             compress_tsc: Some(self.settings.compress_tsc),
             bom_headings: Some(self.settings.bom_headings.clone()),
+            color_schemes: self.settings.color_schemes.clone(),
         }
     }
 
@@ -234,7 +238,7 @@ impl EditorPreferences {
         let start_as_new = options
             .resume_workspace
             .map_or(self.settings.start_as_new, |resume| !resume);
-        let settings = EditorSettings {
+        let mut settings = EditorSettings {
             ac_base_function: options.ac_base_function,
             start_as_new,
             saved_workspace: if start_as_new {
@@ -256,6 +260,31 @@ impl EditorPreferences {
             bom_headings: headings,
             ..self.settings.clone()
         };
+        // The palette dialog saves independently. A stale options form must
+        // never overwrite newer definitions or reselect a deleted scheme.
+        if let Some(choice) = options.color_schemes {
+            let current = settings.color_schemes.get_or_insert_default();
+            current.active = choice.active;
+            current.auto_shape = choice.auto_shape;
+            current.validate_selection()?;
+        }
+        self.store_options(settings)
+    }
+
+    /// Commits the palette dialog without applying pending Editor Options.
+    ///
+    /// # Errors
+    /// Invalid definitions and failed writes leave the previous palettes active.
+    pub fn save_color_schemes(&mut self, definitions: Vec<Scheme>) -> Result<(), String> {
+        let mut settings = self.settings.clone();
+        settings
+            .color_schemes
+            .get_or_insert_default()
+            .replace_definitions(definitions)?;
+        self.store_options(settings)
+    }
+
+    fn store_options(&mut self, settings: EditorSettings) -> Result<(), String> {
         if settings == self.settings {
             return Ok(());
         }

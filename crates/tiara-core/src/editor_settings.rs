@@ -19,6 +19,8 @@ use serde::{Deserialize, Serialize};
 
 pub use tiara_formats::application_paths::{SETTINGS_FILE, SETTINGS_VARIABLE, settings_path};
 
+pub mod color_schemes;
+
 /// Autosave is disabled at zero minutes. Keep at most a day's interval.
 pub const AUTOSAVE_MINUTES_MAX: u32 = 1440;
 pub const AUTOSAVE_HISTORY_MAX: u32 = 100;
@@ -160,6 +162,13 @@ pub struct EditorSettings {
     pub compress_tsc: bool,
     /// The four editor-wide Param1…Param4 captions. Empty selects the default.
     pub bom_headings: [String; 4],
+    #[serde(
+        rename = "colorSchemes",
+        default,
+        deserialize_with = "color_schemes::read",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub color_schemes: Option<color_schemes::ColorSchemes>,
     /// Stores newly inserted or pasted bitmap pictures as GIF.
     ///
     /// The original's `SavePictureAsGIF` choice. It applies only to raster
@@ -245,6 +254,7 @@ impl Default for EditorSettings {
             autosave_history: DEFAULT_HISTORY,
             compress_tsc: true,
             bom_headings: [const { String::new() }; 4],
+            color_schemes: None,
             save_picture_as_gif: false,
             mouse_wheel_zooming: true,
             start_as_new: true,

@@ -162,6 +162,9 @@ pub struct PartSymbol {
     pub class: Option<u16>,
     pub name: String,
     pub available: bool,
+    /// The displayed body was generated from its terminal list.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub automatic: bool,
     #[serde(rename = "symbolEditor", skip_serializing_if = "Option::is_none")]
     pub symbol_editor: Option<&'static str>,
     #[serde(rename = "hdlSource", skip_serializing_if = "Option::is_none")]
@@ -215,6 +218,12 @@ pub(super) fn project_catalogue(document: &Document, symbols: &SymbolLibrary) ->
             let matching = drawing.filter(|drawing| drawing.pins == part.pins);
             let mut result = project_part(part.id.number(), None, matching, &part.pins);
             result.name.clone_from(name);
+            result.automatic = result.available
+                && matches!(
+                    symbol,
+                    tiara_circuit::device_catalogue::Symbol::Automatic(_)
+                        | tiara_circuit::device_catalogue::Symbol::Library { drawing: None, .. }
+                );
             result.hdl_source = interface.and_then(|i| match i.source {
                 tiara_circuit::macro_interface::Source::Vhdl { .. } => Some("vhdl"),
                 tiara_circuit::macro_interface::Source::Verilog { .. } => Some("verilog"),
@@ -345,6 +354,7 @@ fn project_part(
             .unwrap_or("Unknown native symbol")
             .to_owned(),
         available: false,
+        automatic: false,
         symbol_editor: None,
         hdl_source: None,
         package_pads: Vec::new(),

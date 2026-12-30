@@ -41,6 +41,7 @@ import type { SpiceExportInfo, SpiceExportOptions } from "./spice-export/types";
 import type { SpiceCommandAction, SpiceCommandInfo, SpiceCommandRow, SpiceExecutionReport } from "./spice-command-editor/types";
 import type { DrawingPreferencesAction, DrawingPreferencesInfo, DrawingPreferencesReply } from "./drawing-preferences/types";
 import type { SchematicEditorOptions } from "./editor-options/EditorOptionsDialog";
+import type { Scheme } from "./editor-options/colorSchemes";
 import type { AnalysisParameterAction, AnalysisParametersInfo } from "./analysis-parameters/types";
 import type { ExplorerAction, ExplorerReply } from "./component-explorer/types";
 import type { ConverterAction, ConverterReply } from "./converters/types";
@@ -287,6 +288,7 @@ export function editorFolderAction(folder: EditorFolder, action: "copy" | "open"
   return requireNative("editor_folder_action", { request: { folder, action } });
 }
 export async function setSchematicEditorOptions(options: SchematicEditorOptions): Promise<void> { return requireNative("set_schematic_editor_options", { options }); }
+export async function saveEditorColorSchemes(definitions: Scheme[]): Promise<void> { return requireNative("save_editor_color_schemes", { definitions }); }
 export async function helpEditorOptions(): Promise<void> { return requireNative("help_editor_options"); }
 export type LanguageCommand =
   "mnNative" | "mnLanguage.zh-Hans" | "mnLanguage.zh-Hant" |

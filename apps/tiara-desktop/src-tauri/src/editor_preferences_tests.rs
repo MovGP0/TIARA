@@ -40,6 +40,7 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
         resume_workspace: Some(false),
         compress_tsc: Some(true),
         bom_headings: Some([const { String::new() }; 4]),
+        color_schemes: None,
     };
     assert_eq!(preferences.schematic_options(), defaults);
     let original = preferences.settings.clone();
@@ -54,6 +55,7 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
         resume_workspace: Some(true),
         compress_tsc: Some(false),
         bom_headings: Some(["Part", "", "Bin", "Code"].map(str::to_owned)),
+        color_schemes: None,
     };
     for options in [&changed, &defaults] {
         preferences.set_schematic_options(options.clone())?;
@@ -103,6 +105,120 @@ fn schematic_options_preserve_scroll_when_older_clients_save() -> Result<(), Str
     );
     assert!(!reopened.schematic_options().renumber_on_paste);
     assert_eq!(reopened.schematic_options().compress_tsc, Some(false));
+    Ok(())
+}
+
+fn palettes() -> Vec<Scheme> {
+    use tiara_core::editor_settings::color_schemes::Mode;
+
+    [
+        ("light", Mode::Light),
+        ("dark", Mode::Dark),
+        ("blue", Mode::Light),
+    ]
+    .into_iter()
+    .map(|(id, mode)| Scheme {
+        id: id.into(),
+        name: id.into(),
+        mode,
+        colors: std::array::from_fn(|_| "#88ccff".into()),
+        mappings: std::array::from_fn(|_| "#101112".into()),
+    })
+    .collect()
+}
+
+#[test]
+fn color_schemes_commit_definitions_separately_and_preserve_choices()
+-> Result<(), Box<dyn std::error::Error>> {
+    let file = SettingsFile::new()?;
+    let mut prefs = EditorPreferences::read(&file.0);
+    let mut choice = ColorSchemes {
+        active: Some("dark".into()),
+        auto_shape: 3,
+        definitions: vec![],
+    };
+    let mut options = prefs.schematic_options();
+    options.color_schemes = Some(choice.clone());
+    let payload = serde_json::to_value(&options)?;
+    assert_eq!(
+        payload["colorSchemes"],
+        serde_json::json!({"definitions": [], "active": "dark", "autoShape": 3})
+    );
+    prefs.set_schematic_options(serde_json::from_value(payload)?)?;
+    let accepted = prefs.settings.clone();
+
+    // Saving only the inner dialog must survive a restart and outer cancellation.
+    prefs.save_color_schemes(palettes())?;
+    choice.definitions = palettes();
+    let expected = EditorSettings {
+        color_schemes: Some(choice.clone()),
+        ..accepted
+    };
+    assert_eq!(prefs.settings, expected);
+    assert_eq!(EditorPreferences::read(&file.0).settings, expected);
+
+    // An older form can still choose an ID but cannot undo a later palette edit.
+    let mut newer = palettes();
+    newer[2].colors[26] = "#113355".into();
+    prefs.save_color_schemes(newer.clone())?;
+    choice.active = Some("blue".into());
+    options.color_schemes = Some(choice.clone());
+    prefs.set_schematic_options(options.clone())?;
+    choice.definitions = newer;
+    prefs.set_schematic_options(SchematicEditorOptions {
+        color_schemes: None,
+        renumber_on_paste: false,
+        ..prefs.schematic_options()
+    })?;
+    assert_eq!(
+        EditorPreferences::read(&file.0)
+            .settings
+            .color_schemes
+            .as_ref(),
+        Some(&choice)
+    );
+
+    choice.definitions.pop();
+    choice.active = None;
+    prefs.save_color_schemes(choice.definitions.clone())?;
+    assert!(prefs.set_schematic_options(options).is_err());
+    assert!(!prefs.settings.renumber_on_paste);
+    assert_eq!(prefs.settings.color_schemes, Some(choice));
+    assert_eq!(EditorPreferences::read(&file.0).settings, prefs.settings);
+    Ok(())
+}
+
+#[test]
+fn color_schemes_validation_and_failed_writes_leave_accepted_state_intact()
+-> Result<(), Box<dyn std::error::Error>> {
+    let file = SettingsFile::new()?;
+    let mut prefs = EditorPreferences::read(&file.0);
+    prefs.save_color_schemes(palettes())?;
+    let accepted = prefs.settings.clone();
+    let bytes = std::fs::read(&file.0)?;
+    let mut invalid = palettes();
+    invalid[1].colors[0] = "#abc".into();
+    assert!(prefs.save_color_schemes(invalid).is_err());
+    for (id, auto_shape) in [("missing", 0), ("dark", 4)] {
+        let mut options = prefs.schematic_options();
+        options.renumber_on_paste = false;
+        let schemes = options.color_schemes.as_mut().ok_or("no saved palettes")?;
+        schemes.active = Some(id.into());
+        schemes.auto_shape = auto_shape;
+        assert!(prefs.set_schematic_options(options).is_err());
+    }
+    let mut options = prefs.schematic_options();
+    options
+        .color_schemes
+        .as_mut()
+        .ok_or("no saved palettes")?
+        .auto_shape = 2;
+    prefs.path = file.0.join("blocked.json");
+    assert!(prefs.set_schematic_options(options).is_err());
+    assert_eq!(prefs.settings, accepted);
+    assert!(prefs.save_color_schemes(palettes()[..2].to_vec()).is_err());
+    assert_eq!(prefs.settings, accepted);
+    assert_eq!(std::fs::read(&file.0)?, bytes);
     Ok(())
 }
 
@@ -269,6 +385,7 @@ fn schematic_options_transport_names_save_picture_as_gif_in_camel_case() -> Resu
         resume_workspace: Some(true),
         compress_tsc: Some(false),
         bom_headings: None,
+        color_schemes: None,
     };
     let value = serde_json::to_value(&options).map_err(|why| why.to_string())?;
     assert_eq!(

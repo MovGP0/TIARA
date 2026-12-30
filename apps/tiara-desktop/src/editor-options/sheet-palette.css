@@ -1,0 +1,44 @@
+.canvas-area[data-scheme="light"] {
+  --panel: #fafbfe;
+  --raised: #ffffff;
+  --line: #dce0e9;
+  --text: #192f51;
+}
+.canvas-area[data-scheme="dark"] {
+  --panel: #24262d;
+  --raised: #2c2f37;
+  --line: #353843;
+  --text: #edf3ff;
+}
+.canvas-area[data-scheme] {
+  color: var(--text);
+  & .zoom-controls button { color: var(--text); }
+  & .part { --symbol-paper: var(--body-paper); }
+  & .wire.bus:not(.selected) { stroke: var(--bus); }
+  & .wire-junction { fill: var(--junction); }
+  & .part .pin { stroke: var(--pin); fill: var(--pin-center); }
+  & .part .part-label { fill: var(--reference); }
+  & .part:not([data-exam-fault]) .part-value { fill: var(--value); }
+  & .part .package-number { fill: var(--package); }
+  & .net-name { fill: var(--net); }
+  & .sheet-annotation:not(.selected) {
+    stroke: var(--annotation);
+    & text { fill: var(--annotation); }
+    &.sheet-note text { fill: var(--note); }
+    & [data-marker-span] { stroke: var(--marker); }
+  }
+  & .wire-preview { stroke: var(--wire-preview); }
+  & .virtual-label:not([data-unresolved="true"]), & .net-label circle { fill: var(--connection); }
+  & .net-label line { stroke: var(--connection); }
+  & .virtual-guide { stroke: var(--guide); }
+  & .optimization-target-box { stroke: var(--target); }
+  & .control-object-box { stroke: var(--control); }
+  & .schematic .part [data-library-background] { fill: var(--library); }
+}
+
+.canvas-area[data-autoshape] .part[data-automatic] {
+  /* The pin names sit inside the body. Leads outside it use the sheet ink. */
+  & [data-native-text-layer] { --ink-000000: var(--auto-ink); }
+  & [data-native-box] { fill: var(--auto-paper); }
+  &:not(.selected, [data-exam-fault]) [data-native-box] { stroke: var(--auto-ink); }
+}

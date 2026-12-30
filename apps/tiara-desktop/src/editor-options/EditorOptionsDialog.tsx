@@ -9,6 +9,8 @@ import { applySheetPreferences, type SheetPreferences } from "./sheetPreferences
 import { setDisplay, toggleDisplay, useDisplayOptions } from "./display";
 import { SettingsBrowser, type SettingsPage } from "./SettingsBrowser";
 import { EnvironmentDialog } from "./EnvironmentDialog";
+import { ColorSchemeDialog } from "./ColorSchemeDialog";
+import { available, followTheme, shapes, type ColorSchemes } from "./colorSchemes";
 import "./editor-options.css";
 
 export interface SchematicEditorOptions extends SheetPreferences
@@ -56,6 +58,15 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
   const [font, editFont] = useState(editorFont);
   const [applied, setApplied] = useState(false);
   const [foldersOpen, setFoldersOpen] = useState(false);
+  const [schemesOpen, setSchemesOpen] = useState(false);
+  const colors = options.colorSchemes ?? followTheme;
+  function chooseScheme(colorSchemes: ColorSchemes)
+  {
+    change({ colorSchemes });
+    editSheet(false);
+    setApplied(false);
+    setError("");
+  }
   function search(text: string) { setQuery(text); select(""); }
   function change(patch: Partial<SchematicEditorOptions>) { setOptions({ ...options, ...patch }); }
   function invalid(message: string)
@@ -104,6 +115,25 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
         <label><input type="checkbox" checked={blackSheet} onChange={() => editSheet(!blackSheet)} />Black schematic background</label> },
       { keywords: "black results background plot", control:
         <label><input type="checkbox" checked={blackPlot} onChange={() => editPlot(!blackPlot)} />Black results background</label> },
+      { keywords: "schematic editor color scheme colour palette advanced edit preview white black background wires", control: <>
+        <div className="scheme-select">
+          <label htmlFor="sheet-scheme">Schematic color scheme</label>
+          <select id="sheet-scheme" value={colors.active ?? ""} onChange={event => chooseScheme({ ...colors, active: event.target.value || null })}>
+            <option value="">Follow workbench</option>
+            {available(colors).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+          <button type="button" className="scheme-button" onClick={() => setSchemesOpen(true)}>Edit schemes…</button>
+        </div>
+        {blackSheet && <small>Black schematic background overrides the scheme. Choosing a scheme clears that override.</small>}
+      </> },
+      { keywords: "autoshape automatic generated symbol color colour scheme palette macro artwork", control: <>
+        <label>Autoshape color scheme
+          <select value={colors.autoShape} onChange={event => change({ colorSchemes: { ...colors, autoShape: Number(event.target.value) } })}>
+            {shapes.map(([name], index) => <option key={name} value={index}>{name}</option>)}
+          </select>
+        </label>
+        <small>Applies to generated symbols for components without artwork.</small>
+      </> },
     ] },
     { title: "Startup", rows: [
       { keywords: "continue where you left off reopen restore resume saved workspace circuits active tabs session start new blank", control: <>
@@ -217,5 +247,9 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
       <SettingsBrowser pages={pages} query={query} page={page} select={select} search={search} />
     </div>
   </Dialog>
-  {foldersOpen && <EnvironmentDialog onClose={() => setFoldersOpen(false)} />}</>;
+  {foldersOpen && <EnvironmentDialog onClose={() => setFoldersOpen(false)} />}
+  {schemesOpen && <ColorSchemeDialog initial={colors} onClose={updated => {
+    if (updated) { chooseScheme(updated); }
+    setSchemesOpen(false);
+  }} />}</>;
 }

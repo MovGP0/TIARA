@@ -191,6 +191,26 @@ fn tables_search_links_and_atomic_duplicate_rejection() -> Result<(), String> {
 }
 
 #[test]
+fn only_library_symbols_without_art_use_the_automatic_palette() -> Result<(), String> {
+    use tiara_circuit::device_catalogue::Symbol;
+    let f = Fixture::new()?;
+    let items = files::load(&f.0.join("chips.kicad_sym"), None)?;
+    let mut entry = placement(&items[0], 1, 1)?;
+    let mut editor = crate::Editor::default();
+    let imported = editor.preview_model(&entry)?.symbol;
+    let rendered = serde_json::to_value(imported).map_err(|why| why.to_string())?;
+    assert!(rendered.get("automatic").is_none());
+    let Symbol::Library { drawing, .. } = &mut entry.symbol else {
+        return Err("expected library symbol".into());
+    };
+    assert!(drawing.take().is_some());
+    let generated = editor.preview_model(&entry)?.symbol;
+    let rendered = serde_json::to_value(generated).map_err(|why| why.to_string())?;
+    assert_eq!(rendered["automatic"], true);
+    Ok(())
+}
+
+#[test]
 fn draft_library_part_keeps_metadata_and_numbered_pins() -> Result<(), String> {
     use tiara_circuit::device_catalogue::Symbol;
     use tiara_circuit::schematic_document::Point;

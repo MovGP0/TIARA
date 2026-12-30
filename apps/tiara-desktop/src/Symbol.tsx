@@ -70,6 +70,7 @@ export function PartDrawing({ part, selected, targeted, controlled, symbol, nati
   const labelY = Math.min(-30, bounds.top * GRID - 24 - padClearance);
   return <g className={`part ${selected ? "selected" : ""} ${part.hidden ? "hidden-part" : ""}`}
     {...(meter && { role: "button", tabIndex: 0, "aria-label": "Open meter " + (part.label || part.id) })}
+    data-automatic={!print && symbol?.automatic ? true : undefined}
     data-part-id={part.id} data-exam-fault={examFault} transform={`translate(${part.at.x * 12} ${part.at.y * 12})`}>
     <title>{examFault !== undefined ? `${part.label} · Fault ${part.value} → ${examFault}` : symbol?.notices.join(" ") || part.label}</title>
     {!print && <rect className="part-hit" {...hit} />}

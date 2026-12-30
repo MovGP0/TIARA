@@ -969,6 +969,17 @@ fn schematic_editor_options(
 }
 
 #[tauri::command]
+fn save_editor_color_schemes(
+    state: EditorPreferenceState<'_>,
+    definitions: Vec<tiara_core::editor_settings::color_schemes::Scheme>,
+) -> Result<(), String> {
+    state
+        .lock()
+        .map_err(|_| "The editor preferences lock failed.")?
+        .save_color_schemes(definitions)
+}
+
+#[tauri::command]
 fn set_schematic_editor_options(
     state: EditorPreferenceState<'_>,
     workspace: EditorState<'_>,
@@ -3442,6 +3453,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     autosave::autosave_history,
     autosave::recover_autosave,
     set_schematic_editor_options,
+    save_editor_color_schemes,
     help_editor_options,
     select_editor_language,
     select_normal_view,

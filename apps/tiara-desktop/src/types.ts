@@ -131,6 +131,7 @@ export interface PartSymbol
   symbolEditor?: "block" | "macro" | null;
   hdlSource?: "vhdl" | "verilog";
   available: boolean;
+  automatic?: boolean;
   bounds: Bounds;
   primitives: NativePrimitive[];
   notices: string[];

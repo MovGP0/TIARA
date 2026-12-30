@@ -281,6 +281,7 @@ fn automatic_models_use_catalogue_terminals_and_reopen_without_an_installation()
     );
     assert!(preview.symbol.notices[0].contains("TIARA automatic symbol"));
     let placed = editor.place_model(&entry, Point::new(5, 10))?;
+    assert!(placed.symbols[0].automatic);
     let path = test_file("automatic-symbol.tsm").map_err(|error| error.to_string())?;
     editor.save(&path)?;
     let stored: serde_json::Value =

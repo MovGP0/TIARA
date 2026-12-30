@@ -82,6 +82,7 @@ mod tests {
         let snap = editor.place_macro_body(body.clone(), Point::new(4, 5))?;
         assert_eq!(snap.parts[0].pins, preview.part.pins);
         assert!(snap.symbols[0].available);
+        assert!(snap.symbols[0].automatic);
         assert_eq!(snap.symbols[0].primitives, preview.symbol.primitives);
         let id = snap.parts[0].id;
         assert_eq!(editor.sheet.document().macro_body(id), Some(&body));

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useWheelZoom } from "./editor-options/sheetPreferences";
+import { useSheetPalette } from "./editor-options/schemeDisplay";
 import type { MouseEvent, PointerEvent, Ref } from "react";
 import appIcon from "./brand/icon.svg";
 import { fitCamera, fitPageWidth, fitWholePage, fitWindow, GRID, snap, worldPoint, zoomAt } from "./geometry";
@@ -139,6 +140,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
   }, [page, size.width, size.height]);
   const [cursor, setCursor] = useState<Point>({ x: 0, y: 0 });
   const wheelZoom = useWheelZoom();
+  const palette = useSheetPalette();
   const wheelAnchor = useRef<Point | null>(null);
   // Keep the placement preview and coordinates under a stationary mouse after scrolling.
   useLayoutEffect(() =>
@@ -675,7 +677,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     }
   }
   const meterIds = new Set([...(document.impedanceMeters ?? []), ...(document.quickMeters ?? [])].map(meter => meter.id));
-  return <div className="canvas-area">
+  return <div className="canvas-area" {...palette}>
     <svg ref={ref} className={`schematic tool-${tool}`} role="application" aria-label="Schematic sheet" tabIndex={0}
       data-zoom={camera.scale} data-camera-x={camera.x} data-camera-y={camera.y}
       data-pins-visible={display?.pins ?? true}

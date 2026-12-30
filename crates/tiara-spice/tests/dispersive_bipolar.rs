@@ -216,10 +216,14 @@ fn incompatible_hold_does_not_commit_a_launch() -> Result<(), Error> {
     )?;
     let mut run = c.transient(Integration::Trapezoidal)?;
     let mut clean = run.clone();
-    assert!(matches!(
-        run.launch_lines(&[("V", 0.5)]),
-        Err(Error::Singular(_))
-    ));
+    // The voltage source fixes BE outright. Charging CJE instantly
+    // requires an impulse even though the reduced matrix is nonsingular.
+    let result = run.launch_lines(&[("V", 0.5)]);
+    assert!(
+        matches!(&result, Err(Error::InvalidValue(message))
+        if message.starts_with("Q:") && message.contains("BE charge") && message.contains("impulse")),
+        "{result:?}"
+    );
     assert_eq!(clean.time().to_bits(), run.time().to_bits());
     for at in [0.5 * T, T, 1.5 * T] {
         let a = run.step(at, &[])?;

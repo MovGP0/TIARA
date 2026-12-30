@@ -343,7 +343,7 @@ impl<'a> Circuit<'a> {
         &self,
         holds: &[(&str, BipolarState, [bool; 4])],
     ) -> Result<TrialPoint<'a>, Error> {
-        self.bipolar_constraints(holds, false)
+        self.bipolar_constraints(holds, None, &[])
     }
 
     /// Preserve selected independent charge branches at a caller-managed edge.
@@ -360,21 +360,52 @@ impl<'a> Circuit<'a> {
         &self,
         holds: &[(&str, BipolarState, [bool; 4])],
     ) -> Result<TrialPoint<'a>, Error> {
-        self.bipolar_constraints(holds, true)
+        self.bipolar_charge_edge_with_storage(holds, &[], &[])
+    }
+
+    /// Conserve charge across connected storage branches at a source edge.
+    ///
+    /// Supply the signed pre-edge voltages of participating capacitors and
+    /// zero-resistance diode junctions by name. Voltages directly across a
+    /// held BE junction can be omitted. See [`crate::connected_storage`].
+    /// The optional right slopes of independent sources are in V/s or A/s.
+    /// Omitted sources are constant. Use `None` for an unknown slope to
+    /// reject the edge only when the current calculation requires it.
+    ///
+    /// # Errors
+    /// Rejects missing or extraneous storage, duplicate or invalid values,
+    /// source impulses and failed constrained solves.
+    pub fn bipolar_charge_edge_with_storage(
+        &self,
+        holds: &[(&str, BipolarState, [bool; 4])],
+        storage: &[(&str, f64)],
+        slopes: &[(&str, Option<f64>)],
+    ) -> Result<TrialPoint<'a>, Error> {
+        self.bipolar_constraints(holds, Some(storage), slopes)
     }
 
     fn bipolar_constraints(
         &self,
         holds: &[(&str, BipolarState, [bool; 4])],
-        conserve: bool,
+        storage: Option<&[(&str, f64)]>,
+        slopes: &[(&str, Option<f64>)],
     ) -> Result<TrialPoint<'a>, Error> {
         let mut drive = Drive::default();
+        for &(name, slope) in slopes {
+            self.check_source(name)?;
+            if slope.is_some_and(|v| !v.is_finite()) {
+                return Err(Error::InvalidValue(name.into()));
+            }
+            if drive.slopes.insert(name, slope).is_some() {
+                return Err(Error::Duplicate(name.into()));
+            }
+        }
         for &(name, state, mask) in holds {
             let params = self
                 .dynamics
                 .get(name)
                 .ok_or_else(|| Error::Unknown(name.into()))?;
-            let history = if conserve {
+            let history = if storage.is_some() {
                 state.charge_edge(params, mask)
             } else {
                 state.edge(params.delay(), mask)
@@ -386,13 +417,27 @@ impl<'a> Circuit<'a> {
         for &name in self.dynamics.keys() {
             drive.bipolar.entry(name).or_default();
         }
-        if conserve {
-            self.attach_base_shunts(&mut drive);
+        if let Some(values) = storage {
+            self.attach_base_storage(&mut drive, values)?;
         }
         self.trial(&drive)
     }
 
-    fn attach_base_shunts<'s>(&'s self, drive: &mut Drive<'s>) {
+    fn attach_base_storage<'s>(
+        &'s self,
+        drive: &mut Drive<'s>,
+        storage: &[(&str, f64)],
+    ) -> Result<(), Error> {
+        drive.sharing = self.sharing(|name| drive.bipolar[name].base_charge.is_some());
+        let mut supplied = BTreeMap::new();
+        for &(name, value) in storage {
+            if !value.is_finite() {
+                return Err(Error::InvalidValue(name.into()));
+            }
+            if supplied.insert(name, value).is_some() {
+                return Err(Error::Duplicate(name.into()));
+            }
+        }
         let mut bases = BTreeMap::new();
         for (&name, h) in &drive.bipolar {
             if let Some(v) = h.hold[0] {
@@ -402,20 +447,30 @@ impl<'a> Circuit<'a> {
             }
         }
         for d in &self.devices {
-            let Some(&v) = bases.get(&(d.p, d.n)) else {
+            if !drive.sharing.contains(d.name) || self.bipolar_nodes.contains_key(d.name) {
                 continue;
-            };
-            let held = match d.element {
-                Element::Capacitor(c) if c > 0. => c * v,
-                Element::Diode(model) if model.stores_charge() && model.resistance == 0. => v,
-                _ => continue,
-            };
+            }
+            let held = supplied
+                .remove(d.name)
+                .or_else(|| bases.get(&(d.p, d.n)).copied())
+                .ok_or_else(|| {
+                    Error::InvalidValue(format!(
+                        "{}: missing storage voltage for BE charge",
+                        d.name
+                    ))
+                })?;
             drive.extra_branches.insert(d.name, 0);
             drive.history.insert(d.name, held.into());
+        }
+        if let Some((&name, _)) = supplied.first_key_value() {
+            return Err(Error::InvalidValue(format!(
+                "{name}: unrelated to BE charge"
+            )));
         }
         for (i, index) in drive.extra_branches.values_mut().enumerate() {
             *index = self.labels.len() + i;
         }
+        Ok(())
     }
 
     fn trial(&self, drive: &Drive<'_>) -> Result<TrialPoint<'a>, Error> {
@@ -963,7 +1018,8 @@ impl<'a> Transient<'_, 'a> {
     }
 
     pub(crate) fn needs_edge(&self, source_jump: bool) -> bool {
-        self.has_dispersion() && (source_jump || self.line_jump() || self.uninitialized)
+        (self.has_dispersion() && (source_jump || self.line_jump() || self.uninitialized))
+            || (source_jump && !self.circuit.active_sharing().is_empty())
     }
 
     /// Launch a discontinuity without sampling its instantaneous value.
@@ -979,12 +1035,12 @@ impl<'a> Transient<'_, 'a> {
     }
 
     /// Record the right limit at the current time without advancing time.
-    /// Include all active source overrides after the change. Linear storage
-    /// keeps its accepted charge or flux. Delayed waves retain both limits.
-    /// Dynamic diodes retain their intrinsic voltage on finite-speed and
-    /// diffusive lines. Switches settle from their accepted hysteresis state.
-    /// On finite-speed lines, bipolar junctions retain charge and the
-    /// delayed forward current is frozen.
+    /// Include all active source overrides after the change. Delayed waves
+    /// retain both limits. Switches settle from their accepted hysteresis state.
+    /// On finite-speed lines, connected capacitors and diode junctions can
+    /// exchange charge with bipolar BE storage. Each node conserves charge
+    /// and the delayed forward current is frozen. Other storage keeps its
+    /// accepted charge or flux.
     /// Each capacitive JFET junction retains its intrinsic voltage. MOSFET
     /// gate and body branches retain charge, including the overlap terms.
     /// Source values are steps with a flat right side. For time-dependent
@@ -1049,8 +1105,10 @@ impl<'a> Transient<'_, 'a> {
                 slot.insert(mos1::State::from_bias(model, [0.; 3])?);
             }
         }
+        let sharing = self.circuit.active_sharing();
         let drive = Drive {
             hold_storage: true,
+            sharing: sharing.clone(),
             bipolar: self.bipolar_edge(),
             mos1: initial.clone(),
             fet_edge: Some(super::rail::Edge {
@@ -1096,7 +1154,7 @@ impl<'a> Transient<'_, 'a> {
             }
         }
         self.record_lines(self.time, &point, allow_jump)?;
-        self.accept_base_charge(&outgoing, &point)?;
+        self.accept_base_charge(&outgoing, &point, &sharing)?;
         self.mos1 = storage;
         self.switches.clone_from(point.switches());
         self.uninitialized = false;
@@ -1139,27 +1197,23 @@ impl<'a> Transient<'_, 'a> {
             .collect()
     }
 
-    // Parallel branches can exchange charge at one instant. Their
+    // Connected branches can exchange charge at one instant. Their
     // individual histories must restart at the new distribution.
     fn accept_base_charge(
         &mut self,
         states: &BTreeMap<&'a str, BipolarState>,
         point: &Point<'a, f64>,
+        sharing: &std::collections::BTreeSet<&str>,
     ) -> Result<(), Error> {
         if states.is_empty() {
             return Ok(());
         }
-        let mut pairs = std::collections::BTreeSet::new();
         for (&name, &state) in states {
-            let [_, b, e] = self.circuit.bipolar_nodes[name];
-            if self.circuit.dynamics[name].active()[0] {
-                pairs.insert((b.min(e), b.max(e)));
-            }
             let old = self.bipolar.entry(name).or_default();
             *old = old.at_edge(state);
         }
         for d in &self.circuit.devices {
-            if !pairs.contains(&(d.p.min(d.n), d.p.max(d.n))) {
+            if !sharing.contains(d.name) {
                 continue;
             }
             let Some(slot) = self.stored.memory.get_mut(d.name) else {

@@ -120,6 +120,7 @@ pub fn check_jumps(
     let mut groups = Groups((0..size).collect());
     let mut edges = vec![Vec::new(); size];
     let mut injections = Vec::new();
+    let sharing = circuit.active_sharing();
     for device in &circuit.devices {
         let (p, n) = (device.p, device.n);
         let change = jumps
@@ -162,7 +163,7 @@ pub fn check_jumps(
             }
         }
         if matches!(device.element, Voltage(_) | Inductor(0.))
-            || matches!(device.element, Capacitor(c) if c > 0.)
+            || (matches!(device.element, Capacitor(c) if c > 0.) && !sharing.contains(device.name))
         {
             edges[n].push((p, change));
             edges[p].push((n, -change));
@@ -257,6 +258,7 @@ pub fn singular_control<'a>(
     None
 }
 
+pub mod connected;
 mod storage;
 pub use storage::StoragePath;
 

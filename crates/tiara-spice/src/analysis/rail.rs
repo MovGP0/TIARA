@@ -123,7 +123,7 @@ impl<'a> Rails<'a> {
 
     pub fn imposed_rate(
         &self,
-        edge: Option<&Edge<'_>>,
+        drive: &Drive<'_>,
         p: usize,
         n: usize,
     ) -> Result<Option<f64>, Error> {
@@ -135,11 +135,7 @@ impl<'a> Rails<'a> {
             let Slope::Source(name) = link.slope else {
                 return Ok(None);
             };
-            if let Some(edge) = edge
-                && let Some((_, wave)) = edge.waves.iter().find(|(key, _)| *key == name)
-            {
-                rate = link.sign.mul_add(wave.right_slope(edge.time)?, rate);
-            }
+            rate = link.sign.mul_add(drive.right_slope(name)?, rate);
         }
         Ok(Some(rate))
     }

@@ -64,7 +64,7 @@ impl<'a> Stamps<'a> {
         biases: &mut [[f64; 4]],
         x: &[C],
         tol: &crate::Tolerances,
-        parallel: &shared::Groups<'_>,
+        sharing: &shared::Groups<'_>,
     ) -> Result<Option<&'a str>, Error> {
         let mut failed = None;
         for (&(name, [c, b, e, ext, sub], ctx), v) in transistors.iter().zip(biases) {
@@ -76,7 +76,7 @@ impl<'a> Stamps<'a> {
                 ctx,
                 [x[b] - x[e], x[b] - x[c], x[ext] - x[c], x[sub] - x[c]],
                 tol,
-                parallel.contains(name),
+                sharing.contains(name),
             )?;
             *v = next;
             if !done {
@@ -263,7 +263,7 @@ impl<'a> Circuit<'a> {
         self.load_devices(&mut matrix, |target, d| {
             if let Some(rule) = constraints.diffusion.get(d.name) {
                 rule.load(target, d.p, d.n, drive.extra_branches[d.name]);
-            } else if !constraints.parallel.contains(d.name)
+            } else if !constraints.sharing.contains(d.name)
                 || !matches!(d.element, Element::Capacitor(_) | Element::Diode(_))
             {
                 self.stamp(target, d, drive, stamps, switches)?;
@@ -271,7 +271,7 @@ impl<'a> Circuit<'a> {
             Ok(())
         })?;
         self.stamp_mutual(&mut matrix, drive);
-        constraints.load_parallel(&mut matrix, self, drive, stamps)?;
+        constraints.load_sharing(&mut matrix, self, drive, stamps)?;
         matrix.solve(
             &constraints.labels,
             self.pivoting,
@@ -350,7 +350,7 @@ impl<'a> Circuit<'a> {
             let mut failed =
                 stamps.update_models(self, drive, &x, &mut custom, &mut mos, &mut fets)?;
             failed = stamps
-                .update_bipolars(&transistors, &mut biases, &x, tol, &constraints.parallel)?
+                .update_bipolars(&transistors, &mut biases, &x, tol, &constraints.sharing)?
                 .or(failed);
             let diodes = junctions
                 .iter()
@@ -368,7 +368,7 @@ impl<'a> Circuit<'a> {
                     Ok(done)
                 })?
                 .or(failed);
-            let Some(name) = failed.or_else(|| constraints.parallel.unsettled(&stamps, &x)) else {
+            let Some(name) = constraints.sharing.update(&stamps, &x, failed)? else {
                 constraints.currents(&x, &mut stamps)?;
                 return Ok((x, stamps));
             };
@@ -396,7 +396,7 @@ struct Hold {
 struct Constraints<'s, 'a> {
     labels: std::borrow::Cow<'s, [&'a str]>,
     holds: Vec<Hold>,
-    parallel: shared::Groups<'a>,
+    sharing: shared::Groups<'a>,
     diffusion: BTreeMap<&'a str, super::rail::CurrentRule>,
 }
 
@@ -442,11 +442,11 @@ impl<'s, 'a> Constraints<'s, 'a> {
             }
         }
 
-        let parallel = shared::Groups::new(circuit, drive, &holds, &mut labels)?;
+        let sharing = shared::Groups::new(circuit, drive, &holds, &mut labels)?;
         let mut constraints = Self {
             labels,
             holds,
-            parallel,
+            sharing,
             diffusion: super::rail::Rails::diffusion_holds(
                 circuit.labels.len(),
                 &circuit.devices,
@@ -552,7 +552,7 @@ impl<'s, 'a> Constraints<'s, 'a> {
         let mut matrix = Matrix::for_circuit(self.labels.len(), circuit.local.as_ref())?;
         for h in &self.holds {
             if matches!(h.terminal, Terminal::Bipolar { junction: 0, .. })
-                && self.parallel.contains(self.labels[h.row])
+                && self.sharing.contains(self.labels[h.row])
             {
                 continue;
             }

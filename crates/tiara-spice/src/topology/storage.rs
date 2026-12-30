@@ -31,7 +31,7 @@ impl StoragePath {
         if source == sink {
             return None;
         }
-        let mut links = vec![Vec::new(); size];
+        let mut links = Vec::new();
         let mut branches = Vec::new();
         for (index, d) in circuit.devices.iter().enumerate() {
             match d.element {
@@ -41,13 +41,12 @@ impl StoragePath {
             }
             let (a, b) = (rails.root(d.p), rails.root(d.n));
             if a != b {
-                links[a].push(b);
-                links[b].push(a);
+                links.push((a, b));
                 branches.push((index, a, b));
             }
         }
-        let active = through_nodes(links, source, sink);
-        if !active[source] {
+        let active = crate::connected_storage(&[], &[(source, sink)], &links);
+        if !active.contains(&true) {
             return None;
         }
         let mut ids = BTreeMap::from([(sink, 0), (source, 1)]);
@@ -55,14 +54,12 @@ impl StoragePath {
             let next = ids.len();
             *ids.entry(node).or_insert(next)
         };
-        branches.retain_mut(|(_, a, b)| {
-            if !active[*a] || !active[*b] {
-                return false;
-            }
-            *a = number(*a);
-            *b = number(*b);
-            true
-        });
+        let branches: Vec<_> = branches
+            .into_iter()
+            .zip(active)
+            .filter(|(_, shared)| *shared)
+            .map(|((i, a, b), _)| (i, number(a), number(b)))
+            .collect();
         if let &[(index, a, _)] = branches.as_slice() {
             return Some(Self::Fixed(vec![(index, if a == 1 { 1. } else { -1. })]));
         }
@@ -170,55 +167,12 @@ impl StoragePath {
     }
 }
 
-// Keep only nodes on simple source-to-sink paths. Ground can also
-// connect entire unrelated banks of storage. Start a depth-first
-// search with an implicit sink-to-source edge. A subtree reaching
-// only its parent cannot lie on a cycle through that edge.
-fn through_nodes(mut links: Vec<Vec<usize>>, source: usize, sink: usize) -> Vec<bool> {
-    let size = links.len();
-    let mut parent = vec![sink; size];
-    let mut rank = vec![0; size];
-    rank[sink] = 1;
-    rank[source] = 2;
-    let mut low = rank.clone();
-    let mut order = vec![source];
-    let mut stack = vec![source];
-    while let Some(&node) = stack.last() {
-        if let Some(next) = links[node].pop() {
-            if rank[next] == 0 {
-                parent[next] = node;
-                order.push(next);
-                stack.push(next);
-                rank[next] = order.len() + 1;
-                low[next] = rank[next];
-            } else {
-                low[node] = low[node].min(rank[next]);
-            }
-        } else {
-            stack.pop();
-            let up = parent[node];
-            low[up] = low[up].min(low[node]);
-        }
-    }
-    let mut active = vec![false; size];
-    active[sink] = true;
-    active[source] = low[source] == 1;
-    for node in order.into_iter().skip(1) {
-        let up = parent[node];
-        active[node] = active[up] && low[node] < rank[up];
-    }
-    active
-}
-
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     #[test]
     fn unrelated_loops_do_not_share_the_line_current() {
-        let mut links = vec![Vec::new(); 9];
         // The middle loop attaches only at 2, the last bank only at ground.
-        for (a, b) in [
+        let links = [
             (1, 2),
             (2, 3),
             (2, 4),
@@ -229,13 +183,12 @@ mod tests {
             (6, 2),
             (0, 7),
             (0, 8),
-        ] {
-            links[a].push(b);
-            links[b].push(a);
-        }
+        ];
         assert_eq!(
-            through_nodes(links, 1, 0),
-            vec![true, true, true, true, true, false, false, false, false]
+            crate::connected_storage(&[], &[(1, 0)], &links),
+            [
+                true, true, true, true, true, false, false, false, false, false
+            ]
         );
     }
 }

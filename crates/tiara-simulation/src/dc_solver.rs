@@ -2382,12 +2382,22 @@ fn solve_at_fixed_storage(
     for (index, wave) in &circuit.drives {
         set_source_value(&mut parts[*index], wave.checked_at(at, true)?);
     }
-    let devices = fixed_storage(&parts, history, presets, circuit)?;
+    let mut edge = bound::Edge::default();
+    let devices = fixed_storage(&parts, history, presets, circuit, &mut edge)?;
     if let Some(table) = cutset::resolve(circuit, &devices, history, at)? {
         return Ok(table);
     }
     if circuit.has_models() {
-        return bound::solve(circuit, &devices, history, bound::Mode::Edge).map_err(
+        if !history.bipolar.is_empty() {
+            for (index, wave) in &circuit.drives {
+                if let Some(&label) = edge.sources.get(index) {
+                    // A programmed drive may have no analytic slope. Only
+                    // fail if a shared branch actually depends on that slope.
+                    edge.slopes.push((label, wave.right_slope(at).ok()));
+                }
+            }
+        }
+        return bound::solve_shared(circuit, &devices, history, bound::Mode::Edge, &edge).map_err(
             |why| match why {
                 Error::Newton { device, .. } if at == 0. => Error::Newton {
                     device,
@@ -2400,20 +2410,24 @@ fn solve_at_fixed_storage(
     pwl::transient(circuit, devices, &mut history.segments, at)
 }
 
-/// Hold capacitor voltages and inductor currents while an independent drive changes.
+/// Hold independent capacitor voltages and inductor currents while a drive changes.
 fn fixed_storage(
     parts: &[Part],
     history: &TransientHistory,
     presets: &[VoltagePreset],
     circuit: &Circuit,
+    edge: &mut bound::Edge,
 ) -> Result<Vec<Part>, Error> {
     let has_clamps = !circuit.clamps.is_empty() || circuit.has_models();
     // Keep real source currents before temporary capacitor source currents.
-    let mut standing: Vec<Part> = parts
-        .iter()
-        .filter(|part| matches!(part, Part::Voltage { .. }))
-        .cloned()
-        .collect();
+    let mut standing = Vec::new();
+    for (index, part) in parts.iter().enumerate() {
+        if matches!(part, Part::Voltage { .. }) {
+            edge.sources.insert(index, standing.len());
+            standing.push(part.clone());
+        }
+    }
+    let shared = circuit.shared_storage(history);
     let mut forest = VoltageForest::default();
     // A receiver pin capacitor can be directly across an ideal drive.
     // Avoid imposing its voltage twice when the constraints agree.
@@ -2424,19 +2438,15 @@ fn fixed_storage(
     }
     let mut capacitor_pairs = BTreeSet::new();
     for (which, part) in parts.iter().enumerate() {
+        if shared.contains(&which) {
+            edge.storage.insert(which, standing.len());
+            standing.push(part.clone());
+            continue;
+        }
         match part {
             Part::Capacitor { from, to, .. } => {
                 let (pair, _) = oriented_pair(ends_of(part));
                 let volts = history.at(which).value;
-                // Keep a physical shunt on the intrinsic BE pair. Its
-                // charge participates in the common node equation.
-                if !history.bipolar.is_empty()
-                    && circuit.base_pair(from, to)
-                    && forest.difference(from, to)?.is_none()
-                {
-                    standing.push(part.clone());
-                    continue;
-                }
                 if capacitor_pairs.insert(pair)
                     && (!check_constraints || forest.add(from, to, volts, "capacitor voltage")?)
                 {
@@ -2453,6 +2463,10 @@ fn fixed_storage(
                 amps: history.at(which).value,
             }),
             Part::Voltage { .. } => {}
+            Part::Current { .. } => {
+                edge.sources.insert(which, standing.len());
+                standing.push(part.clone());
+            }
             other => standing.push(other.clone()),
         }
     }

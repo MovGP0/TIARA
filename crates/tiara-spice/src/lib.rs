@@ -87,6 +87,7 @@ mod sweep;
 mod switch;
 pub use switch::{Switch, SwitchControl, SwitchModel, SwitchStates};
 mod topology;
+pub use topology::connected::connected_storage;
 mod waveform;
 pub use waveform::{AdaptivePoint, TransientAccuracy, Waveform};
 

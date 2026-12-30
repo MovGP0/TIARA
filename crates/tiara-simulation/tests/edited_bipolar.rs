@@ -1,6 +1,9 @@
 //! TIARA-klgf.38. Independent checks of bipolar Q cards and their solutions.
 use tiara_simulation::editable_netlist::compile;
 
+#[path = "edited_bipolar/connected_charge.rs"]
+mod connected_charge;
+
 #[test]
 fn forward_binding_preserves_three_or_four_pins_and_continued_ic() {
     let text = "µ source\r\nVC Out 0 1\r\nQ1 OUT b 0 Foo 2 m=3\r\nQ2 OUT b 0 0 foo area=2 IC=-.6,\r\n+ -1\r\n.model FoO PNP(level=1 IS=1e-16 BF=100 BR=1 NF=1 NR=1 NE=1.5 NC=2 VAF=40 VAR=100 IKF=.1 IKR=.1 ISE=1f ISC=1f RB=4 RBM=2 IRB=1m RC=2 RE=1\r\n+ CJE=1p CJC=1p VJE=.7 VJC=.7 MJE=.4 MJC=.3 XCJC=.5 FC=.5 TF=1n TR=2n XTF=2 VTF=4 ITF=.1 PTF=10 CJS=3p VJS=.75 MJS=.5)\r\n.end";

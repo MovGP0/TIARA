@@ -1,6 +1,6 @@
 //! Right derivative of Vce at a shared charge edge. The voltage solve
 //! already contains the circuit Jacobian at the current Newton bias.
-//! Differentiate it with one prescribed voltage slope per shared pair.
+//! Differentiate it with one prescribed slope per independent storage node.
 //! Its adjoint expresses Vce' as an affine function of the finite branch
 //! currents, so their split and the voltage slopes are solved together.
 use super::super::Constraints;
@@ -23,7 +23,7 @@ impl Rate {
 }
 
 impl Constraints<'_, '_> {
-    pub(in crate::analysis::nonlinear) fn load_parallel(
+    pub(in crate::analysis::nonlinear) fn load_sharing(
         &self,
         matrix: &mut Matrix,
         circuit: &Circuit<'_>,
@@ -31,50 +31,40 @@ impl Constraints<'_, '_> {
         stamps: &Stamps<'_>,
     ) -> Result<(), Error> {
         let mut rates = BTreeMap::new();
-        for group in &self.parallel.nodes {
-            for branch in &group.parts {
-                if let Storage::Base {
-                    collector,
-                    ce_rate: None,
-                    bc_fixed: false,
-                    ..
-                } = branch.storage
-                    && stamps.bipolar[branch.name].base_caps[1] != 0.
-                {
-                    let emitter = if branch.direction > 0. {
-                        group.n
-                    } else {
-                        group.p
-                    };
-                    // Several parallel transistors can share both the load
-                    // and the emitter. They need only one adjoint solve.
-                    let std::collections::btree_map::Entry::Vacant(slot) =
-                        rates.entry((collector, emitter))
-                    else {
-                        continue;
-                    };
-                    let weights = self
-                        .sensitivity(matrix.clone(), circuit, collector, emitter)
-                        .map_err(|err| match err {
-                            Error::Singular(_) => {
-                                ambiguous(branch.name, "singular derivative constraints")
-                            }
-                            other => other,
-                        })?;
-                    let mut rate = Rate::default();
-                    for pair in &self.parallel.nodes {
-                        rate.terms
-                            .push((pair.rate, weights[pair.rate].re / pair.scale(stamps)?));
-                    }
-                    rate.forcing(circuit, drive, &self.parallel, &weights, branch.name)?;
-                    slot.insert(rate);
+        let scales = self.sharing.scales(stamps)?;
+        for (&name, branch) in &self.sharing.parts {
+            if let Storage::Base {
+                collector,
+                ce_rate: None,
+                bc_fixed: false,
+                ..
+            } = branch.storage
+                && stamps.bipolar[name].base_caps[1] != 0.
+            {
+                let emitter = branch.n;
+                // Several transistors can share both the load
+                // and the emitter. They need only one adjoint solve.
+                let std::collections::btree_map::Entry::Vacant(slot) =
+                    rates.entry((collector, emitter))
+                else {
+                    continue;
+                };
+                let weights = self
+                    .sensitivity(matrix.clone(), circuit, collector, emitter)
+                    .map_err(|err| match err {
+                        Error::Singular(_) => ambiguous(name, "singular derivative constraints"),
+                        other => other,
+                    })?;
+                let mut rate = Rate::default();
+                for (&rail, node) in &self.sharing.nodes {
+                    rate.terms
+                        .push((node.rate, weights[node.rate].re / scales[&rail]));
                 }
+                rate.forcing(circuit, drive, &self.sharing, &weights, name)?;
+                slot.insert(rate);
             }
         }
-        for group in &self.parallel.nodes {
-            group.load(matrix, stamps, &rates)?;
-        }
-        Ok(())
+        self.sharing.load(matrix, stamps, &rates, &scales)
     }
 
     fn sensitivity(
@@ -84,13 +74,13 @@ impl Constraints<'_, '_> {
         collector: usize,
         emitter: usize,
     ) -> Result<Vec<C>, Error> {
-        // Only the sum of branch-current derivatives appears in KCL.
-        // Use the pair's rate row for that sum and park unused variables.
-        for pair in &self.parallel.nodes {
-            tangent.branch(pair.p, pair.n, pair.rate);
-            for branch in &pair.parts {
-                tangent.add(branch.row, branch.row, C::ONE);
-            }
+        // The independent storage voltage differences span the same KCL
+        // space as all branch currents. Park the redundant current rows.
+        for (&rail, node) in &self.sharing.nodes {
+            tangent.branch(rail, node.reference, node.rate);
+        }
+        for branch in self.sharing.parts.values() {
+            tangent.add(branch.row, branch.row, C::ONE);
         }
         let weights = tangent.adjoint(
             &self.labels,
@@ -128,23 +118,16 @@ impl Rate {
     ) -> Result<(), Error> {
         // Multiply each differentiated right-hand side by its adjoint
         // weight. Newton intercepts are not physical time-dependent sources.
-        let slope = |key| {
-            if let Some(edge) = &drive.fet_edge
-                && let Some((_, wave)) = edge.waves.iter().find(|(k, _)| *k == key)
-            {
-                return wave.right_slope(edge.time);
-            }
-            Ok(0.)
-        };
         for d in &circuit.devices {
             let difference = weights[d.p].re - weights[d.n].re;
             match d.element {
                 Element::Voltage(_) if weights[circuit.branches[d.name]] != C::ZERO => {
                     let gain = weights[circuit.branches[d.name]].re;
-                    self.constant = gain.mul_add(slope(d.name)?, self.constant);
+                    self.constant = gain.mul_add(drive.right_slope(d.name)?, self.constant);
                 }
                 Element::Current(_) if difference != 0. => {
-                    self.constant = (-difference).mul_add(slope(d.name)?, self.constant);
+                    self.constant =
+                        (-difference).mul_add(drive.right_slope(d.name)?, self.constant);
                 }
                 Element::Capacitor(cap) if cap > 0. && !groups.contains(d.name) => {
                     if let Some(&row) = drive.extra_branches.get(d.name) {

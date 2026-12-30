@@ -1,7 +1,9 @@
 //! Bound Q card shared by bias, frequency and time analyses.
+use std::collections::{BTreeMap, BTreeSet};
+
 use super::{
-    Circuit, Error, StepHistory, StoredEnergy, TransientHistory, TransientRule, VoltageForest,
-    bound::Mode,
+    Circuit, Error, Part, StepHistory, StoredEnergy, TransientHistory, TransientRule,
+    VoltageForest, bound::Mode, ends_of,
 };
 use tiara_spice::{BipolarModel, BipolarParameters, BipolarState, BipolarStep, Element};
 
@@ -83,11 +85,6 @@ impl BoundBipolar {
         &self.pins
     }
 
-    fn base_nodes(&self) -> (&str, &str) {
-        let [_, b, e] = &self.internal;
-        if b < e { (b, e) } else { (e, b) }
-    }
-
     fn active_storage(&self) -> [bool; 4] {
         let d = self.parameters.dynamics;
         [
@@ -113,8 +110,13 @@ impl BoundBipolar {
         ];
         let mut mask = [false; 4];
         for (i, (a, b)) in pairs.into_iter().enumerate() {
-            mask[i] =
-                active[i] && forest.add(a, b, state.voltages()[i], "bipolar storage voltage")?;
+            if !active[i] {
+                continue;
+            }
+            // A dependent BE branch still contributes charge to its loop.
+            // Only independent branches extend the forest for the other holds.
+            mask[i] = (i == 0 && forest.difference(a, b)?.is_some())
+                || forest.add(a, b, state.voltages()[i], "bipolar storage voltage")?;
         }
         Ok(mask)
     }
@@ -130,20 +132,12 @@ impl BoundBipolar {
         mask: [bool; 4],
     ) -> Result<(), Error> {
         let active = self.active_storage();
-        for (i, junction) in ["BE", "BC", "external BC", "substrate"]
-            .into_iter()
-            .enumerate()
-        {
+        for (i, junction) in [(1, "BC"), (2, "external BC"), (3, "substrate")] {
             if !active[i] || mask[i] {
                 continue;
             }
-            let valid = if i == 0 && self.parameters.dynamics.tf > 0. && old.storage().0[0] > 0. {
-                let (a, b) = (old.storage().0[0], new.storage().0[0]);
-                (a - b).abs() <= 1e-9 * a.abs().max(b.abs())
-            } else {
-                let (a, b) = (old.voltages()[i], new.voltages()[i]);
-                (a - b).abs() <= 1e-12 * a.abs().max(b.abs()).max(1.)
-            };
+            let (a, b) = (old.voltages()[i], new.voltages()[i]);
+            let valid = (a - b).abs() <= 1e-12 * a.abs().max(b.abs()).max(1.);
             if !valid {
                 return Err(Error::ConflictingPresets(format!(
                     "{} cannot preserve {junction} charge at this jump with the imposed voltages or shared storage.",
@@ -156,11 +150,53 @@ impl BoundBipolar {
 }
 
 impl Circuit {
-    pub(super) fn base_pair(&self, a: &str, b: &str) -> bool {
-        let pair = if a < b { (a, b) } else { (b, a) };
-        self.bipolars
+    // Identify participating branches before replacing any storage by
+    // temporary voltage sources. Lead resistances isolate intrinsic nodes.
+    pub(super) fn shared_storage(&self, history: &TransientHistory) -> BTreeSet<usize> {
+        if history.bipolar.is_empty() {
+            return BTreeSet::new();
+        }
+        let mut nodes = BTreeMap::from([("0", 0)]);
+        let mut node = |name| {
+            let next = nodes.len();
+            *nodes.entry(name).or_insert(next)
+        };
+        let bases: Vec<_> = self
+            .bipolars
             .iter()
-            .any(|q| q.active_storage()[0] && q.base_nodes() == pair)
+            .filter(|q| q.active_storage()[0])
+            .map(|q| (node(q.internal[1].as_str()), node(q.internal[2].as_str())))
+            .collect();
+        if bases.is_empty() {
+            return BTreeSet::new();
+        }
+        let mut sources = Vec::new();
+        let mut storage = Vec::new();
+        let mut indices = Vec::new();
+        for (index, part) in self.parts.iter().enumerate() {
+            let [a, b] = ends_of(part);
+            let eligible = match part {
+                Part::Voltage { .. } => {
+                    sources.push((node(a), node(b)));
+                    continue;
+                }
+                Part::Capacitor { farads, .. } => *farads > 0.,
+                Part::Diode { .. } => self
+                    .diode_models
+                    .get(&index)
+                    .is_some_and(|(_, model)| model.stores_charge() && model.resistance == 0.),
+                _ => false,
+            };
+            if eligible {
+                storage.push((node(a), node(b)));
+                indices.push(index);
+            }
+        }
+        tiara_spice::connected_storage(&sources, &bases, &storage)
+            .into_iter()
+            .zip(indices)
+            .filter_map(|(shared, index)| shared.then_some(index))
+            .collect()
     }
 
     fn bipolar_devices(&self) -> impl Iterator<Item = (usize, &BoundBipolar)> {
@@ -176,7 +212,7 @@ impl Circuit {
         history: &mut TransientHistory,
         mode: Mode,
         forest: &mut VoltageForest<'a>,
-        offsets: &[(&str, f64)],
+        storage: &super::bound::Companions<'_>,
         mos: &[(&str, tiara_spice::Mos1Step)],
     ) -> Result<tiara_spice::Point<'a, f64>, Error> {
         for q in &self.bipolars {
@@ -187,7 +223,6 @@ impl Circuit {
         }
         let mut steps = Vec::new();
         let mut holds = Vec::new();
-        let mut shared = std::collections::BTreeSet::new();
         for (index, q) in self.bipolar_devices() {
             let name = q.name.as_str();
             match mode {
@@ -205,12 +240,7 @@ impl Circuit {
                         history.remember_bipolar(index, initial, mode);
                         initial
                     };
-                    let mut mask = q.holds(state, forest)?;
-                    if mask[0] {
-                        shared.insert(q.base_nodes());
-                    } else if q.active_storage()[0] && shared.contains(&q.base_nodes()) {
-                        mask[0] = true;
-                    }
+                    let mask = q.holds(state, forest)?;
                     holds.push((name, state, mask));
                 }
                 Mode::Step(step) => {
@@ -232,16 +262,28 @@ impl Circuit {
         }
         let trial = match mode {
             Mode::Step(step) if history.waves.diffusive() && !self.switches.is_empty() => model
-                .transient_left_limit(step.elapsed, step.interval.recip(), offsets, mos, &steps)
+                .transient_left_limit(
+                    step.elapsed,
+                    step.interval.recip(),
+                    &storage.values,
+                    mos,
+                    &steps,
+                )
                 .map(|(trial, crossed)| {
                     history.waves.switch_crossing = crossed;
                     trial
                 }),
-            Mode::Step(step) => {
-                model.transient_trial(step.elapsed, step.interval.recip(), offsets, mos, &steps)
-            }
+            Mode::Step(step) => model.transient_trial(
+                step.elapsed,
+                step.interval.recip(),
+                &storage.values,
+                mos,
+                &steps,
+            ),
             Mode::Bias => model.bipolar_bias(&[]),
-            Mode::Edge => model.bipolar_charge_edge(&holds),
+            Mode::Edge => {
+                model.bipolar_charge_edge_with_storage(&holds, &storage.values, &storage.slopes)
+            }
         }
         .map_err(|why| match why {
             tiara_spice::Error::NoConvergence(ref name)
@@ -290,15 +332,6 @@ impl Circuit {
                 state = history.bipolar[&index].at_edge(state);
             }
             history.remember_bipolar(index, state, mode);
-        }
-        if matches!(mode, Mode::Edge) && !self.bipolars.is_empty() {
-            for (i, p) in self.parts.iter().enumerate() {
-                if let super::Part::Capacitor { from, to, .. } = p
-                    && self.base_pair(from, to)
-                {
-                    history.seed(i, trial.point.voltage(from)? - trial.point.voltage(to)?);
-                }
-            }
         }
         Ok(())
     }

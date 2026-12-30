@@ -502,6 +502,10 @@ restart and variable steps.
 
 ### Dispersive transients
 
+The [distributed line validation tests](tests/distributed_validation.rs)
+compare cumulative energy loss with a spectral calculation and check both
+ports against independent DC and sinusoidal solutions.
+
 With positive L and C and unequal R/L and G/C, a step first arrives at
 T = ℓ√(LC). Its leading amplitude is multiplied by exp(−T(R/L + G/C)/2).
 The signal behind that front depends on the entire history. In units of T,
@@ -920,15 +924,29 @@ bias-dependent forward transit time, the BE voltage can change as the
 collector moves. Both calls include the current through each selected
 constraint in the terminal readings.
 
-Select every active BE branch on a common node pair. The solver
-conserves their total charge together with directly parallel capacitors
-and zero-series-resistance diode junctions. A positive lead resistance
-separates the junction from the external node. The
-[parallel charge tests](tests/parallel_charge.rs) check individual
-currents as well as total charge and the first positive interval.
+Select every active BE branch. Capacitors and zero-series-resistance
+diode junctions can exchange charge around any loop containing BE storage.
+A positive lead resistance separates the junction from the external node.
+For a [direct shunt](tests/parallel_charge.rs), the prior BE voltage
+determines the shunt voltage. For a network with other endpoints, pass
+each participating branch's prior voltage (positive pin minus negative pin)
+to `bipolar_charge_edge_with_storage`, together with the outgoing source
+slopes in V/s or A/s. `connected_storage` identifies the participating
+branches. A circuit connected only through one shared node stays separate.
+
+For example, the [bridge tests](tests/connected_charge.rs) place 200 fF
+between the base and a tap, and 300 fF from the tap to the emitter.
+At a collector step, the sum of BE charge and the base-side bridge
+charge stays fixed. At the tap the 300 fF charge minus the bridge charge
+also stays fixed. Reversing a capacitor reverses both its voltage and
+its contribution sign. The solver combines nodes joined by ideal voltage
+constraints, solves one independent charge balance per remaining node
+except the reference, then checks every original node. An imbalance would
+require an impulse through a voltage source or short and rejects the edge.
+A finite ramp current is allowed.
 
 After accepting the edge, use `old.at_edge(outgoing)` for each bipolar
-and the outgoing voltages for the parallel components. This preserves
+and the outgoing voltages for the connected components. This preserves
 delayed transport history while allowing each branch to exchange charge.
 A bias-dependent transit time needs the collector-emitter slope to
 split the finite currents when BC is free. If no ideal voltage path
@@ -944,7 +962,9 @@ current sources. The edge solve also uses the current through a held
 capacitor, the voltage across a held inductor and the displacement
 current of a held diode. Caller-managed `bipolar_charge_edge` treats
 the supplied rails as fixed and holds only the selected junctions
-and their direct shunts. If the collector slope depends on a missing
+and their direct shunts. With `bipolar_charge_edge_with_storage`, supply
+the other participating branches and any nonzero source slopes as well.
+If the collector slope depends on a missing
 derivative, such as an incoming line wave or delayed transport, the
 solver reports an ambiguous collector slope. The transient keeps its
 previously accepted state.

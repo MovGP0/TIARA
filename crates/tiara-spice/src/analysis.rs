@@ -39,6 +39,8 @@ struct Drive<'a> {
     // A held-storage solve uses capacitor and intrinsic diode voltages
     // and winding fluxes. Positive-time trials supply companion offsets.
     hold_storage: bool,
+    sharing: std::collections::BTreeSet<&'a str>,
+    slopes: BTreeMap<&'a str, Option<f64>>,
     switches: Option<&'a crate::SwitchStates>,
     // A crossing probe solves only the accepted topology, even if the
     // controls would change it. Report that fact before touching history.
@@ -60,6 +62,21 @@ struct Drive<'a> {
 }
 
 impl Drive<'_> {
+    fn right_slope(&self, name: &str) -> Result<f64, Error> {
+        if let Some(edge) = &self.fet_edge
+            && let Some((_, wave)) = edge.waves.iter().find(|(k, _)| *k == name)
+        {
+            return wave.right_slope(edge.time);
+        }
+        self.slopes
+            .get(name)
+            .copied()
+            .unwrap_or(Some(0.))
+            .ok_or_else(|| {
+                Error::InvalidValue(format!("{name}: missing source slope for shared BE charge"))
+            })
+    }
+
     fn internal_lines(&self) -> bool {
         !self.dispersion.is_empty() || !self.diffusion.is_empty()
     }

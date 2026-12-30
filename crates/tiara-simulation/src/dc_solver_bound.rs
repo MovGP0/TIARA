@@ -1,6 +1,8 @@
 //! Carry named junctions through the same timing and integration history
 //! as native storage devices. The companion builder preserves diode order
 //! even when it expands a capacitor or inductor into several cards.
+use std::collections::BTreeMap;
+
 use super::{
     Circuit, Error, IntegrationStep, Part, StoredEnergy, Table, TransientHistory, TransientRule,
     VoltageForest, ends_of,
@@ -13,6 +15,20 @@ pub(super) enum Mode {
     Bias,
     Step(IntegrationStep),
     Edge,
+}
+
+// Preserve the mapping to solve-local labels while the builder
+// replaces independent storage and reorders voltage sources.
+#[derive(Default)]
+pub(super) struct Edge {
+    pub storage: BTreeMap<usize, usize>,
+    pub sources: BTreeMap<usize, usize>,
+    pub slopes: Vec<(usize, Option<f64>)>,
+}
+
+pub(super) struct Companions<'a> {
+    pub values: Vec<(&'a str, f64)>,
+    pub slopes: Vec<(&'a str, Option<f64>)>,
 }
 
 fn diode_labels(circuit: &Circuit) -> Vec<String> {
@@ -36,6 +52,16 @@ pub(super) fn solve(
     history: &mut TransientHistory,
     mode: Mode,
 ) -> Result<Table, Error> {
+    solve_shared(circuit, parts, history, mode, &Edge::default())
+}
+
+pub(super) fn solve_shared(
+    circuit: &Circuit,
+    parts: &[Part],
+    history: &mut TransientHistory,
+    mode: Mode,
+    edge: &Edge,
+) -> Result<Table, Error> {
     let mut forest = edge_forest(parts, mode)?;
     let labels = linear::labels(parts);
     let extra = diode_labels(circuit);
@@ -53,16 +79,7 @@ pub(super) fn solve(
             let model = *model;
             if model.stores_charge() {
                 match mode {
-                    Mode::Edge
-                        if model.resistance == 0.
-                            && !history.bipolar.is_empty()
-                            && circuit.base_pair(a, b)
-                            && forest.difference(a, b)?.is_none() =>
-                    {
-                        // The common base equation handles displacement and
-                        // conduction. Record the resulting junction below.
-                    }
-                    Mode::Edge => {
+                    Mode::Edge if !edge.storage.contains_key(&k) => {
                         let voltage = history
                             .junction_voltages
                             .get(&k)
@@ -81,7 +98,7 @@ pub(super) fn solve(
                         let (_, carried) = step.capacitor(1., step.held(history, k));
                         offsets.push((name, -carried));
                     }
-                    Mode::Bias => {}
+                    Mode::Edge | Mode::Bias => {}
                 }
                 junctions.push((k, model, name, a, b));
             }
@@ -123,7 +140,15 @@ pub(super) fn solve(
             );
     }
     let model = history.waves.bind(circuit, model, mode)?;
-    let point = circuit.evaluate_bound(model, history, mode, &mut forest, &offsets, &steps)?;
+    let storage = if matches!(mode, Mode::Edge) {
+        edge.companions(circuit, &labels, history)?
+    } else {
+        Companions {
+            values: offsets,
+            slopes: Vec::new(),
+        }
+    };
+    let point = circuit.evaluate_bound(model, history, mode, &mut forest, &storage, &steps)?;
     for ((index, fet), (_, previous)) in circuit.mos_devices().zip(steps) {
         fet.remember(index, history, mode, &point, previous)?;
     }
@@ -131,12 +156,63 @@ pub(super) fn solve(
         remember_storage(history, parts, &labels, &point)?;
     }
     remember_junctions(history, mode, &point, junctions)?;
+    edge.remember_capacitors(circuit, &labels, history, &point)?;
     for (i, fet) in circuit.jfets.iter().enumerate() {
         fet.remember(circuit.parts.len() + 2 * i, history, mode, &point)?;
     }
     circuit.remember_lines(history, mode, &point)?;
     history.waves.accept(circuit, &point, mode)?;
     measurements(circuit, parts, &labels, &point)
+}
+
+impl Edge {
+    fn companions<'a>(
+        &self,
+        circuit: &'a Circuit,
+        labels: &'a [String],
+        history: &TransientHistory,
+    ) -> Result<Companions<'a>, Error> {
+        let mut values = Vec::with_capacity(self.storage.len());
+        for (&index, &label) in &self.storage {
+            if let Some((name, _)) = circuit.diode_models.get(&index) {
+                let voltage = history
+                    .junction_voltages
+                    .get(&index)
+                    .copied()
+                    .ok_or(Error::DoesNotSettle)?;
+                values.push((name.as_str(), voltage));
+            } else {
+                values.push((labels[label].as_str(), history.at(index).value));
+            }
+        }
+        let slopes = self
+            .slopes
+            .iter()
+            .map(|&(i, slope)| (labels[i].as_str(), slope))
+            .collect();
+        Ok(Companions { values, slopes })
+    }
+
+    fn remember_capacitors(
+        &self,
+        circuit: &Circuit,
+        labels: &[String],
+        history: &mut TransientHistory,
+        point: &tiara_spice::Point<'_, f64>,
+    ) -> Result<(), Error> {
+        for (&index, &label) in &self.storage {
+            if let Part::Capacitor { from, to, .. } = &circuit.parts[index] {
+                history.held.insert(
+                    index,
+                    StoredEnergy {
+                        value: point.voltage(from)? - point.voltage(to)?,
+                        conjugate: point.current(&labels[label])?,
+                    },
+                );
+            }
+        }
+        Ok(())
+    }
 }
 
 // Native storage uses the same derivative offset as the expanded

@@ -3595,3 +3595,11 @@ All 36 STM8 parts offer Standard and IEC 60617 views. The two views keep the sam
 The ADuM140x/141x, ISO672x/73xx/772x/776x and Si864x/866x layouts offer Standard and IEC 60617 views. Arrows show channel direction. In the IEC view, the slashes separate domains 1 and 2. A downward triangle inside a channel indicates a three-state output. Every pad has its own terminal. Connect both ground pins on each side when present. TIARA models internal ground connections only on ADuM1410, ADuM1411 and ADuM1412 in this group.
 
 When updating a schematic, check newly exposed NC and ground terminals and the added NC pad 7 on ISO7340C and ISO7340FC. Si8663BD-AS and Si8663BD-B-IS require a wide SOIC-16 footprint. On Si864x and Si8661BD S2 orders the 8 mm figure describes the package. Check PCB pad geometry against the manufacturer's land pattern before relying on board creepage.
+
+## Isolated interfaces and power converters
+
+ADuM1255ASA+ and ADuM1255AWA+ have one-way clock transfer from SCL1 to SCL2. The ADuM1250 clock is bidirectional. On the wide ADuM1255AWA+, check the new [ADI land pattern](kicad/TIARA.pretty/AnalogDevices_SOIC-8_7.5x5.85mm_P1.27mm.kicad_mod) against the board. It follows [90-100146](https://mds.analog.com/api/public/content/90-100146.pdf). Existing boards retain their previous copper.
+
+ISOW774x pin 8 can be used as EN or as an active-low fault output. On ADN465x, select LDO1 on pad 3 or LDO2 on pad 18 when using the corresponding regulator. Wire pads 3 and 9 together and pads 12 and 18 together on the board. Either side can also use direct 2.5 V power with the corresponding VIN and VDD tied externally.
+
+Check exposed returns and unused terminals after updating a symbol. For ADuM5211, ADuM540x, ADuM541x and ADuM764x the symbol records documented internal ground bonds. Connect the specified returns on the board as well. Keep ISO121x SUB thermal copper separate from ground and from other SUB pads. Package isolation ratings do not establish PCB creepage.

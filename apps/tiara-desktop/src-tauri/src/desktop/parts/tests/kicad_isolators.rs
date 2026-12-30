@@ -1,3 +1,5 @@
+mod interfaces;
+
 use super::{Asset, Fixture, Item, cern::find, files, wiring::verify_wired_styles};
 use std::path::Path;
 use tiara_parts::drawing::{Drawing, Geometry};

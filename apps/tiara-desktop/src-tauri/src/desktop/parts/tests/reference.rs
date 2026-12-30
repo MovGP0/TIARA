@@ -510,7 +510,12 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
             "IND_LAIRD_CM5740Z241B-10"
             | "IND_SCHAFFNER_RB (1Phase)"
             | "IND_SCHAFFNER_RB (1Phase)-" => ("L", "RBB"),
-            "XFMR_COILCRAFT_CS2106L" => ("TR", "BCA"),
+            "XFMR_COILCRAFT_CS2106L"
+            | "XFMR_TRIAD_CSE185L"
+            | "XFMR_TRIAD_CSE186L"
+            | "XFMR_TRIAD_CST-1005"
+            | "XFMR_TRIAD_CST-1010"
+            | "XFMR_TRIAD_CST206-1A" => ("TR", "BCA"),
             _ if name.starts_with("XFMR_") => ("TR", "TAA"),
             _ if name.starts_with("IND_") => ("L", "CBA"),
             _ => ("FL", "RBB"),
@@ -536,6 +541,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 72);
+    assert_eq!(count, 81);
     Ok(())
 }

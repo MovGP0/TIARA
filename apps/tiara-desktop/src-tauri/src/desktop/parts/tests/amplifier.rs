@@ -5,6 +5,7 @@ mod comparator;
 mod converters;
 mod differential;
 mod drivers;
+mod gain;
 mod kicad;
 mod line_stages;
 mod linear_technology;
@@ -2233,6 +2234,9 @@ fn check_cern_unit_body(
 ) -> Result<(), String> {
     let body = library_symbol::embedded(part).ok_or(name)?;
     check_cern_pin_map(name, unit, body, leads)?;
+    if has_layout(gain::CHANNELS, name) {
+        return gain::check(name, unit, body);
+    }
     if has_layout(converters::CHANNELS, name) {
         converters::check(name, body);
         return Ok(());
@@ -2342,6 +2346,8 @@ fn check_cern_shared_pads(name: &str, seen: &mut Vec<(String, Point)>, places: &
 
 fn cern_unit_bonds(model: &str, unit: usize) -> &'static [&'static [&'static str]] {
     match model {
+        "LT1497CS" if unit == 3 => &[&["1", "6", "8", "9", "16"]],
+        "LT1970A" => &[&["1", "10", "11", "20", "21"]],
         "A225" => &[&["4", "2", "9"]],
         "LT6018xDE" => &[&["7", "13"]],
         "MCP629-E-ML" | "MCP659-E-ML" if unit == 5 => &[&["11", "17"]],
@@ -2360,8 +2366,8 @@ fn cern_unit_bonds(model: &str, unit: usize) -> &'static [&'static [&'static str
             4 => &[&["21", "28"]],
             _ => &[],
         },
-        "PA92" => &[&["7", "8"], &["9", "10"], &["11", "12"]],
-        "Buffer AmplifierType4" | "LMH6321MR" | "LTC6090CS8E" => &[&["4", "9"]],
+        "PA92" | "PA93" => &[&["7", "8"], &["9", "10"], &["11", "12"]],
+        "Buffer AmplifierType4" | "LMH6321MR" | "LTC6090CS8E" | "LM7372MR" => &[&["4", "9"]],
         // MAX912 stacks both ground pads on one wire endpoint.
         "MAX912" => &[&["14", "3"]],
         "LT6105xDCB" => &[&["3", "7"]],
@@ -2373,6 +2379,7 @@ fn cern_unit_bonds(model: &str, unit: usize) -> &'static [&'static [&'static str
 
 fn cern_single_layout(model: &str) -> bool {
     buffers::single_layout(model)
+        || gain::single_layout(model)
         || has_layout(converters::CHANNELS, model)
         || matches!(model, "MCP629-E-ML" | "MCP659-E-ML")
         || (has_layout(line_stages::CHANNELS, model) && model != "TLV3604")
@@ -2442,6 +2449,7 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
         .chain(buffers::CHANNELS)
         .chain(precision::CHANNELS)
         .chain(converters::CHANNELS)
+        .chain(gain::CHANNELS)
         .chain(line_stages::CHANNELS)
     {
         for suffix in ["", " [alt]"] {

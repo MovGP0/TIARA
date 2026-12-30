@@ -116,4 +116,8 @@ On 2026-12-30 TIARA added DIN EN 60617 views for eleven isolation,
 charge amplifier, switched integrator and reference layouts. Corrections
 cover the A225 timing output and case bonds, switched and isolated pin
 roles, lifted IVC102U leads, lifecycle metadata and datasheet links.
+On 2026-12-30 TIARA updated 24 dual, power and programmable amplifier
+layouts and added four LM7372MR and OPA2211A layouts. Changes include
+DIN EN 60617 views, thermal connections, four NC contacts, alternate GPIO
+functions, control polarity, descriptions and datasheet references.
 See ../README.md for the source revision and attribution.

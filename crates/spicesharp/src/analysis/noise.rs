@@ -2,7 +2,7 @@
 //! transfer from every independent emitter, including nonreciprocal networks.
 use super::{C, Circuit, Device, Drive, Element, Error, Matrix, TAU, nonlinear};
 use crate::{
-    DiodeModel, SwitchStates,
+    DiodeModel, SwitchStates, behavior,
     thermal::{KT, Q},
 };
 mod bipolar;
@@ -73,6 +73,7 @@ pub struct NoiseAnalysis<'c, 'a> {
     switches: SwitchStates,
     ambient_amplitude: f64,
     resistor_amplitude: BTreeMap<&'a str, Option<f64>>,
+    custom: BTreeMap<&'a str, behavior::Bias<'a>>,
     diodes: BTreeMap<&'a str, DiodeNoise>,
     bipolars: BTreeMap<&'a str, BipolarNoise<'c>>,
     jfets: BTreeMap<&'a str, FetNoise<super::jfet::Bias<'a, 'c>>>,
@@ -109,6 +110,7 @@ impl<'a> Circuit<'a> {
             matches!(
                 d.element,
                 Element::Bipolar(..)
+                    | Element::Custom(_)
                     | Element::Switch(_)
                     | Element::Diode(_)
                     | Element::Jfet(..)
@@ -127,6 +129,7 @@ impl<'a> Circuit<'a> {
             ));
         }
         let mut switches = SwitchStates::default();
+        let mut custom = BTreeMap::new();
         let mut diodes = BTreeMap::new();
         let mut bipolars = BTreeMap::new();
         let mut jfets = BTreeMap::new();
@@ -135,6 +138,10 @@ impl<'a> Circuit<'a> {
             // Keep the intrinsic nodes from the same DC solve as the switch
             // states and junction drops. Reuse this bias for the entire sweep.
             let (dc, stamps) = self.iterate(&Drive::default())?;
+            for mut bias in behavior::devices(self) {
+                bias.initialize(&dc)?;
+                custom.insert(bias.name, bias);
+            }
             for d in &self.devices {
                 if let Element::Diode(model) = d.element {
                     let terminal = dc[d.p] - dc[d.n];
@@ -165,6 +172,7 @@ impl<'a> Circuit<'a> {
             input,
             output,
             switches,
+            custom,
             ambient_amplitude: THERMAL.sqrt(),
             resistor_amplitude: self
                 .devices
@@ -223,6 +231,9 @@ impl<'a> NoiseAnalysis<'_, 'a> {
         c.check_topology(&drive)?;
         let mut matrix = Matrix::new(c.labels.len())?;
         let mut stamps = nonlinear::Stamps::default();
+        for (&name, bias) in &self.custom {
+            stamps.custom.insert(name, bias.stamp(Some(omega / TAU))?);
+        }
         for (&name, transistor) in &self.bipolars {
             stamps.bipolar.insert(name, transistor.stamp(drive.s)?);
         }
@@ -281,6 +292,15 @@ impl<'a> NoiseAnalysis<'_, 'a> {
                 continue;
             }
             let sensitivity = (z[d.n] - z[d.p]).norm();
+            if let Some(bias) = self.custom.get(d.name) {
+                let (kind, density) = bias.noise(hz)?;
+                contributions.push(NoiseContribution {
+                    name: d.name,
+                    kind,
+                    density: sensitivity * density,
+                });
+                continue;
+            }
             if let Some(diode) = self.diodes.get(d.name) {
                 diode.contribute(hz, d.name, sensitivity, &mut contributions);
                 continue;

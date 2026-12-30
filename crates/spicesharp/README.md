@@ -51,7 +51,9 @@ When the two runtimes disagree, investigate the device equations first.
 
 | Upstream behavior | Rust checks | Current boundary |
 | --- | --- | --- |
-| Circuit binding and validation | [Topology checks](tests/linear.rs) exercise duplicate names, missing ground, floating islands and voltage loops. | Flat circuits. Biased circuits require DC paths. At nonzero frequency a linear circuit with zero DC drives can use the dynamic topology even if its DC solution is nonunique. |
+| Circuit binding and validation | [Topology checks](tests/linear.rs) exercise duplicate names, missing ground, floating islands and voltage loops. | Biased circuits require DC paths. At nonzero frequency a linear circuit with zero DC drives can use the dynamic topology even if its DC solution is nonunique. |
+| Subcircuits and parameters | [Hierarchy tests](tests/hierarchy.rs) cover pin maps, scoped controls, nested parameter overrides and transient history. [Typed parameter tests](tests/parameters.rs) check defaults, aliases and explicit assignments. | Nested definitions share one solver. Each instance has its own local nodes and model bindings. |
+| Custom models | [Behavior tests](tests/behavior.rs) check nonlinear operating points, complex admittance, transient steps, noise and invalid device responses. | A terminal behavior supplies current and slope. Compose multi-pin networks with definitions and use native charge-storage devices for transient history. |
 | Algebra | [Series RLC and a 2,048-section RC ladder](tests/reference.rs) check real and complex responses. [A star network](tests/sparse.rs) checks fill and ordering reuse. | [Sparse modified nodal analysis](#sparse-modified-nodal-analysis) supports up to 65,536 unknowns. [Pivoting tests](tests/pivoting.rs) cover optional relative and absolute thresholds via `Circuit::with_pivoting`. |
 | OP and passive elements | [Bias tests](tests/linear.rs) check an open capacitor, shorted inductor and zero-ohm regularization. [Low resistance tests](tests/low_resistance.rs) cover branch currents, sweeps and thermal noise. | Low-resistance leads use a private branch current when they are at most 1 nΩ or over a million times smaller than a neighboring resistor. The output resistance of an ideal current source counts as infinite. Grounded shunts use their conductance when representable. Only a zero-ohm resistor uses the 1 pΩ numerical short. The caller supplies effective component values. The Netlist Editor evaluates local passive temperatures and scale before constructing the circuit. |
 | Independent and controlled sources | [Amplifier tests](tests/reference.rs) check all four controlled source types, forward references, signs and gain. | Current controls require a branch with a current unknown, such as a zero-volt sensor. |
@@ -70,7 +72,71 @@ When the two runtimes disagree, investigate the device equations first.
 | Simulation events and samplers | [Lifecycle tests](tests/simulation.rs) cover mask bits, execution order, repeats, reruns, independent sampling and adaptive rejection. | A synchronous Rust callback receives borrowed data. The live comparison checks the event sequence, times and voltages against SpiceSharp 3.2.3. |
 
 Other upstream families outside this implementation include higher MOS levels,
-coupled transmission lines, subcircuits, custom behaviors and parallel groups.
+coupled transmission lines and parallel groups.
+
+## Reuse a circuit definition
+
+A definition lists external pins in connection order. Node `"0"` is global.
+Use a different name for a return pin that can float. Every other node stays
+inside its instance unless a pin maps it to an enclosing net.
+
+```rust
+use spicesharp::{Definition, Element::*, Error};
+
+fn main() -> Result<(), Error> {
+    let mut divider = Definition::new(["input", "return"]);
+    divider.parameters.declare("load", 1000.)?;
+    divider.add("feed", "input", "tap", Resistor(1000.));
+    divider.parametric("shunt", "tap", "return", |params| {
+        Ok(Resistor(params.real("load")?))
+    });
+
+    let mut board = Definition::new([]);
+    board.add("V", "rail", "0", Voltage(6.));
+    board.instance("A", &divider, ["rail", "0"], []);
+    board.instance("B", &divider, ["rail", "0"], [("load", 2000.0.into())]);
+    let flat = board.expand()?;
+    let circuit = flat.circuit()?;
+    let point = circuit.op()?;
+    assert!((point.voltage(flat.node(&["A", "tap"])?)? - 3.).abs() < 1e-12);
+    assert!((point.voltage(flat.node(&["B", "tap"])?)? - 4.).abs() < 1e-12);
+    assert!((point.current(flat.component(&["B", "feed"])?)? - 0.002).abs() < 1e-12);
+    Ok(())
+}
+```
+
+`instance` snapshots its child. Later edits affect future instances.
+`expand_with` applies top-level overrides to a new snapshot. Use
+`Argument::Parent("load")` to forward a setting to a child or device.
+Real, integer, flag and text parameters keep their declared types.
+Parameter lookup ignores ASCII case. Aliases refer to one value, and
+`given` distinguishes explicit assignments from defaults.
+
+Pass raw name segments to `node` and `component`. The resulting names work
+with the existing sweep, measurement and initial-condition APIs. Names use
+`/` between segments and escape literal `~` and `/` as `~0` and `~1`.
+Current controls resolve within the device's own scope, including forward
+references. Expansion accepts up to 64 nested levels and 262,144 entities
+including instances. The numerical solver's own limits still apply.
+
+## Bind a custom device
+
+Use `Definition::native_model` for a named factory that constructs a built-in
+element. `Definition::model` creates a [two-terminal behavior](src/behavior.rs)
+per device. Register its defaults and factory, then use `device` to select the
+local model and override its settings. The factory can inspect resolved
+terminals, the qualified component name, model settings and enclosing
+instance settings. Expansion runs the factory once. The resulting device
+can participate in repeated analyses.
+
+Implement `Behavior::bias` with the current from positive to negative and
+its derivative in siemens. Newton steps use the tangent at the trial voltage.
+An optional `limit` hook bounds steps. AC uses the slope at the solved DC
+bias unless `admittance` supplies a frequency-dependent value. Transient
+steps use the memoryless current law. For noise, return an independent
+parallel current density in A/√Hz, or explicitly return zero for a noiseless
+device. Without a noise model the analysis reports the device by name.
+See the [power-law load and frequency-dependent examples](tests/behavior.rs).
 
 ## Sparse modified nodal analysis
 
@@ -1089,7 +1155,9 @@ material properties at other temperatures or upstream noise calculations.
 | Transient sampler callbacks and regular exports with two masks | 12 |
 | 2,048-section RC ladder, DC tap voltages and source current from −2 to +2 V | 5 |
 | Same ladder, complex output voltage and source current from 1 to 4 Hz | 4 |
-| **Total** | **2,867** |
+| Nested dividers, private tap voltages and local sensor currents from −2 to +2 V | 5 |
+| Same dividers, complex tap and sensor phasors at 10, 100 and 1,000 Hz per instance | 6 |
+| **Total** | **2,878** |
 
 The matched bipolar fixtures use zero Gmin in both engines to isolate
 transport and charge. The unadjusted table keeps the package default.
@@ -1107,7 +1175,7 @@ value to reproduce the upstream AC experiment. The solver itself includes
 the resistance derivative. [Terminal tests](tests/bipolar.rs) compare it to
 central differences of DC solutions for both polarities. For 16 reverse-bias
 base admittances, the test verifies the DC derivative and bounds the upstream
-difference by the reverse junction secants. The 2,867 rows count comparisons,
+difference by the reverse junction secants. The 2,878 rows count comparisons,
 including these different predictions.
 
 The second JFET configuration uses internal RD and RS in both runtimes.

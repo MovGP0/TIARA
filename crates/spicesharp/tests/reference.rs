@@ -1,4 +1,4 @@
-use spicesharp::{Circuit, Complex64 as C, Element::*, Error, Point, Sweep};
+use spicesharp::{Circuit, Complex64 as C, Definition, Element::*, Error, Point, Sweep};
 
 fn amplifier() -> Result<Circuit<'static>, Error> {
     Circuit::new([
@@ -171,12 +171,13 @@ fn compare_with_spicesharp() -> Result<(), Box<dyn std::error::Error>> {
         mos1_samples,
         lifecycle_samples,
         ladder_samples,
+        nested_samples,
     ] {
         for row in samples()? {
             check(row, None)?;
         }
     }
-    assert_eq!(checked, 2867);
+    assert_eq!(checked, 2878);
     assert_eq!(lines.next(), None);
     Ok(())
 }
@@ -237,6 +238,76 @@ fn ladder_samples() -> Result<Vec<[f64; 5]>, Error> {
 #[test]
 fn large_ladder_matches_series_division_and_complex_port_recurrence() -> Result<(), Error> {
     assert_eq!(ladder_samples()?.len(), 9);
+    Ok(())
+}
+
+fn nested_samples() -> Result<Vec<[f64; 5]>, Error> {
+    let mut cell = Definition::new(["a", "b"]);
+    cell.add("R1", "a", "tap", Resistor(1000.));
+    cell.add("R2", "tap", "0", Resistor(2000.));
+    cell.add("C", "tap", "0", Capacitor(1e-6));
+    cell.add("sense", "tap", "b", Voltage(0.));
+    let mut board = Definition::new(["out", "in"]);
+    board.instance("X", &cell, ["in", "out"], []);
+    board.add("R1", "out", "0", Resistor(4000.));
+    let mut root = Definition::new([]);
+    root.add("V", "rail", "0", Voltage(0.));
+    root.instance("X1", &board, ["left", "rail"], []);
+    root.instance("X2", &board, ["right", "rail"], []);
+    root.add("load1", "left", "0", Resistor(4000.));
+    root.add("load2", "right", "0", Resistor(1000.));
+    let flat = root.expand()?;
+    let circuit = flat.circuit()?;
+    let taps = [
+        flat.node(&["X1", "X", "tap"])?,
+        flat.node(&["X2", "X", "tap"])?,
+    ];
+    let sensors = [
+        flat.component(&["X1", "X", "sense"])?,
+        flat.component(&["X2", "X", "sense"])?,
+    ];
+    assert_ne!(taps[0], taps[1]);
+    assert_ne!(sensors[0], sensors[1]);
+
+    // The sensor carries current through the board and external load only.
+    // The cell's 2 kΩ resistor and capacitor return directly to global ground.
+    let loads = [1. / 4000. + 1. / 4000., 1. / 4000. + 1. / 1000.];
+    let mut rows = vec![];
+    for sample in circuit.dc("V", Sweep::linear(-2., 2., 1.)?)? {
+        let (input, p) = sample?;
+        let v = [p.voltage(taps[0])?, p.voltage(taps[1])?];
+        let i = [p.current(sensors[0])?, p.current(sensors[1])?];
+        let mut total = 0.;
+        for k in 0..2 {
+            let feed = (input - v[k]) / 1000.;
+            close(feed, v[k] / 2000. + i[k]);
+            close(i[k], v[k] * loads[k]);
+            total += feed;
+        }
+        close(p.current("V")?, -total);
+        rows.push([input, v[0], i[0], v[1], i[1]]);
+    }
+    for sample in circuit.ac_sweep(Sweep::decade(10., 1000., 1)?, &[("V", C::ONE)]) {
+        let (hz, p) = sample?;
+        let mut total = C::ZERO;
+        for k in 0..2 {
+            let z = C::ONE / C::new(loads[k] + 1. / 2000., std::f64::consts::TAU * hz * 1e-6);
+            let feed = C::ONE / (1000. + z);
+            let v = p.voltage(taps[k])?;
+            let i = p.current(sensors[k])?;
+            close((v - feed * z).norm(), 0.);
+            close((i - v * loads[k]).norm(), 0.);
+            total += feed;
+            rows.push([hz, v.re, v.im, i.re, i.im]);
+        }
+        close((p.current("V")? + total).norm(), 0.);
+    }
+    Ok(rows)
+}
+
+#[test]
+fn nested_dividers_keep_distinct_taps_and_sensor_currents() -> Result<(), Error> {
+    assert_eq!(nested_samples()?.len(), 11);
     Ok(())
 }
 

@@ -17,6 +17,14 @@ pub mod transient;
 /// Numerical zero-ohm regularization and lower limit for switch models, in ohms.
 pub const MIN_RESISTANCE: f64 = 1e-12;
 
+fn finite_currents<const N: usize>(values: [C; N]) -> Result<[C; N], Error> {
+    if values.iter().all(|v| v.is_finite()) {
+        Ok(values)
+    } else {
+        Err(Error::NonFinite)
+    }
+}
+
 /// One trial change to an immutable DC circuit.
 #[derive(Clone, Copy, Debug)]
 pub enum DcOverride<'a> {
@@ -343,6 +351,7 @@ impl<'a> Circuit<'a> {
                     self.bipolar_nodes[name],
                 );
             }
+            Element::Custom(_) => stamps.custom[name].load(m, p, n),
             Element::Diode(model) => stamps.load_diode(m, device, model, drive),
             Element::Switch(sw) => m.transconductance(
                 p,
@@ -453,7 +462,8 @@ impl<'a> Circuit<'a> {
             && self.dc_issue.is_some()
             && self.devices.iter().all(|d| match d.element {
                 Element::Current(dc) | Element::Voltage(dc) => dc == 0.,
-                Element::Diode(_)
+                Element::Custom(_)
+                | Element::Diode(_)
                 | Element::Switch(_)
                 | Element::Bipolar(..)
                 | Element::Jfet(..)
@@ -512,10 +522,7 @@ impl<'a> Circuit<'a> {
                             stamp.state(model, &x, drive.s.re, drive.mos1.get(name))?,
                         );
                     }
-                    let values = stamp.currents(&x);
-                    if !values.into_iter().all(C::is_finite) {
-                        return Err(Error::NonFinite);
-                    }
+                    let values = finite_currents(stamp.currents(&x))?;
                     mos1.insert(name, values);
                     values[0]
                 }
@@ -524,10 +531,7 @@ impl<'a> Circuit<'a> {
                     if let Some(&offsets) = drive.jfet.get(name) {
                         gates.insert(name, stamp.state(&model, &x, drive.s.re, offsets)?);
                     }
-                    let values = stamp.currents(&x);
-                    if !values.iter().all(|v| v.is_finite()) {
-                        return Err(Error::NonFinite);
-                    }
+                    let values = finite_currents(stamp.currents(&x))?;
                     jfet.insert(name, values);
                     values[0]
                 }
@@ -537,21 +541,19 @@ impl<'a> Circuit<'a> {
                     if drive.bipolar.contains_key(name) {
                         states.insert(name, stamp.state);
                     }
-                    let values = stamp.currents([
+                    let values = finite_currents(stamp.currents([
                         x[b] - x[e],
                         x[b] - x[c],
                         x[self.nodes[base]] - x[c],
                         x[self.substrate_node(name)] - x[c],
-                    ]);
-                    if !values.iter().all(|v| v.is_finite()) {
-                        return Err(Error::NonFinite);
-                    }
+                    ]))?;
                     bipolar.insert(name, values);
                     values[0]
                 }
                 Element::Diode(_) | Capacitor(_) if drive.extra_branches.contains_key(name) => {
                     x[drive.extra_branches[name]]
                 }
+                Element::Custom(_) => stamps.custom[name].current(x[p] - x[n]),
                 Element::Diode(_) => stamps.diodes[name].solved_current(&x, x[p] - x[n]),
                 Element::Switch(sw) => (x[p] - x[n]) / sw.model.resistance(stamps.switches.0[name]),
                 Resistor(r) => self

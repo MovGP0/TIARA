@@ -1,18 +1,47 @@
 //! Newton iteration at the junction voltages. Diodes eliminate series
 //! resistance analytically, transistors use private junction nodes.
 use super::{BTreeMap, C, Circuit, Drive, Element, Error, Matrix};
-use crate::DiodeModel;
+use crate::{DiodeModel, behavior};
 mod shared;
 
 #[derive(Default)]
 pub(super) struct Stamps<'a> {
     pub switches: crate::SwitchStates,
+    pub custom: BTreeMap<&'a str, behavior::Stamp>,
     pub diodes: BTreeMap<&'a str, Stamp>,
     pub mos1: BTreeMap<&'a str, super::mos1::Stamp>,
     pub jfet: BTreeMap<&'a str, super::jfet::Stamp>,
     pub bipolar: BTreeMap<&'a str, super::bipolar::Stamp>,
 }
-impl Stamps<'_> {
+impl<'a> Stamps<'a> {
+    fn update_bipolars(
+        &mut self,
+        transistors: &[(&'a str, [usize; 5], super::bipolar::Context<'_>)],
+        biases: &mut [[f64; 4]],
+        x: &[C],
+        tol: &crate::Tolerances,
+        parallel: &shared::Groups<'_>,
+    ) -> Result<Option<&'a str>, Error> {
+        let mut failed = None;
+        for (&(name, [c, b, e, ext, sub], ctx), v) in transistors.iter().zip(biases) {
+            let stamp = self
+                .bipolar
+                .get_mut(name)
+                .ok_or_else(|| Error::Unknown(name.into()))?;
+            let (next, done) = stamp.update(
+                ctx,
+                [x[b] - x[e], x[b] - x[c], x[ext] - x[c], x[sub] - x[c]],
+                tol,
+                parallel.contains(name),
+            )?;
+            *v = next;
+            if !done {
+                failed = Some(name);
+            }
+        }
+        Ok(failed)
+    }
+
     pub(super) fn load_diode(
         &self,
         matrix: &mut Matrix,
@@ -219,11 +248,18 @@ impl<'a> Circuit<'a> {
             .collect::<Vec<_>>();
         let mut mos = super::mos1::devices(self);
         let mut fets = super::jfet::devices(self);
-        let linear =
-            junctions.is_empty() && transistors.is_empty() && fets.is_empty() && mos.is_empty();
+        let mut custom = behavior::devices(self);
+        let linear = junctions.is_empty()
+            && transistors.is_empty()
+            && fets.is_empty()
+            && mos.is_empty()
+            && custom.is_empty();
         if drive.ac && !linear {
             // The AC excitation never changes the DC operating point.
             let (dc, stamps) = self.iterate_fixed(&Drive::default(), switches)?;
+            for model in &mut custom {
+                model.initialize(&dc)?;
+            }
             for m in &mut mos {
                 m.initialize(&dc);
             }
@@ -244,6 +280,10 @@ impl<'a> Circuit<'a> {
         let mut last = "";
         for _ in 0..self.iteration_limit {
             let mut stamps = Stamps::default();
+            for model in &custom {
+                let hz = drive.ac.then_some(drive.s.im / super::TAU);
+                stamps.custom.insert(model.name, model.stamp(hz)?);
+            }
             for m in &mos {
                 stamps.mos1.insert(m.name, m.stamp(drive)?);
             }
@@ -262,6 +302,11 @@ impl<'a> Circuit<'a> {
             }
             let mut failed = None;
             let tol = &self.tolerances;
+            for model in &mut custom {
+                if !model.update(&x, &stamps.custom[model.name], tol)? {
+                    failed = Some(model.name);
+                }
+            }
             for m in &mut mos {
                 if !m.update(drive, &x, &stamps.mos1, tol)? {
                     failed = Some(m.name);
@@ -272,22 +317,9 @@ impl<'a> Circuit<'a> {
                     failed = Some(fet.name);
                 }
             }
-            for (&(name, [c, b, e, ext, sub], ctx), v) in transistors.iter().zip(&mut biases) {
-                let stamp = stamps
-                    .bipolar
-                    .get_mut(name)
-                    .ok_or_else(|| Error::Unknown(name.into()))?;
-                let (next, done) = stamp.update(
-                    ctx,
-                    [x[b] - x[e], x[b] - x[c], x[ext] - x[c], x[sub] - x[c]],
-                    tol,
-                    constraints.parallel.contains(name),
-                )?;
-                *v = next;
-                if !done {
-                    failed = Some(name);
-                }
-            }
+            failed = stamps
+                .update_bipolars(&transistors, &mut biases, &x, tol, &constraints.parallel)?
+                .or(failed);
             for ((d, model), v) in junctions.iter().zip(&mut bias) {
                 let terminal = x[d.p] - x[d.n];
                 let stamp = &stamps.diodes[d.name];

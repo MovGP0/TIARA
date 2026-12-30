@@ -510,3 +510,44 @@ foreach (int scenario in new[] { 3, 4 })
         writer.WriteLine($"{response.Frequency:R} {v.Real:R} {v.Imaginary:R} {i.Real:R} {i.Imaginary:R}");
     }
 }
+
+// Two copies of the same board have different external loads. Probe both
+// private taps and the local zero-volt current sensors through two scopes.
+{
+    var cell = new SubcircuitDefinition(new Circuit(
+        new Resistor("R1", "a", "tap", 1000),
+        new Resistor("R2", "tap", "0", 2000),
+        new Capacitor("C", "tap", "0", 1e-6),
+        new VoltageSource("sense", "tap", "b", 0.0)), "a", "b");
+    var board = new SubcircuitDefinition(new Circuit(
+        new Subcircuit("X", cell).Connect("in", "out"),
+        new Resistor("R1", "out", "0", 4000)), "out", "in");
+    var network = new Circuit(
+        new VoltageSource("V", "rail", "0", 0.0).SetParameter("acmag", 1.0),
+        new Subcircuit("X1", board).Connect("left", "rail"),
+        new Subcircuit("X2", board).Connect("right", "rail"),
+        new Resistor("load1", "left", "0", 4000),
+        new Resistor("load2", "right", "0", 1000));
+
+    var bias = new DC("nested-dc", "V", -2.0, 2.0, 1.0);
+    var left = new RealVoltageExport(bias, new[] { "X1", "X", "tap" });
+    var right = new RealVoltageExport(bias, new[] { "X2", "X", "tap" });
+    var first = new RealCurrentExport(bias, new[] { "X1", "X", "sense" });
+    var second = new RealCurrentExport(bias, new[] { "X2", "X", "sense" });
+    foreach (int _ in bias.Run(network))
+        writer.WriteLine($"{bias.GetCurrentSweepValue()[0]:R} {left.Value:R} {first.Value:R} {right.Value:R} {second.Value:R}");
+
+    var response = new AC("nested-ac", new[] { 10.0, 100.0, 1000.0 });
+    var probes = new[] { "X1", "X2" }.Select(name => (
+        Tap: new ComplexVoltageExport(response, new[] { name, "X", "tap" }),
+        Sensor: new ComplexCurrentExport(response, new[] { name, "X", "sense" }))).ToArray();
+    foreach (int _ in response.Run(network, AC.ExportSmallSignal))
+    {
+        foreach (var probe in probes)
+        {
+            var v = probe.Tap.Value;
+            var i = probe.Sensor.Value;
+            writer.WriteLine($"{response.Frequency:R} {v.Real:R} {v.Imaginary:R} {i.Real:R} {i.Imaginary:R}");
+        }
+    }
+}

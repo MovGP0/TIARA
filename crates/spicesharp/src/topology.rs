@@ -45,7 +45,7 @@ pub fn problem<'a>(
                 paths.join(indices[line.far[0]], indices[line.far[1]]);
                 false
             }
-            Resistor(_) | Element::Diode(_) | Element::Switch(_) => false,
+            Resistor(_) | Element::Custom(_) | Element::Diode(_) | Element::Switch(_) => false,
             Element::Mos1(gate, bulk, ref model) => {
                 paths.join(indices[bulk], d.n);
                 if dynamic && model.gate_storage() {

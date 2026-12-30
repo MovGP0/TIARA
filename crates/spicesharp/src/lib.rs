@@ -21,6 +21,11 @@ use std::collections::BTreeMap;
 use std::fmt;
 pub use sweep::Sweep;
 
+mod hierarchy;
+mod parameters;
+pub use hierarchy::{Argument, Definition, Expanded, ModelContext};
+pub use parameters::{ParameterValue, Parameters};
+
 mod gear;
 pub use gear::{GEAR_HISTORY, GearStep};
 mod pivot;
@@ -30,6 +35,8 @@ pub use pivot::Pivoting;
 pub use tolerances::Tolerances;
 
 mod analysis;
+mod behavior;
+pub use behavior::{Behavior, CustomDevice};
 mod bipolar;
 mod jfet;
 mod mos1;
@@ -81,6 +88,8 @@ pub enum Element<'a> {
     /// Resistance in ohms. Low-resistance leads can use a private current
     /// unknown. Zero retains the numerical short model.
     Resistor(f64),
+    /// Two-terminal behavior defined by the caller.
+    Custom(CustomDevice<'a>),
     Switch(Switch<'a>),
     /// A unit-area junction with optional series resistance.
     Diode(DiodeModel),
@@ -299,6 +308,10 @@ impl<'a> Circuit<'a> {
                         node(n)?;
                     }
                     part.model.valid()
+                }
+                Element::Custom(model) => {
+                    model.validate(name)?;
+                    true
                 }
                 Element::Diode(model) => model.valid(),
                 Element::Mos1(gate, bulk, model) => {

@@ -103,6 +103,81 @@ fn template_selection_survives_restart_and_stages_without_immediate_placement() 
 }
 
 #[test]
+fn templates_preview_and_edit_copies_then_publish_only_the_matching_revision() -> Checked<()> {
+    let dir = tempfile::tempdir()?;
+    let client = Client::new(dir.path())?;
+    let saved = client.create("Divider")?;
+    let id = &saved["templates"][0]["id"];
+    let state = client.app.state::<Mutex<Workspace>>();
+    // A thumbnail reads the selected revision even with a writer lock.
+    let lock = File::open(dir.path().join(".lock"))?;
+    lock.try_lock()?;
+    let preview = client.call(json!({"type":"preview","id":id}))?;
+    drop(lock);
+    assert_eq!(
+        preview["document"]["wires"].as_array().map(Vec::len),
+        Some(7)
+    );
+    assert_eq!(
+        state
+            .lock()
+            .map_err(|_| "lock")?
+            .snapshot()
+            .interactive_owner,
+        client.owner
+    );
+    assert!(
+        client
+            .call(json!({"type":"preview","id":"../../untrusted.key"}))
+            .is_err()
+    );
+    assert!(
+        client
+            .call(json!({"type":"edit","id":id,"owner":"stale"}))
+            .is_err()
+    );
+    let editing = client.call(json!({"type":"edit","id":id,"owner":client.owner}))?;
+    let owner = &editing["document"]["interactiveOwner"];
+    assert_ne!(owner, &client.owner);
+    assert_eq!(editing["document"]["modified"], true);
+    {
+        let mut ws = state.lock().map_err(|_| "lock")?;
+        ws.edit_schematic(
+            Edit::Place {
+                kind: "C".into(),
+                at: Point::new(54, 24),
+            },
+            false,
+        )?;
+    }
+    assert!(
+        client
+            .call(json!({"type":"saveChanges","owner":client.owner,"id":id}))
+            .is_err()
+    );
+    assert_eq!(client.call(json!({"type":"list"}))?, saved);
+    let changed = client.call(json!({"type":"saveChanges","owner":owner,"id":id}))?;
+    let updated = &changed["updated"];
+    assert_eq!(updated["parts"], 5);
+    assert_eq!(updated["name"], "Divider");
+    assert_ne!(updated["id"], *id);
+    for action in ["preview", "edit", "saveChanges"] {
+        let mut request = json!({"type":action,"id":id});
+        if action != "preview" {
+            request["owner"] = owner.clone();
+        }
+        assert!(
+            client
+                .call(request)
+                .is_err_and(|e| e.contains("changed or removed"))
+        );
+    }
+    let copy = client.call(json!({"type":"preview","id":updated["id"]}))?;
+    assert_eq!(copy["document"]["parts"].as_array().map(Vec::len), Some(5));
+    Ok(())
+}
+
+#[test]
 fn renaming_and_replacing_invalidate_every_old_handle() -> Checked<()> {
     let dir = tempfile::tempdir()?;
     let client = Client::new(dir.path())?;

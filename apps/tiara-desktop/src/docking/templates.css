@@ -1,15 +1,39 @@
-.templates.tool-panel:not([hidden]) { display: flex; flex-direction: column; font-size: 12px; }
+.templates.tool-panel:not([hidden]) { display: flex; flex-direction: column; font-size: 12px; overflow-y: auto; }
+.templates .search-field { margin-bottom: 4px; }
 .templates .search-field input { min-width: 0; }
-.template-capture, .template-error { padding: 10px 12px; border-bottom: 1px solid var(--line); }
-.template-error { color: var(--warning); overflow-wrap: anywhere; }
-.template-list { flex: 1; overflow: auto; padding: 0 12px; }
+.template-capture, .template-editing, .template-error { padding: 8px 10px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.template-error, .template-editing [role=alert] { color: var(--warning); }
+.template-list { flex: 1; min-height: 140px; overflow: auto; padding: 0 10px; }
 .template-list section { overflow-wrap: anywhere; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.template-list section > div { display: flex; flex-wrap: wrap; gap: 4px; }
-.template-list p, .template-capture p { color: var(--muted); line-height: 1.5; margin: 6px 0; }
-.template-list button, .template-capture button, .template-error button { border: 1px solid var(--grid); padding: 5px 8px; }
-.template-list button { font-size: 11px; }
-.template-capture button, .template-list .place-template { color: var(--accent-bright); background: var(--accent-soft); }
-.template-capture button { width: 100%; }
+.template-list section > strong { font-size: 13px; font-weight: 600; }
+.template-list section[data-editing=true] > strong, .template-editing strong { color: var(--accent-bright); }
+.template-actions { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.template-list section > p, .template-capture p, .template-editing p { color: var(--muted); font-size: 11px; line-height: 1.45; margin: 4px 0 6px; }
+.template-capture p { margin-bottom: 0; }
+.template-actions button, .template-capture button, .template-editing button, .template-error button,
+.template-unavailable button { border: 1px solid var(--grid); padding: 5px 7px; }
+.template-actions button { padding: 5px 2px; font-size: 11px; grid-column: span 2; }
+.template-actions button:nth-child(-n+2) { grid-column: span 3; }
+.template-list .place-template, .template-editing button { color: var(--accent-bright); background: var(--accent-soft); }
+.template-editing button, .template-capture button { width: 100%; }
+.template-editing button { display: flex; gap: 6px; align-items: center; justify-content: center; }
+.template-editing .icon, .template-expand .icon { width: 14px; height: 14px; }
+.template-thumbnail { position: relative; width: 100%; height: clamp(115px, 17vh, 175px); margin-bottom: 7px;
+  display: grid; place-items: center; border: 1px solid var(--line); border-radius: 6px;
+  color: var(--muted); background-color: var(--sheet); }
+.template-thumbnail > span, .template-unavailable { font-size: 11px; text-align: center; }
+.template-unavailable button { display: block; margin: 6px auto 0; }
+.template-drawing { display: block; width: 100%; height: 100%; pointer-events: none; background-color: var(--sheet);
+  background-image: radial-gradient(color-mix(in srgb, var(--grid), transparent 40%) .7px, transparent .9px);
+  background-size: 12px 12px; border-radius: 6px; }
+.template-thumbnail > .template-drawing { position: absolute; inset: 0; }
+.template-thumbnail .template-expand { position: absolute; inset: 4px 4px auto auto; padding: 4px; color: var(--muted); background: var(--panel); }
+.template-expand:is(:focus-visible, :hover) { color: var(--accent-bright); }
+.workbench-dialog.template-inspect { width: min(940px, 94vw); }
+.template-inspect .template-drawing { height: min(65vh, 680px); }
+.template-pages { display: flex; justify-content: space-between; align-items: center; padding: 4px 10px; border-top: 1px solid var(--line);
+  color: var(--muted); font-size: 11px; }
+.template-pages button { padding: 2px 6px; font-size: 15px; }
 .template-dialog label { display: grid; gap: 6px; }
 .template-dialog input { padding: 8px; color: var(--text); background: var(--sheet); border: 1px solid var(--grid); }
 .template-dialog p { line-height: 1.5; overflow-wrap: anywhere; }

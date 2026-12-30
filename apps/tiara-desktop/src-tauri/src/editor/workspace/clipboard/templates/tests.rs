@@ -230,3 +230,178 @@ fn templates_native_selection_can_be_placed_and_undone() -> Result<(), String> {
     assert!(undo.parts.is_empty() && undo.wires.is_empty());
     Ok(())
 }
+
+#[test]
+fn preview_and_failed_edit_preserve_the_active_document_and_pending_paste() -> Result<(), String> {
+    let mut workspace = Workspace::default();
+    let owner = pair(&mut workspace)?;
+    let first = workspace.active().sheet.document().parts()[0].id;
+    workspace.active_mut().sheet.select(first, false);
+    workspace.edit_schematic(Edit::Copy {}, false)?;
+    let pending = workspace
+        .stage_clipboard_selection()
+        .pending_selection
+        .ok_or("Missing paste")?;
+    let before = workspace.snapshot();
+    let (data, _, _) = workspace.capture_whole_template(&owner)?;
+    let preview = workspace.preview_template(&data)?;
+    assert_eq!(preview.parts, before.parts);
+    assert_eq!(preview.wires, before.wires);
+    assert!(preview.documents.is_empty() && preview.selected.is_empty());
+    assert!(preview.pending_selection.is_none());
+    assert!(workspace.edit_template("stale", &data, "Other").is_err());
+    assert!(workspace.capture_whole_template("stale").is_err());
+    for bad in [b"unknown".as_slice(), &data[..5], b"TSC\x01broken"] {
+        assert!(workspace.preview_template(bad).is_err());
+        assert!(workspace.edit_template(&owner, bad, "Other").is_err());
+    }
+    let after = workspace.snapshot();
+    assert_eq!(before.document_id, after.document_id);
+    assert_eq!(before.documents.len(), after.documents.len());
+    assert_eq!(before.selected, after.selected);
+    assert_eq!(before.parts, after.parts);
+    assert_eq!(before.wires, after.wires);
+    assert!(after.modified && after.can_undo);
+    let placed = workspace.place_clipboard_selection(
+        &owner,
+        pending.id,
+        Point::new(60, 30),
+        PasteLabels::AssignNew,
+        None,
+    )?;
+    assert_eq!(placed.parts.len(), 3);
+    Ok(())
+}
+
+#[test]
+fn saving_all_edits_preserves_notes_wiring_and_local_names_without_changing_prior_copies()
+-> Result<(), String> {
+    let mut workspace = Workspace::default();
+    let owner = pair(&mut workspace)?;
+    let sheet = &mut workspace.active_mut().sheet;
+    let wire = sheet.document().wires()[0].id;
+    sheet.add_virtual_label(
+        ConnectionEnd {
+            id: wire,
+            pin: None,
+        },
+        "OUT",
+        Point::default(),
+    )?;
+    sheet.select(sheet.document().parts()[0].id, false);
+    workspace.edit_schematic(Edit::Copy {}, false)?;
+    let source = workspace.snapshot();
+    let (data, _, _) = workspace.capture_whole_template(&owner)?;
+    let opened = workspace.edit_template(&owner, &data, "Gain / Stage")?;
+    assert_eq!(opened.format, crate::editor::Format::Tsm);
+    assert_eq!(opened.documents.len(), source.documents.len() + 1);
+    assert_ne!(opened.document_id, source.document_id);
+    assert!(opened.modified && !opened.can_undo && opened.selected.is_empty());
+    assert_eq!(opened.name, "Snippet - Gain _ Stage");
+    let save = workspace.prepare_save();
+    assert!(!save.native && save.path().is_none());
+    assert!(
+        std::path::Path::new(&save.name)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("tsm"))
+    );
+    assert!(workspace.capture_whole_template(&owner).is_err());
+    let first = opened.parts[0].id;
+    workspace.edit_schematic(
+        Edit::Value {
+            id: first.number(),
+            value: "2k".into(),
+        },
+        false,
+    )?;
+    let sheet = &mut workspace.active_mut().sheet;
+    sheet.write_text("Test point".into(), Point::new(15, 20));
+    sheet.select(first, false);
+    let (edited, parts, wires) = workspace.capture_whole_template(&opened.interactive_owner)?;
+    assert_eq!((parts, wires), (2, 1));
+    assert_eq!(workspace.snapshot().selected, [first.number()]);
+    assert!(workspace.snapshot().can_undo);
+    let preview = workspace.preview_template(&edited)?;
+    assert_eq!(preview.notes.len(), 1);
+    assert_eq!(preview.parts[0].value, "2k");
+    assert_eq!(preview.virtual_labels[0].label, "OUT");
+
+    let original = workspace.activate(&source.document_id)?;
+    assert_eq!(original.parts, source.parts);
+    assert_eq!(original.wires, source.wires);
+    assert_eq!(original.selected, source.selected);
+    assert!(original.modified);
+    let prior = insert(&mut workspace, &owner, &data, 60)?;
+    let reused = insert(&mut workspace, &owner, &edited, 100)?;
+    assert_eq!(reused.parts[..4], prior.parts);
+    assert_eq!(reused.wires[..2], prior.wires);
+    assert_eq!(reused.parts[4].value, "2k");
+    assert_eq!(reused.notes.len(), 1);
+    assert_eq!(
+        reused
+            .virtual_labels
+            .iter()
+            .map(|l| l.label.as_str())
+            .collect::<Vec<_>>(),
+        ["OUT", "OUT_2", "OUT_3"]
+    );
+    let nets = netlist::nets(workspace.active().sheet.document());
+    for pair in reused.parts.as_chunks::<2>().0 {
+        assert!(nets.iter().any(|net| net.parts == [pair[0].id, pair[1].id]));
+    }
+    let clip = workspace
+        .stage_clipboard_selection()
+        .pending_selection
+        .ok_or("Lost clipboard")?;
+    assert_eq!(clip.parts.len(), 1);
+    Ok(())
+}
+
+#[test]
+fn whole_capture_refuses_sheet_settings_outside_the_template_format() -> Result<(), String> {
+    let mut workspace = Workspace::default();
+    let owner = pair(&mut workspace)?;
+    workspace.active_mut().sheet.set_generator_matching(true)?;
+    assert!(workspace.capture_whole_template(&owner).is_err());
+    assert!(workspace.active().sheet.generator_matching());
+    Ok(())
+}
+
+#[test]
+fn editing_a_native_template_preserves_native_records_and_allows_reuse() -> Result<(), String> {
+    let mut workspace = Workspace::default();
+    let owner = workspace.new_native_document(None)?.interactive_owner;
+    let sheet = &mut workspace.active_mut().sheet;
+    sheet.place("R", Point::new(2, 3));
+    sheet.place("R", Point::new(2, 8));
+    sheet.draw_wire(Point::new(2, 3), Point::new(2, 8), WireKind::Wire);
+    let (data, _, _) = workspace.capture_whole_template(&owner)?;
+    let preview = workspace.preview_template(&data)?;
+    assert_eq!(preview.format, crate::editor::Format::Tsc);
+    assert_eq!(preview.symbols.len(), 2);
+    let source = workspace.snapshot();
+    let opened = workspace.edit_template(&owner, &data, "Native")?;
+    assert_eq!(opened.format, preview.format);
+    assert!(opened.modified && !opened.can_undo);
+    let save = workspace.prepare_save();
+    assert!(save.native && save.path().is_none());
+    assert!(
+        std::path::Path::new(&save.name)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("tsc"))
+    );
+    workspace.edit_schematic(Edit::SelectAll {}, false)?;
+    workspace.edit_schematic(Edit::Move { dx: 4, dy: 2 }, false)?;
+    workspace.edit_schematic(Edit::Select { id: None }, false)?;
+    let (edited, parts, wires) = workspace.capture_whole_template(&opened.interactive_owner)?;
+    assert_eq!((parts, wires), (2, 1));
+    let moved = workspace.preview_template(&edited)?;
+    assert_eq!(moved.parts[0].at, Point::new(6, 5));
+    assert_eq!(moved.wires[0].from, moved.parts[0].at);
+    assert_eq!(workspace.activate(&source.document_id)?.parts, source.parts);
+    let target = workspace.new_native_document(None)?.interactive_owner;
+    let placed = insert(&mut workspace, &target, &edited, 20)?;
+    assert_eq!(placed.wires[0].from, placed.parts[0].at);
+    assert_eq!(placed.wires[0].to, placed.parts[1].at);
+    Ok(())
+}

@@ -1006,10 +1006,19 @@ export function Workbench()
       for (const identity of sessions.keys()) { if (typeof identity === "string" && !retained.has(identity)) { sessions.delete(identity); } }
     }
   }, [analysis.pages, document.documentId]);
+  const [templateEdits, setTemplateEdits] = useState<Map<string, bridge.CircuitTemplate>>(new Map());
+  function rememberTemplate(tab: string, entry: bridge.CircuitTemplate)
+  {
+    setTemplateEdits(current => new Map(current).set(tab, entry));
+  }
   useEffect(() =>
   {
     if (!document.documents) { return; }
     const retained = new Set(document.documents.map((tab) => tab.id));
+    setTemplateEdits(current => {
+      if (!current.size || [...current.keys()].every(id => retained.has(id))) { return current; }
+      return new Map([...current].filter(([id]) => retained.has(id)));
+    });
     for (const cache of [resultSessions.current, documentViews.current, cameras.current])
     {
       for (const id of cache.keys()) { if (!retained.has(id)) { cache.delete(id); } }
@@ -2949,6 +2958,23 @@ export function Workbench()
           onChooseModel={(id, name) => { setModelName(name); choose(`model:${id}`); }}
           onChooseComponent={(id, name) => { setModelName(name); choose(`component:${id}`); }} />
         <Templates dock={tools.templates} document={document} editable={editable}
+          editing={document.documentId && !document.macroDepth ? templateEdits.get(document.documentId) : undefined}
+          saved={entry => { if (document.documentId) { rememberTemplate(document.documentId, entry); } }}
+          edit={async entry => {
+            const owner = document.interactiveOwner;
+            if (!owner || !editable) { return; }
+            await perform(() => fileAction(async () => {
+              const { document: copy } = await bridge.schematicTemplates({ type: "edit", id: entry.id, owner });
+              if (!copy?.documentId || copy.documentId === document.documentId) {
+                throw new Error("TIARA could not open a separate sheet for this template.");
+              }
+              return copy;
+            }), undefined, copy => {
+              if (copy.documentId) { rememberTemplate(copy.documentId, entry); }
+              setPythonActive(false);
+              setClipboardPlacement(null);
+            });
+          }}
           place={async id => {
             const owner = document.interactiveOwner;
             if (!owner || !editable) { return; }

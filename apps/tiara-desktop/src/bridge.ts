@@ -765,8 +765,9 @@ export async function readSnapshot(): Promise<Snapshot>
 export interface CircuitTemplate { id: string; name: string; format: "tsm" | "tsc"; parts: number; wires: number }
 export type TemplateAction = { type: "list" } | { type: "create"; owner: string; name: string } |
   { type: "rename"; id: string; name: string } | { type: "remove"; id: string } |
-  { type: "stage" | "replace"; id: string; owner: string };
-export function schematicTemplates(action: TemplateAction): Promise<{ templates: CircuitTemplate[]; document?: Snapshot }> {
+  { type: "preview"; id: string } |
+  { type: "stage" | "replace" | "edit" | "saveChanges"; id: string; owner: string };
+export function schematicTemplates(action: TemplateAction): Promise<{ templates: CircuitTemplate[]; document?: Snapshot; updated?: CircuitTemplate }> {
   return requireNative("schematic_templates", { action });
 }
 export async function editDocument(edit: Edit): Promise<Snapshot>

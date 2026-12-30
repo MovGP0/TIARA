@@ -75,7 +75,7 @@ function snapMarkerEndpoint(point: Point): Point
   return { x: Math.sign(point.x) * Math.round(Math.abs(point.x)), y: Math.sign(point.y) * Math.round(Math.abs(point.y)) };
 }
 
-function wireJunctions(wires: Snapshot["wires"]): Point[]
+export function wireJunctions(wires: Snapshot["wires"]): Point[]
 {
   const contacts = new Map<string, { at: Point; neighbors: Set<string> }>();
   const key = ({ x, y }: Point) => `${x}:${y}`;

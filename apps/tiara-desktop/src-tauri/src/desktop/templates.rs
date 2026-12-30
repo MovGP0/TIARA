@@ -1,6 +1,6 @@
 //! A template is a private file with a bounded JSON header and opaque circuit
 //! bytes. Listing reads headers only. A rename replaces the whole file in one
-//! operation. The header hash is also the revision seen by the webview.
+//! operation. Handles combine an opaque file key with a header revision hash.
 use super::{ExitPending, Ordering, Snapshot, Workspace, with_workspace};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -31,6 +31,9 @@ pub(super) enum Action {
     Rename { id: String, name: String },
     Remove { id: String },
     Stage { id: String, owner: String },
+    Preview { id: String },
+    Edit { id: String, owner: String },
+    SaveChanges { id: String, owner: String },
 }
 
 #[derive(Serialize)]
@@ -38,9 +41,11 @@ pub(super) struct Reply {
     templates: Vec<Entry>,
     #[serde(skip_serializing_if = "Option::is_none")]
     document: Option<Snapshot>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    updated: Option<Entry>,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 struct Entry {
     id: String,
     name: String,
@@ -49,7 +54,7 @@ struct Entry {
     wires: usize,
 }
 
-#[derive(Deserialize, Serialize, PartialEq, Eq)]
+#[derive(Clone, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 enum Format {
     Tsm,
@@ -153,7 +158,7 @@ fn open(path: &Path) -> Result<(Record, File), String> {
     }
     Ok((
         Record {
-            id: format!("{digest:x}"),
+            id: format!("{key}.{digest:x}"),
             header,
         },
         file,
@@ -166,10 +171,14 @@ impl Record {
     }
 
     fn read(&self, root: &Path) -> Result<Vec<u8>, String> {
-        let (current, mut file) = open(&self.path(root))?;
+        let (current, file) = open(&self.path(root))?;
         if current.id != self.id {
             return Err(STALE.into());
         }
+        self.payload(file)
+    }
+
+    fn payload(&self, mut file: File) -> Result<Vec<u8>, String> {
         let mut data = vec![0; self.header.size];
         file.read_exact(&mut data).map_err(error)?;
         if <[u8; 32]>::from(Sha256::digest(&data)) != self.header.digest
@@ -235,7 +244,7 @@ impl Record {
         temp.write_all(&data).map_err(error)?;
         temp.as_file().sync_all().map_err(error)?;
         let record = Self {
-            id: format!("{digest:x}"),
+            id: format!("{}.{digest:x}", header.key),
             header,
         };
         let destination = record.path(root);
@@ -266,6 +275,21 @@ impl Store {
         Ok(records)
     }
 
+    // Read one immutable revision for thumbnails and independent sheet
+    // copies. No directory scan or exclusive writer lock for these reads.
+    fn read_revision(&self, id: &str) -> Result<(String, Vec<u8>), String> {
+        let (key, _) = id
+            .split_once('.')
+            .filter(|(key, _)| key_valid(key))
+            .ok_or(STALE)?;
+        let (record, file) = open(&self.0.join(format!("{key}.ttpl"))).map_err(|_| STALE)?;
+        if record.id != id {
+            return Err(STALE.into());
+        }
+        let data = record.payload(file)?;
+        Ok((record.header.name, data))
+    }
+
     fn run<R: tauri::Runtime>(
         &self,
         app: &tauri::AppHandle<R>,
@@ -276,6 +300,34 @@ impl Store {
         if exiting.0.load(Ordering::Acquire) {
             return Err("Complete the application close question first.".into());
         }
+        if let Action::Preview { id } | Action::Edit { id, .. } = &action {
+            let (name, data) = self.read_revision(id)?;
+            let document = with_workspace(&state, |workspace| {
+                if exiting.0.load(Ordering::Acquire) {
+                    return Err("Complete the application close question first.".into());
+                }
+                if let Action::Edit { owner, .. } = &action {
+                    workspace.edit_template(owner, &data, &name)
+                } else {
+                    workspace.preview_template(&data)
+                }
+            })?;
+            return Ok(Reply {
+                templates: Vec::new(),
+                document: Some(document),
+                updated: None,
+            });
+        }
+        self.update_store(app, action)
+    }
+
+    fn update_store<R: tauri::Runtime>(
+        &self,
+        app: &tauri::AppHandle<R>,
+        action: Action,
+    ) -> Result<Reply, String> {
+        let state = app.state::<Mutex<Workspace>>();
+        let exiting = app.state::<ExitPending>();
         fs::create_dir_all(&self.0).map_err(error)?;
         // Serialize name checks and replacement across concurrent TIARA processes.
         let lock = File::options()
@@ -290,7 +342,10 @@ impl Store {
         let mut records = self.load()?;
         let index = |id: &str| records.iter().position(|r| r.id == id).ok_or(STALE);
         let mut document = None;
+        let mut changed = None;
+        let whole = matches!(action, Action::SaveChanges { .. });
         match action {
+            Action::Preview { .. } | Action::Edit { .. } => unreachable!("read above"),
             Action::List => {}
             Action::Create { owner, name } => {
                 if records.len() >= MAX_TEMPLATES {
@@ -301,14 +356,25 @@ impl Store {
                     with_workspace(&state, |workspace| workspace.capture_template(&owner))?;
                 records.push(Record::write(&self.0, None, name, selection)?);
             }
-            Action::Replace { id, owner } => {
+            Action::Replace { id, owner } | Action::SaveChanges { id, owner } => {
                 let i = index(&id)?;
                 let record = &records[i];
                 record.read(&self.0)?;
-                let selection =
-                    with_workspace(&state, |workspace| workspace.capture_template(&owner))?;
+                let selection = with_workspace(&state, |workspace| {
+                    if whole {
+                        workspace.capture_whole_template(&owner)
+                    } else {
+                        workspace.capture_template(&owner)
+                    }
+                })?;
+                if whole && Format::of(&selection.0)? != record.header.format {
+                    return Err("Save the edited template in its original schematic format.".into());
+                }
                 records[i] =
                     Record::write(&self.0, Some(record), record.header.name.clone(), selection)?;
+                if whole {
+                    changed = Some(i);
+                }
             }
             Action::Rename { id, name } => {
                 let i = index(&id)?;
@@ -349,10 +415,12 @@ impl Store {
                 wires: record.header.wires,
             })
             .collect::<Vec<_>>();
+        let updated = changed.map(|i| templates[i].clone());
         templates.sort_by_cached_key(|row| row.name.to_lowercase());
         Ok(Reply {
             templates,
             document,
+            updated,
         })
     }
 }

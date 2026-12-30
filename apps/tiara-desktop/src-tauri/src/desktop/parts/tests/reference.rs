@@ -400,12 +400,15 @@ fn iec_transistor_references_apply_only_to_reviewed_parts() -> Result<(), String
         assert_eq!(iec_prefix(symbol), Some(expected), "{name}");
         count += 1;
     }
-    assert_eq!(count, 76);
+    assert_eq!(count, 84);
     for name in [
         "IRF7451",
         "IXYN100N120C3H1",
         "IHW30N160R2_h",
         "FF150R12RT4_a",
+        "BCR185W",
+        "MMUN2211L",
+        "MDC3105LT1G",
         "SFH350",
     ] {
         let mut editor = crate::Editor::default();
@@ -418,6 +421,14 @@ fn iec_transistor_references_apply_only_to_reviewed_parts() -> Result<(), String
                 reference
             );
         }
+    }
+    // These signal pairs can serve as amplifiers, mirrors or switches.
+    for name in ["DMMT3904W", "DMMT3906W", "MMDT2227"] {
+        let item = super::cern::find(&items, name)?;
+        let Asset::Symbol(symbol) = &item.asset else {
+            return Err(name.to_owned());
+        };
+        assert_eq!(iec_prefix(symbol), None, "{name}");
     }
     let item = super::cern::find(&items, "IRF7451")?;
     let Asset::Symbol(mut part) = item.asset.clone() else {

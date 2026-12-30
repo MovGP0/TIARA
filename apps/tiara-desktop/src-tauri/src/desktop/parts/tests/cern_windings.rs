@@ -35,7 +35,7 @@ pub(super) fn winding(
         check(&iec, number, label, role)?;
         let pin = iec.terminal(number).ok_or("missing winding terminal")?;
         assert_eq!(pin.position_nm, [x * GRID, y * GRID], "{name} {number}");
-        assert_eq!(pin.angle, if x < 0 { 0 } else { 180 });
+        assert_eq!(pin.angle, if x <= 0 { 0 } else { 180 });
         assert_eq!(pin.shape, "line");
         assert!(!pin.hidden);
     }

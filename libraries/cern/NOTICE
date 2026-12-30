@@ -252,4 +252,9 @@ On 2026-12-30 TIARA added IEC 60617 views of 15 Coilcraft transformers.
 Check GA3459-BL polarity and grounded shield return 6, the CS2106L
 1:500 ratio, RF taps and all external winding links before reuse.
 FL2015_A now uses TR. Eleven additional unused leads are visible.
+On 2026-12-30 TIARA added ADCH-80, Inductor 1Dot+2NC (BCR-531JL)
+and DXW21BN7511SL07 from CERN 4fd4d5fe with IEC 60617 alternatives.
+Keep the BCR mounting pads isolated and connect the Murata unbalanced
+return on 4 externally. Review CD542 lands and Murata paste openings
+against supplier drawings. No copper changes are included here.
 See ../README.md for the source revision and attribution.

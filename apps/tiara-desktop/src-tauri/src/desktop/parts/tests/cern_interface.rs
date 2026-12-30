@@ -1,4 +1,5 @@
 //! Physical contacts of the CERN mixed-signal and power packages.
+mod isolators;
 mod mixed_signal;
 mod rf_selectors;
 mod sensing_rf;
@@ -96,6 +97,7 @@ fn exercise(item: &Item, map: &str, fixture: &Fixture) -> Result<(), String> {
     let path = fixture.0.join("interface.tsm");
     let model = item.name.as_str();
     let bonds: &[&[&str]] = match model {
+        "ADUM1410" | "ADUM1411" => &[&["2", "8"], &["15", "9"]],
         "TPS25982" => &[&["17", "18", "19", "20", "21", "22", "23", "24"]],
         "TPS26636PWP" => &[&["1", "2", "3"], &["18", "19", "20"]],
         "LTC1562-2" => &[&["14", "16", "17", "4", "7"]],

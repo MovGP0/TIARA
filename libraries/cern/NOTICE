@@ -153,4 +153,9 @@ layouts from 4fd4d5fe. The conventional and DIN EN 60617 views cover
 data converters, drivers, power management, USB and I2C interfaces,
 timing circuits and the PLCC44 ACCURATE3_1. Check ADC3668IRTD pairs
 on existing boards. Pins 61 to 64 are DOUT9M, DOUT9P, DOUT10M, DOUT10P.
+On 2026-12-30 TIARA updated 38 digital isolators, retaining CERN contact
+positions and adding DIN EN 60617 views. Check channel C on ISO7231
+(5 OUTC, 12 INC) and both ADUM3300 layouts (5 VIC, 12 VOC), and the
+A4 and B4 labels on SI8641 (6 A4, 11 B4). ISO7240CF is a 25 Mbps part.
+Obsolescence notices apply only to the listed order codes.
 See ../README.md for the source revision and attribution.

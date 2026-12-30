@@ -1,0 +1,23 @@
+(footprint "RCWE0603_Low" (version 20240108) (generator "tiara") (layer "F.Cu")
+  (descr "TIARA current sense resistor, Vishay RCWE 0603, Low")
+  (attr smd)
+  (fp_text reference "REF**" (at 0 -1.85) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))
+  (fp_text value "RCWE0603_Low" (at 0 1.85) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))
+  (fp_rect (start -0.8 -0.425) (end 0.8 0.425) (stroke (width 0.1) (type default)) (fill none) (layer "F.Fab"))
+  (fp_rect (start -1.4 -0.85) (end 1.4 0.85) (stroke (width 0.05) (type default)) (fill none) (layer "F.CrtYd"))
+  (pad "1" smd rect (at -0.65 0) (size 0.9 1) (layers "F.Cu" "F.Paste" "F.Mask"))
+  (fp_line (start -0.28 -0.64) (end 0.28 -0.64) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
+  (pad "2" smd rect (at 0.65 0) (size 0.9 1) (layers "F.Cu" "F.Paste" "F.Mask"))
+  (fp_line (start -0.28 0.64) (end 0.28 0.64) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
+  (model "kicad-embed://RCWE0603_Low.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+  (embedded_files (file (name "RCWE0603_Low.wrl") (type model)
+    (data |KLUv/WBhB5UNABZWQyMwa6sDAPZw+23Vtyrd/3Z4p9M3ftV3sSxLGq1nDD5oKAsFAz4APAA4AAqN
+        NsrnsomOBQI5FDrfiC9tvHMnTTiidd74mA7VNk28bMQGJTZnIp2NaeuTg4QA4QnEY1zIGSWFFxgc
+        KCQCC6nEgUU6yIUS/MFe+aiy8cgjZwvxHUfSSafDeY3YRgaiyMb5eugQ3VamBkgHwmDM5Y/BmTit
+        vPHxJ7kMXwdoxfn9dPWFR86wVEPXigOo9SAz4renVGvVCcKEWPGFXzprcyOdAV9srcoFFgXJwJfJ
+        VOfPrwzsNdiQ10qclOsGV6vn0JtDZ65hWvCpllyv5BYzbnQGObLOV+3u6om9Pb3X2fvs3s4CR6Ax
+        EpmxoqAFxYXsBpACoTkSD0yAKcQy0MEkwXu6byXCZD+Dorf23zQYpPjOB5kZgjzOudzk3uV2ASgb
+        1G7ZKXDBaVY0GImAtEfBKHAmlD8TBwqpexAHAOrrf4sBEV8oHz8VkITGeuFAEafFuctJcBwt8kuW
+        v1GBAUS87yEzAs18s6aJ2+Aef9IG+X5NeEwEBuKg8Abzmt4YKJpMfuXkLF8F|)
+    (checksum "0550600cb1896e097b1425e14617624073f7662af36e206eec761774d510376c")))
+)

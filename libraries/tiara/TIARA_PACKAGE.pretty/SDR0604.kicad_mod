@@ -1,0 +1,7 @@
+(footprint "SDR0604" (version 20240108) (generator "tiara_import") (layer "F.Cu")
+ (descr "PACKAGE.FPL / SDR0604 | Check land pattern before fabrication") (attr smd)
+ (fp_text reference "REF**" (at 0 -4.399994) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+ (fp_text value "SDR0604" (at 0 4.399994) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+ (pad "2" smd rect (at 1.949996 0) (size 2.099996 5.799988)  (layers "F.Cu" "F.Paste" "F.Mask"))
+ (pad "1" smd rect (at -1.949996 0) (size 2.099996 5.799988)  (layers "F.Cu" "F.Paste" "F.Mask"))
+)

@@ -1,0 +1,6 @@
+(fp_lib_table
+ (version 7)
+ (lib (name "TIARA_INFINEON") (type "KiCad") (uri "${KIPRJMOD}/TIARA_INFINEON.pretty") (options "") (descr "TIARA 16 conversion"))
+ (lib (name "TIARA_PACKAGE") (type "KiCad") (uri "${KIPRJMOD}/TIARA_PACKAGE.pretty") (options "") (descr "TIARA 16 conversion"))
+ (lib (name "TIARA_Core") (type "KiCad") (uri "${KIPRJMOD}/TIARA_Core.pretty") (options "") (descr "TIARA Core"))
+)

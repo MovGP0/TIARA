@@ -1,0 +1,8 @@
+(footprint "Voltgen" (version 20240108) (generator "tiara_import") (layer "F.Cu")
+ (descr "PACKAGE.FPL / Voltgen | Check land pattern before fabrication") (attr through_hole)
+ (fp_text reference "REF**" (at 0 -16.499995) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+ (fp_text value "Voltgen" (at 0 19.693791) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+ (fp_rect (start -35.000006 -14.999995) (end 35.000006 14.999995) (stroke (width 0.2) (type solid)) (fill none) (layer "F.Fab"))
+ (pad "1" thru_hole circle (at 20.000011 16.999991) (size 2.3876 2.3876) (drill 1.4986) (layers "*.Cu" "*.Mask"))
+ (pad "2" thru_hole circle (at 24.000003 16.999991) (size 2.3876 2.3876) (drill 1.4986) (layers "*.Cu" "*.Mask"))
+)

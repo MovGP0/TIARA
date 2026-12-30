@@ -1,0 +1,8 @@
+(footprint "2322__645_10xxx" (version 20240108) (generator "tiara_import") (layer "F.Cu")
+ (descr "PACKAGE.FPL / 2322 _645_10xxx | Check land pattern before fabrication") (attr through_hole)
+ (fp_text reference "REF**" (at 0 -2.724991) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+ (fp_text value "2322__645_10xxx" (at 0 2.724991) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+ (fp_circle (center 0 0) (end 1.224991 0) (stroke (width 0.050013) (type solid)) (fill none) (layer "F.Fab"))
+ (pad "2" thru_hole circle (at 1.27 0) (size 1.249985 1.249985) (drill 0.550012) (layers "*.Cu" "*.Mask"))
+ (pad "1" thru_hole circle (at -1.27 0) (size 1.249985 1.249985) (drill 0.550012) (layers "*.Cu" "*.Mask"))
+)

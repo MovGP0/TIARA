@@ -1,0 +1,7 @@
+(footprint "DesignSoft_logo" (version 20240108) (generator "tiara_import") (layer "F.Cu")
+ (descr "PACKAGE.FPL / DesignSoft logo | Check land pattern before fabrication") 
+ (fp_text reference "REF**" (at 0 -2.156168) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+ (fp_text value "DesignSoft_logo" (at 0 0.843832) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+ (fp_text user "DesignSoft, Inc." (at 4.931324 -0.656168) (layer "F.SilkS") (effects (font (size 1.27 1.27) (thickness 0.127))))
+ (fp_text user "DesignSoft, Inc." (at 4.931324 -0.656168) (layer "F.Fab") (effects (font (size 1.27 1.27) (thickness 0.127))))
+)

@@ -1,0 +1,19 @@
+# Keep the local conversion, vendor models and archived inputs out of Git.
+*
+!.gitignore
+!fp-lib-table
+!sym-lib-table
+!*.kicad_sym
+
+!TIARA_Core.kicad_sym
+!TIARA_Core.lib
+!TIARA_Core.pretty/
+!TIARA_Core.pretty/*.kicad_mod
+!TIARA_INFINEON.pretty/
+!TIARA_INFINEON.pretty/*.kicad_mod
+!TIARA_PACKAGE.pretty/
+!TIARA_PACKAGE.pretty/*.kicad_mod
+
+!models/
+!models/*.lib
+!models/standard.mos

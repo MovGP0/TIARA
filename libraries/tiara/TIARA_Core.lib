@@ -1,0 +1,23 @@
+* TIARA original, simplified teaching models. No vendor model data.
+* Signal diode. No avalanche behavior specified.
+.SUBCKT TIARA_SIGNAL A K
+D1 A K D_SIGNAL
+.MODEL D_SIGNAL D(IS=2n N=1.8 RS=0.6 CJO=3p TT=4n)
+.ENDS TIARA_SIGNAL
+* Illustrative nominal 5.1 V shunt clamp. No thermal model.
+.SUBCKT TIARA_LIMIT_5V1 A K
+D1 A K D_CLAMP
+.MODEL D_CLAMP D(IS=1n N=1.7 RS=2 BV=5.1 IBV=5m)
+.ENDS TIARA_LIMIT_5V1
+* Single-pole differential gain with rail clamps. No offset adjustment.
+.SUBCKT TIARA_GAIN INP INN VP VN OUT
+RIN INP INN 2Meg
+GDIFF 0 N INP INN 0.1
+RDOM N 0 1Meg
+CDOM N 0 15.9n
+DHI N VP D_CLIP
+DLO VN N D_CLIP
+.MODEL D_CLIP D(IS=1p)
+EBUF B 0 N 0 1
+ROUT B OUT 75
+.ENDS TIARA_GAIN

@@ -164,4 +164,7 @@ PVDZ172N before reusing a board. Pin 5 replaces 4 at the drain, with
 8 at the source. Keep MOC3020 leads 3 and 5 open. Use the DC Type6
 layout for CPC1020N. Type9 has internally joined sources on 6 and 7.
 The two generic unassigned layouts require a package check before use.
+On 2026-12-30 TIARA revised the 25 isolated switch layouts to show
+their semiconductor stages within a complete package outline in the
+DIN EN 60617 views. Contact numbers and Standard views are unchanged.
 See ../README.md for the source revision and attribution.

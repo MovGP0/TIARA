@@ -1,11 +1,21 @@
 use tiara_parts::Component;
 
+mod bus_and_adc;
+mod lcd;
+
 const LIB: &str = "MCU_Microchip_ATmega";
 
 pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
     let (model, suffix) = name.strip_prefix("ATmega")?.split_once('-')?;
     let package = suffix.trim_start_matches(|c: char| c.is_ascii_digit());
-    match (model.trim_end_matches(char::is_alphabetic), package) {
+    let family = model.trim_end_matches(char::is_alphabetic);
+    if bus_and_adc::supports(family) {
+        return bus_and_adc::bonds(family, package);
+    }
+    if lcd::supports(family) {
+        return lcd::bonds(family, package);
+    }
+    match (family, package) {
         ("640" | "1280" | "2560", "A") => {
             return Some(&[&["11", "32", "62", "81", "99"], &["10", "31", "61", "80"]]);
         }
@@ -58,7 +68,7 @@ pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
 
 #[test]
 fn atmega_parts_keep_package_specific_power_and_port_wiring() -> Result<(), String> {
-    super::check_libraries([(LIB, 203)], check)
+    super::check_libraries([(LIB, 305)], check)
 }
 
 fn check(component: &Component, name: &str, style: u16) {
@@ -66,6 +76,14 @@ fn check(component: &Component, name: &str, style: u16) {
         .trim_start_matches("ATmega")
         .split_once('-')
         .map(|(model, _)| model.trim_end_matches(char::is_alphabetic));
+    if let Some(model) = family.filter(|model| bus_and_adc::supports(model)) {
+        bus_and_adc::check(component, name, model, style);
+        return;
+    }
+    if let Some(model) = family.filter(|model| lcd::supports(model)) {
+        lcd::check(component, name, model, style);
+        return;
+    }
     if matches!(family, Some("164" | "324" | "644" | "1284")) {
         check_four_ports(component, name, style);
         return;

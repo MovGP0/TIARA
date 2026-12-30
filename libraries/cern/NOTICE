@@ -248,4 +248,8 @@ CERN revision 4fd4d5fe. Check pin 2 center taps, the TCM2-1T unused pad,
 both 43X PCB links and the TT1618 and TT1618-1 land pitches before reuse.
 TC4-1TX, TCM1-83X, TRS1-182-75 and TRS2-252 use the documented + pinouts.
 Confirm the exact ordering suffix and termination for existing stock.
+On 2026-12-30 TIARA added IEC 60617 views of 15 Coilcraft transformers.
+Check GA3459-BL polarity and grounded shield return 6, the CS2106L
+1:500 ratio, RF taps and all external winding links before reuse.
+FL2015_A now uses TR. Eleven additional unused leads are visible.
 See ../README.md for the source revision and attribution.

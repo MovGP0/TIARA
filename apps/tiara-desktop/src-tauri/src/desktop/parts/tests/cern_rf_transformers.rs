@@ -1,40 +1,12 @@
-use super::cern::{check, find, library};
-use super::wiring::probe_groups;
-use super::{Asset, Fixture, Item};
+use super::Fixture;
+use super::Item;
+use super::cern::library;
+use super::cern_windings::{Site, marks, winding};
 use std::path::Path;
-use tiara_parts::drawing::{Drawing, Fill, Geometry};
-
-const GRID: i32 = 1_270_000;
-
-// Each tuple identifies a physical pad, its function and coordinates in 50 mil steps.
-// Windings and application-side jumpers must never merge distinct package nets.
-type Site<'a> = (&'a str, &'a str, i32, i32);
+use tiara_parts::drawing::{Drawing, Geometry};
 fn verify(items: &[Item], file: &Path, model: &str, sites: &[Site<'_>]) -> Result<Drawing, String> {
     let name = format!("XFMR_MINI-CIRCUITS_{model}");
-    let item = find(items, &name)?;
-    let Asset::Symbol(symbol) = &item.asset else {
-        return Err(name);
-    };
-    assert!(symbol.bonds.is_empty() && symbol.package_bonds.is_empty());
-    assert_eq!(symbol.body_styles, ["Standard", "IEC 60617"]);
-    let (a, standard) = probe_groups(item, 1, 1, &[], file, &[])?;
-    let (b, iec) = probe_groups(item, 1, 2, &[], file, &[])?;
-    assert_eq!(a, b, "{model}");
-    assert_eq!(standard.pins, iec.pins, "{model}");
-    assert_eq!(iec.pins.len(), sites.len(), "{model}");
-    for &(number, label, x, y) in sites {
-        let role = if matches!(label, "NC" | "NU") {
-            "no_connect"
-        } else {
-            "passive"
-        };
-        check(&iec, number, label, role)?;
-        let pin = iec.terminal(number).ok_or("missing RF terminal")?;
-        assert_eq!(pin.position_nm, [x * GRID, y * GRID], "{model} {number}");
-        assert_eq!(pin.angle, if x < 0 { 0 } else { 180 });
-        assert_eq!(pin.shape, "line");
-        assert!(!pin.hidden);
-    }
+    let (standard, iec) = winding(items, file, &name, sites)?;
     for body in [&standard, &iec] {
         let jumper =
             body.artwork.graphics.iter().any(
@@ -49,17 +21,6 @@ fn verify(items: &[Item], file: &Path, model: &str, sites: &[Site<'_>]) -> Resul
     Ok(iec)
 }
 
-// Centres in micrometres. Junctions also use filled circles, so counting
-// circles alone cannot verify which end carries the polarity mark.
-fn marks(body: &Drawing, points: &[[i32; 2]]) {
-    for &[x, y] in points {
-        assert!(
-            body.artwork.graphics.iter().any(|g| g.fill == Fill::Outline
-                && matches!(g.geometry,Geometry::Circle{center,..} if center==[x*1000,y*1000])),
-            "missing mark at ({x}, {y})"
-        );
-    }
-}
 #[test]
 fn three_windings_and_w38_center_taps_follow_the_supplier_pin_table() -> Result<(), String> {
     let f = Fixture::new()?;

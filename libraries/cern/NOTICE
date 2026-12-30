@@ -237,4 +237,9 @@ inductors. Review FN405 line and load assignments and the non-A
 SRF0703 winding orientation against supplier drawings before reuse.
 The original CERN board patterns need separate corrections. Check
 the actual order and revision for BNX filter ratings and lifecycle.
+On 2026-12-30 TIARA added IEC 60617 views of 15 winding and choke
+layouts. Two empty Hexa-Path alternatives regain their six units each.
+Recheck WE-SL pin 1, the external Laird links and the isolated SER
+mounting contacts before reuse. No WE-UCF connection changes are
+included while supplier pin assignments disagree.
 See ../README.md for the source revision and attribution.

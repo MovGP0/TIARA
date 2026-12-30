@@ -24,6 +24,7 @@ mod cern_finder;
 mod cern_graphics;
 mod cern_interface;
 mod cern_isolation;
+mod cern_magnetics;
 mod cern_mechanical;
 mod cern_omron;
 mod cern_oscillators;

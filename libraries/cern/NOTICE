@@ -220,4 +220,10 @@ controls drain 1, gate 4 controls drain 3 and pin 2 is unused.
 FDPC8011S pin 8 is V+ with pad 9. Inspect existing wiring before
 updating older symbols. Keep FDPC8014S gate return 2 distinct from
 the switching power path. FDMS7608S source lands 5 to 7 share copper.
+On 2026-12-30 TIARA added DIN EN 60617 views of 19 signal and
+power transistor layouts, including the previously empty 3N163 [alt].
+Keep HFA3127RZ thermal pad 17 independent of its five transistors.
+STL60N32N3LL uses separate drain lands 2 to 4, source lands 5 to 7
+and switching node 9. Use one net per copper island. RUM001L02 and
+the generic catalogue layout have different wire positions.
 See ../README.md for the source revision and attribution.

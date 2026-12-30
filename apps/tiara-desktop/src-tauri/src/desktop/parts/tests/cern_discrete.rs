@@ -4,6 +4,7 @@ mod field_effect;
 mod igbt;
 mod igbt_modules;
 mod power_switches;
+mod signal_and_power;
 
 use super::Fixture;
 use super::cern::{check, find, library};

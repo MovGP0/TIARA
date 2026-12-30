@@ -996,3 +996,183 @@ fn directfet_l8_keeps_the_cern_letter_pads_and_avalanche_diode() -> Result<(), S
     check_body_diode(&body, "N-MOSFET-DZ")?;
     check_fet_arrow_and_channel(&body, "N-MOSFET-DZ")
 }
+
+// Returns the standard and IEC drawings after the metadata and wiring checks.
+fn gan_bodies(
+    model: &str,
+    description: &str,
+    pads: usize,
+) -> Result<[tiara_parts::drawing::Drawing; 2], String> {
+    let fixture = Fixture::new()?;
+    let path = fixture.0.join("gan.tsm");
+    let items = library("Transistors")?;
+    let item = find(&items, model)?;
+    let super::Asset::Symbol(symbol) = &item.asset else {
+        return Err(model.to_owned());
+    };
+    let footprint = format!("ICs And Semiconductors SMD:GAN_{model}");
+    let order_code = format!("{model}TRXUMA1");
+    assert_eq!(symbol.field("Footprint"), footprint, "{model}");
+    assert_eq!(symbol.field("Description"), description, "{model}");
+    assert_eq!(symbol.field("Value"), model);
+    assert_eq!(symbol.field("ki_fp_filters"), format!("GAN_{model}"));
+    assert!(
+        symbol
+            .field("ki_keywords")
+            .split_whitespace()
+            .any(|key| key == order_code)
+    );
+    assert!(symbol.field("Datasheet").ends_with(&format!(
+        "infineon-{}-datasheet-en.pdf",
+        model.to_ascii_lowercase()
+    )));
+    // The package and order code belong to this model alone.
+    for other in items.iter().filter(|other| other.name != model) {
+        if let super::Asset::Symbol(symbol) = &other.asset {
+            assert_ne!(symbol.field("Footprint"), footprint, "{}", other.name);
+            let leaked = ["Description", "ki_keywords"]
+                .iter()
+                .any(|key| symbol.field(key).contains(&order_code));
+            assert!(!leaked, "{} has {order_code}", other.name);
+        }
+    }
+    // Without bond groups every pad, including a Kelvin source, needs its own net.
+    let iec = verify_wired_styles(item, 1, &path)?;
+    let doc = tiara_core::macro_file::read(&path)
+        .map_err(|why| why.to_string())?
+        .circuit;
+    assert_eq!(netlist::nets(&doc).len(), pads, "{model}");
+    assert!(netlist::loose_pins(&doc).is_empty(), "{model}");
+    let (_, standard) = probe_unit(item, 1, 1, &[], &path)?;
+    for body in [&standard, &iec] {
+        assert_eq!(body.pins.len(), pads, "{model}");
+    }
+    Ok([standard, iec])
+}
+
+// The exact polyline set also rules out a body diode.
+fn check_gan_artwork(
+    bodies: &[tiara_parts::drawing::Drawing; 2],
+    shared: &[Geometry],
+    arrows: &[Geometry; 2],
+) {
+    use tiara_parts::drawing::Fill;
+    for (body, arrow) in bodies.iter().zip(arrows) {
+        let graphics = &body.artwork.graphics;
+        // The pad identifiers are printed as labels with the automatic names hidden.
+        assert!(!body.artwork.show_names && !body.artwork.show_numbers);
+        assert_eq!(graphics.len(), shared.len() + 1 + body.pins.len());
+        for pin in &body.pins {
+            let text = format!("{}({})", pin.name, pin.number);
+            assert!(
+                graphics
+                    .iter()
+                    .any(|g| matches!(&g.geometry, Geometry::Text { label }
+                if label.value == text)),
+                "style {} missing {text}",
+                body.style
+            );
+        }
+        let standard = body.style == 1;
+        for (index, line) in shared.iter().chain([arrow]).enumerate() {
+            let Some(graphic) = graphics.iter().find(|g| &g.geometry == line) else {
+                panic!("style {} missing polyline {index}", body.style);
+            };
+            let fill = if standard && line == arrow {
+                Fill::Outline
+            } else {
+                Fill::None
+            };
+            assert_eq!(graphic.fill, fill, "style {} fill {index}", body.style);
+            assert_eq!(
+                graphic.stroke.width_nm,
+                if standard { 254_000 } else { 203_200 }
+            );
+        }
+    }
+}
+
+#[test]
+fn gs66504b_has_a_joined_gate_and_no_body_diode() -> Result<(), String> {
+    let description = "15A Id at Tc=25°C, 650V Vds, 130mOhm max Rds(on) at VGS=6V, Id=4.5A, \
+        Tj=25°C, bottom-side cooled enhancement-mode GaN transistor, GaNPX (3 pads), GS66504BTRXUMA1 discontinued (EOL)";
+    let bodies = gan_bodies("GS66504B", description, 3)?;
+    for body in &bodies {
+        for (pad, role, electrical, at, angle) in [
+            ("1", "D", "passive", [6_350_000, 5_080_000], 270),
+            ("2", "G", "input", [0, 0], 0),
+            ("3", "S", "passive", [6_350_000, -5_080_000], 90),
+        ] {
+            check(body, pad, role, electrical)?;
+            let pin = body.terminal(pad).ok_or("missing pad")?;
+            assert_eq!((pin.position_nm, pin.angle), (at, angle), "pad {pad}");
+            assert_eq!(pin.shape, "line");
+            assert_eq!(
+                pin.length_nm,
+                if angle == 0 { 2_286_000 } else { 3_048_000 }
+            );
+        }
+    }
+    let line = |points| Geometry::Polyline { points };
+    let (tip, upper, lower) = ([4_572_000, 0], [3_810_000, 381_000], [3_810_000, -381_000]);
+    let shared = [
+        // The inside end of the gate pin is at 2.286 mm.
+        line(vec![[2_286_000, 0], tip]),
+        line(vec![[4_572_000, 2_540_000], [4_572_000, 1_016_000]]),
+        line(vec![[4_572_000, 508_000], [4_572_000, -508_000]]),
+        line(vec![[4_572_000, -1_016_000], [4_572_000, -2_540_000]]),
+        line(vec![[6_350_000, 2_032_000], [4_572_000, 2_032_000]]),
+        line(vec![[6_350_000, -2_032_000], [4_572_000, -2_032_000]]),
+    ];
+    let arrows = [
+        line(vec![tip, upper, lower, tip]),
+        line(vec![upper, tip, lower]),
+    ];
+    check_gan_artwork(&bodies, &shared, &arrows);
+    Ok(())
+}
+
+#[test]
+fn gs66508b_keeps_the_kelvin_source_on_its_own_pad() -> Result<(), String> {
+    let description = "30A Id at Tc=25°C, 650V Vds, 63mOhm max Rds(on) at VGS=6V, Id=9A, \
+        Tj=25°C, bottom-side cooled enhancement-mode GaN transistor, GaNPX (4 pads), GS66508BTRXUMA1 discontinued (EOL)";
+    let bodies = gan_bodies("GS66508B", description, 4)?;
+    for body in &bodies {
+        for (pad, role, electrical, at, angle) in [
+            ("1", "D", "passive", [6_350_000, 6_350_000], 270),
+            ("2", "S", "passive", [6_350_000, -3_810_000], 90),
+            ("3", "G", "input", [0, 0], 0),
+            ("4", "SS", "passive", [0, -2_540_000], 0),
+        ] {
+            check(body, pad, role, electrical)?;
+            let pin = body.terminal(pad).ok_or("missing pad")?;
+            assert_eq!((pin.position_nm, pin.angle), (at, angle), "pad {pad}");
+            assert_eq!(pin.shape, "line");
+            assert_eq!(
+                pin.length_nm,
+                if angle == 0 { 2_540_000 } else { 3_048_000 }
+            );
+        }
+    }
+    let line = |points| Geometry::Polyline { points };
+    let tip = [4_572_000, 1_270_000];
+    let (upper, lower) = ([3_810_000, 1_651_000], [3_810_000, 889_000]);
+    let (bend, sense) = ([3_302_000, 0], [5_461_000, -2_540_000]);
+    let shared = [
+        // The original gate line started 0.127 mm past the pin.
+        line(vec![[2_540_000, 0], bend, [3_302_000, 1_270_000], tip]),
+        line(vec![[4_572_000, 3_937_000], [4_572_000, 2_667_000]]),
+        line(vec![[4_572_000, 1_905_000], [4_572_000, 635_000]]),
+        line(vec![[4_572_000, -127_000], [4_572_000, -1_397_000]]),
+        line(vec![[4_572_000, 3_302_000], [6_350_000, 3_302_000]]),
+        line(vec![[4_572_000, -762_000], [6_350_000, -762_000]]),
+        // The sense lead joins the source inside the symbol only.
+        line(vec![[2_540_000, -2_540_000], sense, [5_461_000, -762_000]]),
+    ];
+    let arrows = [
+        line(vec![tip, upper, lower, tip]),
+        line(vec![upper, tip, lower]),
+    ];
+    check_gan_artwork(&bodies, &shared, &arrows);
+    Ok(())
+}

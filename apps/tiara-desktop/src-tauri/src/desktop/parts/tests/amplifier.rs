@@ -17,6 +17,7 @@ mod receivers;
 mod supplement;
 mod texas;
 mod transconductance;
+mod wideband;
 
 use super::{Asset, Fixture, files, placement};
 use std::path::Path;
@@ -2234,6 +2235,9 @@ fn check_cern_unit_body(
 ) -> Result<(), String> {
     let body = library_symbol::embedded(part).ok_or(name)?;
     check_cern_pin_map(name, unit, body, leads)?;
+    if has_layout(wideband::CHANNELS, name) {
+        return wideband::check(name, unit, body);
+    }
     if has_layout(gain::CHANNELS, name) {
         return gain::check(name, unit, body);
     }
@@ -2256,6 +2260,15 @@ fn check_cern_unit_body(
     if has_layout(receivers::CHANNELS, name) {
         return receivers::check(name, unit, body);
     }
+    check_cern_input_order(name, unit, body, leads)
+}
+
+fn check_cern_input_order(
+    name: &str,
+    unit: usize,
+    body: &tiara_parts::drawing::Drawing,
+    leads: &[CernLead],
+) -> Result<(), String> {
     if unit == 3 && matches!(name, "ADCMP562BRQZ" | "ADCMP563BCPZ" | "ADCMP563BRQZ") {
         return Ok(());
     }
@@ -2346,6 +2359,10 @@ fn check_cern_shared_pads(name: &str, seen: &mut Vec<(String, Point)>, places: &
 
 fn cern_unit_bonds(model: &str, unit: usize) -> &'static [&'static [&'static str]] {
     match model {
+        "LMH6518SQ" => &[&["5", "8", "17"]],
+        "MAX9626" => &[&["10", "11", "13"]],
+        "THS3491IRGT" => &[&["10", "11"]],
+        "PHA-101+" => &[&["2", "4"]],
         "LT1497CS" if unit == 3 => &[&["1", "6", "8", "9", "16"]],
         "LT1970A" => &[&["1", "10", "11", "20", "21"]],
         "A225" => &[&["4", "2", "9"]],
@@ -2380,6 +2397,7 @@ fn cern_unit_bonds(model: &str, unit: usize) -> &'static [&'static [&'static str
 fn cern_single_layout(model: &str) -> bool {
     buffers::single_layout(model)
         || gain::single_layout(model)
+        || (has_layout(wideband::CHANNELS, model) && model != "THS3491IRGT")
         || has_layout(converters::CHANNELS, model)
         || matches!(model, "MCP629-E-ML" | "MCP659-E-ML")
         || (has_layout(line_stages::CHANNELS, model) && model != "TLV3604")
@@ -2450,6 +2468,7 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
         .chain(precision::CHANNELS)
         .chain(converters::CHANNELS)
         .chain(gain::CHANNELS)
+        .chain(wideband::CHANNELS)
         .chain(line_stages::CHANNELS)
     {
         for suffix in ["", " [alt]"] {

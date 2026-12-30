@@ -120,4 +120,8 @@ On 2026-12-30 TIARA updated 24 dual, power and programmable amplifier
 layouts and added four LM7372MR and OPA2211A layouts. Changes include
 DIN EN 60617 views, thermal connections, four NC contacts, alternate GPIO
 functions, control polarity, descriptions and datasheet references.
+On 2026-12-30 TIARA added DIN EN 60617 views for 19 wideband, high-speed
+and RF amplifier layouts. Corrections cover differential polarity, native
+clock and active-low styles, shared RF and DC ports, thermal connections,
+ground and output bonds, lifecycle information and manufacturer links.
 See ../README.md for the source revision and attribution.

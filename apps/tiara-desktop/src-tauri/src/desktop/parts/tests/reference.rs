@@ -400,7 +400,7 @@ fn iec_transistor_references_apply_only_to_reviewed_parts() -> Result<(), String
         assert_eq!(iec_prefix(symbol), Some(expected), "{name}");
         count += 1;
     }
-    assert_eq!(count, 84);
+    assert_eq!(count, 104);
     for name in [
         "IRF7451",
         "IXYN100N120C3H1",
@@ -409,6 +409,10 @@ fn iec_transistor_references_apply_only_to_reviewed_parts() -> Result<(), String
         "BCR185W",
         "MMUN2211L",
         "MDC3105LT1G",
+        "C3M0075120K_v",
+        "UJ4SC075006K4S_v",
+        "IPN80R4K5P7",
+        "BSS84",
         "SFH350",
     ] {
         let mut editor = crate::Editor::default();
@@ -422,8 +426,15 @@ fn iec_transistor_references_apply_only_to_reviewed_parts() -> Result<(), String
             );
         }
     }
-    // These signal pairs can serve as amplifiers, mirrors or switches.
-    for name in ["DMMT3904W", "DMMT3906W", "MMDT2227"] {
+    // General-purpose pairs and depletion FETs need circuit context.
+    for name in [
+        "DMMT3904W",
+        "DMMT3906W",
+        "MMDT2227",
+        "N-SIPMOS-D DM 1G 2D 3S 4D",
+        "N-SIPMOS-D DM 1G 2S 3D",
+        "CPC3981Z",
+    ] {
         let item = super::cern::find(&items, name)?;
         let Asset::Symbol(symbol) = &item.asset else {
             return Err(name.to_owned());

@@ -71,6 +71,12 @@ impl Document {
             match binding.model {
                 DigitalModel::Device(device) => {
                     digital::validate_for(class, &device)?;
+                    if class == digital::SN74190
+                        && !crate::symbol_library::native_fallback(class)
+                            .is_some_and(|symbol| symbol.pins == part.pins)
+                    {
+                        return Err("Unexpected SN74190 terminal layout.");
+                    }
                     part.native_digital = Some(Ok(Arc::new(device)));
                 }
                 DigitalModel::Unavailable if digital::known_class(class) => {

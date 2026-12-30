@@ -13,6 +13,7 @@ pub use tiara_circuit::pulse_level::PulseLevel;
 
 mod hdl_debug;
 mod schematic;
+mod sn74190;
 mod stimulus;
 mod storage;
 pub use hdl_debug::DebugTrace;
@@ -22,6 +23,7 @@ pub use schematic::{
     Bus, Lane, TimingResult, analyze, analyze_debug, analyze_with_inputs, picoseconds,
     step_sequence, step_sequence_with_mode,
 };
+use sn74190::Counter;
 use stimulus::Driver;
 use storage::{Memory, Register};
 
@@ -62,6 +64,7 @@ type Events = BTreeMap<u64, BTreeMap<Output, PulseLevel>>;
 
 struct Circuit<'a> {
     registers: &'a [Register],
+    counters: &'a [Counter],
     ordered: Vec<&'a TimedGate>,
     // The topologically sorted prefix feeds the remaining stateful
     // gates and their downstream logic, never the other way round.
@@ -73,6 +76,7 @@ impl<'a> Circuit<'a> {
     fn drivers(
         gates: &'a [TimedGate],
         registers: &[Register],
+        counters: &[Counter],
         sources: &[Driver],
     ) -> Result<(BTreeSet<u32>, BTreeMap<u32, &'a TimedGate>), String> {
         let mut driven = BTreeSet::new();
@@ -88,6 +92,11 @@ impl<'a> Circuit<'a> {
         for net in registers
             .iter()
             .flat_map(|part| part.outputs.into_iter().flatten())
+            .chain(
+                counters
+                    .iter()
+                    .flat_map(|part| part.outputs.into_iter().flatten()),
+            )
         {
             if !driven.insert(net) {
                 return Err(format!("N{net} has conflicting storage drivers"));
@@ -113,6 +122,13 @@ impl<'a> Circuit<'a> {
             }
             if pending.insert(*output, gate).is_some() {
                 return Err(format!("N{output} has multiple gate outputs"));
+            }
+        }
+        for part in counters {
+            for (name, net) in part.terminals() {
+                if !driven.contains(&net) && !pending.contains_key(&net) {
+                    return Err(format!("N{net} is a floating {name} input to SN74190"));
+                }
             }
         }
         for part in registers {
@@ -161,12 +177,13 @@ impl<'a> Circuit<'a> {
     fn connect(
         gates: &'a [TimedGate],
         registers: &'a [Register],
+        counters: &'a [Counter],
         sources: &[Driver],
     ) -> Result<Self, String> {
-        if gates.is_empty() && registers.is_empty() && sources.is_empty() {
+        if gates.is_empty() && registers.is_empty() && counters.is_empty() && sources.is_empty() {
             return Err(Error::NothingDigital.to_string());
         }
-        let (driven, mut pending) = Self::drivers(gates, registers, sources)?;
+        let (driven, mut pending) = Self::drivers(gates, registers, counters, sources)?;
         let mut waiting = BTreeMap::<u32, Vec<u32>>::new();
         let mut ready = BTreeSet::new();
         for (&output, gate) in &pending {
@@ -233,6 +250,7 @@ impl<'a> Circuit<'a> {
         }
         Ok(Self {
             registers,
+            counters,
             ordered,
             feedback_start,
             consumers,
@@ -281,6 +299,7 @@ fn gate_level(logic: Logic, inputs: impl Iterator<Item = PulseLevel>) -> PulseLe
 struct Schedule<'a> {
     debug: Option<&'a mut Recorder>,
     memory: Vec<Memory>,
+    counters: Vec<sn74190::State>,
     events: Events,
     // At most one delayed transition per gate and one event per source.
     pending: BTreeMap<u32, Transition>,
@@ -558,12 +577,13 @@ fn run_drivers(
     end_ps: u64,
     after: Option<u64>,
 ) -> Result<(Waveforms, Option<u64>), String> {
-    run_network(gates, &[], drivers, end_ps, after, None)
+    run_network(gates, &[], &[], drivers, end_ps, after, None)
 }
 
 fn run_network(
     gates: &[TimedGate],
     registers: &[Register],
+    counters: &[Counter],
     drivers: Vec<Driver>,
     end_ps: u64,
     after: Option<u64>,
@@ -572,10 +592,11 @@ fn run_network(
     if end_ps == 0 {
         return Err("Digital end time must be positive".into());
     }
-    let circuit = Circuit::connect(gates, registers, &drivers)?;
+    let circuit = Circuit::connect(gates, registers, counters, &drivers)?;
     let mut schedule = Schedule {
         debug,
         memory: vec![Memory::UNKNOWN; registers.len()],
+        counters: vec![sn74190::State::START; counters.len()],
         record_after: after.unwrap_or_default(),
         ..Schedule::default()
     };
@@ -597,6 +618,12 @@ fn run_network(
                 schedule.state.insert(net, initial);
             }
         }
+    }
+    for net in counters
+        .iter()
+        .flat_map(|part| part.outputs.into_iter().flatten())
+    {
+        schedule.state.insert(net, X);
     }
     if let Some(debug) = &mut schedule.debug {
         debug.start(&circuit, &schedule.state)?;

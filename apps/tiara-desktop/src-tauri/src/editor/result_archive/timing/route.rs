@@ -6,7 +6,7 @@ use tiara_circuit::{
     schematic_document::Document,
     schematic_file::{MACRO_RECORD_TAG, digital},
     spice_netlist::is_reference,
-    stock_components::{MACRO_PIN_TAG, TEST_POINT_TAG},
+    stock_components::{MACRO_PIN_TAG, TEST_POINT_TAG, VOLTMETER_TAG},
 };
 
 #[derive(Debug, PartialEq, Eq)]
@@ -54,6 +54,12 @@ fn route(document: &Document, native: bool, legacy: bool) -> Result<Route, Strin
             }
             if tag == 0x0205 || matches!(devices.get(&part.id), Some(digital::Device::BusOutput)) {
                 output |= path.is_empty();
+                continue;
+            }
+            if tag == VOLTMETER_TAG {
+                // As with indicator-only sheets, the timing engine validates
+                // the wiring after setup, including the negative reference.
+                indicator |= path.is_empty();
                 continue;
             }
             if matches!(tag, digital::LOGIC_INDICATOR | digital::LOGIC_INDICATOR_2) {
@@ -151,6 +157,73 @@ mod tests {
         assert!(result.repeat_timing && result.result.is_some());
         assert_ne!(editor.open_timing(true)?, general);
         assert_eq!(editor.analysis_status().pages.len(), 1);
+        Ok(())
+    }
+
+    #[test]
+    fn timing_route_accepts_a_native_voltmeter_as_the_only_probe() -> Result<(), String> {
+        use tiara_circuit::{
+            schematic_document::Point, schematic_file::place_stock, symbol_library::SymbolLibrary,
+        };
+        let mut editor = fixture("digital/sn74190-bus.tsc")?;
+        let document = editor.sheet.document();
+        let probes = document
+            .parts()
+            .iter()
+            .filter(|p| {
+                matches!(
+                    document.native_component_class(p.id),
+                    Some(0x0205 | digital::BUS_OUTPUT)
+                )
+            })
+            .map(|p| p.id)
+            .collect::<Vec<_>>();
+        assert_eq!(probes.len(), 3);
+        // Remove the bus and its taps with the display. An orphan bus
+        // correctly prevents the solver from running.
+        let wiring = document
+            .wires()
+            .iter()
+            .filter(|w| w.from.x >= 35 && w.to.x >= 35)
+            .map(|w| w.id)
+            .collect::<Vec<_>>();
+        for id in probes.into_iter().chain(wiring) {
+            editor.sheet.select(id, true);
+        }
+        editor.sheet.delete_selection();
+        let mut symbols = SymbolLibrary::at(None);
+        for (kind, y) in [("Voltmeter", 10), ("GND", 15)] {
+            place_stock(&mut editor.sheet, &mut symbols, kind, Point::new(35, y), "")
+                .map_err(|e| e.to_string())?;
+        }
+        assert_eq!(route(editor.sheet.document(), true, false)?, Route::Tiara);
+        editor.open_timing(false)?;
+        editor
+            .prepare_digital_timing(&ComponentLibrary::at(None), "1.8u", true)?
+            .execute()?;
+        Ok(())
+    }
+
+    #[test]
+    fn timing_route_accepts_a_decoded_sn74190_without_an_installed_library() -> Result<(), String> {
+        let editor = fixture("digital/sn74190-bus.tsc")?;
+        let document = editor.sheet.document();
+        let devices = digital::devices(document)?;
+        let (&id, _) = devices
+            .iter()
+            .find(|(_, model)| matches!(model, digital::Device::Sn74190))
+            .ok_or("Missing SN74190 timing model")?;
+        assert_eq!(document.native_component_class(id), Some(digital::SN74190));
+        let snapshot = editor.snapshot();
+        let symbol = snapshot
+            .symbols
+            .iter()
+            .find(|symbol| symbol.id == id.number())
+            .ok_or("Missing counter symbol")?;
+        assert!(symbol.available);
+        assert_eq!(symbol.name, "SN74190 up/down decade counter");
+        assert_eq!(route(document, true, false)?, Route::General);
+        assert_eq!(route(document, true, true)?, Route::Legacy);
         Ok(())
     }
 

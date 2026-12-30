@@ -136,6 +136,66 @@ impl Client {
 }
 
 #[test]
+fn digital_archive_ipc_sn74190_publishes_count_and_carry_in_both_modes() -> Checked<()> {
+    let workspace = crate::Workspace::digital_archive_fixture("sn74190-bus.tsc")?;
+    let client = Client::new(workspace)?;
+    for ideal in [true, false] {
+        let setup = client.invoke("open_digital_timing", json!({}))?;
+        let status = client.invoke(
+            "run_digital_timing",
+            json!({"endTime": "1800n", "ideal": ideal, "owner": setup["owner"]}),
+        )?;
+        let lanes = status["result"]["archive"]["plots"][0]["digital"]
+            .as_array()
+            .ok_or("Missing counter waveforms")?;
+        let lane = |name: &str| {
+            lanes
+                .iter()
+                .find(|lane| lane["name"] == name)
+                .ok_or_else(|| format!("Missing counter output {name}"))
+        };
+        let word = lane("Q")?;
+        assert_eq!(word["members"], json!(["Q3", "Q2", "Q1", "Q0"]));
+        let terminal = lane("MAX/MIN")?;
+        let carry = lane("/RCO")?;
+        // Let signals settle before sampling. The disabled clock at 600 ns
+        // holds 9. Direction changes at 975 ns, making 0 the terminal count.
+        for (ns, count, limit, ripple) in [
+            (70, "0000", "0", "1"),
+            (170, "1000", "0", "1"),
+            (370, "1001", "1", "1"),
+            (520, "1001", "1", "1"),
+            (670, "1001", "1", "1"),
+            (820, "1001", "1", "0"),
+            (970, "0000", "0", "1"),
+            (1120, "0000", "1", "0"),
+            (1270, "1001", "0", "1"),
+            (1570, "1000", "0", "1"),
+        ] {
+            for (output, expected) in [(word, count), (terminal, limit), (carry, ripple)] {
+                let event = output["events"]
+                    .as_array()
+                    .ok_or("Missing counter events")?
+                    .iter()
+                    .rev()
+                    .find(|e| {
+                        e["time"]
+                            .as_f64()
+                            .is_some_and(|t| t <= f64::from(ns) * 1e-9)
+                    })
+                    .ok_or("Missing counter sample")?;
+                assert_eq!(
+                    event["value"], expected,
+                    "{} at {ns} ns, ideal={ideal}",
+                    output["name"]
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn digital_archive_ipc_bus_output_follows_declaration_order() -> Checked<()> {
     let client = Client::new(crate::Workspace::digital_archive_fixture("bus-output.tsc")?)?;
     let setup = client.invoke("open_digital_timing", json!({}))?;

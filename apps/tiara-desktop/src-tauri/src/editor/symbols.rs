@@ -364,6 +364,7 @@ fn native_name(class: u16) -> Option<&'static str> {
         digital::DIGITAL_SUPPLY => return Some("Digital voltage supply"),
         digital::LOGIC_INDICATOR | digital::LOGIC_INDICATOR_2 => return Some("Logic indicator"),
         digital::BUS_OUTPUT => return Some("Bus output"),
+        digital::SN74190 => return Some("SN74190 up/down decade counter"),
         _ => {}
     }
     if class == tiara_circuit::symbol_library::LATCH_TAG {

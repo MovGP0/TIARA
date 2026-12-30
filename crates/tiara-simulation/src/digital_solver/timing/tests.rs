@@ -579,7 +579,7 @@ fn storage_run(parts: &[super::Register], signals: &[Signal]) -> Result<super::W
         .cloned()
         .map(|s| Driver::new(s, 0, None))
         .collect::<Result<Vec<_>, _>>()?;
-    super::run_network(&[], parts, drivers, 1_000_000, None, None).map(|(waves, _)| waves)
+    super::run_network(&[], parts, &[], drivers, 1_000_000, None, None).map(|(waves, _)| waves)
 }
 
 #[test]

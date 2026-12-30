@@ -298,6 +298,9 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
         )
     });
     static MACRO_PIN: LazyLock<SymbolDrawing> = LazyLock::new(macro_pin);
+    // A native jumper can sit directly on MAX/MIN or RCO without a wire.
+    static TERMINAL: LazyLock<SymbolDrawing> =
+        LazyLock::new(|| drawing("J", vec![circle(0, 0, 3)], &[("1", 0, 0, Facing::Left)]));
     static TAP: LazyLock<SymbolDrawing> = LazyLock::new(voltage_tap);
     static SPEAKER: LazyLock<SymbolDrawing> = LazyLock::new(speaker);
     if let Some(symbol) = arithmetic(tag).or_else(|| digital(tag)) {
@@ -313,6 +316,7 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
         "IS" => &CURRENT,
         "GND" => &GROUND,
         "Output" => &OUTPUT,
+        "Terminal" => &TERMINAL,
         "MacroPin" => &MACRO_PIN,
         "Voltmeter" => &METER,
         "Speaker" => &SPEAKER,
@@ -384,8 +388,98 @@ static PULSE: LazyLock<SymbolDrawing> = LazyLock::new(|| {
     )
 });
 
+// Two-terminal sources drive pin 2 at the origin. Pin 1 meets the return
+// five squares below, independently of the caption and signal polarity.
+fn digital_source(clock: bool) -> SymbolDrawing {
+    let waveform = if clock {
+        path(&[
+            (-8, 24),
+            (-6, 24),
+            (-6, 16),
+            (-1, 16),
+            (-1, 24),
+            (4, 24),
+            (4, 16),
+            (8, 16),
+        ])
+    } else {
+        path(&[(-8, 24), (-4, 24), (-4, 16), (4, 16), (4, 24), (8, 24)])
+    };
+    drawing(
+        if clock { "CLK" } else { "PSG" },
+        vec![
+            line(0, 0, 0, 8),
+            circle(0, 20, 12),
+            waveform,
+            line(0, 32, 0, 40),
+        ],
+        &[("1", 0, 40, Facing::Down), ("2", 0, 0, Facing::Up)],
+    )
+}
+
+// Original TIARA drawing. Package numbers are electrical identities, not
+// the order of the pins on the drawing. The TTL supplies are implicit.
+fn decade_counter() -> SymbolDrawing {
+    use crate::ddb_graphics::Text;
+    let mut figures = vec![
+        path(&[(0, 0), (80, 0), (80, 144), (0, 144), (0, 0)]),
+        path(&[(0, 43), (6, 48), (0, 53)]),
+        Figure::Text(Text::owned("74190".into(), Place { x: 41, y: 121 })),
+    ];
+    let mut pins = Vec::new();
+    for (number, name, y) in [
+        ("4", "CTEN", 16),
+        ("5", "D/U", 32),
+        ("14", "CLK", 48),
+        ("11", "LOAD", 64),
+        ("15", "A", 80),
+        ("1", "B", 96),
+        ("10", "C", 112),
+        ("9", "D", 128),
+    ] {
+        if matches!(number, "4" | "11") {
+            figures.extend([line(-8, y, -6, y), circle(-3, y, 3)]);
+        } else {
+            figures.push(line(-8, y, 0, y));
+        }
+        figures.push(Figure::Text(Text::owned(
+            name.into(),
+            Place { x: 10, y: y - 5 },
+        )));
+        pins.push((number, -8, y, Facing::Left));
+    }
+    for (number, name, y) in [
+        ("12", "MAX/MIN", 16),
+        ("13", "RCO", 32),
+        ("3", "QA", 48),
+        ("2", "QB", 64),
+        ("6", "QC", 80),
+        ("7", "QD", 96),
+    ] {
+        if number == "13" {
+            figures.extend([circle(83, y, 3), line(86, y, 88, y)]);
+        } else {
+            figures.push(line(80, y, 88, y));
+        }
+        let x = match number {
+            "12" => 39,
+            "13" => 56,
+            _ => 61,
+        };
+        figures.push(Figure::Text(Text::owned(
+            name.into(),
+            Place { x, y: y - 5 },
+        )));
+        pins.push((number, 88, y, Facing::Right));
+    }
+    drawing("U", figures, &pins)
+}
+
 fn digital(tag: u16) -> Option<&'static SymbolDrawing> {
     use crate::schematic_file::digital;
+    static COUNTER: LazyLock<SymbolDrawing> = LazyLock::new(decade_counter);
+    static PULSE_PAIR: LazyLock<SymbolDrawing> = LazyLock::new(|| digital_source(false));
+    static CLOCK_PAIR: LazyLock<SymbolDrawing> = LazyLock::new(|| digital_source(true));
     static INVERTER: LazyLock<SymbolDrawing> = LazyLock::new(|| {
         drawing(
             "U",
@@ -455,6 +549,9 @@ fn digital(tag: u16) -> Option<&'static SymbolDrawing> {
         digital::XOR => &XOR,
         digital::FPGA_PIN => &BOARD_PIN,
         digital::BUS_OUTPUT => &BUS_OUTPUT,
+        digital::SN74190 => &COUNTER,
+        digital::PULSE => &PULSE_PAIR,
+        digital::CLOCK => &CLOCK_PAIR,
         digital::SINGLE_PULSE => &PULSE,
         digital::DIGITAL_LOW => &LOW,
         digital::HIGH_LOW_SWITCH => &SWITCH,

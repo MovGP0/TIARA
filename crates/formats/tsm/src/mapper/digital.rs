@@ -15,6 +15,7 @@ use tiara_circuit::{
 const fn introduced(class: u16) -> u32 {
     use tiara_circuit::symbol_library::{D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG, LATCH_TAG};
     match class {
+        tiara_circuit::schematic_file::digital::SN74190 => 56,
         tiara_circuit::schematic_file::digital::BUS_OUTPUT => 55,
         tiara_circuit::schematic_file::digital::FPGA_PIN => 35,
         tiara_circuit::schematic_file::digital::DIGITAL_LOW => 34,
@@ -43,6 +44,7 @@ pub(super) fn version(records: &[DigitalRecord]) -> u32 {
     records
         .iter()
         .map(|record| match &record.model {
+            Model::Sn74190 => 56,
             Model::BusOutput => 55,
             Model::LogicIndicatorDisplay { .. } => 37,
             Model::Pulse { rows, .. } if coincident_rows(rows) => 23,
@@ -130,7 +132,7 @@ pub(super) fn restore(
             return Err(Error::NotAMacro);
         }
     }
-    if version < 44 {
+    if version < 56 {
         upgrade_scope(&document, &mut Vec::new(), version, &mut bindings);
     }
     document
@@ -149,6 +151,7 @@ fn source_reference(name: Option<&str>) -> Result<Option<SourceReference>, Error
 
 fn decode(record: &Model) -> Result<DigitalModel, Error> {
     Ok(DigitalModel::Device(match record {
+        Model::Sn74190 => Device::Sn74190,
         Model::BusOutput => Device::BusOutput,
         Model::FpgaPin {
             package,
@@ -289,6 +292,7 @@ fn encode(model: DigitalModel) -> Result<Model, Error> {
         DigitalModel::Device(Device::DigitalSupply { volts }) => Model::DigitalSupply { volts },
         DigitalModel::Device(Device::LogicIndicator) => Model::LogicIndicator,
         DigitalModel::Device(Device::BusOutput) => Model::BusOutput,
+        DigitalModel::Device(Device::Sn74190) => Model::Sn74190,
         DigitalModel::Device(Device::LogicIndicatorDisplay { option, display }) => {
             Model::LogicIndicatorDisplay { option, display }
         }

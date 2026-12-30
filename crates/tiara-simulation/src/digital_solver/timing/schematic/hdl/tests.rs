@@ -106,6 +106,7 @@ fn hdl_debug_two_shift_instances_sample_old_bits_and_keep_independent_state()
         let (waves, _) = run_network(
             &network.gates,
             &network.registers,
+            &network.counters,
             network.sources,
             30,
             None,

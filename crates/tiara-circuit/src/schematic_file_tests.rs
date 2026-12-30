@@ -974,7 +974,8 @@ fn native_fallback_uses_class_identity_even_when_all_labels_say_resistor() {
     let source = circuit(&colliding_class_records(), false);
     let mut symbols = crate::symbol_library::SymbolLibrary::at(None);
     let document = super::decode_with_symbols(&source, Some(&mut symbols)).unwrap();
-    assert!(document.parts()[0].pins.is_empty());
+    let terminal = &document.parts()[0];
+    assert_eq!(terminal.pin_places(), [("1", terminal.at)]);
     let pins = &document.parts()[1].pins;
     assert_eq!(pins.len(), 2);
     assert_eq!(pins[0].offset, Point::new(0, 0));

@@ -37,6 +37,59 @@ fn bus_output_keeps_its_group_and_requires_a_bus_aware_reader() -> TestResult {
 }
 
 #[test]
+fn sn74190_round_trip_preserves_terminal_identity_and_model_version() -> TestResult {
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/sn74190-bus.tsc");
+    let circuit = schematic_file::read(&path)?;
+    let index = circuit
+        .parts()
+        .iter()
+        .position(|p| p.label == "U1")
+        .unwrap();
+    let part = &circuit.parts()[index];
+    let bytes = export(circuit.clone())?;
+    let reopened = Tsm.import(&bytes)?.circuit;
+    assert_eq!(
+        digital::devices(&reopened)?[&part.id],
+        digital::Device::Sn74190
+    );
+    assert_eq!(reopened.parts()[index].pins, part.pins);
+    assert_eq!(
+        reopened.parts()[index].native_package(),
+        part.native_package()
+    );
+    let mut record: Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(record["version"], 56);
+    let device = record["digitalModels"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|model| model["class"] == digital::SN74190)
+        .unwrap();
+    assert_eq!(
+        record["digitalModels"][device]["model"],
+        json!({"type":"sn74190"})
+    );
+    record["version"] = 55.into();
+    assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    // Older writers kept the package and class, without this device model.
+    // Recover the sheet without granting a working counter to an old class.
+    let mut legacy = record.clone();
+    legacy["digitalModels"]
+        .as_array_mut()
+        .unwrap()
+        .remove(device);
+    let old = Tsm.import(&serde_json::to_vec(&legacy)?)?;
+    assert!(digital::devices(&old.circuit).is_err());
+    record["version"] = 56.into();
+    record["digitalModels"][device]["model"] = json!({"type":"busOutput"});
+    assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    record["digitalModels"][device]["model"] = json!({"type":"sn74190"});
+    record["circuit"]["parts"][index]["pins"][0]["name"] = "16".into();
+    assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    Ok(())
+}
+
+#[test]
 fn nested_half_adders_preserve_gate_models_and_pulse_rows() -> TestResult {
     for name in ["digital/adder.tsc", "digital/adder-wide.tsc"] {
         let circuit = schematic_file::read(&Path::new(env!("TIARA_TEST_FIXTURES")).join(name))?;

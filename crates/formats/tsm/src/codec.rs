@@ -68,6 +68,8 @@ pub struct DigitalRecord {
     deny_unknown_fields
 )]
 pub enum Model {
+    /// Version 56 distinguishes the TTL decade counter from other storage.
+    Sn74190,
     /// Version 55 preserves a native bus output's all-members mode.
     BusOutput,
     /// Version 25 keeps the switch state and both output voltages.

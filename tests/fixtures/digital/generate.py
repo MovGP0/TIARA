@@ -225,6 +225,13 @@ def adder(name, version, tech="", *, fixed_low=False):
     c.save(name)
 
 
+def q_display(version, at):
+    # Display mode 0, empty member filter, enabled. Each field has a state byte.
+    props = b"\0\0" + short("") + b"\0\0"
+    return component(0x287, version, at, "Q", props, 1, "T_BUS_OUTPUT_FOR_TESTING",
+                     0, False, "NOPCB (IO)", 1, (), property_state=0)
+
+
 def bus_output():
     # Walk a high bit from Q0 to Q3, then show all four levels simultaneously.
     # The display reads Q3..Q0. Neither record order nor height orders the bits.
@@ -236,11 +243,8 @@ def bus_output():
                  if i == 0 or level != levels[i - 1]]
         c.pulse(f"Q{bit}", edges, label=f"Drive{bit}", at=(10, 10 + 4 * row), reference="")
 
-    # Display mode 0, empty member filter, enabled. Each field has a state byte.
     display = (40, 30)
-    props = b"\0\0" + short("") + b"\0\0"
-    c.records.append(component(0x287, c.version, display, "Q", props, 1, "T_BUS_OUTPUT_FOR_TESTING",
-                               0, False, "NOPCB (IO)", 1, (), property_state=0))
+    c.records.append(q_display(c.version, display))
     # Explicit native wires replace the generator's automatic one-pin stubs.
     # Records 6, 7..10 and 11 are the bus, four independent nets and the tap.
     c.records.append(wire((30, 6), (30, 34), name="Q[0-3]", bus=True, version=0x16))
@@ -249,6 +253,48 @@ def bus_output():
     c.nets.clear()
     c.records.append(wire(display, (30, 30), version=0x16))
     c.save("bus-output")
+
+
+def sn74190_bus():
+    # Times in ns. Preset 8 off-clock. Rising edges at multiples of 300
+    # produce 9, hold 9 while disabled, wrap to 0, then count down to 9, 8.
+    c = Circuit(0x42)
+    schedules = [
+        ("/CTEN", [(0, 0), (375, 1), (675, 0)]),
+        ("D/U", [(0, 0), (975, 1)]),
+        ("CLK", [(0, 0)] + [(300 + 150 * i, 1 - i % 2) for i in range(10)]),
+        ("/LOAD", [(0, 1), (100, 0), (200, 1)]),
+        ("A", [(0, 0)]),
+        ("B", [(0, 0)]),
+        ("C", [(0, 0)]),
+        ("D", [(0, 1)]),
+    ]
+    x, y = 24, 8
+    for row, (name, edges) in enumerate(schedules):
+        pin_y = y + 2 + 2 * row
+        # Stagger the pulse drawings, which are taller than the pin pitch.
+        c.pulse(name, [(ns * 1e-9, level) for ns, level in edges],
+                at=(8 + 8 * (row % 2), pin_y), reference="")
+        c.nets[name].append((x - 1, pin_y))
+
+    # Keep the counter out of pins.json to exercise native pin resolution.
+    props = short("SN74190") + short("TTL") + bytes(7) + pack("<BxxBxxB", 1, 1, 2)
+    for count in (8, 6):
+        props += bytes([count]) + pack("<I", 4) * count
+    c.records.append(component(0x32D9, c.version, (x, y), "U1", props, 14,
+                               "testU1", 0, False, "DIP16 (74190)", 1, ()))
+    for name, offset in (("MAX/MIN", 2), ("/RCO", 4)):
+        c.probe(name, at=(44, y + offset))
+        c.nets[name].append((x + 11, y + offset))
+
+    display = (54, 24)
+    c.records.append(q_display(c.version, display))
+    c.records.append(wire((44, 13), (44, 26), name="Q[0-3]", bus=True, version=0x16))
+    for bit in range(4):
+        pin_y = y + 6 + 2 * bit
+        c.records.append(wire((x + 11, pin_y), (44, pin_y), name=f"Q{bit}", version=0x16))
+    c.records.append(wire(display, (44, 24), version=0x16))
+    c.save("sn74190-bus")
 
 
 def native_half_adder(revised=False):
@@ -650,6 +696,7 @@ if __name__ == "__main__":
     adder("adder-low", 0x44, fixed_low=True)
     adder("adder-hc", 0x42, "HC")
     bus_output()
+    sn74190_bus()
     native_half_adder()
     native_half_adder(True)
     switches()

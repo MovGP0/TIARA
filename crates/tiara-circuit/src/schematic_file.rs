@@ -901,6 +901,16 @@ fn embedded_body(
     Ok(Some(inner))
 }
 
+const fn has_native_properties(tag: u16) -> bool {
+    passives::is_passive(tag)
+        || tag == potentiometer::TAG
+        || sources::is_source(tag)
+        || tag == speaker::TAG
+        || tag == multiplier::TAG
+        || tag == adder::TAG
+        || initial_condition::is_single_node_voltage(tag)
+}
+
 fn load_component_record(
     sheet: &mut Sheet,
     record: &NativeRecord,
@@ -922,14 +932,7 @@ fn load_component_record(
     let body = component
         .body_offset
         .and_then(|offset| record.data.get(offset..));
-    let properties = if passives::is_passive(record.tag)
-        || record.tag == potentiometer::TAG
-        || sources::is_source(record.tag)
-        || record.tag == speaker::TAG
-        || record.tag == multiplier::TAG
-        || record.tag == adder::TAG
-        || initial_condition::is_single_node_voltage(record.tag)
-    {
+    let properties = if has_native_properties(record.tag) {
         let body = body.ok_or(Error::UnsupportedComponentHeader(
             record.tag,
             record.version,
@@ -960,9 +963,12 @@ fn load_component_record(
         .as_deref_mut()
         .and_then(|library| library.native_drawing(record.tag))
         .or_else(|| {
-            matches!(record.tag, MACRO_PIN_TAG | digital::BUS_OUTPUT)
-                .then(|| crate::symbol_library::native_fallback(record.tag).cloned())
-                .flatten()
+            matches!(
+                record.tag,
+                MACRO_PIN_TAG | digital::BUS_OUTPUT | digital::SN74190
+            )
+            .then(|| crate::symbol_library::native_fallback(record.tag).cloned())
+            .flatten()
         })
         .map_or_else(Vec::new, |drawing| drawing.pins);
     let verified = native_point_on_grid(&record.data, 0)
@@ -1122,6 +1128,7 @@ fn has_component_body_pose(tag: u16, version: u16, body: &[u8]) -> bool {
     if digital::has_gate_header(tag, version)
         || digital::has_single_terminal_header(tag, version)
         || digital::has_two_pin_source_header(tag, version)
+        || (tag == digital::SN74190 && matches!(version, 0x42 | 0x44))
     {
         return properties::scalar_offset(version, body).is_some();
     }
@@ -1203,6 +1210,9 @@ fn component_kind(tag: u16, label: &str) -> String {
     }
     if tag == crate::symbol_library::LATCH_TAG {
         return "DLatch".into();
+    }
+    if tag == digital::SN74190 {
+        return "SN74190".into();
     }
     if tag == crate::symbol_library::JK_FLIP_FLOP_TAG {
         return "JKFlipFlop".into();

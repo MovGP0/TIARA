@@ -321,10 +321,11 @@ impl Schedule<'_> {
         now: u64,
         end: u64,
     ) -> Result<(), String> {
-        if circuit.registers.is_empty() {
+        let count = circuit.registers.len() + circuit.counters.len();
+        if count == 0 {
             return Ok(());
         }
-        for _ in 0..=2 * circuit.registers.len() {
+        for _ in 0..=2 * count {
             // Every stage observes the same snapshot, including on an
             // ideal shift register. Only publish outputs after sampling.
             for (part, memory) in circuit.registers.iter().zip(&mut self.memory) {
@@ -346,7 +347,8 @@ impl Schedule<'_> {
                     memory.sample(part, &self.state, now);
                 }
             }
-            let mut changed = false;
+            self.sample_counters(circuit, now);
+            let mut changed = self.drive_counters(circuit, now, end);
             for (index, part) in circuit.registers.iter().enumerate() {
                 let delay = if now == 0 {
                     Delay::default()

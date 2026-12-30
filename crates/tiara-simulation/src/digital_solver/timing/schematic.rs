@@ -7,7 +7,7 @@ use tiara_circuit::schematic_file::digital::{self, Device, GateModel};
 use tiara_circuit::spice_netlist::is_reference;
 
 use super::{
-    Delay, Driver, Signal, TimedGate, Transition, Waveforms, Wired, run_network,
+    Counter, Delay, Driver, Signal, TimedGate, Transition, Waveforms, Wired, run_network,
     storage::{
         HC112_DELAY, Inputs, LATCH_DATA, LATCH_ENABLE, LS112_DELAY, Register, TTL76_DELAY, Trigger,
         propagation,
@@ -277,6 +277,31 @@ impl Connections {
         })
     }
 
+    fn counter(&self, part: &Part, ideal: bool) -> Result<Counter, String> {
+        // Package numbers are stable across drawing order and rotation.
+        let mut pins = part
+            .pins
+            .iter()
+            .map(|pin| pin.name.as_str())
+            .collect::<BTreeSet<_>>();
+        let input = |name| self.net(part, name);
+        let output = |name: &str| self.pins.get(&(part.id, name.to_owned())).copied();
+        let inputs = ["4", "5", "14", "11", "15", "1", "10", "9"];
+        let outputs = ["3", "2", "6", "7", "12", "13"];
+        if part.pins.len() != 14 || !inputs.iter().chain(&outputs).all(|name| pins.remove(*name)) {
+            return Err(format!(
+                "{} has missing or ambiguous SN74190 terminals",
+                title(part)
+            ));
+        }
+        let [en, dir, clk, load, a, b, c, d] = inputs.map(input);
+        Ok(Counter {
+            inputs: [en?, dir?, clk?, load?, a?, b?, c?, d?],
+            outputs: outputs.map(output),
+            ideal,
+        })
+    }
+
     fn digital_pin(&self, part: &Part, terminal: &str) -> Result<u32, String> {
         if !matches!(part.pins.as_slice(), [pin] if pin.name == terminal) {
             return Err(format!(
@@ -543,6 +568,16 @@ fn passive(
         probes.push(probe(part, connections.single(part)?));
         return Ok(true);
     }
+    // Digital timing can display a logic level relative to ground, but
+    // cannot interpret a differential voltage or simulate analog loading.
+    if !has_device && class == Some(tiara_circuit::stock_components::VOLTMETER_TAG) {
+        let reference = connections.net(part, "-")?;
+        if part.pins.len() != 2 || !connections.grounds.contains(&reference) {
+            return Err(format!("{} needs a ground reference at pin -", title(part)));
+        }
+        probes.push(probe(part, connections.net(part, "+")?));
+        return Ok(true);
+    }
     // Unknown native components may have a gate's name as their caption.
     // Never let a label or the ideal-gate fallback hide a mixed-signal part.
     if !has_device && let Some(tag) = class {
@@ -614,6 +649,7 @@ fn bus_output_orders_bits_and_preserves_four_levels_without_installed_symbols() 
 struct Network {
     gates: Vec<TimedGate>,
     registers: Vec<Register>,
+    counters: Vec<Counter>,
     sources: Vec<Driver>,
     inputs: BTreeMap<u32, String>,
     shared: BTreeSet<u32>,
@@ -712,6 +748,10 @@ impl Network {
         let connections = &scope.connections;
         let class = document.native_component_class(part.id);
         let (gate, delay) = match device {
+            Some(Device::Sn74190) => {
+                self.counters.push(connections.counter(part, ideal)?);
+                return Ok(());
+            }
             Some(Device::BusOutput) => return self.add_bus(scope, part),
             // FUN_015232c0 routes registry codes 1120 and 1121 alike
             // to a passive observation of pin 1, independent of the option.
@@ -846,6 +886,7 @@ fn run(
     let Network {
         gates,
         registers,
+        counters,
         sources,
         mut inputs,
         shared,
@@ -858,6 +899,7 @@ fn run(
     // Ground references alone do not form a timing experiment.
     if gates.is_empty()
         && registers.is_empty()
+        && counters.is_empty()
         && (probes.is_empty() || sources.len() == grounds.len())
     {
         return Err(super::Error::NothingDigital.to_string());
@@ -865,6 +907,7 @@ fn run(
     let (nets, next_ps) = run_network(
         &gates,
         &registers,
+        &counters,
         sources,
         end_ps,
         after,
@@ -875,7 +918,7 @@ fn run(
             return Err(format!("{label} has no independent driver on N{net}"));
         }
     }
-    let lanes = output_lanes(probes, &gates, &registers, &nets, &outputs)?;
+    let lanes = output_lanes(probes, &gates, &registers, &counters, &nets, &outputs)?;
     Ok(TimingResult {
         end_ps,
         nets,
@@ -890,6 +933,7 @@ fn output_lanes(
     mut probes: Vec<(u32, Lane)>,
     gates: &[TimedGate],
     registers: &[Register],
+    counters: &[Counter],
     nets: &Waveforms,
     outputs: &hdl::Outputs,
 ) -> Result<Vec<Lane>, String> {
@@ -901,6 +945,11 @@ fn output_lanes(
             .iter()
             .map(|gate| gate.wired.output)
             .chain(pins)
+            .chain(
+                counters
+                    .iter()
+                    .flat_map(|part| part.outputs.into_iter().flatten()),
+            )
             .filter(|net| !outputs.internal.contains(net))
         {
             probes.push((

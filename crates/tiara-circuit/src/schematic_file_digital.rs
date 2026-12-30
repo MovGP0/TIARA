@@ -4,6 +4,9 @@
 
 #[path = "schematic_file_digital_bus.rs"]
 mod bus;
+#[cfg(test)]
+#[path = "schematic_file_digital_counter_tests.rs"]
+mod counter_tests;
 #[path = "schematic_file_digital_fpga.rs"]
 mod fpga;
 pub use crate::pulse_level::PulseLevel;
@@ -18,7 +21,7 @@ use crate::symbol_library::{D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG, LATCH_TAG};
 pub(crate) const INVERTER: u16 = 0x05ea;
 pub(crate) const AND: u16 = 0x05eb;
 pub(crate) const OR: u16 = 0x05ec;
-pub(super) const PULSE: u16 = 0x05ed;
+pub(crate) const PULSE: u16 = 0x05ed;
 const NAND2: u16 = 0x05ee;
 const NOR2: u16 = 0x05f2;
 const AND3: u16 = 0x05f3;
@@ -26,7 +29,7 @@ const NAND3: u16 = 0x05f4;
 const NAND4: u16 = 0x05f9;
 pub(crate) const XOR: u16 = 0x05fa;
 const AND4: u16 = 0x0aee;
-const CLOCK: u16 = 0x05ff;
+pub(crate) const CLOCK: u16 = 0x05ff;
 pub const DIGITAL_SUPPLY: u16 = 0x0660;
 pub const LOGIC_INDICATOR: u16 = 0x0661;
 pub const LOGIC_INDICATOR_2: u16 = 0x0662;
@@ -35,6 +38,7 @@ pub const SINGLE_CLOCK: u16 = 0x06b2;
 pub const HIGH_LOW_SWITCH: u16 = 0x2b01;
 pub const FPGA_PIN: u16 = 0x0291;
 pub const BUS_OUTPUT: u16 = 0x0287;
+pub const SN74190: u16 = 0x32d9;
 pub const DIGITAL_LOW: u16 = 0x2b02;
 pub const DIGITAL_HIGH: u16 = 0x2b03;
 
@@ -102,7 +106,7 @@ pub(crate) const fn symbol_code(tag: u16) -> Option<u16> {
 }
 
 pub(crate) const fn known_class(tag: u16) -> bool {
-    tag == BUS_OUTPUT || symbol_code(tag).is_some()
+    matches!(tag, BUS_OUTPUT | SN74190) || symbol_code(tag).is_some()
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -159,6 +163,7 @@ pub enum Device {
     Gate(GateModel),
     DFlipFlop(DFlipFlop),
     Sn74100,
+    Sn74190,
     Sn74ls112,
     /// Optional per-instance low-to-high and high-to-low delays in seconds.
     Sn74hc112(Option<[f64; 2]>),
@@ -453,6 +458,9 @@ fn data_start(record: &NativeRecord) -> Result<usize, &'static str> {
     let header = &record.data[start..];
     let offset = properties::scalar_offset(record.version, header)
         .ok_or("invalid digital property header")?;
+    if record.tag == SN74190 && !matches!(header, [0..=3, 0..=1, 14, 0, 0, 0, ..]) {
+        return Err("invalid SN74190 orientation or terminal count");
+    }
     if single_terminal(record.tag) && !matches!(header, [0..=3, 0..=1, ..]) {
         return Err("invalid single-terminal digital orientation");
     }
@@ -517,8 +525,50 @@ fn validate_jk_delays(delays: [f64; 2]) -> Result<(), &'static str> {
     }
 }
 
+// Revisions 42 and 44 store the same TTL identity and two counted tables.
+// The varying byte before the tables is opaque, not a propagation delay.
+fn counter(data: &[u8]) -> Result<Device, &'static str> {
+    let tail = data
+        .strip_prefix(b"\x01\x08SN74190\0\x04TTL\0")
+        .ok_or("unsupported SN74190 property state, number or family")?;
+    let Some((flags, tables)) = tail.split_at_checked(14) else {
+        return Err("truncated SN74190 properties");
+    };
+    if !matches!(
+        flags,
+        [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0 | 2 | 47 | 99]
+    ) {
+        return Err("unsupported SN74190 properties");
+    }
+    let mut remaining = tables;
+    for count in [8_u8, 6] {
+        let Some((entries, rest)) = remaining
+            .strip_prefix(&[count])
+            .and_then(|bytes| bytes.split_at_checked(usize::from(count) * 4))
+        else {
+            return Err("invalid SN74190 terminal table");
+        };
+        if entries
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .any(|field| *field != 4_u32.to_le_bytes())
+        {
+            return Err("unsupported SN74190 terminal properties");
+        }
+        remaining = rest;
+    }
+    if !remaining.is_empty() {
+        return Err("unexpected SN74190 property data");
+    }
+    Ok(Device::Sn74190)
+}
+
 pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
     let start = data_start(record)?;
+    if record.tag == SN74190 {
+        return counter(&record.data[start - 1..]);
+    }
     if record.tag == BUS_OUTPUT {
         // FUN_01cf7770 reads a state byte before each property. Include
         // the first state consumed by property_header. FUN_015267a0 skips
@@ -746,6 +796,7 @@ pub(crate) fn validate_for(tag: u16, device: &Device) -> Result<(), &'static str
             Ok(())
         }
         Device::Sn74100 if tag == LATCH_TAG => Ok(()),
+        Device::Sn74190 if tag == SN74190 => Ok(()),
         Device::Sn74ls112 if tag == JK_FLIP_FLOP_TAG => Ok(()),
         Device::Sn74hc112(delays) | Device::Sn7476(delays) if tag == JK_FLIP_FLOP_TAG => {
             delays.map_or(Ok(()), validate_jk_delays)

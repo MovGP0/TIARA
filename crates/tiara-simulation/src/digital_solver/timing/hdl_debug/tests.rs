@@ -55,7 +55,15 @@ fn hdl_debug_records_internal_signals_before_drives_and_inertial_cancellation() 
         0,
         None,
     )?;
-    let (waves, _) = run_network(&gates, &[], vec![driver], 10_000, None, Some(&mut recorder))?;
+    let (waves, _) = run_network(
+        &gates,
+        &[],
+        &[],
+        vec![driver],
+        10_000,
+        None,
+        Some(&mut recorder),
+    )?;
     let trace = recorder.finish()?.ok_or("Missing trace")?;
     let unit = &trace.modules[0];
     assert_eq!(unit.signals[2].name, "w");

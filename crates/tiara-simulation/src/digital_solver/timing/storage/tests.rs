@@ -53,7 +53,7 @@ fn run(language: Language, asynchronous: bool) -> Result<Vec<Transition>, String
         outputs: [Some(4), None],
         delay: Delay::default(),
     };
-    let (mut waves, _) = run_network(&[], &[reg], drivers, 30, None, None)?;
+    let (mut waves, _) = run_network(&[], &[reg], &[], drivers, 30, None, None)?;
     Ok(waves.remove(&4).unwrap())
 }
 

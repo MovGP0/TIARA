@@ -6,6 +6,10 @@ use super::Spec;
 use crate::filter_report::{Approximation, Realisation, Selectivity};
 use std::f64::consts::{LN_10, PI, TAU};
 
+mod ladder;
+mod prototype;
+mod transmission;
+
 #[cfg(test)]
 mod tests;
 
@@ -31,6 +35,7 @@ pub(super) struct Design {
     pub drive: f64,
     transform: Transform,
     poles: Vec<(f64, f64)>,
+    zeros: Vec<f64>,
     dc_db: f64,
 }
 
@@ -44,6 +49,18 @@ impl Design {
         }
         let mut gain = self.dc_db;
         let mut angle = 0.;
+        for &zero in &self.zeros {
+            // Conjugate zeros give the real factor 1 - (x/z)^2.
+            let ratio = x.abs() / zero;
+            if (ratio - 1.).abs() <= 16. * f64::EPSILON {
+                return (-600., 0.);
+            }
+            let factor = (-ratio).mul_add(ratio, 1.);
+            gain = 20_f64.mul_add(factor.abs().log10(), gain);
+            if factor < 0. {
+                angle += PI;
+            }
+        }
         for &(decay, offset) in &self.poles {
             gain = 20_f64.mul_add(
                 (decay.hypot(offset) / decay.hypot(x - offset)).log10(),
@@ -194,9 +211,8 @@ pub(super) fn calculate(spec: &Spec) -> Result<Design, String> {
     let chebyshev = match spec.approximation {
         Approximation::Butterworth => false,
         Approximation::Chebyshev => true,
-        Approximation::Elliptic => return Err("Elliptic filter synthesis is unsupported.".into()),
-        Approximation::InverseChebyshev => {
-            return Err("Inverse Chebyshev filter synthesis is unsupported.".into());
+        Approximation::Elliptic | Approximation::InverseChebyshev => {
+            return transmission::synthesize(spec, transform, ratio);
         }
     };
     let required = if chebyshev {
@@ -258,6 +274,7 @@ pub(super) fn calculate(spec: &Spec) -> Result<Design, String> {
         drive: 2. / turns,
         transform,
         poles,
+        zeros: Vec::new(),
         dc_db: if mismatch { -spec.pass_db } else { 0. },
     })
 }

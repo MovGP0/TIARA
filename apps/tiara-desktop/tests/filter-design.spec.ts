@@ -127,6 +127,34 @@ test("Cancel and the shortcut retain custom inputs, Help uses the filter article
   expect(await calls(page, "created")).toEqual([]);
 });
 
+test("elliptic and inverse Chebyshev are checked with the selected realisation", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const family = dialog.getByLabel("Approximation");
+  const mode = dialog.getByLabel("Realisation");
+  const check = dialog.getByRole("button", { name: "Check", exact: true });
+  await expect(family.locator('option[value="inversechebyshev"]')).toHaveCount(0);
+  await family.selectOption("elliptic");
+  await check.click();
+  await expect(dialog.getByRole("img")).toBeVisible();
+  await mode.selectOption("active");
+  await family.selectOption("inversechebyshev");
+  const saving = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Save settings" }).click();
+  const saved = await saving;
+  await mode.selectOption("passive");
+  await expect(family).toHaveValue("butterworth");
+  await expect(dialog.getByRole("button", { name: "Build" })).toBeDisabled();
+  const file = dialog.getByLabel("Filter settings file");
+  await file.setInputFiles({ name: "filter.json", mimeType: "application/json", buffer: await readFile(await saved.path()) });
+  await expect(mode).toHaveValue("active");
+  await expect(family).toHaveValue("inversechebyshev");
+  await check.click();
+  await expect(dialog.getByRole("img")).toBeVisible();
+  expect(await calls(page, "requests")).toEqual([{ ...defaults, approximation: "elliptic" },
+    { ...defaults, approximation: "inversechebyshev", realisation: "active" }]);
+});
+
 test("a late result cannot revive an invalidated design after a failed check", async ({ page }) =>
 {
   const dialog = await open(page);

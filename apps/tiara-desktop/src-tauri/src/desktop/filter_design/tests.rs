@@ -13,6 +13,17 @@ use tiara_simulation::analysis_request::{AcTransferSettings, Spacing};
 
 #[test]
 fn check_and_failed_build_leave_the_original_untouched() -> Result<(), Box<dyn std::error::Error>> {
+    for (family, mode, coils) in [
+        ("butterworth", "passive", 2),
+        ("elliptic", "passive", 3),
+        ("inversechebyshev", "active", 0),
+    ] {
+        check_family(family, mode, coils)?;
+    }
+    Ok(())
+}
+
+fn check_family(family: &str, mode: &str, coils: usize) -> Result<(), Box<dyn std::error::Error>> {
     let mut workspace = Workspace::default();
     let before = workspace.new_document(true);
     let app = test::mock_builder()
@@ -44,7 +55,7 @@ fn check_and_failed_build_leave_the_original_untouched() -> Result<(), Box<dyn s
     let check = "check_filter_design";
     let build = "create_filter_schematic";
     let spec = json!({
-        "selectivity":"lowpass","approximation":"butterworth","realisation":"passive",
+        "selectivity":"lowpass","approximation":family,"realisation":mode,
         "seriesFirst":true,"passDb":3,"stopDb":50,"edges":[10_000,100_000],
         "resistance":1000,"capacitance":1e-9,"startHz":1000,"stopHz":1e6
     });
@@ -54,8 +65,9 @@ fn check_and_failed_build_leave_the_original_untouched() -> Result<(), Box<dyn s
     invalid["edges"] = json!([10000, 1000]);
     assert!(invoke(check, &invalid).is_err_and(|e| e.contains("increase")));
     invalid = spec.clone();
-    invalid["approximation"] = json!("elliptic");
-    assert!(invoke(build, &invalid).is_err_and(|e| e.contains("Elliptic")));
+    invalid["approximation"] = json!("inversechebyshev");
+    invalid["realisation"] = json!("passive");
+    assert!(invoke(build, &invalid).is_err_and(|e| e.contains("Inverse Chebyshev")));
     let state = app.state::<Mutex<Workspace>>();
     let unchanged = state.lock().map_err(|_| "workspace lock")?.snapshot();
     assert_eq!(unchanged.documents.len(), before.documents.len());
@@ -70,7 +82,7 @@ fn check_and_failed_build_leave_the_original_untouched() -> Result<(), Box<dyn s
     assert_ne!(active.document_id, before.document_id);
     assert_eq!(
         active.parts.iter().filter(|part| part.kind == "L").count(),
-        2
+        coils
     );
     let folder = tempfile::tempdir()?;
     let path = folder.path().join("Lowpass.tsm");

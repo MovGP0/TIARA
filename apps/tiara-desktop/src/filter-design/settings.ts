@@ -10,7 +10,7 @@ export const bands = {
 interface Settings<T>
 {
   selectivity: keyof typeof bands;
-  approximation: "butterworth" | "chebyshev";
+  approximation: "butterworth" | "chebyshev" | "elliptic" | "inversechebyshev";
   realisation: "passive" | "active";
   seriesFirst: boolean;
   passDb: T;
@@ -56,6 +56,10 @@ function value(label: string, text: string, unit: string)
 export function specification(draft: FilterDraft): FilterSpec
 {
   const { selectivity, approximation, realisation, seriesFirst } = draft;
+  if (approximation === "inversechebyshev" && realisation !== "active")
+  {
+    throw Error("Inverse Chebyshev requires Active Gm-C.");
+  }
   return {
     selectivity, approximation, realisation, seriesFirst,
     passDb: value("Passband loss", draft.passDb, "dB"), stopDb: value("Stopband loss", draft.stopDb, "dB"),
@@ -75,7 +79,7 @@ export async function readFilter(file: File): Promise<FilterDraft>
   const keys = newFilter();
   if (data?.format !== "tiara-filter-1" || !draft || Object.keys(draft).some(key => !Object.hasOwn(keys, key))
     || typeof draft.selectivity !== "string" || !Object.hasOwn(bands, draft.selectivity)
-    || !["butterworth", "chebyshev"].includes(draft.approximation)
+    || !["butterworth", "chebyshev", "elliptic", "inversechebyshev"].includes(draft.approximation)
     || !["passive", "active"].includes(draft.realisation) || typeof draft.seriesFirst !== "boolean"
     || !Array.isArray(draft.edges) || draft.edges.length !== bands[draft.selectivity as keyof typeof bands].labels.length
     || [...draft.edges, draft.resistance, draft.capacitance, draft.passDb, draft.stopDb, draft.startHz, draft.stopHz]

@@ -143,7 +143,15 @@ fn synthesize(spec: &Spec) -> Result<(math::Design, Document, Netlist), String> 
         from: spec.start_hz.to_string(),
         to: spec.stop_hz.to_string(),
     });
-    verify(&document, &deck, &design, &spec.edges)?;
+    let mut frequencies = spec.edges.clone();
+    frequencies.extend(
+        design
+            .notches()
+            .filter(|hz| (spec.start_hz..=spec.stop_hz).contains(hz)),
+    );
+    frequencies.sort_by(f64::total_cmp);
+    frequencies.dedup();
+    verify(&document, &deck, &design, &frequencies)?;
     Ok((design, document, deck))
 }
 
@@ -157,11 +165,19 @@ pub fn check(spec: &Spec) -> Result<Preview, String> {
         let (db, phase) = design.response(hz);
         Sample { hz, db, phase }
     };
+    let mut frequencies = grid(spec);
+    for zero in design.notches() {
+        if (spec.start_hz..=spec.stop_hz).contains(&zero)
+            && let Err(i) = frequencies.binary_search_by(|hz| hz.total_cmp(&zero))
+        {
+            frequencies.insert(i, zero);
+        }
+    }
     Ok(Preview {
         order: design.order,
         drive: design.drive,
         load: design.load,
-        points: grid(spec).into_iter().map(sample).collect(),
+        points: frequencies.into_iter().map(sample).collect(),
         edges: spec.edges.iter().copied().map(sample).collect(),
         parts: document
             .parts()

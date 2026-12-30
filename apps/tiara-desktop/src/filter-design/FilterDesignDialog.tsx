@@ -124,6 +124,8 @@ export function FilterDesignDialog({ draft, onChange, busy, onCreate, onClose }:
       <label>Approximation<select value={draft.approximation}
         onChange={event => change({ approximation: event.target.value as FilterDraft["approximation"] })}>
         <option value="butterworth">Butterworth</option><option value="chebyshev">Chebyshev I</option>
+        <option value="elliptic">Elliptic</option>
+        {active && <option value="inversechebyshev">Inverse Chebyshev</option>}
       </select></label>
       {field("passDb", "Passband loss (dB)")}{field("stopDb", "Stopband loss (dB)")}
       <h3>Band edges</h3>
@@ -133,7 +135,11 @@ export function FilterDesignDialog({ draft, onChange, busy, onCreate, onClose }:
       {field("startHz", "Sweep start (Hz)")}{field("stopHz", "Sweep stop (Hz)")}
       <h3>Implementation</h3>
       <label>Realisation<select value={draft.realisation}
-        onChange={event => change({ realisation: event.target.value as FilterDraft["realisation"] })}>
+        onChange={event => {
+          const realisation = event.target.value as FilterDraft["realisation"];
+          const reset = realisation === "passive" && draft.approximation === "inversechebyshev";
+          change({ realisation, approximation: reset ? "butterworth" : draft.approximation });
+        }}>
         <option value="passive">Passive LC</option><option value="active">Active Gm-C</option>
       </select></label>
       <label>First branch<select value={draft.seriesFirst ? "series" : "shunt"}
@@ -143,6 +149,8 @@ export function FilterDesignDialog({ draft, onChange, busy, onCreate, onClose }:
       {field("resistance", "Source resistance (Ω)")}
       {active && field("capacitance", "Gyrator capacitance (F)")}
       {active && <p>Ideal transconductance sources and capacitors replace the inductors.</p>}
+      {(draft.approximation === "elliptic" || draft.approximation === "inversechebyshev") &&
+        <p>Matched terminations use an odd prototype order up to 9. Band filters double that order.</p>}
     </section>
     {checked ? <Response {...checked} /> : <section className="filter-empty" role="status">
       <h3>{pending === "check" ? "Calculating response…" : "Filter preview"}</h3>

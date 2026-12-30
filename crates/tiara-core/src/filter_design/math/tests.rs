@@ -88,16 +88,25 @@ fn both_ladders_reproduce_the_poles_and_satisfy_all_edges() -> Result<(), String
             vec![0, 3],
         ),
     ] {
-        for approximation in [Approximation::Butterworth, Approximation::Chebyshev] {
+        for approximation in [
+            Approximation::Butterworth,
+            Approximation::Chebyshev,
+            Approximation::Elliptic,
+            Approximation::InverseChebyshev,
+        ] {
             for series_first in [true, false] {
                 let spec = Spec {
                     selectivity,
                     approximation,
+                    realisation: Realisation::Active,
                     series_first,
                     edges: edges.clone(),
                     ..lowpass()
                 };
                 let design = calculate(&spec)?;
+                for hz in design.notches() {
+                    assert!(design.response(hz).0 < -250.);
+                }
                 for (i, &hz) in edges.iter().enumerate() {
                     let db = design.response(hz).0;
                     if passes.contains(&i) {
@@ -179,9 +188,11 @@ fn invalid_masks_and_unavailable_families_fail_explicitly() {
         (
             Spec {
                 approximation: Approximation::Elliptic,
+                edges: vec![1000., 1000.0001],
+                stop_db: 240.,
                 ..lowpass()
             },
-            "Elliptic",
+            "order",
         ),
         (
             Spec {
@@ -246,4 +257,21 @@ fn invalid_masks_and_unavailable_families_fail_explicitly() {
             "{name}"
         );
     }
+}
+
+#[test]
+fn series_arms_and_resonant_shunt_follow_the_chain_matrix() -> Result<(), String> {
+    // A series 1 H arm on each side of a 2 F + 1/8 H shunt gives
+    // H(s) = (1+s²/4) / [(1+s)(1+s+1.25s²)] between 1 Ω ports.
+    let terms = super::ladder::ladder(&[(1., 0.), (0.4, 0.8), (0.4, -0.8)], &[2.])?;
+    assert_eq!(terms.len(), 3);
+    for ((value, zero), (expected, resonance)) in
+        terms
+            .into_iter()
+            .zip([(1., None), (2., Some(2.)), (1., None)])
+    {
+        assert!((value - expected).abs() < 1e-13);
+        assert_eq!(zero, resonance);
+    }
+    Ok(())
 }

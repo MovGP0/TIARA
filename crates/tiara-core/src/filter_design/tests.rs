@@ -55,7 +55,17 @@ fn every_family_and_topology_survives_the_editor_file_round_trip() -> Result<(),
             _ => vec![5e3, 2e4, 4e4, 1e5],
         };
         for realisation in [Realisation::Passive, Realisation::Active] {
-            for approximation in [Approximation::Butterworth, Approximation::Chebyshev] {
+            for approximation in [
+                Approximation::Butterworth,
+                Approximation::Chebyshev,
+                Approximation::Elliptic,
+                Approximation::InverseChebyshev,
+            ] {
+                if realisation == Realisation::Passive
+                    && approximation == Approximation::InverseChebyshev
+                {
+                    continue;
+                }
                 for series_first in [true, false] {
                     let spec = Spec {
                         selectivity,
@@ -88,6 +98,7 @@ fn round_trip(spec: &Spec) -> Result<(), String> {
     assert_eq!(restored.lines, deck.lines);
     let mut frequencies = spec.edges.clone();
     frequencies.extend([1250., 12_800., 31_000., 258_000.]);
+    frequencies.extend(design.notches());
     frequencies.sort_by(f64::total_cmp);
     verify(&reopened.circuit, &restored, &design, &frequencies)
 }

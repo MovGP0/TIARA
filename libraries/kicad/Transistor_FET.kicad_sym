@@ -436,7 +436,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92"
+		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -449,7 +449,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://my.centralsemi.com/datasheets/2N3819.PDF"
+		(property "Datasheet" "https://central.aeminc.com/datasheets/2N3819.PDF"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -461,7 +461,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "20mA Id, 25V Vgs, N-Channel JFET Transistor, TO-92"
+		(property "Description" "N-channel JFET, VDS 25V, IDSS 2-20mA at VDS=15V, VGS(off) magnitude 8V max, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -472,7 +472,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel JFET Transistor"
+		(property "ki_keywords" "Central Semiconductor N-Channel JFET FET Transistor depletion TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3217,6 +3217,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "BF244A"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -3260,7 +3261,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/Fairchild%20PDFs/BF244x.pdf"
+		(property "Datasheet" "https://www.qsl.net/on7pc/datasheet/transistors/BF244A.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3272,7 +3273,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "50mA Id, 30V Vgs, N-Channel FET Transistor, TO-92"
+		(property "Description" "N-channel JFET, VDG 30V, IDSS 2-6.5mA at VDS=15V and VGS=0V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3283,7 +3284,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor Low Voltage"
+		(property "ki_keywords" "Fairchild N-Channel JFET FET Transistor depletion TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3378,7 +3379,7 @@
 				)
 			)
 		)
-		(symbol "BF244A_1_1"
+		(symbol "BF244A_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -3434,6 +3435,68 @@
 				)
 			)
 		)
+		(symbol "BF244A_1_2"
+			(polyline
+				(pts
+					(xy 0 3.175) (xy 0 -0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.397 0.508) (xy -0.635 0) (xy -1.397 -0.508)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 2.54 0) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "BF244B"
@@ -3473,7 +3536,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/Fairchild%20PDFs/BF244x.pdf"
+		(property "Datasheet" "https://www.qsl.net/on7pc/datasheet/transistors/BF244A.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3485,7 +3548,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "50mA Id, 30V Vgs, N-Channel FET Transistor, TO-92"
+		(property "Description" "N-channel JFET, VDG 30V, IDSS 6-15mA at VDS=15V and VGS=0V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3496,7 +3559,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor Low Voltage"
+		(property "ki_keywords" "Fairchild N-Channel JFET FET Transistor depletion TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3557,7 +3620,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/Fairchild%20PDFs/BF244x.pdf"
+		(property "Datasheet" "https://www.qsl.net/on7pc/datasheet/transistors/BF244A.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3569,7 +3632,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "10mA Id, 30V Vgs, N-Channel FET Transistor, TO-92"
+		(property "Description" "N-channel JFET, VDG 30V, IDSS 12-25mA at VDS=15V and VGS=0V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3580,7 +3643,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor Low Voltage"
+		(property "ki_keywords" "Fairchild N-Channel JFET FET Transistor depletion TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3605,6 +3668,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "BF245A"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -3648,7 +3712,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BF245A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/bf245a-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3660,7 +3724,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "50mA Id, 30V Vgs, N-Channel FET Transistor, TO-92"
+		(property "Description" "N-channel JFET, VDS ±30V, IDSS 2-6.5mA at VDS=15V and VGS=0V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3671,7 +3735,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor Low Voltage"
+		(property "ki_keywords" "onsemi N-Channel JFET FET Transistor depletion TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3766,7 +3830,7 @@
 				)
 			)
 		)
-		(symbol "BF245A_1_1"
+		(symbol "BF245A_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -3822,6 +3886,68 @@
 				)
 			)
 		)
+		(symbol "BF245A_1_2"
+			(polyline
+				(pts
+					(xy 0 3.175) (xy 0 -0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.397 0.508) (xy -0.635 0) (xy -1.397 -0.508)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 2.54 0) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "BF245B"
@@ -3861,7 +3987,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BF245A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/bf245a-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3873,7 +3999,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "10mA Id, 30V Vgs, N-Channel FET Transistor, TO-92"
+		(property "Description" "N-channel JFET, VDS ±30V, IDSS 6-15mA at VDS=15V and VGS=0V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3884,7 +4010,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor Low Voltage"
+		(property "ki_keywords" "onsemi N-Channel JFET FET Transistor depletion TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3945,7 +4071,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BF245A-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/bf245a-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3957,7 +4083,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "10mA Id, 30V Vgs, N-Channel FET Transistor, TO-92"
+		(property "Description" "N-channel JFET, VDS ±30V, IDSS 12-25mA at VDS=15V and VGS=0V, TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3968,7 +4094,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor Low Voltage"
+		(property "ki_keywords" "onsemi N-Channel JFET FET Transistor depletion TO-92"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3993,6 +4119,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "BF545A"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -4048,7 +4175,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5mA Idss, 30V Vgs, N-Channel JFET, SOT-23"
+		(property "Description" "N-channel JFET, VDS ±30V, IDSS 2-6.5mA at VDS=15V and VGS=0V, SOT-23, obsolete (NXP)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4059,7 +4186,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor Low Voltage"
+		(property "ki_keywords" "NXP N-Channel JFET FET Transistor depletion SOT-23 obsolete discontinued"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4154,7 +4281,7 @@
 				)
 			)
 		)
-		(symbol "BF545A_1_1"
+		(symbol "BF545A_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -4210,6 +4337,68 @@
 				)
 			)
 		)
+		(symbol "BF545A_1_2"
+			(polyline
+				(pts
+					(xy 0 3.175) (xy 0 -0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.397 0.508) (xy -0.635 0) (xy -1.397 -0.508)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 2.54 0) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "BF545B"
@@ -4261,7 +4450,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "15mA Idss, 30V Vgs, N-Channel JFET, SOT-23"
+		(property "Description" "N-channel JFET, VDS ±30V, IDSS 6-15mA at VDS=15V and VGS=0V, SOT-23, obsolete (NXP)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4272,7 +4461,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor Low Voltage"
+		(property "ki_keywords" "NXP N-Channel JFET FET Transistor depletion SOT-23 obsolete discontinued"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4345,7 +4534,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "25mA Idss, 30V Vgs, N-Channel JFET, SOT-23"
+		(property "Description" "N-channel JFET, VDS ±30V, IDSS 12-25mA at VDS=15V and VGS=0V, SOT-23, obsolete (NXP)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4356,7 +4545,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor Low Voltage"
+		(property "ki_keywords" "NXP N-Channel JFET FET Transistor depletion SOT-23 obsolete discontinued"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14050,6 +14239,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "BSR56"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -14105,7 +14295,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "N-channel JFET, Vds ±40V, Idss >50mA, Rds(on) <25Ω, Vgs(off) magnitude 4-10V, SOT-23"
+		(property "Description" "N-channel JFET, VDS ±40V, IDSS >50mA at VDS=15V and VGS=0V, VGS(off) magnitude 4-10V, RDS(on) <25Ω, SOT-23, obsolete (NXP)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14116,7 +14306,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor"
+		(property "ki_keywords" "NXP N-Channel JFET FET Transistor depletion SOT-23 switch obsolete discontinued"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14211,7 +14401,7 @@
 				)
 			)
 		)
-		(symbol "BSR56_1_1"
+		(symbol "BSR56_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -14267,6 +14457,68 @@
 				)
 			)
 		)
+		(symbol "BSR56_1_2"
+			(polyline
+				(pts
+					(xy 0 3.175) (xy 0 -0.635)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.397 0.508) (xy -0.635 0) (xy -1.397 -0.508)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 2.54 0) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "BSR57"
@@ -14318,7 +14570,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "N-channel JFET, Vds ±40V, Idss 20-100mA, Rds(on) <40Ω, Vgs(off) magnitude 2-6V, SOT-23"
+		(property "Description" "N-channel JFET, VDS ±40V, IDSS >20mA and <100mA at VDS=15V and VGS=0V, VGS(off) magnitude 2-6V, RDS(on) <40Ω, SOT-23, obsolete (NXP)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14329,7 +14581,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor"
+		(property "ki_keywords" "NXP N-Channel JFET FET Transistor depletion SOT-23 switch obsolete discontinued"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14402,7 +14654,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "N-channel JFET, Vds ±40V, Idss 8-80mA, Rds(on) <60Ω, Vgs(off) magnitude 0.8-4V, SOT-23"
+		(property "Description" "N-channel JFET, VDS ±40V, IDSS >8mA and <80mA at VDS=15V and VGS=0V, VGS(off) magnitude 0.8-4V, RDS(on) <60Ω, SOT-23, obsolete (NXP)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14413,7 +14665,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor"
+		(property "ki_keywords" "NXP N-Channel JFET FET Transistor depletion SOT-23 switch obsolete discontinued"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70332,7 +70584,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MMBF4391LT1-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/pn4393-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70344,7 +70596,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "50mA min, 30V, 30mOhm max, 4-10V Vgs(off), N-Channel JFET, SOT-23"
+		(property "Description" "N-channel JFET, VDG 30V, IDSS 50-150mA at VDS=20V and VGS=0V, VGS(off) -4 to -10V, RDS(on) ≤30Ω, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70355,7 +70607,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor"
+		(property "ki_keywords" "Fairchild N-Channel JFET FET Transistor depletion SOT-23 switch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70416,7 +70668,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MMBF4391LT1-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/pn4393-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70428,7 +70680,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "25mA min, 30V, 60mOhm max, 2-5V Vgs(off), N-Channel JFET, SOT-23"
+		(property "Description" "N-channel JFET, VDG 30V, IDSS 25-75mA at VDS=20V and VGS=0V, VGS(off) -2 to -5V, RDS(on) ≤60Ω, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70439,7 +70691,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor"
+		(property "ki_keywords" "Fairchild N-Channel JFET FET Transistor depletion SOT-23 switch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70500,7 +70752,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MMBF4391LT1-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/pn4393-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70512,7 +70764,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5mA min, 30V, 100mOhm max, 0.5-3V Vgs(off), N-Channel JFET, SOT-23"
+		(property "Description" "N-channel JFET, VDG 30V, IDSS 5-30mA at VDS=20V and VGS=0V, VGS(off) -0.5 to -3V, RDS(on) ≤100Ω, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70523,7 +70775,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor"
+		(property "ki_keywords" "Fairchild N-Channel JFET FET Transistor depletion SOT-23 switch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70584,7 +70836,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MMBFJ113-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/mmbfj113-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70596,7 +70848,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "20mA min, 35V, 30mOhm max, 3-10V Vgs(off), N-Channel JFET, SOT-23"
+		(property "Description" "N-channel JFET, VDG 35V, IDSS ≥20mA at VDS=15V and VGS=0V, VGS(off) -3 to -10V, RDS(on) ≤30Ω, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70607,7 +70859,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor"
+		(property "ki_keywords" "onsemi N-Channel JFET FET Transistor depletion SOT-23 switch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70668,7 +70920,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MMBFJ113-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/mmbfj113-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70680,7 +70932,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5mA min, 35V, 50mOhm max, 1-5V Vgs(off), N-Channel JFET, SOT-23"
+		(property "Description" "N-channel JFET, VDG 35V, IDSS ≥5mA at VDS=15V and VGS=0V, VGS(off) -1 to -5V, RDS(on) ≤50Ω, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70691,7 +70943,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor"
+		(property "ki_keywords" "onsemi N-Channel JFET FET Transistor depletion SOT-23 switch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70752,7 +71004,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MMBFJ113-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/mmbfj113-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70764,7 +71016,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "2mA min, 35V, 100mOhm max, 0.5-3V Vgs(off), N-Channel JFET, SOT-23"
+		(property "Description" "N-channel JFET, VDG 35V, IDSS ≥2mA at VDS=15V and VGS=0V, VGS(off) -0.5 to -3V, RDS(on) ≤100Ω, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70775,7 +71027,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel FET Transistor"
+		(property "ki_keywords" "onsemi N-Channel JFET FET Transistor depletion SOT-23 switch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

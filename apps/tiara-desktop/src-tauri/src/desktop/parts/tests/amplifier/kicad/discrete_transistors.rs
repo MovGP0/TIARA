@@ -4,6 +4,7 @@ mod digital;
 mod directfet;
 mod dual;
 mod dual_fet;
+mod jfet;
 mod lfpak33;
 mod networks;
 mod powerpak;
@@ -102,7 +103,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 430)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 449)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -194,6 +195,7 @@ fn check(component: &Component, name: &str) {
         "BCP56" | "PZT3904" => ("Q_NPN", "BCEC"),
         "BC557" => ("Q_PNP", "CBE"),
         _ if directfet::contains(name) => return directfet::check(component, name),
+        _ if jfet::contains(name) => return jfet::check(component, name),
         _ if silicon_carbide::contains(name) => return silicon_carbide::check(component, name),
         _ if vishay::contains(name) => return vishay::check(component, name),
         _ if is_powerpak(name) => ("Q_NMOS", "GSSSD"),

@@ -18,6 +18,18 @@ const PARTS: &[(&str, &[&str])] = &[
     (
         "GSD",
         &[
+            "2N7002",
+            "2N7002E",
+            "2N7002H",
+            "2N7002K",
+            "2SK3019",
+            "AO3400A",
+            "BS170F",
+            "BS870",
+            "BSN20",
+            "BSS123",
+            "BSS127S",
+            "BSS138",
             "BSS214NW",
             "DMG1012T",
             "DMN60H080DS",
@@ -37,6 +49,8 @@ const GATE_Y: i32 = -2_032_000;
 const IEC_PEN: i32 = 203_200;
 const STANDARD_PEN: i32 = 254_000;
 const STANDARD_CHANNEL: i32 = 762_000;
+// Distance from the tip to the base of a Standard clamp triangle.
+const STANDARD_CLAMP: i32 = 635_000;
 
 fn roles(name: &str) -> Option<&'static str> {
     PARTS
@@ -51,7 +65,12 @@ pub(super) fn contains(name: &str) -> bool {
 
 // Two opposed diodes between gate and source.
 pub(super) fn clamped(name: &str) -> bool {
-    matches!(name, "DMG1012T" | "DMN60H080DS")
+    matches!(name, "2N7002K" | "2SK3019" | "DMG1012T" | "DMN60H080DS")
+}
+
+// Clamps joined at their cathodes. Other parts in this table join the anodes.
+pub(super) fn common_cathode(name: &str) -> bool {
+    name == "2SK3019"
 }
 
 // One gate diode ahead of a series gate resistor.
@@ -347,10 +366,26 @@ pub(super) fn check_standard_clamp(component: &Component, name: &str) {
         .partition(|(tip, _)| tip[0] < 0);
     super::check_standard_directions(&transistor, name, polarity(name));
     clamps.sort_unstable_by_key(|(tip, _)| tip[1]);
-    let &[(lower, [0, -1]), (upper, [0, 1])] = clamps.as_slice() else {
+    let &[(lower, lower_way), (upper, upper_way)] = clamps.as_slice() else {
         panic!("{name} needs two opposed Standard clamps: {clamps:?}")
     };
+    let expected = if common_cathode(name) {
+        [[0, 1], [0, -1]]
+    } else {
+        [[0, -1], [0, 1]]
+    };
+    assert_eq!(
+        [lower_way, upper_way],
+        expected,
+        "{name} needs two opposed Standard clamps: {clamps:?}"
+    );
     assert_eq!(lower[0], upper[0], "{name} Standard clamp branch");
+    // The return must pass below the whole lower triangle.
+    let lowest = if common_cathode(name) {
+        lower[1] - STANDARD_CLAMP
+    } else {
+        lower[1]
+    };
 
     let lines = super::standard_lines(component);
     for apex in [lower, upper] {
@@ -373,7 +408,7 @@ pub(super) fn check_standard_clamp(component: &Component, name: &str) {
             if source == [PIN_X, SOURCE]
                 && inner[1] == SOURCE
                 && down[0] == inner[0]
-                && down[1] < lower[1]
+                && down[1] < lowest
                 && across == [lower[0], down[1]]
                 && top == [upper[0], 0])),
         "{name} Standard clamp must join gate and source"

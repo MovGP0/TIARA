@@ -23,6 +23,7 @@ const YJM_3: Package = (
 
 // Conditions of the continuous drain current.
 const TA25: &str = "Ta=25°C";
+const HIGH_COPPER: &str = "Ta=25°C, VGS=10V, 1in² board, high coverage 2oz Cu";
 const DISSIPATION: &str = "package dissipation limits apply";
 
 // Name, datasheet, package, VDS, ID with its condition, then maximum RDS(on)
@@ -45,6 +46,10 @@ const MAKERS: &[(&str, &[Part])] = &[
             TO_92, "-45V", ("-0.18A", TA25), ("14Ohm", "-10V", "-0.2A")),
     ]),
     ("onsemi", &[
+        ("2N7002", "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF",
+            SOT_23, "60V", ("0.115A", "Tc=25°C"), ("7.5Ohm", "10V", "0.5A")),
+        ("BSS138", "https://www.onsemi.com/pub/Collateral/BSS138-D.PDF",
+            SOT_23, "50V", ("0.22A", "Ta=25°C, minimum pads"), ("3.5Ohm", "10V", "0.22A")),
         ("BS107", "https://www.onsemi.com/pdf/datasheet/bs107-d.pdf",
             TO_92, "200V", ("0.25A", DISSIPATION), ("14Ohm", "10V", "0.2A")),
         ("BS108", "https://www.onsemi.com/download/data-sheet/pdf/bs108-d.pdf",
@@ -71,12 +76,36 @@ const MAKERS: &[(&str, &[Part])] = &[
             SOT_223, "55V", ("12A", "Tsp=25°C, VGS=5V"), ("32mOhm", "5V", "8A")),
     ]),
     ("Diodes", &[
+        ("2N7002E", "https://www.diodes.com/assets/Datasheets/ds30376.pdf",
+            SOT_23, "60V", ("0.3A", HIGH_COPPER), ("3Ohm", "10V", "0.25A")),
+        ("2N7002H", "https://www.diodes.com/assets/Datasheets/2N7002H.pdf",
+            SOT_23, "60V", ("0.21A", HIGH_COPPER), ("7.5Ohm", "5V", "0.05A")),
+        ("2N7002K", "https://www.diodes.com/assets/Datasheets/ds30896.pdf",
+            SOT_23, "60V", ("0.38A", HIGH_COPPER), ("2Ohm", "10V", "0.5A")),
+        ("BS170F", "https://www.diodes.com/assets/Datasheets/BS170F.pdf",
+            SOT_23, "60V", ("0.15A", TA25), ("5Ohm", "10V", "0.2A")),
+        ("BS870", "https://www.diodes.com/assets/Datasheets/ds11302.pdf",
+            SOT_23, "60V", ("0.25A", "Ta=25°C, recommended pads"), ("5Ohm", "10V", "0.2A")),
+        ("BSN20", "https://www.diodes.com/assets/Datasheets/ds31898.pdf",
+            SOT_23, "50V", ("0.5A", "25°C, minimum pads"), ("1.8Ohm", "10V", "0.22A")),
+        ("BSS123", "https://www.diodes.com/assets/Datasheets/ds30366.pdf",
+            SOT_23, "100V", ("0.17A", "Ta=25°C, recommended pads"), ("6Ohm", "10V", "0.17A")),
+        ("BSS127S", "https://www.diodes.com/assets/Datasheets/BSS127.pdf",
+            SOT_23, "600V", ("0.07A", HIGH_COPPER), ("160Ohm", "10V", "0.016A")),
         ("ZXMP4A16G", "https://www.diodes.com/assets/Datasheets/ZXMP4A16G.pdf",
             SOT_223, "-40V", ("-4.6A", "Ta=25°C, 25x25mm board, high coverage 1oz Cu"), ("60mOhm", "-10V", "-3.8A")),
         ("DMG1012T", "https://www.diodes.com/assets/Datasheets/DMG1012T.pdf",
             SOT_523, "20V", ("0.63A", "Ta=25°C, min pads"), ("400mOhm", "4.5V", "0.6A")),
         ("DMN60H080DS", "https://www.diodes.com/assets/Datasheets/DMN60H080DS.pdf",
             SOT_23, "600V", ("0.08A", "Ta=25°C, VGS=10V, 1in² board, high coverage 2oz Cu"), ("100Ohm", "10V", "0.06A")),
+    ]),
+    ("MCC Micro-Commercial-Components", &[
+        ("2SK3019", "https://www.mccsemi.com/pdf/Products/2SK3019(SOT-523).pdf",
+            SOT_523, "30V", ("0.1A", TA25), ("4Ohm", "10V", "0.5A")),
+    ]),
+    ("AOS Alpha Omega", &[
+        ("AO3400A", "https://www.aosmd.com/pdfs/datasheet/AO3400A.pdf",
+            SOT_23, "30V", ("5.7A", TA25), ("26.5mOhm", "10V", "5.7A")),
     ]),
     ("Texas Instruments", &[
         ("CSD13380F3", "https://www.ti.com/lit/ds/symlink/csd13380f3.pdf",
@@ -220,7 +249,7 @@ fn small_switches_keep_package_ratings_and_protection() -> Result<(), String> {
             check_keywords(component, name, maker, case);
         }
     }
-    assert_eq!(names.len(), 16);
+    assert_eq!(names.len(), 28);
     let listed = items.iter().filter(|item| contains(&item.name)).count();
     assert_eq!(listed, names.len(), "each part appears once in the library");
     Ok(())

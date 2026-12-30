@@ -112,28 +112,41 @@ pub(super) fn check(component: &Component, name: &str) {
     }
 }
 
-// Two opposed avalanche diodes with joined anodes run from gate to source.
+// Two opposed avalanche diodes run from gate to source. Their anodes are
+// joined unless the part is listed as common cathode.
 pub(super) fn check_gate_clamp(component: &Component, name: &str) {
     let lines = super::iec_unit_lines(component, 1);
     let mut clamps: Vec<_> = lines
         .iter()
         .filter_map(|line| match **line {
             [base, corner, apex, end] if base == end && base[1] == corner[1] && apex[0] < 0 => {
-                Some((apex, (apex[1] - base[1]).signum()))
+                Some((apex, base[1]))
             }
             _ => None,
         })
         .collect();
     clamps.sort_unstable_by_key(|(apex, _)| apex[1]);
-    let [(lower, -1), (upper, 1)] = clamps.as_slice() else {
+    let &[(lower, lower_base), (upper, upper_base)] = clamps.as_slice() else {
         panic!("{name} needs two opposed gate clamps: {clamps:?}")
     };
+    // Each cathode hook points back toward the base of its own triangle.
+    let lower_hook = if super::small_switches::common_cathode(name) {
+        -1
+    } else {
+        1
+    };
+    let facing = [lower[1] - lower_base, upper[1] - upper_base];
+    assert_eq!(
+        facing.map(i32::signum),
+        [-lower_hook, lower_hook],
+        "{name} needs two opposed gate clamps: {clamps:?}"
+    );
     assert_eq!(lower[0], upper[0], "{name} clamps share one branch");
-    for (apex, inward) in [(lower, 1), (upper, -1)] {
+    for (apex, hook_direction) in [(lower, lower_hook), (upper, -lower_hook)] {
         assert!(
             lines.iter().any(|line| matches!(**line, [from, to, hook]
                 if from[1] == apex[1] && to[1] == apex[1] && from[0] < apex[0] && apex[0] < to[0]
-                    && hook[0] == to[0] && (hook[1] - to[1]).signum() == inward)),
+                    && hook[0] == to[0] && (hook[1] - to[1]).signum() == hook_direction)),
             "{name} clamp cathode at {apex:?}"
         );
     }
@@ -144,7 +157,7 @@ pub(super) fn check_gate_clamp(component: &Component, name: &str) {
             .iter()
             .any(|line| matches!(**line, [tap, down, across, up, end]
             if (-2_540_000..0).contains(&tap[0]) && tap == [upper[0], 0]
-                && down[0] == tap[0] && down[1] < lower[1] && across[1] == down[1]
+                && down[0] == tap[0] && down[1] < lower[1].min(lower_base) && across[1] == down[1]
                 && (0..800_000).contains(&across[0]) && up == [across[0], inner] && end[1] == inner
                 && lines.iter().any(|rail| matches!(**rail, [_, _, _, last] if last == end)))),
         "{name} clamp must join gate and source"

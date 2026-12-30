@@ -287,7 +287,6 @@ fn check(component: &Component, name: &str) {
         _ if is_dual_fet(name) => return dual_fet::check(component, name),
         "DMP3099L" => ("Q_PMOS", "GSD"),
         "BC547" => ("Q_NPN", "CBE"),
-        "2N7002" => ("Q_NMOS", "GSD"),
         "IPT60R055CM8" => ("Q_NMOS", "GSSD"),
         // The protected relay driver has its own artwork.
         "DMN61D8LQ" => ("", "GSD"),

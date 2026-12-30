@@ -10,6 +10,7 @@ mod linear_technology;
 mod mixed;
 mod opa;
 mod packages;
+mod precision;
 mod receivers;
 mod supplement;
 mod texas;
@@ -2221,6 +2222,9 @@ fn check_cern_unit_body(
         assert_eq!(pin.electrical, role, "{name} unit {unit} pad {pad}");
         assert!(!pin.hidden, "{name} unit {unit} pad {pad}");
     }
+    if has_layout(precision::CHANNELS, name) {
+        return precision::check(name, body);
+    }
     if has_layout(buffers::CHANNELS, name) {
         return buffers::check(name, body);
     }
@@ -2323,6 +2327,8 @@ fn check_cern_shared_pads(name: &str, seen: &mut Vec<(String, Point)>, places: &
 
 fn cern_unit_bonds(model: &str, unit: usize) -> &'static [&'static [&'static str]] {
     match model {
+        "LT6018xDE" => &[&["7", "13"]],
+        "MCP629-E-ML" | "MCP659-E-ML" if unit == 5 => &[&["11", "17"]],
         "BUF802IRGT" => &[&["5", "8"]],
         "LME49600" => &[&["3", "6"]],
         "LMH6321TS" => &[&["4", "8"]],
@@ -2351,6 +2357,7 @@ fn cern_unit_bonds(model: &str, unit: usize) -> &'static [&'static [&'static str
 
 fn cern_single_layout(model: &str) -> bool {
     buffers::single_layout(model)
+        || matches!(model, "MCP629-E-ML" | "MCP659-E-ML")
         || (has_layout(line_stages::CHANNELS, model) && model != "TLV3604")
         || (has_layout(supplement::CHANNELS, model)
             && !matches!(
@@ -2416,6 +2423,7 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
         .chain(receivers::CHANNELS)
         .chain(supplement::CHANNELS)
         .chain(buffers::CHANNELS)
+        .chain(precision::CHANNELS)
         .chain(line_stages::CHANNELS)
     {
         for suffix in ["", " [alt]"] {

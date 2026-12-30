@@ -108,4 +108,8 @@ On 2026-12-30 TIARA added DIN EN 60617 alternatives for 30 buffer,
 isolation, audio and operational amplifier layouts. Updates include
 21 unused contacts, error flags, bias and compensation pins, supply and
 thermal connections, metadata and local connectivity for five parts.
+On 2026-12-30 TIARA added DIN EN 60617 alternatives for eight precision
+amplifier layouts, ten NC contacts, terminal roles and connection notes.
+MCP629-E-ML and MCP659-E-ML now use pad 12 for IN+ and 13 for IN- on
+channel D. Verify both nets in existing designs before board updates.
 See ../README.md for the source revision and attribution.

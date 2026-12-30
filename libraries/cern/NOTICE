@@ -104,4 +104,8 @@ On 2026-12-30 TIARA added DIN EN 60617 alternatives for 30 differential
 amplifier layouts, corrected terminal roles and labels, added 12 NC pads
 and two thermal pads, and updated descriptions, links and MAX44205
 lifecycle keywords. THS4524 includes a local supply bond in unit 5.
+On 2026-12-30 TIARA added DIN EN 60617 alternatives for 30 buffer,
+isolation, audio and operational amplifier layouts. Updates include
+21 unused contacts, error flags, bias and compensation pins, supply and
+thermal connections, metadata and local connectivity for five parts.
 See ../README.md for the source revision and attribution.

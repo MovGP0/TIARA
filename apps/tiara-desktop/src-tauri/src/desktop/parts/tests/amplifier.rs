@@ -1,5 +1,6 @@
 mod adcmp;
 mod analog_devices;
+mod buffers;
 mod comparator;
 mod differential;
 mod drivers;
@@ -2220,6 +2221,9 @@ fn check_cern_unit_body(
         assert_eq!(pin.electrical, role, "{name} unit {unit} pad {pad}");
         assert!(!pin.hidden, "{name} unit {unit} pad {pad}");
     }
+    if has_layout(buffers::CHANNELS, name) {
+        return buffers::check(name, body);
+    }
     if has_layout(line_stages::CHANNELS, name) {
         return line_stages::check(name, unit, body);
     }
@@ -2319,6 +2323,9 @@ fn check_cern_shared_pads(name: &str, seen: &mut Vec<(String, Point)>, places: &
 
 fn cern_unit_bonds(model: &str, unit: usize) -> &'static [&'static [&'static str]] {
     match model {
+        "BUF802IRGT" => &[&["5", "8"]],
+        "LME49600" => &[&["3", "6"]],
+        "LMH6321TS" => &[&["4", "8"]],
         "ADCMP603" | "ADCMP605BCPZ" => &[&["3", "5", "9", "11", "13"]],
         "ADA4870" => &[&["14", "8", "15", "16", "17"]],
         "OPA593" => &[&["6", "13"]],
@@ -2332,7 +2339,7 @@ fn cern_unit_bonds(model: &str, unit: usize) -> &'static [&'static [&'static str
             _ => &[],
         },
         "PA92" => &[&["7", "8"], &["9", "10"], &["11", "12"]],
-        "LTC6090CS8E" => &[&["4", "9"]],
+        "Buffer AmplifierType4" | "LMH6321MR" | "LTC6090CS8E" => &[&["4", "9"]],
         // MAX912 stacks both ground pads on one wire endpoint.
         "MAX912" => &[&["14", "3"]],
         "LT6105xDCB" => &[&["3", "7"]],
@@ -2340,6 +2347,59 @@ fn cern_unit_bonds(model: &str, unit: usize) -> &'static [&'static [&'static str
         "ADA4817-1ACPZ" | "ADA4899-1YCPZ" => &[&["7", "2"]],
         _ => opa::bonds(model).unwrap_or_else(|| drivers::bonds(model, unit)),
     }
+}
+
+fn cern_single_layout(model: &str) -> bool {
+    buffers::single_layout(model)
+        || (has_layout(line_stages::CHANNELS, model) && model != "TLV3604")
+        || (has_layout(supplement::CHANNELS, model)
+            && !matches!(
+                model,
+                "TLV7031QDBV" | "TLV9001IDCK" | "LMH6609MF" | "OPA593" | "INA293B"
+            ))
+        || (has_layout(receivers::CHANNELS, model)
+            && !matches!(model, "AD8494" | "ADA4861" | "ADA4004-4ACPZ"))
+        || (has_layout(opa::CHANNELS, model)
+            && !matches!(
+                model,
+                "OPA454"
+                    | "OPA541AM"
+                    | "OPA541AP"
+                    | "OPA547"
+                    | "OPA548"
+                    | "OPA548F"
+                    | "OPA549"
+                    | "OPA818IDRG"
+            ))
+        || (has_layout(drivers::CHANNELS, model) && !matches!(model, "AD8476ARMZ" | "AD8476BRMZ"))
+        || has_layout(adcmp::CHANNELS, model)
+        || matches!(
+            model,
+            "INA111BP"
+                | "INA114BP"
+                | "INA121"
+                | "INA128"
+                | "INA821"
+                | "INA828"
+                | "INA849"
+                | "INA333"
+                | "INA188"
+                | "INA103"
+                | "INA163UA"
+                | "INA110"
+                | "INA111BU"
+                | "INA114AU"
+                | "INA115"
+                | "INA141"
+                | "INA2128U"
+                | "INA146"
+                | "INA148"
+                | "INA149"
+                | "INA217AIDW"
+                | "INA240AxD"
+                | "INA286"
+                | "MAX40070ANA16"
+        )
 }
 
 #[test]
@@ -2355,61 +2415,11 @@ fn cern_amplifier_units_keep_pad_roles_and_contacts_in_both_styles() -> Result<(
         .chain(opa::CHANNELS)
         .chain(receivers::CHANNELS)
         .chain(supplement::CHANNELS)
+        .chain(buffers::CHANNELS)
         .chain(line_stages::CHANNELS)
     {
         for suffix in ["", " [alt]"] {
-            if ((line_stages::CHANNELS.iter().any(|(id, _)| *id == model) && model != "TLV3604")
-                || (supplement::CHANNELS.iter().any(|(id, _)| *id == model)
-                    && !matches!(
-                        model,
-                        "TLV7031QDBV" | "TLV9001IDCK" | "LMH6609MF" | "OPA593" | "INA293B"
-                    ))
-                || (receivers::CHANNELS.iter().any(|(id, _)| *id == model)
-                    && !matches!(model, "AD8494" | "ADA4861" | "ADA4004-4ACPZ"))
-                || (opa::CHANNELS.iter().any(|(id, _)| *id == model)
-                    && !matches!(
-                        model,
-                        "OPA454"
-                            | "OPA541AM"
-                            | "OPA541AP"
-                            | "OPA547"
-                            | "OPA548"
-                            | "OPA548F"
-                            | "OPA549"
-                            | "OPA818IDRG"
-                    ))
-                || (drivers::CHANNELS.iter().any(|(id, _)| *id == model)
-                    && !matches!(model, "AD8476ARMZ" | "AD8476BRMZ"))
-                || adcmp::CHANNELS.iter().any(|(id, _)| *id == model)
-                || matches!(
-                    model,
-                    "INA111BP"
-                        | "INA114BP"
-                        | "INA121"
-                        | "INA128"
-                        | "INA821"
-                        | "INA828"
-                        | "INA849"
-                        | "INA333"
-                        | "INA188"
-                        | "INA103"
-                        | "INA163UA"
-                        | "INA110"
-                        | "INA111BU"
-                        | "INA114AU"
-                        | "INA115"
-                        | "INA141"
-                        | "INA2128U"
-                        | "INA146"
-                        | "INA148"
-                        | "INA149"
-                        | "INA217AIDW"
-                        | "INA240AxD"
-                        | "INA286"
-                        | "MAX40070ANA16"
-                ))
-                && !suffix.is_empty()
-            {
+            if cern_single_layout(model) && !suffix.is_empty() {
                 continue;
             }
             let name = format!("{model}{suffix}");

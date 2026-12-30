@@ -426,16 +426,22 @@ mod tests {
                 (pin output line(at 0 0 0)(length 1)(name "OUT")(number "6"))
                 (pin passive line(at 0 1 0)(length 1)(name "OUT")(number "7")))))"#;
         let tri_state = output.replace("pin output", "pin tri_state");
-        for source in [output, tri_state.as_str()] {
+        let power = output.replace("pin output", "pin power_out");
+        for source in [output, tri_state.as_str(), power.as_str()] {
             assert_eq!(Symbols.import(source.as_bytes())?[0].bonds, [["6", "7"]]);
             let unlinked = source.replace("6,7", "");
             assert!(Symbols.import(unlinked.as_bytes())?[0].bonds.is_empty());
         }
-        for (role, source) in [("output", output), ("tri_state", tri_state.as_str())] {
+        for (role, source) in [
+            ("output", output),
+            ("tri_state", tri_state.as_str()),
+            ("power_out", power.as_str()),
+        ] {
             for (old, new) in [
                 ("6,7", "7,6"),
                 ("pin passive", "pin output"),
                 ("pin passive", "pin tri_state"),
+                ("pin passive", "pin power_out"),
                 (r#"(name "OUT")(number "7")"#, r#"(name "AUX")(number "7")"#),
                 (
                     r#"(name "OUT")(number "7")"#,
@@ -449,6 +455,17 @@ mod tests {
                     "{role}: {new}"
                 );
             }
+        }
+        for tap in ["input", "bidirectional", "power_in"] {
+            assert!(
+                Symbols
+                    .import(
+                        power
+                            .replace("pin passive", &format!("pin {tap}"))
+                            .as_bytes()
+                    )
+                    .is_err()
+            );
         }
         Ok(())
     }

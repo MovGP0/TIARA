@@ -74,7 +74,7 @@ impl Terminal {
             return false;
         }
         match first.electrical.as_str() {
-            "output" | "tri_state"
+            "output" | "tri_state" | "power_out"
                 if self.electrical == "passive" && self.number != first.number =>
             {
                 (self.name == first.name && !matches!(self.name.trim(), "" | "~"))
@@ -91,6 +91,8 @@ impl Terminal {
             }
             // A package can expose both ends of a conductor that must stay
             // unused. Neither end may alias a usable signal or supply.
+            // A power rail may have several physical leads but only one driver.
+            "power_out" => self.number == first.number && self.electrical == "power_out",
             role @ ("output" | "tri_state" | "passive" | "power_in" | "no_connect") => {
                 self.electrical == role
             }

@@ -52,8 +52,12 @@ pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
         "TR" | "TR?" if name == "IND_WURTH_WE-SL_74420 4 windings" || name.starts_with("XFMR_") => {
             MAGNETICS.get(name).copied()
         }
-        "L" | "L?" if name.starts_with("IND_") => MAGNETICS.get(name).copied(),
-        "FL" | "FL?" if name.starts_with("FIL_") => MAGNETICS.get(name).copied(),
+        "L" | "L?" if name.starts_with("IND_") || name == "Inductor 1Dot+2NC" => {
+            MAGNETICS.get(name).copied()
+        }
+        "FL" | "FL?" if name.starts_with("FIL_") || name == "XFMR_MURATA_DXW21BN7511SL07" => {
+            MAGNETICS.get(name).copied()
+        }
         "D" | "D?" => DIODES.get(name).copied(),
         _ => None,
     }

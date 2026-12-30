@@ -3354,6 +3354,7 @@ pub fn run() -> tauri::Result<()> {
         .manage(Mutex::new(crate::SteadyStateState::default()))
         .manage(Mutex::new(crate::InteractiveOptionsState::default()))
         .manage(gerber::Store::default())
+        .manage(docking::PanelWindows::default())
         .manage(msjs::Store::default())
         .manage(proteus::Store::default())
         .manage(ExitPending::default())
@@ -3633,6 +3634,10 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     msjs::close_msjs,
     gerber::open_gerber_layers,
     gerber::close_gerber_layers,
+    gerber::set_gerber_dirty,
+    gerber::read_gerber_source,
+    gerber::update_gerber_source,
+    gerber::save_gerber_source,
     gerber::export_gerber_layer,
     open_psg_file,
     save_psg_file,
@@ -3766,9 +3771,12 @@ fn guard_window_close(window: &tauri::Window, event: &tauri::WindowEvent) {
     if matches!(event, tauri::WindowEvent::Focused(true)) && window.label() == "main" {
         let _ = window.emit("tiara:schematic-clipboard", ());
     }
-    let tauri::WindowEvent::CloseRequested { api, .. } = event else {
-        return;
-    };
+    if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+        request_exit(window, api);
+    }
+}
+
+fn request_exit(window: &tauri::Window, api: &tauri::CloseRequestApi) {
     if window.state::<ExitPending>().0.load(Ordering::Acquire) {
         api.prevent_close();
         return;
@@ -3797,6 +3805,17 @@ fn guard_window_close(window: &tauri::Window, event: &tauri::WindowEvent) {
         let _ = window.emit("tiara:pcb-close-before-exit", ());
         return;
     }
+    // Include unparsed drafts in the close guard. Keep the lock until ExitPending is set.
+    let artwork = window.state::<gerber::Store>();
+    let Some(preview) = artwork.try_exit_lock() else {
+        api.prevent_close();
+        return;
+    };
+    if preview.dirty {
+        api.prevent_close();
+        let _ = window.emit_to("main", "tiara:gerber-close-before-exit", ());
+        return;
+    }
     // Hold the editor lock until ExitPending is set. A concurrent editor Open
     // then either belongs to this close request or is rejected by its command.
     let netlist_state = window.state::<Mutex<crate::NetlistEditorState>>();
@@ -3817,6 +3836,7 @@ fn guard_window_close(window: &tauri::Window, event: &tauri::WindowEvent) {
         return;
     }
     drop(netlist);
+    drop(preview);
     drop(board);
     drop(bar);
     let interpreter = window.state::<interpreter::Session>();

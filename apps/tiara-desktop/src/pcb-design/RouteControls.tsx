@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { usePanelState } from "../docking/panelState";
 import { padCenter, xy } from "./geometry";
 import type { Land, Layer, Layout, Package, Point } from "./types";
 
@@ -15,8 +15,11 @@ interface Props
 
 export function RouteControls({ layout, layer, net, draft, onPad, onPoint, onEnd }: Props)
 {
-  const [id, setId] = useState("");
   const start = draft[0];
+  const scope = `route.${layer}.${net}.${start ? "end" : "start"}`;
+  const [id, setId] = usePanelState(scope + ".pad", "");
+  const [x, setX] = usePanelState(scope + ".x", "");
+  const [y, setY] = usePanelState(scope + ".y", "");
   const last = draft.at(-1);
   const options = layout.parts.flatMap((part, i) => !part.at ? [] : part.pads.flatMap((pad, j) =>
   {
@@ -32,15 +35,16 @@ export function RouteControls({ layout, layer, net, draft, onPad, onPoint, onEnd
     {
       event.preventDefault();
       const form = event.currentTarget;
-      const fields = new FormData(form);
-      onPoint([Number(fields.get("x")), Number(fields.get("y"))]);
-      form.reset();
+      onPoint([Number(x), Number(y)]);
+      setX(""); setY("");
       form.querySelector("input")?.focus();
     }}>
       <small>Last point · {xy(last)}</small>
       <div className="pcb-size">
-        <label>Bend X (mm)<input type="number" step="any" name="x" min="0" max={layout.width} required /></label>
-        <label>Bend Y (mm)<input type="number" step="any" name="y" min="0" max={layout.height} required /></label>
+        <label>Bend X (mm)<input type="number" step="any" name="x" min="0" max={layout.width} required
+          value={x} onChange={event => setX(event.target.value)} /></label>
+        <label>Bend Y (mm)<input type="number" step="any" name="y" min="0" max={layout.height} required
+          value={y} onChange={event => setY(event.target.value)} /></label>
       </div>
       <button type="submit">Add bend</button>
     </form>}

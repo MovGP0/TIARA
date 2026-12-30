@@ -81,7 +81,8 @@ fn job_preserves_relative_paths_order_and_drill_registration()
         ]
     }"#,
     )?;
-    let layers = load(vec![path])?;
+    let job = load(vec![path.clone()])?;
+    let layers = &job.layers;
     let [mask, drill] = layers.as_slice() else {
         return Err("Expected two layers".into());
     };
@@ -101,10 +102,25 @@ fn job_preserves_relative_paths_order_and_drill_registration()
         return Err("Expected a single mask opening".into());
     };
     assert!((hole.x - opening.x).abs() < 1e-8 && (hole.y - opening.y).abs() < 1e-8);
-    let payload = serde_json::to_value(&layers)?;
+    let payload = serde_json::to_value(layers)?;
     assert_eq!(payload[0]["polarity"], "negative");
     assert_eq!(payload[1]["kind"], "drill");
     assert!(payload[1].get("polarity").is_none());
+    let store = super::Store::default();
+    let preview = store.open(job)?;
+    assert_eq!(
+        serde_json::to_value(&preview)?["jobText"],
+        fs::read_to_string(&path)?
+    );
+    let alias = dir.0.join("alias.gbr");
+    fs::hard_link(&path, &alias)?;
+    assert!(
+        store
+            .reserve(&preview.session, 0)?
+            .write_source(&alias)
+            .is_err()
+    );
+    assert_eq!(store.read(&preview.session, 1)?.text.as_bytes(), HOLES);
     Ok(())
 }
 
@@ -117,7 +133,7 @@ fn individual_layers_are_detected_and_invalid_sets_are_rejected()
     let job = dir.0.join("board.gbrjob");
     fs::write(&copper, COPPER)?;
     fs::write(&drill, HOLES)?;
-    let layers = load(vec![drill.clone(), copper.clone()])?;
+    let layers = load(vec![drill.clone(), copper.clone()])?.layers;
     assert_eq!(layers[0].kind, LayerKind::Drill);
     assert_eq!(layers[1].kind, LayerKind::Artwork);
     assert!(load(vec![copper.clone(), copper.clone()]).is_err());
@@ -151,6 +167,8 @@ fn export_is_owned_by_the_open_preview_and_uses_its_original_geometry()
     assert_eq!(payload["session"], preview.session);
     assert_eq!(payload["layers"][1]["name"], "pins.drl");
     assert!(payload["layers"][1].get("source").is_none());
+    assert!(payload["layers"][1].get("text").is_none());
+    assert!(payload.get("jobText").is_none());
     assert!(store.reserve("different", 1).is_err());
     assert!(store.reserve(&preview.session, 2).is_err());
     let cancelled = store.reserve(&preview.session, 0)?;
@@ -207,7 +225,7 @@ fn reopening_or_closing_invalidates_an_outstanding_save() -> Result<(), Box<dyn 
     Ok(())
 }
 
-fn archive(files: &[(&str, &[u8])]) -> Result<Vec<super::Layer>, String> {
+fn archive(files: &[(&str, &[u8])]) -> Result<super::Loaded, String> {
     use tiara_artwork::{FabricationBundle, FabricationFile};
     let files = files
         .iter()
@@ -229,7 +247,7 @@ fn loose_zip_keeps_member_order_and_ignores_unrelated_files() -> Result<(), Stri
         ("out/vias.DRL", HOLES),
         ("copper.GtL", COPPER),
     ])?;
-    let [drill, copper] = layers.as_slice() else {
+    let [drill, copper] = layers.layers.as_slice() else {
         return Err("Expected two layers".into());
     };
     assert_eq!(drill.kind, LayerKind::Drill);
@@ -252,13 +270,21 @@ fn zip_job_controls_layer_order_names_and_formats_within_its_folder() -> Result<
         ("out/demo.GBRJOB", job),
         ("out/art/top.gbr", COPPER),
     ])?;
-    let [mask, drill] = layers.as_slice() else {
+    let [mask, drill] = layers.layers.as_slice() else {
         return Err("Expected mask and drill".into());
     };
     assert_eq!(mask.name, "art/top.gbr");
     assert_eq!(mask.polarity, Some(LayerPolarity::Negative));
     assert_eq!(mask.function.as_deref(), Some("Soldermask,Top"));
     assert_eq!(drill.kind, LayerKind::Drill);
+    let store = super::Store::default();
+    let preview = store.open(layers)?;
+    assert_eq!(
+        serde_json::to_value(&preview).map_err(|e| e.to_string())?["jobText"],
+        std::str::from_utf8(job).map_err(|e| e.to_string())?
+    );
+    assert_eq!(store.read(&preview.session, 0)?.text.as_bytes(), COPPER);
+    assert_eq!(store.read(&preview.session, 1)?.text.as_bytes(), HOLES);
     Ok(())
 }
 
@@ -283,4 +309,164 @@ fn archive_requires_one_unambiguous_bounded_layer_set() {
     assert!(archive(&[("a.gbr", COPPER); MAX_LAYERS + 1]).is_err());
     assert!(matches!(load(vec!["panel.ZIP".into(), "front.gbr".into()]),
         Err(message) if message.contains("on its own")));
+}
+
+#[test]
+fn accepted_edits_are_lossless_and_stale_saves_cannot_replace_files()
+-> Result<(), Box<dyn std::error::Error>> {
+    use super::{Gerber, Import, Store};
+    let dir = Folder::new()?;
+    let input = dir.0.join("front.gtl");
+    let output = dir.0.join("drawing.gbr");
+    let original = format!(
+        "G04 design*\r\n{}\r\n",
+        std::str::from_utf8(COPPER)?.replace('\n', "\r\n")
+    );
+    fs::write(&input, &original)?;
+    fs::write(&output, "preserve")?;
+    let store = Store::default();
+    let id = store.open(load(vec![input.clone()])?)?.session;
+    assert_eq!(&*store.read(&id, 0)?.text, original);
+    let pending = store.reserve(&id, 0)?;
+    let edited = original.replace("X10000", "X34000");
+    let drawing = store.update(&id, 0, 0, edited.clone())?;
+    assert_eq!(drawing.revision, 1);
+    assert!(pending.write(&output).is_err());
+    assert!(pending.write_source(&output).is_err());
+    assert_eq!(fs::read_to_string(&output)?, "preserve");
+    drop(pending);
+
+    assert!(store.update(&id, 0, 0, original.clone()).is_err());
+    assert!(store.update(&id, 0, 1, "G04 unfinished*".into()).is_err());
+    assert!(
+        store
+            .update(&id, 0, 1, "x".repeat(super::MAX_BYTES + 1))
+            .is_err()
+    );
+    let snapshot = store.read(&id, 0)?;
+    assert_eq!(snapshot.revision, 1);
+    assert_eq!(&*snapshot.text, edited);
+    let save = store.reserve(&id, 0)?;
+    assert_eq!(save.source_name(), "front-edited.gtl");
+    assert!(save.source_format(0).is_err());
+    assert!(save.write_source(&input).is_err());
+    assert!(save.write_source(&dir.0.join("wrong.drl")).is_err());
+    assert_eq!(save.write_source(&output)?, "drawing.gbr");
+    assert_eq!(fs::read(&output)?, edited.as_bytes());
+    assert_eq!(fs::read(&input)?, original.as_bytes());
+    save.write(&output)?;
+    assert_eq!(Gerber.import(&fs::read(&output)?)?, *drawing.geometry);
+    assert_ne!(*drawing.geometry, Gerber.import(original.as_bytes())?);
+    Ok(())
+}
+
+#[test]
+fn drill_source_is_edited_independently_of_artwork_in_an_archive()
+-> Result<(), Box<dyn std::error::Error>> {
+    let dir = Folder::new()?;
+    let store = super::Store::default();
+    let id = store
+        .open(archive(&[("a.gbr", COPPER), ("out/pins.xnc", HOLES)])?)?
+        .session;
+    let source = std::str::from_utf8(HOLES)?
+        .replace("X1.000", "X3.000")
+        .replace('\n', "\r\n");
+    assert!(
+        store
+            .update(&id, 1, 0, std::str::from_utf8(COPPER)?.into())
+            .is_err()
+    );
+    let drill = store.update(&id, 1, 0, source.clone())?;
+    assert_eq!(drill.revision, 1);
+    assert_eq!(store.read(&id, 0)?.revision, 0);
+    let save = store.reserve(&id, 1)?;
+    assert_eq!(save.source_name(), "pins-edited.xnc");
+    assert!(save.write_source(&dir.0.join("wrong.gbr")).is_err());
+    let output = dir.0.join("vias.DRL");
+    assert_eq!(save.write_source(&output)?, "vias.DRL");
+    assert_eq!(fs::read(&output)?, source.as_bytes());
+    store.close(&id)?;
+    assert!(save.write_source(&output).is_err());
+    assert!(store.update(&id, 1, 1, source).is_err());
+    Ok(())
+}
+
+#[cfg(feature = "ipc-tests")]
+#[test]
+fn gerber_ipc_validates_sessions_revisions_and_unsaved_drafts()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::desktop::ExitPending;
+    use serde_json::{Value, json};
+    use tauri::{
+        Manager, WebviewWindowBuilder,
+        ipc::{CallbackFn, InvokeBody},
+        test,
+        webview::InvokeRequest,
+    };
+    let store = super::Store::default();
+    let id = store.open(archive(&[("vias.drl", HOLES)])?)?.session;
+    let app = test::mock_builder()
+        .manage(store.clone())
+        .manage(ExitPending::default())
+        .invoke_handler(tauri::generate_handler![
+            super::read_gerber_source,
+            super::update_gerber_source,
+            super::save_gerber_source,
+            super::set_gerber_dirty,
+            super::close_gerber_layers,
+        ])
+        .build(test::mock_context(test::noop_assets()))?;
+    let window = WebviewWindowBuilder::new(&app, "main", tauri::WebviewUrl::default()).build()?;
+    let url = url::Url::parse("http://tauri.localhost")?;
+    let invoke = |cmd: &str, body: Value| -> Result<Value, String> {
+        test::get_ipc_response(
+            &window,
+            InvokeRequest {
+                cmd: cmd.into(),
+                callback: CallbackFn(0),
+                error: CallbackFn(1),
+                url: url.clone(),
+                body: InvokeBody::Json(body),
+                headers: tauri::http::HeaderMap::new(),
+                invoke_key: test::INVOKE_KEY.to_owned(),
+            },
+        )
+        .map_err(|why| why.to_string())?
+        .deserialize::<Value>()
+        .map_err(|why| why.to_string())
+    };
+    let read = "read_gerber_source";
+    let update = "update_gerber_source";
+    let dirty = "set_gerber_dirty";
+    let original = std::str::from_utf8(HOLES)?;
+    assert!(invoke(read, json!({"session":"stale","index":0})).is_err());
+    assert!(invoke(read, json!({"session":id,"index":1})).is_err());
+    assert_eq!(
+        invoke(read, json!({"session":id,"index":0}))?,
+        json!({"revision":0,"text":original})
+    );
+    invoke(dirty, json!({"session":id,"dirty":true}))?;
+    assert!(invoke(dirty, json!({"session":"old","dirty":false})).is_err());
+    assert!(store.try_exit_lock().is_some_and(|guard| guard.dirty));
+    let mut edit = json!({"session":id,"index":0,"revision":0,"text":"invalid"});
+    assert!(invoke(update, edit.clone()).is_err_and(|e| e.contains("vias.drl")));
+    edit["text"] = json!(original.replace("X1.000", "X3.000"));
+    let result = invoke(update, edit.clone())?;
+    assert_eq!(result["revision"], 1);
+    assert_eq!(result["geometry"]["primitives"][0]["position"]["x"], 3.0);
+    assert!(invoke(update, edit).is_err());
+    assert!(
+        invoke(
+            "save_gerber_source",
+            json!({"session":id,"index":0,"revision":0})
+        )
+        .is_err()
+    );
+    invoke(dirty, json!({"session":id,"dirty":false}))?;
+    app.state::<ExitPending>().0.store(true, Ordering::Release);
+    assert!(invoke(dirty, json!({"session":id,"dirty":true})).is_err());
+    assert!(store.try_exit_lock().is_some_and(|guard| !guard.dirty));
+    invoke("close_gerber_layers", json!({"session":id}))?;
+    assert!(invoke(read, json!({"session":id,"index":0})).is_err());
+    Ok(())
 }

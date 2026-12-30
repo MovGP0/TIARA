@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { usePanelState } from "../docking/panelState";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { exportGerberLayer } from "../bridge";
 import { LAYER_OPACITY, ZOOM_STEP, artworkExtent, compileLayer, fitView, formatMillimetres, layerColor, paintLayer, toArtwork, zoomView } from "./render";
@@ -40,10 +41,13 @@ interface Camera { center: GerberPoint; zoom: number }
 interface Props
 {
   layers: GerberLayer[];
+  jobText?: string;
   session: string;
   active: boolean;
   visible: boolean;
   closeRequest: number;
+  exportLayer?: typeof exportGerberLayer;
+  onEditSource?: (index: number) => void;
   onBusy: (busy: boolean) => void;
   onClose: () => void;
 }
@@ -62,19 +66,20 @@ function reasonText(reason: unknown)
 }
 
 /**
- * Read-only viewer for parsed Gerber layers. Layers are stacked in list order, the first one at the bottom.
+ * Viewer for parsed Gerber layers. Layers are stacked in list order, the first one at the bottom.
  * One layer at a time can be exported: the renderer sends only the native session and the layer index;
  * the native side owns the geometry, the save dialog and the write.
  */
-export function GerberViewer({ layers, session, active, visible: inPane, closeRequest, onBusy, onClose }: Props)
+export function GerberViewer({ layers, jobText, session, active, visible: inPane, closeRequest, exportLayer = exportGerberLayer,
+  onEditSource, onBusy, onClose }: Props)
 {
   const ref = useRef<HTMLElement>(null);
   const lastClose = useRef(closeRequest);
   const title = useId();
-  const [exportChoice, setExportChoice] = useState("");
-  const [confirming, setConfirming] = useState<number | null>(null);
+  const [exportChoice, setExportChoice] = usePanelState("gerber.exportChoice", "");
+  const [confirming, setConfirming] = usePanelState<number | null>("gerber.confirming", null);
   const [exporting, setExporting] = useState(false);
-  const [feedback, setFeedback] = useState<ExportFeedback | null>(null);
+  const [feedback, setFeedback] = usePanelState<ExportFeedback | null>("gerber.feedback", null);
   // The ref closes the gap between a click and the re-render that disables the controls.
   const exportBusy = useRef(false);
   const restoreExportFocus = useRef(false);
@@ -84,14 +89,21 @@ export function GerberViewer({ layers, session, active, visible: inPane, closeRe
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const details = useMemo(() => layers.map(layerDetails), [layers]);
-  const operations = useMemo(() => layers.map(compileLayer), [layers]);
+  // Updates replace a single layer. Reuse the other layers' paths and bitmaps
+  // even when editing a file in a large fabrication set.
+  const [compiled] = useState(() => new WeakMap<GerberLayer, ReturnType<typeof compileLayer>>());
+  const operations = useMemo(() => layers.map(layer => {
+    let paths = compiled.get(layer);
+    if (!paths) { paths = compileLayer(layer); compiled.set(layer, paths); }
+    return paths;
+  }), [compiled, layers]);
   const extent = useMemo(() => artworkExtent(layers), [layers]);
-  const [visible, setVisible] = useState(() => layers.map(() => true));
+  const [visible, setVisible] = usePanelState("gerber.visible", () => layers.map(() => true));
   const [size, setSize] = useState<StageSize | null>(null);
-  const [camera, setCamera] = useState<Camera | null>(null);
+  const [camera, setCamera] = usePanelState<Camera | null>("gerber.camera", null);
   const [cursor, setCursor] = useState<GerberPoint | null>(null);
   const drag = useRef<{ x: number; y: number } | null>(null);
-  const layerCanvases = useRef<{ canvas: HTMLCanvasElement; key: string }[]>([]);
+  const layerCanvases = useRef<{ canvas: HTMLCanvasElement; key: string; artwork: ReturnType<typeof compileLayer> }[]>([]);
   const fit = useMemo(() => size && extent ? fitView(extent, size.width, size.height) : null, [extent, size]);
   // Keep the inspected artwork point centered and the zoom relative to Fit when a pane is split or resized.
   const view = useMemo(() =>
@@ -149,11 +161,18 @@ export function GerberViewer({ layers, session, active, visible: inPane, closeRe
     {
       if (!visible[index]) { return; }
       let entry = layerCanvases.current[index];
-      if (!entry) { entry = { canvas: window.document.createElement("canvas"), key: "" }; layerCanvases.current[index] = entry; }
-      if (entry.key !== key)
+      const artwork = operations[index];
+      if (!entry)
+      {
+        entry = { canvas: window.document.createElement("canvas"), key: "", artwork };
+        layerCanvases.current[index] = entry;
+      }
+      // Editing the source may change paths without changing either the artwork extent or the camera.
+      if (entry.key !== key || entry.artwork !== artwork)
       {
         if (entry.canvas.width !== width || entry.canvas.height !== height) { entry.canvas.width = width; entry.canvas.height = height; }
-        paintLayer(entry.canvas.getContext("2d")!, operations[index], layerColor(index), view, size.pixelRatio);
+        paintLayer(entry.canvas.getContext("2d")!, artwork, layerColor(index), view, size.pixelRatio);
+        entry.artwork = artwork;
         entry.key = key;
       }
       context.globalAlpha = LAYER_OPACITY;
@@ -287,7 +306,7 @@ export function GerberViewer({ layers, session, active, visible: inPane, closeRe
     confirmPanel.current?.focus();
     try
     {
-      const saved = await exportGerberLayer(session, index);
+      const saved = await exportLayer(session, index);
       setFeedback(saved === null
         ? { kind: "cancelled", text: `Export cancelled. No file was written for ${name}.` }
         : { kind: "saved", text: `Exported ${name} as ${saved}.` });
@@ -321,7 +340,7 @@ export function GerberViewer({ layers, session, active, visible: inPane, closeRe
           <div className="section-label">LAYERS · {shown}/{layers.length}</div>
           <button type="button" disabled={shown === layers.length} onClick={() => setVisible(layers.map(() => true))}>Show all</button>
         </div>
-        <ul>
+        <ul data-editable={!!onEditSource || undefined}>
           {layers.map((layer, index) => <li key={index} data-hidden={!visible[index] || undefined}>
             <label title={layer.name}>
               <input type="checkbox" checked={visible[index]} aria-describedby={details[index] ? title + "-" + index : undefined} onChange={(event) =>
@@ -332,11 +351,22 @@ export function GerberViewer({ layers, session, active, visible: inPane, closeRe
               <span className="gerber-swatch" data-gerber-swatch style={{ background: layerColor(index) }} aria-hidden="true" />
               <span className="gerber-layer-name">{layer.name}</span>
             </label>
+            {onEditSource && <button type="button" className="gerber-edit" aria-label={"Edit source " + layer.name}
+              title={"Edit source " + layer.name} disabled={exporting || confirming !== null} onClick={() => onEditSource(index)}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1z M14 6l4 4" />
+              </svg>
+            </button>}
             <button type="button" aria-label={"Isolate " + layer.name} disabled={visible[index] && shown === 1}
               onClick={() => setVisible(layers.map((_, item) => item === index))}>Solo</button>
             {details[index] && <small id={title + "-" + index}>{details[index]}</small>}
           </li>)}
         </ul>
+        {jobText && onEditSource && <button type="button" className="gerber-job" title="Inspect Gerber job JSON"
+          disabled={exporting || confirming !== null} onClick={() => onEditSource(-1)}>
+          <span aria-hidden="true">{"{ }"}</span> Job JSON
+        </button>}
       </aside>
       <div className="gerber-column">
         <div className="gerber-toolbar" role="toolbar" aria-label="Gerber view">
@@ -347,7 +377,7 @@ export function GerberViewer({ layers, session, active, visible: inPane, closeRe
           <output aria-label="Zoom">{view && fit ? `${Math.round(view.scale / fit.scale * 100)}%` : "—"}</output>
           <span className="toolbar-spacer" />
           <span className="gerber-hint">Drag to pan · wheel to zoom</span>
-          <span className="gerber-read-only">READ-ONLY</span>
+          {!onEditSource && <span className="gerber-read-only">READ-ONLY</span>}
         </div>
         <div ref={stage} className="gerber-stage" data-gerber-stage tabIndex={0} aria-label="Gerber artwork view" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + - 0"
           onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd}

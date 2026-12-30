@@ -211,6 +211,11 @@ impl Libraries {
     }
 
     #[cfg(feature = "desktop")]
+    pub(super) fn same_catalogue(&self, other: &Self) -> bool {
+        self.name() == other.name() && self.folders == other.folders
+    }
+
+    #[cfg(feature = "desktop")]
     pub(super) fn fpl_roots(&self) -> impl Iterator<Item = (&'static str, &Path)> {
         self.folders.iter().filter_map(|path| {
             if self.name() != "TINA" {

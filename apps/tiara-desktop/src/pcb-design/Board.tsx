@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { usePanelState } from "../docking/panelState";
 import { createPortal } from "react-dom";
 import { Canvas, type Tool } from "./Canvas";
 import { BoardPrint } from "./BoardPrint";
@@ -18,8 +19,8 @@ const origins = { installation: "Installation", catalog: "User catalog", session
 
 function Size({ layout, resize }: { layout: Layout; resize: (width: number, height: number) => void })
 {
-  const [width, setWidth] = useState(String(layout.width));
-  const [height, setHeight] = useState(String(layout.height));
+  const [width, setWidth] = usePanelState(`size.${layout.width}/${layout.height}.width`, String(layout.width));
+  const [height, setHeight] = usePanelState(`size.${layout.width}/${layout.height}.height`, String(layout.height));
   return <form className="pcb-row pcb-size" onSubmit={event => { event.preventDefault(); resize(Number(width), Number(height)); }}>
     <label>Width<input type="number" step="any" min={1} max={2000} required value={width} onChange={event => setWidth(event.target.value)} /></label>
     <label>Height<input type="number" step="any" min={1} max={2000} required value={height} onChange={event => setHeight(event.target.value)} /></label>
@@ -30,31 +31,31 @@ function Size({ layout, resize }: { layout: Layout; resize: (width: number, heig
 export function Board({ view, layout, send, close, busy, error, active }: DesignProps & { layout: Layout })
 {
   const ref = useRef<HTMLDivElement>(null);
-  const [placing, setPlacing] = useState<TextDraft>();
-  const [tool, setTool] = useState<Tool>("select");
-  const [reference, setReference] = useState(layout.parts.find(part => !part.at)?.reference ?? layout.parts[0]?.reference);
-  const [net, setNet] = useState("");
-  const [track, setTrack] = useState<number>();
-  const [draft, setDraft] = useState<Point[]>([]);
-  const [endPad, setEndPad] = useState<Point>();
-  const [hint, setHint] = useState("");
+  const [placing, setPlacing] = usePanelState<TextDraft>("board.placing");
+  const [tool, setTool] = usePanelState<Tool>("board.tool", "select");
+  const [reference, setReference] = usePanelState("board.reference", layout.parts.find(part => !part.at)?.reference ?? layout.parts[0]?.reference);
+  const [net, setNet] = usePanelState("board.net", "");
+  const [track, setTrack] = usePanelState<number>("board.track");
+  const [draft, setDraft] = usePanelState<Point[]>("board.draft", []);
+  const [endPad, setEndPad] = usePanelState<Point>("board.endPad");
+  const [hint, setHint] = usePanelState("board.hint", "");
   const [editing, setEditing] = useState(false);
   const [editingTrack, setEditingTrack] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [viewing, setViewing] = useState(false);
   const [annotating, setAnnotating] = useState(false);
-  const [review, setReview] = useState<Review>();
+  const [review, setReview] = usePanelState<Review>("board.review");
   const diagnostics: DrcIssue[] = view.diagnostics ?? view.issues.map(message => ({ kind: "incomplete", message, targets: [] }));
-  const [visible, setVisible] = useState(allVisible);
-  const [selectedText, setSelectedText] = useState<number>();
+  const [visible, setVisible] = usePanelState("board.visible", allVisible);
+  const [selectedText, setSelectedText] = usePanelState<number>("board.selectedText");
   const [editingText, setEditingText] = useState<TextDraft>();
   const legends = layout.legends ?? [];
   const artwork = layout.parts.some(part => part.graphics?.length);
   const [plan, setPlan] = useState<Proposal["engine"]>();
-  const [requested, setRequested] = useState<string[]>([]);
-  const [accepted, setAccepted] = useState(() => new Set(view.proposal?.tracks.map(t => t.net)));
+  const [requested, setRequested] = usePanelState<string[]>("board.requested", []);
+  const [accepted, setAccepted] = usePanelState("board.accepted", () => new Set(view.proposal?.tracks.map(t => t.net)));
   const proposal = view.proposal;
-  const [layer, setLayer] = useState<Layer>("front");
+  const [layer, setLayer] = usePanelState<Layer>("board.layer", "front");
   const rules = layout.rules ?? defaults;
   const copper = rules.layers > 1 ? layer : "front";
   const selectedTrack = track === undefined ? undefined : layout.tracks[track];

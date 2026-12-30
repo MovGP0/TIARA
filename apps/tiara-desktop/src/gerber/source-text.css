@@ -1,0 +1,31 @@
+.fabrication-source, .fabrication-code, .fabrication-body {
+  display: flex; flex: 1; min-width: 0; min-height: 0;
+}
+.fabrication-source { flex-direction: column; color: var(--text); background: var(--sheet); }
+.fabrication-code { overflow: hidden; font-variant-ligatures: none; }
+.fabrication-code:focus-within { outline: 1px solid var(--accent); outline-offset: -1px; }
+.fabrication-lines {
+  flex: none; padding: 7px .6ch; text-align: right; overflow: hidden; user-select: none;
+  background: var(--raised); border-right: 1px solid var(--line); color: var(--muted);
+}
+.fabrication-lines [data-current] { color: var(--accent-bright); }
+.fabrication-body { position: relative; }
+.fabrication-body textarea, .fabrication-body pre[data-language] {
+  margin: 0; padding: 7px 10px; border: 0; font: inherit; font-variant-ligatures: none; text-align: left;
+  white-space: pre; tab-size: 4; background: transparent; color: var(--text); overflow-wrap: normal;
+}
+.fabrication-body textarea {
+  position: absolute; inset: 0; width: 100%; height: 100%; resize: none; outline: none;
+  overflow: auto; caret-color: var(--text);
+}
+.fabrication-ink { position: absolute; top: 0; left: 0; overflow: hidden; pointer-events: none; user-select: none; }
+.fabrication-position {
+  padding: 4px 10px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
+  text-align: right; border-top: 1px solid var(--line); background: var(--panel);
+}
+@media screen and (forced-colors: none) {
+  .fabrication-body textarea:has(+ .fabrication-ink) { color: transparent; -webkit-text-fill-color: transparent; }
+}
+@media (forced-colors: active), print {
+  .fabrication-ink { display: none; }
+}

@@ -28,6 +28,7 @@ export interface GerberLayer
 
 export interface GerberPreview
 {
+  jobText?: string;
   session: string;
   layers: GerberLayer[];
 }

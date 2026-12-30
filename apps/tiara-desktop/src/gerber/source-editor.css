@@ -1,0 +1,15 @@
+.gerber-source {
+  height: 100%; min-width: 0; min-height: 0; display: flex; flex-direction: column;
+  background: var(--panel); color: var(--text); font-size: 12px;
+}
+.gerber-source .source-actions {
+  display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+  background: var(--raised); border-bottom: 1px solid var(--line); flex-wrap: wrap;
+}
+.gerber-source .source-actions button { padding: 5px 10px; border: 1px solid var(--line); }
+.gerber-source .source-actions .primary { color: var(--accent-bright); background: var(--accent-soft); }
+.gerber-source > [role=status], .gerber-source > [role=alert] {
+  border-top: 1px solid var(--line); color: var(--muted); padding: 6px 10px;
+  max-height: 25%; overflow: auto; overflow-wrap: anywhere;
+}
+.gerber-source > [role=alert] { color: var(--danger, #ed6868); }

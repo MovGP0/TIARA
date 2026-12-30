@@ -7,5 +7,5 @@ import "./workbench.css";
 const root = document.getElementById("root");
 if (!root) { throw new Error("The workbench root is missing"); }
 const detached = new URLSearchParams(location.search).get("detached");
-createRoot(root).render(desktop && detached && /^(document-\d+|python)$/.test(detached)
+createRoot(root).render(desktop && detached && /^(document-\d+|python|pcb|gerber)$/.test(detached)
   ? <Detached id={detached} /> : <Workbench />);

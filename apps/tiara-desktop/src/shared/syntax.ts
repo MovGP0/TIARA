@@ -1,4 +1,5 @@
 export type Language = "vhdl" | "verilog" | "spice" | "python";
+export type FabricationLanguage = "gerber" | "excellon" | "json";
 
 export function sourceLanguage(key: string, value: string): Language | undefined
 {
@@ -45,13 +46,16 @@ const pythonBuiltins = new Set((
 // Alternatives consume complete literals and comments, including unfinished ones
 // while typing. matchAll leaves whitespace and unrecognized syntax untouched.
 const patterns = {
+  gerber: /(?<comment>G0?4(?!\d)[^*\r\n]*\*?)|(?<directive>%(?:FS|MO|AD|AM|AB|LP|LM|LR|LS|SR|TF|TA|TO|TD|IP|IN|LN|MI|OF|SF|AS|IR))|(?<keyword>[GDM]\d+)|(?<type>\.[a-z_]\w*|[XYIJ](?=[+.\d-])|\$\d+)|(?<number>[-+]?(?:\d+(?:\.\d*)?|\.\d+))|(?<operator>[%*,=])/gi,
+  excellon: /(?<comment>;[^\r\n]*)|(?<directive>METRIC|INCH|M48|M95|LZ|TZ|ICI|FMAT|VER|%)|(?<keyword>[MG]\d+)|(?<device>T\d+)|(?<type>[XYIJCRFSZ](?=[+.\d-]))|(?<number>[-+]?(?:\d+(?:\.\d*)?|\.\d+))|(?<operator>[,*])/gi,
+  json: /(?<type>"(?:\\[^\r\n]|[^"\\\r\n])*"(?=[ \t]*:))|(?<string>"(?:\\[^\r\n]|[^"\\\r\n])*"?)|(?<keyword>\b(?:true|false|null)\b)|(?<number>-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|(?<operator>[\[\]{},:])/g,
   python: /(?<comment>#[^\r\n]*)|(?<string>(?:[rfbuRFBU]|[rR][bfBF]|[bfBF][rR])?(?:"""(?:\\[\s\S]|(?!""")[^\\])*(?:""")?|'''(?:\\[\s\S]|(?!''')[^\\])*(?:''')?|"(?:\\[^\r\n]|[^"\\\r\n])*"?|'(?:\\[^\r\n]|[^'\\\r\n])*'?))|(?<number>0[xX][\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|(?:\d[\d_]*(?:\.[\d_]*)?|\.[\d_]+)(?:[eE][+-]?[\d_]+)?[jJ]?)|(?<word>[a-zA-Z_]\w*)|(?<operator>:=|->|[=<>!]=|\*\*|\/\/|[=<>+*/&|~^%@-])/g,
   vhdl: /(?<comment>--[^\r\n]*)|(?<string>[box]?"(?:""|[^"\r\n])*"?|'[^\r\n]')|(?<number>\d[\d_]*(?:#[\da-f_.]+#|\.[\d_]+)?(?:e[+-]?[\d_]+)?)|(?<word>[a-z_]\w*)|(?<operator>:=|=>|<=|>=|\/=|\*\*|[=<>+*/&-])/gi,
   verilog: /(?<comment>\/\/[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$))|(?<string>"(?:\\[^\r\n]|[^"\\\r\n])*"?)|(?<directive>`\w+|\$\w+)|(?<number>(?:\d[\d_]*)?'[sS]?[bodhBODH][\da-fA-FxXzZ?_]+|'[01xXzZ]|\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?[\d_]+)?)|(?<word>[a-zA-Z_][\w$]*)|(?<operator>===?|!==?|<=|>=|&&|\|\||[=<>+*/&|~^!%?:#-])/g,
   spice: /(?<comment>^[ \t]*\*[^\r\n]*|[;$][^\r\n]*)|(?<string>"[^"\r\n]*"?|'[^'\r\n]*'?)|(?<directive>^[ \t]*\.[a-z_]\w*)|(?<device>^[ \t]*[a-z][^\s=();$]*(?=[ \t]))|(?<number>(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?[a-z]*)|(?<word>[a-z_]\w*)|(?<operator>[=<>+*/{}^-])/gim,
 };
 
-export function* tokens(language: Language, text: string)
+export function* tokens(language: Language | FabricationLanguage, text: string)
 {
   let cursor = 0;
   let count = 0;

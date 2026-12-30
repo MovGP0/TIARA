@@ -7,6 +7,45 @@ use tiara_circuit::{
 type Test = Result<(), Box<dyn std::error::Error>>;
 
 #[test]
+fn detached_owner_requires_original_document_scope_path_and_catalogue() -> Test {
+    let dir = tempfile::tempdir()?;
+    let mut ws = Workspace::default();
+    ws.set_packages(Libraries::at("PROTEL", Some(dir.path()), dir.path()));
+    let owner = ws.active().interactive_owner();
+    let mut source = ws.prepare_pcb(&owner)?;
+    let window = std::sync::Arc::new(());
+    source.detached = std::sync::Arc::downgrade(&window);
+    ws.new_document(false);
+    assert_eq!(source.linked_editor(&ws)?.interactive_owner(), owner);
+    ws.set_packages(Libraries::at(
+        "PROTEL",
+        Some(&dir.path().join("other")),
+        dir.path(),
+    ));
+    assert!(source.check_owner(&ws).is_err());
+    ws.set_packages(Libraries::at("PROTEL", Some(dir.path()), dir.path()));
+    ws.open[0].editor.path = Some(dir.path().join("moved.tsm"));
+    assert!(source.check_owner(&ws).is_err());
+    ws.open[0].editor.path = None;
+    ws.open[0]
+        .editor
+        .sheet
+        .draw_wire(Point::new(0, 0), Point::new(5, 0), WireKind::Wire);
+    assert!(source.check_owner(&ws).is_err());
+    ws.open[0].editor.sheet.undo();
+    source.check_owner(&ws)?;
+    drop(window);
+    assert!(source.check_owner(&ws).is_err());
+    let new_window = std::sync::Arc::new(());
+    source.detached = std::sync::Arc::downgrade(&new_window);
+    ws.activate(&ws.open[0].id())?;
+    let prepared = ws.prepare_close();
+    ws.finish_close(&prepared, true)?;
+    assert!(source.check_owner(&ws).is_err());
+    Ok(())
+}
+
+#[test]
 fn export_uses_verified_catalogue_and_checks_the_same_tab_after_browsing() -> Test {
     let dir = tempfile::tempdir()?;
     let home = dir.path();

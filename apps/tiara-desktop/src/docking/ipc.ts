@@ -4,8 +4,10 @@ import { pythonDockId } from "../python-shell/dockId";
 import type { Edit, Snapshot } from "../types";
 
 export const desktop = isTauri() && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-export const dockOpen = (id: string) => invoke<void>("dock_open", { id, pythonDockId: id === "python" ? pythonDockId : undefined });
-export const dockDone = (id: string) => invoke<void>("dock_done", { id });
+export const dockOpen = (id: string, panel?: { panelDockId: string; panelSession: string }) =>
+  invoke<void>("dock_open", { id, ...panel, pythonDockId: id === "python" ? pythonDockId : undefined });
+export const dockDone = (id: string, panelDockId?: string, ready?: boolean) =>
+  invoke<void>("dock_done", { id, panelDockId, ready });
 export const dockSnapshot = (id: string) => invoke<Snapshot>("dock_snapshot", { id });
 export const dockEdit = (id: string, edit: Edit, owner?: string) => invoke<Snapshot>("dock_edit", { id, edit, owner });
 export const dockSave = (id: string, owner?: string, saveAs = false) => invoke<Snapshot>("dock_save", { id, owner, saveAs });

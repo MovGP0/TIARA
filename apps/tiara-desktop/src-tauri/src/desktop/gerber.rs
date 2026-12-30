@@ -1,14 +1,16 @@
-//! File selection and read-only fabrication preview. No circuit is replaced.
+//! Editable fabrication previews. No circuit or input file is replaced.
 
 mod bundle;
 mod files;
 mod session;
+use session::{Drawing, LayerText};
 pub use session::{Preview, Store};
 #[cfg(test)]
 mod tests;
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use tiara_artwork::{Artwork, LayerKind, LayerPolarity, LayerSource};
 use tiara_format_excellon::{Excellon, FORMAT as DRILL};
 use tiara_format_fabrication_archive::{
@@ -20,17 +22,48 @@ use tiara_format_ports::{Format, Import};
 
 const MAX_LAYERS: usize = 16;
 
-#[derive(Debug, serde::Serialize)]
+#[derive(Clone, Debug, serde::Serialize)]
 pub struct Layer {
     #[serde(skip)]
     source: PathBuf,
+    #[serde(skip)]
+    text: Arc<str>,
+    #[serde(skip)]
+    revision: u32,
     name: String,
     kind: LayerKind,
     #[serde(skip_serializing_if = "Option::is_none")]
     function: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     polarity: Option<LayerPolarity>,
-    geometry: Artwork,
+    geometry: Arc<Artwork>,
+}
+
+#[derive(Default)]
+struct Loaded {
+    layers: Vec<Layer>,
+    job: Option<Job>,
+}
+
+#[derive(Clone, serde::Serialize)]
+struct Job {
+    #[serde(skip)]
+    path: PathBuf,
+    #[serde(rename = "jobText")]
+    text: Arc<str>,
+}
+
+fn original(bytes: &[u8]) -> Result<Arc<str>, String> {
+    std::str::from_utf8(bytes)
+        .map(Arc::from)
+        .map_err(|why| format!("Expected UTF-8 text. {why}"))
+}
+
+fn parse(kind: LayerKind, bytes: &[u8]) -> Result<Artwork, String> {
+    match kind {
+        LayerKind::Drill => Excellon.import(bytes).map_err(|why| why.to_string()),
+        LayerKind::Artwork => Gerber.import(bytes).map_err(|why| why.to_string()),
+    }
 }
 
 fn matches(path: &Path, format: Format) -> bool {
@@ -60,7 +93,7 @@ fn check_count(count: usize) -> Result<(), String> {
     }
 }
 
-fn sources(paths: Vec<PathBuf>) -> Result<Vec<Source>, String> {
+fn sources(paths: Vec<PathBuf>) -> Result<(Vec<Source>, Option<Job>), String> {
     check_count(paths.len())?;
     if let Some(job_path) = paths.iter().find(|p| matches(p, JOB)) {
         if paths.len() != 1 {
@@ -68,8 +101,9 @@ fn sources(paths: Vec<PathBuf>) -> Result<Vec<Source>, String> {
                 "Open one Gerber job on its own, or select individual layers together.".into(),
             );
         }
+        let bytes = files::read(job_path, JOB_LIMIT)?;
         let job = GerberJob
-            .import(&files::read(job_path, JOB_LIMIT)?)
+            .import(&bytes)
             .map_err(|why| format!("Cannot read Gerber job. {why}"))?;
         check_count(job.layers.len())?;
         let root = job_path
@@ -77,16 +111,23 @@ fn sources(paths: Vec<PathBuf>) -> Result<Vec<Source>, String> {
             .ok_or("Missing job folder.")?
             .canonicalize()
             .map_err(|why| format!("Cannot open the job folder. {why}"))?;
-        return job
+        let listed = job
             .layers
             .into_iter()
             .map(|layer| {
                 let path = files::job_file(&root, &layer.path)?;
                 Source::listed(path, layer)
             })
-            .collect();
+            .collect::<Result<_, String>>()?;
+        return Ok((
+            listed,
+            Some(Job {
+                path: job_path.clone(),
+                text: original(&bytes)?,
+            }),
+        ));
     }
-    Ok(paths
+    let loose = paths
         .into_iter()
         .map(|path| {
             let name = path
@@ -96,7 +137,8 @@ fn sources(paths: Vec<PathBuf>) -> Result<Vec<Source>, String> {
                 .into_owned();
             Source::loose(path, name)
         })
-        .collect())
+        .collect();
+    Ok((loose, None))
 }
 
 impl Source {
@@ -138,26 +180,21 @@ impl Source {
                 LayerKind::Artwork
             }
         });
-        let geometry = match kind {
-            LayerKind::Drill => Excellon
-                .import(bytes)
-                .map_err(|why| format!("{name}: {why}"))?,
-            LayerKind::Artwork => Gerber
-                .import(bytes)
-                .map_err(|why| format!("{name}: {why}"))?,
-        };
+        let geometry = parse(kind, bytes).map_err(|why| format!("{name}: {why}"))?;
         Ok(Layer {
             source: path,
+            text: original(bytes)?,
+            revision: 0,
             name,
             kind,
             function,
             polarity,
-            geometry,
+            geometry: Arc::new(geometry),
         })
     }
 }
 
-fn load(paths: Vec<PathBuf>) -> Result<Vec<Layer>, String> {
+fn load(paths: Vec<PathBuf>) -> Result<Loaded, String> {
     if let Some(path) = paths.iter().find(|p| matches(p, ZIP)) {
         if paths.len() != 1 {
             return Err("Open one fabrication ZIP on its own.".into());
@@ -169,7 +206,8 @@ fn load(paths: Vec<PathBuf>) -> Result<Vec<Layer>, String> {
         return bundle::layers(path, &bundle);
     }
     let mut seen = HashSet::new();
-    sources(paths)?
+    let (sources, job) = sources(paths)?;
+    let layers = sources
         .into_iter()
         .map(|source| {
             let bytes = files::read(&source.path, MAX_BYTES)?;
@@ -180,7 +218,8 @@ fn load(paths: Vec<PathBuf>) -> Result<Vec<Layer>, String> {
             }
             source.decode(&bytes)
         })
-        .collect()
+        .collect::<Result<_, String>>()?;
+    Ok(Loaded { layers, job })
 }
 
 #[tauri::command]
@@ -220,6 +259,62 @@ pub async fn open_gerber_layers(state: tauri::State<'_, Store>) -> Result<Option
 #[tauri::command]
 pub fn close_gerber_layers(state: tauri::State<'_, Store>, session: String) -> Result<(), String> {
     state.close(&session)
+}
+
+#[tauri::command]
+pub(super) fn set_gerber_dirty(
+    state: tauri::State<'_, Store>,
+    exiting: tauri::State<'_, super::ExitPending>,
+    session: String,
+    dirty: bool,
+) -> Result<(), String> {
+    state.set_dirty(&session, dirty, &exiting)
+}
+
+#[tauri::command(async)]
+pub fn read_gerber_source(
+    state: tauri::State<'_, Store>,
+    session: String,
+    index: usize,
+) -> Result<LayerText, String> {
+    state.read(&session, index)
+}
+
+#[tauri::command]
+pub async fn update_gerber_source(
+    state: tauri::State<'_, Store>,
+    session: String,
+    index: usize,
+    revision: u32,
+    text: String,
+) -> Result<Drawing, String> {
+    let store = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || store.update(&session, index, revision, text))
+        .await
+        .map_err(|why| format!("Cannot preview layer source. {why}"))?
+}
+
+#[tauri::command]
+pub async fn save_gerber_source(
+    state: tauri::State<'_, Store>,
+    session: String,
+    index: usize,
+    revision: u32,
+) -> Result<Option<String>, String> {
+    let save = state.reserve(&session, index)?;
+    let format = save.source_format(revision)?;
+    let Some(file) = rfd::AsyncFileDialog::new()
+        .set_title("Save a copy of the layer source")
+        .set_file_name(save.source_name())
+        .add_filter(format.name, format.extensions)
+        .save_file()
+        .await
+    else {
+        return Ok(None);
+    };
+    tauri::async_runtime::spawn_blocking(move || save.write_source(file.path()).map(Some))
+        .await
+        .map_err(|why| format!("Cannot save layer source. {why}"))?
 }
 
 #[tauri::command]

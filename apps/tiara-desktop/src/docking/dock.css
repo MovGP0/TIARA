@@ -1,3 +1,4 @@
+.workbench.detached-editor { display: flex; flex-direction: column; }
 .dock-space { position: relative; flex: 1; min-height: 0; min-width: 0; background: var(--frame); }
 .dock-group, .dock-content { position: absolute; overflow: hidden; min-width: 0; background: var(--panel); }
 .dock-group, .dock-content:not([hidden]) { display: flex; flex-direction: column; }

@@ -1,4 +1,5 @@
 use super::*;
+use crate::desktop::{gerber, parts, pcb_design, pcb_export};
 use crate::{EditorPreferences, Workspace};
 use serde_json::{Value, json};
 use std::sync::Mutex;
@@ -150,5 +151,183 @@ fn python_channel_is_scoped_to_one_window() -> Checked<()> {
     assert!(pane_url(PYTHON, Some(key))?.ends_with(key));
     assert!(pane_url(PYTHON, Some("a&other=x")).is_err());
     assert!(pane_url(PYTHON, None).is_err());
+    Ok(())
+}
+
+const CHANNEL: &str = "0123456789abcdef0123456789abcdef";
+const OTHER: &str = "11111111111111111111111111111111";
+
+fn panel_app(dir: &std::path::Path) -> Checked<(tauri::App<MockRuntime>, Value)> {
+    let path = dir.join("board.tsm");
+    tiara_core::macro_file::write(
+        &path,
+        &tiara_core::macro_file::Macro {
+            circuit: pcb_export::tests::pcb_project_fixture().project_document(),
+            ..Default::default()
+        },
+    )?;
+    let mut workspace = Workspace::default();
+    let source = serde_json::to_value(workspace.open(&path)?)?;
+    let app = test::mock_builder()
+        .manage(Mutex::new(workspace))
+        .manage(ExitPending::default())
+        .manage(PanelWindows::default())
+        .manage(pcb_design::Store::new(dir.join("pcb.json")))
+        .manage(parts::Store::new(dir.join("parts")))
+        .manage(gerber::Store::default())
+        .invoke_handler(|invoke| {
+            dispatch(
+                invoke,
+                tauri::generate_handler![
+                    super::dock_open,
+                    super::dock_done,
+                    super::dock_snapshot,
+                    pcb_design::pcb_design,
+                    gerber::close_gerber_layers,
+                ],
+            )
+        })
+        .build(test::mock_context(test::noop_assets()))?;
+    Ok((app, source))
+}
+
+fn panel_open(id: &str, session: &str) -> Value {
+    json!({"id":id,"panelDockId":CHANNEL,"panelSession":session})
+}
+
+#[test]
+fn pcb_window_is_channel_scoped_and_returns_state_before_destroy() -> Checked<()> {
+    let dir = tempfile::tempdir()?;
+    let (app, source) = panel_app(dir.path())?;
+    let main = WebviewWindowBuilder::new(&app, MAIN, WebviewUrl::default()).build()?;
+    let pcb = call(
+        &main,
+        "pcb_design",
+        json!({"action":{"kind":"open","owner":source["interactiveOwner"]}}),
+    )?;
+    let session = pcb["session"].as_str().ok_or("missing session")?;
+    let args = panel_open("pcb", session);
+    for invalid in [
+        json!({"id":"pcb","panelSession":session}),
+        panel_open("pcb", "stale"),
+        panel_open("gerber", session),
+        panel_open("pcb?test", session),
+        panel_open("python", session),
+        json!({"id":"pcb","panelDockId":CHANNEL.to_uppercase(),"panelSession":session}),
+    ] {
+        assert!(call(&main, "dock_open", invalid).is_err());
+    }
+    assert_eq!(app.webview_windows().len(), 1);
+    call(&main, "dock_open", args.clone())?;
+    call(&main, "dock_open", args)?;
+    let child = app
+        .get_webview_window("dock-pcb")
+        .ok_or("missing detached PCB")?;
+    assert_eq!(
+        child.url()?.query(),
+        Some(format!("detached=pcb&panelDockId={CHANNEL}").as_str())
+    );
+    assert!(
+        call(
+            &main,
+            "dock_open",
+            json!({"id":"pcb","panelSession":session,"panelDockId":OTHER})
+        )
+        .is_err()
+    );
+    for action in [
+        "dock_snapshot",
+        "dock_save",
+        "dock_edit",
+        "pcb_design",
+        "export_gerber_layer",
+        "auto_wire",
+        "preview_schematic_route",
+    ] {
+        assert!(call(&child, action, json!({"id":"pcb"})).is_err_and(|e| e.contains(WRONG_PANE)));
+    }
+    assert!(
+        call(
+            &child,
+            "dock_done",
+            json!({"id":"gerber","panelDockId":CHANNEL})
+        )
+        .is_err()
+    );
+    assert!(call(&child, "dock_done", json!({"id":"pcb","panelDockId":OTHER})).is_err());
+    assert!(call(&child, "dock_done", json!({"id":"pcb"})).is_err());
+    let ready = json!({"id":"pcb","panelDockId":CHANNEL,"ready":true});
+    assert!(call(&main, "dock_done", ready.clone()).is_err());
+    let (tx, rx) = std::sync::mpsc::channel();
+    child.listen("tiara:dock-close", move |event| {
+        let _ = tx.send(event.payload().to_owned());
+    });
+    let native = child.as_ref().window();
+    assert!(!panels::request_return(&native, "pcb"));
+    call(&child, "dock_done", ready)?;
+    assert!(panels::request_return(&native, "pcb"));
+    assert_eq!(rx.try_recv()?, r#""pcb""#);
+    call(&main, "dock_done", json!({"id":"pcb"}))?;
+    assert_eq!(rx.try_recv()?, r#""pcb""#);
+    let (tx, rx) = std::sync::mpsc::channel();
+    main.listen("tiara:dock-return", move |event| {
+        let _ = tx.send(event.payload().to_owned());
+    });
+    call(
+        &child,
+        "dock_done",
+        json!({"id":"pcb","panelDockId":CHANNEL}),
+    )?;
+    assert!(child_event(&native, &WindowEvent::Destroyed));
+    assert_eq!(rx.try_recv()?, r#""pcb""#);
+    app.state::<pcb_design::Store>()
+        .check_dock_session(session)?;
+    assert!(
+        app.state::<PanelWindows>()
+            .check("pcb", Some(CHANNEL), Some(session))
+            .is_err()
+    );
+    Ok(())
+}
+
+#[test]
+fn gerber_window_rejects_replaced_session_at_readiness_and_keeps_new_preview() -> Checked<()> {
+    let dir = tempfile::tempdir()?;
+    let (app, _) = panel_app(dir.path())?;
+    let main = WebviewWindowBuilder::new(&app, MAIN, WebviewUrl::default()).build()?;
+    let store = app.state::<gerber::Store>();
+    let session = store.dock_test_session()?;
+    let args = panel_open("gerber", &session);
+    call(&main, "dock_open", args.clone())?;
+    let child = app
+        .get_webview_window("dock-gerber")
+        .ok_or("missing detached viewer")?;
+    assert_eq!(
+        child.url()?.query(),
+        Some(format!("detached=gerber&panelDockId={CHANNEL}").as_str())
+    );
+    assert!(
+        call(&child, "close_gerber_layers", json!({"session":session}))
+            .is_err_and(|e| e.contains(WRONG_PANE))
+    );
+    store.check_dock_session(&session)?;
+    let next = store.dock_test_session()?;
+    assert!(call(&main, "dock_open", args).is_err());
+    assert!(call(&main, "dock_open", panel_open("gerber", &next)).is_err());
+    assert!(
+        call(
+            &child,
+            "dock_done",
+            json!({"id":"gerber","panelDockId":CHANNEL,"ready":true})
+        )
+        .is_err()
+    );
+    assert!(!panels::request_return(&child.as_ref().window(), "gerber"));
+    call(&main, "dock_done", json!({"id":"gerber"}))?;
+    assert!(child_event(
+        &child.as_ref().window(),
+        &WindowEvent::Destroyed
+    ));
+    store.check_dock_session(&next)?;
     Ok(())
 }

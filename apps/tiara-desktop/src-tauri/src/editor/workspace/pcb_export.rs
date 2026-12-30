@@ -1,6 +1,6 @@
 //! Capture the active project and package catalogue before starting a worker.
 //! The picker can outlive a tab or a library change.
-use super::{DocumentContext, Workspace, output_path, packages::Libraries};
+use super::{DocumentContext, Editor, Workspace, output_path, packages::Libraries};
 use std::{fs, path::Path};
 use tiara_core::pcb_export::{self, Output};
 use tiara_formats::atomic_file;
@@ -8,6 +8,9 @@ use tiara_formats::atomic_file;
 pub struct Export {
     context: DocumentContext,
     packages: Libraries,
+    // The native panel registry is the sole owner. Closing the window
+    // immediately restores the normal active-sheet restriction.
+    pub(crate) detached: std::sync::Weak<()>,
     pub(crate) stem: String,
     pub(crate) path: Option<std::path::PathBuf>,
 }
@@ -25,6 +28,7 @@ impl Workspace {
         Ok(Export {
             context: DocumentContext::capture(editor),
             packages: self.packages.for_export(),
+            detached: std::sync::Weak::new(),
             path: editor.path.clone(),
             stem: Path::new(&name)
                 .file_stem()
@@ -51,15 +55,23 @@ impl Export {
         self.packages.project(doc)
     }
 
-    pub(crate) fn check_owner(&self, workspace: &Workspace) -> Result<(), String> {
-        if self.context.is_current(workspace.active())
-            && workspace.packages.name() == self.packages.name()
-            && workspace.active().path == self.path
-        {
-            Ok(())
-        } else {
-            Err("The schematic or PCB library changed. Restart PCB Design.".into())
+    pub(crate) fn linked_editor<'a>(&self, workspace: &'a Workspace) -> Result<&'a Editor, String> {
+        let changed = "The schematic or PCB library changed. Restart PCB Design.";
+        if !self.packages.same_catalogue(&workspace.packages) {
+            return Err(changed.into());
         }
+        workspace
+            .open
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| *index == workspace.active || self.detached.strong_count() > 0)
+            .map(|(_, tab)| &tab.editor)
+            .find(|editor| editor.path == self.path && self.context.is_current(editor))
+            .ok_or_else(|| changed.into())
+    }
+
+    pub(crate) fn check_owner(&self, workspace: &Workspace) -> Result<(), String> {
+        self.linked_editor(workspace).map(|_| ())
     }
 
     pub(crate) fn encode(&self) -> Result<Output, String> {

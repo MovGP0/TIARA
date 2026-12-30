@@ -16,6 +16,9 @@ const MAIN: &str = "main";
 const PYTHON: &str = "python";
 const WRONG_PANE: &str = "This editor window belongs to a different tab.";
 
+mod panels;
+pub(super) use panels::PanelWindows;
+
 #[cfg(all(test, feature = "ipc-tests"))]
 mod tests;
 
@@ -25,16 +28,17 @@ pub(super) fn dispatch<R: Runtime>(
     invoke: Invoke<R>,
     next: impl FnOnce(Invoke<R>) -> bool,
 ) -> bool {
-    if invoke.message.webview_ref().label().starts_with(PREFIX)
-        && !matches!(
-            invoke.message.command(),
-            "dock_snapshot"
-                | "dock_edit"
-                | "dock_save"
-                | "dock_done"
-                | "preview_schematic_route"
-                | "auto_wire"
-        )
+    if let Some(id) = invoke.message.webview_ref().label().strip_prefix(PREFIX)
+        && invoke.message.command() != "dock_done"
+        && (panels::is_panel(id)
+            || !matches!(
+                invoke.message.command(),
+                "dock_snapshot"
+                    | "dock_edit"
+                    | "dock_save"
+                    | "preview_schematic_route"
+                    | "auto_wire"
+            ))
     {
         invoke.resolver.reject(WRONG_PANE);
         return true;
@@ -61,6 +65,19 @@ pub(super) fn child_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) -
     let Some(id) = window.label().strip_prefix(PREFIX) else {
         return false;
     };
+    if panels::is_panel(id) {
+        match event {
+            WindowEvent::CloseRequested { api, .. } => {
+                // A failed startup has no JS listener. Let the OS close that
+                // window normally and keep the original session in the host.
+                if panels::request_return(window, id) {
+                    api.prevent_close();
+                }
+            }
+            WindowEvent::Destroyed => window.state::<PanelWindows>().remove(id),
+            _ => {}
+        }
+    }
     if matches!(event, WindowEvent::Destroyed) {
         // Both the title-bar close and Dock back return the same tab once.
         let _ = window.emit_to(MAIN, "tiara:dock-return", id);
@@ -82,24 +99,43 @@ pub(super) fn dock_open<R: Runtime>(
     window: WebviewWindow<R>,
     state: EditorState<'_>,
     exiting: State<'_, ExitPending>,
-    python: State<'_, python_shell::Store>,
     id: String,
     python_dock_id: Option<String>,
+    panel_dock_id: Option<String>,
+    panel_session: Option<String>,
 ) -> Result<(), String> {
     if window.label() != MAIN {
         return Err(WRONG_PANE.into());
     }
-    check_exit(&exiting)?;
-    // Only the literal "python" or a current document's generated id can
-    // enter the URL. No path, script text or arbitrary URL crosses the IPC.
-    let title = if id == PYTHON {
-        python.check_open()?;
-        "Python Shell".to_owned()
-    } else {
-        with_workspace(&state, |workspace| workspace.pane_title(&id))?
+    // Validate the live owner both before and after the OS call. No path,
+    // session token, script text or arbitrary URL crosses into the new view.
+    let panel = panels::is_panel(&id);
+    if panel && python_dock_id.is_some()
+        || !panel && (panel_dock_id.is_some() || panel_session.is_some())
+    {
+        return Err(WRONG_PANE.into());
+    }
+    let title = || -> Result<String, String> {
+        check_exit(&exiting)?;
+        if panel {
+            panels::check_owner(&window, &id, panel_session.as_deref())
+        } else if id == PYTHON {
+            window.state::<python_shell::Store>().check_open()?;
+            Ok("Python Shell".to_owned())
+        } else {
+            with_workspace(&state, |workspace| workspace.pane_title(&id))
+        }
     };
+    let name = title()?;
+    let channel = panel_dock_id.as_deref().or(python_dock_id.as_deref());
+    let url = WebviewUrl::App(pane_url(&id, channel)?.into());
     let label = format!("{PREFIX}{id}");
     if let Some(view) = window.get_webview_window(&label) {
+        if panel {
+            window
+                .state::<PanelWindows>()
+                .check(&id, channel, panel_session.as_deref())?;
+        }
         view.unminimize()
             .and_then(|()| view.set_focus())
             .map_err(|why| why.to_string())?;
@@ -107,21 +143,24 @@ pub(super) fn dock_open<R: Runtime>(
     }
 
     // Keep no workspace lock while creating a window, then recheck its owner.
-    let url = WebviewUrl::App(pane_url(&id, python_dock_id.as_deref())?.into());
+    if panel {
+        window
+            .state::<PanelWindows>()
+            .reserve(&id, channel, panel_session.as_deref())?;
+    }
     let view = WebviewWindowBuilder::new(window.app_handle(), label, url)
-        .title(format!("{title} · TIARA"))
+        .title(format!("{name} · TIARA"))
         .inner_size(1080.0, 740.0)
         .min_inner_size(480.0, 320.0)
         .disable_drag_drop_handler()
         .build()
-        .map_err(|why| why.to_string())?;
-    let verified = check_exit(&exiting).and_then(|()| {
-        if id == PYTHON {
-            python.check_open()
-        } else {
-            with_workspace(&state, |workspace| workspace.pane_title(&id).map(drop))
-        }
-    });
+        .map_err(|why| {
+            if panel {
+                window.state::<PanelWindows>().remove(&id);
+            }
+            why.to_string()
+        })?;
+    let verified = title().map(drop);
     if verified.is_err() {
         let _ = view.destroy();
     }
@@ -130,7 +169,7 @@ pub(super) fn dock_open<R: Runtime>(
 
 fn pane_url(id: &str, channel: Option<&str>) -> Result<String, String> {
     let mut path = format!("index.html?detached={id}");
-    if id == PYTHON {
+    if id == PYTHON || panels::is_panel(id) {
         let channel = channel
             .filter(|key| {
                 key.len() == 32
@@ -138,8 +177,12 @@ fn pane_url(id: &str, channel: Option<&str>) -> Result<String, String> {
                         .bytes()
                         .all(|b| b.is_ascii_digit() || matches!(b, b'a'..=b'f'))
             })
-            .ok_or("Missing or invalid Python window identity.")?;
-        path.push_str("&pythonDockId=");
+            .ok_or("Missing or invalid detached window identity.")?;
+        path.push_str(if id == PYTHON {
+            "&pythonDockId="
+        } else {
+            "&panelDockId="
+        });
         path.push_str(channel);
     }
     Ok(path)
@@ -235,9 +278,25 @@ pub(super) async fn dock_save<R: Runtime>(
     Ok(snapshot)
 }
 
-#[tauri::command]
-pub(super) fn dock_done<R: Runtime>(window: WebviewWindow<R>, id: String) -> Result<(), String> {
+#[tauri::command(async)]
+pub(super) fn dock_done<R: Runtime>(
+    window: WebviewWindow<R>,
+    id: String,
+    panel_dock_id: Option<String>,
+    ready: Option<bool>,
+) -> Result<(), String> {
     check_target(window.label(), &id)?;
+    if panels::is_panel(&id) {
+        return panels::done(
+            &window,
+            &id,
+            panel_dock_id.as_deref(),
+            ready.unwrap_or_default(),
+        );
+    }
+    if panel_dock_id.is_some() || ready.is_some() {
+        return Err(WRONG_PANE.into());
+    }
     if let Some(view) = window.get_webview_window(&format!("{PREFIX}{id}")) {
         view.destroy().map_err(|why| why.to_string())?;
     }

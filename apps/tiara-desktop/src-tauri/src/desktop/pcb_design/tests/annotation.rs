@@ -30,6 +30,7 @@ impl Project {
         let app = test::mock_builder()
             .manage(Mutex::new(ws))
             .manage(Store::new(path.with_extension("json")))
+            .manage(crate::desktop::docking::PanelWindows::default())
             .manage(parts::Store::new(dir.path().join("library")))
             .manage(ExitPending::default())
             .manage(Paths(Mutex::new(VecDeque::from([
@@ -120,6 +121,54 @@ fn forward_update_is_reviewed_stale_checked_and_saved_to_a_new_project() -> Test
     assert_eq!(fs::read(&p.file)?, data);
     let (_, restored) = project::recover(&fs::read(copy)?)?;
     assert_eq!(serde_json::to_value(restored)?, saved["layout"]);
+    Ok(())
+}
+
+#[test]
+fn detached_board_uses_its_linked_sheet_for_annotations_and_rechecks_after_return() -> Test {
+    use crate::desktop::docking::{child_event, dock_done, dock_open};
+    let p = Project::new()?;
+    let invoke = ipc(&p.window)?;
+    let saved = p.save_board()?;
+    let state = p.window.state::<Mutex<Workspace>>();
+    let session = saved["session"].as_str().ok_or("Missing session")?;
+    let key = "1234567890abcdef1234567890abcdef";
+    dock_open(
+        p.window.clone(),
+        state.clone(),
+        p.window.state::<ExitPending>(),
+        "pcb".into(),
+        None,
+        Some(key.into()),
+        Some(session.into()),
+    )?;
+    let child = p
+        .window
+        .get_webview_window("dock-pcb")
+        .ok_or("Missing PCB")?;
+    dock_done(child.clone(), "pcb".into(), Some(key.into()), Some(true))?;
+    let other = state
+        .lock()
+        .map_err(|_| "lock")?
+        .new_document(false)
+        .document_id;
+    let old = saved["layout"]["parts"][0]["reference"]
+        .as_str()
+        .ok_or("Missing reference")?;
+    let ban = p.dir.path().join("detached.ban");
+    p.choose([Some(ban.clone())])?;
+    let done = invoke(request(
+        &saved,
+        json!({"kind":"backAnnotate","changes":{(old):"R42"}}),
+    ))?;
+    assert!(ban.is_file());
+    assert_eq!(
+        state.lock().map_err(|_| "lock")?.snapshot().document_id,
+        other
+    );
+    dock_done(child.clone(), "pcb".into(), Some(key.into()), None)?;
+    child_event(&child.as_ref().window(), &tauri::WindowEvent::Destroyed);
+    assert!(invoke(request(&done, json!({"kind":"save"}))).is_err_and(|e| e.contains("changed")));
     Ok(())
 }
 

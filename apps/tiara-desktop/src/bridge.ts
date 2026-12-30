@@ -913,6 +913,27 @@ export async function exportGerberLayer(session: string, index: number): Promise
 {
   return requireNative("export_gerber_layer", { session, index });
 }
+export function readGerberSource(session: string, index: number)
+{
+  return requireNative<{ text: string; revision: number }>("read_gerber_source", { session, index });
+}
+export function updateGerberSource(session: string, index: number, revision: number, text: string)
+{
+  return requireNative<{ geometry: import("./gerber/types").GerberLayer["geometry"]; revision: number }>(
+    "update_gerber_source", { session, index, revision, text });
+}
+export function saveGerberSource(session: string, index: number, revision: number)
+{
+  return requireNative<string | null>("save_gerber_source", { session, index, revision });
+}
+export function setGerberDirty(session: string, dirty: boolean)
+{
+  return requireNative<void>("set_gerber_dirty", { session, dirty });
+}
+export function onGerberExit(close: () => void)
+{
+  return listen("tiara:gerber-close-before-exit", close);
+}
 export async function openExamples(): Promise<Snapshot>
 {
   return requireNative("open_examples");

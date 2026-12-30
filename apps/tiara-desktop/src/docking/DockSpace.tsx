@@ -3,12 +3,16 @@ import type { Snapshot } from "../types";
 import type { Camera } from "../geometry";
 import { CircuitPane } from "./CircuitPane";
 import { desktop, dockOpen, dockDone, watchDock } from "./ipc";
-import { geometry, move, reconcile, resize, type Layout, type Target } from "./layout";
+import { geometry, groups, move, reconcile, resize, type Layout, type Target } from "./layout";
+import { PanelState } from "./panelState";
+import { usePanelWindows, type WindowPanel } from "./panelWindows";
+import { isSource, type SourceId } from "../gerber/useSources";
 import { TabStrip, type Tab, type Popup, type Preview } from "./TabStrip";
 import "./dock.css";
 
 export interface EditorPanel extends Tab {
-  id: "pcb" | "gerber";
+  id: "pcb" | "gerber" | SourceId;
+  window?: WindowPanel;
   onClose: () => void;
   render: (state: { visible: boolean; active: boolean }) => ReactNode;
 }
@@ -35,6 +39,7 @@ export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python
   const [dimensions, measure] = useState({ width: 0, height: 0 });
   const [saved, setLayout] = useState<Layout>(initial);
   const [floating, setFloating] = useState<string[]>([]);
+  const windows = usePanelWindows(panels, floating, onError);
   const [opening, setOpening] = useState(false);
   const [drag, preview] = useState<Preview>();
   const [menu, showMenu] = useState<Popup>();
@@ -48,7 +53,16 @@ export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python
   const panelIds = new Set<string>(panels.map(panel => panel.id));
   const byId = new Map(tabs.map(tab => [tab.id, tab]));
   const docked = tabs.filter(t => !floating.includes(t.id)).map(t => t.id);
-  const layout = reconcile(saved, docked, active);
+  let layout = reconcile(saved, docked, active);
+  if (isSource(active) && !groups(saved).some(group => group.tabs.includes(active))) {
+    const viewer = groups(layout).find(group => group.tabs.includes("gerber"));
+    const editor = groups(layout).find(group => group.tabs.some(id => id !== active && isSource(id)));
+    if (editor || viewer) {
+      const target = editor ? { group: editor.id, zone: "center" as const } : { group: viewer!.id, zone: "right" as const };
+      layout = move(layout, active, target, "pane-" + active);
+      if (!editor) { layout = reconcile(layout, docked, "gerber"); }
+    }
+  }
   const { panes, bars } = geometry(layout, dimensions.width, dimensions.height);
   const current = panes.find(p => p.group.selected === active);
   const py = panes.find(p => p.group.selected === "python");
@@ -78,6 +92,7 @@ export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python
     return () => observer.disconnect();
   }, []);
   const returned = useEffectEvent((id: string) => {
+    windows.host(id)?.stop();
     setFloating(all => all.filter(key => key !== id));
     if (byId.has(id) && !busy) { void onActivate(id); }
     onRefresh();
@@ -94,19 +109,22 @@ export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python
   }, [floating, active, sheet.documents, !!python]);
 
   async function detach(id: string) {
-    // PCB and Gerber have native sessions in the main window only.
-    if (!desktop || disabled || floating.includes(id) || panelIds.has(id)) { return; }
+    if (!desktop || disabled || floating.includes(id) || isSource(id) || byId.get(id)?.busy ||
+        document.querySelector("dialog[open]")) { return; }
     setOpening(true);
     try {
       // The main toolbar always addresses a local circuit. Never move a document by saving and reopening it.
       if (id === circuit || id === active) {
-        const next = docked.find(key => key !== id && key !== "python" && !panelIds.has(key));
+        const next = (id === "gerber" ? panes.find(pane => isSource(pane.group.selected))?.group.selected : undefined)
+          ?? docked.find(key => key !== id && key !== "python" && !panelIds.has(key));
         if (!await onActivate(next)) { return; }
       }
+      const panel = windows.host(id)?.start();
       setFloating(all => [...all, id]);
-      await dockOpen(id);
+      await dockOpen(id, panel);
     }
     catch (why) {
+      windows.host(id)?.stop();
       setFloating(all => all.filter(key => key !== id));
       onError(String(why));
     }
@@ -163,12 +181,15 @@ export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python
       {children}
     </div>
     {panels.map(panel => {
+      if (floating.includes(panel.id)) { return null; }
       const pane = panes.find(p => p.group.selected === panel.id);
       const focused = active === panel.id;
       function activate() { if (pane && !focused && !disabled) { void onActivate(panel.id); } }
       return <div key={panel.id} id={panel.id + "-editor"} className="dock-content" data-dock-group={pane?.group.id}
         style={body(pane)} hidden={!pane} onPointerDownCapture={activate} onFocusCapture={activate}>
-        {panel.render({ active: focused, visible: !!pane })}
+        <PanelState.Provider value={windows.state(panel.window)}>
+          {panel.render({ active: focused, visible: !!pane })}
+        </PanelState.Provider>
       </div>;
     })}
     {python && <div className="dock-content" data-dock-group={py?.group.id} hidden={!py} style={body(py)}
@@ -212,7 +233,7 @@ export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python
       {option("Split down", () => place(menu.id, { group: source.group.id, zone: "bottom" }), source.group.tabs.length < 2)}
       {next && next !== source && option("Move to next group", () => place(menu.id, { group: next.group.id, zone: "center" }))}
       {panes.length > 1 && option("Unsplit all", () => setLayout({ id: "root", tabs: order, selected: active }))}
-      {desktop && !panelIds.has(menu.id) && option("Move to new window", () => void detach(menu.id))}
+      {desktop && !isSource(menu.id) && option("Move to new window", () => void detach(menu.id), byId.get(menu.id)?.busy)}
       {panelIds.has(menu.id) && option("Close tab", () => byId.get(menu.id)?.onClose?.(), byId.get(menu.id)?.busy)}
       {floating.map(id => <div key={id}>{option("Bring back " + (byId.get(id)?.name ?? id), () => redock(id))}</div>)}
     </div>}

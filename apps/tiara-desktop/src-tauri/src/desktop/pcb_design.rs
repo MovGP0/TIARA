@@ -42,6 +42,35 @@ impl Store {
             .map_err(|_| "The PCB design lock failed.".into())
     }
 
+    pub(super) fn check_dock_session(&self, session: &str) -> Result<(), String> {
+        if self
+            .lock()?
+            .as_ref()
+            .is_some_and(|board| board.id == session)
+        {
+            Ok(())
+        } else {
+            Err("The PCB session changed. Retry from the current board.".into())
+        }
+    }
+
+    pub(super) fn attach_panel(
+        &self,
+        session: &str,
+        window: std::sync::Weak<()>,
+    ) -> Result<(), String> {
+        let mut slot = self.lock()?;
+        let board = slot
+            .as_mut()
+            .filter(|s| s.id == session)
+            .ok_or("The PCB session changed. Retry from the current board.")?;
+        if let Source::Linked { source, .. } = &mut board.source {
+            source.detached = window;
+        }
+        drop(slot);
+        Ok(())
+    }
+
     pub(super) fn autosave_board(&self) -> Result<Option<(PathBuf, Vec<u8>)>, String> {
         let session = self.lock()?;
         session.as_ref().map_or(Ok(None), Session::autosave)

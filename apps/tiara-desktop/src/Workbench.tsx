@@ -147,6 +147,7 @@ import type { LibraryChange, SavedLibrary } from "./parts/types";
 import { Proteus, type Report as ProteusReport } from "./proteus/Proteus";
 import { MultisimLive, type Report as MultisimReport } from "./multisim-live/MultisimLive";
 import { GerberIcon, GerberViewer } from "./gerber/GerberViewer";
+import { isSource, useSources } from "./gerber/useSources";
 import type { GerberPreview } from "./gerber/types";
 import type { PrintPreviewInfo } from "./print-preview/types";
 import { SpiceExportDialog } from "./spice-export/SpiceExportDialog";
@@ -426,6 +427,12 @@ export function Workbench()
   const [gerberOpening, setGerberOpening] = useState(false);
   const [gerberBusy, setGerberBusy] = useState(false);
   const [gerberClose, requestGerberClose] = useState(0);
+  const sources = useSources(gerberPreview, setGerberPreview, setActiveEditor, activeEditor, setError, () => {
+    if (!gerberPreview) { return; }
+    void bridge.closeGerberLayers(gerberPreview.session).catch(reason => setError(String(reason)));
+    setGerberPreview(null); requestGerberClose(0); setGerberBusy(false);
+    if (isSource(activeEditor)) { setActiveEditor(undefined); } else { closePanel("gerber"); }
+  });
   async function openGerber()
   {
     if (gerberPreview) { setActiveEditor("gerber"); return; }
@@ -2916,7 +2923,7 @@ export function Workbench()
   }
   async function activateEditor(id?: string)
   {
-    if (id === "python" || id === "gerber") { setActiveEditor(id); return true; }
+    if (id === "python" || id === "gerber" || isSource(id)) { setActiveEditor(id); return true; }
     const board = id === "pcb";
     // Board requests validate against their original sheet. Re-select it when
     // returning from a different circuit, without opening a fresh PCB session.
@@ -2938,7 +2945,7 @@ export function Workbench()
     const recent = recentEditors.current;
     if (recent.current !== id) { return; }
     if (recent.previous === "pcb" && pcb && pcbDocument === document.documentId) { setActiveEditor("pcb"); return; }
-    if (recent.previous === "gerber" && gerberPreview) { setActiveEditor("gerber"); return; }
+    if (id !== "gerber" && recent.previous === "gerber" && gerberPreview) { setActiveEditor("gerber"); return; }
     setActiveEditor(undefined);
     requestAnimationFrame(() => schematic.current?.focus());
   }
@@ -2947,9 +2954,17 @@ export function Workbench()
   {
     panels.push({
       id: "pcb", name: "PCB Design", icon: <Icon name="pcb" />, modified: pcbModified, busy: pcbBusy,
+      window: { id: "pcb", view: pcb, execute: async action => {
+        setPcbBusy(true);
+        try {
+          const next = await bridge.pcbDesign(action);
+          if (next) { setPcb(next); setPcbModified(next.dirty); }
+          return next;
+        } finally { setPcbBusy(false); }
+      } },
       onClose: () => { void activateEditor("pcb").then(ok => { if (ok) { requestPcbClose(n => n + 1); } }); },
       render: props => <PcbDesign key={pcb.session} initial={pcb} {...props} closeRequest={pcbClose}
-        onActivate={() => void activateEditor("pcb")} onModified={setPcbModified} onBusy={setPcbBusy}
+        onActivate={() => void activateEditor("pcb")} onModified={setPcbModified} onBusy={setPcbBusy} onView={setPcb}
         onClose={() => {
           setPcb(undefined); setPcbDocument(undefined); setPcbModified(false); setPcbBusy(false);
           requestPcbClose(0); closePanel("pcb");
@@ -2959,14 +2974,14 @@ export function Workbench()
   if (gerberPreview)
   {
     panels.push({
-      id: "gerber", name: "Gerber Viewer", modified: false, icon: <GerberIcon />, busy: gerberBusy,
+      id: "gerber", name: "Gerber Viewer", modified: false, icon: <GerberIcon />, busy: gerberBusy || sources.busy,
+      window: { id: "gerber", view: gerberPreview, open: sources.open, exportLayer: sources.exportLayer },
       onClose: () => requestGerberClose(n => n + 1),
       render: props => <GerberViewer key={gerberPreview.session} {...gerberPreview} {...props}
-        onBusy={setGerberBusy} closeRequest={gerberClose} onClose={() => {
-          void bridge.closeGerberLayers(gerberPreview.session).catch(reason => setError(String(reason)));
-          setGerberPreview(null); requestGerberClose(0); setGerberBusy(false); closePanel("gerber");
-        }} />,
+        onEditSource={sources.open} exportLayer={sources.exportLayer}
+        onBusy={setGerberBusy} closeRequest={gerberClose} onClose={sources.close} />,
     });
+    panels.push(...sources.panels);
   }
   function keyDown(event: KeyboardEvent)
   {
@@ -3061,12 +3076,14 @@ export function Workbench()
       {pythonActive ? <span className="py-slot" ref={setPythonMenu} /> : activePanel ?
         <nav className="board-nav" aria-label="Board tools">
           <button onClick={() => setActiveEditor(undefined)}>Schematic</button>
+          {isSource(activePanel) && <button onClick={() => setActiveEditor("gerber")}>Gerber Viewer</button>}
           {activePanel === "pcb" ? <button disabled={gerberOpening} onClick={() => void openGerber()}>
             {gerberPreview ? "Gerber Viewer" : "Open Gerber…"}</button>
             : <button disabled={actions.mnPCBWizard.disabled} onClick={() => actions.mnPCBWizard.run?.()}>PCB Design</button>}
         </nav> : <MenuBar menus={menus} />}
       <span className="title-divider" /><span className="project-title">{pythonActive ? "Python Shell" :
-        activePanel === "pcb" ? pcb?.name : activePanel === "gerber" ? gerberPreview?.layers[0]?.name : "Circuit workbench"}</span>
+        activePanel === "pcb" ? pcb?.name : activePanel === "gerber" ? gerberPreview?.layers[0]?.name :
+          sources.panels.find(panel => panel.id === activePanel)?.name ?? "Circuit workbench"}</span>
       {!activeEditor && <span className="draft-badge">DRAFT</span>}
       <div className="title-actions"><button aria-label="Toggle theme" title="Toggle theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><Icon name="sun" /></button></div>
     </header>
@@ -3422,6 +3439,7 @@ export function Workbench()
           catch (reason) { setDocument(result.document); setError(String(reason)); }
         }
       })} />}
+    {sources.dialog}
     {pcbComponentWizard && <PcbComponentWizard onChanged={() =>
     {
       if (tool.startsWith("library:")) { choose("select"); }

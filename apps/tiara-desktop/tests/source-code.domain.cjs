@@ -64,6 +64,33 @@ test("Python recognizes literal hashes, multiline strings, comments and mixed-ca
   assert.deepEqual(get("string"), ['"""doc\n# text"""', 'f"#{x}"']);
 });
 
+test("Gerber blocks distinguish comments, attributes, apertures and signed coordinates", () => {
+  const get = scan("gerber", "G04 skip D11*%TF.FileFunction,Copper,L1,Top*%\r\n%ADD10C,0.2*%\nD10*X123Y-47D03*M02*");
+  assert.deepEqual(get("comment"), ["G04 skip D11*"]);
+  assert.deepEqual(get("directive"), ["%TF", "%AD"]);
+  assert.deepEqual(get("type"), [".FileFunction", "X", "Y"]);
+  assert.deepEqual(get("number"), ["1", "0.2", "123", "-47"]);
+  assert.deepEqual(get("keyword"), ["D10", "D10", "D03", "M02"]);
+});
+
+test("Excellon highlights tool definitions and drill positions independently of comments", () => {
+  const get = scan("excellon", "M48\nMETRIC,TZ\nT01C0.60 ; T03\n%\nT01\nX-10.5Y20.1\nM30\n");
+  assert.deepEqual(get("directive"), ["M48", "METRIC", "TZ", "%"]);
+  assert.deepEqual(get("device"), ["T01", "T01"]);
+  assert.deepEqual(get("type"), ["C", "X", "Y"]);
+  assert.deepEqual(get("number"), ["0.60", "-10.5", "20.1"]);
+  assert.deepEqual(get("comment"), ["; T03"]);
+  assert.deepEqual(get("keyword"), ["M30"]);
+});
+
+test("JSON job files keep escaped strings and distinguish keys, booleans and numeric values", () => {
+  const get = scan("json", '{"File": "a\\\"b.gbr", "properties":[true, false, null, -2.5e+4], "draft":"unfinished');
+  assert.deepEqual(get("type"), ['"File"', '"properties"', '"draft"']);
+  assert.deepEqual(get("string"), ['"a\\\"b.gbr"', '"unfinished']);
+  assert.deepEqual(get("keyword"), ["true", "false", "null"]);
+  assert.deepEqual(get("number"), ["-2.5e+4"]);
+});
+
 test("large pastes bound highlighting and preserve the entire unstyled tail", () => {
   const text = "assign x = 1;\n".repeat(30000) + "endmodule\n";
   const parts = [...tokens("verilog", text)];

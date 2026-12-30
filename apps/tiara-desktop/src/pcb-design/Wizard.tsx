@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { usePanelState } from "../docking/panelState";
 import { ForwardAnnotation } from "./ForwardAnnotation";
 import { format, layers } from "./rules";
 import type { DesignProps, FootprintAssignment, Send, Setup } from "./types";
@@ -10,8 +10,8 @@ function dimension(value: number)
 
 function Assignment({ item, send }: { item: FootprintAssignment; send: Send })
 {
-  const [picked, setPicked] = useState<{ id: number; label: string }>();
-  const [expanded, setExpanded] = useState(false);
+  const [picked, setPicked] = usePanelState<{ id: number; label: string }>(`wizard.footprint.${item.name}.picked`);
+  const [expanded, setExpanded] = usePanelState(`wizard.footprint.${item.name}.expanded`, false);
   const { name, ready, source, issue, choices = [] } = item;
   const selected = picked && choices.find(option => option.id === picked.id && option.label === picked.label);
   async function apply()
@@ -49,16 +49,16 @@ function Assignment({ item, send }: { item: FootprintAssignment; send: Send })
 
 export function Wizard({ view, busy, error, close, send, active }: DesignProps)
 {
-  const [existing, setExisting] = useState(false);
-  const [all, setAll] = useState(false);
-  const [showAssignments, setShowAssignments] = useState(false);
-  const [filter, setFilter] = useState("");
+  const [existing, setExisting] = usePanelState("wizard.existing", false);
+  const [all, setAll] = usePanelState("wizard.all", false);
+  const [showAssignments, setShowAssignments] = usePanelState("wizard.showAssignments", false);
+  const [filter, setFilter] = usePanelState("wizard.filter", "");
   const projects = view.projects.map((project, index) => ({ ...project, index })).filter(project => all || project.matching);
-  const [selected, setSelected] = useState<number>();
+  const [selected, setSelected] = usePanelState<number>("wizard.selected");
   const project = projects.find(item => item.index === selected) ?? projects[0];
-  const [setup, setSetup] = useState(view.setup);
-  const [width, setWidth] = useState(dimension(setup.width));
-  const [height, setHeight] = useState(dimension(setup.height));
+  const [setup, setSetup] = usePanelState("wizard.setup", view.setup);
+  const [width, setWidth] = usePanelState("wizard.width", dimension(setup.width));
+  const [height, setHeight] = usePanelState("wizard.height", dimension(setup.height));
   const factor = setup.unit === "mm" ? 1 : 25.4;
   const valid = [width, height].every(value => Number(value) * factor >= 1 && Number(value) * factor <= 2000);
   const automationError = setup.autoRoute && !setup.autoPlace;

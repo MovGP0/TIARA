@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { usePanelState } from "../docking/panelState";
 import { Dialog } from "../shared/Dialog";
 import { format } from "./rules";
 import type { Layer, Layout, Proposal, Send } from "./types";
@@ -22,13 +23,14 @@ function engineName(engine: Proposal["engine"])
   return engine === "topola" ? "Topola" : "Auto-route";
 }
 
-function NetPicker({ names, selected, change, suffix }: {
+function NetPicker({ scope, names, selected, change, suffix }: {
+  scope: "plan" | "preview";
   names: string[]; selected: Set<string>; change: (nets: Set<string>) => void;
   suffix?: (name: string) => string;
 })
 {
-  const [filter, setFilter] = useState("");
-  const [limit, setLimit] = useState(50);
+  const [filter, setFilter] = usePanelState(scope + ".filter", "");
+  const [limit, setLimit] = usePanelState(scope + ".limit", 50);
   const filtered = filter ? names.filter(net => net.toLowerCase().includes(filter.toLowerCase())) : names;
   return <div className="pcb-net-picker">
     <div className="pcb-row">
@@ -108,7 +110,7 @@ export function RoutingPlan({ engine, layout, initial, highlighted, busy, error,
     <h3>Choose nets</h3>
     <small>{layer === "back" ? "Only nets with at least two plated through-hole pads are shown."
       : "Only nets with at least two pads on this face are shown."}</small>
-    <NetPicker names={eligible} selected={selected} change={nets => { setSelection(nets); setRequested(false); }} />
+    <NetPicker scope="plan" names={eligible} selected={selected} change={nets => { setSelection(nets); setRequested(false); }} />
     <p role="status">{busy && external ? "Running Topola. This may take up to 30 seconds."
       : "Review the proposed tracks before making changes."}</p>
   </Dialog>;
@@ -150,7 +152,7 @@ export function RoutePreview({ proposal, send, selected, change, requested, net,
         <option value="">All proposed nets</option>
         {names.filter(name => selected.has(name)).map(name => <option key={name}>{name}</option>)}
       </select>
-      <NetPicker names={names} selected={selected} change={nets =>
+      <NetPicker scope="preview" names={names} selected={selected} change={nets =>
       {
         if (!nets.has(net)) { setNet(""); }
         change(nets);

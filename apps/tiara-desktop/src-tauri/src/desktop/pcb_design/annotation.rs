@@ -159,8 +159,7 @@ impl Session {
         project::check_extension(file, "ban")?;
         project::check_extension(&sibling, project::EXTENSION)?;
         let (data, schematic) = with_workspace(state, |ws| {
-            source.check_owner(ws)?;
-            let editor = ws.active();
+            let editor = source.linked_editor(ws)?;
             let schematic = editor.preview_board_references(changes)?;
             Ok((editor.encode_board_references(changes)?, schematic))
         })?;

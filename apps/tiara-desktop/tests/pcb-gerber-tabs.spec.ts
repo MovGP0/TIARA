@@ -25,7 +25,7 @@ test("PCB Design and Gerber Viewer can share a split and close independently", a
   await expect(viewer.getByRole("img")).toBeVisible();
   const gerber = page.locator('[data-dock-tab="gerber"]').getByRole("tab");
   await gerber.click({ button: "right" });
-  await expect(page.getByRole("menuitem", { name: "Move to new window" })).toHaveCount(0);
+  await expect(page.getByRole("menuitem", { name: "Move to new window" })).toBeEnabled();
   await page.getByRole("menuitem", { name: "Split right" }).click();
   await expect(board).toBeVisible();
   await expect(viewer).toBeVisible();

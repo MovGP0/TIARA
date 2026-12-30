@@ -1,4 +1,5 @@
 import { memo, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { usePanelState } from "../docking/panelState";
 import { DrcMarkers, locate, type Review } from "./DrcResults";
 import { padBounds, rotate, snap, xy } from "./geometry";
 import { defaults, trackWidth } from "./rules";
@@ -122,11 +123,15 @@ export function Canvas({ layout, boardText, review, proposal, accepted, selected
   const ignoreClick = useRef(false);
   const [preview, setPreview] = useState<{ part: Package; at: Point }>();
   const [cursor, setCursor] = useState<Point>();
-  const [pan, setPan] = useState<Point>([0, 0]);
-  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = usePanelState<Point>(`canvas.${width}/${height}.pan`, [0, 0]);
+  const [zoom, setZoom] = usePanelState(`canvas.${width}/${height}.zoom`, 1);
   const focus = useMemo(() => review?.issue && locate(layout, review.issue), [layout, review]);
+  // A remounted review already has its saved camera, including any manual adjustments.
+  const previousReview = useRef(review);
   useLayoutEffect(() =>
   {
+    if (previousReview.current === review) { return; }
+    previousReview.current = review;
     if (!review) { return; }
     gesture.current = undefined;
     setPreview(undefined);

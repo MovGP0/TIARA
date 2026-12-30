@@ -1119036,7 +1119036,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn75lbc184.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1119045,7 +1119045,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Differential Transceiver with Transient Voltage Suppression"
+		(property "Description" "5 V, 250 kbps half-duplex RS-485 transceiver with transient suppression. SN75LBC184D and SN75LBC184DR are obsolete. SN75LBC184P remains active."
 			(at 0 0 0)
 			(effects
 				(font
@@ -1119054,7 +1119054,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "SN75LBC184_1_0"
+		(symbol "SN75LBC184_1_1"
 			(polyline
 				(pts
 					(xy 5.08 -17.78) (xy 6.35 -17.78)
@@ -1119143,7 +1119143,7 @@
 					(xy 8.382 -8.382) (xy 8.89 -8.382)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
 				)
 				(fill
@@ -1119155,7 +1119155,7 @@
 					(xy 8.89 -6.858) (xy 9.398 -6.858)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
 				)
 				(fill
@@ -1119167,7 +1119167,7 @@
 					(xy 8.89 -8.382) (xy 8.89 -6.858)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
 				)
 				(fill
@@ -1119179,7 +1119179,7 @@
 					(xy 8.89 -8.382) (xy 9.398 -8.382)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
 				)
 				(fill
@@ -1119191,7 +1119191,7 @@
 					(xy 9.398 -6.858) (xy 9.906 -6.858)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
 				)
 				(fill
@@ -1119203,7 +1119203,7 @@
 					(xy 9.398 -8.382) (xy 9.398 -6.858)
 				)
 				(stroke
-					(width 0.0254)
+					(width 0.1524)
 					(type solid)
 				)
 				(fill
@@ -1119396,7 +1119396,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "R"
@@ -1119511,6 +1119511,423 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SN75LBC184_1_2"
+			(rectangle
+				(start 0 0)
+				(end 17.78 -25.4)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -20.32)
+					(xy 17.78 -20.32)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16)
+					(xy 10.4 -10.16)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.4 0)
+					(xy 10.4 -20.32)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.99 -6.78)
+					(xy 5.31 -7.62)
+					(xy 6.99 -8.46)
+					(xy 6.99 -6.78)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.31 -16.94)
+					(xy 6.99 -17.78)
+					(xy 5.31 -18.62)
+					(xy 5.31 -16.94)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -8.27)
+					(xy 9.06 -8.27)
+					(xy 9.06 -6.97)
+					(xy 9.78 -6.97)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.34 -8.27)
+					(xy 8.34 -6.97)
+					(xy 9.06 -6.97)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EN"
+				(at 6.15 -2.54 0)
+				(effects
+					(font
+						(size 0.98 0.98)
+					)
+				)
+			)
+			(text "EN"
+				(at 6.15 -12.7 0)
+				(effects
+					(font
+						(size 0.98 0.98)
+					)
+				)
+			)
+			(text "RE"
+				(at 0.84 -2.54 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+					(justify left)
+				)
+			)
+			(text "R"
+				(at 0.84 -7.62 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.36 -7.01)
+					(xy 4.8 -7.01)
+					(xy 4.08 -8.23)
+					(xy 3.36 -7.01)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "DE"
+				(at 0.84 -12.7 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+					(justify left)
+				)
+			)
+			(text "D"
+				(at 0.84 -17.78 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+					(justify left)
+				)
+			)
+			(text "VCC"
+				(at 0.84 -22.86 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+					(justify left)
+				)
+			)
+			(text "A"
+				(at 16.75 -8.89 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "+"
+				(at 15.23 -8.89 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.33 -8.28)
+					(xy 12.77 -8.28)
+					(xy 12.05 -9.5)
+					(xy 11.33 -8.28)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "B"
+				(at 16.75 -13.97 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "−"
+				(at 15.23 -13.97 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.33 -13.36)
+					(xy 12.77 -13.36)
+					(xy 12.05 -14.58)
+					(xy 11.33 -13.36)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 16.94 -22.86 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+					(justify right)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.16 -8.89)
+					(xy 13.68 -8.89)
+					(xy 13.68 -13.97)
+					(xy 14.16 -13.97)
+				)
+				(stroke
+					(width 0.22)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input input_low
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "~{RE}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "R"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "DE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -8.89 180)
+				(length 5.08)
+				(name "A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -13.97 180)
+				(length 5.08)
+				(name "B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -22.86 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)

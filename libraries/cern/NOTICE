@@ -129,4 +129,9 @@ bonded tab variant for DF782 and FG873. Changes include IEC views, GaN
 transistor terminals, bias and bypass ports, passive NC contacts and
 lifecycle information. Before using TGA3042-SM, check that the footprint
 has a grounded center pad 17 and a distinct gate bias pad 16.
+On 2026-12-30 TIARA updated 27 differential interface symbols and added
+five layouts from CERN 4fd4d5fe. The changes cover conventional and
+DIN EN 60617 views, bus direction, isolation, enables, exposed pads and
+order-specific lifecycle notices. Check ISL3280EFHZ wiring before reuse.
+Pin 4 is A and pin 5 is B. THVD2452D has separate receive and drive pairs.
 See ../README.md for the source revision and attribution.

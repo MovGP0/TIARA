@@ -1,6 +1,7 @@
 //! CERN and `KiCad` line drivers, receivers and bus buffers in both drawing styles.
 
 mod cern;
+mod differential;
 mod kicad;
 mod uart;
 
@@ -205,7 +206,26 @@ const LOGIC: &[Case] = &[
     },
 ];
 
+// CERN and `KiCad` can use different symbol origins for the same package.
+fn horizontal_center(body: &Drawing) -> i32 {
+    body.artwork
+        .graphics
+        .iter()
+        .find_map(|g| match &g.geometry {
+            Geometry::Rectangle { start, end } => Some(i32::midpoint(start[0], end[0])),
+            _ => None,
+        })
+        .unwrap_or_default()
+}
+
 fn check_iec(body: &Drawing, model: &str, unit: u16) {
+    // Half-duplex CERN layouts put the receiver qualifier left of the
+    // bus compartment. Older single-direction banks use the origin.
+    let center = if differential::includes(model) {
+        horizontal_center(body)
+    } else {
+        0
+    };
     let mut boxes = 0;
     let mut hysteresis = 0;
     let mut markers = Vec::new();
@@ -237,14 +257,15 @@ fn check_iec(body: &Drawing, model: &str, unit: u16) {
                     && c[1] < a[1]
                 {
                     assert_eq!(a[0] + b[0], 2 * c[0], "{model} unit {unit}");
-                    assert!(g.stroke.width_nm > 0 && c[0] != 0 && a[0] != b[0]);
-                    markers.push((c[0].signum(), i32::midpoint(a[1], c[1])));
+                    assert!(g.stroke.width_nm > 0 && c[0] != center && a[0] != b[0]);
+                    markers.push(((c[0] - center).signum(), i32::midpoint(a[1], c[1])));
                 }
             }
             other => panic!("unexpected {model} graphic {other:?}"),
         }
     }
     let loops = match model {
+        _ if differential::includes(model) => usize::from(model != "SN65LVDM176"),
         _ if uart::is_bus_transceiver(model) => 1,
         "DS89C21TM" | "75LBC179" => 1,
         "74365" => 6,
@@ -260,7 +281,7 @@ fn check_iec(body: &Drawing, model: &str, unit: u16) {
         .pins
         .iter()
         .filter(|p| matches!(p.electrical.as_str(), "tri_state" | "bidirectional"))
-        .map(|p| (p.position_nm[0].signum(), p.position_nm[1]))
+        .map(|p| ((p.position_nm[0] - center).signum(), p.position_nm[1]))
         .collect();
     markers.sort_unstable();
     outputs.sort_unstable();
@@ -279,7 +300,7 @@ fn check_iec(body: &Drawing, model: &str, unit: u16) {
         "{model} receiver threshold"
     );
     let gate = match model {
-        _ if uart::is_bus_transceiver(model) => None,
+        _ if uart::is_bus_transceiver(model) || differential::includes(model) => None,
         "74140" | "75183" | "DS90LV047A" | "SN65LVDS047" | "SN65LVDS047D" | "SN65LVDS047PW"
         | "74365" | "74540" | "74540_EP" | "74541" | "74541_EP" | "74541_a" | "74HC7541D" => {
             Some("&")

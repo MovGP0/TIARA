@@ -1,4 +1,5 @@
 //! Physical contacts of the CERN mixed-signal and power packages.
+mod mixed_signal;
 mod rf_selectors;
 mod sensing_rf;
 

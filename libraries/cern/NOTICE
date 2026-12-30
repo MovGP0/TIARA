@@ -148,4 +148,9 @@ On 2026-12-30 TIARA added 18 sensor, isolation, RF and protection layouts
 from CERN 4fd4d5fe. The conventional and DIN EN 60617 views distinguish
 ground domains, supply modes, switching paths, clock edges and open-drain
 outputs. TQP4M9072 is not recommended for new designs.
+On 2026-12-30 TIARA updated MAX77751 and TPL7407LA and added 25 CERN
+layouts from 4fd4d5fe. The conventional and DIN EN 60617 views cover
+data converters, drivers, power management, USB and I2C interfaces,
+timing circuits and the PLCC44 ACCURATE3_1. Check ADC3668IRTD pairs
+on existing boards. Pins 61 to 64 are DOUT9M, DOUT9P, DOUT10M, DOUT10P.
 See ../README.md for the source revision and attribution.

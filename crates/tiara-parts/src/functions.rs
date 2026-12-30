@@ -83,11 +83,11 @@ impl Terminal {
             "output" | "tri_state" if self.number != first.number => {
                 matches!(self.electrical.as_str(), "input" | "bidirectional")
             }
-            // A shared supply pad can also feed a unit's passive reference tap.
-            "power_in"
-                if first.unit == 0 && first.style == 0 && self.unit != 0 && self.style == 0 =>
-            {
-                matches!(self.electrical.as_str(), "power_in" | "passive")
+            // An explicit bond may join a shared rail to a unit's reference
+            // tap or a common exposed pad that can be left unsoldered.
+            "power_in" if first.unit == 0 && first.style == 0 && self.style == 0 => {
+                self.electrical == "power_in"
+                    || (self.electrical == "passive" && (self.unit != 0 || self.name == "EP"))
             }
             // A package can expose both ends of a conductor that must stay
             // unused. Neither end may alias a usable signal or supply.

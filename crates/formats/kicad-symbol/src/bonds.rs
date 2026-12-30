@@ -331,6 +331,38 @@ mod tests {
     }
 
     #[test]
+    fn shared_thermal_pad_requires_an_explicit_supply_bond() -> Result<()> {
+        let source = r#"(kicad_symbol_lib(version 20260101)
+            (symbol "Dual" (property "TIARA_Bonds" "4,9")
+                (symbol "Dual_0_0"
+                    (pin power_in line (at 4 0 0) (length 1) (name "V-") (number "4"))
+                    (pin passive line (at 4 1 0) (length 1) (name "EP") (number "9")))
+                (symbol "Dual_1_0" (pin output line (at 0 0 0) (length 1) (name "A") (number "1")))
+                (symbol "Dual_2_0" (pin output line (at 0 0 0) (length 1) (name "B") (number "7")))))"#;
+        assert_eq!(Symbols.import(source.as_bytes())?[0].bonds, [["4", "9"]]);
+        let separate = source.replace("4,9", "");
+        assert!(Symbols.import(separate.as_bytes())?[0].bonds.is_empty());
+        for (old, new) in [
+            ("4,9", "9,4"),
+            ("4,9", "4,9,9"),
+            ("EP", "Shield"),
+            ("pin passive", "pin input"),
+            ("Dual_0_0", "Dual_0_1"),
+            (r#"(name "EP")"#, r#"(hide yes) (name "EP")"#),
+            (
+                r#"(number "9")"#,
+                r#"(number "9") (alternate "ALT" input line)"#,
+            ),
+        ] {
+            assert!(
+                Symbols.import(source.replace(old, new).as_bytes()).is_err(),
+                "{new}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
     fn only_a_shared_supply_can_anchor_unit_local_rails_and_references() -> Result<()> {
         assert_eq!(sample("16,6,3,5")?[0].bonds, [["16", "6", "3", "5"]]);
         // Local first, common passive, style-specific rail, shared passive tap,

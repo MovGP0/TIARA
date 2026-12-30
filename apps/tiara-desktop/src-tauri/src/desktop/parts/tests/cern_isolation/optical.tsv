@@ -1,0 +1,81 @@
+ACPL-M484	1	1:A 3:K 4:GND:power_in 5:VO:output 6:VCC:power_in
+AFBR-3905XXRZ	1	1:A 2:K 3:NF 4:NF 5:NF 6:VCC:power_in 7:GND:power_in 8:DATA_OUT:output:inverted
+AFBR-FS50B00	1	1:GND:power_in 2:GND:power_in 3:RX+:output 4:RX-:output 5:GND:power_in 6:VDDRX:power_in 7:GND:power_in 8:GND:power_in 9:SD:output 10:IMON:output 11:NC:no_connect 12:TXEN:input 13:NC:no_connect 14:GND:power_in 15:GND:power_in 16:NC:no_connect 17:GND:power_in 18:TX-:input 19:TX+:input 20:GND:power_in 21:GND:power_in 22:GND:power_in 23:FILT:bidirectional 24:VDDTX:power_in 25:RXEN:input 26:NC:no_connect 27:VDD15 28:GND:power_in 29:EP_GND:power_in
+HCPL-315J	1	1:NC:no_connect 2:A 3:K 14:VEE:power_in 15:VO:output 16:VCC:power_in
+HCPL-315J	2	6:A 7:K 8:NC:no_connect 9:VEE:power_in 10:VO:output 11:VCC:power_in
+HCPL-7840	1	1:VDD1:power_in 2:VIN+:input 3:VIN-:input 4:GND1:power_in 5:GND2:power_in 6:VOUT-:output 7:VOUT+:output 8:VDD2:power_in
+Logic Gate Optocoupler Type1	1	1:NC:no_connect 2:A 3:K 4:NC:no_connect 5:GND:power_in 6:NC:no_connect 7:VO:output 8:VCC:power_in
+Logic Gate Optocoupler Type2	1	1:A1 2:K1 3:K2 4:A2 5:GND:power_in 6:VO2:output 7:VO1:output 8:VCC:power_in
+Logic Gate Optocoupler Type3	1	1:A 2:K 3:NC:no_connect 4:VO:open_collector:inverted 5:GND:power_in 6:VCC:power_in
+OPTO-150	1	1:LED_INPUT 2:LED_INPUT 3:LED_GND 4:LED_GND
+Optocoupler Type1	1	1:A 3:K 4:E 6:C
+Optocoupler Type10	1	1:A 3:K 4:E 6:C
+Optocoupler Type11	1	1:A1 2:K1 3:K2 4:A2 5:GND:power_in 6:VO2:open_collector 7:VO1:open_collector 8:VCC:power_in
+Optocoupler Type12	1	1:K 2:A 7:NC:no_connect 8:NC:no_connect
+Optocoupler Type12	2	3:K1 4:A1
+Optocoupler Type12	3	5:A2 6:K2
+Optocoupler Type13	1	1:NC:no_connect 2:A 3:K 4:NC:no_connect 5:GND:power_in 6:VO:open_collector:inverted 7:EN:input 8:VCC:power_in
+Optocoupler Type14	1	1:A 2:K 3:NC:no_connect 4:E 5:C 6:NC:no_connect
+Optocoupler Type15	1	1:NC:no_connect 2:A 3:K 4:NC:no_connect 5:GND:power_in 6:VO:open_collector 7:NC:no_connect 8:VCC:power_in
+Optocoupler Type16	1	1:A 2:NC:no_connect 3:K 4:GND:power_in 5:VO:open_collector:inverted 6:VCC:power_in
+Optocoupler Type17	1	1:NC 2:A 3:K 4:NC 5:VSS:power_in 6:VO 7:VO:output 8:VDD:power_in
+Optocoupler Type18	1	1:A 3:K 4:GND:power_in 5:VO:output 6:VDD:power_in
+Optocoupler Type18_a	1	1:A 3:K 4:GND:power_in 5:VO:output:inverted 6:VDD:power_in
+Optocoupler Type19	1	1:K 2:A 3:K1 4:A1 5:A2 6:K2 7:NC:no_connect 8:NC:no_connect
+Optocoupler Type2	1	1:A1 2:K1 3:K2 4:A2 5:GND:power_in 6:VO2:open_collector:inverted 7:VO1:open_collector:inverted 8:VCC:power_in
+Optocoupler Type20	1	1:A 2:K 3:NC:no_connect 4:E 5:C 6:B
+Optocoupler Type21	1	1:NC 2:A 3:K 4:NC 5:VEE:power_in 6:VO:output 7:NC:no_connect 8:VCC:power_in
+Optocoupler Type22	1	1:A 3:K 4:GND:power_in 5:VO:open_collector 6:VCC:power_in
+Optocoupler Type23	1	1:NC:no_connect 2:A 3:K 4:NC:no_connect 5:GND:power_in 6:VO:open_collector 7:VB 8:VCC:power_in
+Optocoupler Type24	1	1:A 2:K 3:C 4:E
+Optocoupler Type24 [alt]	1	1:A 2:K 3:C 4:E
+Optocoupler Type25	1	1:A 2:NC 3:K 4:VEE:power_in 5:VO:output 6:VCC:power_in
+Optocoupler Type26	1	1:A 2:K 3:E 4:C
+Optocoupler Type27	1	1:A 2:NC:no_connect 3:C 4:B 5:E 6:K
+Optocoupler Type28	1	1:A 2:K 3:NC:no_connect 4:NC:no_connect 5:E 6:C 7:B 8:NC:no_connect
+Optocoupler Type28 [IL205AT]	1	1:A 2:K 3:NC:no_connect 4:NC:no_connect 5:E 6:C 7:B 8:NC:no_connect
+Optocoupler Type29	1	1:A 2:K 3:NC:no_connect 4:E 5:C 6:NC:no_connect
+Optocoupler Type3	1	1:A 2:K 3:NC:no_connect 4:E 5:C 6:B
+Optocoupler Type30	1	1:A 3:K 4:GND:power_in 5:VO:output 6:VCC:power_in
+Optocoupler Type31	1	1:A 3:K 4:GND:power_in 5:VO:output:inverted 6:VCC:power_in
+Optocoupler Type32	1	1:A 3:K 4:GND:power_in 5:VO:output 6:VCC:power_in
+Optocoupler Type33	1	1:A 3:K 4:GND:power_in 5:VO:output:inverted 6:VCC:power_in
+Optocoupler Type34	1	1:NC:no_connect 2:A 3:K 4:NC:no_connect 5:D2 6:S 7:S 8:D1
+Optocoupler Type35	1	1:NC:no_connect 2:A 3:K 4:NC:no_connect 5:E 6:C:open_collector 7:NC:no_connect 8:VCC:power_in
+Optocoupler Type36	1	1:C 2:E
+Optocoupler Type37	1	1:A 2:K 3:E 4:C
+Optocoupler Type38	1	1:NC:no_connect 2:A 3:K 4:NC:no_connect 5:GND:power_in 6:VO:open_collector:inverted 7:EN:input 8:VCC:power_in
+Optocoupler Type4	1	1:A 2:K 3:NC:no_connect 4:E 5:C 6:B
+Optocoupler Type5	1	1:NC:no_connect 2:A 3:K 4:NC:no_connect 5:GND:power_in 6:VO:open_collector 7:VB 8:VCC:power_in
+Optocoupler Type6	1	1:A1 2:K1 3:K2 4:A2 5:GND:power_in 6:VO2:open_collector 7:VO1:open_collector 8:VCC:power_in
+Optocoupler Type7	1	1:A 2:K 3:E 4:C
+Optocoupler Type8	1	1:NC:no_connect 2:A 3:K 4:NC:no_connect 5:GND:power_in 6:VO:open_collector:inverted 7:EN:input 8:VCC:power_in
+Optocoupler Type9	1	1:NC 2:A 3:K 4:NC 5:VEE:power_in 6:VEE:power_in 7:VO:output 8:VCC:power_in
+Optocoupler x2 Type1	1	1:A1 2:K1 7:C1 8:E1
+Optocoupler x2 Type1	2	3:K2 4:A2 5:E2 6:C2
+Optocoupler x2 Type2	1	1:A1 2:K1 7:E1 8:C1
+Optocoupler x2 Type2	2	3:A2 4:K2 5:E2 6:C2
+Optocoupler x4 Type1	1	1:AC1A 2:AC1B 15:E1 16:C1
+Optocoupler x4 Type1	2	3:AC2A 4:AC2B 13:E2 14:C2
+Optocoupler x4 Type1	3	5:AC3A 6:AC3B 11:E3 12:C3
+Optocoupler x4 Type1	4	7:AC4A 8:AC4B 9:E4 10:C4
+Optocoupler x4 Type2	1	1:AC1A 2:AC1B 3:AC2A 4:AC2B 5:AC3A 6:AC3B 7:AC4A 8:AC4B 9:E4 10:C4 11:E3 12:C3 13:E2 14:C2 15:E1 16:C1
+Optocoupler x4 Type3	1	1:A1 2:K1 15:E1 16:C1
+Optocoupler x4 Type3	2	3:A2 4:K2 13:E2 14:C2
+Optocoupler x4 Type3	3	5:A3 6:K3 11:E3 12:C3
+Optocoupler x4 Type3	4	7:A4 8:K4 9:E4 10:C4
+Optocoupler x4 Type4	1	1:A1 2:K1 3:A2 4:K2 5:A3 6:K3 7:A4 8:K4 9:E4 10:C4 11:E3 12:C3 13:E2 14:C2 15:E1 16:C1
+Optocoupler x4 Type5	1	1:A1 2:K1 3:A2 4:K2 5:A3 6:K3 7:A4 8:K4 9:GND:power_in 10:VDD:power_in 11:VO4:open_collector:inverted 12:VO3:open_collector:inverted 13:VO2:open_collector:inverted 14:VO1:open_collector:inverted 15:VDD:power_in 16:GND:power_in
+Optocoupler x4 Type6	1	1:A1 2:K1 15:E1 16:C1
+Optocoupler x4 Type6	2	3:A2 4:K2 13:E2 14:C2
+Optocoupler x4 Type6	3	5:A3 6:K3 11:E3 12:C3
+Optocoupler x4 Type6	4	7:A4 8:K4 9:E4 10:C4
+Optocoupler x4 Type7	1	1:A1 2:K1 15:C1 16:E1
+Optocoupler x4 Type7	2	3:K2 4:A2 13:E2 14:C2
+Optocoupler x4 Type7	3	5:A3 6:K3 11:C3 12:E3
+Optocoupler x4 Type7	4	7:K4 8:A4 9:E4 10:C4
+Optocoupler x4 Type8	1	1:A1 2:K1 3:K2 4:A2 5:A3 6:K3 7:K4 8:A4 9:E4 10:C4 11:C3 12:E3 13:E2 14:C2 15:C1 16:E1
+Optocoupler x4 Type9	1	1:A1 2:K1 3:A2 4:K2 5:A3 6:K3 7:A4 8:K4 9:E4 10:C4 11:E3 12:C3 13:E2 14:C2 15:E1 16:C1
+TCND5000	1	1:A_LED 2:A_PD 3:K_PD 4:K_LED
+TLP2770	1	1:A 2:NC:no_connect 3:K 4:GND:power_in 5:VO:output 6:VDD:power_in
+VOM1271	1	1:A 2:K 3:VO- 4:VO+

@@ -167,4 +167,11 @@ The two generic unassigned layouts require a package check before use.
 On 2026-12-30 TIARA revised the 25 isolated switch layouts to show
 their semiconductor stages within a complete package outline in the
 DIN EN 60617 views. Contact numbers and Standard views are unchanged.
+On 2026-12-30 TIARA updated 63 more CERN Optocouplers layouts and
+added a separate Type28 [IL205AT] for the single phototransistor.
+Type28 itself uses a Darlington for IL221AT. Compare the 17 restored
+NC terminals against existing boards. On ISQ203 the input and output
+order alternates. ACNW3190 pins 5 and 6 are VEE, pin 7 is the output.
+Check the ground pad on AFBR-FS50B00. OPTO-150's two flying leads
+are shown graphically and have no PCB pad numbers.
 See ../README.md for the source revision and attribution.

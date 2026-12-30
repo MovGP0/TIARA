@@ -1,3 +1,5 @@
+mod optical;
+
 use super::{
     Asset, Fixture,
     cern::{check, library},

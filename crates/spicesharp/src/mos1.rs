@@ -42,6 +42,7 @@ pub enum Mos1Flicker {
     /// NLEV=2 or 3, KF gm² / (f^AF W L Cox).
     Transconductance,
     /// `SpiceSharp` Level 2, KF |ID|^AF / (f M W L Cox²), using total ID.
+    /// Level 3 omits M in the denominator and uses pre-mask dimensions.
     SpiceSharp,
 }
 

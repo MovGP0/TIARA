@@ -116,6 +116,7 @@ impl<'a> Circuit<'a> {
                     | Element::Jfet(..)
                     | Element::Mos1(..)
                     | Element::Mos2(..)
+                    | Element::Mos3(..)
             )
         });
         if !self.line_inputs.is_empty()

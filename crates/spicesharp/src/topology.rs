@@ -53,6 +53,13 @@ pub fn problem<'a>(
                 crate::Mos2Model {
                     common: ref model, ..
                 },
+            )
+            | Element::Mos3(
+                gate,
+                bulk,
+                crate::Mos3Model {
+                    common: ref model, ..
+                },
             ) => {
                 paths.join(indices[bulk], d.n);
                 if dynamic && model.gate_storage() {

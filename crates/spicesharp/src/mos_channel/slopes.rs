@@ -4,7 +4,7 @@
 use std::ops::{Add, Div, Mul, Neg, Sub};
 
 #[derive(Clone, Copy, Default)]
-pub(super) struct Value {
+pub struct Value {
     pub v: f64,
     pub d: [f64; 3],
 }

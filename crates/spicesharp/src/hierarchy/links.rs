@@ -20,6 +20,7 @@ pub(super) fn remap<'a: 'b, 'b>(
         Jfet(gate, model) => Jfet(node(gate)?, model),
         Mos1(gate, bulk, model) => Mos1(node(gate)?, node(bulk)?, model),
         Element::Mos2(gate, bulk, model) => Element::Mos2(node(gate)?, node(bulk)?, model),
+        Element::Mos3(gate, bulk, model) => Element::Mos3(node(gate)?, node(bulk)?, model),
         Line(line) => Line(TransmissionLine {
             far: [node(line.far[0])?, node(line.far[1])?],
             ..line

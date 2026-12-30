@@ -74,7 +74,7 @@ impl<'a, 'm> FetNoise<mos1::Bias<'a, 'm>> {
         // endpoint ratio r = max(0, 1 - |Vds|/U), cancel common factors
         // in ∫h²du/∫hdu to avoid 0/0 at equilibrium and near pinch-off.
         let u = point.overdrive;
-        let conductance = if matches!(bias.model, mos1::Model::Two(_)) {
+        let conductance = if matches!(bias.model, mos1::Model::Two(_) | mos1::Model::Three(_)) {
             (2. / 3.) * point.gains[0].abs()
         } else if u > 0. {
             let r = 1. - (vds.abs() / u).min(1.);
@@ -87,9 +87,9 @@ impl<'a, 'm> FetNoise<mos1::Bias<'a, 'm>> {
             nodes: [drain, body, source],
             series: model.series(),
             thermal,
-            bias,
             channel: (thermal * conductance).sqrt(),
-            flicker: Flicker::mos1(model, point.current, point.gains[0]),
+            flicker: Flicker::mos1(bias.model, point.current, point.gains[0]),
+            bias,
             junctions: [
                 (NoiseKind::BodySource, junction(vbs, is, vt)),
                 (NoiseKind::BodyDrain, junction(vbs - vds, id, vt)),
@@ -107,7 +107,8 @@ struct Flicker {
 }
 
 impl Flicker {
-    fn mos1(model: &crate::Mos1Model, current: f64, gm: f64) -> Option<Self> {
+    fn mos1(channel: mos1::Model<'_>, current: f64, gm: f64) -> Option<Self> {
+        let model = channel.common();
         if model.flicker_coefficient == 0. {
             return None;
         }
@@ -123,12 +124,18 @@ impl Flicker {
         // Apply the nonlinear law to one channel and add independent powers.
         let (amplitude, frequency_exponent) = match law {
             Mos1Flicker::SpiceSharp => {
-                // This convention uses total channel current and total area.
-                // Direct powers also give zero at zero bias without log(0).
+                // Both laws use total channel current. Level 3 uses the
+                // unadjusted area of one finger in the denominator.
+                let area_root = if let mos1::Model::Three(mos) = channel {
+                    let [w, l] = mos.noise_dimensions();
+                    w.sqrt() * l.sqrt()
+                } else {
+                    m.sqrt() * width.sqrt() * length.sqrt()
+                };
                 return Some(Self {
                     density: model.flicker_coefficient.sqrt()
                         * current.abs().powf(0.5 * model.flicker_exponent)
-                        / (m.sqrt() * width.sqrt() * length.sqrt() * model.oxide()),
+                        / (area_root * model.oxide()),
                     frequency_exponent: 1.,
                 });
             }

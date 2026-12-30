@@ -41,9 +41,14 @@ mod bipolar;
 mod jfet;
 mod mos1;
 mod mos2;
+mod mos3;
+mod mos_channel;
 pub use jfet::{Channel, JfetModel, JfetTemperature};
+pub use mos_channel::{MosBias, MosBias as Mos2Bias, MosBias as Mos3Bias};
+pub use mos_channel::{MosProcess, MosProcess as Mos2Process};
 pub use mos1::{Mos1Capacitances, Mos1Flicker, Mos1Geometry, Mos1Model};
-pub use mos2::{Mos2Bias, Mos2Model, Mos2Process};
+pub use mos2::Mos2Model;
+pub use mos3::{Mos3Adjustment, Mos3Model};
 mod line;
 mod rlgc;
 pub use line::{LineHistory, TransmissionLine};
@@ -108,6 +113,9 @@ pub enum Element<'a> {
     /// Level 2 MOSFET with gate, bulk and instance parameters.
     /// External terminals are drain and source, as for [`Self::Mos1`].
     Mos2(&'a str, &'a str, Mos2Model),
+    /// Level 3 MOSFET with gate, bulk and instance parameters.
+    /// External terminals are drain and source, as for [`Self::Mos1`].
+    Mos3(&'a str, &'a str, Mos3Model),
     Capacitor(f64),
     Inductor(f64),
     /// A lossless differential line. The first terminal pair forms port one.
@@ -338,6 +346,12 @@ impl<'a> Circuit<'a> {
                     model.common = model.effective_common();
                     model.valid()
                 }
+                Element::Mos3(gate, bulk, ref mut model) => {
+                    node(gate)?;
+                    node(bulk)?;
+                    model.common = model.effective_common();
+                    model.valid()
+                }
                 Element::Jfet(gate, model) => {
                     node(gate)?;
                     model.valid()
@@ -399,7 +413,8 @@ impl<'a> Circuit<'a> {
                     labels.push(device.name);
                 }
             } else if let Element::Mos1(gate, bulk, model)
-            | Element::Mos2(gate, bulk, Mos2Model { common: model, .. }) = &device.element
+            | Element::Mos2(gate, bulk, Mos2Model { common: model, .. })
+            | Element::Mos3(gate, bulk, Mos3Model { common: model, .. }) = &device.element
             {
                 let [rd, rs] = model.series();
                 mos1_nodes.insert(

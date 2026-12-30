@@ -2,7 +2,7 @@
 //! for matrix assembly, displacement history and terminal currents.
 use super::{BTreeMap, C, Circuit, Drive, Element, Error, StampTarget};
 use crate::{
-    DiodeModel, Mos1Model, Mos2Model,
+    DiodeModel, Mos1Model, Mos2Model, Mos3Model,
     mos1::{Storage, junction},
 };
 
@@ -12,6 +12,7 @@ pub(super) const BRANCHES: [(usize, usize); 5] = [(1, 2), (1, 0), (1, 3), (3, 2)
 pub(super) enum Model<'a> {
     One(&'a Mos1Model),
     Two(&'a Mos2Model),
+    Three(&'a Mos3Model),
 }
 
 impl Element<'_> {
@@ -19,6 +20,7 @@ impl Element<'_> {
         match self {
             Self::Mos1(_, _, m) => Some(Model::One(m)),
             Self::Mos2(_, _, m) => Some(Model::Two(m)),
+            Self::Mos3(_, _, m) => Some(Model::Three(m)),
             _ => None,
         }
     }
@@ -29,6 +31,7 @@ impl<'a> Model<'a> {
         match self {
             Self::One(m) => m,
             Self::Two(m) => &m.common,
+            Self::Three(m) => &m.common,
         }
     }
 
@@ -36,7 +39,30 @@ impl<'a> Model<'a> {
         match self {
             Self::One(m) => m.evaluate(bias),
             Self::Two(m) => m.evaluate(bias),
+            Self::Three(m) => m.evaluate(bias),
         }
+    }
+
+    fn body_junction(self, voltage: f64, saturation: f64) -> (f64, f64) {
+        let m = self.common();
+        let vt = crate::thermal::voltage(m.kelvin);
+        let shunt = m.junction_shunt;
+        if let Self::Three(level) = self {
+            // Spice3f5 extends the zero-bias tangent into reverse bias.
+            // The NgSpice cubic continuation joins the exponential at -3 VT.
+            if !level.ngspice && voltage <= 0. {
+                let g = saturation / vt + shunt;
+                return (g * voltage, g);
+            }
+            if level.ngspice && voltage <= -3. * vt {
+                let tail = (3. * vt / (voltage * std::f64::consts::E)).powi(3);
+                return (
+                    (-saturation).mul_add(1. + tail, shunt * voltage),
+                    saturation.mul_add(3. * tail / voltage, shunt),
+                );
+            }
+        }
+        junction(voltage, saturation, vt, shunt)
     }
 }
 
@@ -211,6 +237,7 @@ macro_rules! storage_api {
 }
 storage_api!(Mos1Model, One);
 storage_api!(Mos2Model, Two);
+storage_api!(Mos3Model, Three);
 
 impl Bias<'_, '_> {
     pub fn initialize(&mut self, dc: &[C]) {
@@ -258,12 +285,7 @@ impl Bias<'_, '_> {
         let mut branches = [[C::ZERO; 2]; 5];
         for (i, row) in branches.iter_mut().enumerate() {
             let (current, g) = if i >= 3 {
-                junction(
-                    v[i],
-                    saturation[4 - i],
-                    crate::thermal::voltage(model.kelvin),
-                    model.junction_shunt,
-                )
+                self.model.body_junction(v[i], saturation[4 - i])
             } else {
                 (0., 0.)
             };
@@ -465,7 +487,22 @@ mod tests {
                 uexp: 0.3,
                 ..Default::default()
             };
-            for law in [Model::One(&model), Model::Two(&level_two)] {
+            let level_three = Mos3Model {
+                common: model,
+                nfs: 5e10,
+                nsub: 1e16,
+                xj: 0.2e-6,
+                delta: 0.75,
+                vmax: 1e5,
+                theta: 0.3,
+                eta: 0.04,
+                ..Default::default()
+            };
+            for law in [
+                Model::One(&model),
+                Model::Two(&level_two),
+                Model::Three(&level_three),
+            ] {
                 check_linearization(law)?;
             }
         }

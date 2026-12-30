@@ -1020,6 +1020,7 @@ impl<'a> Transient<'_, 'a> {
                         | Element::Jfet(..)
                         | Element::Mos1(..)
                         | Element::Mos2(..)
+                        | Element::Mos3(..)
                 )
             })
         {

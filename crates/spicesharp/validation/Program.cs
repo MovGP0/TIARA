@@ -643,34 +643,59 @@ foreach (int scenario in new[] { 3, 4 })
             writer.WriteLine($"{run.Time:R} {timeLink.Value:R} {timeTap.Value:R} {timeSensor.Value:R} {run.GetVoltage("load"):R}");
 }
 
-// Level 2 MOSFET. Resolve the four signed terminal currents with ideal
-// voltage probes. Every row uses the same dimensions and effective length.
+// Levels 2 and 3 share the four-terminal probes, biases and charge ramp.
+// Keep each model's rows together in the same order as the Rust tests.
+foreach (int level in new[] { 2, 3 })
 foreach (double sign in new[] { 1.0, -1.0 })
 {
-    Mosfet2Model Model(bool shortChannel = false)
+    SpiceSharp.Entities.Entity Model(bool shortChannel = false, bool? badMos = null)
     {
         // Match Cox, the DELTA and UCRIT scales, depletion width and
         // surface charge using the same physical constants as the Rust run.
         double eps = matchConstants ? 8.854214871e-12 / 8.8541878188e-12 : 1;
         double charge = matchConstants ? 1.602176634e-19 / Constants.Charge : 1;
-        var model = new Mosfet2Model("Channel");
+        SpiceSharp.Entities.Entity model;
+        if (level == 2)
+            model = new Mosfet2Model("Channel").SetParameter("lambda", 0.02)
+                .SetParameter("ucrit", 5000.0/eps).SetParameter("uexp", 0.2);
+        else
+        {
+            var mos3 = new Mosfet3Model("Channel");
+            if (badMos is bool legacy)
+            {
+                mos3.Parameters.Version = SpiceSharp.Components.Mosfets.Level3.ModelParameters.Versions.NgSpice;
+                mos3.Parameters.BadMos = legacy;
+            }
+            // Isolate channel currents from Spice3f5's linearized reverse
+            // junctions. Its saturation derivatives omit some feedback and
+            // mobility terms, so exercise ETA and THETA on DC sweeps.
+            model = mos3.SetParameter("is", 1e-24);
+            if (shortChannel)
+                model.SetParameter("eta", 0.08).SetParameter("theta", 0.12).SetParameter("kappa", 0.35);
+        }
         model.SetParameter("pmos", sign < 0).SetParameter("vto", sign*0.8)
-            .SetParameter("kp", 5e-5).SetParameter("lambda", 0.02)
+            .SetParameter("kp", 5e-5)
             .SetParameter("gamma", 0.4).SetParameter("phi", 0.72)
             .SetParameter("ld", 1e-6).SetParameter("tox", 1e-7*eps)
-            .SetParameter("delta", 0.6/eps).SetParameter("ucrit", 5000.0/eps)
-            .SetParameter("uexp", 0.2).SetParameter("cgdo", 1e-8);
+            .SetParameter("delta", 0.6/eps).SetParameter("cgdo", 1e-8);
         if (shortChannel)
             model.SetParameter("nsub", 1e16*eps*charge).SetParameter("xj", 2.5e-7)
                 .SetParameter("nfs", 5e10*charge);
         return model;
     }
 
-    static Mosfet2 Device(string source = "s", string body = "b")
+    SpiceSharp.Entities.Entity Device(string source = "s", string body = "b")
     {
-        var m = new Mosfet2("M","d","g",source,body,"Channel");
-        m.SetParameter("w",20e-6).SetParameter("l",7e-6);
-        return m;
+        SpiceSharp.Entities.Entity m;
+        if (level == 2)
+            m = new Mosfet2("M","d","g",source,body,"Channel");
+        else
+        {
+            var mos3 = new Mosfet3("M") { Model = "Channel" };
+            mos3.Connect("d", "g", source, body);
+            m = mos3;
+        }
+        return m.SetParameter("w",20e-6).SetParameter("l",7e-6);
     }
 
     void Configure(BiasingParameters p)
@@ -684,7 +709,7 @@ foreach (double sign in new[] { 1.0, -1.0 })
     void Currents(ISimulation sim, double axis) =>
         writer.WriteLine($"{axis:R} {-sim.GetCurrent("VD"):R} {-sim.GetCurrent("VG"):R} {-sim.GetCurrent("VS"):R} {-sim.GetCurrent("VB"):R}");
 
-    void Bias(double d, double g, double s, double b, bool shortChannel, double vmax = 0)
+    void Bias(double d, double g, double s, double b, bool shortChannel, double vmax = 0, bool? badMos = null)
     {
         SpiceSharp.Entities.IEntity Probe(string node, double v, string drive) =>
             new VoltageSource("V"+node.ToUpperInvariant(), node, "0", sign*v)
@@ -692,15 +717,21 @@ foreach (double sign in new[] { 1.0, -1.0 })
         Circuit Network(string drive) => new(
             Probe("d", d, drive), Probe("g", g, drive),
             Probe("s", s, drive), Probe("b", b, drive),
-            Device(), Model(shortChannel).SetParameter("vmax", vmax));
-        var op = new OP("mos2-op");
+            Device(), Model(shortChannel, badMos).SetParameter("vmax", vmax));
+        var op = new OP($"mos{level}-op");
         Configure(op.BiasingParameters);
+        // Level3/Biasing.cs adds Gmin*v to both NgSpice junction
+        // currents and again in the DC equivalent sources. Match the
+        // net 1 pS shunt in the channel comparison only. The baseline
+        // records both contributions at the original Gmin setting.
+        if (matchConstants && badMos.HasValue)
+            op.BiasingParameters.Gmin *= 0.5;
         foreach (int _ in op.Run(Network("")))
             Currents(op, sign*g);
         if (shortChannel) return;
         foreach (var drive in new[] { "g", "d", "b" })
         {
-            var ac = new AC("mos2-ac", new[] { 1e7 });
+            var ac = new AC($"mos{level}-ac", new[] { 1e7 });
             Configure(ac.BiasingParameters);
             foreach (int _ in ac.Run(Network(drive), AC.ExportSmallSignal))
             {
@@ -721,10 +752,14 @@ foreach (double sign in new[] { 1.0, -1.0 })
         Bias(1.5, gate, 0.0, -0.25, true);
     foreach (var gate in new[] { 1.25, 2.0, 3.0 })
         Bias(3.0, gate, 0.0, -0.25, true, 1e5);
+    if (level == 3)
+        foreach (bool legacy in new[] { false, true })
+            foreach (double drain in new[] { 0.15, 1.0, 3.0 })
+                Bias(drain, 2.2, 0.0, -0.25, true, badMos: legacy);
 
     // Keep VGB fixed while the drain crosses the Meyer pinch-off boundary.
     const double dt = 1.0 / 1073741824;
-    var run = new Transient("mos2-step", new FixedEuler { Step = dt, StopTime = 16 * dt });
+    var run = new Transient($"mos{level}-step", new FixedEuler { Step = dt, StopTime = 16 * dt });
     Configure(run.BiasingParameters);
     var network = new Circuit(
         new VoltageSource("VD","d","0",new Sine(3*sign, -2.75*sign, 33554432.0)),
@@ -737,17 +772,22 @@ foreach (double sign in new[] { 1.0, -1.0 })
 
     // Keep the junction shot contribution negligible. Normalize thermal
     // power kT before converting the upstream V²/Hz to nV/√Hz.
-    var noise = new Noise("mos2-noise", "VG", "d", new[] { 1e3, 1e6, 1e9 });
+    var noise = new Noise($"mos{level}-noise", "VG", "d", new[] { 1e3, 1e6, 1e9 });
     Configure(noise.BiasingParameters);
+    double kt = matchConstants ? (1.380649e-23 * 300.15) / (Constants.Boltzmann * matchedKelvin) : 1;
+    var ampModel = Model().SetParameter("is", 1e-24);
+    // The exported spectrum gets scaled by kt. The empirical flicker law
+    // has no kT factor, so cancel this normalization for KF alone.
+    if (level == 3)
+        ampModel.SetParameter("kf", 1e-28/kt).SetParameter("af", 1.5);
     var amp = new Circuit(
         new VoltageSource("VG","g","0",sign*2.5),
         new VoltageSource("VDD","supply","0",sign*4),
         new Resistor("R","supply","d",2000.0),
-        Device("0", "0"), Model().SetParameter("is", 1e-24));
+        Device("0", "0"), ampModel);
     var input = new InputNoiseDensityExport(noise);
     var output = new OutputNoiseDensityExport(noise);
     var gain = System.Numerics.Complex.Zero;
-    double kt = matchConstants ? (1.380649e-23 * 300.15) / (Constants.Boltzmann * matchedKelvin) : 1;
     foreach (int state in noise.Run(amp, Noise.ExportSmallSignal | Noise.ExportNoise))
         if (state == Noise.ExportSmallSignal)
             gain = noise.GetComplexVoltage("d");

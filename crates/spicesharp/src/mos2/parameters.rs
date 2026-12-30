@@ -1,36 +1,10 @@
 //! Level 2 process parameters from the MIT `SpiceSharp` 3.2.3 model.
 //! The oxide, charge and thermal constants follow the other TIARA devices.
-use crate::{Channel, Error, Mos1Flicker, Mos1Model, thermal};
-
-pub(super) const EPSILON_SI: f64 = 11.7 * 8.854_187_818_8e-12;
-const INTRINSIC_DENSITY: f64 = 1.45e10;
-
-/// Inputs for nominal Level 2 substrate calculations. An explicit PHI or
-/// GAMMA also changes the derived threshold. Explicit zeroes are meaningful.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Mos2Process {
-    /// Gate material TPG (−1, 0 or +1).
-    pub gate_type: i8,
-    /// Fixed surface state density in cm⁻².
-    pub nss: f64,
-    pub phi: Option<f64>,
-    pub gamma: Option<f64>,
-    pub vto: Option<f64>,
-    pub cj: Option<f64>,
-}
-
-impl Default for Mos2Process {
-    fn default() -> Self {
-        Self {
-            gate_type: 1,
-            nss: 0.,
-            phi: None,
-            gamma: None,
-            vto: None,
-            cj: None,
-        }
-    }
-}
+use crate::{
+    Channel, Error, Mos1Flicker, Mos1Model, Mos2Process,
+    mos_channel::{EPSILON_SI, INTRINSIC_DENSITY},
+    thermal,
+};
 
 /// Four-terminal Level 2 MOSFET.
 ///
@@ -125,46 +99,10 @@ impl Mos2Model {
     /// # Errors
     /// Rejects missing doping, invalid process data or invalid dimensions.
     pub fn with_process(mut self, process: Mos2Process) -> Result<Self, Error> {
-        let Mos2Process {
-            gate_type,
-            nss,
-            phi,
-            gamma,
-            vto,
-            cj,
-        } = process;
-        let nsub = self.nsub;
-        if !self.valid()
-            || nsub == 0.
-            || !(-1..=1).contains(&gate_type)
-            || !nss.is_finite()
-            || nss < 0.
-        {
+        if !self.valid() {
             return Err(invalid());
         }
-        let m = &mut self.common;
-        let kelvin = m.kelvin;
-        let cox = m.oxide();
-        let charge = thermal::Q * nsub * 1e6;
-        m.phi = phi.unwrap_or_else(|| {
-            (2. * thermal::voltage(kelvin) * (nsub / INTRINSIC_DENSITY).ln()).max(0.1)
-        });
-        m.gamma = gamma.unwrap_or_else(|| (2. * EPSILON_SI * charge).sqrt() / cox);
-        m.capacitances.cj =
-            cj.unwrap_or_else(|| (EPSILON_SI * charge / (2. * m.capacitances.pb)).sqrt());
-
-        let half_gap = 0.5 * thermal::silicon_gap(kelvin);
-        let gate = if gate_type == 0 {
-            3.2
-        } else {
-            (-m.sign() * f64::from(gate_type)).mul_add(half_gap, 3.25 + half_gap)
-        };
-        let substrate = (0.5 * m.sign()).mul_add(m.phi, 3.25 + half_gap);
-        let flat_band = (-thermal::Q * 1e4 / cox).mul_add(nss, gate - substrate);
-        m.vto = vto.unwrap_or_else(|| {
-            m.sign()
-                .mul_add(m.gamma.mul_add(m.phi.sqrt(), m.phi), flat_band)
-        });
+        process.apply(&mut self.common, self.nsub, INTRINSIC_DENSITY)?;
         self.valid().then_some(self).ok_or_else(invalid)
     }
 

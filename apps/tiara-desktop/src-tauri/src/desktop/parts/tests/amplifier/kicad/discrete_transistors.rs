@@ -1,6 +1,7 @@
 mod avalanche;
 mod darlington;
 mod digital;
+mod directfet;
 mod dual;
 mod dual_fet;
 mod lfpak33;
@@ -81,7 +82,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 302)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 394)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -172,6 +173,7 @@ fn check(component: &Component, name: &str) {
         "BCP53" | "PBSS301PZ" | "PZT3906" => ("Q_PNP", "BCEC"),
         "BCP56" | "PZT3904" => ("Q_NPN", "BCEC"),
         "BC557" => ("Q_PNP", "CBE"),
+        _ if directfet::contains(name) => return directfet::check(component, name),
         _ if is_powerpak(name) => ("Q_NMOS", "GSSSD"),
         _ if is_avalanche(name) => ("Q_NMOS", "SSSGD"),
         _ if is_dual_fet(name) => return dual_fet::check(component, name),
@@ -255,7 +257,8 @@ fn unit_pin<'a>(component: &'a Component, name: &str, role: &str, unit: u16) -> 
         .iter()
         .find(|p| {
             p.unit == unit
-                && (p.name == role || (is_so8_pair(name) && p.name.starts_with(role)))
+                && (p.name == role
+                    || ((is_so8_pair(name) || directfet::dual(name)) && p.name.starts_with(role)))
                 && matches!(p.style, 0 | IEC_STYLE)
         })
         .unwrap_or_else(|| panic!("{name} pin {role}"))
@@ -319,7 +322,7 @@ fn check_mosfet(component: &Component, name: &str, unit: u16, polarity: i32) {
 
     check_gate_and_source(component, name, unit, &lines);
     check_enhancement_channel(&lines, tip[0], name);
-    if is_avalanche(name) {
+    if is_avalanche(name) || directfet::contains(name) {
         avalanche::check_arrow_clearance(&lines, tip, name);
     }
 
@@ -338,6 +341,15 @@ fn check_mosfet(component: &Component, name: &str, unit: u16, polarity: i32) {
     };
     let drain = unit_pin(component, name, "D", unit).position_nm[1].signum();
     assert_eq!(*forward, polarity * drain, "{name} body diode");
+    if directfet::schottky(name) {
+        assert!(
+            lines
+                .iter()
+                .any(|line| directfet::schottky_bar(line, *apex)),
+            "{name} Schottky cathode"
+        );
+        return;
+    }
     assert!(
         lines.iter().any(|line| {
             matches!(*line, [from, to, rest @ ..]
@@ -376,7 +388,7 @@ fn check_gate_and_source(component: &Component, name: &str, unit: u16, lines: &[
         [p.position_nm[0] + p.length_nm, p.position_nm[1]]
     };
     assert!(
-        lines.iter().any(|line| if lfpak33::contains(name) || is_powerpak(name) {
+        lines.iter().any(|line| if lfpak33::contains(name) || is_powerpak(name) || directfet::contains(name) {
             lfpak33::valid_gate(line, start("G"), inner)
         } else {
             matches!(**line, [lead, _, bend, gate]

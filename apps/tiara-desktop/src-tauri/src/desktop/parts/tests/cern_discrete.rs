@@ -971,3 +971,28 @@ fn dual_so8_drains_remain_paired_with_their_own_gate_and_source() -> Result<(), 
     }
     Ok(())
 }
+
+#[test]
+fn directfet_l8_keeps_the_cern_letter_pads_and_avalanche_diode() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let items = library("Transistors")?;
+    let item = find(&items, "IRF7749L1TRPBF")?;
+    let super::Asset::Symbol(symbol) = &item.asset else {
+        panic!("IRF7749L1")
+    };
+    // The KiCad L8 footprint instead expects numeric D/G/S pads.
+    assert!(symbol.field("Footprint").is_empty());
+    let desc = symbol.field("Description");
+    assert!(
+        desc.contains("345A Id (silicon limit, Tc=25°C)")
+            && desc.contains("36A Id (silicon limit, Ta=25°C)")
+            && desc.contains("1.5mOhm Rds(on) max at Vgs=10V and Id=120A")
+    );
+    let body = verify_wired_styles(item, 1, &fixture.0.join("directfet.tsm"))?;
+    assert_eq!(body.pins.len(), 3);
+    for role in ["G", "D", "S"] {
+        check(&body, role, role, "passive")?;
+    }
+    check_body_diode(&body, "N-MOSFET-DZ")?;
+    check_fet_arrow_and_channel(&body, "N-MOSFET-DZ")
+}

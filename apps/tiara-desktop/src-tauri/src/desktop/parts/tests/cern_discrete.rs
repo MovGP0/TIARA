@@ -1391,3 +1391,169 @@ fn gs61008t_keeps_both_gate_pads_distinct() -> Result<(), String> {
     ];
     check_gs61008("GS61008T", detail, &pads, own)
 }
+
+// Linework in micrometres. The Kelvin lead ends on the source line, and the
+// gate arrow points toward the channel.
+fn coolgan_lines(iec: bool) -> Vec<Vec<[i32; 2]>> {
+    let common: &[&[[i32; 2]]] = &[
+        &[[0, -7_620], [10_160, -7_620]],
+        &[[0, -10_160], [12_700, -10_160]],
+        &[
+            [2_540, -12_700],
+            [2_540, -11_430],
+            [15_240, -11_430],
+            [15_240, -12_700],
+        ],
+        &[[5_080, -12_700], [5_080, -11_430]],
+        &[[7_620, -12_700], [7_620, -11_430]],
+        &[[10_160, -12_700], [10_160, -11_430]],
+    ];
+    let own: &[&[[i32; 2]]] = if iec {
+        &[
+            &[[10_160, -5_588], [10_160, -6_604]],
+            &[[10_160, -7_112], [10_160, -8_128]],
+            &[[10_160, -8_636], [10_160, -9_652]],
+            &[[12_700, 0], [12_700, -6_096], [10_160, -6_096]],
+            &[[10_160, -9_144], [12_700, -9_144], [12_700, -12_700]],
+            &[[8_890, -6_985], [10_160, -7_620], [8_890, -8_255]],
+        ]
+    } else {
+        &[
+            &[[10_160, -3_810], [10_160, -5_842]],
+            &[[10_160, -6_604], [10_160, -8_636]],
+            &[[12_700, 0], [12_700, -4_826], [10_160, -4_826]],
+            &[[10_160, -7_620], [12_700, -7_620], [12_700, -12_700]],
+            &[
+                [10_160, -7_620],
+                [8_890, -6_985],
+                [8_890, -8_255],
+                [10_160, -7_620],
+            ],
+        ]
+    };
+    let scale = |line: &&[[i32; 2]]| line.iter().map(|p| p.map(|v| v * 1_000)).collect();
+    common.iter().chain(own).map(scale).collect()
+}
+
+fn check_coolgan_artwork(body: &tiara_parts::drawing::Drawing) {
+    use tiara_parts::drawing::Fill;
+    let standard = body.style == 1;
+    let expected = coolgan_lines(!standard);
+    let graphics = &body.artwork.graphics;
+    assert!(body.artwork.show_numbers && !body.artwork.show_names);
+    assert_eq!(graphics.len(), expected.len() + 5 + 4);
+    for points in expected {
+        let filled_arrow = standard && points.first() == points.last();
+        let line = Geometry::Polyline { points };
+        let Some(graphic) = graphics.iter().find(|g| g.geometry == line) else {
+            panic!("style {} missing line {line:?}", body.style)
+        };
+        assert_eq!(
+            graphic.fill,
+            if filled_arrow {
+                Fill::Outline
+            } else {
+                Fill::None
+            }
+        );
+        assert_eq!(
+            graphic.stroke.width_nm,
+            if standard { 254_000 } else { 203_200 }
+        );
+    }
+    for center in [
+        [12_700_000, -10_160_000],
+        [5_080_000, -11_430_000],
+        [7_620_000, -11_430_000],
+        [10_160_000, -11_430_000],
+        [12_700_000, -11_430_000],
+    ] {
+        let dot = Geometry::Circle {
+            center,
+            radius_nm: 254_000,
+        };
+        assert!(
+            graphics
+                .iter()
+                .any(|g| g.geometry == dot && g.fill == Fill::Outline)
+        );
+    }
+    for text in ["G", "SK", "D", "S"] {
+        assert!(
+            graphics
+                .iter()
+                .any(|g| matches!(&g.geometry, Geometry::Text { label } if label.value == text))
+        );
+    }
+}
+
+fn check_coolgan(model: &str, package: &str, ratings: &str) -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = fixture.0.join("coolgan.tsm");
+    let items = library("Transistors")?;
+    let item = find(&items, model)?;
+    let super::Asset::Symbol(symbol) = &item.asset else {
+        return Err(model.to_owned());
+    };
+    let footprint = format!("ICs And Semiconductors SMD:INFINEON_{package}");
+    // The exact text also rules out an unsupported lifecycle claim.
+    let description =
+        format!("{ratings}, CoolGaN enhancement-mode transistor, Kelvin source, {package}");
+    assert_eq!(symbol.field("Value"), model);
+    assert_eq!(symbol.field("Footprint"), footprint, "{model}");
+    assert_eq!(symbol.field("Description"), description, "{model}");
+    assert_eq!(symbol.field("ki_fp_filters"), format!("INFINEON_{package}"));
+    assert_eq!(
+        symbol.field("ki_keywords"),
+        format!("GaN CoolGaN enhancement normally-off Infineon Kelvin TOLL {model}")
+    );
+    assert!(
+        symbol
+            .field("Datasheet")
+            .to_lowercase()
+            .contains(&model.to_lowercase())
+    );
+    let bonds: &[&[&str]] = &[&["1", "2", "3", "4", "5", "6"]];
+    let iec = verify_bonded_styles(item, 1, &path, bonds)?;
+    let (_, standard) = probe_groups(item, 1, 1, &[], &path, bonds)?;
+    let mut sites = vec![
+        (
+            "7".to_owned(),
+            "SK",
+            "passive",
+            [-5_080_000, -10_160_000],
+            0,
+        ),
+        ("8".to_owned(), "G", "input", [-5_080_000, -7_620_000], 0),
+        ("9".to_owned(), "D", "passive", [12_700_000, 5_080_000], 270),
+    ];
+    sites.extend((1..=6).map(|n: i32| {
+        let at = [n * 2_540_000, -17_780_000];
+        (n.to_string(), "S", "passive", at, 90)
+    }));
+    for body in [&standard, &iec] {
+        assert_eq!(body.pins.len(), sites.len(), "{model}");
+        for (pad, role, electrical, at, angle) in &sites {
+            check(body, pad, role, electrical)?;
+            let pin = body.terminal(pad).ok_or("missing pad")?;
+            assert_eq!((pin.position_nm, pin.angle), (*at, *angle), "pad {pad}");
+            assert_eq!((pin.shape.as_str(), pin.length_nm), ("line", 5_080_000));
+        }
+        check_coolgan_artwork(body);
+    }
+    Ok(())
+}
+
+#[test]
+fn coolgan_toll_symbols_bond_six_sources_and_separate_kelvin() -> Result<(), String> {
+    check_coolgan(
+        "IGT60R190D1S",
+        "PG-HSOF-8-3",
+        "12.5A continuous Id at Tc=25°C and Tj=max, 600V Vds, 190mOhm max Rds(on) tested at IG=9.6mA, Id=5A, Tj=25°C",
+    )?;
+    check_coolgan(
+        "IGT65R140D2",
+        "PG-HSOF-8",
+        "13A continuous Id at Tc=25°C and Tj=max, 650V Vds, 170mOhm max Rds(on) tested at IG=10mA, Id=3.1A, Tj=25°C",
+    )
+}

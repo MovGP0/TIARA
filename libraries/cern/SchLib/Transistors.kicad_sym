@@ -57362,6 +57362,7 @@
 			(offset 1.27)
 			(hide yes)
 		)
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -57374,8 +57375,8 @@
 				(justify right)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 3.81 -3.81 0)
+		(property "Value" "GS-065-004-1-L"
+			(at 3.81 -4.318 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -57383,7 +57384,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ICs And Semiconductors SMD:GAN_GS-065-004-1-L"
 			(at 0 0 0)
 			(effects
 				(font
@@ -57392,7 +57393,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-gs-065-004-1-l-datasheet-en.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -57401,7 +57402,34 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Bottom-side cooled 650 V E-mode GaN transistor"
+		(property "Description" "4A Id at Tc=25°C, 650V Vds, 570mOhm max Rds(on) at VGS=6V, Id=1.2A, Tj=25°C, bottom-side cooled enhancement-mode GaN transistor, 5x6mm, CERN pads 5-8 drain and 9 source correspond to datasheet terminals 5 and 6, GS0650041LTRXUMA1 discontinued (EOL)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "GaN enhancement normally-off GaN Systems GS0650041LTRXUMA1 discontinued EOL"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "5,6,7,8"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "GAN_GS-065-004-1-L"
 			(at 0 0 0)
 			(effects
 				(font
@@ -57411,310 +57439,7 @@
 			)
 		)
 		(symbol "GS-065-004-1-L_1_0"
-			(polyline
-				(pts
-					(xy 2.667 0) (xy 3.302 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 0) (xy 3.302 1.016)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 1.016) (xy 3.302 1.016)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 1.016) (xy 3.81 0.508) (xy 3.81 1.524) (xy 4.318 1.016)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 4.572 3.302)
-				(end 4.318 1.778)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 2.921) (xy 6.35 2.921)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 4.572 1.27)
-				(end 4.318 0.762)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 4.572 0.254)
-				(end 4.318 -0.762)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 -0.254) (xy 6.35 -0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 4.826 1.27)
-				(radius 2.54)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -2.54) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 3.302) (xy 6.35 2.921)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 3.302) (xy 10.16 3.302)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 6.35 3.302)
-				(radius 0.127)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -0.254) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -0.254) (xy 6.35 -0.762)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 6.35 -0.254)
-				(radius 0.191)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -0.762) (xy 7.62 -0.762)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 7.62 3.302)
-				(radius 0.127)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 8.89 3.302)
-				(radius 0.127)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(text "G(4)"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "SS(3)"
-				(at 0 -2.54 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "D"
-				(at 6.604 5.08 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left top)
-				)
-			)
-			(text "D"
-				(at 7.874 5.08 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left top)
-				)
-			)
-			(text "S(6)"
-				(at 7.874 -3.048 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "D"
-				(at 9.144 5.08 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left top)
-				)
-			)
-			(text "D"
-				(at 10.414 5.08 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left top)
-				)
-			)
-			(text "NC(1, 2)"
-				(at 12.065 0 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-				)
-			)
-			(pin passive line
+			(pin input line
 				(at 0 0 0)
 				(length 2.54)
 				(name "G"
@@ -57840,7 +57565,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 11.43 -3.81 90)
 				(length 3.048)
 				(name "NC"
@@ -57858,7 +57583,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 12.7 -3.81 90)
 				(length 3.048)
 				(name "NC"
@@ -57877,6 +57602,364 @@
 				)
 			)
 		)
+		(symbol "GS-065-004-1-L_1_1"
+			(polyline
+				(pts
+					(xy 4.572 3.937) (xy 4.572 2.667)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 1.905) (xy 4.572 0.635)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 -0.127) (xy 4.572 -1.397)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 3.302) (xy 6.35 3.302) (xy 7.62 3.302) (xy 8.89 3.302) (xy 10.16 3.302)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 -0.762) (xy 7.62 -0.762)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 5.461 -2.54) (xy 5.461 -0.762)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.302 0) (xy 3.302 1.27) (xy 4.572 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 1.27) (xy 3.81 1.651) (xy 3.81 0.889) (xy 4.572 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G(4)"
+				(at 0 0.508 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "SS(3)"
+				(at 0 -2.032 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "D(5)"
+				(at 6.68 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "D(6)"
+				(at 7.95 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "S(9)"
+				(at 7.95 -3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "D(7)"
+				(at 9.22 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "D(8)"
+				(at 10.49 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "NC(1)"
+				(at 11.76 -3.302 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "NC(2)"
+				(at 13.03 -3.302 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+		)
+		(symbol "GS-065-004-1-L_1_2"
+			(polyline
+				(pts
+					(xy 4.572 3.937) (xy 4.572 2.667)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 1.905) (xy 4.572 0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 -0.127) (xy 4.572 -1.397)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 3.302) (xy 6.35 3.302) (xy 7.62 3.302) (xy 8.89 3.302) (xy 10.16 3.302)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 -0.762) (xy 7.62 -0.762)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 5.461 -2.54) (xy 5.461 -0.762)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.302 0) (xy 3.302 1.27) (xy 4.572 1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.651) (xy 4.572 1.27) (xy 3.81 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "G(4)"
+				(at 0 0.508 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "SS(3)"
+				(at 0 -2.032 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "D(5)"
+				(at 6.68 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "D(6)"
+				(at 7.95 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "S(9)"
+				(at 7.95 -3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "D(7)"
+				(at 9.22 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "D(8)"
+				(at 10.49 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "NC(1)"
+				(at 11.76 -3.302 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "NC(2)"
+				(at 13.03 -3.302 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "GS-065-030-2-L"
@@ -57887,6 +57970,7 @@
 			(offset 1.27)
 			(hide yes)
 		)
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -57899,8 +57983,8 @@
 				(justify right)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 3.81 -3.81 0)
+		(property "Value" "GS-065-030-2-L"
+			(at 3.81 -4.318 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -57908,7 +57992,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ICs And Semiconductors SMD:GAN_GS-065-030-2-L"
 			(at 0 0 0)
 			(effects
 				(font
@@ -57917,7 +58001,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-gs-065-030-2-l-datasheet-en.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -57926,7 +58010,34 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Bottom-side cooled 650 V E-mode GaN transistor"
+		(property "Description" "30A Id at Tc=25°C, 650V Vds, 68mOhm max Rds(on) at VGS=6V, Id=5.5A, Tj=25°C, bottom-side cooled enhancement-mode GaN transistor, 8x8mm, join source pads 1, 2 and 9, GS0650302LTRXUMA1 discontinued (EOL)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "GaN enhancement normally-off GaN Systems GS0650302LTRXUMA1 discontinued EOL"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "1,2,9;5,6,7,8"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "GAN_GS-065-030-2-L"
 			(at 0 0 0)
 			(effects
 				(font
@@ -57936,342 +58047,7 @@
 			)
 		)
 		(symbol "GS-065-030-2-L_1_0"
-			(polyline
-				(pts
-					(xy 2.667 0) (xy 3.302 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 0) (xy 3.302 1.016)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 1.016) (xy 3.302 1.016)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 1.016) (xy 3.81 0.508) (xy 3.81 1.524) (xy 4.318 1.016)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 4.572 3.302)
-				(end 4.318 1.778)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 2.921) (xy 6.35 2.921)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 4.572 1.27)
-				(end 4.318 0.762)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 4.572 0.254)
-				(end 4.318 -0.762)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 -0.254) (xy 6.35 -0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 4.826 1.27)
-				(radius 2.54)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -2.54) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 3.302) (xy 6.35 2.921)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 3.302) (xy 10.16 3.302)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 6.35 3.302)
-				(radius 0.127)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -0.254) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -0.254) (xy 6.35 -0.762)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 6.35 -0.254)
-				(radius 0.191)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -0.762) (xy 10.16 -0.762)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 7.62 3.302)
-				(radius 0.127)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 7.62 -0.762)
-				(radius 0.127)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 8.89 3.302)
-				(radius 0.127)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 8.89 -0.762)
-				(radius 0.127)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(text "G(4)"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "SS(3)"
-				(at 0 -2.54 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "D"
-				(at 6.604 5.08 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left top)
-				)
-			)
-			(text "D"
-				(at 7.874 5.08 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left top)
-				)
-			)
-			(text "S"
-				(at 7.874 -3.048 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "D"
-				(at 9.144 5.08 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left top)
-				)
-			)
-			(text "S"
-				(at 9.144 -3.048 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "D"
-				(at 10.414 5.08 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left top)
-				)
-			)
-			(text "S"
-				(at 10.414 -3.048 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(pin passive line
+			(pin input line
 				(at 0 0 0)
 				(length 2.54)
 				(name "G"
@@ -58434,6 +58210,364 @@
 				)
 			)
 		)
+		(symbol "GS-065-030-2-L_1_1"
+			(polyline
+				(pts
+					(xy 4.572 3.937) (xy 4.572 2.667)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 1.905) (xy 4.572 0.635)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 -0.127) (xy 4.572 -1.397)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 3.302) (xy 6.35 3.302) (xy 7.62 3.302) (xy 8.89 3.302) (xy 10.16 3.302)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 -0.762) (xy 7.62 -0.762) (xy 8.89 -0.762) (xy 10.16 -0.762)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 5.461 -2.54) (xy 5.461 -0.762)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.302 0) (xy 3.302 1.27) (xy 4.572 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 1.27) (xy 3.81 1.651) (xy 3.81 0.889) (xy 4.572 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G(4)"
+				(at 0 0.508 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "SS(3)"
+				(at 0 -2.032 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "D(5)"
+				(at 6.68 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "D(6)"
+				(at 7.95 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "S(1)"
+				(at 7.95 -3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "D(7)"
+				(at 9.22 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "S(2)"
+				(at 9.22 -3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "D(8)"
+				(at 10.49 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "S(9)"
+				(at 10.49 -3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+		)
+		(symbol "GS-065-030-2-L_1_2"
+			(polyline
+				(pts
+					(xy 4.572 3.937) (xy 4.572 2.667)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 1.905) (xy 4.572 0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 -0.127) (xy 4.572 -1.397)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 3.302) (xy 6.35 3.302) (xy 7.62 3.302) (xy 8.89 3.302) (xy 10.16 3.302)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 -0.762) (xy 7.62 -0.762) (xy 8.89 -0.762) (xy 10.16 -0.762)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 5.461 -2.54) (xy 5.461 -0.762)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.302 0) (xy 3.302 1.27) (xy 4.572 1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.651) (xy 4.572 1.27) (xy 3.81 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "G(4)"
+				(at 0 0.508 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "SS(3)"
+				(at 0 -2.032 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "D(5)"
+				(at 6.68 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "D(6)"
+				(at 7.95 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "S(1)"
+				(at 7.95 -3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "D(7)"
+				(at 9.22 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "S(2)"
+				(at 9.22 -3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "D(8)"
+				(at 10.49 3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+			(text "S(9)"
+				(at 10.49 -3.556 900)
+				(effects
+					(font
+						(size 0.56 0.56)
+					)
+					(justify left top)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "GS61008P"
@@ -58444,6 +58578,7 @@
 			(offset 1.27)
 			(hide yes)
 		)
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -58456,8 +58591,8 @@
 				(justify right)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 3.81 -3.81 0)
+		(property "Value" "GS61008P"
+			(at 3.81 -4.318 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -58465,7 +58600,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ICs And Semiconductors SMD:GAN_GS61008P"
 			(at 0 0 0)
 			(effects
 				(font
@@ -58474,7 +58609,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-gs61008p-datasheet-en.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -58483,7 +58618,25 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Bottom-Side Cooled 100V E-Mode GaN Transistor"
+		(property "Description" "90A Id at Tc=25°C, 100V Vds, 9.5mOhm max Rds(on) at VGS=6V, Id=27A, Tj=25°C, bottom-side cooled enhancement-mode GaN transistor, GaNPX, connect EP 5 externally to source 4, GS61008PTRXUMA1 discontinued (EOL)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "GaN enhancement normally-off GaN Systems GS61008PTRXUMA1 discontinued EOL"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "GAN_GS61008P"
 			(at 0 0 0)
 			(effects
 				(font
@@ -58493,227 +58646,7 @@
 			)
 		)
 		(symbol "GS61008P_1_0"
-			(polyline
-				(pts
-					(xy 2.667 0) (xy 3.302 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 0) (xy 3.302 1.016)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 1.016) (xy 3.302 1.016)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 1.016) (xy 3.81 0.508) (xy 3.81 1.524) (xy 4.318 1.016)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 4.572 3.302)
-				(end 4.318 1.778)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 2.921) (xy 6.35 2.921)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 4.572 1.27)
-				(end 4.318 0.762)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 4.572 0.254)
-				(end 4.318 -0.762)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 -0.254) (xy 6.35 -0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 4.826 1.27)
-				(radius 2.54)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -2.54) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 3.302) (xy 6.35 2.921)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -0.254) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -0.254) (xy 6.35 -0.762)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 6.35 -0.254)
-				(radius 0.191)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(text "G(2)"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "SS(3)"
-				(at 0 -2.54 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "D(1)"
-				(at 6.35 3.81 900)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left top)
-				)
-			)
-			(text "S(4)"
-				(at 7.62 -3.81 900)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "EP(5)"
-				(at 10.414 2.54 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify right bottom)
-				)
-			)
-			(pin passive line
+			(pin input line
 				(at 0 0 0)
 				(length 2.54)
 				(name "G"
@@ -58804,6 +58737,340 @@
 				)
 			)
 		)
+		(symbol "GS61008P_1_1"
+			(polyline
+				(pts
+					(xy 4.572 3.302) (xy 4.572 2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 1.778) (xy 4.572 0.762)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 0.254) (xy 4.572 -0.762)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.302 0) (xy 3.302 1.27) (xy 4.572 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.302) (xy 6.35 2.794) (xy 4.572 2.794)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -0.762) (xy 6.35 -0.254) (xy 4.572 -0.254)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 5.08 -2.54) (xy 5.08 -0.254)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.468 1.27) (xy 5.334 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.334 1.778) (xy 5.334 0.762)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 1.27) (xy 3.81 1.651) (xy 3.81 0.889) (xy 4.572 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G(2)"
+				(at 0 0.508 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "SS(3)"
+				(at 0 -2.032 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "D(1)"
+				(at 6.858 3.556 900)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left top)
+				)
+			)
+			(text "S(4)"
+				(at 6.858 -3.556 900)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left top)
+				)
+			)
+			(text "EP(5)"
+				(at 10.414 1.778 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify right bottom)
+				)
+			)
+		)
+		(symbol "GS61008P_1_2"
+			(polyline
+				(pts
+					(xy 4.572 3.302) (xy 4.572 2.286)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 1.778) (xy 4.572 0.762)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 0.254) (xy 4.572 -0.762)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.302 0) (xy 3.302 1.27) (xy 4.572 1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.302) (xy 6.35 2.794) (xy 4.572 2.794)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -0.762) (xy 6.35 -0.254) (xy 4.572 -0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 5.08 -2.54) (xy 5.08 -0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.468 1.27) (xy 5.334 1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.334 1.778) (xy 5.334 0.762)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 1.651) (xy 4.572 1.27) (xy 3.81 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "G(2)"
+				(at 0 0.508 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "SS(3)"
+				(at 0 -2.032 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "D(1)"
+				(at 6.858 3.556 900)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left top)
+				)
+			)
+			(text "S(4)"
+				(at 6.858 -3.556 900)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left top)
+				)
+			)
+			(text "EP(5)"
+				(at 10.414 1.778 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify right bottom)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "GS61008T"
@@ -58814,6 +59081,7 @@
 			(offset 1.27)
 			(hide yes)
 		)
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -58826,7 +59094,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "${DEVICE}"
+		(property "Value" "GS61008T"
 			(at 3.81 -2.54 0)
 			(effects
 				(font
@@ -58835,7 +59103,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ICs And Semiconductors SMD:GAN_GS61008T"
 			(at 0 0 0)
 			(effects
 				(font
@@ -58844,7 +59112,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-gs61008t-datasheet-en.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -58853,7 +59121,25 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Top-Side Cooled 100V E-Mode GaN Transistor"
+		(property "Description" "90A Id at Tc=25°C, 100V Vds, 9.5mOhm max Rds(on) at VGS=6V, Id=27A, Tj=25°C, top-side cooled enhancement-mode GaN transistor, GaNPX, drive either gate and leave the other floating or drive both, GS61008T discontinued (EOL)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "GaN enhancement normally-off GaN Systems GS61008T discontinued EOL"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "GAN_GS61008T"
 			(at 0 0 0)
 			(effects
 				(font
@@ -58863,206 +59149,7 @@
 			)
 		)
 		(symbol "GS61008T_1_0"
-			(polyline
-				(pts
-					(xy 2.667 0) (xy 3.302 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 2.54) (xy 2.667 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 3.302 0.889)
-				(radius 0.191)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 0) (xy 3.302 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 0.889) (xy 3.302 0.889)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 4.572 3.302)
-				(end 4.318 1.524)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 2.921) (xy 6.35 2.921)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 4.572 1.143)
-				(end 4.318 0.635)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 4.572 0.254)
-				(end 4.318 -0.762)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 -0.254) (xy 6.35 -0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 4.826 1.27)
-				(radius 2.54)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.588 -0.254) (xy 5.08 -0.762) (xy 5.08 0.254) (xy 5.588 -0.254)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 3.302) (xy 6.35 2.921)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -0.254) (xy 6.35 -0.762)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "G(2)"
-				(at 0.254 2.54 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "G(4)"
-				(at 0.254 0 0)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "D(1)"
-				(at 6.604 3.556 900)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left top)
-				)
-			)
-			(text "S(3)"
-				(at 7.874 -3.048 900)
-				(effects
-					(font
-						(size 0.762 0.762)
-					)
-					(justify left bottom)
-				)
-			)
-			(pin passive line
+			(pin input line
 				(at 0 2.54 0)
 				(length 2.54)
 				(name "G"
@@ -59080,7 +59167,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 0 0 0)
 				(length 2.54)
 				(name "G"
@@ -59132,6 +59219,274 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "GS61008T_1_1"
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 0) (xy 2.54 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 1.27) (xy 4.572 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 3.302) (xy 4.572 2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 1.778) (xy 4.572 0.762)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 0.254) (xy 4.572 -0.762)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.302) (xy 6.35 2.794) (xy 4.572 2.794)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -0.762) (xy 6.35 -0.254) (xy 4.572 -0.254)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 1.27) (xy 3.937 1.651) (xy 3.937 0.889) (xy 4.572 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "G(2)"
+				(at 0 3.048 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "G(4)"
+				(at 0 0.508 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "D(1)"
+				(at 6.858 3.556 900)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left top)
+				)
+			)
+			(text "S(3)"
+				(at 6.858 -3.556 900)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left top)
+				)
+			)
+		)
+		(symbol "GS61008T_1_2"
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 0) (xy 2.54 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 1.27) (xy 4.572 1.27)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 3.302) (xy 4.572 2.286)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 1.778) (xy 4.572 0.762)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.572 0.254) (xy 4.572 -0.762)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 3.302) (xy 6.35 2.794) (xy 4.572 2.794)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -0.762) (xy 6.35 -0.254) (xy 4.572 -0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 1.651) (xy 4.572 1.27) (xy 3.937 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "G(2)"
+				(at 0 3.048 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "G(4)"
+				(at 0 0.508 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "D(1)"
+				(at 6.858 3.556 900)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left top)
+				)
+			)
+			(text "S(3)"
+				(at 6.858 -3.556 900)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+					(justify left top)
 				)
 			)
 		)

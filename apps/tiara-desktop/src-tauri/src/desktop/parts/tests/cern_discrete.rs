@@ -1002,6 +1002,7 @@ fn gan_bodies(
     model: &str,
     description: &str,
     pads: usize,
+    bonds: &[&[&str]],
 ) -> Result<[tiara_parts::drawing::Drawing; 2], String> {
     let fixture = Fixture::new()?;
     let path = fixture.0.join("gan.tsm");
@@ -1011,7 +1012,10 @@ fn gan_bodies(
         return Err(model.to_owned());
     };
     let footprint = format!("ICs And Semiconductors SMD:GAN_{model}");
-    let order_code = format!("{model}TRXUMA1");
+    let order_code = match model {
+        "GS61008T" => model.to_owned(),
+        _ => format!("{}TRXUMA1", model.replace('-', "")),
+    };
     assert_eq!(symbol.field("Footprint"), footprint, "{model}");
     assert_eq!(symbol.field("Description"), description, "{model}");
     assert_eq!(symbol.field("Value"), model);
@@ -1036,14 +1040,15 @@ fn gan_bodies(
             assert!(!leaked, "{} has {order_code}", other.name);
         }
     }
-    // Without bond groups every pad, including a Kelvin source, needs its own net.
-    let iec = verify_wired_styles(item, 1, &path)?;
+    // Probe each pad independently. Only the documented internal bonds join nets.
+    let iec = verify_bonded_styles(item, 1, &path, bonds)?;
     let doc = tiara_core::macro_file::read(&path)
         .map_err(|why| why.to_string())?
         .circuit;
-    assert_eq!(netlist::nets(&doc).len(), pads, "{model}");
+    let joined: usize = bonds.iter().map(|group| group.len() - 1).sum();
+    assert_eq!(netlist::nets(&doc).len(), pads - joined, "{model}");
     assert!(netlist::loose_pins(&doc).is_empty(), "{model}");
-    let (_, standard) = probe_unit(item, 1, 1, &[], &path)?;
+    let (_, standard) = probe_groups(item, 1, 1, &[], &path, bonds)?;
     for body in [&standard, &iec] {
         assert_eq!(body.pins.len(), pads, "{model}");
     }
@@ -1096,7 +1101,7 @@ fn check_gan_artwork(
 fn gs66504b_has_a_joined_gate_and_no_body_diode() -> Result<(), String> {
     let description = "15A Id at Tc=25°C, 650V Vds, 130mOhm max Rds(on) at VGS=6V, Id=4.5A, \
         Tj=25°C, bottom-side cooled enhancement-mode GaN transistor, GaNPX (3 pads), GS66504BTRXUMA1 discontinued (EOL)";
-    let bodies = gan_bodies("GS66504B", description, 3)?;
+    let bodies = gan_bodies("GS66504B", description, 3, &[])?;
     for body in &bodies {
         for (pad, role, electrical, at, angle) in [
             ("1", "D", "passive", [6_350_000, 5_080_000], 270),
@@ -1136,7 +1141,7 @@ fn gs66504b_has_a_joined_gate_and_no_body_diode() -> Result<(), String> {
 fn gs66508b_keeps_the_kelvin_source_on_its_own_pad() -> Result<(), String> {
     let description = "30A Id at Tc=25°C, 650V Vds, 63mOhm max Rds(on) at VGS=6V, Id=9A, \
         Tj=25°C, bottom-side cooled enhancement-mode GaN transistor, GaNPX (4 pads), GS66508BTRXUMA1 discontinued (EOL)";
-    let bodies = gan_bodies("GS66508B", description, 4)?;
+    let bodies = gan_bodies("GS66508B", description, 4, &[])?;
     for body in &bodies {
         for (pad, role, electrical, at, angle) in [
             ("1", "D", "passive", [6_350_000, 6_350_000], 270),
@@ -1175,4 +1180,214 @@ fn gs66508b_keeps_the_kelvin_source_on_its_own_pad() -> Result<(), String> {
     ];
     check_gan_artwork(&bodies, &shared, &arrows);
     Ok(())
+}
+
+// Coordinates are CERN wire sites in nanometres. Probing a wire alone would
+// also succeed if a pin moved away from its lead or swapped places with another.
+fn check_gan_site(
+    body: &tiara_parts::drawing::Drawing,
+    pad: &str,
+    role: &str,
+    at: [i32; 2],
+) -> Result<(), String> {
+    let (electrical, angle, length) = match role {
+        "G" => ("input", 0, 2_540_000),
+        "SS" => ("passive", 0, 2_540_000),
+        "D" => ("passive", 270, 3_048_000),
+        "S" => ("passive", 90, 3_048_000),
+        "EP" => ("passive", 180, 2_692_000),
+        "NC" => ("no_connect", 90, 3_048_000),
+        _ => return Err(format!("unknown role {role}")),
+    };
+    check(body, pad, role, electrical)?;
+    let pin = body.terminal(pad).ok_or("missing pad")?;
+    assert_eq!(pin.shape, "line");
+    assert_eq!(
+        (pin.position_nm, pin.angle, pin.length_nm),
+        (at, angle, length),
+        "pad {pad}"
+    );
+    Ok(())
+}
+
+// Roles are listed by CERN pad number, from 1 to 9.
+fn check_gs065(
+    model: &str,
+    order_code: &str,
+    description: &str,
+    roles: &[&str; 9],
+    bonds: &[&[&str]],
+) -> Result<(), String> {
+    let description = format!("{description}, {order_code} discontinued (EOL)");
+    let bodies = gan_bodies(model, &description, roles.len(), bonds)?;
+    let bottom = -3_810_000;
+    let sites = [
+        [
+            if roles[0] == "NC" {
+                11_430_000
+            } else {
+                7_620_000
+            },
+            bottom,
+        ],
+        [
+            if roles[1] == "NC" {
+                12_700_000
+            } else {
+                8_890_000
+            },
+            bottom,
+        ],
+        [0, -2_540_000],
+        [0, 0],
+        [6_350_000, 6_350_000],
+        [7_620_000, 6_350_000],
+        [8_890_000, 6_350_000],
+        [10_160_000, 6_350_000],
+        [
+            if roles[0] == "NC" {
+                7_620_000
+            } else {
+                10_160_000
+            },
+            bottom,
+        ],
+    ];
+    for body in &bodies {
+        for (pad, (role, at)) in (1..).zip(roles.iter().zip(sites)) {
+            check_gan_site(body, &pad.to_string(), role, at)?;
+        }
+    }
+    let line = |points| Geometry::Polyline { points };
+    let drain = [4_572_000, 6_350_000, 7_620_000, 8_890_000, 10_160_000].map(|x| [x, 3_302_000]);
+    let mut source = vec![[4_572_000, -762_000], [7_620_000, -762_000]];
+    if roles[0] == "S" {
+        source.extend([[8_890_000, -762_000], [10_160_000, -762_000]]);
+    }
+    let tip = [4_572_000, 1_270_000];
+    let (upper, lower) = ([3_810_000, 1_651_000], [3_810_000, 889_000]);
+    let (bend, sense) = ([3_302_000, 0], [5_461_000, -2_540_000]);
+    let shared = [
+        // The original gate line left a 0.127 mm gap after the pin.
+        line(vec![[2_540_000, 0], bend, [3_302_000, 1_270_000], tip]),
+        line(vec![[4_572_000, 3_937_000], [4_572_000, 2_667_000]]),
+        line(vec![[4_572_000, 1_905_000], [4_572_000, 635_000]]),
+        line(vec![[4_572_000, -127_000], [4_572_000, -1_397_000]]),
+        line(drain.to_vec()),
+        line(source),
+        line(vec![[2_540_000, -2_540_000], sense, [5_461_000, -762_000]]),
+    ];
+    let arrows = [
+        line(vec![tip, upper, lower, tip]),
+        line(vec![upper, tip, lower]),
+    ];
+    // The exact graphic count also rules out a body diode.
+    check_gan_artwork(&bodies, &shared, &arrows);
+    Ok(())
+}
+
+#[test]
+fn gs065_gan_symbols_bond_only_the_listed_pads() -> Result<(), String> {
+    check_gs065(
+        "GS-065-004-1-L",
+        "GS0650041LTRXUMA1",
+        "4A Id at Tc=25°C, 650V Vds, 570mOhm max Rds(on) at VGS=6V, Id=1.2A, Tj=25°C, bottom-side cooled enhancement-mode GaN transistor, 5x6mm, CERN pads 5-8 drain and 9 source correspond to datasheet terminals 5 and 6",
+        &["NC", "NC", "SS", "G", "D", "D", "D", "D", "S"],
+        &[&["5", "6", "7", "8"]],
+    )?;
+    check_gs065(
+        "GS-065-030-2-L",
+        "GS0650302LTRXUMA1",
+        "30A Id at Tc=25°C, 650V Vds, 68mOhm max Rds(on) at VGS=6V, Id=5.5A, Tj=25°C, bottom-side cooled enhancement-mode GaN transistor, 8x8mm, join source pads 1, 2 and 9",
+        &["S", "S", "SS", "G", "D", "D", "D", "D", "S"],
+        &[&["1", "2", "9"], &["5", "6", "7", "8"]],
+    )
+}
+
+// Covers metadata, wiring and artwork. Every pad has its own net because
+// neither symbol declares bonded pads.
+fn check_gs61008(
+    model: &str,
+    detail: &str,
+    pads: &[(&str, &str, [i32; 2])],
+    own: Vec<Geometry>,
+) -> Result<(), String> {
+    let description = format!(
+        "90A Id at Tc=25°C, 100V Vds, 9.5mOhm max Rds(on) at VGS=6V, Id=27A, \
+         Tj=25°C, {detail} discontinued (EOL)"
+    );
+    let bodies = gan_bodies(model, &description, pads.len(), &[])?;
+    for body in &bodies {
+        for &(pad, role, at) in pads {
+            check_gan_site(body, pad, role, at)?;
+        }
+    }
+    let line = |points| Geometry::Polyline { points };
+    let (drain, source) = ([6_350_000, 2_794_000], [6_350_000, -254_000]);
+    let common = [
+        vec![[4_572_000, 3_302_000], [4_572_000, 2_286_000]],
+        vec![[4_572_000, 1_778_000], [4_572_000, 762_000]],
+        vec![[4_572_000, 254_000], [4_572_000, -762_000]],
+        vec![[6_350_000, 3_302_000], drain, [4_572_000, 2_794_000]],
+        vec![[6_350_000, -762_000], source, [4_572_000, -254_000]],
+    ];
+    let shared: Vec<_> = own.into_iter().chain(common.map(line)).collect();
+    let back = if model == "GS61008P" {
+        3_810_000
+    } else {
+        3_937_000
+    };
+    let (tip, upper, lower) = ([4_572_000, 1_270_000], [back, 1_651_000], [back, 889_000]);
+    let arrows = [
+        line(vec![tip, upper, lower, tip]),
+        line(vec![upper, tip, lower]),
+    ];
+    check_gan_artwork(&bodies, &shared, &arrows);
+    Ok(())
+}
+
+#[test]
+fn gs61008p_separates_source_sense_and_exposed_substrate() -> Result<(), String> {
+    let line = |points| Geometry::Polyline { points };
+    let (bend, rise, turn) = (
+        [3_302_000, 0],
+        [3_302_000, 1_270_000],
+        [5_080_000, -2_540_000],
+    );
+    let own = vec![
+        // The original gate line left a 0.127 mm gap at the pin.
+        line(vec![[2_540_000, 0], bend, rise, [4_572_000, 1_270_000]]),
+        line(vec![[2_540_000, -2_540_000], turn, [5_080_000, -254_000]]),
+        line(vec![[7_468_000, 1_270_000], [5_334_000, 1_270_000]]),
+        line(vec![[5_334_000, 1_778_000], [5_334_000, 762_000]]),
+    ];
+    let detail = "bottom-side cooled enhancement-mode GaN transistor, GaNPX, \
+        connect EP 5 externally to source 4, GS61008PTRXUMA1";
+    let pads = [
+        ("1", "D", [6_350_000, 6_350_000]),
+        ("2", "G", [0, 0]),
+        ("3", "SS", [0, -2_540_000]),
+        ("4", "S", [6_350_000, -3_810_000]),
+        ("5", "EP", [10_160_000, 1_270_000]),
+    ];
+    check_gs61008("GS61008P", detail, &pads, own)
+}
+
+#[test]
+fn gs61008t_keeps_both_gate_pads_distinct() -> Result<(), String> {
+    let line = |points| Geometry::Polyline { points };
+    let (top, bottom) = ([3_302_000, 2_540_000], [3_302_000, 0]);
+    let own = vec![
+        line(vec![[2_540_000, 2_540_000], top, bottom, [2_540_000, 0]]),
+        line(vec![[3_302_000, 1_270_000], [4_572_000, 1_270_000]]),
+    ];
+    let detail = "top-side cooled enhancement-mode GaN transistor, GaNPX, \
+        drive either gate and leave the other floating or drive both, GS61008T";
+    let pads = [
+        ("1", "D", [6_350_000, 6_350_000]),
+        ("2", "G", [0, 2_540_000]),
+        ("3", "S", [6_350_000, -3_810_000]),
+        ("4", "G", [0, 0]),
+    ];
+    check_gs61008("GS61008T", detail, &pads, own)
 }

@@ -6,13 +6,26 @@ pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
     let (model, suffix) = name.strip_prefix("ATmega")?.split_once('-')?;
     let package = suffix.trim_start_matches(|c: char| c.is_ascii_digit());
     match (model.trim_end_matches(char::is_alphabetic), package) {
+        ("640" | "1280" | "2560", "A") => {
+            return Some(&[&["11", "32", "62", "81", "99"], &["10", "31", "61", "80"]]);
+        }
+        ("640" | "1280" | "2560", "C") => {
+            return Some(&[
+                &["A1", "A9", "F10", "G1", "K4"],
+                &["A10", "F1", "G10", "K3"],
+            ]);
+        }
         ("8", "A") => return Some(&[&["3", "5"], &["4", "6"]]),
         ("8", "M") => return Some(&[&["3", "5", "33"], &["4", "6"]]),
         ("16" | "32", "A") => return Some(&[&["6", "18", "28", "39"], &["5", "17", "38"]]),
         ("16" | "32", "M") => return Some(&[&["6", "18", "28", "39", "45"], &["5", "17", "38"]]),
         ("16" | "32", "P") => return Some(&[&["11", "31"]]),
-        ("64" | "128", "A") => return Some(&[&["22", "53", "63"], &["21", "52"]]),
-        ("64" | "128", "M") => return Some(&[&["22", "53", "63", "65"], &["21", "52"]]),
+        ("64" | "128" | "1281" | "2561", "A") => {
+            return Some(&[&["22", "53", "63"], &["21", "52"]]);
+        }
+        ("64" | "128" | "1281" | "2561", "M") => {
+            return Some(&[&["22", "53", "63", "65"], &["21", "52"]]);
+        }
         ("48" | "88" | "168" | "328", _) => {}
         _ => return None,
     }
@@ -30,7 +43,7 @@ pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
 
 #[test]
 fn atmega_parts_keep_package_specific_power_and_port_wiring() -> Result<(), String> {
-    super::check_libraries([(LIB, 125)], check)
+    super::check_libraries([(LIB, 145)], check)
 }
 
 fn check(component: &Component, name: &str, style: u16) {
@@ -38,6 +51,10 @@ fn check(component: &Component, name: &str, style: u16) {
         .trim_start_matches("ATmega")
         .split_once('-')
         .map(|(model, _)| model.trim_end_matches(char::is_alphabetic));
+    if let Some(model @ ("640" | "1280" | "1281" | "2560" | "2561")) = family {
+        check_large(component, name, model, style);
+        return;
+    }
     if let Some(model @ ("8" | "16" | "32" | "64" | "128")) = family {
         check_classic(component, name, model, style);
         return;
@@ -106,6 +123,71 @@ fn check(component: &Component, name: &str, style: u16) {
                 "{name} {function}"
             );
         }
+    }
+}
+
+fn check_large(component: &Component, name: &str, model: &str, style: u16) {
+    let pins: Vec<_> = component.pins.iter().filter(|p| p.style == style).collect();
+    let pin = |number: &str| {
+        pins.iter()
+            .find(|p| p.number == number)
+            .unwrap_or_else(|| panic!("{name} missing pad {number}"))
+    };
+    let hundred = matches!(model, "640" | "1280" | "2560");
+    let bga = name.ends_with('C');
+    let exposed = name.ends_with('M');
+    assert_eq!(
+        pins.len(),
+        if hundred {
+            100
+        } else {
+            64 + usize::from(exposed)
+        }
+    );
+    assert!(pins.iter().all(|p| p.shape == "line"));
+    assert_eq!(
+        pins.iter()
+            .map(|p| p.functions.len().saturating_sub(1))
+            .sum::<usize>(),
+        if hundred { 121 } else { 81 },
+        "{name}"
+    );
+    if exposed {
+        assert_eq!(pin("65").name, "GND");
+    }
+    if bga {
+        // DS40002211A table 1-1 skips row I. The ATmega2560 pack also swaps or mistypes individual balls.
+        assert!(component.field("Description").contains("CBGA-100"));
+        for row in "ABCDEFGHJK".chars() {
+            for column in 1..=10 {
+                pin(&format!("{row}{column}"));
+            }
+        }
+        for (ball, port) in [
+            ("A4", "PF2"),
+            ("A5", "PF5"),
+            ("F5", "PL4"),
+            ("H10", "PC2"),
+            ("J1", "PH7"),
+            ("J5", "XTAL2"),
+            ("J10", "PG1"),
+            ("K5", "XTAL1"),
+            ("K10", "PG0"),
+        ] {
+            assert_eq!(pin(ball).name, port, "{name} ball {ball}");
+        }
+    }
+    // DS40002211A table 30-15 selects different programming ports for the two package sizes.
+    for (signal, port) in [
+        ("PDI", if hundred { "PB2" } else { "PE0" }),
+        ("PDO", if hundred { "PB3" } else { "PE1" }),
+    ] {
+        let routes: Vec<_> = pins
+            .iter()
+            .filter(|p| p.functions.iter().any(|f| f.name == signal))
+            .map(|p| p.name.as_str())
+            .collect();
+        assert_eq!(routes, [port], "{name} {signal}");
     }
 }
 
@@ -250,6 +332,51 @@ fn atmega_alternate_functions_survive_style_changes_and_reload() -> Result<(), S
                     ("6", "T4", "input"),
                     ("23", "Y0", "bidirectional"),
                     ("30", "X0", "output"),
+                ],
+            ),
+        ],
+    )
+}
+
+#[test]
+fn atmega_large_programming_and_extended_ports_survive_reload() -> Result<(), String> {
+    super::check_functions(
+        LIB,
+        &[
+            (
+                "ATmega2560-16C",
+                &[
+                    ("G3", "PDI", "input"),
+                    ("H1", "PDO", "output"),
+                    ("J1", "T4", "input"),
+                    ("F5", "OC5B", "output"),
+                    ("K10", "~{WR}", "output"),
+                ],
+            ),
+            (
+                "ATmega640V-8A",
+                &[
+                    ("21", "PDI", "input"),
+                    ("22", "PDO", "output"),
+                    ("78", "AD0", "bidirectional"),
+                    ("82", "PCINT23", "input"),
+                    ("9", "CLKO", "output"),
+                ],
+            ),
+            (
+                "ATmega1281V-8A",
+                &[
+                    ("2", "PDI", "input"),
+                    ("3", "PDO", "output"),
+                    ("33", "~{WR}", "output"),
+                ],
+            ),
+            (
+                "ATmega2561-16M",
+                &[
+                    ("12", "MOSI", "bidirectional"),
+                    ("13", "MISO", "bidirectional"),
+                    ("37", "A10", "output"),
                 ],
             ),
         ],

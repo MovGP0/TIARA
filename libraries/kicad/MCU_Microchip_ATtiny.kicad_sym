@@ -1064,7 +1064,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1075,7 +1075,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, QFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1086,7 +1086,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1146,7 +1146,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1157,7 +1157,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, DFN-10"
+		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, DFN-10 (3x3 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1168,7 +1168,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1228,7 +1228,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1239,7 +1239,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, DIP-8"
+		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, PDIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1250,7 +1250,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1310,7 +1310,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1321,7 +1321,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, SOIC-8 (208 mil)"
+		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, EIAJ SOIC-8 (209 mil)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1332,7 +1332,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1392,7 +1392,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1414,7 +1414,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1474,7 +1474,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8126.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/ATtiny13A-Data-Sheet-DS40002307A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1485,7 +1485,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, WQFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1496,7 +1496,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1556,7 +1556,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8126.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/ATtiny13A-Data-Sheet-DS40002307A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1567,7 +1567,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, DFN-10"
+		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, VDFN-10 (3x3 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1578,7 +1578,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1638,7 +1638,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8126.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/ATtiny13A-Data-Sheet-DS40002307A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1649,7 +1649,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, DIP-8"
+		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, PDIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1660,7 +1660,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1731,7 +1731,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, SOIC-8 (208 mil)"
+		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, SOIJ-8 (5.28 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1742,7 +1742,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1802,7 +1802,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8126.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/ATtiny13A-Data-Sheet-DS40002307A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1813,7 +1813,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, SOIC-8 (150 mil)"
+		(property "Description" "20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, SOIC-8 (3.90 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1824,7 +1824,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1849,6 +1849,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATtiny13V-10M"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -1888,7 +1889,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1899,7 +1900,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "10MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, QFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1910,7 +1911,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1932,7 +1933,7 @@
 				)
 			)
 		)
-		(symbol "ATtiny13V-10M_0_1"
+		(symbol "ATtiny13V-10M_1_1"
 			(rectangle
 				(start -12.7 -12.7)
 				(end 12.7 12.7)
@@ -1944,8 +1945,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATtiny13V-10M_1_1"
 			(pin bidirectional line
 				(at 15.24 -5.08 180)
 				(length 2.54)
@@ -1963,6 +1962,11 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -1981,6 +1985,10 @@
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
 			)
 			(pin no_connect line
 				(at -12.7 10.16 0)
@@ -2037,6 +2045,8 @@
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "PCINT4" input line)
 			)
 			(pin no_connect line
 				(at -12.7 5.08 0)
@@ -2138,7 +2148,7 @@
 				(name "PB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9525 0.9525)
 						)
 					)
 				)
@@ -2149,6 +2159,12 @@
 						)
 					)
 				)
+				(alternate "AIN0" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDI" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -2156,7 +2172,7 @@
 				(name "PB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -2167,6 +2183,13 @@
 						)
 					)
 				)
+				(alternate "AIN1" input line)
+				(alternate "INT0" input line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
 			)
 			(pin no_connect line
 				(at -12.7 -5.08 0)
@@ -2193,7 +2216,7 @@
 				(name "PB2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -2204,6 +2227,463 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -7.62 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -10.16 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -7.62 -12.7 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -12.7 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATtiny13V-10M_1_2"
+			(rectangle
+				(start -12.7 -12.7)
+				(end 12.7 12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at -6.35 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at -6.35 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -9.35 0) (xy -3.35 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at -6.35 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin bidirectional line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "~{RESET}/PB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
+			)
+			(pin no_connect line
+				(at -12.7 10.16 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 7.62 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "PB4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "PCINT4" input line)
+			)
+			(pin no_connect line
+				(at -12.7 5.08 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 0 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "PB0"
+					(effects
+						(font
+							(size 0.9525 0.9525)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN0" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDI" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN1" input line)
+				(alternate "INT0" input line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
+			)
+			(pin no_connect line
+				(at -12.7 -5.08 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
 			)
 			(pin power_in line
 				(at 0 15.24 270)
@@ -2341,6 +2821,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATtiny13V-10MM"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -2380,7 +2861,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2391,7 +2872,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, DFN-10"
+		(property "Description" "10MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, DFN-10 (3x3 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2402,7 +2883,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2424,7 +2905,7 @@
 				)
 			)
 		)
-		(symbol "ATtiny13V-10MM_0_1"
+		(symbol "ATtiny13V-10MM_1_1"
 			(rectangle
 				(start -12.7 -12.7)
 				(end 12.7 12.7)
@@ -2436,8 +2917,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATtiny13V-10MM_1_1"
 			(pin bidirectional line
 				(at 15.24 -5.08 180)
 				(length 2.54)
@@ -2455,6 +2934,11 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -2473,6 +2957,10 @@
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
 			)
 			(pin no_connect line
 				(at -12.7 -7.62 0)
@@ -2510,6 +2998,8 @@
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "PCINT4" input line)
 			)
 			(pin power_in line
 				(at 0 -15.24 90)
@@ -2535,7 +3025,7 @@
 				(name "PB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9525 0.9525)
 						)
 					)
 				)
@@ -2546,6 +3036,12 @@
 						)
 					)
 				)
+				(alternate "AIN0" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDI" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -2553,7 +3049,7 @@
 				(name "PB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -2564,6 +3060,13 @@
 						)
 					)
 				)
+				(alternate "AIN1" input line)
+				(alternate "INT0" input line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
 			)
 			(pin no_connect line
 				(at -12.7 -10.16 0)
@@ -2590,7 +3093,7 @@
 				(name "PB2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -2601,6 +3104,273 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATtiny13V-10MM_1_2"
+			(rectangle
+				(start -12.7 -12.7)
+				(end 12.7 12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at -6.35 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at -6.35 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -9.35 0) (xy -3.35 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at -6.35 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin bidirectional line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "~{RESET}/PB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
+			)
+			(pin no_connect line
+				(at -12.7 -7.62 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "PB4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "PCINT4" input line)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "PB0"
+					(effects
+						(font
+							(size 0.9525 0.9525)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN0" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDI" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN1" input line)
+				(alternate "INT0" input line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
+			)
+			(pin no_connect line
+				(at -12.7 -10.16 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
 			)
 			(pin power_in line
 				(at 0 15.24 270)
@@ -2643,6 +3413,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATtiny13V-10P"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -2682,7 +3453,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2693,7 +3464,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, DIP-8"
+		(property "Description" "10MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, PDIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2704,7 +3475,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2726,7 +3497,7 @@
 				)
 			)
 		)
-		(symbol "ATtiny13V-10P_0_1"
+		(symbol "ATtiny13V-10P_1_1"
 			(rectangle
 				(start -12.7 -12.7)
 				(end 12.7 12.7)
@@ -2738,8 +3509,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATtiny13V-10P_1_1"
 			(pin bidirectional line
 				(at 15.24 -5.08 180)
 				(length 2.54)
@@ -2757,6 +3526,11 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -2775,6 +3549,10 @@
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -2.54 180)
@@ -2793,6 +3571,8 @@
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "PCINT4" input line)
 			)
 			(pin power_in line
 				(at 0 -15.24 90)
@@ -2818,7 +3598,7 @@
 				(name "PB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9525 0.9525)
 						)
 					)
 				)
@@ -2829,6 +3609,12 @@
 						)
 					)
 				)
+				(alternate "AIN0" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDI" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -2836,7 +3622,7 @@
 				(name "PB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -2847,6 +3633,13 @@
 						)
 					)
 				)
+				(alternate "AIN1" input line)
+				(alternate "INT0" input line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 2.54 180)
@@ -2854,7 +3647,7 @@
 				(name "PB2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -2865,6 +3658,216 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATtiny13V-10P_1_2"
+			(rectangle
+				(start -12.7 -12.7)
+				(end 12.7 12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at -6.35 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at -6.35 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -9.35 0) (xy -3.35 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at -6.35 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin bidirectional line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "~{RESET}/PB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "PB4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "PCINT4" input line)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "PB0"
+					(effects
+						(font
+							(size 0.9525 0.9525)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN0" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDI" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN1" input line)
+				(alternate "INT0" input line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
 			)
 			(pin power_in line
 				(at 0 15.24 270)
@@ -2888,6 +3891,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATtiny13V-10S"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -2927,7 +3931,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2938,7 +3942,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, SOIC-8 (208 mil)"
+		(property "Description" "10MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, EIAJ SOIC-8 (209 mil)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2949,7 +3953,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2971,7 +3975,7 @@
 				)
 			)
 		)
-		(symbol "ATtiny13V-10S_0_1"
+		(symbol "ATtiny13V-10S_1_1"
 			(rectangle
 				(start -12.7 -12.7)
 				(end 12.7 12.7)
@@ -2983,8 +3987,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATtiny13V-10S_1_1"
 			(pin bidirectional line
 				(at 15.24 -5.08 180)
 				(length 2.54)
@@ -3002,6 +4004,11 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -3020,6 +4027,10 @@
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -2.54 180)
@@ -3038,6 +4049,8 @@
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "PCINT4" input line)
 			)
 			(pin power_in line
 				(at 0 -15.24 90)
@@ -3063,7 +4076,7 @@
 				(name "PB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9525 0.9525)
 						)
 					)
 				)
@@ -3074,6 +4087,12 @@
 						)
 					)
 				)
+				(alternate "AIN0" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDI" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -3081,7 +4100,7 @@
 				(name "PB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -3092,6 +4111,13 @@
 						)
 					)
 				)
+				(alternate "AIN1" input line)
+				(alternate "INT0" input line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 2.54 180)
@@ -3099,7 +4125,7 @@
 				(name "PB2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -3110,6 +4136,216 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATtiny13V-10S_1_2"
+			(rectangle
+				(start -12.7 -12.7)
+				(end 12.7 12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at -6.35 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at -6.35 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -9.35 0) (xy -3.35 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at -6.35 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin bidirectional line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "~{RESET}/PB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "PB4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "PCINT4" input line)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "PB0"
+					(effects
+						(font
+							(size 0.9525 0.9525)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN0" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDI" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN1" input line)
+				(alternate "INT0" input line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
 			)
 			(pin power_in line
 				(at 0 15.24 270)
@@ -3133,6 +4369,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATtiny13V-10SS"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -3172,7 +4409,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc2535.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3194,7 +4431,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3216,7 +4453,7 @@
 				)
 			)
 		)
-		(symbol "ATtiny13V-10SS_0_1"
+		(symbol "ATtiny13V-10SS_1_1"
 			(rectangle
 				(start -12.7 -12.7)
 				(end 12.7 12.7)
@@ -3228,8 +4465,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATtiny13V-10SS_1_1"
 			(pin bidirectional line
 				(at 15.24 -5.08 180)
 				(length 2.54)
@@ -3247,6 +4482,11 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -3265,6 +4505,10 @@
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -2.54 180)
@@ -3283,6 +4527,8 @@
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "PCINT4" input line)
 			)
 			(pin power_in line
 				(at 0 -15.24 90)
@@ -3308,7 +4554,7 @@
 				(name "PB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9525 0.9525)
 						)
 					)
 				)
@@ -3319,6 +4565,12 @@
 						)
 					)
 				)
+				(alternate "AIN0" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDI" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -3326,7 +4578,7 @@
 				(name "PB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -3337,6 +4589,13 @@
 						)
 					)
 				)
+				(alternate "AIN1" input line)
+				(alternate "INT0" input line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 2.54 180)
@@ -3344,7 +4603,7 @@
 				(name "PB2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -3355,6 +4614,216 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATtiny13V-10SS_1_2"
+			(rectangle
+				(start -12.7 -12.7)
+				(end 12.7 12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at -6.35 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at -6.35 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -9.35 0) (xy -3.35 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at -6.35 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin bidirectional line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "~{RESET}/PB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "PB4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "PCINT4" input line)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "PB0"
+					(effects
+						(font
+							(size 0.9525 0.9525)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN0" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDI" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN1" input line)
+				(alternate "INT0" input line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
 			)
 			(pin power_in line
 				(at 0 15.24 270)
@@ -10765,7 +12234,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10776,7 +12245,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, QFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10787,7 +12256,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10847,7 +12316,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10858,7 +12327,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, DIP-14"
+		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, PDIP-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10869,7 +12338,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10929,7 +12398,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10940,7 +12409,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, SOIC-14"
+		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, SOIC-14 (3.90 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10951,7 +12420,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10976,6 +12445,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATtiny24A-CC"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -11015,7 +12485,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8183.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11026,7 +12496,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, UFBGA-15"
+		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, UFBGA-15 (3x3 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11037,7 +12507,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11059,7 +12529,7 @@
 				)
 			)
 		)
-		(symbol "ATtiny24A-CC_0_1"
+		(symbol "ATtiny24A-CC_1_1"
 			(rectangle
 				(start -12.7 -20.32)
 				(end 12.7 20.32)
@@ -11071,8 +12541,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATtiny24A-CC_1_1"
 			(pin bidirectional line
 				(at 15.24 2.54 180)
 				(length 2.54)
@@ -11090,6 +12558,12 @@
 						)
 					)
 				)
+				(alternate "ADC5" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PCINT5" input line)
+				(alternate "SII" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -11108,6 +12582,13 @@
 						)
 					)
 				)
+				(alternate "ADC6" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT6" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -12.7 180)
@@ -11126,6 +12607,10 @@
 						)
 					)
 				)
+				(alternate "CKOUT" output line)
+				(alternate "INT0" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT10" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -11144,6 +12629,13 @@
 						)
 					)
 				)
+				(alternate "ADC4" input line)
+				(alternate "PCINT4" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T1" input line)
+				(alternate "USCK" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 15.24 -2.54 180)
@@ -11162,6 +12654,10 @@
 						)
 					)
 				)
+				(alternate "ADC7" input line)
+				(alternate "ICP1" input line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT7" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -10.16 180)
@@ -11180,6 +12676,9 @@
 						)
 					)
 				)
+				(alternate "PB1" bidirectional line)
+				(alternate "PCINT9" input line)
+				(alternate "XTAL2" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -15.24 180)
@@ -11198,6 +12697,10 @@
 						)
 					)
 				)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT11" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 7.62 180)
@@ -11216,6 +12719,9 @@
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "PCINT3" input line)
+				(alternate "T0" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 10.16 180)
@@ -11223,7 +12729,7 @@
 				(name "PA2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -11234,6 +12740,10 @@
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "AIN1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 12.7 180)
@@ -11241,7 +12751,7 @@
 				(name "PA1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -11252,6 +12762,10 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "AIN0" input line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -7.62 180)
@@ -11270,6 +12784,11 @@
 						)
 					)
 				)
+				(alternate "CLKI" input line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT8" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 15.24 180)
@@ -11277,7 +12796,7 @@
 				(name "AREF/PA0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9525 0.9525)
 						)
 					)
 				)
@@ -11288,6 +12807,368 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "AREF" input line)
+				(alternate "PA0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+			)
+			(pin power_in line
+				(at 0 -22.86 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "D2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -22.86 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "D3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 22.86 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "D4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATtiny24A-CC_1_2"
+			(rectangle
+				(start -12.7 -20.32)
+				(end 12.7 20.32)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at -6.35 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at -6.35 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -9.35 0) (xy -3.35 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at -6.35 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PA5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC5" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PCINT5" input line)
+				(alternate "SII" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "PA6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC6" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT6" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -12.7 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CKOUT" output line)
+				(alternate "INT0" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT10" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PA4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "B1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC4" input line)
+				(alternate "PCINT4" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T1" input line)
+				(alternate "USCK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "PA7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "B2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC7" input line)
+				(alternate "ICP1" input line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT7" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -10.16 180)
+				(length 2.54)
+				(name "XTAL2/PB1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "B3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PB1" bidirectional line)
+				(alternate "PCINT9" input line)
+				(alternate "XTAL2" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -15.24 180)
+				(length 2.54)
+				(name "~{RESET}/PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "B4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT11" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "PA3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "C1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "PCINT3" input line)
+				(alternate "T0" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 10.16 180)
+				(length 2.54)
+				(name "PA2"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "C2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "AIN1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 12.7 180)
+				(length 2.54)
+				(name "PA1"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "C3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "AIN0" input line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -7.62 180)
+				(length 2.54)
+				(name "XTAL1/PB0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "C4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CLKI" input line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT8" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 15.24 180)
+				(length 2.54)
+				(name "AREF/PA0"
+					(effects
+						(font
+							(size 0.9525 0.9525)
+						)
+					)
+				)
+				(number "D1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "AREF" input line)
+				(alternate "PA0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
 			)
 			(pin power_in line
 				(at 0 -22.86 90)
@@ -11383,7 +13264,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8183.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11394,7 +13275,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, WQFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11405,7 +13286,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11430,6 +13311,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATtiny24A-MM"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -11469,7 +13351,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8183.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11480,7 +13362,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, VQFN-20 (3x3 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11491,7 +13373,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11513,7 +13395,7 @@
 				)
 			)
 		)
-		(symbol "ATtiny24A-MM_0_1"
+		(symbol "ATtiny24A-MM_1_1"
 			(rectangle
 				(start -12.7 -20.32)
 				(end 12.7 20.32)
@@ -11525,8 +13407,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATtiny24A-MM_1_1"
 			(pin bidirectional line
 				(at 15.24 5.08 180)
 				(length 2.54)
@@ -11544,6 +13424,13 @@
 						)
 					)
 				)
+				(alternate "ADC4" input line)
+				(alternate "PCINT4" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T1" input line)
+				(alternate "USCK" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 15.24 7.62 180)
@@ -11562,6 +13449,9 @@
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "PCINT3" input line)
+				(alternate "T0" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 10.16 180)
@@ -11569,7 +13459,7 @@
 				(name "PA2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -11580,6 +13470,10 @@
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "AIN1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 12.7 180)
@@ -11587,7 +13481,7 @@
 				(name "PA1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -11598,6 +13492,10 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "AIN0" input line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 15.24 180)
@@ -11605,7 +13503,7 @@
 				(name "AREF/PA0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9525 0.9525)
 						)
 					)
 				)
@@ -11616,6 +13514,11 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "AREF" input line)
+				(alternate "PA0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
 			)
 			(pin no_connect line
 				(at -12.7 -5.08 0)
@@ -11727,6 +13630,11 @@
 						)
 					)
 				)
+				(alternate "CLKI" input line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT8" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -10.16 180)
@@ -11745,6 +13653,9 @@
 						)
 					)
 				)
+				(alternate "PB1" bidirectional line)
+				(alternate "PCINT9" input line)
+				(alternate "XTAL2" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -15.24 180)
@@ -11763,6 +13674,10 @@
 						)
 					)
 				)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT11" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -12.7 180)
@@ -11781,6 +13696,10 @@
 						)
 					)
 				)
+				(alternate "CKOUT" output line)
+				(alternate "INT0" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT10" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -2.54 180)
@@ -11799,6 +13718,10 @@
 						)
 					)
 				)
+				(alternate "ADC7" input line)
+				(alternate "ICP1" input line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT7" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -11817,6 +13740,13 @@
 						)
 					)
 				)
+				(alternate "ADC6" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT6" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
 			)
 			(pin no_connect line
 				(at -12.7 -12.7 0)
@@ -11892,6 +13822,483 @@
 						)
 					)
 				)
+				(alternate "ADC5" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PCINT5" input line)
+				(alternate "SII" input line)
+			)
+			(pin passive line
+				(at 0 -22.86 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATtiny24A-MM_1_2"
+			(rectangle
+				(start -12.7 -20.32)
+				(end 12.7 20.32)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at -6.35 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at -6.35 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -9.35 0) (xy -3.35 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at -6.35 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PA4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC4" input line)
+				(alternate "PCINT4" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T1" input line)
+				(alternate "USCK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "PA3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "PCINT3" input line)
+				(alternate "T0" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 10.16 180)
+				(length 2.54)
+				(name "PA2"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "AIN1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 12.7 180)
+				(length 2.54)
+				(name "PA1"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "AIN0" input line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 15.24 180)
+				(length 2.54)
+				(name "AREF/PA0"
+					(effects
+						(font
+							(size 0.9525 0.9525)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "AREF" input line)
+				(alternate "PA0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+			)
+			(pin no_connect line
+				(at -12.7 -5.08 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -7.62 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -22.86 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 22.86 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -10.16 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -7.62 180)
+				(length 2.54)
+				(name "XTAL1/PB0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CLKI" input line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT8" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -10.16 180)
+				(length 2.54)
+				(name "XTAL2/PB1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PB1" bidirectional line)
+				(alternate "PCINT9" input line)
+				(alternate "XTAL2" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -15.24 180)
+				(length 2.54)
+				(name "~{RESET}/PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT11" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -12.7 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CKOUT" output line)
+				(alternate "INT0" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT10" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "PA7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC7" input line)
+				(alternate "ICP1" input line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT7" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "PA6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC6" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT6" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
+			)
+			(pin no_connect line
+				(at -12.7 -12.7 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -17.78 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PA5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC5" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PCINT5" input line)
+				(alternate "SII" input line)
 			)
 			(pin passive line
 				(at 0 -22.86 90)
@@ -11951,7 +14358,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8183.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11962,7 +14369,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, DIP-14"
+		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, PDIP-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11973,7 +14380,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12033,7 +14440,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8183.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12044,7 +14451,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, SOIC-14"
+		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, SOIC-14 (3.90 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12055,7 +14462,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12080,6 +14487,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATtiny24V-10M"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -12119,7 +14527,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12130,7 +14538,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "10MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, QFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12141,7 +14549,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12163,7 +14571,7 @@
 				)
 			)
 		)
-		(symbol "ATtiny24V-10M_0_1"
+		(symbol "ATtiny24V-10M_1_1"
 			(rectangle
 				(start -12.7 -20.32)
 				(end 12.7 20.32)
@@ -12175,8 +14583,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATtiny24V-10M_1_1"
 			(pin bidirectional line
 				(at 15.24 5.08 180)
 				(length 2.54)
@@ -12194,6 +14600,13 @@
 						)
 					)
 				)
+				(alternate "ADC4" input line)
+				(alternate "PCINT4" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T1" input line)
+				(alternate "USCK" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 15.24 7.62 180)
@@ -12212,6 +14625,9 @@
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "PCINT3" input line)
+				(alternate "T0" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 10.16 180)
@@ -12219,7 +14635,7 @@
 				(name "PA2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -12230,6 +14646,10 @@
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "AIN1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 12.7 180)
@@ -12237,7 +14657,7 @@
 				(name "PA1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -12248,6 +14668,10 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "AIN0" input line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 15.24 180)
@@ -12255,7 +14679,7 @@
 				(name "AREF/PA0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9525 0.9525)
 						)
 					)
 				)
@@ -12266,6 +14690,11 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "AREF" input line)
+				(alternate "PA0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
 			)
 			(pin no_connect line
 				(at -12.7 -5.08 0)
@@ -12377,6 +14806,11 @@
 						)
 					)
 				)
+				(alternate "CLKI" input line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT8" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -10.16 180)
@@ -12395,6 +14829,9 @@
 						)
 					)
 				)
+				(alternate "PB1" bidirectional line)
+				(alternate "PCINT9" input line)
+				(alternate "XTAL2" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -15.24 180)
@@ -12413,6 +14850,10 @@
 						)
 					)
 				)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT11" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -12.7 180)
@@ -12431,6 +14872,10 @@
 						)
 					)
 				)
+				(alternate "CKOUT" output line)
+				(alternate "INT0" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT10" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -2.54 180)
@@ -12449,6 +14894,10 @@
 						)
 					)
 				)
+				(alternate "ADC7" input line)
+				(alternate "ICP1" input line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT7" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -12467,6 +14916,13 @@
 						)
 					)
 				)
+				(alternate "ADC6" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT6" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
 			)
 			(pin no_connect line
 				(at -12.7 -12.7 0)
@@ -12542,6 +14998,483 @@
 						)
 					)
 				)
+				(alternate "ADC5" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PCINT5" input line)
+				(alternate "SII" input line)
+			)
+			(pin passive line
+				(at 0 -22.86 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATtiny24V-10M_1_2"
+			(rectangle
+				(start -12.7 -20.32)
+				(end 12.7 20.32)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at -6.35 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at -6.35 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -9.35 0) (xy -3.35 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at -6.35 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PA4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC4" input line)
+				(alternate "PCINT4" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T1" input line)
+				(alternate "USCK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "PA3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "PCINT3" input line)
+				(alternate "T0" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 10.16 180)
+				(length 2.54)
+				(name "PA2"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "AIN1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 12.7 180)
+				(length 2.54)
+				(name "PA1"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "AIN0" input line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 15.24 180)
+				(length 2.54)
+				(name "AREF/PA0"
+					(effects
+						(font
+							(size 0.9525 0.9525)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "AREF" input line)
+				(alternate "PA0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+			)
+			(pin no_connect line
+				(at -12.7 -5.08 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -7.62 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -22.86 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 22.86 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -10.16 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -7.62 180)
+				(length 2.54)
+				(name "XTAL1/PB0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CLKI" input line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT8" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -10.16 180)
+				(length 2.54)
+				(name "XTAL2/PB1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PB1" bidirectional line)
+				(alternate "PCINT9" input line)
+				(alternate "XTAL2" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -15.24 180)
+				(length 2.54)
+				(name "~{RESET}/PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT11" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -12.7 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CKOUT" output line)
+				(alternate "INT0" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT10" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "PA7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC7" input line)
+				(alternate "ICP1" input line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT7" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "PA6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC6" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT6" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
+			)
+			(pin no_connect line
+				(at -12.7 -12.7 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -17.78 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PA5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC5" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PCINT5" input line)
+				(alternate "SII" input line)
 			)
 			(pin passive line
 				(at 0 -22.86 90)
@@ -12566,6 +15499,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATtiny24V-10P"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -12605,7 +15539,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12616,7 +15550,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, DIP-14"
+		(property "Description" "10MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, PDIP-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12627,7 +15561,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12649,7 +15583,7 @@
 				)
 			)
 		)
-		(symbol "ATtiny24V-10P_0_1"
+		(symbol "ATtiny24V-10P_1_1"
 			(rectangle
 				(start -12.7 -20.32)
 				(end 12.7 20.32)
@@ -12661,8 +15595,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATtiny24V-10P_1_1"
 			(pin power_in line
 				(at 0 22.86 270)
 				(length 2.54)
@@ -12698,6 +15630,11 @@
 						)
 					)
 				)
+				(alternate "CLKI" input line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT8" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -10.16 180)
@@ -12716,6 +15653,9 @@
 						)
 					)
 				)
+				(alternate "PB1" bidirectional line)
+				(alternate "PCINT9" input line)
+				(alternate "XTAL2" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -15.24 180)
@@ -12734,6 +15674,10 @@
 						)
 					)
 				)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT11" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -12.7 180)
@@ -12752,6 +15696,10 @@
 						)
 					)
 				)
+				(alternate "CKOUT" output line)
+				(alternate "INT0" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT10" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -2.54 180)
@@ -12770,6 +15718,10 @@
 						)
 					)
 				)
+				(alternate "ADC7" input line)
+				(alternate "ICP1" input line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT7" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -12788,6 +15740,13 @@
 						)
 					)
 				)
+				(alternate "ADC6" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT6" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 2.54 180)
@@ -12806,6 +15765,12 @@
 						)
 					)
 				)
+				(alternate "ADC5" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PCINT5" input line)
+				(alternate "SII" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -12824,6 +15789,13 @@
 						)
 					)
 				)
+				(alternate "ADC4" input line)
+				(alternate "PCINT4" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T1" input line)
+				(alternate "USCK" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 15.24 7.62 180)
@@ -12842,6 +15814,9 @@
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "PCINT3" input line)
+				(alternate "T0" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 10.16 180)
@@ -12849,7 +15824,7 @@
 				(name "PA2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -12860,6 +15835,10 @@
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "AIN1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 12.7 180)
@@ -12867,7 +15846,7 @@
 				(name "PA1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -12878,6 +15857,10 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "AIN0" input line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 15.24 180)
@@ -12885,7 +15868,7 @@
 				(name "AREF/PA0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9525 0.9525)
 						)
 					)
 				)
@@ -12896,6 +15879,349 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "AREF" input line)
+				(alternate "PA0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+			)
+			(pin power_in line
+				(at 0 -22.86 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATtiny24V-10P_1_2"
+			(rectangle
+				(start -12.7 -20.32)
+				(end 12.7 20.32)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at -6.35 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at -6.35 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -9.35 0) (xy -3.35 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at -6.35 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin power_in line
+				(at 0 22.86 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -7.62 180)
+				(length 2.54)
+				(name "XTAL1/PB0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CLKI" input line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT8" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -10.16 180)
+				(length 2.54)
+				(name "XTAL2/PB1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PB1" bidirectional line)
+				(alternate "PCINT9" input line)
+				(alternate "XTAL2" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -15.24 180)
+				(length 2.54)
+				(name "~{RESET}/PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT11" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -12.7 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CKOUT" output line)
+				(alternate "INT0" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT10" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "PA7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC7" input line)
+				(alternate "ICP1" input line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT7" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "PA6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC6" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT6" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PA5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC5" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PCINT5" input line)
+				(alternate "SII" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PA4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC4" input line)
+				(alternate "PCINT4" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T1" input line)
+				(alternate "USCK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "PA3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "PCINT3" input line)
+				(alternate "T0" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 10.16 180)
+				(length 2.54)
+				(name "PA2"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "AIN1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 12.7 180)
+				(length 2.54)
+				(name "PA1"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "AIN0" input line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 15.24 180)
+				(length 2.54)
+				(name "AREF/PA0"
+					(effects
+						(font
+							(size 0.9525 0.9525)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "AREF" input line)
+				(alternate "PA0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
 			)
 			(pin power_in line
 				(at 0 -22.86 90)
@@ -12919,6 +16245,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATtiny24V-10SS"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -12958,7 +16285,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12969,7 +16296,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, SOIC-14"
+		(property "Description" "10MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, SOIC-14 (3.90 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12980,7 +16307,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13002,7 +16329,7 @@
 				)
 			)
 		)
-		(symbol "ATtiny24V-10SS_0_1"
+		(symbol "ATtiny24V-10SS_1_1"
 			(rectangle
 				(start -12.7 -20.32)
 				(end 12.7 20.32)
@@ -13014,8 +16341,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATtiny24V-10SS_1_1"
 			(pin power_in line
 				(at 0 22.86 270)
 				(length 2.54)
@@ -13051,6 +16376,11 @@
 						)
 					)
 				)
+				(alternate "CLKI" input line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT8" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -10.16 180)
@@ -13069,6 +16399,9 @@
 						)
 					)
 				)
+				(alternate "PB1" bidirectional line)
+				(alternate "PCINT9" input line)
+				(alternate "XTAL2" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -15.24 180)
@@ -13087,6 +16420,10 @@
 						)
 					)
 				)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT11" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -12.7 180)
@@ -13105,6 +16442,10 @@
 						)
 					)
 				)
+				(alternate "CKOUT" output line)
+				(alternate "INT0" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT10" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 -2.54 180)
@@ -13123,6 +16464,10 @@
 						)
 					)
 				)
+				(alternate "ADC7" input line)
+				(alternate "ICP1" input line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT7" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -13141,6 +16486,13 @@
 						)
 					)
 				)
+				(alternate "ADC6" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT6" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 2.54 180)
@@ -13159,6 +16511,12 @@
 						)
 					)
 				)
+				(alternate "ADC5" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PCINT5" input line)
+				(alternate "SII" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -13177,6 +16535,13 @@
 						)
 					)
 				)
+				(alternate "ADC4" input line)
+				(alternate "PCINT4" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T1" input line)
+				(alternate "USCK" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 15.24 7.62 180)
@@ -13195,6 +16560,9 @@
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "PCINT3" input line)
+				(alternate "T0" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 10.16 180)
@@ -13202,7 +16570,7 @@
 				(name "PA2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -13213,6 +16581,10 @@
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "AIN1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 12.7 180)
@@ -13220,7 +16592,7 @@
 				(name "PA1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -13231,6 +16603,10 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "AIN0" input line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 15.24 180)
@@ -13238,7 +16614,7 @@
 				(name "AREF/PA0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9525 0.9525)
 						)
 					)
 				)
@@ -13249,6 +16625,349 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "AREF" input line)
+				(alternate "PA0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+			)
+			(pin power_in line
+				(at 0 -22.86 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATtiny24V-10SS_1_2"
+			(rectangle
+				(start -12.7 -20.32)
+				(end 12.7 20.32)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at -6.35 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at -6.35 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -9.35 0) (xy -3.35 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at -6.35 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin power_in line
+				(at 0 22.86 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -7.62 180)
+				(length 2.54)
+				(name "XTAL1/PB0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CLKI" input line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT8" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -10.16 180)
+				(length 2.54)
+				(name "XTAL2/PB1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PB1" bidirectional line)
+				(alternate "PCINT9" input line)
+				(alternate "XTAL2" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -15.24 180)
+				(length 2.54)
+				(name "~{RESET}/PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT11" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -12.7 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CKOUT" output line)
+				(alternate "INT0" input line)
+				(alternate "OC0A" output line)
+				(alternate "PCINT10" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "PA7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC7" input line)
+				(alternate "ICP1" input line)
+				(alternate "OC0B" output line)
+				(alternate "PCINT7" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "PA6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC6" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT6" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PA5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC5" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PCINT5" input line)
+				(alternate "SII" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PA4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC4" input line)
+				(alternate "PCINT4" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T1" input line)
+				(alternate "USCK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "PA3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "PCINT3" input line)
+				(alternate "T0" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 10.16 180)
+				(length 2.54)
+				(name "PA2"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "AIN1" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 12.7 180)
+				(length 2.54)
+				(name "PA1"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "AIN0" input line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 15.24 180)
+				(length 2.54)
+				(name "AREF/PA0"
+					(effects
+						(font
+							(size 0.9525 0.9525)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "AREF" input line)
+				(alternate "PA0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
 			)
 			(pin power_in line
 				(at 0 -22.86 90)
@@ -13307,7 +17026,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13318,7 +17037,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, QFN-20 (4x4 mm), ATtiny15 compatibility mode swaps PB3 and PB4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13329,7 +17048,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13389,7 +17108,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13400,7 +17119,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, DIP-8"
+		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, PDIP-8, ATtiny15 compatibility mode swaps PB3 and PB4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13411,7 +17130,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13471,7 +17190,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13482,7 +17201,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, SOIC-8"
+		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, EIAJ SOIC-8 (208 mil), ATtiny15 compatibility mode swaps PB3 and PB4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13493,7 +17212,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13553,7 +17272,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13564,7 +17283,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, SOIC-8"
+		(property "Description" "20MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, SOIC-8 (150 mil), ATtiny15 compatibility mode swaps PB3 and PB4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13575,7 +17294,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13600,6 +17319,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATtiny25V-10M"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -13639,7 +17359,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13650,7 +17370,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "10MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, QFN-20 (4x4 mm), ATtiny15 compatibility mode swaps PB3 and PB4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13661,7 +17381,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13683,7 +17403,7 @@
 				)
 			)
 		)
-		(symbol "ATtiny25V-10M_0_1"
+		(symbol "ATtiny25V-10M_1_1"
 			(rectangle
 				(start -12.7 -12.7)
 				(end 12.7 12.7)
@@ -13695,8 +17415,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATtiny25V-10M_1_1"
 			(pin bidirectional line
 				(at 15.24 -5.08 180)
 				(length 2.54)
@@ -13714,6 +17432,11 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -13732,6 +17455,13 @@
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
+				(alternate "~{OC1B}" output line)
 			)
 			(pin no_connect line
 				(at -12.7 10.16 0)
@@ -13788,6 +17518,12 @@
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "CLKO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PB4" bidirectional line)
+				(alternate "PCINT4" input line)
+				(alternate "XTAL2" output line)
 			)
 			(pin no_connect line
 				(at -12.7 5.08 0)
@@ -13889,7 +17625,7 @@
 				(name "AREF/PB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9525 0.9525)
 						)
 					)
 				)
@@ -13900,6 +17636,17 @@
 						)
 					)
 				)
+				(alternate "AIN0" input line)
+				(alternate "AREF" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
+				(alternate "~{OC1A}" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -13907,7 +17654,7 @@
 				(name "PB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -13918,6 +17665,14 @@
 						)
 					)
 				)
+				(alternate "AIN1" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
 			)
 			(pin no_connect line
 				(at -12.7 -5.08 0)
@@ -13944,7 +17699,7 @@
 				(name "PB2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -13955,6 +17710,482 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "INT0" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
+				(alternate "USCK" bidirectional line)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -7.62 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -10.16 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -7.62 -12.7 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -12.7 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATtiny25V-10M_1_2"
+			(rectangle
+				(start -12.7 -12.7)
+				(end 12.7 12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at -6.35 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at -6.35 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -9.35 0) (xy -3.35 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at -6.35 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin bidirectional line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "~{RESET}/PB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "XTAL1/PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
+				(alternate "~{OC1B}" output line)
+			)
+			(pin no_connect line
+				(at -12.7 10.16 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 7.62 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "XTAL2/PB4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "CLKO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PB4" bidirectional line)
+				(alternate "PCINT4" input line)
+				(alternate "XTAL2" output line)
+			)
+			(pin no_connect line
+				(at -12.7 5.08 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 0 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "AREF/PB0"
+					(effects
+						(font
+							(size 0.9525 0.9525)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN0" input line)
+				(alternate "AREF" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
+				(alternate "~{OC1A}" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN1" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
+			)
+			(pin no_connect line
+				(at -12.7 -5.08 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "INT0" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
+				(alternate "USCK" bidirectional line)
 			)
 			(pin power_in line
 				(at 0 15.24 270)
@@ -14092,6 +18323,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATtiny25V-10P"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -14131,7 +18363,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14142,7 +18374,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, DIP-8"
+		(property "Description" "10MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, PDIP-8, ATtiny15 compatibility mode swaps PB3 and PB4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14153,7 +18385,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14175,7 +18407,7 @@
 				)
 			)
 		)
-		(symbol "ATtiny25V-10P_0_1"
+		(symbol "ATtiny25V-10P_1_1"
 			(rectangle
 				(start -12.7 -12.7)
 				(end 12.7 12.7)
@@ -14187,8 +18419,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATtiny25V-10P_1_1"
 			(pin bidirectional line
 				(at 15.24 -5.08 180)
 				(length 2.54)
@@ -14206,6 +18436,11 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -14224,6 +18459,13 @@
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
+				(alternate "~{OC1B}" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -2.54 180)
@@ -14242,6 +18484,12 @@
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "CLKO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PB4" bidirectional line)
+				(alternate "PCINT4" input line)
+				(alternate "XTAL2" output line)
 			)
 			(pin power_in line
 				(at 0 -15.24 90)
@@ -14267,7 +18515,7 @@
 				(name "AREF/PB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9525 0.9525)
 						)
 					)
 				)
@@ -14278,6 +18526,17 @@
 						)
 					)
 				)
+				(alternate "AIN0" input line)
+				(alternate "AREF" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
+				(alternate "~{OC1A}" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -14285,7 +18544,7 @@
 				(name "PB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -14296,6 +18555,14 @@
 						)
 					)
 				)
+				(alternate "AIN1" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 2.54 180)
@@ -14303,7 +18570,7 @@
 				(name "PB2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -14314,6 +18581,235 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "INT0" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
+				(alternate "USCK" bidirectional line)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATtiny25V-10P_1_2"
+			(rectangle
+				(start -12.7 -12.7)
+				(end 12.7 12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at -6.35 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at -6.35 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -9.35 0) (xy -3.35 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at -6.35 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin bidirectional line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "~{RESET}/PB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "XTAL1/PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
+				(alternate "~{OC1B}" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "XTAL2/PB4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "CLKO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PB4" bidirectional line)
+				(alternate "PCINT4" input line)
+				(alternate "XTAL2" output line)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "AREF/PB0"
+					(effects
+						(font
+							(size 0.9525 0.9525)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN0" input line)
+				(alternate "AREF" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
+				(alternate "~{OC1A}" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN1" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "INT0" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
+				(alternate "USCK" bidirectional line)
 			)
 			(pin power_in line
 				(at 0 15.24 270)
@@ -14337,6 +18833,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATtiny25V-10S"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -14376,7 +18873,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14387,7 +18884,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, SOIC-8 (208 mil)"
+		(property "Description" "10MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, EIAJ SOIC-8 (208 mil), ATtiny15 compatibility mode swaps PB3 and PB4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14398,7 +18895,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14420,7 +18917,7 @@
 				)
 			)
 		)
-		(symbol "ATtiny25V-10S_0_1"
+		(symbol "ATtiny25V-10S_1_1"
 			(rectangle
 				(start -12.7 -12.7)
 				(end 12.7 12.7)
@@ -14432,8 +18929,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATtiny25V-10S_1_1"
 			(pin bidirectional line
 				(at 15.24 -5.08 180)
 				(length 2.54)
@@ -14451,6 +18946,11 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -14469,6 +18969,13 @@
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
+				(alternate "~{OC1B}" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -2.54 180)
@@ -14487,6 +18994,12 @@
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "CLKO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PB4" bidirectional line)
+				(alternate "PCINT4" input line)
+				(alternate "XTAL2" output line)
 			)
 			(pin power_in line
 				(at 0 -15.24 90)
@@ -14512,7 +19025,7 @@
 				(name "AREF/PB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9525 0.9525)
 						)
 					)
 				)
@@ -14523,6 +19036,17 @@
 						)
 					)
 				)
+				(alternate "AIN0" input line)
+				(alternate "AREF" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
+				(alternate "~{OC1A}" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -14530,7 +19054,7 @@
 				(name "PB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -14541,6 +19065,14 @@
 						)
 					)
 				)
+				(alternate "AIN1" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 2.54 180)
@@ -14548,7 +19080,7 @@
 				(name "PB2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -14559,6 +19091,235 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "INT0" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
+				(alternate "USCK" bidirectional line)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATtiny25V-10S_1_2"
+			(rectangle
+				(start -12.7 -12.7)
+				(end 12.7 12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at -6.35 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at -6.35 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -9.35 0) (xy -3.35 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at -6.35 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin bidirectional line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "~{RESET}/PB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "XTAL1/PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
+				(alternate "~{OC1B}" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "XTAL2/PB4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "CLKO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PB4" bidirectional line)
+				(alternate "PCINT4" input line)
+				(alternate "XTAL2" output line)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "AREF/PB0"
+					(effects
+						(font
+							(size 0.9525 0.9525)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN0" input line)
+				(alternate "AREF" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
+				(alternate "~{OC1A}" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN1" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "INT0" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
+				(alternate "USCK" bidirectional line)
 			)
 			(pin power_in line
 				(at 0 15.24 270)
@@ -14582,6 +19343,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATtiny25V-10SS"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -14621,7 +19383,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14632,7 +19394,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, SOIC-8 (150 mil)"
+		(property "Description" "10MHz, 2kB Flash, 128B SRAM, 128B EEPROM, debugWIRE, SOIC-8 (150 mil), ATtiny15 compatibility mode swaps PB3 and PB4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14643,7 +19405,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14665,7 +19427,7 @@
 				)
 			)
 		)
-		(symbol "ATtiny25V-10SS_0_1"
+		(symbol "ATtiny25V-10SS_1_1"
 			(rectangle
 				(start -12.7 -12.7)
 				(end 12.7 12.7)
@@ -14677,8 +19439,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATtiny25V-10SS_1_1"
 			(pin bidirectional line
 				(at 15.24 -5.08 180)
 				(length 2.54)
@@ -14696,6 +19456,11 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -14714,6 +19479,13 @@
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
+				(alternate "~{OC1B}" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -2.54 180)
@@ -14732,6 +19504,12 @@
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "CLKO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PB4" bidirectional line)
+				(alternate "PCINT4" input line)
+				(alternate "XTAL2" output line)
 			)
 			(pin power_in line
 				(at 0 -15.24 90)
@@ -14757,7 +19535,7 @@
 				(name "AREF/PB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9525 0.9525)
 						)
 					)
 				)
@@ -14768,6 +19546,17 @@
 						)
 					)
 				)
+				(alternate "AIN0" input line)
+				(alternate "AREF" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
+				(alternate "~{OC1A}" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -14775,7 +19564,7 @@
 				(name "PB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -14786,6 +19575,14 @@
 						)
 					)
 				)
+				(alternate "AIN1" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 2.54 180)
@@ -14793,7 +19590,7 @@
 				(name "PB2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -14804,6 +19601,235 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "INT0" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
+				(alternate "USCK" bidirectional line)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATtiny25V-10SS_1_2"
+			(rectangle
+				(start -12.7 -12.7)
+				(end 12.7 12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at -6.35 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at -6.35 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -9.35 0) (xy -3.35 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at -6.35 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin bidirectional line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "~{RESET}/PB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "XTAL1/PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
+				(alternate "~{OC1B}" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "XTAL2/PB4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "CLKO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PB4" bidirectional line)
+				(alternate "PCINT4" input line)
+				(alternate "XTAL2" output line)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "AREF/PB0"
+					(effects
+						(font
+							(size 0.9525 0.9525)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN0" input line)
+				(alternate "AREF" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
+				(alternate "~{OC1A}" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN1" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "INT0" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
+				(alternate "USCK" bidirectional line)
 			)
 			(pin power_in line
 				(at 0 15.24 270)
@@ -25561,7 +30587,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25572,7 +30598,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, QFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25583,7 +30609,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25643,7 +30669,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25654,7 +30680,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, DIP-14"
+		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, PDIP-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25665,7 +30691,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25725,7 +30751,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25736,7 +30762,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, SOIC-14"
+		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, SOIC-14 (3.90 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25747,7 +30773,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27132,7 +32158,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8183.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27143,7 +32169,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, UFBGA-15"
+		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, UFBGA-15 (3x3 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27154,7 +32180,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27214,7 +32240,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8183.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27225,7 +32251,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, WQFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27236,7 +32262,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27296,7 +32322,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8183.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27307,7 +32333,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, VQFN-20 (3x3 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27318,7 +32344,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27378,7 +32404,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8183.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27389,7 +32415,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, DIP-14"
+		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, PDIP-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27400,7 +32426,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27460,7 +32486,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8183.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27471,7 +32497,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, SOIC-14"
+		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, SOIC-14 (3.90 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27482,7 +32508,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27542,7 +32568,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27553,7 +32579,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "10MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, QFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27564,7 +32590,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27624,7 +32650,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27635,7 +32661,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, DIP-14"
+		(property "Description" "10MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, PDIP-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27646,7 +32672,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27706,7 +32732,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27717,7 +32743,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, SOIC-14"
+		(property "Description" "10MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, SOIC-14 (3.90 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27728,7 +32754,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27788,7 +32814,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27799,7 +32825,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, QFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27810,7 +32836,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27870,7 +32896,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27881,7 +32907,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, DIP-8"
+		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, PDIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27892,7 +32918,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27952,7 +32978,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27963,7 +32989,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, SOIC-8"
+		(property "Description" "20MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, EIAJ SOIC-8 (208 mil)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27974,7 +33000,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28034,7 +33060,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28056,7 +33082,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28116,7 +33142,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28127,7 +33153,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "10MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, QFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28138,7 +33164,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28198,7 +33224,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28209,7 +33235,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, DIP-8"
+		(property "Description" "10MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, PDIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28220,7 +33246,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28280,7 +33306,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28291,7 +33317,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, SOIC-8"
+		(property "Description" "10MHz, 4kB Flash, 256B SRAM, 256B EEPROM, debugWIRE, EIAJ SOIC-8 (208 mil)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28302,7 +33328,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28327,6 +33353,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ATtiny45V-10X"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -28366,7 +33393,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28388,7 +33415,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28410,7 +33437,7 @@
 				)
 			)
 		)
-		(symbol "ATtiny45V-10X_0_1"
+		(symbol "ATtiny45V-10X_1_1"
 			(rectangle
 				(start -12.7 -12.7)
 				(end 12.7 12.7)
@@ -28422,8 +33449,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "ATtiny45V-10X_1_1"
 			(pin bidirectional line
 				(at 15.24 -5.08 180)
 				(length 2.54)
@@ -28441,6 +33466,11 @@
 						)
 					)
 				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 0 180)
@@ -28459,6 +33489,13 @@
 						)
 					)
 				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
+				(alternate "~{OC1B}" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 -2.54 180)
@@ -28477,6 +33514,12 @@
 						)
 					)
 				)
+				(alternate "ADC2" input line)
+				(alternate "CLKO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PB4" bidirectional line)
+				(alternate "PCINT4" input line)
+				(alternate "XTAL2" output line)
 			)
 			(pin power_in line
 				(at 0 -15.24 90)
@@ -28502,7 +33545,7 @@
 				(name "AREF/PB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9525 0.9525)
 						)
 					)
 				)
@@ -28513,6 +33556,17 @@
 						)
 					)
 				)
+				(alternate "AIN0" input line)
+				(alternate "AREF" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
+				(alternate "~{OC1A}" output line)
 			)
 			(pin bidirectional line
 				(at 15.24 5.08 180)
@@ -28520,7 +33574,7 @@
 				(name "PB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -28531,6 +33585,14 @@
 						)
 					)
 				)
+				(alternate "AIN1" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
 			)
 			(pin bidirectional line
 				(at 15.24 2.54 180)
@@ -28538,7 +33600,7 @@
 				(name "PB2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -28549,6 +33611,235 @@
 						)
 					)
 				)
+				(alternate "ADC1" input line)
+				(alternate "INT0" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
+				(alternate "USCK" bidirectional line)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ATtiny45V-10X_1_2"
+			(rectangle
+				(start -12.7 -12.7)
+				(end 12.7 12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "MCU"
+				(at -6.35 3.81 0)
+				(effects (font (size 1.27 1.27)))
+			)
+			(text "AVR"
+				(at -6.35 1.27 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(polyline
+				(pts (xy -9.35 0) (xy -3.35 0))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(text "8 bit"
+				(at -6.35 -1.524 0)
+				(effects (font (size 1.016 1.016)))
+			)
+			(pin bidirectional line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "~{RESET}/PB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC0" input line)
+				(alternate "PB5" bidirectional line)
+				(alternate "PCINT5" input line)
+				(alternate "dW" bidirectional line)
+				(alternate "~{RESET}" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "XTAL1/PB3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC3" input line)
+				(alternate "CLKI" input line)
+				(alternate "PB3" bidirectional line)
+				(alternate "PCINT3" input line)
+				(alternate "SCI" input line)
+				(alternate "XTAL1" input line)
+				(alternate "~{OC1B}" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "XTAL2/PB4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC2" input line)
+				(alternate "CLKO" output line)
+				(alternate "OC1B" output line)
+				(alternate "PB4" bidirectional line)
+				(alternate "PCINT4" input line)
+				(alternate "XTAL2" output line)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 7.62 180)
+				(length 2.54)
+				(name "AREF/PB0"
+					(effects
+						(font
+							(size 0.9525 0.9525)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN0" input line)
+				(alternate "AREF" input line)
+				(alternate "DI" input line)
+				(alternate "MOSI" input line)
+				(alternate "OC0A" output line)
+				(alternate "PB0" bidirectional line)
+				(alternate "PCINT0" input line)
+				(alternate "Prog_enable[0]" input line)
+				(alternate "SDA" bidirectional line)
+				(alternate "SDI" input line)
+				(alternate "~{OC1A}" output line)
+			)
+			(pin bidirectional line
+				(at 15.24 5.08 180)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "AIN1" input line)
+				(alternate "DO" output line)
+				(alternate "MISO" output line)
+				(alternate "OC0B" output line)
+				(alternate "OC1A" output line)
+				(alternate "PCINT1" input line)
+				(alternate "Prog_enable[1]" input line)
+				(alternate "SII" input line)
+			)
+			(pin bidirectional line
+				(at 15.24 2.54 180)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1" input line)
+				(alternate "INT0" input line)
+				(alternate "PCINT2" input line)
+				(alternate "Prog_enable[2]" input line)
+				(alternate "SCK" input line)
+				(alternate "SCL" bidirectional line)
+				(alternate "SDO" output line)
+				(alternate "T0" input line)
+				(alternate "USCK" bidirectional line)
 			)
 			(pin power_in line
 				(at 0 15.24 270)
@@ -37252,7 +42543,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37263,7 +42554,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, QFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37274,7 +42565,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37334,7 +42625,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37345,7 +42636,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, DIP-14"
+		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, PDIP-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37356,7 +42647,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37416,7 +42707,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37427,7 +42718,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, SOIC-14"
+		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, SOIC-14 (3.90 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37438,7 +42729,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37744,7 +43035,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8183.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37755,7 +43046,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, UFBGA-15"
+		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, UFBGA-15 (3x3 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37766,7 +43057,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37826,7 +43117,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8183.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37837,7 +43128,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, WQFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37848,7 +43139,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37908,7 +43199,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8183.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37919,7 +43210,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, VQFN-20 (3x3 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37930,7 +43221,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37990,7 +43281,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8183.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38001,7 +43292,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, DIP-14"
+		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, PDIP-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38012,7 +43303,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38072,7 +43363,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8183.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38083,7 +43374,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, SOIC-14"
+		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, SOIC-14 (3.90 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38094,7 +43385,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38154,7 +43445,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38165,7 +43456,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "10MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, QFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38176,7 +43467,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38236,7 +43527,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38247,7 +43538,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, DIP-14"
+		(property "Description" "10MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, PDIP-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38258,7 +43549,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38318,7 +43609,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/doc8006.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38329,7 +43620,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, SOIC-14"
+		(property "Description" "10MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, SOIC-14 (3.90 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38340,7 +43631,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38400,7 +43691,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38411,7 +43702,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, QFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38422,7 +43713,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38482,7 +43773,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38493,7 +43784,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, DIP-8"
+		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, PDIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38504,7 +43795,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38564,7 +43855,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38575,7 +43866,7 @@
 				)
 			)
 		)
-		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, SOIC-8"
+		(property "Description" "20MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, EIAJ SOIC-8 (208 mil)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38586,7 +43877,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38646,7 +43937,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38657,7 +43948,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, QFN-20"
+		(property "Description" "10MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, QFN-20 (4x4 mm)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38668,7 +43959,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38728,7 +44019,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38739,7 +44030,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, DIP-8"
+		(property "Description" "10MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, PDIP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38750,7 +44041,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38810,7 +44101,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38821,7 +44112,7 @@
 				)
 			)
 		)
-		(property "Description" "10MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, SOIC-8"
+		(property "Description" "10MHz, 8kB Flash, 512B SRAM, 512B EEPROM, debugWIRE, EIAJ SOIC-8 (208 mil)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38832,7 +44123,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR"
+		(property "ki_keywords" "AVR 8bit Microcontroller tinyAVR ADC PWM ISP HVSP USI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

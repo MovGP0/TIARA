@@ -266,4 +266,9 @@ and the Talema 70000K family. Myrra EI marks relate the two outputs
 only. UI letter pairs describe phase within one side. EI48 keeps
 CERN numbering, with the supplier mapping in the description.
 Myrra 45145 remains unchanged pending its own data sheet.
+On 2026-12-31 TIARA added IEC 60617 alternatives for MiniRF RFXF3513,
+four MACOM MABA models and Anaren BD0205F5050A00. Review existing
+wiring. MiniRF 2 is a center tap, Anaren 7 accepts optional DC bias,
+and MACOM recommends grounding certain unused terminals. MACOM
+references now use TR and MABA-007159 exposes terminal 2.
 See ../README.md for the source revision and attribution.

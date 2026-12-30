@@ -1526,6 +1526,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "3SK263"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -1556,7 +1557,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-143"
+		(property "Footprint" "TIARA:ONSemi_CP4_2.9x1.5mm_P1.9mm"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1569,7 +1570,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/EN4423-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/en4423-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1581,7 +1582,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "30mA Id, 15V Vds, N-Channel Dual Gate MOSFET, SOT-143/343"
+		(property "Description" "N-Channel enhancement-mode dual-gate MOSFET, 15V VDS, 30mA ID (Ta=25°C), gate-source protection, 3SK263-5-TG-E obsolete, CP4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1592,7 +1593,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET Dual Gate"
+		(property "ki_keywords" "onsemi Sanyo N-Channel enhancement dual gate MOSFET RF protection CP4 obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1603,7 +1604,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?143*"
+		(property "ki_fp_filters" "ONSemi*CP4*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1617,10 +1618,10 @@
 		(symbol "3SK263_0_1"
 			(polyline
 				(pts
-					(xy 0.254 2.032) (xy 0.254 1.27)
+					(xy 0.254 0.508) (xy 0.254 1.524)
 				)
 				(stroke
-					(width 0.254)
+					(width 0.2032)
 					(type default)
 				)
 				(fill
@@ -1629,91 +1630,211 @@
 			)
 			(polyline
 				(pts
-					(xy 0.254 1.651) (xy -2.54 1.651) (xy -2.54 2.54)
+					(xy 0.254 -1.016) (xy 0.254 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 1.397) (xy 0.762 2.413)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -0.127) (xy 0.762 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.651) (xy 0.762 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 2.54) (xy -2.54 1.016) (xy 0.254 1.016)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy -2.54 -0.508) (xy 0.254 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 1.905) (xy 2.54 1.905) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.143) (xy 2.54 -1.143) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.381) (xy 2.54 0.381) (xy 2.54 -1.143)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 1.016) (xy -1.651 -3.048) (xy 0.508 -3.048) (xy 0.508 -2.159) (xy 1.524 -2.159) (xy 1.524 -1.143)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.381 -0.508) (xy -0.381 -3.048)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.096 -2.21) (xy -1.969 -2.032) (xy -1.333 -2.032) (xy -1.206 -1.854)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.826 -2.21) (xy -0.699 -2.032) (xy -0.063 -2.032) (xy 0.064 -1.854)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.905 0.762) (xy 1.143 0.381) (xy 1.905 0) (xy 1.905 0.762)
 				)
 				(stroke
 					(width 0)
 					(type default)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
 			(polyline
 				(pts
-					(xy 0.254 -1.651) (xy -2.54 -1.651) (xy -2.54 -2.54)
+					(xy -1.651 -2.032) (xy -2.096 -1.397) (xy -1.206 -1.397) (xy -1.651 -2.032)
 				)
 				(stroke
 					(width 0)
 					(type default)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
 			(polyline
 				(pts
-					(xy 0.254 -2.032) (xy 0.254 -1.27)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 2.286) (xy 0.762 1.27)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 0.508) (xy 0.762 -0.508)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -1.27) (xy 0.762 -2.286)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
+					(xy -1.651 -2.032) (xy -2.096 -2.667) (xy -1.206 -2.667) (xy -1.651 -2.032)
 				)
 				(stroke
 					(width 0)
 					(type default)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
 			(polyline
 				(pts
-					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
+					(xy -0.381 -2.032) (xy -0.826 -1.397) (xy 0.064 -1.397) (xy -0.381 -2.032)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.381 -2.032) (xy -0.826 -2.667) (xy 0.064 -2.667) (xy -0.381 -2.032)
 				)
 				(stroke
 					(width 0)
@@ -1724,31 +1845,8 @@
 				)
 			)
 			(circle
-				(center 1.651 0)
-				(radius 2.794)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54) (xy 2.54 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 1.778)
-				(radius 0.254)
+				(center -1.651 1.016)
+				(radius 0.1778)
 				(stroke
 					(width 0)
 					(type default)
@@ -1758,8 +1856,8 @@
 				)
 			)
 			(circle
-				(center 2.54 -1.778)
-				(radius 0.254)
+				(center -0.381 -0.508)
+				(radius 0.1778)
 				(stroke
 					(width 0)
 					(type default)
@@ -1768,44 +1866,41 @@
 					(type outline)
 				)
 			)
-			(polyline
-				(pts
-					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
-				)
+			(circle
+				(center -0.381 -3.048)
+				(radius 0.1778)
 				(stroke
 					(width 0)
 					(type default)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
-			(polyline
-				(pts
-					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
-				)
+			(circle
+				(center 2.54 -1.143)
+				(radius 0.1778)
 				(stroke
 					(width 0)
 					(type default)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
-				)
+			(circle
+				(center 1.524 -1.143)
+				(radius 0.1778)
 				(stroke
 					(width 0)
 					(type default)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
 		)
-		(symbol "3SK263_1_1"
+		(symbol "3SK263_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -1842,7 +1937,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at -5.08 2.54 0)
 				(length 2.54)
 				(name "G1"
@@ -1860,7 +1955,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 2.54)
 				(name "G2"
@@ -1876,6 +1971,291 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "3SK263_1_2"
+			(polyline
+				(pts
+					(xy 0.254 0.508) (xy 0.254 1.524)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 -1.016) (xy 0.254 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 1.397) (xy 0.762 2.413)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -0.127) (xy 0.762 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.651) (xy 0.762 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 2.54) (xy -2.54 1.016) (xy 0.254 1.016)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy -2.54 -0.508) (xy 0.254 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 1.905) (xy 2.54 1.905) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.143) (xy 2.54 -1.143) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.381) (xy 2.54 0.381) (xy 2.54 -1.143)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 1.016) (xy -1.651 -3.048) (xy 0.508 -3.048) (xy 0.508 -2.159) (xy 1.524 -2.159) (xy 1.524 -1.143)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.381 -0.508) (xy -0.381 -3.048)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.905 0.762) (xy 1.143 0.381) (xy 1.905 0)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 -2.032) (xy -2.096 -1.397) (xy -1.206 -1.397) (xy -1.651 -2.032)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 -2.032) (xy -2.096 -2.667) (xy -1.206 -2.667) (xy -1.651 -2.032)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.096 -1.854) (xy -2.096 -2.032) (xy -1.206 -2.032) (xy -1.206 -2.21)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.381 -2.032) (xy -0.826 -1.397) (xy 0.064 -1.397) (xy -0.381 -2.032)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.381 -2.032) (xy -0.826 -2.667) (xy 0.064 -2.667) (xy -0.381 -2.032)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.826 -1.854) (xy -0.826 -2.032) (xy 0.064 -2.032) (xy 0.064 -2.21)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.651 1.016)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center -0.381 -0.508)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center -0.381 -3.048)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.143)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.524 -1.143)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
@@ -5011,6 +5391,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "BF994S"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -5031,7 +5412,7 @@
 			)
 		)
 		(property "Value" "BF994S"
-			(at 5.207 1.27 0)
+			(at 5.08 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5054,7 +5435,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.nxp.com/docs/en/data-sheet/BF994S.pdf"
+		(property "Datasheet" "https://www.farnell.com/datasheets/33611.pdf"
 			(at 5.207 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5066,7 +5447,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "VHF N-channel dual-gate MOS-FET, SOT-143"
+		(property "Description" "N-Channel depletion-mode dual-gate MOSFET, 20V VDS, 30mA ID, gate-source protection, SOT-143"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5077,7 +5458,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "TEMIC Telefunken N-Channel depletion dual gate MOSFET RF VHF protection SOT-143"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5088,7 +5469,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*143*"
+		(property "ki_fp_filters" "SOT?143"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5100,178 +5481,12 @@
 			)
 		)
 		(symbol "BF994S_0_1"
-			(circle
-				(center -1.778 2.54)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center -1.016 0)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 3.175) (xy 0.254 2.032)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 2.54) (xy -2.54 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 0.508) (xy 0.254 -0.762)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 0) (xy -2.54 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 -2.286) (xy 0.254 -3.302)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 -2.794) (xy -0.254 -2.286) (xy -0.254 -3.302) (xy 0.254 -2.794)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 -3.302) (xy 0.127 -3.429)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 -4.064) (xy 0.254 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 -4.572) (xy -0.254 -4.064) (xy -0.254 -5.08) (xy 0.254 -4.572)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 -5.08) (xy 0.127 -5.207)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.381 -2.159) (xy 0.254 -2.286)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.381 -3.937) (xy 0.254 -4.064)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(polyline
 				(pts
 					(xy 0.762 3.556) (xy 0.762 -1.016)
 				)
 				(stroke
-					(width 0.254)
+					(width 0.2032)
 					(type default)
 				)
 				(fill
@@ -5280,10 +5495,70 @@
 			)
 			(polyline
 				(pts
-					(xy 0.762 3.048) (xy 2.54 3.048)
+					(xy 0.254 3.175) (xy 0.254 1.905)
 				)
 				(stroke
-					(width 0)
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0.635) (xy 0.254 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 2.54) (xy 0.254 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.254 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 3.048) (xy 2.54 3.048) (xy 2.54 6.35)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 1.27) (xy 2.54 1.27) (xy 2.54 -6.35)
+				)
+				(stroke
+					(width 0.2032)
 					(type default)
 				)
 				(fill
@@ -5295,7 +5570,55 @@
 					(xy 0.762 -0.508) (xy 2.54 -0.508)
 				)
 				(stroke
-					(width 0)
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.905 2.54) (xy -1.905 -4.572) (xy 2.54 -4.572)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.508 0) (xy -0.508 -4.572)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.413 -3.048) (xy -2.286 -2.794) (xy -1.524 -2.794) (xy -1.397 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.016 -3.048) (xy -0.889 -2.794) (xy -0.127 -2.794) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
 					(type default)
 				)
 				(fill
@@ -5316,115 +5639,66 @@
 			)
 			(polyline
 				(pts
-					(xy 1.27 -2.286) (xy 1.27 -3.302)
+					(xy -1.905 -2.794) (xy -2.413 -2.032) (xy -1.397 -2.032) (xy -1.905 -2.794)
 				)
 				(stroke
 					(width 0)
 					(type default)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
 			(polyline
 				(pts
-					(xy 1.27 -2.794) (xy 1.778 -2.286) (xy 1.778 -3.302) (xy 1.27 -2.794)
+					(xy -1.905 -2.794) (xy -2.413 -3.556) (xy -1.397 -3.556) (xy -1.905 -2.794)
 				)
 				(stroke
 					(width 0)
 					(type default)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
 			(polyline
 				(pts
-					(xy 1.27 -3.302) (xy 1.143 -3.429)
+					(xy -0.508 -2.794) (xy -1.016 -2.032) (xy 0 -2.032) (xy -0.508 -2.794)
 				)
 				(stroke
 					(width 0)
 					(type default)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
 			(polyline
 				(pts
-					(xy 1.27 -4.064) (xy 1.27 -5.08)
+					(xy -0.508 -2.794) (xy -1.016 -3.556) (xy 0 -3.556) (xy -0.508 -2.794)
 				)
 				(stroke
 					(width 0)
 					(type default)
 				)
 				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -4.572) (xy 1.778 -4.064) (xy 1.778 -5.08) (xy 1.27 -4.572)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -5.08) (xy 1.143 -5.207)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.397 -2.159) (xy 1.27 -2.286)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.397 -3.937) (xy 1.27 -4.064)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 6.35) (xy 2.54 3.048)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+					(type outline)
 				)
 			)
 			(circle
-				(center 2.54 3.81)
-				(radius 0.254)
+				(center -1.905 2.54)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center -0.508 0)
+				(radius 0.1778)
 				(stroke
 					(width 0)
 					(type default)
@@ -5435,7 +5709,7 @@
 			)
 			(circle
 				(center 2.54 -0.508)
-				(radius 0.254)
+				(radius 0.1778)
 				(stroke
 					(width 0)
 					(type default)
@@ -5444,21 +5718,9 @@
 					(type outline)
 				)
 			)
-			(polyline
-				(pts
-					(xy 2.54 -2.794) (xy -1.016 -2.794) (xy -1.016 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(circle
-				(center 2.54 -2.794)
-				(radius 0.254)
+				(center -0.508 -4.572)
+				(radius 0.1778)
 				(stroke
 					(width 0)
 					(type default)
@@ -5469,7 +5731,7 @@
 			)
 			(circle
 				(center 2.54 -4.572)
-				(radius 0.254)
+				(radius 0.1778)
 				(stroke
 					(width 0)
 					(type default)
@@ -5478,152 +5740,8 @@
 					(type outline)
 				)
 			)
-			(polyline
-				(pts
-					(xy 2.54 -6.35) (xy 2.54 1.27) (xy 0.762 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.794 -4.572) (xy 3.683 -4.572) (xy 3.683 3.81) (xy 2.794 3.81)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.683 0.127) (xy 4.191 -0.381) (xy 3.175 -0.381) (xy 3.683 0.127)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.191 0.127) (xy 4.318 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.191 0.127) (xy 3.175 0.127) (xy 3.048 0.254)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
 		)
-		(symbol "BF994S_1_1"
-			(polyline
-				(pts
-					(xy -3.048 -3.048) (xy -3.048 2.032)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(arc
-				(start 0.762 -6.35)
-				(mid -1.8266 -5.4878)
-				(end -3.048 -3.048)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(arc
-				(start -3.048 2.032)
-				(mid -1.8782 4.5977)
-				(end 0.762 5.588)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(arc
-				(start 0.762 5.588)
-				(mid 3.4031 4.5987)
-				(end 4.572 2.032)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(arc
-				(start 4.572 -3.048)
-				(mid 3.3505 -5.4877)
-				(end 0.762 -6.35)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -4.572) (xy -1.778 -4.572) (xy -1.778 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 2.032) (xy 4.572 -3.048)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
+		(symbol "BF994S_1_0"
 			(pin passive line
 				(at 2.54 -8.89 90)
 				(length 2.54)
@@ -5694,6 +5812,267 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "BF994S_1_2"
+			(polyline
+				(pts
+					(xy 0.762 3.556) (xy 0.762 -1.016)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 3.175) (xy 0.254 1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0.635) (xy 0.254 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 2.54) (xy 0.254 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.254 0)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 3.048) (xy 2.54 3.048) (xy 2.54 6.35)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 1.27) (xy 2.54 1.27) (xy 2.54 -6.35)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -0.508) (xy 2.54 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 1.651) (xy 1.016 1.27) (xy 1.778 0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.905 2.54) (xy -1.905 -4.572) (xy 2.54 -4.572)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.508 0) (xy -0.508 -4.572)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.905 -2.794) (xy -2.413 -2.032) (xy -1.397 -2.032) (xy -1.905 -2.794)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.905 -2.794) (xy -2.413 -3.556) (xy -1.397 -3.556) (xy -1.905 -2.794)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.508 -2.794) (xy -1.016 -2.032) (xy 0 -2.032) (xy -0.508 -2.794)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.508 -2.794) (xy -1.016 -3.556) (xy 0 -3.556) (xy -0.508 -2.794)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.413 -2.54) (xy -2.413 -2.794) (xy -1.397 -2.794) (xy -1.397 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.016 -2.54) (xy -1.016 -2.794) (xy 0 -2.794) (xy 0 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.905 2.54)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center -0.508 0)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -0.508)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center -0.508 -4.572)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -4.572)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
@@ -56166,6 +56545,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IPDD60R050G7"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -56209,7 +56589,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IPDD60R050G7-DS-v02_00-EN.pdf?fileId=5546d4626102d35a0161707eb2f97810"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipdd60r050g7-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56221,7 +56601,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "47A Id, 600V Vds, 50mOhm, N-Channel MOSFET, CoolMOS G7, PG-HDSOP-10-1 (DDPAK)"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 600V VDS, 47A ID (Tc=25°C), 50mOhm max RDS(on) at VGS=10V and ID=15.9A, Kelvin driver source, top drain tab, PG-HDSOP-10-1 (DDPAK)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56232,7 +56612,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Infineon CoolMOS G7 superjunction DDPAK PG-HDSOP-10-1 N-Channel enhancement NMOS MOSFET Kelvin avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56257,7 +56637,7 @@
 		(symbol "IPDD60R050G7_0_1"
 			(polyline
 				(pts
-					(xy -2.54 -2.54) (xy -2.54 -3.175) (xy 2.54 -3.175)
+					(xy -2.54 -2.54) (xy 2.54 -2.54)
 				)
 				(stroke
 					(width 0)
@@ -56409,7 +56789,7 @@
 				)
 			)
 			(circle
-				(center 2.54 -3.175)
+				(center 2.54 -2.54)
 				(radius 0.2794)
 				(stroke
 					(width 0)
@@ -56444,7 +56824,7 @@
 				)
 			)
 		)
-		(symbol "IPDD60R050G7_1_1"
+		(symbol "IPDD60R050G7_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -56632,6 +57012,187 @@
 				)
 			)
 		)
+		(symbol "IPDD60R050G7_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -1.905) (xy 0 -1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.905) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -1.524) (xy 0.635 -2.286)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -1.905) (xy 2.54 -1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 -1.905) (xy 2.54 -1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy 1.27 -2.54) (xy 1.27 -1.905)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 -1.905)
+				(radius 0.1778)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.905) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "IPDD60R080G7"
@@ -56671,7 +57232,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IPDD60R080G7-DS-v02_00-EN.pdf?fileId=5546d4626102d35a016170882f757a07"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipdd60r080g7-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56683,7 +57244,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "29A Id, 600V Vds, 80mOhm, N-Channel MOSFET, CoolMOS G7, PG-HDSOP-10-1 (DDPAK)"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 600V VDS, 29A ID (Tc=25°C), 80mOhm max RDS(on) at VGS=10V and ID=9.7A, Kelvin driver source, top drain tab, PG-HDSOP-10-1 (DDPAK)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56694,7 +57255,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Infineon CoolMOS G7 superjunction DDPAK PG-HDSOP-10-1 N-Channel enhancement NMOS MOSFET Kelvin avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56755,7 +57316,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IPDD60R102G7-DS-v02_00-EN.pdf?fileId=5546d4626102d35a01617087ee7379ed"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipdd60r102g7-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56767,7 +57328,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "23A Id, 600V Vds, 102mOhm, N-Channel MOSFET, CoolMOS G7, PG-HDSOP-10-1 (DDPAK)"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 600V VDS, 23A ID (Tc=25°C), 102mOhm max RDS(on) at VGS=10V and ID=7.8A, Kelvin driver source, top drain tab, IPDD60R102G7XTMA1 discontinued (EOL), PG-HDSOP-10-1 (DDPAK)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56778,7 +57339,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Infineon CoolMOS G7 superjunction DDPAK PG-HDSOP-10-1 N-Channel enhancement NMOS MOSFET Kelvin avalanche discontinued obsolete EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56839,7 +57400,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IPDD60R125G7-DS-v02_00-EN.pdf?fileId=5546d4626102d35a0161706cba27778f"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipdd60r125g7-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56851,7 +57412,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "20A Id, 600V Vds, 125mOhm, N-Channel MOSFET, CoolMOS G7, PG-HDSOP-10-1 (DDPAK)"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 600V VDS, 20A ID (Tc=25°C), 125mOhm max RDS(on) at VGS=10V and ID=6.4A, Kelvin driver source, top drain tab, PG-HDSOP-10-1 (DDPAK)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56862,7 +57423,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Infineon CoolMOS G7 superjunction DDPAK PG-HDSOP-10-1 N-Channel enhancement NMOS MOSFET Kelvin avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56923,7 +57484,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IPDD60R150G7-DS-v02_00-EN.pdf?fileId=5546d4626102d35a016170806aa57863"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipdd60r150g7-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56935,7 +57496,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "16A Id, 600V Vds, 150mOhm, N-Channel MOSFET, CoolMOS G7, PG-HDSOP-10-1 (DDPAK)"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 600V VDS, 16A ID (Tc=25°C), 150mOhm max RDS(on) at VGS=10V and ID=5.3A, Kelvin driver source, top drain tab, IPDD60R150G7XTMA1 discontinued (EOL), PG-HDSOP-10-1 (DDPAK)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56946,7 +57507,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Infineon CoolMOS G7 superjunction DDPAK PG-HDSOP-10-1 N-Channel enhancement NMOS MOSFET Kelvin avalanche discontinued obsolete EOL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57007,7 +57568,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IPDD60R190G7-DS-v02_00-EN.pdf?fileId=5546d4626102d35a01617087dc0f79ea"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipdd60r190g7-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57019,7 +57580,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "13A Id, 600V Vds, 190mOhm, N-Channel MOSFET, CoolMOS G7, PG-HDSOP-10-1 (DDPAK)"
+		(property "Description" "N-Channel enhancement-mode MOSFET, 600V VDS, 13A ID (Tc=25°C), 190mOhm max RDS(on) at VGS=10V and ID=4.2A, Kelvin driver source, top drain tab, IPDD60R190G7XTMA1 not recommended for new designs (NRND), PG-HDSOP-10-1 (DDPAK)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57030,7 +57591,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Infineon CoolMOS G7 superjunction DDPAK PG-HDSOP-10-1 N-Channel enhancement NMOS MOSFET Kelvin avalanche NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -1,0 +1,149 @@
+(footprint "ONSemi_CP4_2.9x1.5mm_P1.9mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "onsemi CP4, 4 leads, 2.9x1.5mm body, wide pin 2, 1.8mm pitch pins 1-2, 1.9mm pitch pins 3-4, case 7014A-006, land pattern page 4, https://www.onsemi.com/pdf/datasheet/en4423-d.pdf")
+	(tags "onsemi CP4 7014A-006 3SK263 3SK263-5-TG-E")
+	(property "Reference" "REF**"
+		(at 0 -3 0)
+		(layer "F.SilkS")
+		(uuid "3c263001-4423-4d00-8a00-000000000001")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "ONSemi_CP4_2.9x1.5mm_P1.9mm"
+		(at 0 2.7 0)
+		(layer "F.Fab")
+		(uuid "3c263002-4423-4d00-8a00-000000000002")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/en4423-d.pdf"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3c263003-4423-4d00-8a00-000000000003")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3c263004-4423-4d00-8a00-000000000004")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -0.4 -1.56)
+		(end 0.4 -1.56)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "3c263005-4423-4d00-8a00-000000000005")
+	)
+	(fp_line
+		(start -0.4 1.56)
+		(end 0.4 1.56)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "3c263006-4423-4d00-8a00-000000000006")
+	)
+	(fp_poly
+		(pts
+			(xy -1.2 -1.66) (xy -1.44 -1.92) (xy -0.96 -1.92)
+		)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "3c263007-4423-4d00-8a00-000000000007")
+	)
+	(fp_rect
+		(start -1.95 -2.1)
+		(end 1.95 1.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "3c263008-4423-4d00-8a00-000000000008")
+	)
+	(fp_poly
+		(pts
+			(xy -0.375 -1.45) (xy 0.75 -1.45) (xy 0.75 1.45) (xy -0.75 1.45) (xy -0.75 -1.075)
+		)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "3c263009-4423-4d00-8a00-000000000009")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 90)
+		(layer "F.Fab")
+		(uuid "3c26300a-4423-4d00-8a00-00000000000a")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at -1.2 -0.95)
+		(size 1 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "3c26300b-4423-4d00-8a00-00000000000b")
+	)
+	(pad "2" smd rect
+		(at -1.2 0.85)
+		(size 1 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "3c26300c-4423-4d00-8a00-00000000000c")
+	)
+	(pad "3" smd rect
+		(at 1.2 0.95)
+		(size 1 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "3c26300d-4423-4d00-8a00-00000000000d")
+	)
+	(pad "4" smd rect
+		(at 1.2 -0.95)
+		(size 1 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "3c26300e-4423-4d00-8a00-00000000000e")
+	)
+	(embedded_fonts no)
+)

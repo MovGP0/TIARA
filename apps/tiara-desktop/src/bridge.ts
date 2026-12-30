@@ -280,6 +280,12 @@ export async function analysisSwitch(switchName: AnalysisSwitch, toggle = false)
 export async function toggleWireIds(): Promise<boolean> { return requireNative("toggle_wire_ids"); }
 export async function readLanguage(): Promise<string> { return requireNative("editor_language"); }
 export async function readSchematicEditorOptions(): Promise<SchematicEditorOptions> { return requireNative("schematic_editor_options"); }
+export type EditorFolder = "settings" | "privateCatalog" | "sharedCatalog" | "temporary";
+export function readEditorFolders(): Promise<Record<EditorFolder, string>> { return requireNative("editor_folders"); }
+export function editorFolderAction(folder: EditorFolder, action: "copy" | "open"): Promise<void>
+{
+  return requireNative("editor_folder_action", { request: { folder, action } });
+}
 export async function setSchematicEditorOptions(options: SchematicEditorOptions): Promise<void> { return requireNative("set_schematic_editor_options", { options }); }
 export async function helpEditorOptions(): Promise<void> { return requireNative("help_editor_options"); }
 export type LanguageCommand =

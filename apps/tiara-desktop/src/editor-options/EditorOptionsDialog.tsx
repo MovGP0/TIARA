@@ -8,6 +8,7 @@ import { setTheme, useBlackCanvas, useTheme, type Theme } from "../workbenchThem
 import { applySheetPreferences, type SheetPreferences } from "./sheetPreferences";
 import { setDisplay, toggleDisplay, useDisplayOptions } from "./display";
 import { SettingsBrowser, type SettingsPage } from "./SettingsBrowser";
+import { EnvironmentDialog } from "./EnvironmentDialog";
 import "./editor-options.css";
 
 export interface SchematicEditorOptions extends SheetPreferences
@@ -54,6 +55,7 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
   const [blackPlot, editPlot] = useState(plot.black);
   const [font, editFont] = useState(editorFont);
   const [applied, setApplied] = useState(false);
+  const [foldersOpen, setFoldersOpen] = useState(false);
   function search(text: string) { setQuery(text); select(""); }
   function change(patch: Partial<SchematicEditorOptions>) { setOptions({ ...options, ...patch }); }
   function invalid(message: string)
@@ -108,6 +110,12 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
         <label><input type="checkbox" checked={options.resumeWorkspace === true} aria-describedby="resume-workspace-note"
           onChange={event => change({ resumeWorkspace: event.target.checked })} />Continue where you left off</label>
         <small id="resume-workspace-note">When you exit, remember the paths of saved circuits and the active tab. Next time, reopen them from disk. Turn this off to forget the list and start with a blank sheet.</small>
+      </> },
+    ] },
+    { title: "Folders", rows: [
+      { keywords: "environment variables paths settings private shared common temporary temp catalog catalogue folders", control: <>
+        <button type="button" className="environment-button" onClick={() => setFoldersOpen(true)}>Environment variables…</button>
+        <small>View and copy the paths TIARA uses for settings, catalogs and temporary files.</small>
       </> },
     ] },
     { title: "Schematic display", rows: switches.map(([key, title, aliases]) => ({
@@ -189,7 +197,7 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
       </> },
     ] },
   ];
-  return <Dialog title="Editor Options" className="editor-options" busy={busy} error={error} initialFocus='input[type="search"]'
+  return <><Dialog title="Editor Options" className="editor-options" busy={busy} error={error} initialFocus='input[type="search"]'
     onSubmit={() => { void accept(true); }} onCancel={onClose} helpAvailable={helpAvailable}
     onKeyDown={event => {
       if (event.nativeEvent.isComposing) { return; }
@@ -208,5 +216,6 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
     }}>
       <SettingsBrowser pages={pages} query={query} page={page} select={select} search={search} />
     </div>
-  </Dialog>;
+  </Dialog>
+  {foldersOpen && <EnvironmentDialog onClose={() => setFoldersOpen(false)} />}</>;
 }

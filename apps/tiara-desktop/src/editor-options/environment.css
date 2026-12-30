@@ -1,0 +1,27 @@
+.setting-row .environment-button {
+  padding: 6px 12px; border: 1px solid var(--grid); background: var(--raised);
+}
+.setting-row .environment-button:hover { background: var(--accent-soft); }
+.workbench-dialog.environment-dialog { width: min(760px, calc(100vw - 32px)); font-size: 13px; }
+.environment-body { padding: 16px 18px; }
+.environment-body p { margin: 0 0 14px; color: var(--muted); line-height: 1.5; }
+.environment-dialog table { width: 100%; table-layout: fixed; border-spacing: 0; text-align: left; }
+.environment-dialog th, .environment-dialog td { padding: 8px; border-bottom: 1px solid var(--line); }
+.environment-dialog th { font-weight: 500; }
+.environment-dialog th:first-child { width: 28%; }
+.environment-dialog thead { color: var(--muted); background: var(--raised); font-size: 12px; }
+.environment-dialog tr > :last-child { width: 84px; text-align: center; }
+.environment-dialog tbody tr:is(:hover, :focus-within) { background: var(--accent-soft); }
+.environment-dialog [data-folder] {
+  position: relative; font: 12px/1.5 ui-monospace, monospace; overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.environment-dialog [data-folder][tabindex] { cursor: pointer; }
+.environment-dialog [role=menu] {
+  position: absolute; z-index: 1; bottom: 60%; right: 6px; white-space: nowrap;
+  padding: 4px; background: var(--raised); box-shadow: 0 5px 16px #0004; border: 1px solid var(--line);
+  border-radius: 6px; font: 13px system-ui, sans-serif;
+}
+.environment-dialog [role=menuitem] { padding: 7px 12px; }
+.environment-dialog td:last-child button { padding: 6px; vertical-align: middle; }
+.environment-dialog .icon { width: 16px; height: 16px; }
+.environment-dialog footer [role=status] { color: var(--muted); }

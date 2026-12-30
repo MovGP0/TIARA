@@ -18,6 +18,7 @@ mod component_bar;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod digital_archive_ipc;
 mod docking;
+mod editor_folders;
 mod equation_clipboard;
 mod equation_export;
 #[cfg(all(test, feature = "ipc-tests"))]
@@ -3240,7 +3241,16 @@ fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
     app.manage(std::sync::Arc::new(Mutex::new(
         crate::instrument_preferences::Store::new(instruments),
     )));
-    let preferences = crate::EditorPreferences::read(&tiara_core::editor_settings::settings_path());
+    let settings = tiara_core::editor_settings::settings_path();
+    let installation = with_library(&app.state::<Mutex<ComponentLibrary>>(), |library| {
+        Ok(library.root())
+    })?;
+    app.manage(editor_folders::Folders::new(
+        &settings,
+        installation.as_deref(),
+        &std::env::temp_dir(),
+    ));
+    let preferences = crate::EditorPreferences::read(&settings);
     autosave::initialize(app, &preferences.schematic_options())?;
     let pcb_library = preferences.pcb_library().to_owned();
     let faults_enabled = preferences.analysis_switch(crate::AnalysisSwitch::Faults);
@@ -3427,6 +3437,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     ac_base_function,
     set_ac_base_function,
     schematic_editor_options,
+    editor_folders::editor_folders,
+    editor_folders::editor_folder_action,
     autosave::autosave_history,
     autosave::recover_autosave,
     set_schematic_editor_options,

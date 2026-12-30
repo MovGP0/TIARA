@@ -24,6 +24,8 @@ fn index(table: &'static str) -> Prefixes {
 static CONNECTORS: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-connectors.tsv")));
 static DEVICES: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-devices.tsv")));
 
+static TRANSISTORS: LazyLock<Prefixes> =
+    LazyLock::new(|| index(include_str!("iec-transistors.tsv")));
 static DIODES: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-diodes.tsv")));
 
 /// EN IEC 81346-2:2019 designators are based on the function of each component.
@@ -42,6 +44,7 @@ pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
         "J" | "J?" if name.starts_with("Conn_") || name.starts_with("Connector ") => Some("X"),
         "J" | "J?" => CONNECTORS.get(name).copied(),
         "U" | "U?" => DEVICES.get(name).copied(),
+        "T" | "T?" => TRANSISTORS.get(name).copied(),
         "D" | "D?" => DIODES.get(name).copied(),
         _ => None,
     }

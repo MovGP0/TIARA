@@ -85,6 +85,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
                 "QAC",
             ][..],
         ),
+        (include_str!("../iec-transistors.tsv"), &["QAC"][..]),
         (
             include_str!("../iec-diodes.tsv"),
             &["TBA", "RAA", "RB", "FA", "FAC", "QAC"][..],
@@ -381,5 +382,37 @@ fn iec_face_names_do_not_change_unrelated_styles_or_annotated_references() -> Re
                 .any(|(key, value)| key == "Reference" && value == reference)
         );
     }
+    Ok(())
+}
+
+#[test]
+fn iec_power_switch_references_apply_only_to_reviewed_parts() -> Result<(), String> {
+    let items = super::cern::library("Transistors")?;
+    let mut count = 0;
+    for row in include_str!("../iec-transistors.tsv").lines() {
+        let (_, name) = row.split_once('\t').ok_or("missing MOSFET name")?;
+        let item = super::cern::find(&items, name)?;
+        let Asset::Symbol(symbol) = &item.asset else {
+            return Err(name.to_owned());
+        };
+        assert_eq!(symbol.field("Reference"), "T", "{name}");
+        assert_eq!(iec_prefix(symbol), Some("QAC"), "{name}");
+        count += 1;
+    }
+    assert_eq!(count, 42);
+    let mut editor = crate::Editor::default();
+    let item = super::cern::find(&items, "IRF7451")?;
+    for (x, style, reference) in [(0, 1, "T1"), (60, 2, "QAC1"), (120, 1, "T2")] {
+        let placed = editor.place_model(&placement(item, 1, style)?, Point::new(x, 10))?;
+        assert_eq!(
+            placed.parts.last().ok_or("missing MOSFET")?.label,
+            reference
+        );
+    }
+    let Asset::Symbol(mut part) = item.asset.clone() else {
+        return Err("missing symbol".into());
+    };
+    "Unreviewed".clone_into(&mut part.name);
+    assert_eq!(iec_prefix(&part), None);
     Ok(())
 }

@@ -201,4 +201,7 @@ The KS4 legs have separate rails. MS4 uses common rails. MS4_a retains
 the ten signal contacts only. FF150R12RT4_a includes the drive pins.
 Check power and emitter return connections before reusing a board.
 Terminals outside the selected PCB interface are shown graphically.
+On 2026-12-30 TIARA connected all three SFH350 phototransistor leads
+in the standard drawing and added a DIN EN 60617 optical receiver view.
+The separate SFH350V mounting pattern has not been reassigned.
 See ../README.md for the source revision and attribution.

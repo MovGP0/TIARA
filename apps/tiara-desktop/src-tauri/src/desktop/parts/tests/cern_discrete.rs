@@ -52,6 +52,25 @@ fn bonded_sources_and_repeated_drains_have_three_logical_terminals() -> Result<(
 }
 
 #[test]
+fn sfh350_preserves_the_base_and_receives_light_on_the_right() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let items = library("Transistors")?;
+    let body = verify_wired_styles(find(&items, "SFH350")?, 1, &fixture.0.join("receiver.tsm"))?;
+    assert_eq!(body.pins.len(), 3);
+    for (number, name) in [("1", "B"), ("2", "C"), ("3", "E")] {
+        check(&body, number, name, "passive")?;
+    }
+    let incident = body.artwork.graphics.iter().filter(|graphic| {
+        matches!(&graphic.geometry, Geometry::Polyline { points }
+            if matches!(points.as_slice(), [a, tip, c, end]
+                if a == end && a[0] == c[0] && tip[0] < a[0]
+                    && a[1].min(c[1]) < tip[1] && a[1].max(c[1]) > tip[1]))
+    });
+    assert_eq!(incident.count(), 2);
+    Ok(())
+}
+
+#[test]
 fn u430_separates_both_jfets_and_the_case() -> Result<(), String> {
     let fixture = Fixture::new()?;
     let items = library("Transistors")?;

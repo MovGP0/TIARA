@@ -157946,8 +157946,10 @@
 		(embedded_fonts no)
 	)
 	(symbol "SFH350"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
+			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -157977,7 +157979,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/Avago%20PDFs/SFH350%2C%20SFH350V.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -157986,7 +157988,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Phototransistor"
+		(property "Description" "Avago SFH350 NPN phototransistor for 650 nm plastic optical fiber, up to 15 kBd, accessible base, clear 2.2 mm adhesive-coupled port, 50 V VCE and 50 mA IC absolute maxima"
 			(at 0 0 0)
 			(effects
 				(font
@@ -157995,7 +157997,67 @@
 				(hide yes)
 			)
 		)
+		(property "ki_keywords" "SFH350 POF receiver NPN phototransistor" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(symbol "SFH350_1_0"
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "B" (at 1.016 -1.7145 0) (effects (font (size 0.889 0.889))))
+			(text "C" (at 1.016 -4.2545 0) (effects (font (size 0.889 0.889))))
+			(text "E" (at 1.016 -6.7945 0) (effects (font (size 0.889 0.889))))
+		)
+		(symbol "SFH350_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 7.62 0) (xy 7.62 -2.54) (xy 10.16 -2.54) (xy 10.16 -7.62) (xy 7.62 -7.62) (xy 7.62 -10.16)
@@ -158106,60 +158168,21 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "B"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "E"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
+			(polyline (pts (xy 0 -2.54) (xy 2.54 -2.54) (xy 2.54 -1.27) (xy 7.112 -1.27) (xy 7.112 -3.302)) (stroke (width 0.18) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -5.08) (xy 3.81 -5.08) (xy 3.81 -3.048) (xy 5.08 -3.048)) (stroke (width 0.18) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -7.62) (xy 3.81 -7.62) (xy 3.81 -7.112) (xy 5.08 -7.112)) (stroke (width 0.18) (type solid)) (fill (type none)))
+		)
+		(symbol "SFH350_1_2"
+			(rectangle (start 0 0) (end 10.16 -10.16) (stroke (width 0.254) (type solid)) (fill (type background)))
+			(polyline (pts (xy 0 -2.54) (xy 2.54 -2.54) (xy 2.54 -1.27) (xy 6.35 -1.27) (xy 6.35 -3.81)) (stroke (width 0.18) (type solid)) (fill (type none)))
+			(polyline (pts (xy 6.35 -3.81) (xy 6.35 -6.35)) (stroke (width 0.38) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -5.08) (xy 3.302 -5.08) (xy 3.302 -2.54) (xy 3.81 -2.54) (xy 6.35 -4.572)) (stroke (width 0.18) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -7.62) (xy 3.81 -7.62) (xy 6.35 -5.588)) (stroke (width 0.18) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.69989 -6.72279) (xy 4.83 -6.804) (xy 5.10018 -5.97316)) (stroke (width 0.18) (type solid)) (fill (type none)))
+			(polyline (pts (xy 9.525 -4.445) (xy 7.493 -4.445)) (stroke (width 0.18) (type solid)) (fill (type none)))
+			(polyline (pts (xy 8.573 -4.065) (xy 7.493 -4.445) (xy 8.573 -4.825) (xy 8.573 -4.065)) (stroke (width 0) (type solid)) (fill (type outline)))
+			(polyline (pts (xy 9.525 -5.715) (xy 7.493 -5.715)) (stroke (width 0.18) (type solid)) (fill (type none)))
+			(polyline (pts (xy 8.573 -5.335) (xy 7.493 -5.715) (xy 8.573 -6.095) (xy 8.573 -5.335)) (stroke (width 0) (type solid)) (fill (type outline)))
 		)
 		(embedded_fonts no)
 	)

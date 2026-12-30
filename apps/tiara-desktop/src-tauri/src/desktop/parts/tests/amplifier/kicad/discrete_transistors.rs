@@ -14,6 +14,8 @@ mod powerpak;
 mod silicon_carbide;
 mod silicon_carbide_pads;
 mod small_pmos;
+mod small_switch_ratings;
+mod small_switches;
 mod so8;
 mod special;
 mod vishay;
@@ -107,7 +109,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 511)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 527)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -202,6 +204,7 @@ fn check(component: &Component, name: &str) {
         _ if jfet_packages::contains(name) => return jfet_packages::check(component, name),
         _ if small_pmos::contains(name) => return small_pmos::check(component, name),
         _ if power_mosfets::contains(name) => return power_mosfets::check(component, name),
+        _ if small_switches::contains(name) => return small_switches::check(component, name),
         _ if jfet::contains(name) => return jfet::check(component, name),
         _ if silicon_carbide::contains(name) => return silicon_carbide::check(component, name),
         _ if vishay::contains(name) => return vishay::check(component, name),
@@ -344,18 +347,39 @@ fn check_bipolar(component: &Component, name: &str, polarity: i32) {
     );
 }
 
+fn standard_lines(component: &Component) -> Vec<&[Point]> {
+    component
+        .artwork
+        .graphics
+        .iter()
+        .filter_map(|graphic| match &graphic.geometry {
+            Geometry::Polyline { points } if graphic.style == 1 => Some(points.as_slice()),
+            _ => None,
+        })
+        .collect()
+}
+
+// The tip and direction of each closed triangle that starts at its tip.
+fn standard_triangles(component: &Component) -> Vec<(Point, Point)> {
+    standard_lines(component)
+        .iter()
+        .filter_map(|line| match **line {
+            [tip, a, b, end] if tip == end => Some((
+                tip,
+                [0, 1].map(|axis| (2 * tip[axis] - a[axis] - b[axis]).signum()),
+            )),
+            _ => None,
+        })
+        .collect()
+}
+
 // The substrate arrow and body diode are the only closed triangles.
 fn check_standard_polarity(component: &Component, name: &str, polarity: i32) {
-    let mut actual = Vec::new();
-    for graphic in &component.artwork.graphics {
-        if graphic.style == 1
-            && let Geometry::Polyline { points } = &graphic.geometry
-            && let [tip, a, b, end] = points.as_slice()
-            && tip == end
-        {
-            actual.push([0, 1].map(|axis| (2 * tip[axis] - a[axis] - b[axis]).signum()));
-        }
-    }
+    check_standard_directions(&standard_triangles(component), name, polarity);
+}
+
+fn check_standard_directions(triangles: &[(Point, Point)], name: &str, polarity: i32) {
+    let mut actual: Vec<_> = triangles.iter().map(|(_, direction)| *direction).collect();
     actual.sort_unstable();
     let mut expected = [[-polarity, 0], [0, polarity]];
     expected.sort_unstable();
@@ -370,9 +394,15 @@ fn check_three_pin_mosfet(component: &Component, name: &str, roles: &str, polari
     );
     check_pads(component, name, roles);
     jfet::check_terminals(component, name);
-    check_standard_polarity(component, name, polarity);
+    if small_switches::clamped(name) {
+        small_switches::check_standard_clamp(component, name);
+    } else {
+        check_standard_polarity(component, name, polarity);
+    }
     check_mosfet(component, name, 1, polarity);
-    if gate_clamped(name) {
+    if small_switches::clamped(name) || small_switches::single_protection(name) {
+        small_switches::check_protection(component, name);
+    } else if gate_clamped(name) {
         vishay::check_gate_clamp(component, name);
         directfet::check_rails(component, name, 1);
     } else {
@@ -380,8 +410,14 @@ fn check_three_pin_mosfet(component: &Component, name: &str, roles: &str, polari
     }
 }
 
+// Two opposed diodes between gate and source.
 fn gate_clamped(name: &str) -> bool {
-    vishay::clamped(name) || power_mosfets::clamped(name)
+    vishay::clamped(name) || power_mosfets::clamped(name) || small_switches::clamped(name)
+}
+
+// Any diode drawn to the left of the transistor.
+fn gate_protected(name: &str) -> bool {
+    gate_clamped(name) || small_switches::single_protection(name)
 }
 
 fn check_mosfet(component: &Component, name: &str, unit: u16, polarity: i32) {
@@ -392,12 +428,17 @@ fn check_mosfet(component: &Component, name: &str, unit: u16, polarity: i32) {
     assert_eq!(direction, [-polarity, 0], "{name} substrate arrow");
 
     check_gate_and_source(component, name, unit, &lines);
-    check_enhancement_channel(&lines, tip[0], name);
+    if small_switches::depletion(name) {
+        small_switches::check_depletion_channel(&lines, tip[0], name);
+    } else {
+        check_enhancement_channel(&lines, tip[0], name);
+    }
     if is_avalanche(name)
         || directfet::contains(name)
         || vishay::contains(name)
         || small_pmos::contains(name)
         || power_mosfets::contains(name)
+        || small_switches::contains(name)
     {
         avalanche::check_arrow_clearance(&lines, tip, name);
     }
@@ -409,7 +450,7 @@ fn check_mosfet(component: &Component, name: &str, unit: u16, polarity: i32) {
             [start, corner, apex, end]
                 if start == end
                     && start[1] == corner[1]
-                    && (!gate_clamped(name) || apex[0] > tip[0]) =>
+                    && (!gate_protected(name) || apex[0] > tip[0]) =>
             {
                 Some((*apex, (apex[1] - start[1]).signum()))
             }
@@ -478,22 +519,26 @@ fn check_gate_and_source(component: &Component, name: &str, unit: u16, lines: &[
         let p = unit_pin(component, name, role, unit);
         [p.position_nm[0] + p.length_nm, p.position_nm[1]]
     };
-    assert!(
-        lines.iter().any(|line| if lfpak33::contains(name) || is_powerpak(name) || directfet::contains(name) || vishay::contains(name) || silicon_carbide::three_lead(name) || gate_clamped(name) {
-            // Leave room below the gate for the ESD clamp return.
-            let gate_y = if gate_clamped(name) { -2_032_000 } else { inner };
-            lfpak33::valid_gate(line, start("G"), gate_y)
-        } else {
-            matches!(**line, [lead, _, bend, gate]
-                if lead == start("G") && bend[1] == inner &&
-                    if is_avalanche(name) {
-                        gate[0] == bend[0] && gate[1].signum() == -inner.signum() && (1_460_000..inner.abs()).contains(&gate[1].abs())
-                    } else {
-                        gate == [0, inner] && bend[0] < gate[0]
-                    })
-        }),
-        "{name} gate enters at the source end"
-    );
+    if small_switches::single_protection(name) {
+        small_switches::check_series_gate(lines, name, start("G"));
+    } else {
+        assert!(
+            lines.iter().any(|line| if lfpak33::contains(name) || is_powerpak(name) || directfet::contains(name) || vishay::contains(name) || silicon_carbide::three_lead(name) || gate_clamped(name) {
+                // Leave room below the gate for the ESD clamp return.
+                let gate_y = if gate_clamped(name) { -2_032_000 } else { inner };
+                lfpak33::valid_gate(line, start("G"), gate_y)
+            } else {
+                matches!(**line, [lead, _, bend, gate]
+                    if lead == start("G") && bend[1] == inner &&
+                        if is_avalanche(name) {
+                            gate[0] == bend[0] && gate[1].signum() == -inner.signum() && (1_460_000..inner.abs()).contains(&gate[1].abs())
+                        } else {
+                            gate == [0, inner] && bend[0] < gate[0]
+                        })
+            }),
+            "{name} gate enters at the source end"
+        );
+    }
     assert!(
         lines
             .iter()

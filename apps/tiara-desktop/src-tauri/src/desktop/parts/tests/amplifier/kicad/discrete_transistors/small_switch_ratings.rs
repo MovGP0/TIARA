@@ -1,0 +1,227 @@
+use super::super::{Asset, Path, files};
+use super::Component;
+use std::collections::BTreeSet;
+
+// Package name in the metadata, footprint and footprint filter.
+type Package = (&'static str, &'static str, &'static str);
+
+const TO_92: Package = ("TO-92", "Package_TO_SOT_THT:TO-92_Inline", "TO?92*");
+const TO_92_WIDE: Package = ("TO-92", "Package_TO_SOT_THT:TO-92_Inline_Wide", "TO?92*");
+const SOT_23: Package = ("SOT-23", "Package_TO_SOT_SMD:SOT-23", "SOT?23*");
+const SOT_223: Package = (
+    "SOT-223",
+    "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+    "SOT?223*",
+);
+const SOT_323: Package = ("SOT-323", "Package_TO_SOT_SMD:SOT-323_SC-70", "SOT?323*");
+const SOT_523: Package = ("SOT-523", "Package_TO_SOT_SMD:SOT-523", "SOT?523*");
+const YJM_3: Package = (
+    "YJM-3",
+    "Package_DFN_QFN:Texas_PicoStar_DFN-3_0.69x0.60mm",
+    "*PicoStar*DFN?3*",
+);
+
+// Conditions of the continuous drain current.
+const TA25: &str = "Ta=25°C";
+const DISSIPATION: &str = "package dissipation limits apply";
+
+// Name, datasheet, package, VDS, ID with its condition, then maximum RDS(on)
+// with the gate voltage and drain current of that test.
+type Part = (
+    &'static str,
+    &'static str,
+    Package,
+    &'static str,
+    (&'static str, &'static str),
+    (&'static str, &'static str, &'static str),
+);
+
+#[rustfmt::skip]
+const MAKERS: &[(&str, &[Part])] = &[
+    ("Vishay Siliconix", &[
+        ("2N7000", "https://www.vishay.com/docs/70226/70226.pdf",
+            TO_92, "60V", ("0.2A", TA25), ("5Ohm", "10V", "0.5A")),
+        ("BS250", "https://datasheet.octopart.com/BS250-Vishay-datasheet-88570.pdf",
+            TO_92, "-45V", ("-0.18A", TA25), ("14Ohm", "-10V", "-0.2A")),
+    ]),
+    ("onsemi", &[
+        ("BS107", "https://www.onsemi.com/pdf/datasheet/bs107-d.pdf",
+            TO_92, "200V", ("0.25A", DISSIPATION), ("14Ohm", "10V", "0.2A")),
+        ("BS108", "https://www.onsemi.com/download/data-sheet/pdf/bs108-d.pdf",
+            TO_92_WIDE, "200V", ("0.25A", DISSIPATION), ("8Ohm", "2.8V", "0.1A")),
+        ("BS170", "https://www.onsemi.com/download/data-sheet/pdf/bs170-d.pdf",
+            TO_92, "60V", ("0.5A", DISSIPATION), ("5Ohm", "10V", "0.2A")),
+        ("NDT3055L", "https://www.onsemi.com/pdf/datasheet/ndt3055l-d.pdf",
+            SOT_223, "60V", ("4A", "Ta=25°C, 1in² 2oz Cu"), ("100mOhm", "10V", "4A")),
+    ]),
+    ("Infineon", &[
+        ("BSP89", "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsp89-ds-en.pdf",
+            SOT_223, "240V", ("0.35A", TA25), ("6Ohm", "10V", "0.35A")),
+        ("BSP129", "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsp129-ds-en.pdf",
+            SOT_223, "240V", ("0.35A", TA25), ("6Ohm", "10V", "0.35A")),
+        ("BSS214NW", "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bss214nw-ds-en.pdf",
+            SOT_323, "20V", ("1.5A", TA25), ("140mOhm", "4.5V", "1.5A")),
+    ]),
+    ("NXP", &[
+        ("BUK7880-55A", "https://assets.nexperia.com/documents/data-sheet/BUK7880-55A.pdf",
+            SOT_223, "55V", ("7A", "Tsp=25°C, VGS=10V"), ("80mOhm", "10V", "10A")),
+    ]),
+    ("Philips", &[
+        ("BUK9832-55A", "https://assets.nexperia.com/documents/data-sheet/BUK9832-55A.pdf",
+            SOT_223, "55V", ("12A", "Tsp=25°C, VGS=5V"), ("32mOhm", "5V", "8A")),
+    ]),
+    ("Diodes", &[
+        ("ZXMP4A16G", "https://www.diodes.com/assets/Datasheets/ZXMP4A16G.pdf",
+            SOT_223, "-40V", ("-4.6A", "Ta=25°C, 25x25mm board, high coverage 1oz Cu"), ("60mOhm", "-10V", "-3.8A")),
+        ("DMG1012T", "https://www.diodes.com/assets/Datasheets/DMG1012T.pdf",
+            SOT_523, "20V", ("0.63A", "Ta=25°C, min pads"), ("400mOhm", "4.5V", "0.6A")),
+        ("DMN60H080DS", "https://www.diodes.com/assets/Datasheets/DMN60H080DS.pdf",
+            SOT_23, "600V", ("0.08A", "Ta=25°C, VGS=10V, 1in² board, high coverage 2oz Cu"), ("100Ohm", "10V", "0.06A")),
+    ]),
+    ("Texas Instruments", &[
+        ("CSD13380F3", "https://www.ti.com/lit/ds/symlink/csd13380f3.pdf",
+            YJM_3, "12V", ("3.6A", "Ta=25°C, 1in² 2oz Cu, 2.1A on min Cu"), ("76mOhm", "4.5V", "0.4A")),
+        ("CSD25480F3", "https://www.ti.com/lit/ds/symlink/csd25480f3.pdf",
+            YJM_3, "-20V", ("-1.7A", "Ta=25°C, min copper"), ("159mOhm", "-4.5V", "-0.4A")),
+    ]),
+];
+
+use super::small_switches::{avalanche, clamped, contains, depletion, polarity, single_protection};
+
+// Gate drive grade and technology.
+fn grade(name: &str) -> &'static str {
+    match name {
+        "BUK9832-55A" => "Logic-Level Nexperia TrenchMOS",
+        "BUK7880-55A" => "Nexperia TrenchMOS",
+        "BS250" => "TO-92-18RM",
+        "BS108" | "NDT3055L" | "BSP89" | "BSS214NW" => "Logic-Level",
+        "CSD13380F3" | "CSD25480F3" => "FemtoFET PicoStar single",
+        _ => "",
+    }
+}
+
+fn check_description(component: &Component, part: &Part) {
+    let &(name, _, (case, ..), voltage, (current, condition), (resistance, gate, load)) = part;
+    let negative = polarity(name) < 0;
+    for value in [voltage, current, gate, load] {
+        assert_eq!(value.starts_with('-'), negative, "{name} sign of {value}");
+    }
+
+    let description = component.field("Description");
+    let channel = if negative { "P" } else { "N" };
+    let mode = if depletion(name) {
+        "depletion-mode "
+    } else {
+        ""
+    };
+    assert!(
+        description.starts_with(&format!("{channel}-Channel {mode}MOSFET, {voltage} VDS, ")),
+        "{name} polarity, mode and voltage: {description}"
+    );
+    for rating in [
+        format!(", {current} ID ({condition}), "),
+        format!(", {resistance} max RDS(on) at VGS={gate} and ID={load}, "),
+    ] {
+        assert!(
+            description.contains(&rating),
+            "{name} needs {rating:?}: {description}"
+        );
+    }
+    let single = single_protection(name);
+    for (fact, expected) in [
+        (", gate ESD protection, ", clamped(name)),
+        (
+            ", gate protection diode and 16Ohm typ gate resistor, ",
+            single,
+        ),
+    ] {
+        assert_eq!(description.contains(fact), expected, "{name} {fact:?}");
+    }
+    let suffix = match name {
+        "BSP129" => "SOT-223, BSP129H6327XTSA1 active, BSP129H6906XTSA1 discontinued",
+        "BS108" => "BS108ZL1G formed leads, TO-92",
+        "BS250" => "Siliconix 70209, TO-92-18RM",
+        "CSD13380F3" => {
+            "0.91nC typ Qg at VGS=4.5V, VDS=6V and ID=0.4A, PicoStar 0.69x0.60mm nominal, YJM-3"
+        }
+        "CSD25480F3" => {
+            "0.70nC typ Qg at VGS=-4.5V, VDS=-10V and ID=-0.4A, PicoStar 0.69x0.60mm nominal, YJM-3"
+        }
+        _ => case,
+    };
+    assert!(
+        description.ends_with(&format!(", {suffix}")),
+        "{name} package: {description}"
+    );
+}
+
+// The sets must be equal, so a stray polarity, grade, protection or lifecycle
+// keyword fails as well as a missing one.
+fn check_keywords(component: &Component, name: &str, maker: &str, case: &str) {
+    let channel = if polarity(name) < 0 {
+        "P-Channel PMOS"
+    } else {
+        "N-Channel NMOS"
+    };
+    let mode = if depletion(name) {
+        "depletion normally-on"
+    } else {
+        "enhancement"
+    };
+    let rated = if avalanche(name) { "avalanche" } else { "" };
+    let gate = if clamped(name) || single_protection(name) {
+        "ESD"
+    } else {
+        ""
+    };
+    let required = [
+        maker,
+        channel,
+        "MOSFET",
+        case,
+        mode,
+        rated,
+        gate,
+        grade(name),
+    ]
+    .join(" ");
+    let required: BTreeSet<&str> = required.split_whitespace().collect();
+    let actual: BTreeSet<&str> = component.field("ki_keywords").split_whitespace().collect();
+    assert_eq!(actual, required, "{name} keywords");
+}
+
+#[test]
+fn small_switches_keep_package_ratings_and_protection() -> Result<(), String> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad/Transistor_FET.kicad_sym");
+    let items = files::load(&path, None)?;
+    let mut names = BTreeSet::new();
+    for &(maker, parts) in MAKERS {
+        for part in parts {
+            let &(name, sheet, (case, footprint, filter), ..) = part;
+            assert!(names.insert(name), "{name} listed twice");
+            let component = items
+                .iter()
+                .find_map(|item| match &item.asset {
+                    Asset::Symbol(symbol) if item.name == name => Some(symbol),
+                    _ => None,
+                })
+                .ok_or_else(|| format!("{name} is missing"))?;
+            for (field, expected) in [
+                ("Value", name),
+                ("Footprint", footprint),
+                ("ki_fp_filters", filter),
+                ("Datasheet", sheet),
+            ] {
+                assert_eq!(component.field(field), expected, "{name} {field}");
+            }
+            assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
+            check_description(component, part);
+            check_keywords(component, name, maker, case);
+        }
+    }
+    assert_eq!(names.len(), 16);
+    let listed = items.iter().filter(|item| contains(&item.name)).count();
+    assert_eq!(listed, names.len(), "each part appears once in the library");
+    Ok(())
+}

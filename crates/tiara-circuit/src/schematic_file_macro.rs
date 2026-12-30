@@ -235,16 +235,15 @@ fn matching_ports(drawing: &SymbolDrawing, body: &Document) -> Result<Vec<Id>, &
     for part in body.parts() {
         match body.native_component_class(part.id) {
             Some(FLAGGED_MACRO_PIN_TAG) => return Err("Flagged Macro Pin is unsupported."),
-            Some(MACRO_PIN_TAG) => {
-                if part.hidden
-                    || part.pins.len() != 1
-                    || !part.has_verified_grid_origin()
-                    || by_name.insert(part.label.as_str(), part.id).is_some()
-                {
-                    return Err("Invalid or duplicate Macro Pin.");
-                }
-            }
-            _ => {}
+            Some(MACRO_PIN_TAG) => {}
+            _ => continue,
+        }
+        if part.hidden
+            || part.pins.len() != 1
+            || !part.has_verified_grid_origin()
+            || by_name.insert(part.label.as_str(), part.id).is_some()
+        {
+            return Err("Invalid or duplicate Macro Pin.");
         }
     }
     let ids = drawing

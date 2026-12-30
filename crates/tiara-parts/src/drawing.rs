@@ -110,6 +110,7 @@ pub type PackageBonds = Vec<Vec<(u16, String)>>;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Package {
     pub instance: u32,
+    /// Empty for a physical package with electrically independent units.
     pub bonds: PackageBonds,
 }
 
@@ -220,6 +221,18 @@ impl Drawing {
         let Some(package) = &self.package else {
             return true;
         };
+        if package.bonds.is_empty() {
+            // These units share only a physical enclosure. A terminal common
+            // to several units needs an explicit connection definition.
+            return self.power.is_none()
+                && unit != 0
+                && !self.pins.is_empty()
+                && self
+                    .pins
+                    .iter()
+                    .chain(&self.supplies)
+                    .all(|p| p.unit == unit);
+        }
         let mut used = BTreeSet::new();
         let shared_pads: BTreeSet<_> = package
             .bonds

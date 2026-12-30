@@ -4,10 +4,11 @@ import { Icon } from "./Icon";
 import { ToolPanel, type ToolDock } from "./docking/ToolWindows";
 import { allComponents, libraryGroup, Pages, SavedPreview, SavedRows, useSymbolGroups, type ImportedProps } from "./parts/ImportedSymbols";
 import { libraryLabel, type SymbolSelection } from "./parts/symbolSelection";
+import { PartMetadata } from "./parts/PartMetadata";
 import { SymbolBody, SymbolPreview } from "./Symbol";
 import mainReference from "./reference/runtime-ui.json" with { type: "json" };
 import { palette } from "./types";
-import { draftPlacementReason, paletteViewBox, railPalette, railSuggestions } from "./draftSymbols";
+import { draftPlacementReason, draftSymbols, paletteViewBox, railPalette, railSuggestions } from "./draftSymbols";
 import type { CataloguePage, ComponentEntry, ComponentGroup, Kind, LibrarySnapshot, ModelEntry, ModelPreview, Tool } from "./types";
 
 const icons = import.meta.glob("../../../glyph/components/*.svg", { eager: true, query: "?url&no-inline", import: "default" }) as Record<string, string>;
@@ -71,6 +72,27 @@ function description(kind: Kind)
   if (kind === "Speaker") { return "8 Ω · Audio off"; }
   const item = palette.find(part => part.kind === kind);
   return item?.measurement || item?.value || (kind === "D" ? "Model required" : "Reference node");
+}
+
+function BuiltInDetails({ kind, name }: { kind: Kind; name: string })
+{
+  const definition = draftSymbols[kind];
+  const item = palette.find(part => part.kind === kind);
+  const pins = definition?.pins.map(({ name, x, y }) => ({ name, offset: { x, y } })) ?? [];
+  const value = item?.value ?? "";
+  const rows: [string, string][] = [["Library", "Built-in"], ["Name", name]];
+  if (value) { rows.push([definition?.rail ? "Net label" : "Value", value]); }
+  if (item?.measurement) { rows.push(["Measurement", item.measurement]); }
+  if (pins.length) { rows.push(["Pins", pins.map(pin => pin.name).join(", ")]); }
+  rows.push(["Footprint", definition?.rail || item?.measurement ? "Schematic only" : "Unassigned"]);
+  return <section className="model-details" aria-label="Component details">
+    <strong>{name}</strong>
+    {definition && <div className="model-symbol-preview" aria-label="Component symbol preview">
+      <SymbolPreview native={false} part={{ id: 0, kind, pins, value, label: "", hidden: false, locked: false,
+        at: { x: 0, y: 0 }, rotation: "None", mirrored: false }} />
+    </div>}
+    <PartMetadata rows={rows} />
+  </section>;
 }
 
 type BrowserProps = {
@@ -193,7 +215,7 @@ function Inventory({ editable, tool, onChoose, onChooseModel, onChooseComponent,
       const rail = railPalette.find(entry => entry.kind === item.kind);
       const aliases = item.kind === "PowerRail" ? railSuggestions.Power : item.kind === "GND" ? railSuggestions.Ground : [];
       const search = [item.name, item.semanticId ?? item.id, item.kind, item.kind && description(item.kind),
-        rail?.group, ...aliases, origin].join(" ").toLowerCase();
+        rail?.group, ...aliases, origin, ...(item.variants ?? []).map(variant => variant.name)].join(" ").toLowerCase();
       return terms.every(term => search.includes(term));
     }).map(item => ({ item, origin, icon: icons[`../../../glyph/components/${item.semanticId ?? item.id}.svg`] }));
   });
@@ -274,6 +296,7 @@ function Inventory({ editable, tool, onChoose, onChooseModel, onChooseComponent,
       builtIn={entries.length} onPage={next => { clearChoice(); saved.reset(next); }} />}
     {saved.selected && <SavedPreview key={saved.selected.id} id={saved.selected.id} library={saved.target}
       {...imported} onManage={manage} onCancel={() => onChoose("select")} />}
+    {component?.kind && <BuiltInDetails kind={component.kind} name={component.name} />}
     {component && !component.kind && !component.category && <section className="model-details" aria-label="Component details"><strong>{component.name}</strong>
       {family && <label className="library-filter">Variant<select aria-label="Component variant" value={component.id} onChange={(event) =>
       {
@@ -285,9 +308,15 @@ function Inventory({ editable, tool, onChoose, onChooseModel, onChooseComponent,
       {componentError && <p role="alert">{componentError}</p>}
       {nativeDocument && !nativePlacement && <p>Registry component placement into native TSC is not supported yet.</p>}
       <button disabled={!editable || (nativeDocument && !nativePlacement) || componentBusy || !componentPreview || !component.key} onClick={() => { if (component.key) { onChooseComponent(component.key, component.name); } }}>Place component</button>
+      {componentPreview && <PartMetadata rows={[
+        ["Library", componentPreview.part.registry?.library || "Component registry"],
+        ["Name", family?.name ?? component.name],
+        ["Variant", family ? component.name : ""],
+        ["Value", componentPreview.part.value],
+        ["Pins", componentPreview.part.pins.map(pin => pin.name).join(", ")],
+      ]} />}
     </section>}
     {model && <section className="model-details" aria-label="Model details"><strong>{model.name}</strong>
-      <dl><dt>Maker</dt><dd>{model.maker}</dd><dt>Category</dt><dd>{model.category}</dd><dt>Type</dt><dd>{model.kind}</dd><dt>Pins</dt><dd>{model.pins.join(", ") || "Not specified"}</dd></dl>
       {previewBusy && <p role="status">Loading symbol…</p>}
       {preview && <div className="model-symbol-preview" aria-label="Model symbol preview" data-model-id={previewResult?.id}><SymbolPreview part={preview.part} symbol={preview.symbol} native={false} /></div>}
       {preview?.symbol.notices.map((notice) => <p key={notice}>{notice}</p>)}
@@ -295,6 +324,8 @@ function Inventory({ editable, tool, onChoose, onChooseModel, onChooseComponent,
       {previewError && <p role="alert">{previewError}</p>}
       {nativeDocument && <p>Catalogue model placement into native TSC is not supported yet.</p>}
       <button disabled={!editable || nativeDocument || previewBusy || !preview} onClick={() => onChooseModel(model.id, model.name)}>Place model</button>
+      <PartMetadata rows={[["Library", preview?.part.catalogue?.catalogue || "Model catalogue"], ["Name", model.name],
+        ["Manufacturer", model.maker], ["Category", model.category], ["Type", model.kind], ["Pins", model.pins.join(", ") || "Not specified"]]} />
     </section>}
     {error && <p className="library-message" role="alert">{error}</p>}
     {!local && !all && !models && <div className="library-foot"><span className="status-dot" /> {group.imported ? "Imported registration" : hasRegistry ? "Installed component library" : "TIARA basic symbols"}

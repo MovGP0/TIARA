@@ -8,10 +8,12 @@ mod native;
 pub(super) mod pcb_component;
 pub(super) mod pcb_footprints;
 mod persistence;
+mod placement_footprint;
 mod reference;
 pub(super) mod resources;
 mod simulation;
 mod store;
+pub use placement_footprint::PlacementFootprint;
 use serde::Serialize;
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -194,6 +196,8 @@ pub struct Page {
 }
 #[derive(Serialize)]
 pub struct Detail {
+    #[serde(rename = "disjointUnits")]
+    disjoint_units: BTreeSet<u16>,
     #[serde(rename = "iecReference", skip_serializing_if = "Option::is_none")]
     iec_reference: Option<&'static str>,
     #[serde(rename = "editableFootprint")]
@@ -513,6 +517,10 @@ impl Catalogue {
             }
         };
         Detail {
+            disjoint_units: match &item.asset {
+                Asset::Symbol(component) => placement_footprint::disjoint_units(component),
+                _ => BTreeSet::new(),
+            },
             iec_reference: match &item.asset {
                 Asset::Symbol(component) => reference::iec_prefix(component),
                 _ => None,
@@ -901,6 +909,13 @@ pub(super) fn embedded_placement(
     configured_placement(&item, unit, style, &[])
 }
 
+// A hidden unused pad has no projected contact. Never infer this from its name.
+fn projects_pin(pin: &tiara_parts::Terminal) -> bool {
+    !(pin.hidden
+        && (pin.electrical == "no_connect"
+            || (pin.electrical == "free" && pin.functions.is_empty())))
+}
+
 fn configured_placement(
     item: &Item,
     unit: u16,
@@ -931,13 +946,7 @@ fn configured_placement(
         .pins
         .iter()
         .filter(|pin| selected(pin.unit, pin.style))
-        // Hidden free pads have no schematic endpoint but remain available
-        // for copper in the package map. A name like NC alone is insufficient.
-        .filter(|pin| {
-            !(pin.hidden
-                && (pin.electrical == "no_connect"
-                    || (pin.electrical == "free" && pin.functions.is_empty())))
-        })
+        .filter(|pin| projects_pin(pin))
         .cloned()
         .partition(|p| component.power.is_some() || !(p.hidden && p.electrical == "power_in"));
     if component.power.is_some()
@@ -959,15 +968,16 @@ fn configured_placement(
         style_name,
         grid_nm,
         bonds: placement_bonds(&component.bonds, &pins),
-        package: component
+        package: (component
             .package_bonds
             .iter()
             .flatten()
             .any(|(owner, _)| *owner == unit)
-            .then(|| tiara_parts::drawing::Package {
-                instance: 0,
-                bonds: component.package_bonds.clone(),
-            }),
+            || placement_footprint::disjoint_units(component).contains(&unit))
+        .then(|| tiara_parts::drawing::Package {
+            instance: 0,
+            bonds: component.package_bonds.clone(),
+        }),
         pins: terminals,
         supplies,
         power: component.power,
@@ -1039,17 +1049,20 @@ pub async fn place_library_part(
     style: Option<u16>,
     functions: Option<Vec<(String, u16)>>,
     package: Option<PackageTarget>,
+    footprint: Option<PlacementFootprint>,
     model: Option<Selection>,
     at: tiara_circuit::schematic_document::Point,
 ) -> Result<super::Snapshot, String> {
     let owner = super::with_editor(&state, |editor| Ok(editor.interactive_owner()))?;
+    let explicit_footprint = footprint.is_some();
     let mut entry = store
         .blocking(move |catalogue| {
-            configured_placement(
-                &catalogue.item(id)?,
+            catalogue.placement(
+                id,
                 unit,
                 style.unwrap_or(1),
                 functions.as_deref().unwrap_or_default(),
+                footprint.as_ref(),
             )
         })
         .await?;
@@ -1068,6 +1081,7 @@ pub async fn place_library_part(
                 return Err("The selected package belongs to another sheet.".into());
             }
             select_package(&mut entry, target.instance)?;
+            editor.inherit_footprint(&mut entry, target.instance, explicit_footprint)?;
         }
         editor.place_model(&entry, at)
     })

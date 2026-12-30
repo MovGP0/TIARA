@@ -20,6 +20,14 @@ export function packages(parts: Part[], library: string | undefined, name: strin
 
 export function PackagePads({ bonds, instance }: { bonds: PackageBonds; instance?: number })
 {
+  if (!bonds.length)
+  {
+    return <div className="pad-bonds" role="group" aria-label="Package connections">
+      {instance && <strong>Package #{instance}</strong>}
+      <strong>Separate pads in one package</strong>
+      <small>These units share a footprint. Their pads stay electrically separate.</small>
+    </div>;
+  }
   return <div className="pad-bonds" role="group" aria-label="Package connections">
     <strong>{instance ? `Package #${instance}` : "Shared package pads"}</strong>
     <ul>{bonds.map(group => <li key={group[0][1]}>{group.map(([u, n]) => `Unit ${u} pad ${n}`).join(" ↔ ")}</li>)}</ul>

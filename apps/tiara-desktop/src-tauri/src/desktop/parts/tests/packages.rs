@@ -57,6 +57,45 @@ fn saved(e: &mut Editor, path: &Path) -> Result<Document, String> {
 }
 
 #[test]
+fn package_units_inherit_the_first_footprint_without_mutating_the_library() -> Result<(), String> {
+    use tiara_circuit::device_catalogue::Symbol;
+    let mut editor = Editor::default();
+    let mut first = unit(1, 1, None)?;
+    let Symbol::Library { fields, .. } = &mut first.symbol else {
+        return Err("library".into());
+    };
+    fields.retain(|(k, _)| !k.eq_ignore_ascii_case("Footprint"));
+    fields.push(("Footprint".into(), "Example:Variant".into()));
+    let state = editor.place_model(&first, Point::new(30, 40))?;
+    let instance = package(&state.parts[0])?;
+    let mut second = unit(2, 2, Some(instance))?;
+    assert!(
+        editor
+            .inherit_footprint(&mut second, instance, true)
+            .is_err()
+    );
+    editor.inherit_footprint(&mut second, instance, false)?;
+    let state = editor.place_model(&second, Point::new(80, 40))?;
+    for part in &state.parts {
+        let Some(Symbol::Library { fields, .. }) = part.catalogue.as_ref().map(|c| &c.symbol)
+        else {
+            return Err("library".into());
+        };
+        assert!(
+            fields
+                .iter()
+                .any(|(k, v)| k == "Footprint" && v == "Example:Variant")
+        );
+    }
+    let fresh = unit(2, 2, None)?;
+    let Symbol::Library { fields, .. } = fresh.symbol else {
+        return Err("library".into());
+    };
+    assert!(!fields.iter().any(|(_, v)| v == "Example:Variant"));
+    Ok(())
+}
+
+#[test]
 fn package_bonds_follow_only_selected_units_and_survive_paste() -> Result<(), String> {
     let f = Fixture::new()?;
     let path = f.0.join("package.tsm");

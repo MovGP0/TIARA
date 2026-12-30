@@ -65,6 +65,26 @@ test("each supported component button sends its own type to placement", async ({
   expect(await placedKinds(page)).toEqual(palette.map((item) => item.kind));
 });
 
+test("built-in details follow selection and preserve single-click placement", async ({ page }) =>
+{
+  await componentPlacement(page);
+  const panel = page.getByLabel("Component library panel");
+  const fields = panel.getByRole("table", { name: "Component metadata" });
+  await panel.locator('[data-component-id="basic-R"]').press("Enter");
+  await expect(fields).toContainText("Resistor");
+  await expect(fields).toContainText("1k");
+  await expect(panel.getByLabel("Component symbol preview").locator("svg")).toBeVisible();
+  await page.locator(".schematic").click({ position: { x: 240, y: 160 } });
+  await expect.poll(() => placedKinds(page)).toEqual(["R"]);
+  await panel.getByLabel("Component group").selectOption({ label: "Ground" });
+  await panel.locator('[data-component-id="basic-GND"]').press("Enter");
+  await expect(fields).toContainText("Schematic only");
+  await expect(fields).toContainText("GND");
+  await expect(fields).not.toContainText("Resistor");
+  await panel.getByLabel("Find components").fill("chassis");
+  await expect(fields).toHaveCount(0);
+});
+
 test("choosing an unavailable component cancels the previous capacitor placement", async ({ page }) =>
 {
   await componentPlacement(page);

@@ -1,7 +1,7 @@
 import { schematicPins } from "./LibraryDrawing";
 import { implicitPins, validSupply } from "./PowerPins";
 import { pinStacks } from "./pinStacks";
-import type { SavedLibrary, SymbolPart } from "./types";
+import type { Detail, PackageBonds, SavedLibrary, SymbolPart } from "./types";
 
 export function readOnlyFormat(library?: SavedLibrary)
 {
@@ -21,7 +21,19 @@ export function libraryLabel(library: SavedLibrary)
   return format ? `${library.name} (${format})` : library.name;
 }
 
-export type SymbolSelection = { id: number; unit: number; style: number };
+// An omitted choice keeps the library field, even when its link cannot be resolved.
+export type FootprintChoice = { kind: "unassigned" } | { kind: "selected"; id: number; library: string; name: string };
+export type SymbolSelection = { id: number; unit: number; style: number; footprint?: FootprintChoice };
+
+// An empty list groups units physically without connecting any of their pads.
+// Only offer it for units validated by the library service.
+export function packageBonds(detail: Detail | undefined, unit: number): PackageBonds | undefined
+{
+  if (detail?.asset.kind !== "symbol") { return undefined; }
+  const bonds = detail.asset.data.package_bonds;
+  if (bonds?.length) { return bonds.some(group => group.some(([owner]) => owner === unit)) ? bonds : undefined; }
+  return detail.disjointUnits?.includes(unit) ? [] : undefined;
+}
 
 // Unit zero is shared artwork or pins. It only represents unit one on its
 // own when there are no numbered units.

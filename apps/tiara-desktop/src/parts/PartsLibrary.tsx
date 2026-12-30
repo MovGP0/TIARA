@@ -3,7 +3,8 @@ import { partsLibrary } from "../bridge";
 import { Dialog } from "../shared/Dialog";
 import { SourceCode } from "../shared/SourceCode";
 import { sourceLanguage } from "../shared/syntax";
-import { libraryLabel, readOnlyFormat, symbolPlacement, symbolUnits, unitStyles, type SymbolSelection } from "./symbolSelection";
+import { libraryLabel, packageBonds, readOnlyFormat, symbolPlacement, symbolUnits, unitStyles,
+  type FootprintChoice, type SymbolSelection } from "./symbolSelection";
 import { schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
 import type { Detail, Page, Pad, LocalModel, LibraryChange, SavedLibrary, Row } from "./types";
 import { LibraryEditor } from "./LibraryEditor";
@@ -146,7 +147,8 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
   initial?: SymbolSelection;
   library?: SavedLibrary;
   onChanged?: (change?: LibraryChange) => void;
-  draft: boolean; onClose: () => void; onPlace: (id: number, unit: number, style: number, name: string, functions: Assignments, instance?: number, model?: LocalModel) => void;
+  draft: boolean; onClose: () => void; onPlace: (id: number, unit: number, style: number, name: string,
+    functions: Assignments, instance?: number, model?: LocalModel, footprint?: FootprintChoice) => void;
 })
 {
   const [model, setModel] = useState<LocalModel>();
@@ -179,7 +181,7 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
   const [exported, setExported] = useState<string | null>(null);
   const latestLibraries = useRef(0);
   const [page, setPage] = useState<Page>({ rows: [], total: 0 });
-  const [selected, setSelected] = useState<{ id: number; detail: Detail }>();
+  const [selected, setSelected] = useState<{ id: number; detail: Detail; footprint?: FootprintChoice }>();
   const [unit, setUnit] = useState(1);
   const [instance, setInstance] = useState<number>();
   const [busy, setBusy] = useState(false);
@@ -257,7 +259,7 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
       setModelName(symbol?.simulation?.model ?? "");
       setUnit(first);
       setInstance(undefined);
-      setSelected({ id, detail });
+      setSelected({ id, detail, footprint: preferred?.footprint });
     }
     catch (why) { if (request === latest.current) { setError(String(why)); } }
   }
@@ -359,14 +361,16 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
   const sim = symbol?.simulation;
   const canBind = draft && !symbol?.exclude_from_sim && sim?.pins &&
     ["D","NPN","PNP","NJFET","PJFET","NMOS","PMOS","SUBCKT"].includes(sim.device) && sim.kind !== "VDMOS";
-  const groups = symbol?.package_bonds;
-  const linked = groups?.some(group => group.some(([owner]) => owner === unit));
-  const options = linked && symbol && groups ? packages(parts, selected?.detail.library, symbol.name, groups) : undefined;
+  const groups = packageBonds(selected?.detail, unit);
+  const options = symbol && groups ? packages(parts, selected?.detail.library, symbol.name, groups) : undefined;
   const members = instance ? options?.get(instance) : undefined;
   const target = members && !members.has(unit) ? instance : undefined;
+  const placementFootprint = target ? undefined : selected?.footprint;
   const { pins, stacks, stackError, supplies, validPower, supported } = symbolPlacement(symbol, unit, style);
   return <><Dialog title="Library manager" className="parts-library" busy={busy} error={error} helpAvailable={false} showHelp={false}
-    onCancel={onClose} onSubmit={() => { if (selected && symbol && draft && supported) { onPlace(selected.id, unit, style, symbol.name, [...choices], target, model); } }}
+    onCancel={onClose} onSubmit={() => {
+      if (selected && symbol && draft && supported) { onPlace(selected.id, unit, style, symbol.name, [...choices], target, model, placementFootprint); }
+    }}
     cancelLabel="Close" submitDisabled={!draft || !supported} submitLabel="Place on draft">
     <div className="parts-actions library-management">
       <label>Library<select aria-label="Library" value={filter} onChange={event => {
@@ -439,6 +443,9 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
           </select></label>
           <PackagePads bonds={groups} />
         </>}
+        {target ? <p>This unit inherits the footprint of package #{target}.</p>
+          : placementFootprint && <p>Placement footprint · {placementFootprint.kind === "selected"
+            ? placementFootprint.library + ":" + placementFootprint.name : "Unassigned"}</p>}
         {selected && supported && canBind && <div className="parts-link">
           {model ? <>
             <div className="parts-actions">

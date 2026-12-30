@@ -161,17 +161,22 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .model-pages { display: flex; justify-content: space-between; align-items: center; padding: 6px; font-size: 10px; color: var(--muted); }
 .model-pages button { padding: 5px; }
 .model-details { border-top: 1px solid var(--line); padding: 12px; overflow: auto; max-height: 45%; font-size: 11px; overflow-wrap: anywhere; }
-.model-details dl { display: grid; grid-template-columns: 60px 1fr; gap: 7px; }
-.model-details dd { margin: 0; }
-.model-details dt, .model-details p { color: var(--muted); }
+.model-details p { color: var(--muted); }
 .model-details button { padding: 6px; border: 1px solid var(--line); }
 .imported-actions { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 8px 8px; }
 .imported-actions button { flex: 1 0 auto; padding: 6px 3px; border: 1px solid var(--line); font-size: 11px; }
 .imported-preview .imported-actions { padding: 0; }
+.model-details.imported-preview { max-height: 65%; }
+.model-list:has(~ .imported-preview) { min-height: clamp(80px, 15vh, 185px); }
 .imported-preview .library-filter { padding: 0 0 8px; }
-.imported-preview figure { margin: 8px 0; border: 1px solid var(--line); border-radius: 5px; background: var(--sheet); }
-.imported-preview figure svg { display: block; width: 100%; height: 100px; color: var(--accent-bright); }
-.imported-preview figcaption { display: none; }
+.imported-selection > .library-filter:has(+ .library-filter),
+.imported-selection > .library-filter + .library-filter {
+  display: inline-flex; width: calc(50% - 4px); vertical-align: top;
+}
+.imported-selection > .library-filter + .library-filter { margin-left: 8px; }
+.imported-selection > figure { margin: 8px 0; border: 1px solid var(--line); border-radius: 5px; background: var(--sheet); }
+.imported-selection > figure svg { display: block; width: 100%; height: 100px; color: var(--accent-bright); }
+.imported-selection > figure figcaption { display: none; }
 .model-symbol-preview { --symbol-paper: var(--panel); height: 110px; margin: 10px 0; color: var(--symbol); }
 .model-symbol-preview svg { display: block; width: 100%; height: 100%; stroke: var(--symbol); fill: none; stroke-width: 1.5; }
 .workbench-dialog { padding: 0; width: min(520px, calc(100vw - 40px)); max-height: calc(100vh - 40px); overflow: auto; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 20px 60px #0007; }

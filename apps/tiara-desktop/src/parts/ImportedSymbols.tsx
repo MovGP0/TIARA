@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { native, partsLibrary } from "../bridge";
 import { Icon } from "../Icon";
 import { SymbolPreview } from "./LibraryDrawing";
-import { symbolPlacement, symbolUnits, unitStyles, type SymbolSelection } from "./symbolSelection";
-import type { LibraryChange, Page, Row, SavedLibrary, SymbolPart } from "./types";
+import { FootprintChooser, useFootprintChoice } from "./FootprintChooser";
+import { PartMetadata } from "./PartMetadata";
+import { packageBonds, symbolPlacement, symbolUnits, unitStyles, type SymbolSelection } from "./symbolSelection";
+import type { Detail, LibraryChange, Page, Row, SavedLibrary, SymbolPart } from "./types";
+import "./importedPreview.css";
 
 export type ImportedProps = {
   available: boolean;
@@ -15,58 +18,78 @@ export type ImportedProps = {
 type Actions = ImportedProps & { onCancel: () => void };
 const pageSize = 100;
 
-export function SavedPreview({ id, library, available, canPlace, onCancel, onManage, onPlace }: Actions & { id: number; library?: SavedLibrary })
+type SavedProps = Actions & { id: number; library?: SavedLibrary };
+
+export function SavedPreview(props: SavedProps)
 {
-  const [symbol, setSymbol] = useState<SymbolPart>();
-  const [iecReference, setIecReference] = useState<string>();
-  const [unit, setUnit] = useState(1);
-  const [style, setStyle] = useState(1);
+  const { id } = props;
+  const [detail, setDetail] = useState<Detail>();
   const [error, setError] = useState("");
   useEffect(() =>
   {
     let active = true;
-    void partsLibrary.detail(id).then(({ asset, iecReference }) =>
+    void partsLibrary.detail(id).then(result =>
     {
       if (!active) { return; }
-      if (asset.kind !== "symbol") { throw new Error("This symbol is no longer available."); }
-      const first = symbolUnits(asset.data)[0];
-      setUnit(first);
-      setStyle(unitStyles(asset.data, first)[0] ?? 1);
-      setIecReference(iecReference);
-      setSymbol(asset.data);
+      if (result.asset.kind !== "symbol") { throw new Error("This symbol is no longer available."); }
+      setDetail(result);
     }).catch(why => { if (active) { setError(String(why)); } });
     return () => { active = false; };
   }, [id]);
 
   if (error) { return <p className="library-message" role="alert">{error}</p>; }
-  if (!symbol) { return <p className="library-message" role="status">Loading symbol…</p>; }
+  if (detail?.asset.kind !== "symbol") { return <p className="library-message" role="status">Loading symbol…</p>; }
+  return <SymbolDetails {...props} detail={detail} symbol={detail.asset.data} />;
+}
+
+function SymbolDetails({ id, library, available, canPlace, onCancel, onManage, onPlace, detail, symbol }:
+  SavedProps & { detail: Detail; symbol: SymbolPart })
+{
   const units = symbolUnits(symbol);
+  const [unit, setUnit] = useState(units[0]);
   const styles = unitStyles(symbol, unit);
+  const [style, setStyle] = useState(styles[0] ?? 1);
+  const footprint = useFootprintChoice(id, symbol, detail, onCancel);
   const { supported } = symbolPlacement(symbol, unit, style);
-  const selection = { id, unit, style };
+  const selection: SymbolSelection = { id, unit, style, footprint: footprint.choice };
+  const rows: [string, string][] = [
+    ["Library", detail.library ?? library?.name ?? "—"], ["Name", symbol.name], ["Unit", String(unit)],
+  ];
+  if (symbol.body_styles[style-1]) { rows.push(["Body style", symbol.body_styles[style-1]]); }
+  rows.push(["Footprint", footprint.caption]);
+  if (footprint.libraryDefault) { rows.push(["Library footprint", footprint.libraryDefault]); }
+  for (const { name, value } of symbol.fields)
+  {
+    if (name.toLowerCase() === "footprint" || name === "TIARA_Bonds" || name === "TIARA_PackageBonds") { continue; }
+    if (value && value !== "~") { rows.push([name === "Reference" ? "Library reference" : name, value]); }
+  }
   return <section className="model-details imported-preview" aria-label="Component details">
-    <strong>{symbol.name}</strong>
-    <SymbolPreview symbol={symbol} unit={unit} style={style} iecReference={iecReference} />
-    {units.length > 1 && <label className="library-filter">Unit<select value={unit} onChange={event =>
-    {
-      onCancel();
-      const next = Number(event.target.value);
-      const options = unitStyles(symbol, next);
-      setUnit(next);
-      if (!options.includes(style)) { setStyle(options[0] ?? 1); }
-    }}>{units.map(n => <option key={n}>{n}</option>)}</select></label>}
-    {styles.length > 1 && <label className="library-filter">Body style<select value={style} onChange={event =>
-    {
-      onCancel(); setStyle(Number(event.target.value));
-    }}>{styles.map(n => <option key={n} value={n}>{symbol.body_styles[n-1]}</option>)}</select></label>}
-    <div className="imported-actions">
-      <button disabled={!canPlace || !supported} onClick={() => onPlace(selection, symbol.name)}>Place symbol</button>
-      <button disabled={!available} onClick={() => onManage(selection)}>Inspect…</button>
+    <div className="imported-selection">
+      <strong>{symbol.name}</strong>
+      <SymbolPreview symbol={symbol} unit={unit} style={style} iecReference={detail.iecReference} />
+      {units.length > 1 && <label className="library-filter">Unit<select value={unit} onChange={event =>
+      {
+        onCancel();
+        const next = Number(event.target.value);
+        const options = unitStyles(symbol, next);
+        setUnit(next);
+        if (!options.includes(style)) { setStyle(options[0] ?? 1); }
+      }}>{units.map(n => <option key={n}>{n}</option>)}</select></label>}
+      {styles.length > 1 && <label className="library-filter">Body style<select value={style} onChange={event =>
+      {
+        onCancel(); setStyle(Number(event.target.value));
+      }}>{styles.map(n => <option key={n} value={n}>{symbol.body_styles[n-1]}</option>)}</select></label>}
+      <FootprintChooser state={footprint} onCancel={onCancel} />
+      <PartMetadata rows={rows} />
+      {library?.format === "tld" && !symbol.pins.length ? <p>No matching DDB symbol. This catalogue record is available for inspection only.</p>
+        : !canPlace ? <p>Open an editable TIARA draft to place symbols.</p>
+        : !supported ? <p>Preview only. Inspect the pins for details.</p>
+        : packageBonds(detail, unit) ? <p>Place starts a new package. Use Inspect to choose an existing package.</p> : null}
     </div>
-    {library?.format === "tld" && !symbol.pins.length ? <p>No matching DDB symbol. This catalogue record is available for inspection only.</p>
-      : !canPlace ? <p>Open an editable TIARA draft to place symbols.</p>
-      : !supported ? <p>Preview only. Inspect the pins for details.</p>
-      : symbol.package_bonds?.length ? <p>Place starts a new package. Use Inspect to choose an existing package.</p> : null}
+    <div className="imported-actions">
+      <button disabled={!canPlace || !supported || footprint.blocked} onClick={() => onPlace(selection, symbol.name)}>Place symbol</button>
+      <button disabled={!available || footprint.busy} onClick={() => onManage(selection)}>Inspect…</button>
+    </div>
   </section>;
 }
 

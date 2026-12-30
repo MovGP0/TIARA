@@ -68,6 +68,7 @@ export type FplRequest = { id: number; revision: number; libraryId: number | nul
 export type FootprintDraft = { footprint: Footprint; geometry: import("./FootprintPreview").Geometry };
 export type ResourceVerification = { bytes: number; legacy: boolean };
 export type Detail = {
+  disjointUnits?: number[];
   iecReference?: string;
   library?: string;
   record?: number | null;

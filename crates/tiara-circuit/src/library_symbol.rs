@@ -141,6 +141,7 @@ pub(crate) fn drawing(symbol: &Symbol) -> Option<SymbolDrawing> {
 pub fn valid_packages(document: &Document) -> bool {
     let mut groups = BTreeMap::new();
     let mut units = BTreeSet::new();
+    let mut independent_pads = BTreeSet::new();
     for part in document.parts() {
         let Some(identity) = &part.catalogue else {
             continue;
@@ -148,6 +149,7 @@ pub fn valid_packages(document: &Document) -> bool {
         let Symbol::Library {
             unit,
             drawing: Some(body),
+            on_board,
             ..
         } = &identity.symbol
         else {
@@ -157,6 +159,19 @@ pub fn valid_packages(document: &Document) -> bool {
             continue;
         };
         let key = package.instance;
+        // Check the embedded contacts again on placement, paste and reopen.
+        // Units without bond declarations must never acquire a shared pad.
+        if package.bonds.is_empty()
+            && (!*on_board
+                || !body.valid_package(*unit)
+                || body
+                    .pins
+                    .iter()
+                    .chain(&body.supplies)
+                    .any(|pin| !independent_pads.insert((key, pin.number.as_str()))))
+        {
+            return false;
+        }
         let definition = (
             &identity.catalogue,
             &identity.category,

@@ -137,7 +137,7 @@ import { PowerPins } from "./parts/PowerPins";
 import { PackagePads } from "./parts/Package";
 import { PadBonds } from "./parts/PadBonds";
 import { PinFunctions, type Assignments } from "./parts/PinFunctions";
-import type { SymbolSelection } from "./parts/symbolSelection";
+import type { FootprintChoice, SymbolSelection } from "./parts/symbolSelection";
 import type { LibraryChange, SavedLibrary } from "./parts/types";
 import { Proteus, type Report as ProteusReport } from "./proteus/Proteus";
 import { MultisimLive, type Report as MultisimReport } from "./multisim-live/MultisimLive";
@@ -312,6 +312,7 @@ export function Workbench()
   const [libraryPackage, setLibraryPackage] = useState<{ instance: number; owner: string }>();
   const [libraryModel, setLibraryModel] = useState<import("./parts/types").LocalModel>();
   const [libraryFunctions, setLibraryFunctions] = useState<Assignments>([]);
+  const [libraryFootprint, setLibraryFootprint] = useState<FootprintChoice>();
   const placementOwner = useRef(document.interactiveOwner);
   placementOwner.current = document.interactiveOwner;
   const [cursor, setCursor] = useState<Point>({ x: 0, y: 0 });
@@ -1711,7 +1712,7 @@ export function Workbench()
       clipboardPlacement.owner === action.owner && clipboardPlacement.preview.id === action.id;
     const snapshot = await bridge.editDocument(selectionPlacement && renameDuplicateWireIds != null
       ? { ...action, renameDuplicateWireIds }
-      : action.type === "placeLibraryPart" ? { ...action, functions:libraryFunctions, package:libraryPackage, model:libraryModel } : action);
+      : action.type === "placeLibraryPart" ? { ...action, functions:libraryFunctions, package:libraryPackage, model:libraryModel, footprint:libraryFootprint } : action);
     if (action.type === "paste" && snapshot.interactiveOwner)
     {
       const owner = snapshot.interactiveOwner;
@@ -1876,8 +1877,9 @@ export function Workbench()
     setPartsDialog({ initial, library, onChanged });
   }
   function chooseLibraryPart(id: number, unit: number, style: number, name: string, functions: Assignments = [],
-    instance?: number, model?: import("./parts/types").LocalModel)
+    instance?: number, model?: import("./parts/types").LocalModel, footprint?: FootprintChoice)
   {
+    setLibraryFootprint(footprint);
     setLibraryPackage(instance ? { instance, owner: document.interactiveOwner ?? "" } : undefined);
     setLibraryFunctions(functions);
     setLibraryModel(model);
@@ -2853,6 +2855,12 @@ export function Workbench()
       return;
     }
     if (examTool && event.key === "Escape") { event.preventDefault(); armExam(null); return; }
+    if (event.key === " " && event.target instanceof Element && event.target.closest("button")) { return; }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "c")
+    {
+      const selection = window.getSelection();
+      if (selection && !selection.isCollapsed && selection.anchorNode?.parentElement?.closest(".part-metadata")) { return; }
+    }
     if (event.key !== "F1" && event.target instanceof Element &&
       (event.target.matches("input, textarea, select") || event.target.closest(".analysis-table"))) { return; }
     if (examTool && !event.ctrlKey && !event.metaKey) { return; }
@@ -2936,7 +2944,7 @@ export function Workbench()
       <div className="panel-grid" data-library={tools.left} data-properties={tools.right} data-results={results}>
         <ComponentBrowser editable={editable} tool={tool} onChoose={choose} dock={tools.library} nativeDocument={document.format === "tsc"}
           imported={{ available, canPlace: tsmEditable, managerOpen: !!partsDialog || pcbComponentWizard, onManage: manageParts,
-            onPlace: ({ id, unit, style }, name) => chooseLibraryPart(id, unit, style, name) }}
+            onPlace: ({ id, unit, style, footprint }, name) => chooseLibraryPart(id, unit, style, name, [], undefined, undefined, footprint) }}
           initial={reloadedLibrary ?? undefined} symbolRevision={symbolRevision}
           onChooseModel={(id, name) => { setModelName(name); choose(`model:${id}`); }}
           onChooseComponent={(id, name) => { setModelName(name); choose(`component:${id}`); }} />

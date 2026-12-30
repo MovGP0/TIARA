@@ -1,0 +1,11 @@
+.model-details.imported-preview { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 0; }
+.imported-preview .imported-selection { min-height: 0; padding: 10px 12px; overflow: auto; }
+.model-details.imported-preview .imported-actions { flex: none; border-top: 1px solid var(--line); padding: 6px 12px; }
+.imported-preview .sidebar-footprint { border-block: 1px solid var(--line); padding: 8px 0; line-height: 1.5; }
+.sidebar-footprint .pad-actions { margin-top: 6px; }
+.sidebar-footprint .pad-options button { width: 100%; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.sidebar-footprint [role=alert] { color: var(--warning); }
+.imported-preview .sidebar-footprint .fp-view { border: none; background: transparent; }
+.imported-preview .sidebar-footprint .fp-view svg { height: clamp(150px, 20vh, 230px); }
+.imported-preview .sidebar-footprint .fp-view figcaption { display: block; font-size: 11px; }
+.sidebar-footprint summary { cursor: pointer; }

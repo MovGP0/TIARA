@@ -882,6 +882,71 @@ impl Editor {
         Ok(ModelPreview { part, symbol })
     }
 
+    /// Keep a physical package on the same board footprint, even if its
+    /// first unit was placed with an override or has since been deleted.
+    #[cfg(feature = "desktop")]
+    pub(crate) fn inherit_footprint(
+        &self,
+        entry: &mut tiara_circuit::device_catalogue::Entry,
+        instance: u32,
+        explicit: bool,
+    ) -> Result<(), String> {
+        use tiara_circuit::device_catalogue::Symbol;
+        fn footprint(fields: &[(String, String)]) -> Result<&str, String> {
+            let mut matching = fields
+                .iter()
+                .filter(|(k, _)| k.eq_ignore_ascii_case("Footprint"));
+            let value = matching.next().map_or("", |(_, v)| v.as_str());
+            if matching.next().is_some() {
+                return Err("Multiple footprint fields on one symbol.".into());
+            }
+            Ok(value)
+        }
+        let Symbol::Library {
+            fields, on_board, ..
+        } = &mut entry.symbol
+        else {
+            return Err("Choose a library symbol to join a package.".into());
+        };
+        let mut existing = None;
+        for part in self.sheet.document().parts() {
+            let Some(Symbol::Library {
+                drawing: Some(drawing),
+                fields: other,
+                on_board: pcb,
+                ..
+            }) = part.catalogue.as_ref().map(|catalogue| &catalogue.symbol)
+            else {
+                continue;
+            };
+            if drawing
+                .package
+                .as_ref()
+                .is_none_or(|p| p.instance != instance)
+            {
+                continue;
+            }
+            let name = footprint(other)?;
+            if *on_board != *pcb
+                || existing.replace(name).is_some_and(|old| old != name)
+                || (explicit && footprint(fields)? != name)
+            {
+                return Err(
+                    "All units in a package must use the same PCB footprint and board setting."
+                        .into(),
+                );
+            }
+        }
+        let name = existing.ok_or("The selected package is no longer on this sheet.")?;
+        if !explicit && footprint(fields)? != name {
+            fields.retain(|(k, _)| !k.eq_ignore_ascii_case("Footprint"));
+            if !name.is_empty() {
+                fields.push(("Footprint".into(), name.into()));
+            }
+        }
+        Ok(())
+    }
+
     /// Places a model selected by the Rust-owned catalogue, using its real pins.
     ///
     /// # Errors

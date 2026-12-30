@@ -15,11 +15,26 @@ pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
                 &["A10", "F1", "G10", "K3"],
             ]);
         }
+        ("324", "A") if model == "324PB" => return Some(&[&["6", "28"]]),
+        ("324", "M") if model == "324PB" => return Some(&[&["6", "28", "45"]]),
+        ("164" | "324", "C") => {
+            return Some(&[
+                &["A1", "A4", "A7", "D1", "D4", "D7", "G1", "G4", "G7"],
+                &["A5", "C1", "G3"],
+            ]);
+        }
+        ("164" | "324", "MC") => {
+            return Some(&[&["A10", "B3", "B13", "B18", "EP"], &["A3", "A21", "B8"]]);
+        }
         ("8", "A") => return Some(&[&["3", "5"], &["4", "6"]]),
         ("8", "M") => return Some(&[&["3", "5", "33"], &["4", "6"]]),
-        ("16" | "32", "A") => return Some(&[&["6", "18", "28", "39"], &["5", "17", "38"]]),
-        ("16" | "32", "M") => return Some(&[&["6", "18", "28", "39", "45"], &["5", "17", "38"]]),
-        ("16" | "32", "P") => return Some(&[&["11", "31"]]),
+        ("16" | "32" | "164" | "324" | "644" | "1284", "A") => {
+            return Some(&[&["6", "18", "28", "39"], &["5", "17", "38"]]);
+        }
+        ("16" | "32" | "164" | "324" | "644" | "1284", "M") => {
+            return Some(&[&["6", "18", "28", "39", "45"], &["5", "17", "38"]]);
+        }
+        ("16" | "32" | "164" | "324" | "644" | "1284", "P") => return Some(&[&["11", "31"]]),
         ("64" | "128" | "1281" | "2561", "A") => {
             return Some(&[&["22", "53", "63"], &["21", "52"]]);
         }
@@ -43,7 +58,7 @@ pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
 
 #[test]
 fn atmega_parts_keep_package_specific_power_and_port_wiring() -> Result<(), String> {
-    super::check_libraries([(LIB, 145)], check)
+    super::check_libraries([(LIB, 203)], check)
 }
 
 fn check(component: &Component, name: &str, style: u16) {
@@ -51,6 +66,10 @@ fn check(component: &Component, name: &str, style: u16) {
         .trim_start_matches("ATmega")
         .split_once('-')
         .map(|(model, _)| model.trim_end_matches(char::is_alphabetic));
+    if matches!(family, Some("164" | "324" | "644" | "1284")) {
+        check_four_ports(component, name, style);
+        return;
+    }
     if let Some(model @ ("640" | "1280" | "1281" | "2560" | "2561")) = family {
         check_large(component, name, model, style);
         return;
@@ -377,6 +396,132 @@ fn atmega_large_programming_and_extended_ports_survive_reload() -> Result<(), St
                     ("12", "MOSI", "bidirectional"),
                     ("13", "MISO", "bidirectional"),
                     ("37", "A10", "output"),
+                ],
+            ),
+        ],
+    )
+}
+
+fn check_four_ports(component: &Component, name: &str, style: u16) {
+    let pins: Vec<_> = component.pins.iter().filter(|p| p.style == style).collect();
+    let pin = |number: &str| {
+        pins.iter()
+            .find(|p| p.number == number)
+            .unwrap_or_else(|| panic!("{name} missing pad {number}"))
+    };
+    let (contacts, reset, reference, rx, tx, capture) = if name.ends_with("-MC") {
+        assert_eq!(pin("EP").name, "GND");
+        (45, "B2", "A16", "A6", "A7", "A1")
+    } else if name.ends_with("-C") {
+        (49, "C2", "C7", "F1", "F2", "B2")
+    } else if name.ends_with('P') {
+        (40, "9", "32", "16", "17", "6")
+    } else {
+        let qfn = name.ends_with('M');
+        if qfn {
+            assert_eq!(pin("45").name, "GND");
+        }
+        (44 + usize::from(qfn), "4", "29", "11", "12", "1")
+    };
+    assert_eq!(pins.len(), contacts, "{name}");
+    assert_eq!(pin(reset).name, "~{RESET}");
+    let pb = name.starts_with("ATmega324PB-");
+    let single_uart = name.starts_with("ATmega644-") || name.starts_with("ATmega644V-");
+    let timer3 = name.starts_with("ATmega1284") || pb;
+    assert_eq!(pin(reference).name, if pb { "PE4/AREF" } else { "AREF" });
+    for (pad, signal, expected) in [
+        (rx, "RXD1", !single_uart),
+        (tx, "TXD1", !single_uart),
+        (capture, "ICP3", timer3),
+    ] {
+        assert_eq!(
+            pin(pad).functions.iter().any(|f| f.name == signal),
+            expected,
+            "{name} {signal}"
+        );
+    }
+    let expected = if pb {
+        149
+    } else if timer3 {
+        77
+    } else if single_uart {
+        70
+    } else {
+        73
+    };
+    assert_eq!(
+        pins.iter()
+            .map(|p| p.functions.len().saturating_sub(1))
+            .sum::<usize>(),
+        expected,
+        "{name}"
+    );
+    assert!(pins.iter().all(|p| p.shape == "line"));
+    if pb {
+        // DS40001908A section 15.1.2.10 defines seven PCMSK4 bits. Table 6-1 only labels the first two.
+        for (port, number) in ["7", "8", "17", "18", "29", "38", "39"].iter().enumerate() {
+            let signal = format!("PCINT{}", 32 + port);
+            assert!(
+                pin(number)
+                    .functions
+                    .iter()
+                    .any(|f| f.name == signal && f.electrical == "input"),
+                "{name} {signal}"
+            );
+        }
+    }
+}
+
+#[test]
+fn atmega164_through_1284_select_package_and_die_specific_functions() -> Result<(), String> {
+    super::check_functions(
+        LIB,
+        &[
+            (
+                "ATmega164A-C",
+                &[
+                    ("B2", "MOSI", "bidirectional"),
+                    ("D3", "RXD0", "input"),
+                    ("F3", "OC2B", "output"),
+                ],
+            ),
+            (
+                "ATmega324PA-MC",
+                &[
+                    ("A2", "SCK", "bidirectional"),
+                    ("B6", "XCK1", "bidirectional"),
+                    ("B10", "TCK", "input"),
+                ],
+            ),
+            (
+                "ATmega644V-10P",
+                &[
+                    ("16", "INT0", "input"),
+                    ("17", "INT1", "input"),
+                    ("20", "ICP1", "input"),
+                ],
+            ),
+            (
+                "ATmega644P-20M",
+                &[("11", "RXD1", "input"), ("12", "TXD1", "output")],
+            ),
+            (
+                "ATmega1284P-A",
+                &[
+                    ("1", "ICP3", "input"),
+                    ("2", "OC3A", "output"),
+                    ("3", "OC3B", "output"),
+                    ("9", "T3", "input"),
+                ],
+            ),
+            (
+                "ATmega324PB-M",
+                &[
+                    ("3", "OC4B", "output"),
+                    ("17", "X8", "output"),
+                    ("18", "Y17", "bidirectional"),
+                    ("29", "AREF", "passive"),
+                    ("39", "PCINT38", "input"),
                 ],
             ),
         ],

@@ -1,3 +1,4 @@
+import connectorStyleNames from "../../src-tauri/src/desktop/parts/iec-connector-styles.txt?raw";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { pinStacks } from "./pinStacks";
 import { arcPath } from "./arc";
@@ -228,12 +229,16 @@ function pinBox(group: SVGGElement, number: string)
   return new DOMRect(start.x,start.y,end.x-start.x,end.y-start.y);
 }
 
+const connectorStyles = new Set(connectorStyleNames.trim().split(/\r?\n/));
+
 function previewReference(symbol: SymbolPart, style: number, iecReference?: string)
 {
   const raw = symbol.fields.find(f => f.name === "Reference")?.value.trim();
   if (!raw || raw.startsWith("#") || raw === "~" || symbol.power) { return ""; }
   if (!/^[a-zA-Z]+\??$/.test(raw)) { return raw; }
-  const prefix = symbol.body_styles[style-1] === "IEC 60617" && iecReference ? iecReference : raw;
+  const name = symbol.body_styles[style-1];
+  const iec = name === "IEC 60617" || ((raw === "J" || raw === "J?") && connectorStyles.has(name));
+  const prefix = iec && iecReference ? iecReference : raw;
   return prefix.replace(/\?$/, "") + "?";
 }
 

@@ -1,0 +1,4 @@
+IEC 60617 socket
+IEC 60617 pin
+IEC 60617 socket (5+1)
+IEC 60617 pin (5+1)

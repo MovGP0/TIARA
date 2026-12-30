@@ -57,7 +57,7 @@ test.beforeEach(async ({ page }) =>
           const video = row.name === "Amp 0" && Reflect.get(window, "videoFixture");
           return { library: row.library, footprint_id: null, links: [], iecReference: video ? "XGA" : undefined, asset: { kind: "symbol", data: {
             name: video ? "DVI-D_Dual_Link" : row.name, fields: video ? [{name: "Reference", value: "J?"}] : definitions.get(row.name)?.fields ?? [], artwork,
-            body_styles: ["Standard", "Alternate", ...(video ? ["IEC 60617"] : [])], simulation: null,
+            body_styles: ["Standard", "Alternate", ...(video ? ["IEC 60617", "IEC 60617 socket", "IEC 60617 pin", "IEC 60617 socket (5+1)", "IEC 60617 pin (5+1)", "IEC 60617 pinout"] : [])], simulation: null,
             pins: [1,2].flatMap(unit => [
               { ...pin, unit, name: "A", number: String(2*unit-1) },
               { ...pin, unit, name: "Y", number: String(2*unit), electrical: "output", position_nm: [4000000,0], angle: 180 },
@@ -168,6 +168,13 @@ test("IEC preview uses the new placement reference in both library views", async
   const dialog = page.getByRole("dialog", { name: "Library manager" });
   const inspected = dialog.getByRole("img", { name: "Symbol preview" });
   await expect(inspected.getByText("XGA?", { exact: true })).toBeVisible();
+  for (const label of ["IEC 60617 socket", "IEC 60617 pin", "IEC 60617 socket (5+1)", "IEC 60617 pin (5+1)"])
+  {
+    await dialog.getByLabel("Body style").selectOption({ label });
+    await expect(inspected.getByText("XGA?", { exact: true })).toBeVisible();
+  }
+  await dialog.getByLabel("Body style").selectOption({ label: "IEC 60617 pinout" });
+  await expect(inspected.getByText("J?", { exact: true })).toBeVisible();
   await dialog.getByLabel("Body style").selectOption({ label: "Alternate" });
   await expect(inspected.getByText("J?", { exact: true })).toBeVisible();
 });

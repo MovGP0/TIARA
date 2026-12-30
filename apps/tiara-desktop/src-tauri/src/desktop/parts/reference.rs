@@ -3,7 +3,13 @@ use std::{collections::HashMap, sync::LazyLock};
 
 use super::Component;
 
-const IEC_STYLE: &str = "IEC 60617";
+fn is_iec_style(component: &Component, style: &str) -> bool {
+    style == "IEC 60617"
+        || (matches!(component.field("Reference"), "J" | "J?")
+            && include_str!("iec-connector-styles.txt")
+                .lines()
+                .any(|face| style == face))
+}
 
 type Prefixes = HashMap<&'static str, &'static str>;
 
@@ -23,7 +29,12 @@ static DIODES: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-dio
 /// EN IEC 81346-2:2019 designators are based on the function of each component.
 /// Keep unreviewed symbols and already annotated references unchanged.
 pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
-    if component.power.is_some() || !component.body_styles.iter().any(|name| name == IEC_STYLE) {
+    if component.power.is_some()
+        || !component
+            .body_styles
+            .iter()
+            .any(|name| is_iec_style(component, name))
+    {
         return None;
     }
     let name = component.name.as_str();
@@ -37,7 +48,7 @@ pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
 }
 
 pub(super) fn placement_fields(component: &Component, style: &str) -> Vec<(String, String)> {
-    let prefix = if style == IEC_STYLE {
+    let prefix = if is_iec_style(component, style) {
         iec_prefix(component)
     } else {
         None

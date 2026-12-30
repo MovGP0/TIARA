@@ -286,3 +286,100 @@ fn iec_reference_uses_the_same_defaults_across_logic_libraries() -> Result<(), S
     }
     Ok(())
 }
+
+#[test]
+fn iec_connector_faces_use_the_same_reference_on_both_sides() -> Result<(), String> {
+    let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad/Connector_Audio.kicad_sym");
+    let items = files::load(&source, None)?;
+    let f = Fixture::new()?;
+    let path = f.0.join("mating-faces.tsm");
+    let mut seen = 0;
+    for item in &items {
+        let Asset::Symbol(symbol) = &item.asset else {
+            continue;
+        };
+        if !symbol
+            .body_styles
+            .iter()
+            .any(|style| style.starts_with("IEC 60617 socket"))
+        {
+            continue;
+        }
+        let name = symbol.name.as_str();
+        let prefix = match name {
+            "XLR4" | "XLR4_Ground" | "XLR6" => "X",
+            _ => "XGA",
+        };
+        assert_eq!(
+            Catalogue::default().detail_item(item).iec_reference,
+            Some(prefix),
+            "{name}"
+        );
+        let mut editor = crate::Editor::default();
+        let labels = [
+            String::from("J1"),
+            format!("{prefix}1"),
+            format!("{prefix}2"),
+        ];
+        for (style, expected) in (1..=3).zip(&labels) {
+            let model = placement(item, 1, style)?;
+            let placed = editor.place_model(&model, Point::new(i32::from(style) * 100, 10))?;
+            assert_eq!(
+                &placed.parts.last().ok_or("missing connector")?.label,
+                expected,
+                "{name} style {style}"
+            );
+        }
+        editor.save(&path)?;
+        let saved = crate::Editor::default().open(&path)?;
+        assert_eq!(
+            saved
+                .parts
+                .iter()
+                .map(|p| p.label.clone())
+                .collect::<Vec<_>>(),
+            labels,
+            "{name}"
+        );
+        seen += 1;
+    }
+    assert_eq!(seen, 22);
+    Ok(())
+}
+
+#[test]
+fn iec_face_names_do_not_change_unrelated_styles_or_annotated_references() -> Result<(), String> {
+    let f = Fixture::new()?;
+    for (name, reference, style) in [
+        ("XLR3", "J", "IEC 60617 pinout"),
+        ("XLR3", "J", "IEC 60617 socket custom"),
+        ("XLR3", "J", "IEC 60617 socket (6+1)"),
+        ("XLR3", "J12", "IEC 60617 pin"),
+        ("AD797", "U", "IEC 60617 socket"),
+    ] {
+        f.write(
+            "unchanged.kicad_sym",
+            &format!(
+                r#"(kicad_symbol_lib(version 20251024)
+            (symbol "{name}"(body_styles "Standard" "{style}")
+              (property "Reference" "{reference}")
+              (property "Value" "{name}")
+              (symbol "{name}_1_0"
+                (pin passive line(at -5.08 0 0)(length 2.54)(name "A")(number "1")))))"#
+            ),
+        )?;
+        let items = files::load(&f.0.join("unchanged.kicad_sym"), None)?;
+        let Asset::Symbol(symbol) = &items.first().ok_or("missing symbol")?.asset else {
+            return Err(name.into());
+        };
+        assert_eq!(iec_prefix(symbol), None, "{name} {style}");
+        let fields = super::super::reference::placement_fields(symbol, style);
+        assert!(
+            fields
+                .iter()
+                .any(|(key, value)| key == "Reference" && value == reference)
+        );
+    }
+    Ok(())
+}

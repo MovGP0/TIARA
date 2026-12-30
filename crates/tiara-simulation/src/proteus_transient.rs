@@ -1,8 +1,8 @@
 //! TIARA-8a4.2.95.11.2. The trace replaces one independent source only.
 //! Every other branch retains its confirmed value and orientation.
 use super::{Network, stimulus, with_circuit};
-pub use spicesharp::Integration;
-use spicesharp::Waveform;
+pub use tiara_spice::Integration;
+use tiara_spice::Waveform;
 
 const LIMIT: u32 = 10_000;
 

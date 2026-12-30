@@ -2,9 +2,9 @@
 use super::{Diagnostic, Element, Model, Name, Parameter, Record, Symbols, Token, number, problem};
 pub(super) use crate::dc_solver::BoundLine;
 use crate::dc_solver::LineModel;
-use spicesharp::Rlgc;
 use tiara_format_spice::line::{self, Timing};
 use tiara_format_spice::lossy_line::{self, Card};
+use tiara_spice::Rlgc;
 
 fn positive(t: &Token<'_>) -> Result<f64, Diagnostic> {
     let value = number(t)?;

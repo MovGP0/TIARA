@@ -338,7 +338,7 @@ fn differential(table: &[Sample], die: f64) -> io::Result<f64> {
 }
 
 fn check_ac(rx: &Receiver<'_>, deck: &crate::spice_netlist::Netlist, pin: f64) -> io::Result<()> {
-    use spicesharp::Complex64 as C;
+    use tiara_spice::Complex64 as C;
     let die = at_pin_voltage(rx, pin)?.die_voltage;
     let g = differential(rx.ground(), die)? + differential(rx.power(), die)?;
     let package = rx.parasitics();

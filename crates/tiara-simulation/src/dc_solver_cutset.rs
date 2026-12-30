@@ -5,8 +5,8 @@
 use super::{
     BoundLine, Circuit, Error, GROUND, Part, Table, TransientHistory, bound, eliminate, ends_of,
 };
-use spicesharp::LumpedLine;
 use std::collections::{BTreeMap, btree_map::Entry};
+use tiara_spice::LumpedLine;
 
 // A single current enters port one and leaves port two. Reversing
 // port two lets both its incidence and its differential voltage enter
@@ -171,7 +171,7 @@ impl<'a> Islands<'a> {
             .collect::<Vec<_>>();
         let count = self.root.len() - 1;
         let size = count + coils.len() + series.len();
-        if size > spicesharp::MAX_DENSE_UNKNOWNS {
+        if size > tiara_spice::MAX_DENSE_UNKNOWNS {
             return Err(Error::Beyond("too many winding and cutset unknowns".into()));
         }
         let mut matrix = vec![vec![0.; size + 1]; size];

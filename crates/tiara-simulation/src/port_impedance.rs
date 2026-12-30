@@ -453,7 +453,7 @@ mod tests {
     #[test]
     fn dense_limit_only_counts_the_measured_island() -> Result<(), String> {
         let mut circuit = deck(&["Rsmall a b 2k"]);
-        for i in 0..=spicesharp::MAX_DENSE_UNKNOWNS {
+        for i in 0..=tiara_spice::MAX_DENSE_UNKNOWNS {
             circuit.lines.push(format!("R{i} p{i} common 1k"));
         }
         let graph =
@@ -487,15 +487,15 @@ mod tests {
         // At resonance the first current-drive equation cancels exactly.
         // The extra voltage-drive branch then exceeds the matrix budget.
         let mut circuit = deck(&["L1 p n 1", "C1 p n 1"]);
-        for i in 1..spicesharp::MAX_DENSE_UNKNOWNS {
+        for i in 1..tiara_spice::MAX_DENSE_UNKNOWNS {
             circuit.lines.push(format!("R{i} n load{i} 1k"));
         }
         let graph = ImpedanceNetwork::from_netlist(&circuit, Some(std::f64::consts::TAU.recip()))?;
         let error = graph.measure([Some("p"), Some("n")]).unwrap_err();
         assert_eq!(
             error,
-            Error::from(spicesharp::Error::TooLarge(
-                spicesharp::MAX_DENSE_UNKNOWNS + 1
+            Error::from(tiara_spice::Error::TooLarge(
+                tiara_spice::MAX_DENSE_UNKNOWNS + 1
             ))
         );
         Ok(())

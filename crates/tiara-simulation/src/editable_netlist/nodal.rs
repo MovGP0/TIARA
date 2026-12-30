@@ -34,12 +34,12 @@ impl Program {
                         .or_insert(node.text.as_str());
                 }
             }
-            // Locate the first card exceeding the sparse budget. SpiceSharp
+            // Locate the first card exceeding the sparse budget. TIARA Spice
             // also counts internal model nodes when it builds the circuit.
-            if nodes.len() + branches > spicesharp::MAX_SPARSE_UNKNOWNS {
+            if nodes.len() + branches > tiara_spice::MAX_SPARSE_UNKNOWNS {
                 return Err(Diagnostic {
                     bytes: element.reference.bytes.clone(),
-                    message: spicesharp::Error::TooLarge(nodes.len() + branches).to_string(),
+                    message: tiara_spice::Error::TooLarge(nodes.len() + branches).to_string(),
                 });
             }
         }

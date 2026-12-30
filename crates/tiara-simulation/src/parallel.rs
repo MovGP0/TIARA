@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 
-pub use spicesharp::MatrixExecution;
+pub use tiara_spice::MatrixExecution;
 
 #[derive(Clone)]
 struct Context {
@@ -72,9 +72,9 @@ pub fn with_solver<R>(
 /// All adapters bind their circuits here so the solver's default remains
 /// untouched for callers outside a configured analysis.
 pub(crate) fn circuit<'a>(
-    parts: impl IntoIterator<Item = (&'a str, &'a str, &'a str, spicesharp::Element<'a>)>,
-) -> Result<spicesharp::Circuit<'a>, spicesharp::Error> {
-    let circuit = spicesharp::Circuit::new(parts)?;
+    parts: impl IntoIterator<Item = (&'a str, &'a str, &'a str, tiara_spice::Element<'a>)>,
+) -> Result<tiara_spice::Circuit<'a>, tiara_spice::Error> {
+    let circuit = tiara_spice::Circuit::new(parts)?;
     let Some(matrix) = current_matrix() else {
         return Ok(circuit);
     };

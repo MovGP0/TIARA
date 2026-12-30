@@ -129,7 +129,7 @@ fn controlled_source_uses_differential_input_and_mixed_drive_phasors() {
         "R1 out 0 1k",
         "R2 hi 0 3k",
     ]);
-    let expected = spicesharp::Complex64::new(-2e-3 * (3.0 - 1.0), 1e-3) * 1000.0;
+    let expected = tiara_spice::Complex64::new(-2e-3 * (3.0 - 1.0), 1e-3) * 1000.0;
     let grid = [1.5, 23.0, 3.125e6];
     let sweep = super::ac_sweep_at(&circuit, &grid).unwrap();
     assert_eq!(sweep.column("frequency").unwrap(), grid);
@@ -554,11 +554,11 @@ fn pwl_uses_the_solved_die_voltage_and_drops_the_dc_intercept() {
             "Itest 0 die DC 0 AC 1m 90",
         ]);
         let original = circuit.clone();
-        let wanted = spicesharp::Complex64::new(1., 1.) / 3.;
+        let wanted = tiara_spice::Complex64::new(1., 1.) / 3.;
         let table = super::ac_nodal(&circuit, 1e6).unwrap();
         assert!((table.column("V(die)").unwrap()[0] - wanted.norm()).abs() < 1e-12);
         assert!((table.column("P(die)").unwrap()[0] - 45.).abs() < 1e-10);
-        let source = (wanted - spicesharp::Complex64::ONE) / 1000.;
+        let source = (wanted - tiara_spice::Complex64::ONE) / 1000.;
         assert!((table.column("Re(I(Vsig))").unwrap()[0] - source.re).abs() < 1e-13);
         assert!((table.column("Im(I(Vsig))").unwrap()[0] - source.im).abs() < 1e-13);
         let sweep = super::ac_sweep_at(&circuit, &[1., 2e3, 1e9]).unwrap();
@@ -614,7 +614,7 @@ fn pwl_zero_negative_and_tiny_incremental_conductances_are_distinct() {
 fn pwl_power_clamp_tracks_supply_motion_and_cancels_common_mode() {
     // At 4 V die bias the differential supply-clamp conductance is
     // +64 mS for current leaving the die, despite the reversed control.
-    use spicesharp::Complex64 as C;
+    use tiara_spice::Complex64 as C;
     for (sig, lo, hi) in [(0., 0., 1.), (1., 1., 1.), (1., 0., 0.)] {
         let deck = a_netlist(&[
             &format!("Vsig sig 0 DC 4.0416 AC {sig}"),

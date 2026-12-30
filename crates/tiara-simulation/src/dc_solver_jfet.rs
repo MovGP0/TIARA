@@ -5,8 +5,8 @@ use super::{
     Circuit, Error, StoredEnergy, TransientHistory, TransientRule, VoltageForest, bound::Mode,
     nodes_of,
 };
-use spicesharp::{Element, JfetModel, Point};
 use std::collections::BTreeMap;
+use tiara_spice::{Element, JfetModel, Point};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct BoundJfet {
@@ -76,7 +76,7 @@ impl BoundJfet {
         let resistances = [model.rs, model.rd];
         if resistances
             .iter()
-            .any(|&r| r > 0. && r < spicesharp::MIN_RESISTANCE)
+            .any(|&r| r > 0. && r < tiara_spice::MIN_RESISTANCE)
         {
             return Err(Error::Beyond(format!(
                 "{name}: sub-picoohm JFET series resistance in transient analysis"

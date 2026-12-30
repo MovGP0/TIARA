@@ -1,7 +1,7 @@
 //! Resolve magnetic declarations only after all branch names are known.
 use super::{BTreeMap, BTreeSet, Diagnostic, Name, Program, Range, Record, Token, number, problem};
-use spicesharp::Couplings;
 use tiara_format_spice::coupling;
+use tiara_spice::Couplings;
 
 /// Original case, physical ranges and winding order before normalization.
 #[derive(Debug)]
@@ -134,7 +134,7 @@ pub(super) fn bind(
             if group.contains(&coil) {
                 return Err(Diagnostic::at(&token, "Repeated winding on K card."));
             }
-            if group.len() >= spicesharp::MAX_DENSE_UNKNOWNS {
+            if group.len() >= tiara_spice::MAX_DENSE_UNKNOWNS {
                 return Err(Diagnostic::at(
                     &token,
                     "Winding count exceeds solver limit.",
@@ -162,9 +162,8 @@ pub(super) fn bind(
     }
     let bound = Couplings::new(coils, pairs).map_err(|why| {
         let at = match &why {
-            spicesharp::Error::InvalidValue(name) | spicesharp::Error::NonPassiveCoupling(name) => {
-                locations.get(name.as_str()).copied()
-            }
+            tiara_spice::Error::InvalidValue(name)
+            | tiara_spice::Error::NonPassiveCoupling(name) => locations.get(name.as_str()).copied(),
             _ => None,
         };
         Diagnostic::at(at.unwrap_or(&first.head), why.to_string())

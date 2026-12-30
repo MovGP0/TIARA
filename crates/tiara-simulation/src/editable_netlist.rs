@@ -54,21 +54,21 @@ pub struct Program {
     pub models: Vec<Model>,
     pub analyses: Analyses,
     axes: model_axes::Axes,
-    couplings: spicesharp::Couplings,
+    couplings: tiara_spice::Couplings,
     passive_values: BTreeMap<String, passive::Passive>,
     resistor_temperatures: BTreeMap<String, f64>,
 }
 
 impl Program {
-    fn pivoting(&self) -> Result<spicesharp::Pivoting, Diagnostic> {
+    fn pivoting(&self) -> Result<tiara_spice::Pivoting, Diagnostic> {
         let options = self.analyses.numerical;
-        spicesharp::Pivoting::new(options.pivot_relative, options.pivot_absolute)
+        tiara_spice::Pivoting::new(options.pivot_relative, options.pivot_absolute)
             .map_err(|why| self.solve_error(&why))
     }
 
-    const fn tolerances(&self) -> spicesharp::Tolerances {
+    const fn tolerances(&self) -> tiara_spice::Tolerances {
         let options = self.analyses.numerical;
-        spicesharp::Tolerances {
+        tiara_spice::Tolerances {
             relative: options.relative,
             voltage: options.absolute_voltage,
             current: options.absolute_current,

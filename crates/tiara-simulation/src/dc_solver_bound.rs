@@ -6,7 +6,7 @@ use super::{
     VoltageForest, ends_of,
 };
 use crate::linear;
-use spicesharp::{DiodeModel, Element};
+use tiara_spice::{DiodeModel, Element};
 
 #[derive(Clone, Copy)]
 pub(super) enum Mode {
@@ -181,7 +181,7 @@ fn remember_storage(
     history: &mut TransientHistory,
     parts: &[Part],
     labels: &[String],
-    point: &spicesharp::Point<'_, f64>,
+    point: &tiara_spice::Point<'_, f64>,
 ) -> Result<(), Error> {
     for (index, (part, label)) in parts.iter().zip(labels).enumerate() {
         if !matches!(part, Part::Capacitor { .. } | Part::Inductor { .. }) {
@@ -217,7 +217,7 @@ fn hold_diode<'a>(
     v: f64,
 ) -> Result<(), Error> {
     if resistance > 0. {
-        if resistance < spicesharp::MIN_RESISTANCE {
+        if resistance < tiara_spice::MIN_RESISTANCE {
             return Err(Error::Beyond(
                 "sub-picoohm diode series resistance at a jump".into(),
             ));
@@ -233,7 +233,7 @@ fn hold_diode<'a>(
 fn remember_junctions(
     history: &mut TransientHistory,
     mode: Mode,
-    point: &spicesharp::Point<'_, f64>,
+    point: &tiara_spice::Point<'_, f64>,
     junctions: Vec<(usize, DiodeModel, &str, &str, &str)>,
 ) -> Result<(), Error> {
     for (k, diode, name, a, b) in junctions {
@@ -266,7 +266,7 @@ fn measurements(
     circuit: &Circuit,
     parts: &[Part],
     labels: &[String],
-    point: &spicesharp::Point<'_, f64>,
+    point: &tiara_spice::Point<'_, f64>,
 ) -> Result<Table, Error> {
     let mut columns = Vec::new();
     let mut row = Vec::new();
@@ -309,7 +309,7 @@ fn load_fets<'a>(
     mode: Mode,
     forest: &mut VoltageForest<'a>,
     devices: &mut Vec<(&'a str, &'a str, &'a str, Element<'a>)>,
-) -> Result<Vec<(&'a str, spicesharp::Mos1Step)>, Error> {
+) -> Result<Vec<(&'a str, tiara_spice::Mos1Step)>, Error> {
     for (i, fet) in circuit.jfets.iter().enumerate() {
         fet.load(circuit.parts.len() + 2 * i, history, mode, forest, devices)?;
     }
@@ -324,7 +324,7 @@ fn prepare_model<'a>(
     circuit: &Circuit,
     devices: Vec<(&'a str, &'a str, &'a str, Element<'a>)>,
     mode: Mode,
-) -> Result<spicesharp::Circuit<'a>, Error> {
+) -> Result<tiara_spice::Circuit<'a>, Error> {
     let mut model = crate::parallel::circuit(devices)?
         .with_pivoting(circuit.pivoting)
         .with_tolerances(circuit.tolerances)?;

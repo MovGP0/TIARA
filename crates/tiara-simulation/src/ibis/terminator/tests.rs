@@ -1,5 +1,4 @@
 use super::*;
-use spicesharp::Complex64 as C;
 use std::fmt::Write as _;
 use tiara_circuit::spice_netlist::{Netlist, Spice, expand_transient_subcircuits};
 use tiara_format_ports::Import;
@@ -7,6 +6,7 @@ use tiara_formats::ibis::{
     Corner::{Maximum, Minimum, Typical},
     DeviceLibrary,
 };
+use tiara_spice::Complex64 as C;
 
 const SOURCE: &str = include_str!(concat!(env!("TIARA_TEST_FIXTURES"), "/IBIS/terminator.ibs"));
 

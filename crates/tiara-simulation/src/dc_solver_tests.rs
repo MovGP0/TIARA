@@ -11,7 +11,7 @@ const TRAPEZOIDAL: TransientIntegration = TransientIntegration {
 fn oversized_dense_only_dc_and_ac_stamps_are_refused() {
     // A negative resistor on a schematic forces both TIARA fallback paths.
     let mut deck = a_netlist(&["V1 rail 0 1", "Rneg rail 0 -1k"]);
-    for i in 1..spicesharp::MAX_DENSE_UNKNOWNS {
+    for i in 1..tiara_spice::MAX_DENSE_UNKNOWNS {
         deck.lines.push(format!("R{i} n{i} rail 1k"));
     }
     for result in [
@@ -27,7 +27,7 @@ fn oversized_dense_only_dc_and_ac_stamps_are_refused() {
 #[test]
 fn sparse_sweeps_still_bound_the_result_table() {
     let mut deck = a_netlist(&["V1 rail 0 1"]);
-    for i in 0..spicesharp::MAX_DENSE_UNKNOWNS {
+    for i in 0..tiara_spice::MAX_DENSE_UNKNOWNS {
         deck.lines.push(format!("R{i} n{i} 0 1k"));
     }
     for result in [

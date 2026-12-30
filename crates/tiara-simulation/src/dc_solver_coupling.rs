@@ -5,9 +5,9 @@ use super::{Circuit, Error, Part, StepHistory, TransientHistory, bound::Mode};
 impl Circuit {
     pub(super) fn bind_windings<'a>(
         &self,
-        model: spicesharp::Circuit<'a>,
+        model: tiara_spice::Circuit<'a>,
         mode: Mode,
-    ) -> Result<spicesharp::Circuit<'a>, Error> {
+    ) -> Result<tiara_spice::Circuit<'a>, Error> {
         // Fixed-storage solves replace coils with their specified currents.
         if matches!(mode, Mode::Edge) {
             return Ok(model);

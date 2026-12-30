@@ -395,17 +395,17 @@ pub(crate) fn read_devices(lines: &[String]) -> Result<Vec<Part>, Error> {
 
 #[derive(Debug, Clone, Default, PartialEq)]
 struct Circuit {
-    tolerances: spicesharp::Tolerances,
-    pivoting: spicesharp::Pivoting,
+    tolerances: tiara_spice::Tolerances,
+    pivoting: tiara_spice::Pivoting,
     iterations: IterationLimits,
     error_control: TransientTolerances,
-    diode_models: BTreeMap<usize, (String, spicesharp::DiodeModel)>,
+    diode_models: BTreeMap<usize, (String, tiara_spice::DiodeModel)>,
     jfets: Vec<BoundJfet>,
     mosfets: Vec<BoundMosfet>,
     bipolars: Vec<BoundBipolar>,
     switches: Vec<BoundSwitch>,
     lines: Vec<BoundLine>,
-    couplings: spicesharp::Couplings,
+    couplings: tiara_spice::Couplings,
     clamps: Vec<pwl::Branch>,
     parts: Vec<Part>,
     drives: Vec<(usize, Waveform)>,
@@ -1081,8 +1081,8 @@ pub(crate) const DC_INDUCTOR_CONDUCTANCE: f64 = 1e9;
 /// Keep the quadratic allocations in TIARA's fallback solvers bounded even
 /// when a deck is within the sparse solver's limit.
 pub(crate) fn check_dense_size(size: usize) -> Result<(), Error> {
-    if size > spicesharp::MAX_DENSE_UNKNOWNS {
-        return Err(spicesharp::Error::TooLarge(size).into());
+    if size > tiara_spice::MAX_DENSE_UNKNOWNS {
+        return Err(tiara_spice::Error::TooLarge(size).into());
     }
     Ok(())
 }
@@ -1174,7 +1174,7 @@ fn solve_once(parts: &[Part], measure_inductors: bool) -> Result<Table, Error> {
         matrix[row][size] = voltage;
     }
 
-    let answer = eliminate(matrix, size, spicesharp::Pivoting::default())?;
+    let answer = eliminate(matrix, size, tiara_spice::Pivoting::default())?;
 
     let mut columns = Vec::with_capacity(size);
     let mut row = Vec::with_capacity(size);
@@ -1203,7 +1203,7 @@ fn solve_once(parts: &[Part], measure_inductors: bool) -> Result<Table, Error> {
 fn eliminate(
     mut matrix: Vec<Vec<f64>>,
     size: usize,
-    pivoting: spicesharp::Pivoting,
+    pivoting: tiara_spice::Pivoting,
 ) -> Result<Vec<f64>, Error> {
     for column in 0..size {
         let biggest = column
@@ -1215,7 +1215,7 @@ fn eliminate(
         matrix.swap(column, biggest);
 
         let pivot = matrix[column][column];
-        if pivoting == spicesharp::Pivoting::default() && pivot.abs() < 1e-14 {
+        if pivoting == tiara_spice::Pivoting::default() && pivot.abs() < 1e-14 {
             return Err(Error::DoesNotSettle);
         }
         for row in column + 1..size {
@@ -1447,17 +1447,17 @@ pub fn transient_with_ceiling(
 }
 
 pub(crate) struct EditedModels {
-    pub tolerances: spicesharp::Tolerances,
-    pub pivoting: spicesharp::Pivoting,
+    pub tolerances: tiara_spice::Tolerances,
+    pub pivoting: tiara_spice::Pivoting,
     pub iterations: IterationLimits,
     pub error_control: TransientTolerances,
-    pub diodes: BTreeMap<usize, (String, spicesharp::DiodeModel)>,
+    pub diodes: BTreeMap<usize, (String, tiara_spice::DiodeModel)>,
     pub jfets: Vec<BoundJfet>,
     pub mosfets: Vec<BoundMosfet>,
     pub bipolars: Vec<BoundBipolar>,
     pub switches: Vec<BoundSwitch>,
     pub lines: Vec<BoundLine>,
-    pub couplings: spicesharp::Couplings,
+    pub couplings: tiara_spice::Couplings,
 }
 
 // Keep the schematic report layout while sharing the editor's typed device
@@ -1604,7 +1604,7 @@ fn timed_run_detailed(
     )
 }
 
-use spicesharp::{GEAR_HISTORY, GearStep};
+use tiara_spice::{GEAR_HISTORY, GearStep};
 
 #[derive(Debug, Clone, Copy)]
 enum TransientRule {
@@ -1639,8 +1639,8 @@ struct StoredEnergy {
 #[derive(Debug, Clone)]
 struct TransientHistory {
     waves: line::Waves,
-    bipolar: BTreeMap<usize, spicesharp::BipolarState>,
-    switches: Option<spicesharp::SwitchStates>,
+    bipolar: BTreeMap<usize, tiara_spice::BipolarState>,
+    switches: Option<tiara_spice::SwitchStates>,
     use_bipolar_ic: bool,
     mos_bias: BTreeMap<usize, [f64; 3]>,
     junction_voltages: BTreeMap<usize, f64>,

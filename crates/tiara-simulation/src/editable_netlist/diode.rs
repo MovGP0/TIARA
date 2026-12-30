@@ -4,8 +4,8 @@ use crate::{
     dc_solver::{self, Part},
     linear,
 };
-use spicesharp::{Circuit, DiodeModel, DiodeTemperature, Element, Error};
 use std::collections::BTreeMap;
+use tiara_spice::{Circuit, DiodeModel, DiodeTemperature, Element, Error};
 
 /// Parse one isolated declaration with the same rules as a local deck.
 pub fn selected_diode(

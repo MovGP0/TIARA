@@ -307,7 +307,7 @@ pub(super) fn transient(
     at: f64,
 ) -> Result<Table, Error> {
     if circuit.clamps.is_empty() {
-        if circuit.pivoting != spicesharp::Pivoting::default() {
+        if circuit.pivoting != tiara_spice::Pivoting::default() {
             return crate::linear::configured_bias(&parts, false, circuit.pivoting);
         }
         return super::solve(&parts);
@@ -324,7 +324,7 @@ pub(super) fn initial(
     segments: &mut Vec<usize>,
 ) -> Result<Table, Error> {
     if circuit.clamps.is_empty() {
-        if circuit.pivoting != spicesharp::Pivoting::default() {
+        if circuit.pivoting != tiara_spice::Pivoting::default() {
             return crate::linear::configured_bias(parts, true, circuit.pivoting);
         }
         return super::solve_with_nodesets(parts, &circuit.nodesets, true);

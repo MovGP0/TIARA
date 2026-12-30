@@ -1,7 +1,7 @@
 //! Map SPICE model tokens to the solver at the editor boundary.
 use super::{Diagnostic, Model, Name, Token, number, problem};
-use spicesharp::{Channel, JfetModel, JfetTemperature};
 use tiara_format_spice::jfet::{TiaraOptions, tiara_options};
+use tiara_spice::{Channel, JfetModel, JfetTemperature};
 
 #[derive(Debug)]
 pub(super) struct Device {
@@ -258,7 +258,7 @@ impl Device {
         for r in [&mut m.rd, &mut m.rs] {
             if *r != 0. {
                 *r /= scale;
-                if *r < spicesharp::MIN_RESISTANCE {
+                if *r < tiara_spice::MIN_RESISTANCE {
                     return Err(invalid());
                 }
             }

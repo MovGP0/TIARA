@@ -1,6 +1,6 @@
 //! Map local Gummel-Poon declarations and scale each Q independently.
 use super::{Diagnostic, Model, Parameter, Record, Symbols, Token, number, problem};
-use spicesharp::{
+use tiara_spice::{
     BipolarDynamics, BipolarModel, BipolarParameters, BipolarSubstrate, BipolarTemperature,
     Polarity,
 };

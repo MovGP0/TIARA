@@ -1,14 +1,14 @@
 //! Solve a reviewed electrical projection without serialising design labels,
 //! invoking an external engine or modifying the active document.
-use spicesharp::{Circuit, Element, MIN_RESISTANCE};
 use tiara_circuit::proteus::operating_point::{Kind, Network};
+use tiara_spice::{Circuit, Element, MIN_RESISTANCE};
 
 enum Selected {
-    Diode(spicesharp::DiodeModel),
+    Diode(tiara_spice::DiodeModel),
     Npn(
-        spicesharp::BipolarModel,
-        Box<spicesharp::BipolarDynamics>,
-        spicesharp::BipolarSubstrate,
+        tiara_spice::BipolarModel,
+        Box<tiara_spice::BipolarDynamics>,
+        tiara_spice::BipolarSubstrate,
     ),
 }
 
@@ -28,9 +28,9 @@ fn selected(card: &str) -> Result<Selected, String> {
     if !declaration.family.text.eq_ignore_ascii_case("NPN") {
         return Err("Expected a diode or NPN model.".into());
     }
-    let mut model = spicesharp::BipolarModel::default();
-    let mut storage = spicesharp::BipolarDynamics::default();
-    let mut substrate = spicesharp::BipolarSubstrate::default();
+    let mut model = tiara_spice::BipolarModel::default();
+    let mut storage = tiara_spice::BipolarDynamics::default();
+    let mut substrate = tiara_spice::BipolarSubstrate::default();
     let mut seen = std::collections::BTreeSet::new();
     for (key, token) in declaration.assignments {
         let name = key.text.to_ascii_uppercase();
@@ -102,7 +102,7 @@ fn with_circuit<T>(
     initial: Option<(usize, f64)>,
     evaluate: impl FnOnce(&Circuit<'_>, &[String], &[String]) -> Result<T, String>,
 ) -> Result<T, String> {
-    if network.ground >= network.nets || network.nets > spicesharp::MAX_SPARSE_UNKNOWNS + 1 {
+    if network.ground >= network.nets || network.nets > tiara_spice::MAX_SPARSE_UNKNOWNS + 1 {
         return Err("Invalid DC network size or ground.".into());
     }
     let models = network
@@ -252,7 +252,7 @@ pub fn ac_sweep(network: &Network, sweep: AcSweep) -> Result<Vec<[f64; 3]>, Stri
     }
     let branch = stimulus(network, source, output)?;
     with_circuit(network, None, |circuit, nodes, names| {
-        let drives = [(names[branch].as_str(), spicesharp::Complex64::ONE)];
+        let drives = [(names[branch].as_str(), tiara_spice::Complex64::ONE)];
         let mut previous = 0.;
         (0..points)
             .map(|i| {

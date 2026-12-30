@@ -7208,14 +7208,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "spicesharp"
-version = "0.1.0"
-dependencies = [
- "num-complex",
- "rayon",
-]
-
-[[package]]
 name = "spin"
 version = "0.9.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9611,9 +9603,9 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
- "spicesharp",
  "tiara-circuit",
  "tiara-simulation",
+ "tiara-spice",
 ]
 
 [[package]]
@@ -9767,7 +9759,6 @@ dependencies = [
  "self_cell",
  "serde",
  "serde_json",
- "spicesharp",
  "tiara-circuit",
  "tiara-format-csv",
  "tiara-format-ltspice",
@@ -9785,7 +9776,16 @@ dependencies = [
  "tiara-formats",
  "tiara-hdl-syntax",
  "tiara-signals",
+ "tiara-spice",
  "tiara-text",
+]
+
+[[package]]
+name = "tiara-spice"
+version = "0.1.0"
+dependencies = [
+ "num-complex",
+ "rayon",
 ]
 
 [[package]]

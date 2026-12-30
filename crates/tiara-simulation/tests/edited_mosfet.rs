@@ -116,7 +116,7 @@ fn amplifier(analysis: &str) -> String {
 
 #[test]
 fn common_source_gain_follows_the_load_admittance() {
-    use spicesharp::Complex64 as C;
+    use tiara_spice::Complex64 as C;
     let text = amplifier(".ac lin 3 1meg 3meg");
     let deck = compile(&text).unwrap();
     let dc = deck.dc_nodal_voltages().unwrap();

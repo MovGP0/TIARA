@@ -52,8 +52,8 @@ fn close(got: f64, want: f64, tol: f64) {
 
 #[test]
 fn mirrored_loaded_gain_and_substrate_admittance() {
-    use spicesharp::Complex64 as C;
     use tiara_simulation::editable_netlist::AcTransfer;
+    use tiara_spice::Complex64 as C;
     for (family, s) in [("NPN", 1.), ("PNP", -1.)] {
         let text = format!(
             "loaded\nVcc rail 0 DC {}\nR1 rail Out 4.7k\nIb 0 B DC {} AC 1u\nQ1 out b 0 Sub np\nVs sub 0 0\n.model np {family}(BF=100 CJS=10p VJS=.75 MJS=.5)\n.ac lin 3 1meg 3meg\n.end",

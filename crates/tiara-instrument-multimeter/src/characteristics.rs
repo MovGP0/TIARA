@@ -4,7 +4,7 @@
 //! series resistances, numerical shunts or reverse breakdown are modeled.
 
 use serde::{Deserialize, Serialize};
-use spicesharp::{
+use tiara_spice::{
     BipolarModel, BipolarParameters, BipolarTemperature, DiodeModel, DiodeTemperature, Polarity,
 };
 
@@ -128,7 +128,7 @@ impl Request {
         }
     }
 
-    fn bipolar(&self, kelvin: f64) -> Result<BipolarModel, spicesharp::Error> {
+    fn bipolar(&self, kelvin: f64) -> Result<BipolarModel, tiara_spice::Error> {
         let nominal = BipolarParameters {
             model: BipolarModel {
                 polarity: if self.device == Device::Pnp {
@@ -157,7 +157,7 @@ impl Request {
         &self,
         temperature_c: f64,
         bias: Option<f64>,
-        current: impl Fn(f64) -> Result<f64, spicesharp::Error>,
+        current: impl Fn(f64) -> Result<f64, tiara_spice::Error>,
     ) -> Result<Curve, String> {
         let mut samples: Vec<[f64; 2]> = Vec::with_capacity(usize::from(self.points));
         let last = self.points - 1;

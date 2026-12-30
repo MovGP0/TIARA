@@ -75,7 +75,7 @@ export function OperatingPoint({ report, models, drives, wipers, blocked, net, t
         {busy ? "Solving…" : "Run DC operating point"}
       </button>
       <span>{reason || (values.length ? "Voltages relative to GND · Select a net to trace its connections." :
-        "SpiceSharp uses the confirmed models and source settings.")}</span>
+        "TIARA Spice uses the confirmed models and source settings.")}</span>
     </div>
     {error && <p role="alert" className="proteus-gap">{error}</p>}
     {!!values.length && <div className="proteus-drive proteus-voltages" aria-live="polite">

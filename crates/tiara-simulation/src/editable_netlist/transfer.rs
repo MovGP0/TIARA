@@ -7,8 +7,8 @@ use crate::{
     dc_sweep::{self, CommandRequest, SourceGrid},
     simulator::Table,
 };
-use spicesharp::DcOverride;
 use std::ops::Range;
+use tiara_spice::DcOverride;
 
 /// The sweep dialog is needed only if no DC directive was authored.
 #[derive(Debug)]
@@ -283,7 +283,7 @@ impl Program {
                     .map_err(|why| {
                         if matches!(
                             why,
-                            spicesharp::Error::NoConvergence(_) | spicesharp::Error::Pivot(_)
+                            tiara_spice::Error::NoConvergence(_) | tiara_spice::Error::Pivot(_)
                         ) {
                             // Use the original deck, even when a model sweep rebuilt its cards.
                             failure = Some(self.solve_error(&why).bytes);
@@ -321,7 +321,7 @@ impl Program {
         &'s self,
         parts: &'s [Part],
         ambient: f64,
-    ) -> Result<spicesharp::Circuit<'s>, Diagnostic> {
+    ) -> Result<tiara_spice::Circuit<'s>, Diagnostic> {
         let mut circuit = self.bound_circuit_at(parts, true, ambient)?;
         if let Some(limit) = self.analyses.numerical.iterations.sweep {
             circuit = circuit.with_iteration_limit(limit);

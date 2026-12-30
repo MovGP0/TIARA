@@ -120,8 +120,8 @@ fn mixed_diode_and_jfet_cards_keep_each_models_parameters() {
     );
 }
 
-fn response(hz: f64) -> [spicesharp::Complex64; 2] {
-    use spicesharp::Complex64 as C;
+fn response(hz: f64) -> [tiara_spice::Complex64; 2] {
+    use tiara_spice::Complex64 as C;
     let omega = std::f64::consts::TAU * hz;
     let reverse = 1. + output(-1., 5.);
     let vt = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;

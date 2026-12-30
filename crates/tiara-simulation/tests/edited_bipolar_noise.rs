@@ -1,6 +1,6 @@
 //! Direct two-node solution of the amplifier in both bias regimes.
-use spicesharp::Complex64 as C;
 use tiara_simulation::editable_netlist::{Diagnostic, compile};
+use tiara_spice::Complex64 as C;
 
 const Q: f64 = 1.602_176_634e-19;
 const KT: f64 = 1.380_649e-23 * 300.15;

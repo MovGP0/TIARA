@@ -13,7 +13,7 @@ pub struct Parameter {
 pub struct Model {
     pub(super) default_nominal_kelvin: f64,
     pub(super) junction_shunt: f64,
-    pub(super) distributed: Option<spicesharp::Rlgc>,
+    pub(super) distributed: Option<tiara_spice::Rlgc>,
     pub name: Name,
     pub family: Name,
     pub parameters: Vec<Parameter>,
@@ -118,7 +118,7 @@ impl Model {
             junction_shunt: analyses
                 .numerical
                 .junction_shunt
-                .unwrap_or(spicesharp::DEFAULT_JUNCTION_SHUNT),
+                .unwrap_or(tiara_spice::DEFAULT_JUNCTION_SHUNT),
             name,
             family: Name::read(&declaration.family)?,
             parameters,

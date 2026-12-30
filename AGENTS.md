@@ -91,10 +91,10 @@ referred to as `foo.workspace = true`; add a version in one place only.
 
 ### Simulation engines
 
-The MIT-licensed Rust port of SpiceSharp lives in `crates/spicesharp`.
-See [the library guide](crates/spicesharp/README.md) for supported analyses,
+The MIT-licensed Rust solver derived from SpiceSharp lives in `crates/tiara-spice`.
+See [the library guide](crates/tiara-spice/README.md) for supported analyses,
 attribution and cross-checks. Keep it independent of the UI.
-`tiara-simulation/src/linear.rs` adapts parsed TIARA circuits to SpiceSharp
+`tiara-simulation/src/linear.rs` adapts parsed TIARA circuits to `tiara-spice`
 for linear DC, AC and transient analysis. Keep card parsing, report grids,
 instrument schedules and result column conventions in `tiara-simulation`.
 

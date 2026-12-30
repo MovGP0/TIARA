@@ -15,7 +15,7 @@ workspace = true
 
 [workspace]
 members = [
-  "crates/spicesharp",
+  "crates/tiara-spice",
   "crates/tiara-core",
   "crates/tiara-routines",
   "crates/tiara-text",
@@ -167,7 +167,7 @@ tiara-parts = { path = "crates/tiara-parts" }
 tiara-format-hex-text = { path = "crates/formats/hex-text" }
 tiara-format-wav = { path = "crates/formats/wav" }
 tiara-format-csv = { path = "crates/formats/csv" }
-spicesharp = { path = "crates/spicesharp" }
+tiara-spice = { path = "crates/tiara-spice" }
 tiara-text = { path = "crates/tiara-text" }
 tiara-circuit = { path = "crates/tiara-circuit" }
 tiara-instrument-impedance-meter = { path = "crates/tiara-instrument-impedance-meter" }

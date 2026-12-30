@@ -62,7 +62,7 @@ test("Analysis Options stages Max, Dynamic and fixed thread counts and matrix co
   await expect(threads.locator("option")).toHaveText(["Max (4)", "Dynamic", "1", "2", "3", "4"]);
   await expect(threads).toHaveValue("0");
   await expect(matrix).toBeChecked();
-  await expect(matrix).toHaveAccessibleDescription(/SpiceSharp.*External simulators.*digital.*symbolic.*specialized/);
+  await expect(matrix).toHaveAccessibleDescription(/TIARA Spice.*External simulators.*digital.*symbolic.*specialized/);
   if (process.env.TIARA_MATRIX_SCREENSHOTS)
   {
     await dialog.getByRole("group", { name: "Performance" }).screenshot({ path: process.env.TIARA_MATRIX_SCREENSHOTS + "/matrix-compilation.png" });

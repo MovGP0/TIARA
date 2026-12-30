@@ -3,7 +3,7 @@
 use super::{
     Circuit, Error, Part, StoredEnergy, TransientHistory, TransientRule, VoltageForest, bound::Mode,
 };
-use spicesharp::{Element, LineHistory, LumpedLine, Point, TransmissionLine};
+use tiara_spice::{Element, LineHistory, LumpedLine, Point, TransmissionLine};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct BoundLine {
@@ -16,7 +16,7 @@ pub struct BoundLine {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum LineModel {
     Ideal { impedance: f64, delay: f64 },
-    Distributed(spicesharp::Rlgc),
+    Distributed(tiara_spice::Rlgc),
 }
 
 impl BoundLine {
@@ -217,7 +217,7 @@ pub(super) struct Waves {
     pub(super) singular: bool,
     pub(super) switch_crossing: bool,
     queues: Vec<LineHistory>,
-    dispersion: Option<spicesharp::DispersiveHistory>,
+    dispersion: Option<tiara_spice::DispersiveHistory>,
 }
 
 fn coincident(a: f64, b: f64) -> bool {
@@ -384,7 +384,7 @@ impl Waves {
     }
     pub(super) fn initialize(
         &mut self,
-        model: &spicesharp::Circuit<'_>,
+        model: &tiara_spice::Circuit<'_>,
         point: &Point<'_, f64>,
     ) -> Result<(), Error> {
         self.dispersion = model.dispersive_history(Some(point))?;
@@ -393,9 +393,9 @@ impl Waves {
     pub(super) fn bind<'a>(
         &mut self,
         circuit: &Circuit,
-        model: spicesharp::Circuit<'a>,
+        model: tiara_spice::Circuit<'a>,
         mode: Mode,
-    ) -> Result<spicesharp::Circuit<'a>, Error> {
+    ) -> Result<tiara_spice::Circuit<'a>, Error> {
         if matches!(mode, Mode::Bias) {
             return Ok(model);
         }
@@ -421,9 +421,9 @@ impl Waves {
     fn incident<'a>(
         &self,
         circuit: &Circuit,
-        model: spicesharp::Circuit<'a>,
+        model: tiara_spice::Circuit<'a>,
         mode: Mode,
-    ) -> Result<spicesharp::Circuit<'a>, Error> {
+    ) -> Result<tiara_spice::Circuit<'a>, Error> {
         if self.queues.is_empty() {
             return Ok(model);
         }
@@ -434,7 +434,7 @@ impl Waves {
                 let waves = q.incoming(self.time, matches!(mode, Mode::Edge))?;
                 Ok((line.name.as_str(), waves))
             })
-            .collect::<Result<Vec<_>, spicesharp::Error>>()?;
+            .collect::<Result<Vec<_>, tiara_spice::Error>>()?;
         Ok(model.with_line_inputs(inputs)?)
     }
     pub(super) const fn diffusive(&self) -> bool {
@@ -454,8 +454,8 @@ impl Waves {
     pub(super) fn launch<'a>(
         &mut self,
         circuit: &Circuit,
-        mut model: spicesharp::Circuit<'a>,
-        switches: &mut Option<spicesharp::SwitchStates>,
+        mut model: tiara_spice::Circuit<'a>,
+        switches: &mut Option<tiara_spice::SwitchStates>,
     ) -> Result<Option<Point<'a, f64>>, Error> {
         if let Some(previous) = switches.as_ref() {
             model.restore_switches(previous)?;

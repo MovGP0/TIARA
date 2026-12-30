@@ -3,7 +3,7 @@ use super::{
     Circuit, Error, StepHistory, StoredEnergy, TransientHistory, TransientRule, VoltageForest,
     bound::Mode,
 };
-use spicesharp::{BipolarModel, BipolarParameters, BipolarState, BipolarStep, Element};
+use tiara_spice::{BipolarModel, BipolarParameters, BipolarState, BipolarStep, Element};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct BoundBipolar {
@@ -69,9 +69,9 @@ impl BoundBipolar {
 
     pub(crate) fn bind<'a>(
         &self,
-        circuit: spicesharp::Circuit<'a>,
+        circuit: tiara_spice::Circuit<'a>,
         params: &BipolarParameters,
-    ) -> Result<spicesharp::Circuit<'a>, spicesharp::Error> {
+    ) -> Result<tiara_spice::Circuit<'a>, tiara_spice::Error> {
         circuit
             .with_bipolar_dynamics(&self.name, params.dynamics)?
             .with_bipolar_substrate(&self.name, &self.pins[3], params.substrate)
@@ -172,13 +172,13 @@ impl Circuit {
     }
     pub(super) fn evaluate_bound<'a>(
         &'a self,
-        mut model: spicesharp::Circuit<'a>,
+        mut model: tiara_spice::Circuit<'a>,
         history: &mut TransientHistory,
         mode: Mode,
         forest: &mut VoltageForest<'a>,
         offsets: &[(&str, f64)],
-        mos: &[(&str, spicesharp::Mos1Step)],
-    ) -> Result<spicesharp::Point<'a, f64>, Error> {
+        mos: &[(&str, tiara_spice::Mos1Step)],
+    ) -> Result<tiara_spice::Point<'a, f64>, Error> {
         for q in &self.bipolars {
             model = q.bind(model, &q.parameters)?;
         }
@@ -244,12 +244,12 @@ impl Circuit {
             Mode::Edge => model.bipolar_charge_edge(&holds),
         }
         .map_err(|why| match why {
-            spicesharp::Error::NoConvergence(ref name)
+            tiara_spice::Error::NoConvergence(ref name)
                 if self.switches.iter().any(|sw| sw.matches(name)) =>
             {
                 Error::Beyond(why.to_string())
             }
-            spicesharp::Error::NoConvergence(device) => Error::Newton {
+            tiara_spice::Error::NoConvergence(device) => Error::Newton {
                 device,
                 phase: match mode {
                     Mode::Bias => super::NewtonPhase::Bias,
@@ -279,7 +279,7 @@ impl Circuit {
         &self,
         history: &mut TransientHistory,
         mode: Mode,
-        trial: &spicesharp::TrialPoint<'_>,
+        trial: &tiara_spice::TrialPoint<'_>,
     ) -> Result<(), Error> {
         for (index, q) in self.bipolar_devices() {
             let mut state = *trial

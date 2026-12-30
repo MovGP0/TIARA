@@ -7,7 +7,7 @@ use super::{
 };
 use crate::linear::{Linear, labels};
 use crate::spice_netlist::TransientInitialState;
-use spicesharp::{Integration, Point, Transient};
+use tiara_spice::{Integration, Point, Transient};
 
 pub(super) fn run(
     circuit: &Circuit,

@@ -1,10 +1,10 @@
-//! Adapt TIARA's validated cards to the MIT Rust port of `SpiceSharp`.
+//! Adapt TIARA's validated cards to `tiara-spice`.
 //! Part IDs are local to one solve. TIARA's public columns retain schematic
 //! node order and one-based voltage-source ordinals, even for injected probes.
 
 use crate::dc_solver::{DC_INDUCTOR_CONDUCTANCE, Error, Part, ends_of, nodes_of};
 use crate::simulator::Table;
-use spicesharp::{Circuit, Element, Point};
+use tiara_spice::{Circuit, Element, Point};
 
 pub struct Linear<'a> {
     pub circuit: Circuit<'a>,
@@ -45,15 +45,15 @@ pub fn element(part: &Part, bias: bool) -> Option<Element<'_>> {
     })
 }
 
-impl From<spicesharp::Error> for Error {
-    fn from(error: spicesharp::Error) -> Self {
+impl From<tiara_spice::Error> for Error {
+    fn from(error: tiara_spice::Error) -> Self {
         match error {
-            spicesharp::Error::Pivot(_) => Self::Pivot(error.to_string()),
-            spicesharp::Error::MissingGround => Self::NoGround,
-            spicesharp::Error::TooLarge(_) | spicesharp::Error::SparseFill(_) => {
+            tiara_spice::Error::Pivot(_) => Self::Pivot(error.to_string()),
+            tiara_spice::Error::MissingGround => Self::NoGround,
+            tiara_spice::Error::TooLarge(_) | tiara_spice::Error::SparseFill(_) => {
                 Self::Beyond(error.to_string())
             }
-            spicesharp::Error::Singular(_) | spicesharp::Error::NonFinite => Self::DoesNotSettle,
+            tiara_spice::Error::Singular(_) | tiara_spice::Error::NonFinite => Self::DoesNotSettle,
             _ => Self::Unreadable(error.to_string()),
         }
     }
@@ -99,17 +99,22 @@ impl<'a> Linear<'a> {
 }
 
 pub fn bias(parts: &[Part], measure_coils: bool) -> Option<Result<Table, Error>> {
-    bias_model(parts, true, measure_coils, spicesharp::Pivoting::default())
+    bias_model(parts, true, measure_coils, tiara_spice::Pivoting::default())
 }
 
 pub fn bias_with_ideal_coils(parts: &[Part], measure_coils: bool) -> Option<Result<Table, Error>> {
-    bias_model(parts, false, measure_coils, spicesharp::Pivoting::default())
+    bias_model(
+        parts,
+        false,
+        measure_coils,
+        tiara_spice::Pivoting::default(),
+    )
 }
 
 pub fn configured_bias(
     parts: &[Part],
     measure_coils: bool,
-    pivoting: spicesharp::Pivoting,
+    pivoting: tiara_spice::Pivoting,
 ) -> Result<Table, Error> {
     bias_model(parts, true, measure_coils, pivoting)
         .ok_or_else(|| Error::Beyond("Pivot options for this device".into()))?
@@ -119,7 +124,7 @@ fn bias_model(
     parts: &[Part],
     regularize_coils: bool,
     measure_coils: bool,
-    pivoting: spicesharp::Pivoting,
+    pivoting: tiara_spice::Pivoting,
 ) -> Option<Result<Table, Error>> {
     let names = labels(parts);
     let mut model = match Linear::new(parts, &names, regularize_coils) {

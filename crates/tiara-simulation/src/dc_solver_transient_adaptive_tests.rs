@@ -120,13 +120,13 @@ fn trace(circuit: &Circuit, order: u8, fixed: bool) -> Result<Table, Error> {
 #[test]
 fn gear_resolves_reverse_junction_charge_on_both_grids() -> Result<(), Error> {
     let mut device = circuit(&["V1 in 0 -1", "R1 in x 1k", "D1 x 0 pn"])?;
-    let model = spicesharp::DiodeModel {
+    let model = tiara_spice::DiodeModel {
         capacitance: 1e-6,
         potential: 1.,
         grading: 0.5,
         saturation_current: 1e-20,
         junction_shunt: 0.,
-        ..spicesharp::DiodeModel::default()
+        ..tiara_spice::DiodeModel::default()
     };
     device.diode_models.insert(2, ("D1".into(), model));
     // With negligible leakage, u = sqrt(1-v) satisfies
@@ -193,11 +193,11 @@ fn gear_restarts_after_pulse_and_switch_edges_between_reports() -> Result<(), Er
     ])?;
     driven.error_control.truncation = Some(7.);
     switched.error_control.truncation = Some(7.);
-    let model = spicesharp::SwitchModel {
+    let model = tiara_spice::SwitchModel {
         threshold: 0.5,
         on_resistance: 1e3,
         off_resistance: 2e3,
-        ..spicesharp::SwitchModel::default()
+        ..tiara_spice::SwitchModel::default()
     };
     switched.switches.push(crate::dc_solver::BoundSwitch::new(
         &["S1", "in", "x", "g", "0"].map(String::from),

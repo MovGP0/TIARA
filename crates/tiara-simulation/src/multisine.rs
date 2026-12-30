@@ -7,8 +7,8 @@ use crate::{
     spice_netlist::{GROUND, Netlist, VoltageOutput},
 };
 use serde::Deserialize;
-use spicesharp::Complex64;
 use std::{f64::consts::TAU, fmt::Write};
+use tiara_spice::Complex64;
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

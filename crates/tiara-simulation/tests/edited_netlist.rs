@@ -244,7 +244,7 @@ fn no_partial_dc_voltages_for_invalid_circuits_or_missing_model_support() {
 fn sparse_dc_and_ac_preserve_divider_voltages_above_the_dense_limit() {
     use std::fmt::Write as _;
     // Two nodes and one voltage-source branch per divider.
-    let count = spicesharp::MAX_DENSE_UNKNOWNS / 3 + 1;
+    let count = tiara_spice::MAX_DENSE_UNKNOWNS / 3 + 1;
     let mut text = String::from("Large\n");
     for i in 0..count {
         writeln!(
@@ -271,7 +271,7 @@ fn sparse_dc_and_ac_preserve_divider_voltages_above_the_dense_limit() {
 #[test]
 fn sparse_limit_locates_the_first_excess_voltage_branch() {
     use std::fmt::Write as _;
-    let last = spicesharp::MAX_SPARSE_UNKNOWNS / 2;
+    let last = tiara_spice::MAX_SPARSE_UNKNOWNS / 2;
     let mut text = String::from("Large\n");
     for i in 0..=last {
         writeln!(text, "V{i} n{i} 0 5").unwrap();
@@ -281,7 +281,7 @@ fn sparse_limit_locates_the_first_excess_voltage_branch() {
     assert_eq!(&text[error.bytes], format!("V{last}"));
     assert_eq!(
         error.message,
-        spicesharp::Error::TooLarge(2 * (last + 1)).to_string()
+        tiara_spice::Error::TooLarge(2 * (last + 1)).to_string()
     );
 }
 

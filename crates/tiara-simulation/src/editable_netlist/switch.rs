@@ -1,7 +1,7 @@
 //! Resolve local switch declarations and forward-referenced voltage sensors.
 use super::{Diagnostic, Element, Model, Name, Record, Symbols, problem};
 use crate::dc_solver::BoundSwitch;
-use spicesharp::{MIN_RESISTANCE, SwitchModel};
+use tiara_spice::{MIN_RESISTANCE, SwitchModel};
 
 impl Model {
     pub(super) fn switch_model(&self) -> Result<SwitchModel, Diagnostic> {

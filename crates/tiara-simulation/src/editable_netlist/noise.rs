@@ -4,7 +4,7 @@ use crate::{
     analysis_request::spice_ac_grid, noise::integrated_output, spice_commands::ac::Arguments,
     spice_netlist::Sweep,
 };
-use spicesharp::{NoiseKind, NoisePoint, NoiseReference};
+use tiara_spice::{NoiseKind, NoisePoint, NoiseReference};
 
 #[derive(Debug)]
 pub struct NoiseRun {

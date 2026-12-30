@@ -3,7 +3,7 @@ use super::{
     Circuit, Error, MAX_TRANSIENT_STEPS, Part, Table, TransientHistory, integrate,
     transient_step_limit,
 };
-use spicesharp::{Element, Switch, SwitchControl, SwitchModel};
+use tiara_spice::{Element, Switch, SwitchControl, SwitchModel};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct BoundSwitch {

@@ -376,7 +376,7 @@ pub fn single_ac_reference(netlist: &Netlist) -> Option<(&str, f64)> {
 /// Complex excitation in each source kind's original order.
 /// Independent sources in device order, using the same scalar fallback and
 /// cosine phase convention for both linear and biased AC analyses.
-pub(crate) fn named_drives(lines: &[String]) -> Result<Vec<(&str, spicesharp::Complex64)>, Error> {
+pub(crate) fn named_drives(lines: &[String]) -> Result<Vec<(&str, tiara_spice::Complex64)>, Error> {
     let mut drives = Vec::new();
     for line in lines {
         let Some(name) = line.split_whitespace().next() else {
@@ -387,7 +387,7 @@ pub(crate) fn named_drives(lines: &[String]) -> Result<Vec<(&str, spicesharp::Co
             let phasor = Complex::polar(source.magnitude, source.phase);
             drives.push((
                 name,
-                spicesharp::Complex64::new(phasor.real, phasor.imaginary),
+                tiara_spice::Complex64::new(phasor.real, phasor.imaginary),
             ));
         }
     }
@@ -416,7 +416,7 @@ fn phasors<'a>(
     parts: &[Part],
     labels: &'a [String],
     driving: &Excitations,
-) -> Result<Vec<(&'a str, spicesharp::Complex64)>, Error> {
+) -> Result<Vec<(&'a str, tiara_spice::Complex64)>, Error> {
     let mut voltages = driving.voltages.iter();
     let mut currents = driving.currents.iter();
     let mut sources = Vec::new();
@@ -429,7 +429,7 @@ fn phasors<'a>(
         .ok_or(Error::DoesNotSettle)?;
         sources.push((
             name.as_str(),
-            spicesharp::Complex64::new(value.real, value.imaginary),
+            tiara_spice::Complex64::new(value.real, value.imaginary),
         ));
     }
     Ok(sources)
@@ -438,13 +438,13 @@ fn phasors<'a>(
 fn linear_response(
     model: &crate::linear::Linear<'_>,
     frequency: f64,
-    sources: &[(&str, spicesharp::Complex64)],
+    sources: &[(&str, tiara_spice::Complex64)],
 ) -> Result<Option<Vec<Complex>>, Error> {
     let point = match model.circuit.ac(frequency, sources) {
         Ok(point) => point,
         // Small-signal bias checks can reject an AC-only connection, e.g.
         // a capacitive divider. Let the frequency-domain matrix decide.
-        Err(spicesharp::Error::Singular(_)) => return Ok(None),
+        Err(tiara_spice::Error::Singular(_)) => return Ok(None),
         Err(error) => return Err(error.into()),
     };
     let answer = model

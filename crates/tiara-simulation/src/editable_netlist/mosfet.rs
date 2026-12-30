@@ -1,9 +1,9 @@
 //! Map Level 1–3 MOSFET declarations and instance dimensions.
 use super::{Diagnostic, Model, Parameter, Token, number, problem};
 use crate::dc_solver::MosModel;
-use spicesharp::{Channel, Mos1Flicker, Mos1Model, Mos2Model, Mos3Model, MosProcess};
 use std::collections::BTreeSet;
 use tiara_format_spice::mosfet::assignments;
+use tiara_spice::{Channel, Mos1Flicker, Mos1Model, Mos2Model, Mos3Model, MosProcess};
 
 #[derive(Debug)]
 pub(super) struct Instance {

@@ -4,7 +4,7 @@
 use super::{
     Error, StepHistory, StoredEnergy, TransientHistory, TransientRule, VoltageForest, bound::Mode,
 };
-use spicesharp::{Element, Mos1Model, Mos1Step, Mos2Model, Mos3Model, Point};
+use tiara_spice::{Element, Mos1Model, Mos1Step, Mos2Model, Mos3Model, Point};
 
 /// Keep the channel law with the device through temperature changes,
 /// intrinsic node expansion and integration of the five stored charges.
@@ -61,7 +61,7 @@ impl BoundMosfet {
         let series = common.series();
         for (i, pin) in [0, 2].into_iter().enumerate() {
             if series[i] > 0. {
-                if series[i] < spicesharp::MIN_RESISTANCE {
+                if series[i] < tiara_spice::MIN_RESISTANCE {
                     return Err(Error::Beyond(format!(
                         "{name}: sub-picoohm MOSFET series resistance in transient analysis"
                     )));

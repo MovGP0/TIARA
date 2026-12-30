@@ -14,7 +14,7 @@ fn a_netlist(lines: &[&str]) -> Netlist {
 #[test]
 fn dense_limit_counts_source_branches_in_both_symbolic_solvers() {
     let mut deck = a_netlist(&["V1 rail 0 1"]);
-    for i in 1..spicesharp::MAX_DENSE_UNKNOWNS {
+    for i in 1..tiara_spice::MAX_DENSE_UNKNOWNS {
         deck.lines.push(format!("R{i} n{i} rail 1k"));
     }
     for error in [

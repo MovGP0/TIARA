@@ -339,7 +339,7 @@ fn retained_interval(next: f64, proposed: f64, intended: f64, elapsed: f64) -> f
 const fn growth_delay(grid: &TransientOutput, rule: TransientRule) -> usize {
     match (grid, rule) {
         (TransientOutput::AcceptedSteps { .. }, TransientRule::Gear(_)) => {
-            spicesharp::GEAR_HISTORY.div_ceil(2)
+            tiara_spice::GEAR_HISTORY.div_ceil(2)
         }
         _ => 0,
     }
@@ -492,7 +492,7 @@ fn trial_error(
                 None if let Some(line) = circuit.line_storage(part) => {
                     // Local line states use the same volts and amperes
                     // as discrete reactive components.
-                    if let spicesharp::LumpedLine::Shunt { capacitance, .. } = line {
+                    if let tiara_spice::LumpedLine::Shunt { capacitance, .. } = line {
                         floor = charge / capacitance;
                     }
                 }

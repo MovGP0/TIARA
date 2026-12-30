@@ -3589,3 +3589,9 @@ All 36 STM8 parts offer Standard and IEC 60617 views. The two views keep the sam
 - The P option can change the ball map. Recheck all connections to [STM32L452REYxP](https://www.st.com/resource/en/datasheet/stm32l452re.pdf#page=60) when updating from an older library. VDD12 is on B7 and H3. The 48-pin STM32L452CETxP retains its imported symbol pending confirmation of the external supply pinout.
 - For [STM32L4P5QGIxS](https://www.st.com/resource/en/datasheet/stm32l4p5qg.pdf#page=308), S identifies the sawing option. C6 and L11 carry PG14 and PB11. The P variant uses those contacts for VDD12.
 - Select UART5 on PC12, PD2, PB4 and PB5 of [STM32L4Q5RGTx](https://www.st.com/resource/en/datasheet/stm32l4q5rg.pdf#page=126). PB4 can carry RTS or DE. The TxP variant lacks PD2.
+
+## KiCad digital isolators
+
+The ADuM140x/141x, ISO672x/73xx/772x/776x and Si864x/866x layouts offer Standard and IEC 60617 views. Arrows show channel direction. In the IEC view, the slashes separate domains 1 and 2. A downward triangle inside a channel indicates a three-state output. Every pad has its own terminal. Connect both ground pins on each side when present. TIARA models internal ground connections only on ADuM1410, ADuM1411 and ADuM1412 in this group.
+
+When updating a schematic, check newly exposed NC and ground terminals and the added NC pad 7 on ISO7340C and ISO7340FC. Si8663BD-AS and Si8663BD-B-IS require a wide SOIC-16 footprint. On Si864x and Si8661BD S2 orders the 8 mm figure describes the package. Check PCB pad geometry against the manufacturer's land pattern before relying on board creepage.

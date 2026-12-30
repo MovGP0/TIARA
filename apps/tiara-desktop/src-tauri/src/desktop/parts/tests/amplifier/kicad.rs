@@ -4,6 +4,7 @@ mod altera;
 mod analog;
 mod at89;
 mod at90;
+mod atmega;
 mod avr_dx;
 mod cellular;
 mod coldfire;
@@ -486,6 +487,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| xilinx::bonds(name))
         .or_else(|| motorola::bonds(name))
         .or_else(|| at90::bonds(name))
+        .or_else(|| atmega::bonds(name))
         .or_else(|| pic24::bonds(name))
         .or_else(|| pic32::bonds(name))
         .or_else(|| adi_mcu::bonds(name))

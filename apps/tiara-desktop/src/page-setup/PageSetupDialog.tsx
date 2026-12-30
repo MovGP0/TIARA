@@ -2,25 +2,30 @@ import { useId, useRef, useState } from "react";
 import * as bridge from "../bridge";
 import { trapFocus, useModal } from "../shared/modal";
 import type { MarginEdge, Orientation, PageChange, PageInfo, Paper } from "./types";
+import { measurement, type MeasurementUnit } from "./measurements";
 import "./page-setup.css";
 
 interface Props
 {
   initial: PageInfo;
+  initialUnit: MeasurementUnit;
   onChange: (page: PageInfo) => void;
   onClose: () => void;
 }
 
-export function PageSetupDialog({ initial, onChange, onClose }: Props)
+export function PageSetupDialog({ initial, initialUnit, onChange, onClose }: Props)
 {
+  // Keep the units of any outstanding edits stable if another window changes its settings.
+  const [unit] = useState(initialUnit);
+  const { input, display, suffix } = measurement(unit);
   const ref = useModal("select");
   const title = useId();
   const [info, setInfo] = useState(initial);
   const [paper, setPaper] = useState(initial.setup.paper);
   const [orientation, setOrientation] = useState(initial.setup.orientation);
   const [margins, setMargins] = useState<Record<MarginEdge, string>>({
-    left: String(initial.setup.margins.left), top: String(initial.setup.margins.top),
-    right: String(initial.setup.margins.right), bottom: String(initial.setup.margins.bottom),
+    left: input(initial.setup.margins.left), top: input(initial.setup.margins.top),
+    right: input(initial.setup.margins.right), bottom: input(initial.setup.margins.bottom),
   });
   const queue = useRef(Promise.resolve());
   const [pending, setPending] = useState(0);
@@ -62,7 +67,7 @@ export function PageSetupDialog({ initial, onChange, onClose }: Props)
       {
         const value = event.target.value as Paper; setPaper(value); change({ type: "paper", value });
       }}>
-        {initial.papers.map((choice) => <option key={choice.paper} value={choice.paper}>{choice.paper} ({choice.widthMm} × {choice.heightMm} mm)</option>)}
+        {initial.papers.map((choice) => <option key={choice.paper} value={choice.paper}>{choice.paper} ({display(choice.widthMm)} × {display(choice.heightMm)} {suffix})</option>)}
       </select></label>
       <label className="dialog-field">Orientation<select value={orientation} onChange={(event) =>
       {
@@ -70,15 +75,15 @@ export function PageSetupDialog({ initial, onChange, onClose }: Props)
       }}>
         {initial.orientations.map((value) => <option key={value} value={value}>{value}</option>)}
       </select></label>
-      <p className="page-setup-caption">Margins (mm)</p>
+      <p className="page-setup-caption">Margins ({suffix})</p>
       <div className="page-setup-margins">
         {(["left", "top", "right", "bottom"] as const).map((edge) => <label key={edge} className="dialog-field">
-          {edge[0].toUpperCase() + edge.slice(1)}<input aria-label={`${edge[0].toUpperCase() + edge.slice(1)} margin (mm)`}
+          {edge[0].toUpperCase() + edge.slice(1)}<input aria-label={`${edge[0].toUpperCase() + edge.slice(1)} margin (${suffix})`}
             aria-invalid={!!marginErrors[edge]}
             inputMode="decimal" maxLength={64} value={margins[edge]} onChange={(event) =>
             {
               const value = event.target.value;
-              setMargins((current) => ({ ...current, [edge]: value })); change({ type: "margin", edge, value });
+              setMargins((current) => ({ ...current, [edge]: value })); change({ type: "margin", edge, value, unit });
             }} onBlur={() =>
             {
               const value = margins[edge].trim();
@@ -87,7 +92,7 @@ export function PageSetupDialog({ initial, onChange, onClose }: Props)
         </label>)}
       </div>
     </fieldset>
-    <p className="page-setup-summary" role="status" aria-live="polite">{info.setup.paper} {info.setup.orientation.toLowerCase()} · {info.printableWidthMm.toLocaleString(undefined, { maximumFractionDigits: 2 })} × {info.printableHeightMm.toLocaleString(undefined, { maximumFractionDigits: 2 })} mm to draw on</p>
+    <p className="page-setup-summary" role="status" aria-live="polite">{info.setup.paper} {info.setup.orientation.toLowerCase()} · {display(info.printableWidthMm)} × {display(info.printableHeightMm)} {suffix} to draw on</p>
     {pending > 0 && <p className="page-setup-caption" role="status">Applying page settings…</p>}
     {Object.entries(marginErrors).map(([edge, reason]) => reason && <p key={edge} className="dialog-error" role="alert">{edge[0].toUpperCase() + edge.slice(1)} margin: {reason}</p>)}
     {error && <p className="dialog-error" role="alert">{error}</p>}

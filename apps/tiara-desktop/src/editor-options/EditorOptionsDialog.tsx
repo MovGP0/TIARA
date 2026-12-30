@@ -4,19 +4,19 @@ import { parameterDefaults, type BomHeadings } from "../bill-of-materials/types"
 import * as bridge from "../bridge";
 import { editorFont, FontControls, saveEditorFont } from "../python-shell/EditorSettings";
 import { Dialog } from "../shared/Dialog";
-import { setTheme, setWheelZoom, useBlackCanvas, useTheme, type Theme } from "../workbenchTheme";
+import { setTheme, useBlackCanvas, useTheme, type Theme } from "../workbenchTheme";
+import { applySheetPreferences, type SheetPreferences } from "./sheetPreferences";
 import { setDisplay, toggleDisplay, useDisplayOptions } from "./display";
 import { SettingsBrowser, type SettingsPage } from "./SettingsBrowser";
 import "./editor-options.css";
 
-export interface SchematicEditorOptions
+export interface SchematicEditorOptions extends SheetPreferences
 {
   acBaseFunction: AcBaseFunction;
   renumberOnPaste: boolean;
   autosaveMinutes: number;
   autosaveHistory: number;
   savePictureAsGif: boolean;
-  mouseWheelZooming?: boolean;
   bomHeadings?: BomHeadings;
 }
 
@@ -30,7 +30,7 @@ interface Props
 const switches = [
   ["grid", "Grid", "dots snap"], ["pins", "Pin markers", "terminals"],
   ["labels", "Labels", "component reference designators names"],
-  ["values", "Values", "component quantity"], ["units", "Units", "measurement suffix ohms"],
+  ["values", "Values", "component quantity"], ["units", "Units", "electrical suffix ohms"],
   ["tolerance", "Tolerance", "percentage"], ["packageNumbers", "Package numbers", "pins pads footprint"],
 ] as const;
 
@@ -78,7 +78,7 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
     {
       await bridge.setSchematicEditorOptions({ ...options, autosaveMinutes: Number(minutes), autosaveHistory: Number(history) });
       setDisplay(display);
-      if (options.mouseWheelZooming !== undefined) { setWheelZoom(options.mouseWheelZooming); }
+      applySheetPreferences(options);
       setTheme(theme);
       if (sheet.black !== blackSheet) { sheet.toggle(); }
       if (plot.black !== blackPlot) { plot.toggle(); }
@@ -109,6 +109,15 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
       </label>,
     })) },
     { title: "Editing", rows: [
+      { keywords: "measurement units millimeter millimetre mm inch inches metric imperial paper page setup margin position coordinates", control: <>
+        <div role="group" aria-label="Measurement units">Measurement units
+          <label><input type="radio" name="measurement-unit" checked={options.measurementUnit === "inch"}
+            onChange={() => change({ measurementUnit: "inch" })} />Inches</label>
+          <label><input type="radio" name="measurement-unit" checked={options.measurementUnit !== "inch"}
+            onChange={() => change({ measurementUnit: "mm" })} />Millimetres</label>
+        </div>
+        <small>Changes the sheet coordinates in the status bar and the dimensions in Page Setup. Grid positions stay the same.</small>
+      </> },
       { keywords: "schematic mouse wheel operating mode scroll pan zoom cursor touchpad horizontal", control: <>
         <div role="group" aria-label="Mouse wheel">Mouse wheel
           <label><input type="radio" name="mouse-wheel" checked={options.mouseWheelZooming === false}

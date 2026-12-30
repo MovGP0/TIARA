@@ -36,6 +36,7 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
         autosave_history: 5,
         save_picture_as_gif: false,
         mouse_wheel_zooming: Some(true),
+        measurement_unit: Some(MeasurementUnit::Millimetre),
         bom_headings: Some([const { String::new() }; 4]),
     };
     assert_eq!(preferences.schematic_options(), defaults);
@@ -47,6 +48,7 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
         autosave_history: 18,
         save_picture_as_gif: true,
         mouse_wheel_zooming: Some(false),
+        measurement_unit: Some(MeasurementUnit::Inch),
         bom_headings: Some(["Part", "", "Bin", "Code"].map(str::to_owned)),
     };
     for options in [&changed, &defaults] {
@@ -58,6 +60,7 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
             autosave_history: options.autosave_history,
             save_picture_as_gif: options.save_picture_as_gif,
             mouse_wheel_zooming: options.mouse_wheel_zooming.unwrap_or_default(),
+            measurement_unit: options.measurement_unit.unwrap_or_default(),
             bom_headings: options.bom_headings.clone().unwrap_or_default(),
             ..original.clone()
         };
@@ -250,6 +253,7 @@ fn schematic_options_transport_names_save_picture_as_gif_in_camel_case() -> Resu
         autosave_history: 7,
         save_picture_as_gif: true,
         mouse_wheel_zooming: Some(false),
+        measurement_unit: Some(MeasurementUnit::Inch),
         bom_headings: None,
     };
     let value = serde_json::to_value(&options).map_err(|why| why.to_string())?;
@@ -262,6 +266,7 @@ fn schematic_options_transport_names_save_picture_as_gif_in_camel_case() -> Resu
             "autosaveHistory": 7,
             "savePictureAsGif": true,
             "mouseWheelZooming": false,
+            "measurementUnit": "inch",
         })
     );
     assert_eq!(
@@ -978,6 +983,7 @@ fn live_changes_round_trip_without_replacing_other_editor_preferences() -> Resul
         (MarginEdge::Bottom, "-4"),
     ] {
         preferences.change_page(PageChange::Margin {
+            unit: MeasurementUnit::Millimetre,
             edge,
             value: value.into(),
         })?;
@@ -997,11 +1003,70 @@ fn live_changes_round_trip_without_replacing_other_editor_preferences() -> Resul
 }
 
 #[test]
+fn schematic_options_convert_margins_once_and_keep_paper_geometry() -> Result<(), String> {
+    let file = SettingsFile::new().map_err(|why| why.to_string())?;
+    let mut prefs = EditorPreferences::read(&file.0);
+    let margin = |value: &str, unit| PageChange::Margin {
+        edge: MarginEdge::Left,
+        value: value.to_owned(),
+        unit,
+    };
+    let metric = prefs.change_page(margin("12.7", MeasurementUnit::Millimetre))?;
+    prefs.set_schematic_options(SchematicEditorOptions {
+        measurement_unit: Some(MeasurementUnit::Inch),
+        ..prefs.schematic_options()
+    })?;
+    let mut prefs = EditorPreferences::read(&file.0);
+    assert_eq!(
+        prefs.schematic_options().measurement_unit,
+        Some(MeasurementUnit::Inch)
+    );
+    assert_eq!(prefs.page().setup, metric.setup);
+    assert_eq!(
+        prefs
+            .change_page(margin("0.5", MeasurementUnit::Inch))?
+            .setup,
+        metric.setup
+    );
+    assert!(
+        prefs
+            .change_page(margin("2e38", MeasurementUnit::Inch))
+            .is_err()
+    );
+    assert_eq!(prefs.page().setup, metric.setup);
+    let legacy: PageChange = serde_json::from_value(serde_json::json!({
+        "type":"margin", "edge":"left", "value":"12.7"
+    }))
+    .map_err(|why| why.to_string())?;
+    assert_eq!(prefs.change_page(legacy)?.setup, metric.setup);
+    prefs.set_schematic_options(SchematicEditorOptions {
+        measurement_unit: None,
+        renumber_on_paste: false,
+        ..prefs.schematic_options()
+    })?;
+    let saved: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&file.0).map_err(|why| why.to_string())?)
+            .map_err(|why| why.to_string())?;
+    assert_eq!(saved["DefUnit"], "inch");
+    let mut invalid =
+        serde_json::to_value(prefs.schematic_options()).map_err(|why| why.to_string())?;
+    invalid["measurementUnit"] = "yards".into();
+    assert!(serde_json::from_value::<SchematicEditorOptions>(invalid).is_err());
+    let damaged: EditorSettings =
+        serde_json::from_str(r#"{"DefUnit":"yards","language":"French"}"#)
+            .map_err(|why| why.to_string())?;
+    assert_eq!(damaged.measurement_unit, MeasurementUnit::Millimetre);
+    assert_eq!(damaged.language, "French");
+    Ok(())
+}
+
+#[test]
 fn invalid_margins_leave_previous_settings_and_disk_unchanged_and_oversized_margins_allow_zero_area()
 -> Result<(), String> {
     let file = SettingsFile::new().map_err(|error| error.to_string())?;
     let mut preferences = EditorPreferences::read(&file.0);
     preferences.change_page(PageChange::Margin {
+        unit: MeasurementUnit::Millimetre,
         edge: MarginEdge::Left,
         value: "11.5".into(),
     })?;
@@ -1011,6 +1076,7 @@ fn invalid_margins_leave_previous_settings_and_disk_unchanged_and_oversized_marg
         assert!(
             preferences
                 .change_page(PageChange::Margin {
+                    unit: MeasurementUnit::Millimetre,
                     edge: MarginEdge::Left,
                     value: value.into()
                 })
@@ -1023,6 +1089,7 @@ fn invalid_margins_leave_previous_settings_and_disk_unchanged_and_oversized_marg
         );
     }
     let page = preferences.change_page(PageChange::Margin {
+        unit: MeasurementUnit::Millimetre,
         edge: MarginEdge::Right,
         value: "300".into(),
     })?;

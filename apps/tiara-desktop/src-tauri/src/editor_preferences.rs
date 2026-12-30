@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use tiara_circuit::page_setup::{Orientation, PageSetup, Paper};
 use tiara_core::editor_settings::{
-    AUTOSAVE_HISTORY_MAX, AUTOSAVE_MINUTES_MAX, AcBaseFunction, EditorSettings,
+    AUTOSAVE_HISTORY_MAX, AUTOSAVE_MINUTES_MAX, AcBaseFunction, EditorSettings, MeasurementUnit,
 };
 
 pub struct EditorPreferences {
@@ -24,6 +24,8 @@ pub struct SchematicEditorOptions {
     /// Older clients omit the wheel preference and preserve its current value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mouse_wheel_zooming: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub measurement_unit: Option<MeasurementUnit>,
     /// Omitted by older clients. An empty string explicitly restores a caption.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bom_headings: Option<[String; 4]>,
@@ -101,9 +103,19 @@ pub enum MarginEdge {
 #[derive(Debug, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 pub enum PageChange {
-    Paper { value: Paper },
-    Orientation { value: Orientation },
-    Margin { edge: MarginEdge, value: String },
+    Paper {
+        value: Paper,
+    },
+    Orientation {
+        value: Orientation,
+    },
+    Margin {
+        edge: MarginEdge,
+        value: String,
+        // The original IPC contract always supplied millimetres.
+        #[serde(default)]
+        unit: MeasurementUnit,
+    },
 }
 
 impl EditorPreferences {
@@ -172,6 +184,7 @@ impl EditorPreferences {
             autosave_history: self.settings.autosave_history,
             save_picture_as_gif: self.settings.save_picture_as_gif,
             mouse_wheel_zooming: Some(self.settings.mouse_wheel_zooming),
+            measurement_unit: Some(self.settings.measurement_unit),
             bom_headings: Some(self.settings.bom_headings.clone()),
         }
     }
@@ -221,6 +234,9 @@ impl EditorPreferences {
             mouse_wheel_zooming: options
                 .mouse_wheel_zooming
                 .unwrap_or(self.settings.mouse_wheel_zooming),
+            measurement_unit: options
+                .measurement_unit
+                .unwrap_or(self.settings.measurement_unit),
             bom_headings: headings,
             ..self.settings.clone()
         };
@@ -465,13 +481,18 @@ impl EditorPreferences {
         match change {
             PageChange::Paper { value } => self.settings.page.paper = value,
             PageChange::Orientation { value } => self.settings.page.orientation = value,
-            PageChange::Margin { edge, value } => {
+            PageChange::Margin { edge, value, unit } => {
+                let (factor, message) = match unit {
+                    MeasurementUnit::Inch => (25.4, "Enter a finite margin in inches."),
+                    MeasurementUnit::Millimetre => (1.0, "Enter a finite margin in millimetres."),
+                };
                 let margin = value
                     .trim()
                     .parse::<f32>()
                     .ok()
+                    .map(|number| number * factor)
                     .filter(|value| value.is_finite())
-                    .ok_or("Enter a finite margin in millimetres.")?
+                    .ok_or(message)?
                     .max(0.0);
                 match edge {
                     MarginEdge::Left => self.settings.page.margins.left = margin,

@@ -42,6 +42,21 @@ fn read_history<'de, D: serde::Deserializer<'de>>(input: D) -> Result<u32, D::Er
         .unwrap_or(DEFAULT_HISTORY))
 }
 
+/// Physical units for schematic measurements. Page geometry stays in millimetres.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum MeasurementUnit {
+    #[serde(rename = "inch")]
+    Inch,
+    #[default]
+    #[serde(rename = "mm", alias = "millimeter")]
+    Millimetre,
+}
+
+// An unknown saved unit should not reset the rest of the user's preferences.
+fn read_unit<'de, D: serde::Deserializer<'de>>(input: D) -> Result<MeasurementUnit, D::Error> {
+    Ok(serde_json::from_value(serde_json::Value::deserialize(input)?).unwrap_or_default())
+}
+
 /// Reference waveform used to present AC voltage and current phasors.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -142,6 +157,13 @@ pub struct EditorSettings {
     #[serde(rename = "MouseWheelZooming", alias = "mouse_wheel_zooming")]
     pub mouse_wheel_zooming: bool,
 
+    #[serde(
+        rename = "DefUnit",
+        alias = "measurement_unit",
+        deserialize_with = "read_unit"
+    )]
+    pub measurement_unit: MeasurementUnit,
+
     /// Enables the four extended targets in the SPICE export options.
     #[serde(alias = "ExtendedSpiceExport")]
     pub extended_spice_export: bool,
@@ -198,6 +220,7 @@ impl Default for EditorSettings {
             bom_headings: [const { String::new() }; 4],
             save_picture_as_gif: false,
             mouse_wheel_zooming: true,
+            measurement_unit: MeasurementUnit::Millimetre,
             extended_spice_export: false,
 
             language: "English".to_owned(),

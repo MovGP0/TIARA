@@ -174,7 +174,9 @@ import { canStartInteractive, canStopInteractive, interactiveModeState } from ".
 import type { InteractiveOperation, InteractiveStatus } from "./interactive/types";
 import { boundPanelSize, panelSizes, readWorkbenchLayout, saveWorkbenchLayout } from "./workbenchLayout";
 import type { PanelSide, WorkbenchLayout } from "./workbenchLayout";
-import { restoreWheelZoom, setTheme, useBlackCanvas, useTheme } from "./workbenchTheme";
+import { setTheme, useBlackCanvas, useTheme } from "./workbenchTheme";
+import { restoreSheetPreferences, useMeasurementUnit } from "./editor-options/sheetPreferences";
+import { measurement } from "./page-setup/measurements";
 
 interface DocumentView
 {
@@ -319,6 +321,8 @@ export function Workbench()
   const handledWorkspaceRefresh = useRef(0);
   const [error, setError] = useState("");
   const theme = useTheme();
+  const measurementUnit = useMeasurementUnit();
+  const length = measurement(measurementUnit);
   const sheetBackground = useBlackCanvas("schematic");
   const plotBackground = useBlackCanvas("results");
   const [layout, setLayout] = useState(readWorkbenchLayout);
@@ -1083,7 +1087,7 @@ export function Workbench()
   useEffect(() =>
   {
     if (bridge.native) { void bridge.readAutoWire().then(setAutoWire).catch((reason) => setError(String(reason))); }
-    if (bridge.native) { void restoreWheelZoom(bridge.readSchematicEditorOptions).catch(reason => setError(String(reason))); }
+    if (bridge.native) { void restoreSheetPreferences(bridge.readSchematicEditorOptions).catch(reason => setError(String(reason))); }
     if (bridge.native) { void bridge.readSchematicLock().then(setSchematicLocked).catch((reason) => setError(String(reason))); }
   }, []);
   useEffect(() =>
@@ -3365,7 +3369,7 @@ export function Workbench()
     {aboutVisible && <AboutDialog onClose={() => setAboutVisible(false)} />}
     {materialsReport && <MaterialsDialog key={materialsReport.session} initial={materialsReport} onClose={() => { setMaterialsReport(null); schematic.current?.focus(); }} />}
     {finderInfo && <FindComponentDialog key={finderInfo.session} initial={finderInfo} onInsert={acceptFinder} onClose={() => { setFinderInfo(null); schematic.current?.focus(); }} />}
-    {pageSetupVisible && pageInfo && <PageSetupDialog initial={pageInfo} onChange={setPageInfo} onClose={() => { setPageSetupVisible(false); schematic.current?.focus(); }} />}
+    {pageSetupVisible && pageInfo && <PageSetupDialog initial={pageInfo} initialUnit={measurementUnit} onChange={setPageInfo} onClose={() => { setPageSetupVisible(false); schematic.current?.focus(); }} />}
     {printPreview && <PrintPreviewDialog key={printPreview.session} initial={printPreview} display={display} automatic={automaticPrint} onClose={() => { setPrintPreview(null); schematic.current?.focus(); }} />}
     {partsDialog && <PartsLibrary parts={document.parts} {...partsDialog} draft={tsmEditable}
       onClose={() => setPartsDialog(undefined)} onPlace={chooseLibraryPart} />}
@@ -3456,6 +3460,8 @@ export function Workbench()
         title={schematicLocked === false ? "Keep the schematic behind floating tools" : "Allow the schematic to come in front of floating tools"}>
         <Icon name={schematicLocked === false ? "unlocked" : "locked"} />
       </button>
-      <span>Grid 1</span><span className="status-separator" /><span className="coordinates">X {cursor.x} &nbsp; Y {cursor.y}</span><span className="status-separator" /><span>TIARA draft</span></footer>
+      <span>Grid 1</span><span className="status-separator" /><span className="coordinates">X {cursor.x} &nbsp; Y {cursor.y}</span>
+      <span className="sheet-position" title="Sheet position before print scaling">X {length.grid(cursor.x)} &nbsp; Y {length.grid(cursor.y)} {length.suffix}</span>
+      <span className="status-separator" /><span>TIARA draft</span></footer>
   </div></DeviceProvider></InstrumentProvider>;
 }

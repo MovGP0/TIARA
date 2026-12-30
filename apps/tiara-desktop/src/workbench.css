@@ -575,6 +575,7 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .status-bar .schematic-lock { padding: 4px; }
 .status-bar .schematic-lock .icon { width: 15px; height: 15px; }
 .coordinates { min-width: 95px; font-variant-numeric: tabular-nums; }
+.sheet-position { min-width: 135px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (max-width: 1100px)
 {
   .tab-trail, .project-title, .title-divider { display: none; }

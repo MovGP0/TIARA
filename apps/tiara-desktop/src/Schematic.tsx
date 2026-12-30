@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useWheelZoom } from "./workbenchTheme";
+import { useWheelZoom } from "./editor-options/sheetPreferences";
 import type { MouseEvent, PointerEvent, Ref } from "react";
 import appIcon from "./brand/icon.svg";
 import { fitCamera, fitPageWidth, fitWholePage, fitWindow, GRID, snap, worldPoint, zoomAt } from "./geometry";

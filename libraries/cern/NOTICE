@@ -261,4 +261,9 @@ On 2026-12-31 TIARA reviewed nine Triad transformers and added IEC
 60617 alternatives. Pin 3 is mechanical on CST-1005 and CST-1010.
 Keep TY-250P pin 1 open. Check CSE186L A1 and FS48-750-C2 lead spacing
 against actual parts before fabrication. No footprint edits included.
+On 2026-12-31 TIARA added IEC 60617 views of six Myrra layouts
+and the Talema 70000K family. Myrra EI marks relate the two outputs
+only. UI letter pairs describe phase within one side. EI48 keeps
+CERN numbering, with the supplier mapping in the description.
+Myrra 45145 remains unchanged pending its own data sheet.
 See ../README.md for the source revision and attribution.

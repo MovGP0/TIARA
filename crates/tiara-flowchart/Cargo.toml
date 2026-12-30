@@ -1,0 +1,12 @@
+[package]
+name = "tiara-flowchart"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "TIARA MCU flowchart graph and editing operations"
+publish = false
+
+[lints]
+workspace = true

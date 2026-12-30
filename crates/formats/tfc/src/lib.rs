@@ -7,6 +7,9 @@
 use std::io::{self, Read, Write};
 use tiara_format_ports::{Export, Format, Import};
 
+mod mapper;
+pub use mapper::{EditMapper, GraphMapper};
+
 pub const FORMAT: Format = Format {
     id: "tfc",
     name: "TINA flowchart",

@@ -38,6 +38,7 @@ members = [
   "crates/tiara-instrument-signal-analyzer",
   "crates/tiara-instrument-xy-recorder",
   "crates/tiara-formats",
+  "crates/tiara-flowchart",
   "crates/tiara-signals",
   "crates/tiara-obss",
   "crates/tiara-format-ports",
@@ -97,6 +98,7 @@ tiara-format-touchstone = { path = "crates/formats/touchstone" }
 tiara-format-tsc = { path = "crates/formats/tsc" }
 tiara-format-text = { path = "crates/formats/text" }
 tiara-signals = { path = "crates/tiara-signals" }
+tiara-flowchart = { path = "crates/tiara-flowchart" }
 tiara-format-psg = { path = "crates/formats/psg" }
 tiara-format-dsg = { path = "crates/formats/dsg" }
 tiara-format-dgb = { path = "crates/formats/dgb" }

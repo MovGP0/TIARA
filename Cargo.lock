@@ -8865,6 +8865,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "tiara-flowchart"
+version = "0.1.0"
+
+[[package]]
 name = "tiara-format-3dl"
 version = "0.1.0"
 dependencies = [
@@ -9380,7 +9384,9 @@ dependencies = [
 name = "tiara-format-tfc"
 version = "0.1.0"
 dependencies = [
+ "tiara-flowchart",
  "tiara-format-ports",
+ "tiara-formats",
 ]
 
 [[package]]

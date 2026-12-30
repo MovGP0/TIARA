@@ -13,7 +13,7 @@ fn decode(bytes: &[u8]) -> String {
     bytes.iter().copied().map(ansi_char).collect()
 }
 
-fn encode(text: &str) -> io::Result<Vec<u8>> {
+pub fn encode(text: &str) -> io::Result<Vec<u8>> {
     text.chars()
         .map(|ch| {
             ansi_byte(ch).ok_or_else(|| {
@@ -64,6 +64,7 @@ fn operation(kind: u8, record: &Record, version: u32) -> io::Result<Operation> {
                 left: decode(left),
                 right: decode(right),
                 flag: *flag,
+                bit_option: *bit_option,
                 mode: *mode,
                 modifier: *modifier,
             }
@@ -233,7 +234,7 @@ fn check_outputs(
 // The first slots are logical outputs. A touching predecessor can occupy
 // an extra input slot, followed by unused pins with the all-ones sentinel.
 // A wire ending at the join can share the same physical endpoint on both
-// blocks. Keep its polyline but follow the branch''s logical destination.
+// blocks. Keep its polyline but follow the branch's logical destination.
 const fn output_count(node: &Node) -> usize {
     match node.kind {
         1 | 2 => 2,

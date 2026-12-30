@@ -11,7 +11,7 @@ import { TabStrip, type Tab, type Popup, type Preview } from "./TabStrip";
 import "./dock.css";
 
 export interface EditorPanel extends Tab {
-  id: "pcb" | "gerber" | SourceId;
+  id: "pcb" | "gerber" | "flowchart" | SourceId;
   window?: WindowPanel;
   onClose: () => void;
   render: (state: { visible: boolean; active: boolean }) => ReactNode;
@@ -108,8 +108,13 @@ export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python
     }
   }, [floating, active, sheet.documents, !!python]);
 
+  // A local editor without a window adapter must keep its mounted draft.
+  function canDetach(id: string) {
+    return desktop && (!panelIds.has(id) || !!panels.find(p => p.id === id)?.window);
+  }
+
   async function detach(id: string) {
-    if (!desktop || disabled || floating.includes(id) || isSource(id) || byId.get(id)?.busy ||
+    if (!canDetach(id) || disabled || floating.includes(id) || byId.get(id)?.busy ||
         document.querySelector("dialog[open]")) { return; }
     setOpening(true);
     try {
@@ -233,7 +238,7 @@ export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python
       {option("Split down", () => place(menu.id, { group: source.group.id, zone: "bottom" }), source.group.tabs.length < 2)}
       {next && next !== source && option("Move to next group", () => place(menu.id, { group: next.group.id, zone: "center" }))}
       {panes.length > 1 && option("Unsplit all", () => setLayout({ id: "root", tabs: order, selected: active }))}
-      {desktop && !isSource(menu.id) && option("Move to new window", () => void detach(menu.id), byId.get(menu.id)?.busy)}
+      {canDetach(menu.id) && option("Move to new window", () => void detach(menu.id), byId.get(menu.id)?.busy)}
       {panelIds.has(menu.id) && option("Close tab", () => byId.get(menu.id)?.onClose?.(), byId.get(menu.id)?.busy)}
       {floating.map(id => <div key={id}>{option("Bring back " + (byId.get(id)?.name ?? id), () => redock(id))}</div>)}
     </div>}

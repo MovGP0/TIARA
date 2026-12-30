@@ -27,6 +27,7 @@ mod exam_manager_ipc;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod fault_ipc;
 mod filter_design;
+mod flowchart;
 mod gerber;
 mod graphics;
 mod ibis;
@@ -3355,6 +3356,7 @@ pub fn run() -> tauri::Result<()> {
         >::default()))
         .manage(Mutex::new(crate::SteadyStateState::default()))
         .manage(Mutex::new(crate::InteractiveOptionsState::default()))
+        .manage(flowchart::Store::default())
         .manage(gerber::Store::default())
         .manage(docking::PanelWindows::default())
         .manage(msjs::Store::default())
@@ -3640,6 +3642,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     msjs::open_msjs,
     msjs::save_msjs_copy,
     msjs::close_msjs,
+    flowchart::flowchart,
+    flowchart::set_flowchart_draft,
     gerber::open_gerber_layers,
     gerber::close_gerber_layers,
     gerber::set_gerber_dirty,
@@ -3813,6 +3817,16 @@ fn request_exit(window: &tauri::Window, api: &tauri::CloseRequestApi) {
         let _ = window.emit("tiara:pcb-close-before-exit", ());
         return;
     }
+    let charts = window.state::<flowchart::Store>();
+    let Ok(chart) = charts.0.try_lock() else {
+        api.prevent_close();
+        return;
+    };
+    if chart.as_ref().is_some_and(|s| s.draft || s.dirty()) {
+        api.prevent_close();
+        let _ = window.emit_to("main", "tiara:flowchart-close-before-exit", ());
+        return;
+    }
     // Include unparsed drafts in the close guard. Keep the lock until ExitPending is set.
     let artwork = window.state::<gerber::Store>();
     let Some(preview) = artwork.try_exit_lock() else {
@@ -3845,6 +3859,7 @@ fn request_exit(window: &tauri::Window, api: &tauri::CloseRequestApi) {
     }
     drop(netlist);
     drop(preview);
+    drop(chart);
     drop(board);
     drop(bar);
     let interpreter = window.state::<interpreter::Session>();

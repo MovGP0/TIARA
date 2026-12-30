@@ -8798,6 +8798,7 @@ dependencies = [
  "tiara-artwork",
  "tiara-circuit",
  "tiara-core",
+ "tiara-flowchart",
  "tiara-format-altium-schematic",
  "tiara-format-bmp",
  "tiara-format-ddb",
@@ -8827,6 +8828,7 @@ dependencies = [
  "tiara-format-step",
  "tiara-format-stl",
  "tiara-format-tbt",
+ "tiara-format-tfc",
  "tiara-format-tld",
  "tiara-format-touchstone",
  "tiara-format-tpc",
@@ -8867,6 +8869,9 @@ dependencies = [
 [[package]]
 name = "tiara-flowchart"
 version = "0.1.0"
+dependencies = [
+ "tiara-format-intel-hex",
+]
 
 [[package]]
 name = "tiara-format-3dl"

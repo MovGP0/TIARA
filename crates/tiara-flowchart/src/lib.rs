@@ -2,6 +2,9 @@
 //! cycles, multiple entry points and shared destination ports are legal.
 #![forbid(unsafe_code)]
 
+mod generate;
+pub use generate::{Generated, Target, generate, generate_for};
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Graph {
     pub blocks: Vec<Block>,
@@ -65,6 +68,7 @@ pub enum Operation {
         argument: u32,
         mode: u8,
         modifier: Option<u8>,
+        bit_option: Option<u8>,
         flag: u8,
     },
     Port {

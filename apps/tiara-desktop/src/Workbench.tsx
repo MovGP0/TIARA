@@ -146,6 +146,7 @@ import type { FootprintChoice, SymbolSelection } from "./parts/symbolSelection";
 import type { LibraryChange, SavedLibrary } from "./parts/types";
 import { Proteus, type Report as ProteusReport } from "./proteus/Proteus";
 import { MultisimLive, type Report as MultisimReport } from "./multisim-live/MultisimLive";
+import { useFlowchart } from "./flowchart/useFlowchart";
 import { GerberIcon, GerberViewer } from "./gerber/GerberViewer";
 import { isSource, useSources } from "./gerber/useSources";
 import type { GerberPreview } from "./gerber/types";
@@ -420,6 +421,7 @@ export function Workbench()
   const [printPreview, setPrintPreview] = useState<PrintPreviewInfo | null>(null);
   const [proteus, setProteus] = useState<ProteusReport | null>(null);
   const [multisim, setMultisim] = useState<MultisimReport | null>(null);
+  const charts = useFlowchart(() => setActiveEditor("flowchart"), () => closePanel("flowchart"), setError);
   const [gerberPreview, setGerberPreview] = useState<GerberPreview | null>(null);
   const [partsDialog, setPartsDialog] = useState<{
     initial?: SymbolSelection; library?: SavedLibrary; onChanged?: (change?: LibraryChange) => void;
@@ -2529,6 +2531,7 @@ export function Workbench()
     TemperatureOptimization: { disabled: !analyzable || !document.parts.length || !!temperatureOptimization,
       run: () => { void openTemperatureOptimization().catch((reason) => setError(String(reason))); } },
     mnSymbolicResults: { checked: equationVisible, run: () => { setEquationVisible(true); setEquationActivation((current) => current + 1); } },
+    mnFlowchartEditor: { disabled: !available || charts.busy, run: () => void charts.open() },
     mnInterpreter: { checked: interpreterVisible, disabled: !bridge.native, run: () => showInterpreter() },
     mnSPiceEditor: { checked: !!netlistEditor, disabled: !available, run: () => { void openNetlistEditor(); } },
     FixSchematicEditor: { checked: schematicLocked ?? true, disabled: lockDisabled, run: toggleSchematicLock },
@@ -2923,7 +2926,7 @@ export function Workbench()
   }
   async function activateEditor(id?: string)
   {
-    if (id === "python" || id === "gerber" || isSource(id)) { setActiveEditor(id); return true; }
+    if (id === "python" || id === "flowchart" || id === "gerber" || isSource(id)) { setActiveEditor(id); return true; }
     const board = id === "pcb";
     // Board requests validate against their original sheet. Re-select it when
     // returning from a different circuit, without opening a fresh PCB session.
@@ -2945,11 +2948,13 @@ export function Workbench()
     const recent = recentEditors.current;
     if (recent.current !== id) { return; }
     if (recent.previous === "pcb" && pcb && pcbDocument === document.documentId) { setActiveEditor("pcb"); return; }
+    if (id !== "flowchart" && recent.previous === "flowchart" && charts.panel) { setActiveEditor("flowchart"); return; }
     if (id !== "gerber" && recent.previous === "gerber" && gerberPreview) { setActiveEditor("gerber"); return; }
     setActiveEditor(undefined);
     requestAnimationFrame(() => schematic.current?.focus());
   }
   const panels: EditorPanel[] = [];
+  if (charts.panel) { panels.push(charts.panel); }
   if (pcb)
   {
     panels.push({
@@ -3074,15 +3079,15 @@ export function Workbench()
     <header className="title-bar">
       <img className="brand" src={wordmark} alt="TIARA" />
       {pythonActive ? <span className="py-slot" ref={setPythonMenu} /> : activePanel ?
-        <nav className="board-nav" aria-label="Board tools">
+        <nav className="board-nav" aria-label={activePanel === "flowchart" ? "Flowchart tools" : "Board tools"}>
           <button onClick={() => setActiveEditor(undefined)}>Schematic</button>
           {isSource(activePanel) && <button onClick={() => setActiveEditor("gerber")}>Gerber Viewer</button>}
-          {activePanel === "pcb" ? <button disabled={gerberOpening} onClick={() => void openGerber()}>
+          {activePanel === "flowchart" ? null : activePanel === "pcb" ? <button disabled={gerberOpening} onClick={() => void openGerber()}>
             {gerberPreview ? "Gerber Viewer" : "Open Gerber…"}</button>
             : <button disabled={actions.mnPCBWizard.disabled} onClick={() => actions.mnPCBWizard.run?.()}>PCB Design</button>}
         </nav> : <MenuBar menus={menus} />}
       <span className="title-divider" /><span className="project-title">{pythonActive ? "Python Shell" :
-        activePanel === "pcb" ? pcb?.name : activePanel === "gerber" ? gerberPreview?.layers[0]?.name :
+        activePanel === "flowchart" ? charts.panel?.name : activePanel === "pcb" ? pcb?.name : activePanel === "gerber" ? gerberPreview?.layers[0]?.name :
           sources.panels.find(panel => panel.id === activePanel)?.name ?? "Circuit workbench"}</span>
       {!activeEditor && <span className="draft-badge">DRAFT</span>}
       <div className="title-actions"><button aria-label="Toggle theme" title="Toggle theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><Icon name="sun" /></button></div>

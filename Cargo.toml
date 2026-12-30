@@ -141,6 +141,7 @@ tiara-format-webench-archive = { path = "crates/formats/webench-archive" }
 tiara-format-tpc = { path = "crates/formats/tpc" }
 tiara-format-3dv = { path = "crates/formats/3dv" }
 tiara-format-tfc = { path = "crates/formats/tfc" }
+tiara-format-intel-hex = { path = "crates/formats/intel-hex" }
 tiara-format-tlr = { path = "crates/formats/tlr" }
 tiara-format-tld = { path = "crates/formats/tld" }
 tiara-format-tcr = { path = "crates/formats/tcr" }

@@ -7,7 +7,9 @@
 use std::io::{self, Read, Write};
 use tiara_format_ports::{Export, Format, Import};
 
+mod editor;
 mod mapper;
+pub use editor::{BlockSpec, Change, block_spec, center, edit, new_chart};
 mod streams;
 pub use mapper::{EditMapper, GraphMapper};
 pub use streams::TfcStreams;

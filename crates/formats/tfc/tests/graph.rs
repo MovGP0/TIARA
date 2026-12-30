@@ -27,6 +27,7 @@ fn node(id: u32, kind: u8, data: NodeData) -> Node {
         anchors: [point(3), point(3)],
         flags: [1; 5],
         attributes: [2; 3],
+        family: None,
         links: [vec![], vec![]],
         marker: 19,
     }
@@ -100,7 +101,7 @@ fn both_revisions_keep_graph_identity_and_opaque_drawing_bytes() -> io::Result<(
                 edge.destination,
                 edge.input
             ),
-            (9, 0, 0, 7, 1)
+            (Some(9), 0, 0, 7, 1)
         );
         assert_eq!(edge.drawing.paths[0], [[10, 30], [80, 30]]);
         assert_eq!(graph.blocks[0].user_label, "€\u{81}");
@@ -157,6 +158,7 @@ fn branch_identity_survives_reordered_connectors_and_a_loop() -> io::Result<()> 
             left: b"a".to_vec(),
             right: Vec::new(),
             flag: 1,
+            bit_option: None,
         };
     }
     let mut back = node(

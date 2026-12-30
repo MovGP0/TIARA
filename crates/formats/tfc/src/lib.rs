@@ -1,5 +1,5 @@
 //! `TINA flowchart` import and export boundary (TIARA-8a4.36.63).
-//! Revisions 104 and 108 store counted shapes, node links and variant-specific
+//! Revisions 104, 106, 108 and 110 store counted shapes, node links and variant-specific
 //! operations. Byte strings and opaque drawing attributes retain their original
 //! encoding. Unknown discriminators fail because nodes lack a size prefix.
 #![forbid(unsafe_code)]
@@ -8,7 +8,9 @@ use std::io::{self, Read, Write};
 use tiara_format_ports::{Export, Format, Import};
 
 mod mapper;
+mod streams;
 pub use mapper::{EditMapper, GraphMapper};
+pub use streams::TfcStreams;
 
 pub const FORMAT: Format = Format {
     id: "tfc",
@@ -58,6 +60,8 @@ pub struct Node {
     pub flags: [u8; 5],
     pub id: u32,
     pub attributes: [u8; 3],
+    /// MCU family code carried by each node in revision 110.
+    pub family: Option<u32>,
     pub links: [Vec<[u32; 2]>; 2],
     pub marker: u8,
     pub data: NodeData,
@@ -85,6 +89,11 @@ pub enum Operation {
         left: Vec<u8>,
         right: Vec<u8>,
         flag: u8,
+        bit_option: Option<u8>,
+    },
+    Code {
+        options: [u8; 15],
+        lines: Vec<Vec<u8>>,
     },
     Port {
         argument: u32,
@@ -110,6 +119,7 @@ pub enum Operation {
 pub enum Settings {
     Short([u8; 5]),
     Long([u8; 36]),
+    Device { tag: u8, data: Vec<u8> },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -188,7 +198,29 @@ fn shape(data: &mut &[u8]) -> io::Result<Shape> {
     }
 }
 
-fn operation(data: &mut &[u8], kind: u8, version: u32) -> io::Result<Operation> {
+// Interrupt settings have no length prefix. The same tag has different
+// sizes on different MCU families. Only accept verified combinations.
+fn settings_size(family: u32, tag: u8) -> io::Result<usize> {
+    match (family, tag) {
+        (1, 6 | 7) => Ok(92),
+        (2, 1 | 6) => Ok(12),
+        (2, 8 | 9) => Ok(136),
+        (4, 1) => Ok(4),
+        (4, 11 | 13) => Ok(100),
+        (8, 1) => Ok(8),
+        (8, 31) => Ok(120),
+        _ => Err(io::Error::other(format!(
+            "Unsupported TFC interrupt {tag} for family {family}."
+        ))),
+    }
+}
+
+fn operation(
+    data: &mut &[u8],
+    kind: u8,
+    version: u32,
+    family: Option<u32>,
+) -> io::Result<Operation> {
     match kind {
         1..=4 => Ok(Operation::Expression {
             argument: word(data)?,
@@ -197,6 +229,9 @@ fn operation(data: &mut &[u8], kind: u8, version: u32) -> io::Result<Operation> 
             left: block(data)?.to_vec(),
             right: block(data)?.to_vec(),
             flag: byte(data)?,
+            bit_option: (version == 110 && kind == 1)
+                .then(|| byte(data))
+                .transpose()?,
         }),
         5 => Ok(Operation::Delay {
             duration: word(data)?,
@@ -209,19 +244,26 @@ fn operation(data: &mut &[u8], kind: u8, version: u32) -> io::Result<Operation> 
             right: block(data)?.to_vec(),
             mask: word(data)?,
         }),
-        8 | 9 => Ok(Operation::Terminal(if version == 108 {
+        8 | 9 => Ok(Operation::Terminal(if version >= 108 {
             Some((byte(data)?, block(data)?.to_vec()))
         } else {
             None
         })),
-        11 if version == 108 => {
+        11 if version >= 108 => {
             let options = fixed(data)?;
             let tag = byte(data)?;
             let name = block(data)?.to_vec();
             let parameter = word(data)?;
-            let settings = match tag {
-                1 => Settings::Short(fixed(data)?),
-                2 => Settings::Long(fixed(data)?),
+            let settings = match (family, tag) {
+                (Some(id), _) => Settings::Device {
+                    tag,
+                    data: data
+                        .split_off(..settings_size(id, tag)?)
+                        .ok_or_else(|| io::Error::other("Truncated TFC interrupt settings."))?
+                        .to_vec(),
+                },
+                (None, 1) => Settings::Short(fixed(data)?),
+                (None, 2) => Settings::Long(fixed(data)?),
                 _ => return Err(io::Error::other("Unknown TFC interrupt")),
             };
             Ok(Operation::Interrupt {
@@ -230,6 +272,14 @@ fn operation(data: &mut &[u8], kind: u8, version: u32) -> io::Result<Operation> 
                 parameter,
                 settings,
             })
+        }
+        12 if version == 110 => {
+            let options = fixed(data)?;
+            let mut lines = Vec::new();
+            for _ in 0..word(data)? {
+                lines.push(block(data)?.to_vec());
+            }
+            Ok(Operation::Code { options, lines })
         }
         _ => Err(io::Error::other("Unknown TFC node")),
     }
@@ -248,6 +298,7 @@ fn node(data: &mut &[u8], version: u32) -> io::Result<Node> {
     let flags = fixed(data)?;
     let id = word(data)?;
     let attributes = fixed(data)?;
+    let family = (version == 110).then(|| word(data)).transpose()?;
     let mut links = [Vec::new(), Vec::new()];
     for group in &mut links {
         for _ in 0..word(data)? {
@@ -262,13 +313,13 @@ fn node(data: &mut &[u8], version: u32) -> io::Result<Node> {
         }
         NodeData::Connector {
             fields,
-            extension: (version == 108).then(|| word(data)).transpose()?,
+            extension: (version >= 106).then(|| word(data)).transpose()?,
         }
     } else {
         NodeData::Block {
             label: block(data)?.to_vec(),
             user_label: block(data)?.to_vec(),
-            operation: operation(data, kind, version)?,
+            operation: operation(data, kind, version, family)?,
         }
     };
     Ok(Node {
@@ -278,6 +329,7 @@ fn node(data: &mut &[u8], version: u32) -> io::Result<Node> {
         flags,
         id,
         attributes,
+        family,
         links,
         marker,
         data,
@@ -287,23 +339,11 @@ pub struct Tfc;
 impl Import<Flowchart> for Tfc {
     type Error = io::Error;
     fn import(&self, mut data: &[u8]) -> io::Result<Flowchart> {
-        let version = word(&mut data)?;
-        if !matches!(version, 104 | 108) {
-            return Err(io::Error::other("Unsupported TFC version"));
-        }
-        let counter = word(&mut data)?;
-        let mut nodes = Vec::new();
-        for _ in 0..word(&mut data)? {
-            nodes.push(node(&mut data, version)?);
-        }
+        let chart = streams::read_chart(&mut data)?;
         if !data.is_empty() {
             return Err(io::Error::other("Trailing TFC data"));
         }
-        Ok(Flowchart {
-            version,
-            counter,
-            nodes,
-        })
+        Ok(chart)
     }
 }
 
@@ -355,7 +395,13 @@ fn write_shape(out: &mut Vec<u8>, item: &Shape) -> io::Result<()> {
     Ok(())
 }
 
-fn write_operation(out: &mut Vec<u8>, op: &Operation, kind: u8, version: u32) -> io::Result<()> {
+fn write_operation(
+    out: &mut Vec<u8>,
+    op: &Operation,
+    kind: u8,
+    version: u32,
+    family: Option<u32>,
+) -> io::Result<()> {
     match op {
         Operation::Expression {
             argument,
@@ -364,13 +410,25 @@ fn write_operation(out: &mut Vec<u8>, op: &Operation, kind: u8, version: u32) ->
             left,
             right,
             flag,
-        } if (1..=4).contains(&kind) && modifier.is_some() == (kind >= 3) => {
+            bit_option,
+        } if (1..=4).contains(&kind)
+            && modifier.is_some() == (kind >= 3)
+            && bit_option.is_some() == (kind == 1 && version == 110) =>
+        {
             out.extend(argument.to_le_bytes());
             out.push(*mode);
             out.extend(modifier);
             sized(out, left)?;
             sized(out, right)?;
             out.push(*flag);
+            out.extend(bit_option);
+        }
+        Operation::Code { options, lines } if kind == 12 && version == 110 => {
+            out.extend(options);
+            count(out, lines.len())?;
+            for line in lines {
+                sized(out, line)?;
+            }
         }
         Operation::Port {
             argument,
@@ -390,7 +448,7 @@ fn write_operation(out: &mut Vec<u8>, op: &Operation, kind: u8, version: u32) ->
             out.extend(options);
         }
         Operation::Terminal(value)
-            if matches!(kind, 8 | 9) && value.is_some() == (version == 108) =>
+            if matches!(kind, 8 | 9) && value.is_some() == (version >= 108) =>
         {
             if let Some((flag, name)) = value {
                 out.push(*flag);
@@ -402,11 +460,17 @@ fn write_operation(out: &mut Vec<u8>, op: &Operation, kind: u8, version: u32) ->
             name,
             parameter,
             settings,
-        } if kind == 11 && version == 108 => {
+        } if kind == 11 && version >= 108 => {
             out.extend(options);
-            let (tag, bytes): (u8, &[u8]) = match settings {
-                Settings::Short(b) => (1, b),
-                Settings::Long(b) => (2, b),
+            let (tag, bytes): (u8, &[u8]) = match (family, settings) {
+                (None, Settings::Short(b)) => (1, b),
+                (None, Settings::Long(b)) => (2, b),
+                (Some(id), Settings::Device { tag, data })
+                    if settings_size(id, *tag)? == data.len() =>
+                {
+                    (*tag, data)
+                }
+                _ => return Err(io::Error::other("Invalid TFC interrupt settings.")),
             };
             out.push(tag);
             sized(out, name)?;
@@ -435,6 +499,12 @@ fn write_node(out: &mut Vec<u8>, item: &Node, version: u32) -> io::Result<()> {
     out.extend(item.flags);
     out.extend(item.id.to_le_bytes());
     out.extend(item.attributes);
+    if item.family.is_some() != (version == 110) {
+        return Err(io::Error::other("Invalid TFC node family for revision."));
+    }
+    if let Some(id) = item.family {
+        out.extend(id.to_le_bytes());
+    }
     for links in &item.links {
         count(out, links.len())?;
         for pair in links {
@@ -446,7 +516,7 @@ fn write_node(out: &mut Vec<u8>, item: &Node, version: u32) -> io::Result<()> {
     out.push(item.marker);
     match &item.data {
         NodeData::Connector { fields, extension } => {
-            if item.kind != 10 || extension.is_some() != (version == 108) {
+            if item.kind != 10 || extension.is_some() != (version >= 106) {
                 return Err(io::Error::other("Invalid TFC connector"));
             }
             for n in fields {
@@ -463,7 +533,7 @@ fn write_node(out: &mut Vec<u8>, item: &Node, version: u32) -> io::Result<()> {
         } => {
             sized(out, label)?;
             sized(out, user_label)?;
-            write_operation(out, operation, item.kind, version)?;
+            write_operation(out, operation, item.kind, version, item.family)?;
         }
     }
     Ok(())
@@ -472,7 +542,7 @@ fn write_node(out: &mut Vec<u8>, item: &Node, version: u32) -> io::Result<()> {
 impl Export<Flowchart> for Tfc {
     type Error = io::Error;
     fn export(&self, chart: &Flowchart, out: &mut dyn Write) -> io::Result<()> {
-        if !matches!(chart.version, 104 | 108) {
+        if !streams::supported(chart.version) {
             return Err(io::Error::other("Unsupported TFC version"));
         }
         let mut bytes = chart.version.to_le_bytes().to_vec();

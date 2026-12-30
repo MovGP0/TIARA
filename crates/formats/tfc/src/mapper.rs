@@ -48,21 +48,26 @@ fn operation(kind: u8, record: &Record, version: u32) -> io::Result<Operation> {
                 left,
                 right,
                 flag,
+                bit_option,
             },
-        ) if modifier.is_some() == (kind >= 3) => Operation::Expression {
-            kind: match kind {
-                1 => Expression::TestBit,
-                2 => Expression::Compare,
-                3 => Expression::Assign,
-                _ => Expression::Arithmetic,
-            },
-            argument: *argument,
-            left: decode(left),
-            right: decode(right),
-            flag: *flag,
-            mode: *mode,
-            modifier: *modifier,
-        },
+        ) if modifier.is_some() == (kind >= 3)
+            && bit_option.is_some() == (kind == 1 && version == 110) =>
+        {
+            Operation::Expression {
+                kind: match kind {
+                    1 => Expression::TestBit,
+                    2 => Expression::Compare,
+                    3 => Expression::Assign,
+                    _ => Expression::Arithmetic,
+                },
+                argument: *argument,
+                left: decode(left),
+                right: decode(right),
+                flag: *flag,
+                mode: *mode,
+                modifier: *modifier,
+            }
+        }
         (5, Record::Delay { duration, options }) => Operation::Delay {
             duration: *duration,
             unit: match options {
@@ -88,7 +93,7 @@ fn operation(kind: u8, record: &Record, version: u32) -> io::Result<Operation> {
             mode: *mode,
             mask: *mask,
         },
-        (8 | 9, Record::Terminal(entry)) if entry.is_some() == (version == 108) => {
+        (8 | 9, Record::Terminal(entry)) if entry.is_some() == (version >= 108) => {
             let (mode, name) = entry
                 .as_ref()
                 .map_or_else(|| (0, String::new()), |(mode, name)| (*mode, decode(name)));
@@ -103,9 +108,12 @@ fn operation(kind: u8, record: &Record, version: u32) -> io::Result<Operation> {
             Record::Interrupt {
                 name, parameter, ..
             },
-        ) if version == 108 => Operation::Interrupt {
+        ) if version >= 108 => Operation::Interrupt {
             name: decode(name),
             parameter: *parameter,
+        },
+        (12, Record::Code { lines, .. }) if version == 110 => Operation::Code {
+            lines: lines.iter().map(|line| decode(line)).collect(),
         },
         _ => return Err(io::Error::other("Incompatible TFC block operation.")),
     })
@@ -117,14 +125,20 @@ impl ImportMapper<Flowchart, Graph> for GraphMapper {
     type Error = io::Error;
 
     fn to_model(&self, chart: &Flowchart) -> io::Result<Graph> {
-        if !matches!(chart.version, 104 | 108) {
+        if !crate::streams::supported(chart.version) {
             return Err(io::Error::other("Unsupported TFC graph version."));
         }
         let mut ids = HashSet::new();
         let mut outputs = HashMap::new();
+        let mut records = HashMap::new();
         let mut blocks = Vec::new();
         let mut connections = Vec::new();
         for node in &chart.nodes {
+            if node.family.is_some() != (chart.version == 110) {
+                return Err(io::Error::other(
+                    "TFC node family does not match the revision.",
+                ));
+            }
             if !ids.insert(node.id) {
                 return Err(io::Error::other(format!("Duplicate TFC node {}.", node.id)));
             }
@@ -134,7 +148,14 @@ impl ImportMapper<Flowchart, Graph> for GraphMapper {
                     user_label,
                     operation: op,
                 } => {
-                    outputs.insert(node.id, &node.links[0]);
+                    records.insert(node.id, node);
+                    let pins = node.links[0].as_slice();
+                    let len = if chart.version == 110 {
+                        pins.len().min(output_count(node))
+                    } else {
+                        pins.len()
+                    };
+                    outputs.insert(node.id, &pins[..len]);
                     blocks.push(Block {
                         id: node.id,
                         label: decode(label),
@@ -144,12 +165,14 @@ impl ImportMapper<Flowchart, Graph> for GraphMapper {
                     });
                 }
                 NodeData::Connector { fields, extension } => {
+                    // Revision 110 can keep the previous owner ID after a block is replaced.
+                    // The connector endpoints and the live source branch must agree.
                     let [_, _, branch, owner, source, _, destination, input] = *fields;
                     // Some files omit back-references in block.links[1].
                     // The connector and the source's ordered outputs agree.
                     if node.kind != 10
-                        || extension.is_some() != (chart.version == 108)
-                        || owner != source
+                        || extension.is_some() != (chart.version >= 106)
+                        || (chart.version != 110 && owner != source)
                         || !node.links[0].is_empty()
                         || !matches!(node.links[1].as_slice(), [[a, _], [b, _]] if (*a, *b) == (source, destination))
                     {
@@ -159,7 +182,7 @@ impl ImportMapper<Flowchart, Graph> for GraphMapper {
                         )));
                     }
                     connections.push(Connection {
-                        id: node.id,
+                        id: Some(node.id),
                         source,
                         branch,
                         destination,
@@ -169,31 +192,121 @@ impl ImportMapper<Flowchart, Graph> for GraphMapper {
                 }
             }
         }
-        let mut seen = HashSet::new();
-        for c in &connections {
-            if !outputs.contains_key(&c.destination)
-                || outputs
-                    .get(&c.source)
-                    .and_then(|v| v.get(c.branch as usize))
-                    != Some(&[c.destination, c.input])
-                || !seen.insert((c.source, c.branch))
-            {
-                return Err(io::Error::other(format!(
-                    "Invalid TFC branch on connector {}.",
-                    c.id
-                )));
-            }
+        if chart.version == 110 {
+            direct_connections(&records, &mut connections, chart)?;
         }
-        if seen.len() != outputs.values().map(|v| v.len()).sum::<usize>() {
-            return Err(io::Error::other(
-                "Missing TFC connector for a block output.",
-            ));
-        }
+        check_outputs(&connections, &outputs)?;
         Ok(Graph {
             blocks,
             connections,
         })
     }
+}
+
+fn check_outputs(
+    connections: &[Connection],
+    outputs: &HashMap<u32, &[[u32; 2]]>,
+) -> io::Result<()> {
+    let mut seen = HashSet::new();
+    for c in connections {
+        if !outputs.contains_key(&c.destination)
+            || outputs
+                .get(&c.source)
+                .and_then(|v| v.get(c.branch as usize))
+                != Some(&[c.destination, c.input])
+            || !seen.insert((c.source, c.branch))
+        {
+            return Err(io::Error::other(format!(
+                "Invalid TFC branch {} on block {}.",
+                c.branch, c.source
+            )));
+        }
+    }
+    if seen.len() != outputs.values().map(|v| v.len()).sum::<usize>() {
+        return Err(io::Error::other(
+            "Missing TFC connector for a block output.",
+        ));
+    }
+    Ok(())
+}
+
+// The first slots are logical outputs. A touching predecessor can occupy
+// an extra input slot, followed by unused pins with the all-ones sentinel.
+// A wire ending at the join can share the same physical endpoint on both
+// blocks. Keep its polyline but follow the branch''s logical destination.
+const fn output_count(node: &Node) -> usize {
+    match node.kind {
+        1 | 2 => 2,
+        9 => 0,
+        _ => 1,
+    }
+}
+
+fn direct_connections(
+    blocks: &HashMap<u32, &Node>,
+    wires: &mut Vec<Connection>,
+    chart: &Flowchart,
+) -> io::Result<()> {
+    let invalid = || io::Error::other("TFC direct connection is not reciprocal.");
+    let mut joins = HashMap::new();
+    let mut direct = Vec::new();
+    for target in chart.nodes.iter().filter(|n| n.kind != 10) {
+        let slot = output_count(target);
+        let mut extra = target.links[0].iter().skip(slot);
+        let Some(&[source, branch]) = extra.next() else {
+            continue;
+        };
+        if extra.any(|p| *p != [u32::MAX, 0]) {
+            return Err(invalid());
+        }
+        if source == u32::MAX && branch == 0 {
+            continue;
+        }
+        let from = *blocks.get(&source).ok_or_else(invalid)?;
+        if target.kind == 8
+            || output_count(from) != 1
+            || branch != 0
+            || from.links[0].first() != Some(&[target.id, 0])
+        {
+            return Err(invalid());
+        }
+        let peer = from.links[1].first().ok_or_else(invalid)?;
+        let back = target.links[1].get(slot).ok_or_else(invalid)?;
+        let index = u32::try_from(slot).map_err(io::Error::other)?;
+        let ordinary = *peer == [target.id, index] && *back == [source, 0];
+        if !ordinary
+            && (peer != back
+                || peer[1] != 1
+                || joins.insert(peer[0], (source, target.id)).is_some())
+        {
+            return Err(invalid());
+        }
+        direct.push(Connection {
+            id: None,
+            source,
+            branch: 0,
+            destination: target.id,
+            input: 0,
+            drawing: Drawing {
+                paths: vec![],
+                captions: vec![],
+            },
+        });
+    }
+    for wire in wires.iter_mut() {
+        if let Some((physical, logical)) = wire.id.and_then(|id| joins.remove(&id)) {
+            if wire.destination != physical || wire.input != 0 {
+                return Err(invalid());
+            }
+            wire.destination = logical;
+            wire.input = 1;
+        }
+    }
+    if !joins.is_empty() {
+        return Err(invalid());
+    }
+    wires.extend(direct);
+    Ok(())
 }
 
 /// Apply supported edits to the exact source records. Never synthesize

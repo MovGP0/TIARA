@@ -10,7 +10,8 @@ pub struct Graph {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Connection {
-    pub id: u32,
+    /// Direct pin pairs have no drawn connector record.
+    pub id: Option<u32>,
     pub source: u32,
     pub branch: u32,
     pub destination: u32,
@@ -54,6 +55,9 @@ pub enum TimeUnit {
 /// inactive text from an earlier edit. The painted caption isn't the program.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Operation {
+    Code {
+        lines: Vec<String>,
+    },
     Expression {
         kind: Expression,
         left: String,

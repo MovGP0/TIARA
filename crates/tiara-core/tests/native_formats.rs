@@ -78,6 +78,7 @@ fn flowchart_text_and_versioned_terminal() -> io::Result<()> {
             kind: 8,
             id: 0,
             attributes: [0; 3],
+            family: None,
             flags: [0; 5],
             anchors: [Point { x: -1, y: 0 }, Point { x: 3, y: 9 }],
             shapes: vec![Shape::Text {

@@ -1,5 +1,5 @@
 use super::super::{Asset, Path, files};
-use super::{Component, Geometry};
+use super::{Component, check_standard_polarity};
 use std::collections::BTreeSet;
 
 // Name, polarity (-1 for P-channel), Vishay document number, and ratings.
@@ -110,24 +110,6 @@ pub(super) fn check(component: &Component, name: &str) {
     if clamped(name) {
         check_gate_clamp(component, name);
     }
-}
-
-// The substrate arrow and body diode are the only closed triangles.
-fn check_standard_polarity(component: &Component, name: &str, polarity: i32) {
-    let mut actual = Vec::new();
-    for graphic in &component.artwork.graphics {
-        if graphic.style == 1
-            && let Geometry::Polyline { points } = &graphic.geometry
-            && let [tip, a, b, end] = points.as_slice()
-            && tip == end
-        {
-            actual.push([0, 1].map(|axis| (2 * tip[axis] - a[axis] - b[axis]).signum()));
-        }
-    }
-    actual.sort_unstable();
-    let mut expected = [[-polarity, 0], [0, polarity]];
-    expected.sort_unstable();
-    assert_eq!(actual, expected, "{name} Standard polarity");
 }
 
 // Two opposed avalanche diodes with joined anodes run from gate to source.

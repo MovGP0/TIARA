@@ -19668,7 +19668,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-3_Vertical"
+		(property "Footprint" "TIARA:Wolfspeed_TO-247-3_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19681,7 +19681,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/161/C2M0025120D.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C2M0025120D_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19693,7 +19693,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "90A Id, 1200V Vds, 25mOhm, N-Channel SiC MOSFET, TO-247"
+		(property "Description" "N-Channel SiC MOSFET, 1200V Vds, 63A Id (Tc=25°C), 25mOhm typ and 34mOhm max Rds(on) at Vgs=20V and Id=50A, TO-247-3, obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19704,7 +19704,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-247-3 avalanche obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19715,7 +19715,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Wolfspeed?TO-247-3?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19729,7 +19729,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "C2M0040120D"
-		(extends "C3M0065090D")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -19752,7 +19760,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-3_Vertical"
+		(property "Footprint" "TIARA:Wolfspeed_TO-247-3_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19765,7 +19773,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/165/C2M0040120D.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C2M0040120D_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19777,7 +19785,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "60A Id, 1200V Vds, 40mOhm, N-Channel SiC MOSFET, TO-247"
+		(property "Description" "N-Channel SiC MOSFET, 1200V Vds, 55A Id (Tc=25°C), 44mOhm typ and 52mOhm max Rds(on) at Vgs=20V and Id=40A, TO-247-3, obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19788,7 +19796,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-247-3 obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19799,7 +19807,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Wolfspeed?TO-247-3?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19807,13 +19815,346 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "C2M0040120D_0_1"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.508) (xy 0.762 -0.508)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.27) (xy 0.762 -2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "C2M0040120D_1_0"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "C2M0040120D_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.54) (xy 0.508 -2.54) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.841 0.381) (xy 1.333 0) (xy 1.841 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "C2M0045170D"
-		(extends "C3M0065090D")
+		(extends "C2M0040120D")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -19836,7 +20177,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-3_Vertical"
+		(property "Footprint" "TIARA:Wolfspeed_TO-247-3_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19849,7 +20190,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/960/C2M0045170D.000.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C2M0045170D_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19861,7 +20202,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "72A Id, 1700V Vds, 45mOhm, N-Channel SiC MOSFET, TO-247"
+		(property "Description" "N-Channel SiC MOSFET, 1700V Vds, 75A Id (Tc=25°C), 40mOhm typ and 70mOhm max Rds(on) at Vgs=20V and Id=50A, TO-247-3, obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19872,7 +20213,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-247-3 obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19883,7 +20224,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Wolfspeed?TO-247-3?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19920,7 +20261,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-3_Vertical"
+		(property "Footprint" "TIARA:Wolfspeed_TO-247-3_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19933,7 +20274,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/167/C2M0080120D.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C2M0080120D_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19945,7 +20286,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "36A Id, 1200V Vds, 80mOhm, N-Channel SiC MOSFET, TO-247"
+		(property "Description" "N-Channel SiC MOSFET, 1200V Vds, 36A Id (Tc=25°C), 80mOhm typ and 98mOhm max Rds(on) at Vgs=20V and Id=20A, TO-247-3, obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19956,7 +20297,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-247-3 avalanche obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19967,7 +20308,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Wolfspeed?TO-247-3?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20004,7 +20345,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-3_Vertical"
+		(property "Footprint" "TIARA:Wolfspeed_TO-247-3_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20017,7 +20358,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/169/C2M0160120D.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C2M0160120D_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20029,7 +20370,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "19A Id, 1200V Vds, 160mOhm, N-Channel SiC MOSFET, TO-247"
+		(property "Description" "N-Channel SiC MOSFET, 1200V Vds, 18A Id (Tc=25°C), 160mOhm typ and 196mOhm max Rds(on) at Vgs=20V and Id=10A, TO-247-3, obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20040,7 +20381,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-247-3 avalanche obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20051,7 +20392,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Wolfspeed?TO-247-3?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20065,7 +20406,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "C2M0280120D"
-		(extends "C3M0065090D")
+		(extends "C2M0040120D")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -20088,7 +20429,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-3_Vertical"
+		(property "Footprint" "TIARA:Wolfspeed_TO-247-3_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20101,7 +20442,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/171/C2M0280120D.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C2M0280120D_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20113,7 +20454,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "10A Id, 1200V Vds, 280mOhm, N-Channel SiC MOSFET, TO-247"
+		(property "Description" "N-Channel SiC MOSFET, 1200V Vds, 11A Id (Tc=25°C), 320mOhm typ and 370mOhm max Rds(on) at Vgs=20V and Id=6A, TO-247-3, obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20124,7 +20465,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-247-3 obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20135,7 +20476,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Wolfspeed?TO-247-3?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20149,7 +20490,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "C2M1000170D"
-		(extends "C3M0065090D")
+		(extends "C2M0040120D")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -20172,7 +20513,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-3_Vertical"
+		(property "Footprint" "TIARA:Wolfspeed_TO-247-3_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20185,7 +20526,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/173/C2M1000170D.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C2M1000170D_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20197,7 +20538,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5A Id, 1700V Vds, 1000mOhm, N-Channel SiC MOSFET, TO-247"
+		(property "Description" "N-Channel SiC MOSFET, 1700V Vds, 5A Id (Tc=25°C), 800mOhm typ and 1400mOhm max Rds(on) at Vgs=20V and Id=2A, TO-247-3, obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20208,7 +20549,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-247-3 obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20219,7 +20560,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Wolfspeed?TO-247-3?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20233,7 +20574,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "C2M1000170J"
-		(extends "C3M0065090J")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -20256,7 +20605,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:TO-263-7_TabPin8"
+		(property "Footprint" "TIARA:Wolfspeed_TO-263-7_J_TabPin8"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20269,7 +20618,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/820/C2M1000170J.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C2M1000170J_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20281,7 +20630,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5.3A Id, 1700V Vds, 1000mOhm, N-Channel SiC MOSFET, TO-263-7"
+		(property "Description" "N-Channel SiC MOSFET, 1700V Vds, 5.6A Id (Tc=25°C), 800mOhm typ and 1400mOhm max Rds(on) at Vgs=20V and Id=2A, Kelvin source, TO-263-7, obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20292,7 +20641,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-263-7 Kelvin driver source obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20303,7 +20652,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?263*TabPin8*"
+		(property "ki_fp_filters" "Wolfspeed?TO-263-7?J?TabPin8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20311,12 +20660,531 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "C2M1000170J_0_1"
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy -2.54 -3.175) (xy 2.54 -3.175)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.508) (xy 0.762 -0.508)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.27) (xy 0.762 -2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 -3.175)
+				(radius 0.2794)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "C2M1000170J_1_0"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 2.54)
+				(name "DS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(hide yes)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "C2M1000170J_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 3.302 -2.54) (xy 3.302 2.54) (xy 0.635 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy -2.54 -4.6355) (xy 2.54 -4.6355)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 2.54)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.905 -2.54)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -2.54)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -4.6355)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "C3M0030090K"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -20347,7 +21215,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-4_Vertical"
+		(property "Footprint" "TIARA:Wolfspeed_TO-247-4_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20360,7 +21228,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/1185/C3M0030090K.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C3M0030090K_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20372,7 +21240,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "63A Id, 900V Vds, 30mOhm, N-Channel SiC MOSFET, TO-247-4"
+		(property "Description" "N-Channel SiC MOSFET, 900V Vds, 73A Id (Tc=25°C), 30mOhm typ and 39mOhm max Rds(on) at Vgs=15V and Id=35A, Kelvin source, TO-247-4, obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20383,7 +21251,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-247-4 Kelvin driver source obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20394,7 +21262,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Wolfspeed?TO-247-4?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20595,7 +21463,7 @@
 				)
 			)
 		)
-		(symbol "C3M0030090K_1_1"
+		(symbol "C3M0030090K_1_0"
 			(pin passive line
 				(at 2.54 5.08 270)
 				(length 2.54)
@@ -20669,9 +21537,188 @@
 				)
 			)
 		)
+		(symbol "C3M0030090K_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 3.302 -2.54) (xy 3.302 2.54) (xy 0.635 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy -2.54 -4.6355) (xy 2.54 -4.6355)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 2.54)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.905 -2.54)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -2.54)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -4.6355)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "C3M0065090D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -20702,7 +21749,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-3_Vertical"
+		(property "Footprint" "TIARA:Wolfspeed_TO-247-3_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20715,7 +21762,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/176/C3M0065090D.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C3M0065090D_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20727,7 +21774,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "36A Id, 900V Vds, 65mOhm, N-Channel SiC MOSFET, TO-247"
+		(property "Description" "N-Channel SiC MOSFET, 900V Vds, 36A Id (Tc=25°C), 65mOhm typ and 78mOhm max Rds(on) at Vgs=15V and Id=20A, TO-247-3, not recommended for new designs (NRND)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20738,7 +21785,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-247-3 avalanche NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20749,7 +21796,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Wolfspeed?TO-247-3?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20927,7 +21974,7 @@
 				)
 			)
 		)
-		(symbol "C3M0065090D_1_1"
+		(symbol "C3M0065090D_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -20983,9 +22030,120 @@
 				)
 			)
 		)
+		(symbol "C3M0065090D_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.54) (xy 0.508 -2.54) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.841 0.381) (xy 1.333 0) (xy 1.841 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "C3M0065090J"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -21016,7 +22174,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:TO-263-7_TabPin8"
+		(property "Footprint" "TIARA:Wolfspeed_TO-263-7_J_TabPin8"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21029,7 +22187,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/145/C3M0065090J.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C3M0065090J_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21041,7 +22199,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "35A Id, 900V Vds, 65mOhm, N-Channel SiC MOSFET, TO-263-7"
+		(property "Description" "N-Channel SiC MOSFET, 900V Vds, 35A Id (Tc=25°C), 65mOhm typ and 78mOhm max Rds(on) at Vgs=15V and Id=20A, Kelvin source, TO-263-7, not recommended for new designs (NRND)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21052,7 +22210,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-263-7 Kelvin driver source avalanche NRND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21063,7 +22221,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?263*TabPin8*"
+		(property "ki_fp_filters" "Wolfspeed?TO-263-7?J?TabPin8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21264,7 +22422,7 @@
 				)
 			)
 		)
-		(symbol "C3M0065090J_1_1"
+		(symbol "C3M0065090J_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -21414,6 +22572,184 @@
 				)
 			)
 		)
+		(symbol "C3M0065090J_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 3.302 -2.54) (xy 3.302 2.54) (xy 0.635 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy -2.54 -4.6355) (xy 2.54 -4.6355)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 2.54)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.905 -2.54)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -2.54)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -4.6355)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "C3M0065100J"
@@ -21440,7 +22776,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:TO-263-7_TabPin8"
+		(property "Footprint" "TIARA:Wolfspeed_TO-263-7_J_TabPin8"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21453,7 +22789,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/958/C3M0065100J.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C3M0065100J_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21465,7 +22801,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "35A Id, 1000V Vds, 65mOhm, N-Channel SiC MOSFET, TO-263-7"
+		(property "Description" "N-Channel SiC MOSFET, 1000V Vds, 32A Id (Tc=25°C), 65mOhm typ and 78mOhm max Rds(on) at Vgs=15V and Id=20A, Kelvin source, TO-263-7, last time buy (LTB)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21476,7 +22812,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-263-7 Kelvin driver source avalanche LTB last time buy"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21487,7 +22823,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?263*TabPin8*"
+		(property "ki_fp_filters" "Wolfspeed?TO-263-7?J?TabPin8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21501,7 +22837,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "C3M0065100K"
-		(extends "C3M0030090K")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -21524,7 +22868,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-4_Vertical"
+		(property "Footprint" "TIARA:Wolfspeed_TO-247-4_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21537,7 +22881,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/961/C3M0065100K.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C3M0065100K_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21549,7 +22893,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "35A Id, 1000V Vds, 65mOhm, N-Channel SiC MOSFET, TO-247-4"
+		(property "Description" "N-Channel SiC MOSFET, 1000V Vds, 32A Id (Tc=25°C), 65mOhm typ and 78mOhm max Rds(on) at Vgs=15V and Id=20A, Kelvin source, TO-247-4, last time buy (LTB)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21560,7 +22904,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-247-4 Kelvin driver source avalanche LTB last time buy"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21571,7 +22915,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Wolfspeed?TO-247-4?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21579,13 +22923,455 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "C3M0065100K_0_1"
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy -2.54 -3.175) (xy 2.54 -3.175)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.508) (xy 0.762 -0.508)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.27) (xy 0.762 -2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 -3.175)
+				(radius 0.2794)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "C3M0065100K_1_0"
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 2.54)
+				(name "DS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "C3M0065100K_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 3.302 -2.54) (xy 3.302 2.54) (xy 0.635 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy -2.54 -4.6355) (xy 2.54 -4.6355)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 2.54)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.905 -2.54)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -2.54)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -4.6355)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "C3M0075120J"
-		(extends "C3M0065090J")
+		(extends "C2M1000170J")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -21608,7 +23394,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:TO-263-7_TabPin8"
+		(property "Footprint" "TIARA:Wolfspeed_TO-263-7_J_TabPin8"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21621,7 +23407,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/997/C3M0075120J.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C3M0075120J_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21633,7 +23419,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "30A Id, 1200V Vds, 75mOhm, N-Channel SiC MOSFET, TO-263-7"
+		(property "Description" "N-Channel SiC MOSFET, 1200V Vds, 30A Id (Tc=25°C), 75mOhm typ and 90mOhm max Rds(on) at Vgs=15V and Id=20A, Kelvin source, TO-263-7"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21644,7 +23430,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-263-7 Kelvin driver source"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21655,7 +23441,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?263*TabPin8*"
+		(property "ki_fp_filters" "Wolfspeed?TO-263-7?J?TabPin8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21692,7 +23478,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-4_Vertical"
+		(property "Footprint" "TIARA:Wolfspeed_TO-247-4_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21705,7 +23491,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/959/c3m0075120k.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2023/08/Wolfspeed_C3M0075120K_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21717,7 +23503,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "30A Id, 1200V Vds, 75mOhm, N-Channel SiC MOSFET, TO-247-4"
+		(property "Description" "N-Channel SiC MOSFET, 1200V Vds, 31A Id (Tc=25°C), 75mOhm typ and 90mOhm max Rds(on) at Vgs=15V and Id=20A, Kelvin source, TO-247-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21728,7 +23514,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-247-4 Kelvin driver source"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21739,7 +23525,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Wolfspeed?TO-247-4?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21753,7 +23539,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "C3M0120090D"
-		(extends "C3M0065090D")
+		(extends "C2M0040120D")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -21776,7 +23562,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-3_Vertical"
+		(property "Footprint" "TIARA:Wolfspeed_TO-247-3_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21789,7 +23575,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/824/C3M0120090D.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C3M0120090D_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21801,7 +23587,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "23A Id, 900V Vds, 120mOhm, N-Channel SiC MOSFET, TO-247"
+		(property "Description" "N-Channel SiC MOSFET, 900V Vds, 23A Id (Tc=25°C), 120mOhm typ and 155mOhm max Rds(on) at Vgs=15V and Id=15A, TO-247-3, obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21812,7 +23598,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-247-3 obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21823,7 +23609,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Wolfspeed?TO-247-3?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21837,7 +23623,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "C3M0120090J"
-		(extends "C3M0065090J")
+		(extends "C2M1000170J")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -21860,7 +23646,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:TO-263-7_TabPin8"
+		(property "Footprint" "TIARA:Wolfspeed_TO-263-7_J_TabPin8"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21873,7 +23659,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/834/C3M0120090J.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C3M0120090J_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21885,7 +23671,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "22A Id, 900V Vds, 120mOhm, N-Channel SiC MOSFET, TO-263-7"
+		(property "Description" "N-Channel SiC MOSFET, 900V Vds, 22A Id (Tc=25°C), 120mOhm typ and 155mOhm max Rds(on) at Vgs=15V and Id=15A, Kelvin source, TO-263-7, obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21896,7 +23682,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-263-7 Kelvin driver source obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21907,7 +23693,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?263*TabPin8*"
+		(property "ki_fp_filters" "Wolfspeed?TO-263-7?J?TabPin8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21921,7 +23707,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "C3M0120100J"
-		(extends "C3M0065090J")
+		(extends "C2M1000170J")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -21944,7 +23730,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:TO-263-7_TabPin8"
+		(property "Footprint" "TIARA:Wolfspeed_TO-263-7_J_TabPin8"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21957,7 +23743,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/957/C3M0120100J.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C3M0120100J_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21969,7 +23755,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "22A Id, 1000V Vds, 120mOhm, N-Channel SiC MOSFET, TO-263-7"
+		(property "Description" "N-Channel SiC MOSFET, 1000V Vds, 22A Id (Tc=25°C), 120mOhm typ and 155mOhm max Rds(on) at Vgs=15V and Id=15A, Kelvin source, TO-263-7, obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21980,7 +23766,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-263-7 Kelvin driver source obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21991,7 +23777,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?263*TabPin8*"
+		(property "ki_fp_filters" "Wolfspeed?TO-263-7?J?TabPin8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22028,7 +23814,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-4_Vertical"
+		(property "Footprint" "TIARA:Wolfspeed_TO-247-4_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22041,7 +23827,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/962/C3M0120100K.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C3M0120100K_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22053,7 +23839,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "22A Id, 1000V Vds, 120mOhm, N-Channel SiC MOSFET, TO-247-4"
+		(property "Description" "N-Channel SiC MOSFET, 1000V Vds, 22A Id (Tc=25°C), 120mOhm typ and 155mOhm max Rds(on) at Vgs=15V and Id=15A, Kelvin source, TO-247-4, obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22064,7 +23850,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-247-4 Kelvin driver source obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22075,7 +23861,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Wolfspeed?TO-247-4?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22089,7 +23875,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "C3M0280090D"
-		(extends "C3M0065090D")
+		(extends "C2M0040120D")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -22112,7 +23898,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-3_Vertical"
+		(property "Footprint" "TIARA:Wolfspeed_TO-247-3_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22125,7 +23911,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/825/C3M0280090D.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C3M0280090D_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22137,7 +23923,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "11.5A Id, 900V Vds, 280mOhm, N-Channel SiC MOSFET, TO-247"
+		(property "Description" "N-Channel SiC MOSFET, 900V Vds, 10.2A Id (Tc=25°C), 320mOhm typ and 360mOhm max Rds(on) at Vgs=15V and Id=7.5A, TO-247-3, obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22148,7 +23934,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-247-3 obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22159,7 +23945,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Wolfspeed?TO-247-3?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22173,7 +23959,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "C3M0280090J"
-		(extends "C3M0065090J")
+		(extends "C2M1000170J")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -22196,7 +23982,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:TO-263-7_TabPin8"
+		(property "Footprint" "TIARA:Wolfspeed_TO-263-7_J_TabPin8"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22209,7 +23995,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.wolfspeed.com/media/downloads/835/C3M0280090J.pdf"
+		(property "Datasheet" "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C3M0280090J_data_sheet.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22221,7 +24007,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "11.5A Id, 900V Vds, 280mOhm, N-Channel SiC MOSFET, TO-263-7"
+		(property "Description" "N-Channel SiC MOSFET, 900V Vds, 11A Id (Tc=25°C), 320mOhm typ and 360mOhm max Rds(on) at Vgs=15V and Id=7.5A, Kelvin source, TO-263-7, obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22232,7 +24018,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "Wolfspeed Cree N-Channel NMOS SiC MOSFET silicon carbide TO-263-7 Kelvin driver source obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22243,7 +24029,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?263*TabPin8*"
+		(property "ki_fp_filters" "Wolfspeed?TO-263-7?J?TabPin8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83661,6 +85447,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "SCTL35N65G2V"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -83691,7 +85478,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SON:ST_PowerFLAT_HV-5_8x8mm"
+		(property "Footprint" "TIARA:ST_PowerFLAT_HV-5_8x8mm_TypeA"
 			(at -23.622 -15.875 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83716,7 +85503,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "Silicon carbide Power MOSFET 650 V, 55 mΩ typ., 40 A, ST_PowerFLAT_HV-5"
+		(property "Description" "N-Channel SiC MOSFET, 650V Vds, 40A Id (Tc=25°C, package limit), 45mOhm typ and 67mOhm max Rds(on) at Vgs=20V and Id=20A, Kelvin source, PowerFLAT 8x8 HV"
 			(at 0.508 -13.716 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83727,7 +85514,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel SiC MOSFET"
+		(property "ki_keywords" "STMicroelectronics N-Channel NMOS SiC MOSFET silicon carbide PowerFLAT 8x8 HV Kelvin driver source"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83738,7 +85525,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "ST?PowerFLAT?HV*8x8mm*"
+		(property "ki_fp_filters" "ST?PowerFLAT?HV-5?8x8mm?TypeA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83939,7 +85726,7 @@
 				)
 			)
 		)
-		(symbol "SCTL35N65G2V_1_1"
+		(symbol "SCTL35N65G2V_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -84029,6 +85816,184 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "SCTL35N65G2V_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 3.302 -2.54) (xy 3.302 2.54) (xy 0.635 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy -2.54 -4.6355) (xy 2.54 -4.6355)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 2.54)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.905 -2.54)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -2.54)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -4.6355)
+				(radius 0.146)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)

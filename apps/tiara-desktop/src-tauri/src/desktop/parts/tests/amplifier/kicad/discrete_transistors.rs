@@ -7,6 +7,8 @@ mod dual_fet;
 mod lfpak33;
 mod networks;
 mod powerpak;
+mod silicon_carbide;
+mod silicon_carbide_pads;
 mod so8;
 mod special;
 mod vishay;
@@ -25,7 +27,7 @@ pub(super) fn connected_pads(name: &str, unit: u16) -> Option<&'static [&'static
     if is_avalanche(name) || vishay::stacked_sources(name) {
         return Some(&[&["1", "2", "3"]]);
     }
-    None
+    silicon_carbide::connected_pads(name)
 }
 
 use tiara_parts::{
@@ -100,7 +102,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 408)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 430)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -192,6 +194,7 @@ fn check(component: &Component, name: &str) {
         "BCP56" | "PZT3904" => ("Q_NPN", "BCEC"),
         "BC557" => ("Q_PNP", "CBE"),
         _ if directfet::contains(name) => return directfet::check(component, name),
+        _ if silicon_carbide::contains(name) => return silicon_carbide::check(component, name),
         _ if vishay::contains(name) => return vishay::check(component, name),
         _ if is_powerpak(name) => ("Q_NMOS", "GSSSD"),
         _ if is_avalanche(name) => ("Q_NMOS", "SSSGD"),
@@ -332,6 +335,24 @@ fn check_bipolar(component: &Component, name: &str, polarity: i32) {
     );
 }
 
+// The substrate arrow and body diode are the only closed triangles.
+fn check_standard_polarity(component: &Component, name: &str, polarity: i32) {
+    let mut actual = Vec::new();
+    for graphic in &component.artwork.graphics {
+        if graphic.style == 1
+            && let Geometry::Polyline { points } = &graphic.geometry
+            && let [tip, a, b, end] = points.as_slice()
+            && tip == end
+        {
+            actual.push([0, 1].map(|axis| (2 * tip[axis] - a[axis] - b[axis]).signum()));
+        }
+    }
+    actual.sort_unstable();
+    let mut expected = [[-polarity, 0], [0, polarity]];
+    expected.sort_unstable();
+    assert_eq!(actual, expected, "{name} Standard polarity");
+}
+
 fn check_mosfet(component: &Component, name: &str, unit: u16, polarity: i32) {
     let lines = iec_unit_lines(component, unit);
     let (tip, direction) = open_arrow(&lines, name);
@@ -411,7 +432,7 @@ fn check_gate_and_source(component: &Component, name: &str, unit: u16, lines: &[
         [p.position_nm[0] + p.length_nm, p.position_nm[1]]
     };
     assert!(
-        lines.iter().any(|line| if lfpak33::contains(name) || is_powerpak(name) || directfet::contains(name) || vishay::contains(name) {
+        lines.iter().any(|line| if lfpak33::contains(name) || is_powerpak(name) || directfet::contains(name) || vishay::contains(name) || silicon_carbide::three_lead(name) {
             // SiA453EDJ leaves room below its gate for the ESD clamp return.
             let gate_y = if vishay::clamped(name) { -2_032_000 } else { inner };
             lfpak33::valid_gate(line, start("G"), gate_y)

@@ -194,9 +194,9 @@ fn powerpak_parts_keep_package_and_rating_conditions() -> Result<(), String> {
     Ok(())
 }
 
-const LEAD: &[&str] = &["F.Cu", "F.Paste", "F.Mask"];
-const DRAIN: &[&str] = &["F.Cu", "F.Mask"];
-const STENCIL: &[&str] = &["F.Paste"];
+pub(super) const LEAD: &[&str] = &["F.Cu", "F.Paste", "F.Mask"];
+pub(super) const DRAIN: &[&str] = &["F.Cu", "F.Mask"];
+pub(super) const STENCIL: &[&str] = &["F.Paste"];
 
 fn mirrored(rects: &[Rect]) -> impl Iterator<Item = Rect> {
     rects.iter().flat_map(|&([x, y], size)| {
@@ -205,14 +205,14 @@ fn mirrored(rects: &[Rect]) -> impl Iterator<Item = Rect> {
     })
 }
 
-fn close(actual: [f64; 2], expected: [f64; 2]) -> bool {
+pub(super) fn close(actual: [f64; 2], expected: [f64; 2]) -> bool {
     actual
         .into_iter()
         .zip(expected)
         .all(|(a, b)| (a - b).abs() < 1e-6)
 }
 
-fn on_layers(pad: &tiara_parts::Pad, layers: &[&str]) -> bool {
+pub(super) fn on_layers(pad: &tiara_parts::Pad, layers: &[&str]) -> bool {
     LEAD.iter()
         .all(|layer| pad.layers.iter().any(|l| l == layer) == layers.contains(layer))
 }

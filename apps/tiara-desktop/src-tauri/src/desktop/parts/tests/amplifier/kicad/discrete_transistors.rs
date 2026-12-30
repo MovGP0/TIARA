@@ -3,6 +3,7 @@ mod darlington;
 mod digital;
 mod dual;
 mod dual_fet;
+mod lfpak33;
 mod networks;
 mod so8;
 mod special;
@@ -79,7 +80,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 241)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 281)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -315,6 +316,9 @@ fn check_mosfet(component: &Component, name: &str, unit: u16, polarity: i32) {
 
     check_gate_and_source(component, name, unit, &lines);
     check_enhancement_channel(&lines, tip[0], name);
+    if is_avalanche(name) {
+        avalanche::check_arrow_clearance(&lines, tip, name);
+    }
 
     // The body diode conducts towards the drain only in N-channel parts.
     let diodes: Vec<_> = lines
@@ -369,15 +373,17 @@ fn check_gate_and_source(component: &Component, name: &str, unit: u16, lines: &[
         [p.position_nm[0] + p.length_nm, p.position_nm[1]]
     };
     assert!(
-        lines
-            .iter()
-            .any(|line| matches!(**line, [lead, _, bend, gate]
-        if lead == start("G") && bend[1] == inner &&
-            if is_avalanche(name) {
-                gate[0] == bend[0] && gate[1].signum() == -inner.signum() && (1_460_000..inner.abs()).contains(&gate[1].abs())
-            } else {
-                gate == [0, inner] && bend[0] < gate[0]
-            })),
+        lines.iter().any(|line| if lfpak33::contains(name) {
+            lfpak33::valid_gate(line, start("G"), inner)
+        } else {
+            matches!(**line, [lead, _, bend, gate]
+                if lead == start("G") && bend[1] == inner &&
+                    if is_avalanche(name) {
+                        gate[0] == bend[0] && gate[1].signum() == -inner.signum() && (1_460_000..inner.abs()).contains(&gate[1].abs())
+                    } else {
+                        gate == [0, inner] && bend[0] < gate[0]
+                    })
+        }),
         "{name} gate enters at the source end"
     );
     assert!(

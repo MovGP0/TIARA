@@ -52,6 +52,7 @@ const GROUPS: &[(&str, &str)] = &[
 
 pub(in super::super) fn is_avalanche(name: &str) -> bool {
     name == BASE
+        || super::lfpak33::contains(name)
         || (["BSC", "CSD", "FDMS"].iter().any(|p| name.starts_with(p))
             && GROUPS
                 .iter()
@@ -344,4 +345,30 @@ fn covers_window(
         edge = edge.max(end);
     }
     edge + TOL >= x + width / 2.0
+}
+
+// These templates use a 0.2032 mm pen for all three strokes. The
+// arrowhead must clear both the channel and the vertical source tie.
+pub(super) fn check_arrow_clearance(lines: &[&[Point]], tip: Point, name: &str) {
+    let channel = lines
+        .iter()
+        .find_map(|line| match **line {
+            [[x, y], [x2, y2]] if x == x2 && x < tip[0] && y == -y2 => Some(x),
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("{name} centre segment"));
+    let tie = lines
+        .iter()
+        .find_map(|line| match **line {
+            [[x, 0], [join, 0], [end, _]] if x == channel && join == end => Some(join),
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("{name} substrate tie"));
+    assert!(tip[0] - channel > 203_200, "{name} arrow touches channel");
+    assert!(
+        lines.iter().any(|line| {
+            matches!(**line, [a, point, b] if point == tip && tie - a[0].max(b[0]) > 203_200)
+        }),
+        "{name} arrow touches source tie"
+    );
 }

@@ -14297,7 +14297,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "56A Id, 40V Vds, N-Channel TrenchMOS MOSFET, 10mOhm Ron, Qg 19.5nC typ at Vgs 10V, Vds 32V, Id 15A, -55 to 175 °C, LFPAK33"
+		(property "Description" "56A Id (Vgs=10V, Tmb=25°C), 40V Vds, N-Channel TrenchMOS MOSFET, 10mOhm Rds(on) max at Vgs=10V (Id=15A, Tj=25°C), Qg 19.5nC typ at Vgs=10V, Vds=32V, Id=15A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14308,7 +14308,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14381,7 +14381,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "48A Id, 40V Vds, N-Channel TrenchMOS MOSFET, 12mOhm Ron, Qg 15.8nC typ at Vgs 10V, Vds 32V, Id 15A, -55 to 175 °C, LFPAK33"
+		(property "Description" "48A Id (Vgs=10V, Tmb=25°C), 40V Vds, N-Channel TrenchMOS MOSFET, 12mOhm Rds(on) max at Vgs=10V (Id=15A, Tj=25°C), Qg 15.8nC typ at Vgs=10V, Vds=32V, Id=15A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14392,7 +14392,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14465,7 +14465,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "53A Id, 60V Vds, N-Channel TrenchMOS MOSFET, 12mOhm Ron, Qg 24.8nC typ at Vgs 10V, Vds 48V, Id 15A, -55 to 175 °C, LFPAK33"
+		(property "Description" "53A Id (Vgs=10V, Tmb=25°C), 60V Vds, N-Channel TrenchMOS MOSFET, 12mOhm Rds(on) max at Vgs=10V (Id=15A, Tj=25°C), Qg 24.8nC typ at Vgs=10V, Vds=48V, Id=15A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14476,7 +14476,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14549,7 +14549,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "42.9A Id, 60V Vds, N-Channel TrenchMOS MOSFET, 15mOhm Ron, Qg 19.4nC typ at Vgs 10V, Vds 48V, Id 10A, -55 to 175 °C, LFPAK33"
+		(property "Description" "43A Id (Vgs=10V, Tmb=25°C), 60V Vds, N-Channel TrenchMOS MOSFET, 15mOhm Rds(on) max at Vgs=10V (Id=10A, Tj=25°C), Qg 19.4nC typ at Vgs=10V, Vds=48V, Id=10A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14560,7 +14560,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14633,7 +14633,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "43A Id, 80V Vds, N-Channel TrenchMOS MOSFET, 17mOhm Ron, Qg 29.6nC typ at Vgs 10V, Vds 64V, Id 10A, -55 to 175 °C, LFPAK33"
+		(property "Description" "43A Id (Vgs=10V, Tmb=25°C), 80V Vds, N-Channel TrenchMOS MOSFET, 17mOhm Rds(on) max at Vgs=10V (Id=10A, Tj=25°C), Qg 29.6nC typ at Vgs=10V, Vds=64V, Id=10A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14644,7 +14644,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14717,7 +14717,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "35.8A Id, 60V Vds, N-Channel TrenchMOS MOSFET, 19mOhm Ron, Qg 17.3nC typ at Vgs 10V, Vds 48V, Id 10A, -55 to 175 °C, LFPAK33"
+		(property "Description" "36A Id (Vgs=10V, Tmb=25°C), 60V Vds, N-Channel TrenchMOS MOSFET, 19mOhm Rds(on) max at Vgs=10V (Id=10A, Tj=25°C), Qg 17.3nC typ at Vgs=10V, Vds=48V, Id=10A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14728,7 +14728,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14801,7 +14801,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "33A Id, 40V Vds, N-Channel TrenchMOS MOSFET, 21mOhm Ron, Qg 10.7nC typ at Vgs 10V, Vds 32V, Id 10A, -55 to 175 °C, LFPAK33"
+		(property "Description" "33A Id (Vgs=10V, Tmb=25°C), 40V Vds, N-Channel TrenchMOS MOSFET, 21mOhm Rds(on) max at Vgs=10V (Id=10A, Tj=25°C), Qg 10.7nC typ at Vgs=10V, Vds=32V, Id=10A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14812,7 +14812,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14885,7 +14885,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "37A Id, 80V Vds, N-Channel TrenchMOS MOSFET, 22mOhm Ron, Qg 23.9nC typ at Vgs 10V, Vds 64V, Id 10A, -55 to 175 °C, LFPAK33"
+		(property "Description" "37A Id (Vgs=10V, Tmb=25°C), 80V Vds, N-Channel TrenchMOS MOSFET, 22mOhm Rds(on) max at Vgs=10V (Id=10A, Tj=25°C), Qg 23.9nC typ at Vgs=10V, Vds=64V, Id=10A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14896,7 +14896,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14969,7 +14969,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "30A Id, 80V Vds, N-Channel TrenchMOS MOSFET, 27mOhm Ron, Qg 19.5nC typ at Vgs 10V, Vds 64V, Id 5A, -55 to 175 °C, LFPAK33"
+		(property "Description" "30A Id (Vgs=10V, Tmb=25°C), 80V Vds, N-Channel TrenchMOS MOSFET, 27mOhm Rds(on) max at Vgs=10V (Id=5A, Tj=25°C), Qg 19.5nC typ at Vgs=10V, Vds=64V, Id=5A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14980,7 +14980,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15053,7 +15053,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "24A Id, 60V Vds, N-Channel TrenchMOS MOSFET, 33mOhm Ron, Qg 10.9nC typ at Vgs 10V, Vds 48V, Id 5A, -55 to 175 °C, LFPAK33"
+		(property "Description" "24A Id (Vgs=10V, Tmb=25°C), 60V Vds, N-Channel TrenchMOS MOSFET, 33mOhm Rds(on) max at Vgs=10V (Id=5A, Tj=25°C), Qg 10.9nC typ at Vgs=10V, Vds=48V, Id=5A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15064,7 +15064,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15137,7 +15137,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "20A Id, 60V Vds, N-Channel TrenchMOS MOSFET, 42mOhm Ron, Qg 9nC typ at Vgs 10V, Vds 48V, Id 5A, -55 to 175 °C, LFPAK33"
+		(property "Description" "20A Id (Vgs=10V, Tmb=25°C), 60V Vds, N-Channel TrenchMOS MOSFET, 42mOhm Rds(on) max at Vgs=10V (Id=5A, Tj=25°C), Qg 9nC typ at Vgs=10V, Vds=48V, Id=5A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15148,7 +15148,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15221,7 +15221,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "19A Id, 40V Vds, N-Channel TrenchMOS MOSFET, 45mOhm Ron, Qg 6.2nC typ at Vgs 10V, Vds 32V, Id 5A, -55 to 175 °C, LFPAK33"
+		(property "Description" "19A Id (Vgs=10V, Tmb=25°C), 40V Vds, N-Channel TrenchMOS MOSFET, 45mOhm Rds(on) max at Vgs=10V (Id=5A, Tj=25°C), Qg 6.2nC typ at Vgs=10V, Vds=32V, Id=5A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15232,7 +15232,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15305,7 +15305,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "14A Id, 60V Vds, N-Channel TrenchMOS MOSFET, 67mOhm Ron, Qg 6.7nC typ at Vgs 10V, Vds 48V, Id 5A, -55 to 175 °C, LFPAK33"
+		(property "Description" "14A Id (Vgs=10V, Tmb=25°C), 60V Vds, N-Channel TrenchMOS MOSFET, 67mOhm Rds(on) max at Vgs=10V (Id=5A, Tj=25°C), Qg 6.7nC typ at Vgs=10V, Vds=48V, Id=5A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15316,7 +15316,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15389,7 +15389,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "70A Id, 40V Vds, N-Channel TrenchMOS MOSFET, 6.3mOhm Ron, Qg 28.1nC typ at Vgs 10V, Vds 32V, Id 20A, -55 to 175 °C, LFPAK33"
+		(property "Description" "70A Id (Vgs=10V, Tmb=25°C), 40V Vds, N-Channel TrenchMOS MOSFET, 6.3mOhm Rds(on) max at Vgs=10V (Id=20A, Tj=25°C), Qg 28.1nC typ at Vgs=10V, Vds=32V, Id=20A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15400,7 +15400,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15473,7 +15473,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "69A Id, 40V Vds, N-Channel TrenchMOS MOSFET, 8mOhm Ron, Qg 23.8nC typ at Vgs 10V, Vds 32V, Id 20A, -55 to 175 °C, LFPAK33"
+		(property "Description" "69A Id (Vgs=10V, Tmb=25°C), 40V Vds, N-Channel TrenchMOS MOSFET, 8mOhm Rds(on) max at Vgs=10V (Id=20A, Tj=25°C), Qg 23.8nC typ at Vgs=10V, Vds=32V, Id=20A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15484,7 +15484,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15557,7 +15557,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "60A Id, 60V Vds, N-Channel TrenchMOS MOSFET, 9.9mOhm Ron, Qg 30.1nC typ at Vgs 10V, Vds 48V, Id 15A, -55 to 175 °C, LFPAK33"
+		(property "Description" "60A Id (Vgs=10V, Tmb=25°C), 60V Vds, N-Channel TrenchMOS MOSFET, 9.9mOhm Rds(on) max at Vgs=10V (Id=15A, Tj=25°C), Qg 30.1nC typ at Vgs=10V, Vds=48V, Id=15A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15568,7 +15568,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15725,7 +15725,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "54A Id, 30V Vds, N-Channel TrenchMOS MOSFET, 7.8mOhm Ron, Qg 12.2nC typ at Vgs 5V, Vds 24V, Id 15A, -55 to 175 °C, LFPAK33"
+		(property "Description" "54A Id (Vgs=5V, Tmb=25°C), 30V Vds, Logic Level N-Channel TrenchMOS MOSFET, 10mOhm Rds(on) max at Vgs=5V and 7.8mOhm max at Vgs=10V (Id=15A, Tj=25°C), Qg 12.2nC typ at Vgs=5V, Vds=24V, Id=15A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15736,7 +15736,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15809,7 +15809,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "53A Id, 40V Vds, N-Channel TrenchMOS MOSFET, 9mOhm Ron, Qg 13.4nC typ at Vgs 5V, Vds 32V, Id 15A, -55 to 175 °C, LFPAK33"
+		(property "Description" "53A Id (Vgs=5V, Tmb=25°C), 40V Vds, Logic Level N-Channel TrenchMOS MOSFET, 11mOhm Rds(on) max at Vgs=5V and 9mOhm max at Vgs=10V (Id=15A, Tj=25°C), Qg 13.4nC typ at Vgs=5V, Vds=32V, Id=15A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15820,7 +15820,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15893,7 +15893,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "54A Id, 60V Vds, N-Channel TrenchMOS MOSFET, 11mOhm Ron, Qg 21nC typ at Vgs 5V, Vds 48V, Id 15A, -55 to 175 °C, LFPAK33"
+		(property "Description" "54A Id (Vgs=5V, Tmb=25°C), 60V Vds, Logic Level N-Channel TrenchMOS MOSFET, 12mOhm Rds(on) max at Vgs=5V and 11mOhm max at Vgs=10V (Id=15A, Tj=25°C), Qg 21nC typ at Vgs=5V, Vds=48V, Id=15A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15904,7 +15904,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15977,7 +15977,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "11.5A Id, 100V Vds, N-Channel TrenchMOS MOSFET, 119mOhm Ron, Qg 8.8nC typ at Vgs 5V, Vds 80V, Id 5A, -55 to 175 °C, LFPAK33"
+		(property "Description" "11.5A Id (Vgs=5V, Tmb=25°C), 100V Vds, Logic Level N-Channel TrenchMOS MOSFET, 120mOhm Rds(on) max at Vgs=5V and 119mOhm max at Vgs=10V (Id=5A, Tj=25°C), Qg 8.8nC typ at Vgs=5V, Vds=80V, Id=5A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15988,7 +15988,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16061,7 +16061,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "44A Id, 40V Vds, N-Channel TrenchMOS MOSFET, 11mOhm Ron, Qg 11.3nC typ at Vgs 5V, Vds 32V, Id 15A, -55 to 175 °C, LFPAK33"
+		(property "Description" "44A Id (Vgs=5V, Tmb=25°C), 40V Vds, Logic Level N-Channel TrenchMOS MOSFET, 14mOhm Rds(on) max at Vgs=5V and 11mOhm max at Vgs=10V (Id=15A, Tj=25°C), Qg 11.3nC typ at Vgs=5V, Vds=32V, Id=15A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16072,7 +16072,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16145,7 +16145,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "47A Id, 60V Vds, N-Channel TrenchMOS MOSFET, 13mOhm Ron, Qg 17nC typ at Vgs 5V, Vds 48V, Id 10A, -55 to 175 °C, LFPAK33"
+		(property "Description" "47A Id (Vgs=5V, Tmb=25°C), 60V Vds, Logic Level N-Channel TrenchMOS MOSFET, 15mOhm Rds(on) max at Vgs=5V and 13mOhm max at Vgs=10V (Id=10A, Tj=25°C), Qg 17nC typ at Vgs=5V, Vds=48V, Id=10A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16156,7 +16156,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16229,7 +16229,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "9.3A Id, 100V Vds, N-Channel TrenchMOS MOSFET, 150mOhm Ron, Qg 7.4nC typ at Vgs 5V, Vds 80V, Id 5A, -55 to 175 °C, LFPAK33"
+		(property "Description" "9.3A Id (Vgs=5V, Tmb=25°C), 100V Vds, Logic Level N-Channel TrenchMOS MOSFET, 156mOhm Rds(on) max at Vgs=5V and 150mOhm max at Vgs=10V (Id=5A, Tj=25°C), Qg 7.4nC typ at Vgs=5V, Vds=80V, Id=5A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16240,7 +16240,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16313,7 +16313,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "37A Id, 30V Vds, N-Channel TrenchMOS MOSFET, 14mOhm Ron, Qg 8nC typ at Vgs 5V, Vds 24V, Id 10A, -55 to 175 °C, LFPAK33"
+		(property "Description" "37A Id (Vgs=5V, Tmb=25°C), 30V Vds, Logic Level N-Channel TrenchMOS MOSFET, 17mOhm Rds(on) max at Vgs=5V and 14mOhm max at Vgs=10V (Id=10A, Tj=25°C), Qg 8nC typ at Vgs=5V, Vds=24V, Id=10A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16324,7 +16324,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16397,7 +16397,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "38A Id, 60V Vds, N-Channel TrenchMOS MOSFET, 17mOhm Ron, Qg 13.8nC typ at Vgs 5V, Vds 48V, Id 10A, -55 to 175 °C, LFPAK33"
+		(property "Description" "38A Id (Vgs=5V, Tmb=25°C), 60V Vds, Logic Level N-Channel TrenchMOS MOSFET, 19mOhm Rds(on) max at Vgs=5V and 17mOhm max at Vgs=10V (Id=10A, Tj=25°C), Qg 13.8nC typ at Vgs=5V, Vds=48V, Id=10A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16408,7 +16408,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16481,7 +16481,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "37A Id, 80V Vds, N-Channel TrenchMOS MOSFET, 20mOhm Ron, Qg 20nC typ at Vgs 5V, Vds 64V, Id 10A, -55 to 175 °C, LFPAK33"
+		(property "Description" "37A Id (Vgs=5V, Tmb=25°C), 80V Vds, Logic Level N-Channel TrenchMOS MOSFET, 23mOhm Rds(on) max at Vgs=5V and 20mOhm max at Vgs=10V (Id=10A, Tj=25°C), Qg 20nC typ at Vgs=5V, Vds=64V, Id=10A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16492,7 +16492,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16565,7 +16565,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "30A Id, 40V Vds, N-Channel TrenchMOS MOSFET, 20mOhm Ron, Qg 7.7nC typ at Vgs 5V, Vds 32V, Id 10A, -55 to 175 °C, LFPAK33"
+		(property "Description" "30A Id (Vgs=5V, Tmb=25°C), 40V Vds, Logic Level N-Channel TrenchMOS MOSFET, 24mOhm Rds(on) max at Vgs=5V and 20mOhm max at Vgs=10V (Id=10A, Tj=25°C), Qg 7.7nC typ at Vgs=5V, Vds=32V, Id=10A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16576,7 +16576,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16649,7 +16649,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "32A Id, 60V Vds, N-Channel TrenchMOS MOSFET, 21mOhm Ron, Qg 12.4nC typ at Vgs 5V, Vds 48V, Id 10A, -55 to 175 °C, LFPAK33"
+		(property "Description" "32A Id (Vgs=5V, Tmb=25°C), 60V Vds, Logic Level N-Channel TrenchMOS MOSFET, 24mOhm Rds(on) max at Vgs=5V and 21mOhm max at Vgs=10V (Id=10A, Tj=25°C), Qg 12.4nC typ at Vgs=5V, Vds=48V, Id=10A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16660,7 +16660,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16733,7 +16733,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "33A Id, 80V Vds, N-Channel TrenchMOS MOSFET, 25mOhm Ron, Qg 16.7nC typ at Vgs 5V, Vds 64V, Id 10A, -55 to 175 °C, LFPAK33"
+		(property "Description" "33A Id (Vgs=5V, Tmb=25°C), 80V Vds, Logic Level N-Channel TrenchMOS MOSFET, 28mOhm Rds(on) max at Vgs=5V and 25mOhm max at Vgs=10V (Id=10A, Tj=25°C), Qg 16.7nC typ at Vgs=5V, Vds=64V, Id=10A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16744,7 +16744,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16817,7 +16817,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "29A Id, 100V Vds, N-Channel TrenchMOS MOSFET, 34mOhm Ron, Qg 24.7nC typ at Vgs 5V, Vds 80V, Id 10A, -55 to 175 °C, LFPAK33"
+		(property "Description" "29A Id (Vgs=5V, Tmb=25°C), 100V Vds, Logic Level N-Channel TrenchMOS MOSFET, 34mOhm Rds(on) max at Vgs=5V and 34mOhm max at Vgs=10V (Id=5A, Tj=25°C), Qg 24.7nC typ at Vgs=5V, Vds=80V, Id=10A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16828,7 +16828,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16901,7 +16901,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "26A Id, 80V Vds, N-Channel TrenchMOS MOSFET, 31mOhm Ron, Qg 13.5nC typ at Vgs 5V, Vds 64V, Id 10A, -55 to 175 °C, LFPAK33"
+		(property "Description" "26A Id (Vgs=5V, Tmb=25°C), 80V Vds, Logic Level N-Channel TrenchMOS MOSFET, 35mOhm Rds(on) max at Vgs=5V and 31mOhm max at Vgs=10V (Id=5A, Tj=25°C), Qg 13.5nC typ at Vgs=5V, Vds=64V, Id=10A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16912,7 +16912,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16985,7 +16985,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "22A Id, 60V Vds, N-Channel TrenchMOS MOSFET, 37mOhm Ron, Qg 8.3nC typ at Vgs 5V, Vds 48V, Id 5A, -55 to 175 °C, LFPAK33"
+		(property "Description" "22A Id (Vgs=5V, Tmb=25°C), 60V Vds, Logic Level N-Channel TrenchMOS MOSFET, 42mOhm Rds(on) max at Vgs=5V and 37mOhm max at Vgs=10V (Id=5A, Tj=25°C), Qg 8.3nC typ at Vgs=5V, Vds=48V, Id=5A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16996,7 +16996,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17069,7 +17069,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "25A Id, 100V Vds, N-Channel TrenchMOS MOSFET, 43mOhm Ron, Qg 20.2nC typ at Vgs 5V, Vds 80V, Id 5A, -55 to 175 °C, LFPAK33"
+		(property "Description" "25A Id (Vgs=5V, Tmb=25°C), 100V Vds, Logic Level N-Channel TrenchMOS MOSFET, 43mOhm Rds(on) max at Vgs=5V and 43mOhm max at Vgs=10V (Id=5A, Tj=25°C), Qg 20.2nC typ at Vgs=5V, Vds=80V, Id=5A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17080,7 +17080,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17153,7 +17153,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "17.6A Id, 40V Vds, N-Channel TrenchMOS MOSFET, 40mOhm Ron, Qg 4.5nC typ at Vgs 5V, Vds 32V, Id 5A, -55 to 175 °C, LFPAK33"
+		(property "Description" "17.6A Id (Vgs=5V, Tmb=25°C), 40V Vds, Logic Level N-Channel TrenchMOS MOSFET, 52mOhm Rds(on) max at Vgs=5V and 40mOhm max at Vgs=10V (Id=5A, Tj=25°C), Qg 4.5nC typ at Vgs=5V, Vds=32V, Id=5A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17164,7 +17164,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17189,6 +17189,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "BUK9M53-60EX"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -17244,7 +17245,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "17A Id, 60V Vds, N-Channel TrenchMOS MOSFET, 46mOhm Ron, Qg 6nC typ at Vgs 5V, Vds 48V, Id 5A, -55 to 175 °C, LFPAK33"
+		(property "Description" "17A Id (Vgs=5V, Tmb=25°C), 60V Vds, Logic Level N-Channel TrenchMOS MOSFET, 53mOhm Rds(on) max at Vgs=5V and 46mOhm max at Vgs=10V (Id=5A, Tj=25°C), Qg 6nC typ at Vgs=5V, Vds=48V, Id=5A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17255,7 +17256,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17444,7 +17445,7 @@
 				)
 			)
 		)
-		(symbol "BUK9M53-60EX_1_1"
+		(symbol "BUK9M53-60EX_1_0"
 			(pin passive line
 				(at 2.54 -5.08 90)
 				(length 2.54)
@@ -17538,6 +17539,116 @@
 				)
 			)
 		)
+		(symbol "BUK9M53-60EX_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.54) (xy 0.508 -2.54) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.841 0.381) (xy 1.333 0) (xy 1.841 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "BUK9M5R2-30EX"
@@ -17589,7 +17700,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "70A Id, 30V Vds, N-Channel TrenchMOS MOSFET, 4.1mOhm Ron, Qg 22.5nC typ at Vgs 5V, Vds 24V, Id 10A, -55 to 175 °C, LFPAK33"
+		(property "Description" "70A Id (Vgs=5V, Tmb=25°C), 30V Vds, Logic Level N-Channel TrenchMOS MOSFET, 5.2mOhm Rds(on) max at Vgs=5V and 4.1mOhm max at Vgs=10V (Id=25A, Tj=25°C), Qg 22.5nC typ at Vgs=5V, Vds=24V, Id=10A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17600,7 +17711,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17673,7 +17784,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "70A Id, 30V Vds, N-Channel TrenchMOS MOSFET, 5.3mOhm Ron, Qg 18nC typ at Vgs 5V, Vds 24V, Id 20A, -55 to 175 °C, LFPAK33"
+		(property "Description" "70A Id (Vgs=5V, Tmb=25°C), 30V Vds, Logic Level N-Channel TrenchMOS MOSFET, 6.6mOhm Rds(on) max at Vgs=5V and 5.3mOhm max at Vgs=10V (Id=20A, Tj=25°C), Qg 18nC typ at Vgs=5V, Vds=24V, Id=20A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17684,7 +17795,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17757,7 +17868,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "70A Id, 40V Vds, N-Channel TrenchMOS MOSFET, 5.8mOhm Ron, Qg 19.7nC typ at Vgs 5V, Vds 32V, Id 20A, -55 to 175 °C, LFPAK33"
+		(property "Description" "70A Id (Vgs=5V, Tmb=25°C), 40V Vds, Logic Level N-Channel TrenchMOS MOSFET, 7.2mOhm Rds(on) max at Vgs=5V and 5.8mOhm max at Vgs=10V (Id=20A, Tj=25°C), Qg 19.7nC typ at Vgs=5V, Vds=32V, Id=20A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17768,7 +17879,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17841,7 +17952,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "12.8A Id, 60V Vds, N-Channel TrenchMOS MOSFET, 73mOhm Ron, Qg 4.4nC typ at Vgs 5V, Vds 48V, Id 5A, -55 to 175 °C, LFPAK33"
+		(property "Description" "12.8A Id (Vgs=5V, Tmb=25°C), 60V Vds, Logic Level N-Channel TrenchMOS MOSFET, 85mOhm Rds(on) max at Vgs=5V and 73mOhm max at Vgs=10V (Id=5A, Tj=25°C), Qg 4.4nC typ at Vgs=5V, Vds=48V, Id=5A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17852,7 +17963,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17925,7 +18036,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "64A Id, 40V Vds, N-Channel TrenchMOS MOSFET, 7.3mOhm Ron, Qg 16.2nC typ at Vgs 5V, Vds 32V, Id 20A, -55 to 175 °C, LFPAK33"
+		(property "Description" "64A Id (Vgs=5V, Tmb=25°C), 40V Vds, Logic Level N-Channel TrenchMOS MOSFET, 9.1mOhm Rds(on) max at Vgs=5V and 7.3mOhm max at Vgs=10V (Id=20A, Tj=25°C), Qg 16.2nC typ at Vgs=5V, Vds=32V, Id=20A, -55 to 175°C, LFPAK33"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17936,7 +18047,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Power MOSFET N-MOS"
+		(property "ki_keywords" "Power MOSFET N-MOS Nexperia TrenchMOS AEC-Q101 avalanche SOT1210 logic-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77255,7 +77366,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.968 0.381) (xy 1.46 0) (xy 1.968 -0.381)
+					(xy 1.841 0.381) (xy 1.333 0) (xy 1.841 -0.381)
 				)
 				(stroke
 					(width 0.2032)

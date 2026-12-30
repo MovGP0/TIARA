@@ -1,6 +1,9 @@
 //! Distributed lines in editor decks. Expectations come from uniform line theory.
 use tiara_simulation::editable_netlist::{AcTransfer, DcTransfer, compile};
 
+#[path = "edited_lossy_line/switched.rs"]
+mod switched;
+
 fn near(a: f64, b: f64) {
     assert!((a - b).abs() < 2e-10, "{a} expected {b}");
 }

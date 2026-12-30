@@ -452,6 +452,10 @@ entries the conductors behave like separate T lines.
 
 ## Distributed transmission lines
 
+The [Netlist Editor examples](https://github.com/MovGP0/TIARA/wiki/Distributed-transmission-lines)
+show how to measure polarity, impedance, phase and first arrivals with
+T, O/LTRA and Y/TXL cards. Both decks also run in `tiara-netlist`.
+
 `Element::DistributedLine(["out", "return"], model)` uses the same differential
 ports and current signs as the ideal line. Supply a positive length and
 nonnegative per-unit-length `Rlgc` coefficients in consistent units. At least

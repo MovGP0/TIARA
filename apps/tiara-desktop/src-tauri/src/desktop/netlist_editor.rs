@@ -13,9 +13,12 @@ use crate::netlist_editor::{
     NetlistSavePlan,
 };
 
+#[cfg(all(test, feature = "ipc-tests"))]
+mod tests;
+
 #[tauri::command]
-pub async fn netlist_editor_dialog(
-    app: tauri::AppHandle,
+pub async fn netlist_editor_dialog<R: tauri::Runtime>(
+    app: tauri::AppHandle<R>,
     state: State<'_, Mutex<NetlistEditorState>>,
     exiting: State<'_, ExitPending>,
     workspace: EditorState<'_>,
@@ -109,8 +112,8 @@ pub async fn netlist_editor_dialog(
     handle_action(state, exiting, workspace, preferences, action)
 }
 
-async fn run_analysis(
-    app: tauri::AppHandle,
+async fn run_analysis<R: tauri::Runtime>(
+    app: tauri::AppHandle<R>,
     state: State<'_, Mutex<NetlistEditorState>>,
     exiting: State<'_, ExitPending>,
     session: &str,
@@ -241,8 +244,8 @@ fn change_warning_visibility(
     })
 }
 
-async fn paste_source(
-    app: tauri::AppHandle,
+async fn paste_source<R: tauri::Runtime>(
+    app: tauri::AppHandle<R>,
     state: State<'_, Mutex<NetlistEditorState>>,
     exiting: State<'_, ExitPending>,
     session: &str,
@@ -277,8 +280,8 @@ async fn paste_source(
     .map_err(|error| format!("The netlist clipboard task failed: {error}"))?
 }
 
-async fn write_selection(
-    app: tauri::AppHandle,
+async fn write_selection<R: tauri::Runtime>(
+    app: tauri::AppHandle<R>,
     state: State<'_, Mutex<NetlistEditorState>>,
     exiting: State<'_, ExitPending>,
     session: &str,

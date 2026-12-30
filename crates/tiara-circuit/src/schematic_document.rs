@@ -60,6 +60,7 @@ pub use groups::{Group, GroupPort, GroupView};
 mod auto_move;
 #[path = "schematic_auto_wire.rs"]
 mod auto_wire;
+pub mod design;
 #[path = "schematic_focus.rs"]
 mod focus;
 #[path = "kicad_project.rs"]
@@ -1082,6 +1083,8 @@ pub struct Document {
     #[serde(skip)]
     pub(crate) native_analysis_records: Vec<crate::schematic_file::NativeRecord>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) draft_design: Option<Arc<design::DesignProcedure>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) draft_analysis_parameters:
         Option<crate::schematic_file::NativeAnalysisParameterRecord>,
     #[serde(skip)]
@@ -1317,6 +1320,7 @@ impl Document {
             && self.native_classes == other.native_classes
             && self.native_macro_archive == other.native_macro_archive
             && self.native_analysis_records == other.native_analysis_records
+            && self.draft_design == other.draft_design
             && self.draft_analysis_parameters == other.draft_analysis_parameters
             && self.wires == other.wires
             && self.shapes == other.shapes

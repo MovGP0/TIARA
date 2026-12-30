@@ -1,0 +1,33 @@
+.workbench-dialog.design-tool { width: min(660px, calc(100vw - 24px)); }
+.design-tool .dialog-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.design-tool h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.design-tool p, .design-tool label { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; }
+.design-tool label { display: grid; gap: 4px; }
+.design-tool :is(input, textarea) {
+  padding: 6px 8px; border: 1px solid var(--grid); border-radius: 4px; width: 100%; min-width: 0;
+  color: var(--text); background: var(--sheet); font: 14px/1.45 Consolas, monospace;
+}
+.design-tool .design-title { font-family: inherit; }
+.design-tool textarea { resize: vertical; min-height: 70px; }
+.design-tool textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.design-tools { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.design-tools h3 { margin-right: auto; }
+.design-tool .dialog-fields button { font-size: 12px; padding: 5px 8px; border: 1px solid var(--grid); white-space: nowrap; }
+.design-table { max-height: 22vh; overflow: auto; }
+.design-tool table { width: 100%; border-spacing: 0; font-size: 12px; text-align: left; }
+.design-tool th { position: sticky; top: 0; background: var(--raised); color: var(--muted); font-weight: 500; padding: 6px 8px; }
+.design-tool td { padding: 4px 2px; }
+.design-tool td input { min-width: 68px; }
+.design-preview { border-block: 1px solid var(--line); padding-block: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.design-preview td { padding: 6px 8px; background: var(--sheet); overflow-wrap: anywhere; font: 14px/1.45 Consolas, monospace; }
+.design-preview td:last-child { color: var(--wire); }
+.design-preview summary { font-size: 12px; cursor: pointer; }
+.design-preview pre { overflow: auto; max-height: 15vh; margin-bottom: 0; }
+.design-tool .dialog-error { overflow-wrap: anywhere; }
+.design-tool footer { flex-wrap: wrap; }
+.design-tool .design-run { border-color: var(--accent); }
+.design-tool kbd { color: var(--accent-bright); margin-left: 4px; }
+@media (max-width: 510px) {
+  .design-tool :is(footer, .dialog-fields) { padding: 12px; }
+  .design-tool footer button { padding-inline: 8px; }
+}

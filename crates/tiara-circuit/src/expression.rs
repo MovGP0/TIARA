@@ -136,9 +136,28 @@ pub(crate) fn evaluate_resolving(
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mode {
+    Design,
     Tina,
     General,
     Subcircuit,
+}
+
+/// Design procedures use strict SI values. Reject misspelled suffixes and
+/// bound all recursive syntax, including right-associative powers.
+pub(crate) fn design_value(
+    expression: &str,
+    resolve: &mut dyn FnMut(&str) -> Result<Option<f64>, Error>,
+) -> Result<f64, Error> {
+    if expression.len() > 1024
+        || expression
+            .bytes()
+            .filter(|b| matches!(b, b'(' | b'+' | b'-' | b'^'))
+            .count()
+            > 48
+    {
+        return Err(Error::NotANumber("oversized design expression".into()));
+    }
+    evaluate_mode(expression, Mode::Design, resolve)
 }
 
 /// Only scalar arithmetic over the current instance's parameters is allowed
@@ -192,6 +211,9 @@ struct Reader<'a> {
 
 impl Reader<'_> {
     fn check_intermediate(&self, value: f64) -> Result<(), Error> {
+        if self.mode == Mode::Design && !value.is_finite() {
+            return Err(Error::NotANumber("nonfinite design result".into()));
+        }
         if self.mode == Mode::Subcircuit && !value.is_finite() {
             return Err(Error::NotANumber("nonfinite subcircuit result".into()));
         }
@@ -268,9 +290,14 @@ impl Reader<'_> {
     /// The exponent is read as a signed thing, so `2^-3` is an eighth.
     fn power(&mut self) -> Result<f64, Error> {
         let base = self.term()?;
+        if self.mode == Mode::Design {
+            self.check_intermediate(base)?;
+        }
         if self.mode != Mode::Subcircuit && self.takes('^') {
             let exponent = self.sign()?;
-            return Ok(base.powf(exponent));
+            let result = base.powf(exponent);
+            self.check_intermediate(result)?;
+            return Ok(result);
         }
         Ok(base)
     }
@@ -335,6 +362,11 @@ impl Reader<'_> {
         let letters: String = self.text[letters_from..self.at].iter().collect();
         self.skip_space();
 
+        if self.mode == Mode::Design {
+            let raw = digits + &letters;
+            return tiara_formats::numeric_format::parse_engineering_number(&raw)
+                .map_err(|_| Error::NotANumber(raw));
+        }
         if self.mode == Mode::Subcircuit {
             let raw = digits + &letters;
             return crate::spice_commands::library_number(&raw).map_err(|_| Error::NotANumber(raw));

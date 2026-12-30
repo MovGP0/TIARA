@@ -101,7 +101,13 @@ fn project(document: &Document, symbols: &mut SymbolLibrary) -> Result<Document,
         classes.insert(part.id, class);
         parts.push(part);
     }
-    document.for_tsc_export(parts, classes, &extra)
+    let mut candidate = document.for_tsc_export(parts, classes, &extra)?;
+    if let Some(procedure) = candidate.draft_design.take() {
+        candidate
+            .native_analysis_records
+            .push(super::design::new_record(&procedure)?);
+    }
+    Ok(candidate)
 }
 
 fn stock(source: &Part, symbols: &mut SymbolLibrary) -> Result<(Part, u16), String> {

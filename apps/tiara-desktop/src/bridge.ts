@@ -4,6 +4,7 @@ import type { InstrumentPort } from "./instruments/types";
 import type { LessonAction, LessonState } from "./lessons/types";
 import type { LogicAnalysis, LogicInput } from "./logic-design/types";
 import type { FilterPreview, FilterSpec } from "./filter-design/settings";
+import type { DesignPreview, DesignSession } from "./design-tool/types";
 import type { FileAction, PythonMode, PythonSession, RunReport, ScriptFile, ScriptFont } from "./python-shell/types";
 import type { Action as SerialAction, MonitorInfo, Reply as SerialReply } from "./serial-monitor/types";
 import type { PreferencesPort } from "./instruments/preferenceTypes";
@@ -796,6 +797,18 @@ export function analyzeLogicDesign({ variables, expression }: LogicInput): Promi
 export function createLogicSchematic({ variables, expression }: LogicInput): Promise<Snapshot>
 {
   return requireNative("create_logic_schematic", { variables, expression });
+}
+export function openDesignTool(): Promise<DesignSession>
+{
+  return requireNative("design_tool_open");
+}
+export function previewDesignTool({ owner, procedure }: DesignSession): Promise<DesignPreview>
+{
+  return requireNative("design_tool_preview", { owner, procedure });
+}
+export function applyDesignTool({ owner, procedure }: DesignSession, run: boolean): Promise<Snapshot>
+{
+  return requireNative("design_tool_apply", { owner, procedure, run });
 }
 export function checkFilterDesign(spec: FilterSpec): Promise<FilterPreview>
 {

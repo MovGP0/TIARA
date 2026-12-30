@@ -153,7 +153,7 @@ pub fn native_format(text: &str, formatting: bool) -> TextFormat {
     }
 }
 
-struct TextBody<'a>(&'a [u8]);
+pub(super) struct TextBody<'a>(pub(super) &'a [u8]);
 
 impl<'a> TextBody<'a> {
     fn take(&mut self, len: usize) -> Option<&'a [u8]> {
@@ -166,7 +166,7 @@ impl<'a> TextBody<'a> {
         Some(u32::from_le_bytes(self.take(4)?.try_into().ok()?))
     }
 
-    fn short_string(&mut self) -> Option<String> {
+    pub(super) fn short_string(&mut self) -> Option<String> {
         let len = usize::from(self.take(1)?[0]);
         if len == 0 {
             return Some(String::new());
@@ -175,7 +175,7 @@ impl<'a> TextBody<'a> {
         Some(bytes.iter().copied().map(ansi_char).collect())
     }
 
-    fn wide_string(&mut self) -> Option<String> {
+    pub(super) fn wide_string(&mut self) -> Option<String> {
         let len = usize::try_from(self.u32()?).ok()?.checked_mul(2)?;
         let bytes = self.take(len)?;
         let units = bytes
@@ -188,7 +188,7 @@ impl<'a> TextBody<'a> {
             .ok()
     }
 
-    fn lines(&mut self, wide: bool) -> Option<(String, Vec<i32>)> {
+    pub(super) fn lines(&mut self, wide: bool) -> Option<(String, Vec<i32>)> {
         let count = usize::try_from(self.u32()?).ok()?;
         if count > self.0.len() / if wide { 8 } else { 5 } {
             return None;
@@ -357,7 +357,7 @@ fn rewrite_lines(
     Ok(())
 }
 
-fn legacy_lines(text: &str, attributes: &[i32]) -> Option<Vec<u8>> {
+pub(super) fn legacy_lines(text: &str, attributes: &[i32]) -> Option<Vec<u8>> {
     let count = u32::try_from(attributes.len()).ok()?;
     let mut bytes = count.to_le_bytes().to_vec();
     for (line, attribute) in text.split('\n').zip(attributes) {
@@ -367,7 +367,7 @@ fn legacy_lines(text: &str, attributes: &[i32]) -> Option<Vec<u8>> {
     Some(bytes)
 }
 
-fn short_string(value: &str) -> Option<Vec<u8>> {
+pub(super) fn short_string(value: &str) -> Option<Vec<u8>> {
     let mut bytes = vec![0];
     for ch in value.chars() {
         bytes.push(ansi_byte(ch)?);
@@ -377,14 +377,19 @@ fn short_string(value: &str) -> Option<Vec<u8>> {
     Some(bytes)
 }
 
-fn unicode_lines(text: &str, attributes: &[i32]) -> Result<Vec<u8>, Error> {
+pub(super) fn append_wide_string(bytes: &mut Vec<u8>, text: &str) -> Result<(), Error> {
+    let count =
+        u32::try_from(text.encode_utf16().count()).map_err(|_| Error::NativeWriteUnsupported)?;
+    bytes.extend(count.to_le_bytes());
+    bytes.extend(text.encode_utf16().flat_map(u16::to_le_bytes));
+    Ok(())
+}
+
+pub(super) fn unicode_lines(text: &str, attributes: &[i32]) -> Result<Vec<u8>, Error> {
     let count = u32::try_from(attributes.len()).map_err(|_| Error::NativeWriteUnsupported)?;
     let mut bytes = count.to_le_bytes().to_vec();
     for (line, attribute) in text.split('\n').zip(attributes) {
-        let count = u32::try_from(line.encode_utf16().count())
-            .map_err(|_| Error::NativeWriteUnsupported)?;
-        bytes.extend(count.to_le_bytes());
-        bytes.extend(line.encode_utf16().flat_map(u16::to_le_bytes));
+        append_wide_string(&mut bytes, line)?;
         bytes.extend(attribute.to_le_bytes());
     }
     Ok(bytes)

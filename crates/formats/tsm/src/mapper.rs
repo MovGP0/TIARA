@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 57;
+const VERSION: u32 = 58;
 
 mod digital;
 
@@ -17,6 +17,10 @@ mod native_fields_tests;
 #[cfg(test)]
 #[path = "group_tests.rs"]
 mod group_tests;
+
+#[cfg(test)]
+#[path = "design_tool_tests.rs"]
+mod design_tool_tests;
 
 pub struct Mapper;
 
@@ -159,6 +163,9 @@ pub(super) fn document_version(document: &Document) -> u32 {
 
 fn sheet_version(document: &Document, legacy_labels: bool) -> u32 {
     use tiara_circuit::macro_interface::Source;
+    if document.has_draft_design() {
+        return 58;
+    }
     if !document.groups().is_empty() {
         return 57;
     }

@@ -20,6 +20,8 @@ use tiara_simulation::analysis_request::AnalysisSettings;
 
 static NEXT_DOCUMENT: AtomicU64 = AtomicU64::new(1);
 
+#[cfg(any(feature = "desktop", test))]
+pub mod design_tool;
 mod groups;
 #[cfg(test)]
 #[path = "../../../../tests/fixtures/measurements/symbols.rs"]
@@ -545,6 +547,8 @@ pub struct Editor {
     spectrum: fourier::SpectrumState,
     properties: Option<properties::Session>,
     global_parameters: Option<global_parameters::Session>,
+    #[cfg(any(feature = "desktop", test))]
+    design_session: Option<Box<design_tool::Session>>,
     insert_text: Option<insert_text::Session>,
     spice_command_session: Option<spice_command_editor::Session>,
     materials: Option<materials::Session>,
@@ -600,6 +604,8 @@ impl Default for Editor {
             spectrum: fourier::SpectrumState::default(),
             properties: None,
             global_parameters: None,
+            #[cfg(any(feature = "desktop", test))]
+            design_session: None,
             insert_text: None,
             spice_command_session: None,
             materials: None,

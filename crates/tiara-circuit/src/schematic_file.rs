@@ -37,6 +37,9 @@ mod clipboard;
 #[cfg(test)]
 #[path = "schematic_file_control_tests.rs"]
 mod control_tests;
+#[path = "schematic_file_design.rs"]
+mod design;
+pub(crate) use design::{read_design, write_design};
 #[path = "schematic_file_digital.rs"]
 pub mod digital;
 #[path = "schematic_file_digital_create.rs"]
@@ -839,6 +842,7 @@ const fn is_managed_analysis_record(tag: u16) -> bool {
             | ac_views::TAG
             | transient::TRANSIENT_SETUP_TAG
             | operating_point::ANALYSIS_PARAMETERS_TAG
+            | operating_point::DESIGN_PARAMETERS_TAG
             | serial::TAG
     )
 }
@@ -1405,7 +1409,10 @@ fn validate_export(document: &Document) -> Result<(), Error> {
     if document.generator_matching() {
         return Err(Error::NativeGeneratorMatchingUnsupported);
     }
-    if document.has_virtual_labels() || document.draft_sequence.is_some() {
+    if document.has_virtual_labels()
+        || document.draft_sequence.is_some()
+        || document.draft_design.is_some()
+    {
         return Err(Error::NativeWriteUnsupported);
     }
     if !document.spice_commands().is_empty()

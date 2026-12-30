@@ -23,6 +23,23 @@ fn reopen(sheet: &Sheet) -> Result<Document, String> {
 }
 
 #[test]
+fn design_procedure_survives_tsc_export_without_running() -> Result<(), String> {
+    let mut sheet = Sheet::default();
+    place(&mut sheet, "R", Point::new(0, 0), "1k");
+    let design = crate::schematic_document::design::DesignProcedure {
+        title: "Custom resistance Ω".into(),
+        code: "R1:=3k".into(),
+        inputs: Vec::new(),
+    };
+    sheet.apply_design(design.clone(), false)?;
+    let saved = reopen(&sheet)?;
+    assert_eq!(saved.design_procedure()?, Some(design.clone()));
+    assert_eq!(saved.parts()[0].value, "1k");
+    assert_eq!(sheet.document().design_procedure()?, Some(design));
+    Ok(())
+}
+
+#[test]
 fn materializes_shared_names_and_single_addresses_and_preserves_ordinals() -> Result<(), String> {
     let mut sheet = Sheet::default();
     let v = place(&mut sheet, "V", Point::new(0, 0), "10");

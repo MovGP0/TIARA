@@ -33,6 +33,8 @@ import type { IbisDraft, IbisSelection } from "./ibis/types";
 import { MacroWizard } from "./macro-wizard/MacroWizard";
 import { LogicDesignDialog, newFunction } from "./logic-design/LogicDesignDialog";
 import { FilterDesignDialog } from "./filter-design/FilterDesignDialog";
+import { DesignToolDialog } from "./design-tool/DesignToolDialog";
+import type { DesignSession } from "./design-tool/types";
 import { PythonShell } from "./python-shell/PythonShell";
 import { DockSpace } from "./docking/DockSpace";
 import { ToolPanel, useToolWindows } from "./docking/ToolWindows";
@@ -286,6 +288,7 @@ export function Workbench()
   const [noiseAnalysis, setNoiseAnalysis] = useState<NoiseDialogInfo | null>(null);
   const [interactiveOptions, setInteractiveOptions] = useState<InteractiveOptionsInfo | null>(null);
   const [globalParameters, setGlobalParameters] = useState<GlobalParameterInfo | null>(null);
+  const [designSession, setDesignSession] = useState<DesignSession | null>(null);
   const [spiceCommands, setSpiceCommands] = useState<SpiceCommandInfo | null>(null);
   const [python, setPython] = useState<(PythonSession & { owner: string; noteId?: number }) | null>(null);
   const [pythonActive, setPythonActive] = useState(false);
@@ -1236,6 +1239,7 @@ export function Workbench()
       setTool("select"); setModelName(""); setCursor({ x: 0, y: 0 });
       setPropertiesDialog(null); setPictureProperties(null); setDialog(null); setRulesReveal(null);
       setGlobalParameters(null);
+      setDesignSession(null);
       setTextInsertion(null);
       if (acOptimization) { void bridge.cancelAcOptimization(acOptimization.session).catch((reason) => setError(String(reason))); }
       setAcOptimization(null);
@@ -1270,6 +1274,22 @@ export function Workbench()
       if (reply.document) { setDocument(await fileAction(async () => reply.document!)); }
       if (reply.notice && !reply.info) { setError(reply.notice); }
       return reply;
+    });
+  }
+  function applyDesign(session: DesignSession, run: boolean)
+  {
+    return rulesOperation(async () =>
+    {
+      const snapshot = await bridge.applyDesignTool(session, run);
+      setDocument(snapshot);
+      setNetlist("");
+      if (run)
+      {
+        try { return await bridge.openDesignTool(); }
+        catch (reason) { setError(`Design applied. Could not reopen the Design Tool. ${String(reason)}`); }
+      }
+      setDesignSession(null);
+      return null;
     });
   }
   async function globalParameterAction(session: string, action: GlobalParameterAction)
@@ -2643,6 +2663,11 @@ export function Workbench()
         run: () => choose(item.tool) }];
     })),
     LogicConverter1: { disabled: !available, run: () => { setError(""); setDialog("logicDesign"); } },
+    mnDesignTool: { disabled: !editable || !!designSession, run: () =>
+    {
+      setError("");
+      void rulesOperation(bridge.openDesignTool).then(setDesignSession).catch(reason => setError(String(reason)));
+    } },
     FilterDesign1: { disabled: !available, run: () => { setError(""); setDialog("filterDesign"); } },
     mnPythonShell: { disabled: !available || !document.interactiveOwner, run: () => openPythonShell() },
     mnUARTTerminalWindow: { disabled: !available || !document.interactiveOwner, run: openSerialMonitor },
@@ -3250,7 +3275,7 @@ export function Workbench()
         onClose={() => { setSerial(null); schematic.current?.focus(); }} />}
       {componentExplorer && <ComponentExplorerWindow initial={componentExplorer} activation={explorerActivation}
         revision={JSON.stringify([document.documents, document.documentId, document.macroDepth, document.parts, document.wires, document.virtualLabels, document.notes, document.shapes])}
-        blocked={busy || !!fpgaProject || !!measurementOwner || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!reconciliation || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!python || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!componentBar || !!tinaImport || !!converters || aboutVisible}
+        blocked={busy || !!fpgaProject || !!measurementOwner || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!reconciliation || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!designSession || !!spiceCommands || !!python || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!componentBar || !!tinaImport || !!converters || aboutVisible}
         onAction={explorerAction} onFocusSheet={() => schematic.current?.focus()}
         onClose={() => { setComponentExplorer(null); schematic.current?.focus(); }} />}
       <nav className="right-rail" aria-label="Inspector windows"><button title="Properties" aria-label="Properties" aria-pressed={properties && !exam} onClick={toggleProperties}><Icon name="properties" /></button></nav>
@@ -3429,6 +3454,8 @@ export function Workbench()
         setDocument(await fileAction(() => bridge.importSchematicImage(componentOwner, name, circuit)));
         setDialog(null);
       })} />}
+    {designSession && <DesignToolDialog initial={designSession} busy={busy} onApply={applyDesign}
+      onClose={() => setDesignSession(null)} />}
     {dialog === "filterDesign" && <FilterDesignDialog draft={filterDesign} onChange={setFilterDesign} busy={busy}
       onClose={() => setDialog(null)} onCreate={spec => createDesign(() => bridge.createFilterSchematic(spec))} />}
     {dialog === "logicDesign" && <LogicDesignDialog draft={logicDesign} onChange={setLogicDesign} busy={busy}

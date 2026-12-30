@@ -15,6 +15,7 @@ mod autosave;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod batch_simulation_ipc;
 mod component_bar;
+mod design_tool;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod digital_archive_ipc;
 mod docking;
@@ -3449,6 +3450,9 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     exam_manager,
     lesson::lesson,
     filter_design::check_filter_design,
+    design_tool::design_tool_open,
+    design_tool::design_tool_preview,
+    design_tool::design_tool_apply,
     filter_design::create_filter_schematic,
     filter_design::export_filter_macro,
     python_shell::open_python_shell,

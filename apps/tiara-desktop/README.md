@@ -325,6 +325,26 @@ The file keeps the component, footprint, unit and pin swaps. Reopening it
 looks up the pad labels in your current PCB library. An unavailable library
 leaves the labels blank and preserves the selection for later use.
 
+### Python Shell
+
+Open **Tools → Python Shell** for a full-width editor tab. Switch between
+the circuit and script tabs to keep the draft and terminal output visible
+when you return. Drag the divider to resize the terminal, or collapse it
+with **View → Terminal**. Use **Settings** (Ctrl+,) for font and style.
+
+Select **Voltage divider example** and press **F5**. The terminal should
+report 2.50 V and 2.50 mA. Choose **Place on
+schematic** to insert the source as an inert script note. Double-click it to
+edit the script, then choose **Update schematic**. A draft containing a
+Python note requires TSM version 52. Native schematics use text subtype 7.
+
+TIARA looks for Python 3 on PATH. Set `TIARA_PYTHON` to an absolute
+interpreter path before starting TIARA to use a specific installation or
+virtual environment. Each command runs in a fresh temporary directory with
+your account's permissions. Only run code you trust. See the
+[Python Shell walkthrough](https://github.com/MovGP0/TIARA/wiki/Editor-python-shell)
+for terminal input, result images, optional CSV tools and limits.
+
 ### Filter Design
 
 Open **Tools → Filter Design** with **Ctrl+Shift+F**. Choose **Check** to

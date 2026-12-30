@@ -18,6 +18,40 @@ fn example(name: &str) -> io::Result<Vec<u8>> {
 }
 
 #[test]
+fn python_script_exports_as_a_literal_subtype_seven_without_changing_the_draft()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::{schematic_file, symbol_library::SymbolLibrary};
+    let mut sheet = Sheet::default();
+    let source = "print(r'\\f(Ω,1)')\n# Hide from here\n";
+    let at = Point::new(-2, 6);
+    let mut style = TextAppearance::native_default();
+    let font = style.properties.as_mut().ok_or("Missing font")?;
+    font.font_family = "Consolas".into();
+    font.font_size = 13;
+    font.font_style = 3;
+    sheet.write_python_script(source.into(), at, false, style.clone())?;
+    let original = sheet.document().notes()[0].clone();
+    let mut symbols = SymbolLibrary::default();
+    let bytes = schematic_file::export_circuit(sheet.document(), &mut symbols)?;
+    assert_eq!(&sheet.document().notes()[0], &original);
+    let record = decode_container(&bytes)?
+        .records
+        .into_iter()
+        .find(|r| r.tag == texts::TAG)
+        .ok_or("Missing text record")?;
+    assert!(record.data.windows(9).any(|w| w == b"\x07\x07Symbol\0"));
+    let reopened = decode(&bytes)?;
+    let note = &reopened.notes()[0];
+    assert_eq!(note.at, at);
+    assert_eq!(note.text_appearance(), style);
+    assert!(note.is_python_script());
+    assert_eq!(note.literal_display_text(), source);
+    assert!(schematic_file::spice_command_text(&reopened)?.is_none());
+    assert_eq!(checked::encode(&reopened)?.0, bytes);
+    Ok(())
+}
+
+#[test]
 fn native_text_removes_border_and_background_without_rewriting_unrelated_bytes()
 -> Result<(), Box<dyn std::error::Error>> {
     let (mut object, _) = texts::create(Point::new(1, 2), "Note", TextFormat::Plain)?;

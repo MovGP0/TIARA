@@ -805,6 +805,8 @@ pub enum NotePurpose {
     GlobalParameters,
     /// The recovered type-8/state-4 SPICE command text.
     SpiceCommands,
+    /// Python Shell's subtype-7 text. Always inert when a schematic is loaded.
+    PythonScript,
 }
 
 impl NotePurpose {
@@ -859,6 +861,11 @@ impl Note {
     #[must_use]
     pub const fn is_spice_command_text(&self) -> bool {
         matches!(self.kind, NoteKind::Text) && matches!(self.purpose, NotePurpose::SpiceCommands)
+    }
+
+    #[must_use]
+    pub const fn is_python_script(&self) -> bool {
+        matches!(self.kind, NoteKind::Text) && matches!(self.purpose, NotePurpose::PythonScript)
     }
 }
 
@@ -1606,6 +1613,16 @@ impl Document {
         copy.parts = parts;
         copy.native_classes = classes;
         copy.virtual_labels.clear();
+        for note in &mut copy.notes {
+            if note.is_python_script() && note.native_text.is_none() {
+                let (record, native) =
+                    texts::python_script(note.at, &note.text, note.text_appearance())
+                        .map_err(|why| why.to_string())?;
+                note.native_text = Some(native);
+                note.appearance = None;
+                copy.native_paste_records.insert(note.id, Arc::new(record));
+            }
+        }
         copy.modified = true;
         for &(from, to) in wires {
             let id = copy.take_id();
@@ -2680,6 +2697,9 @@ impl Sheet {
     ) {
         self.push_note(NoteKind::Text, at, text, format, None);
         if let Some(note) = self.document.notes.last_mut() {
+            if native.mode == texts::PYTHON_SCRIPT {
+                note.purpose = NotePurpose::PythonScript;
+            }
             note.native_text = Some(native);
         }
     }

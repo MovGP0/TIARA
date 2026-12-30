@@ -16,6 +16,8 @@ use crate::schematic_document::{
 
 pub(super) const TAG: u16 = 0x0106;
 const TEXT_REVISION: u16 = 0x70;
+/// Text subtype passed by the Python Shell's Place command (`FUN_0146f670`).
+pub const PYTHON_SCRIPT: u8 = 7;
 
 /// Windows registered format for editable equations.
 pub const EQUATION_CLIPBOARD_FORMAT: &str = "Tina &text";
@@ -114,7 +116,7 @@ fn decode_body(data: &[u8], version: u16, revision: u16) -> Option<Decoded> {
     }
     Some(Decoded {
         at,
-        text_format: native_format(&text, formatting),
+        text_format: native_format(&text, formatting && mode != PYTHON_SCRIPT),
         text,
         native: NativeText {
             sub_grid,
@@ -221,9 +223,11 @@ pub(super) fn rewrite(template: &NativeRecord, note: &Note) -> Result<NativeReco
         .native_text
         .as_ref()
         .ok_or(Error::NativeWriteUnsupported)?;
+    let python = native.mode == PYTHON_SCRIPT;
     if note.kind != NoteKind::Text
         || note.marker.is_some()
-        || !note.purpose.is_plain()
+        || (python && (!note.is_python_script() || !note.text_format.is_plain()))
+        || (!python && !note.purpose.is_plain())
         || note.appearance.is_some()
         || native.sub_grid != original.native.sub_grid
         || native.symbol_font != original.native.symbol_font
@@ -236,7 +240,8 @@ pub(super) fn rewrite(template: &NativeRecord, note: &Note) -> Result<NativeReco
     if note.at != original.at {
         record.data[..4].copy_from_slice(&anchor_bytes(note.at, native.sub_grid)?);
     }
-    let editable = matches!(original.native.mode, 0 | 3) && matches!(native.mode, 0 | 3);
+    let editable = (matches!(original.native.mode, 0 | 3) && matches!(native.mode, 0 | 3))
+        || (python && original.native.mode == PYTHON_SCRIPT);
     if native != &original.native {
         if !editable {
             return Err(Error::NativeWriteUnsupported);
@@ -428,7 +433,8 @@ fn write_body(
     data.extend(unicode_lines(text, &native.line_attributes)?);
     data.push(native.mode);
     data.extend(encode_obss_string(&native.symbol_font));
-    let formatting = format == TextFormat::Tina || native_format(text, true) == TextFormat::Plain;
+    let formatting = native.mode != PYTHON_SCRIPT
+        && (format == TextFormat::Tina || native_format(text, true) == TextFormat::Plain);
     for value in [
         u32::from(native.background.is_some()),
         native.background.unwrap_or(0x00ff_ffff),
@@ -492,6 +498,27 @@ pub fn create(
     format: TextFormat,
 ) -> Result<(NativeRecord, NativeText), Error> {
     let native = default_text(text)?;
+    create_record(at, text, format, native)
+}
+
+pub fn python_script(
+    at: Point,
+    text: &str,
+    appearance: TextAppearance,
+) -> Result<(NativeRecord, NativeText), Error> {
+    let mut native = default_text(text)?;
+    appearance.validate(Some(&native))?;
+    appearance.apply(&mut native);
+    native.mode = PYTHON_SCRIPT;
+    create_record(at, text, TextFormat::Plain, native)
+}
+
+fn create_record(
+    at: Point,
+    text: &str,
+    format: TextFormat,
+    native: NativeText,
+) -> Result<(NativeRecord, NativeText), Error> {
     let anchor = anchor_bytes(at, native.sub_grid)?;
     let mut data = anchor.to_vec();
     data.extend(TEXT_REVISION.to_le_bytes());

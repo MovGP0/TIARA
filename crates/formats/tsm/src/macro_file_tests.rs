@@ -37,6 +37,49 @@ fn what_was_written_is_what_comes_back() {
 }
 
 #[test]
+fn nested_python_text_requires_version_52_and_cannot_be_a_popup()
+-> Result<(), Box<dyn std::error::Error>> {
+    use tiara_circuit::schematic_document::TextAppearance;
+    use tiara_format_ports::Export;
+    let mut body = Sheet::default();
+    body.write_python_script(
+        "print('Ω')".into(),
+        Point::new(1, 2),
+        false,
+        TextAppearance::native_default(),
+    )?;
+    let mut sheet = Sheet::default();
+    let part = sheet.place("U", Point::default());
+    sheet.set_macro_body(part, body.document().clone());
+    let mut data = Vec::new();
+    super::Tsm.export(
+        &Macro {
+            circuit: sheet.project_document(),
+            ..Macro::default()
+        },
+        &mut data,
+    )?;
+    let reopened = super::decode(&data)?;
+    let nested = reopened
+        .circuit
+        .macro_body(part)
+        .ok_or("missing nested sheet")?;
+    assert_eq!(nested.notes(), body.document().notes());
+    let mut json: serde_json::Value = serde_json::from_slice(&data)?;
+    assert_eq!(json["version"], 52);
+    json["version"] = 51.into();
+    assert_eq!(
+        super::decode(&serde_json::to_vec(&json)?),
+        Err(Error::NotAMacro)
+    );
+    let mut invalid = serde_json::to_value(body.document())?;
+    invalid["notes"][0]["appearance"]["popup"] = true.into();
+    let doc: tiara_circuit::schematic_document::Document = serde_json::from_value(invalid)?;
+    assert!(!doc.valid_text_appearances());
+    Ok(())
+}
+
+#[test]
 fn title_blocks_require_version_nine_including_nested_sheets()
 -> Result<(), Box<dyn std::error::Error>> {
     let mut body = Sheet::default();

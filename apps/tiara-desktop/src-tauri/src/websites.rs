@@ -10,6 +10,7 @@ pub enum Website {
     Wiki,
     LogicDesign,
     FilterDesign,
+    PythonShell,
     Repository,
     License,
     Downloads,
@@ -24,6 +25,7 @@ impl Website {
             Self::Wiki => "https://github.com/MovGP0/TIARA/wiki",
             Self::LogicDesign => "https://github.com/MovGP0/TIARA/wiki/Editor-logic-design",
             Self::FilterDesign => "https://github.com/MovGP0/TIARA/wiki/Editor-filter-design",
+            Self::PythonShell => "https://github.com/MovGP0/TIARA/wiki/Editor-python-shell",
             Self::Repository => "https://github.com/MovGP0/TIARA",
             Self::License => "https://github.com/MovGP0/TIARA/blob/main/LICENSE",
             Self::Downloads => "https://movgp0.github.io/TIARA/",
@@ -69,6 +71,10 @@ mod tests {
             (
                 "filterDesign",
                 "https://github.com/MovGP0/TIARA/wiki/Editor-filter-design",
+            ),
+            (
+                "pythonShell",
+                "https://github.com/MovGP0/TIARA/wiki/Editor-python-shell",
             ),
             ("repository", "https://github.com/MovGP0/TIARA"),
             (

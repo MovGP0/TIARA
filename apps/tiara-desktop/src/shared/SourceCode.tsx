@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, type ComponentProps } from "react";
+import { useImperativeHandle, useLayoutEffect, useMemo, useRef, type ComponentProps } from "react";
 import { tokens, type Language } from "./syntax";
 import "./source-code.css";
 
@@ -23,10 +23,11 @@ type EditorProps = ComponentProps<"textarea"> & { language?: Language; value: st
 
 // The native textarea owns the value, selection, IME, clipboard and undo stack.
 // Only its ink is replaced. Keep it mounted even when the property name changes.
-export function SourceEditor({ language, value, ...props }: EditorProps)
+export function SourceEditor({ language, value, ref, onScroll, ...props }: EditorProps)
 {
   const input = useRef<HTMLTextAreaElement>(null);
   const layer = useRef<HTMLPreElement>(null);
+  useImperativeHandle(ref, () => input.current!, []);
   function align() {
     const field = input.current, pre = layer.current;
     if (!field || !pre) return;
@@ -50,7 +51,7 @@ export function SourceEditor({ language, value, ...props }: EditorProps)
   useLayoutEffect(align, [language, value]);
 
   return <span className="source-editor" data-language={language}>
-    <textarea {...props} ref={input} value={value} onScroll={align}
+    <textarea {...props} ref={input} value={value} onScroll={event => { align(); onScroll?.(event); }}
       {...(language && { wrap: "off", spellCheck: false, autoCorrect: "off", autoCapitalize: "off" })} />
     {language && <SourceCode ref={layer} aria-hidden="true" language={language}>{value}</SourceCode>}
   </span>;

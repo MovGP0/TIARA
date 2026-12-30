@@ -1,4 +1,4 @@
-export type Language = "vhdl" | "verilog" | "spice";
+export type Language = "vhdl" | "verilog" | "spice" | "python";
 
 export function sourceLanguage(key: string, value: string): Language | undefined
 {
@@ -34,10 +34,18 @@ const verilogKeywords = new Set((
 ).split(" "));
 const verilogTypes = new Set("bit byte chandle event int integer logic longint real realtime reg shortint shortreal string time tri void wire".split(" "));
 const spiceKeywords = new Set("ac dc exp params pulse pwl sin table value".split(" "));
+const pythonKeywords = new Set((
+  "False None True and as assert async await break case class continue def del elif else except finally for from global if " +
+  "import in is lambda match nonlocal not or pass raise return try while with yield"
+).split(" "));
+const pythonBuiltins = new Set((
+  "abs bool bytes complex dict enumerate filter float int len list map max min open print range round set sorted str sum tuple zip"
+).split(" "));
 
 // Alternatives consume complete literals and comments, including unfinished ones
 // while typing. matchAll leaves whitespace and unrecognized syntax untouched.
 const patterns = {
+  python: /(?<comment>#[^\r\n]*)|(?<string>(?:[rfbuRFBU]|[rR][bfBF]|[bfBF][rR])?(?:"""(?:\\[\s\S]|(?!""")[^\\])*(?:""")?|'''(?:\\[\s\S]|(?!''')[^\\])*(?:''')?|"(?:\\[^\r\n]|[^"\\\r\n])*"?|'(?:\\[^\r\n]|[^'\\\r\n])*'?))|(?<number>0[xX][\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|(?:\d[\d_]*(?:\.[\d_]*)?|\.[\d_]+)(?:[eE][+-]?[\d_]+)?[jJ]?)|(?<word>[a-zA-Z_]\w*)|(?<operator>:=|->|[=<>!]=|\*\*|\/\/|[=<>+*/&|~^%@-])/g,
   vhdl: /(?<comment>--[^\r\n]*)|(?<string>[box]?"(?:""|[^"\r\n])*"?|'[^\r\n]')|(?<number>\d[\d_]*(?:#[\da-f_.]+#|\.[\d_]+)?(?:e[+-]?[\d_]+)?)|(?<word>[a-z_]\w*)|(?<operator>:=|=>|<=|>=|\/=|\*\*|[=<>+*/&-])/gi,
   verilog: /(?<comment>\/\/[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$))|(?<string>"(?:\\[^\r\n]|[^"\\\r\n])*"?)|(?<directive>`\w+|\$\w+)|(?<number>(?:\d[\d_]*)?'[sS]?[bodhBODH][\da-fA-FxXzZ?_]+|'[01xXzZ]|\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?[\d_]+)?)|(?<word>[a-zA-Z_][\w$]*)|(?<operator>===?|!==?|<=|>=|&&|\|\||[=<>+*/&|~^!%?:#-])/g,
   spice: /(?<comment>^[ \t]*\*[^\r\n]*|[;$][^\r\n]*)|(?<string>"[^"\r\n]*"?|'[^'\r\n]*'?)|(?<directive>^[ \t]*\.[a-z_]\w*)|(?<device>^[ \t]*[a-z][^\s=();$]*(?=[ \t]))|(?<number>(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?[a-z]*)|(?<word>[a-z_]\w*)|(?<operator>[=<>+*/{}^-])/gim,
@@ -52,9 +60,11 @@ export function* tokens(language: Language, text: string)
     const value = match[0];
     let kind = Object.keys(match.groups!).find(key => match.groups![key] !== undefined);
     if (kind === "word") {
-      const word = language === "verilog" ? value : value.toLowerCase();
-      const keywords = language === "vhdl" ? vhdlKeywords : language === "verilog" ? verilogKeywords : spiceKeywords;
-      const types = language === "vhdl" ? vhdlTypes : language === "verilog" ? verilogTypes : undefined;
+      const word = language === "verilog" || language === "python" ? value : value.toLowerCase();
+      const keywords = language === "python" ? pythonKeywords :
+        language === "vhdl" ? vhdlKeywords : language === "verilog" ? verilogKeywords : spiceKeywords;
+      const types = language === "python" ? pythonBuiltins :
+        language === "vhdl" ? vhdlTypes : language === "verilog" ? verilogTypes : undefined;
       kind = keywords.has(word) ? "keyword" : types?.has(word) ? "type" : undefined;
     }
     if (!kind) continue;

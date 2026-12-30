@@ -41,6 +41,8 @@ mod help;
 #[cfg(any(feature = "desktop", test))]
 mod preview;
 #[cfg(any(feature = "desktop", test))]
+mod python;
+#[cfg(any(feature = "desktop", test))]
 mod save;
 
 #[derive(Debug, Serialize)]

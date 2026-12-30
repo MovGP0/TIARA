@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 51;
+const VERSION: u32 = 52;
 
 mod digital;
 
@@ -151,6 +151,13 @@ pub(super) fn document_version(document: &Document) -> u32 {
 
 fn sheet_version(document: &Document, legacy_labels: bool) -> u32 {
     use tiara_circuit::macro_interface::Source;
+    if document
+        .notes()
+        .iter()
+        .any(tiara_circuit::schematic_document::Note::is_python_script)
+    {
+        return 52;
+    }
     match document.macro_interface().map(|i| &i.source) {
         Some(Source::Verilog { .. }) => return 51,
         Some(Source::Vhdl { .. }) => return 50,

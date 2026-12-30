@@ -74,6 +74,7 @@ export function AnnotationDrawing({ item, selected, onBounds, equation, onPendin
   useLayoutEffect(report, [report, selected, frame]);
   if ("text" in item)
   {
+    const script = item.purpose === "PythonScript";
     const reference = item.marker?.reference;
     const lines = reference && !item.text ? [item.kind === "Input" ? "IN" : "OUT"] : annotationTextLines(item);
     const [sx, sy] = native?.subGrid ?? [0, 0];
@@ -95,8 +96,9 @@ export function AnnotationDrawing({ item, selected, onBounds, equation, onPendin
       return item.textFormat === "Tina" && source ? <g transform={`translate(${left} ${top}) scale(${annotationScale(properties)})`}>
         <EquationDrawing content={source} font={font} selected={highlight} onPending={expanded ? undefined : onPending}
           onLayout={expanded ? undefined : report} onLink={expanded ? undefined : onLink} />
-      </g> : visible.length ? <text x={left} y={top} dominantBaseline="hanging" style={{ whiteSpace: "pre", ...styleFor(highlight) }} data-annotation-hit>
-        {visible.map((line, index) => <tspan key={index} x={left} dy={index ? "1.25em" : 0}>{line}</tspan>)}
+      </g> : visible.length ? <text x={left} y={top} dominantBaseline="hanging" style={{ whiteSpace: "pre", ...styleFor(highlight && !script) }} data-annotation-hit>
+        {/* SVG skips empty spans. Keep a space so blank lines in code advance the baseline. */}
+        {visible.map((line, index) => <tspan key={index} x={left} dy={index ? "1.25em" : 0}>{script && !line ? " " : line}</tspan>)}
       </text> : <rect x={left} y={top} width={GRID} height={GRID} fill="transparent" stroke="none" data-annotation-hit />;
     };
     return <g ref={ref} className={`sheet-annotation sheet-note ${selected ? "selected" : ""}`} data-note-id={item.id}

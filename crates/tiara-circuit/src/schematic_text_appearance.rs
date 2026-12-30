@@ -1,6 +1,7 @@
 //! The memo owns a staged appearance. The sheet accepts content and style together.
 use super::{
-    Arc, Document, Id, NativeText, Note, NoteKind, Point, SchematicError, Sheet, TextFormat, texts,
+    Arc, Document, Id, NativeText, Note, NoteKind, NotePurpose, Point, SchematicError, Sheet,
+    TextFormat, texts,
 };
 use serde::{Deserialize, Serialize};
 use tiara_formats::windows_1252::ansi_byte;
@@ -170,9 +171,20 @@ impl Document {
     #[must_use]
     pub fn valid_text_appearances(&self) -> bool {
         self.notes.iter().all(|note| {
+            if note.purpose == NotePurpose::PythonScript
+                && (!note.is_python_script()
+                    || note.marker.is_some()
+                    || !note.text_format.is_plain()
+                    || note
+                        .native_text
+                        .as_ref()
+                        .is_some_and(|text| text.mode != texts::PYTHON_SCRIPT))
+            {
+                return false;
+            }
             note.appearance.as_ref().is_none_or(|style| {
                 note.native_text.is_none()
-                    && note.is_editable_text()
+                    && (note.is_editable_text() || (note.is_python_script() && !style.popup))
                     && style.validate(None).is_ok()
             })
         }) && self.macro_bodies.values().all(Self::valid_text_appearances)
@@ -180,6 +192,32 @@ impl Document {
 }
 
 impl Sheet {
+    /// Place the Python Shell source as literal, non-executing schematic text.
+    /// # Errors
+    /// Rejects invalid styles, unsupported native coordinates or missing identities
+    /// before recording any edit.
+    pub fn write_python_script(
+        &mut self,
+        text: String,
+        at: Point,
+        native: bool,
+        appearance: TextAppearance,
+    ) -> Result<Id, SchematicError> {
+        if appearance.popup {
+            return Err(SchematicError::Corrupt(
+                "Python source cannot use popup text mode.".into(),
+            ));
+        }
+        self.insert_styled_note(
+            text,
+            at,
+            TextFormat::Plain,
+            native,
+            appearance,
+            NotePurpose::PythonScript,
+        )
+    }
+
     /// Insert an ordinary text note in one undo step.
     /// # Errors
     /// Malformed text or invalid appearance leaves the sheet unchanged.
@@ -191,8 +229,27 @@ impl Sheet {
         native: bool,
         appearance: TextAppearance,
     ) -> Result<Id, SchematicError> {
+        self.insert_styled_note(text, at, format, native, appearance, NotePurpose::Plain)
+    }
+
+    fn insert_styled_note(
+        &mut self,
+        text: String,
+        at: Point,
+        format: TextFormat,
+        native: bool,
+        appearance: TextAppearance,
+        purpose: NotePurpose,
+    ) -> Result<Id, SchematicError> {
+        if self.document.next_id == u32::MAX {
+            return Err(SchematicError::Corrupt(
+                "No schematic text identity remains.".into(),
+            ));
+        }
         let (text, format) = Self::note_source(text, format, native)?;
-        let (draft, object) = if native {
+        let (draft, object) = if native && purpose == NotePurpose::PythonScript {
+            (None, Some(texts::python_script(at, &text, appearance)?))
+        } else if native {
             let (record, mut style) = texts::create(at, &text, format)?;
             appearance.validate(Some(&style))?;
             appearance.apply(&mut style);
@@ -203,6 +260,7 @@ impl Sheet {
         };
         let id = self.add_note(NoteKind::Text, at, text, format);
         if let Some(note) = self.document.notes.last_mut() {
+            note.purpose = purpose;
             note.appearance = draft;
             if let Some((record, style)) = object {
                 note.native_text = Some(style);
@@ -240,12 +298,44 @@ impl Sheet {
             .iter()
             .position(|note| note.id == id && note.is_editable_text())
             .ok_or(SchematicError::NativeWriteUnsupported)?;
+        self.replace_note_body(index, text, format, appearance)
+    }
+
+    /// Edit a Python note without changing the note identity, placement or subtype.
+    /// # Errors
+    /// Refuses other types of notes, invalid properties and popup text.
+    pub fn replace_python_script(
+        &mut self,
+        id: Id,
+        text: String,
+        appearance: TextAppearance,
+    ) -> Result<(), SchematicError> {
+        let index = self
+            .document
+            .notes
+            .iter()
+            .position(|note| note.id == id && note.is_python_script() && !appearance.popup)
+            .ok_or(SchematicError::NativeWriteUnsupported)?;
+        self.replace_note_body(index, text, TextFormat::Plain, Some(appearance))
+    }
+
+    fn replace_note_body(
+        &mut self,
+        index: usize,
+        text: String,
+        format: TextFormat,
+        appearance: Option<TextAppearance>,
+    ) -> Result<(), SchematicError> {
         let mut next = self.document.notes[index].clone();
+        let id = next.id;
         let (text, format) = Self::note_source(text, format, next.native_text.is_some())?;
         if let Some(style) = appearance {
             style.validate(next.native_text.as_ref())?;
             if let Some(native) = &mut next.native_text {
                 style.apply(native);
+                if next.purpose == NotePurpose::PythonScript {
+                    native.mode = texts::PYTHON_SCRIPT;
+                }
             } else {
                 next.appearance = style.draft();
             }

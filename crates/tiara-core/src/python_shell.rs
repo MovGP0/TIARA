@@ -10,7 +10,8 @@ pub const HIDE_MARKER: &str = "# Hide from here";
 pub const RESULT_IMAGE_NAME: &str = "PyImage.png";
 pub const RUN_TIMEOUT: Duration = Duration::from_secs(60);
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub enum PythonMode {
     #[default]
     Normal,
@@ -232,7 +233,8 @@ impl CaretPosition {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct FontSettings {
     pub family: String,
     pub size: f32,

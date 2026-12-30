@@ -55,6 +55,15 @@ test("SPICE highlights device cards, engineering values and continuations", () =
   assert.deepEqual(get("comment"), ["* comment", "; tap"]);
 });
 
+test("Python recognizes literal hashes, multiline strings, comments and mixed-case keywords", () => {
+  const get = scan("python", 'def sample(x=True):\n    """doc\n# text"""\n    print(f"#{x}", 4.7e-3, 0xFE) # result\nfalse');
+  assert.deepEqual(get("keyword"), ["def", "True"]);
+  assert.deepEqual(get("type"), ["print"]);
+  assert.deepEqual(get("number"), ["4.7e-3", "0xFE"]);
+  assert.deepEqual(get("comment"), ["# result"]);
+  assert.deepEqual(get("string"), ['"""doc\n# text"""', 'f"#{x}"']);
+});
+
 test("large pastes bound highlighting and preserve the entire unstyled tail", () => {
   const text = "assign x = 1;\n".repeat(30000) + "endmodule\n";
   const parts = [...tokens("verilog", text)];

@@ -275,7 +275,12 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
   useEffect(() =>
   {
     if (!ref.current) { return; }
-    const observer = new ResizeObserver(([entry]) => setSize({ width: entry.contentRect.width, height: entry.contentRect.height }));
+    const observer = new ResizeObserver(([entry]) =>
+    {
+      // An inactive editor tab has no layout. Retain the last usable viewport for reveal and fit.
+      const { width, height } = entry.contentRect;
+      if (width && height) { setSize({ width, height }); }
+    });
     const svg = ref.current;
     observer.observe(svg);
     const wheel = (event: WheelEvent) =>

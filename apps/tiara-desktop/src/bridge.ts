@@ -4,6 +4,7 @@ import type { InstrumentPort } from "./instruments/types";
 import type { LessonAction, LessonState } from "./lessons/types";
 import type { LogicAnalysis, LogicInput } from "./logic-design/types";
 import type { FilterPreview, FilterSpec } from "./filter-design/settings";
+import type { FileAction, PythonMode, PythonSession, RunReport, ScriptFile, ScriptFont } from "./python-shell/types";
 import type { PreferencesPort } from "./instruments/preferenceTypes";
 import type { InteractiveMode, InteractiveOwner, InteractivePort, InteractiveStatus } from "./interactive/types";
 import type { ExamAction, PictureProperties, PicturePropertyInfo, PulseDraft, PulseLevel, PulseRow, StorageStartup } from "./types";
@@ -686,8 +687,21 @@ export async function digitalSteps(owner: string, changes: DigitalChanges, start
 {
   return requireNative("digital_steps", { owner, changes, startPs, ideal });
 }
-export type Website = "wiki" | "repository" | "license" | "downloads" | "logicDesign" | "filterDesign";
+export type Website = "wiki" | "repository" | "license" | "downloads" | "logicDesign" | "filterDesign" | "pythonShell";
 export async function openWebsite(website: Website): Promise<void> { return requireNative("open_website", { website }); }
+
+export const pythonShell = {
+  open: (owner: string, id?: number) => requireNative<PythonSession>("open_python_shell", { owner, id }),
+  close: (session: string) => requireNative<void>("close_python_shell", { session }),
+  beforeExit: (callback: () => void) => listen("tiara:python-close-before-exit", callback),
+  file: (session: string, mode: PythonMode, action: FileAction, text: string) =>
+    requireNative<ScriptFile | null>("python_shell_file", { session, mode, action, text }),
+  run: (session: string, mode: PythonMode, source: string, prompt: boolean) =>
+    requireNative<RunReport>("python_shell_run", { session, mode, source, prompt }),
+  stop: (session: string) => requireNative<void>("python_shell_stop", { session }),
+  place: (session: string, text: string, at: Point, font: ScriptFont) =>
+    requireNative<Snapshot>("python_shell_place", { session, text, at, font }),
+};
 
 export const native = isTauri();
 export async function watchWorkspaceChanges(changed: () => void): Promise<() => void>

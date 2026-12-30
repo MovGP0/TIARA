@@ -1,0 +1,76 @@
+.annotation-properties pre[data-language="python"] {
+  background: var(--sheet); padding: 8px; border-radius: 4px; tab-size: 4; max-height: 38vh;
+  font: 12px/1.5 Consolas, monospace; overflow: auto; user-select: text; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.annotation-properties pre[data-language="python"] + button {
+  border: 1px solid var(--grid); color: var(--accent-bright); padding: 6px 12px;
+}
+.py-slot { display: contents; }
+.workbench[data-python] > .status-bar,
+.workbench[data-python] .work-area > :not(.panel-grid),
+.workbench[data-python] .panel-grid > :not(.editor),
+.workbench[data-python] .editor > :not(.editor-tabs, .python-shell),
+.workbench[data-python] .editor-tabs > :is(.control-status, .target-status) { display: none; }
+.workbench[data-python] .panel-grid { display: flex; padding: 0 8px 6px; }
+.workbench[data-python] .editor { flex: 1; }
+.py-tab b { font: 600 13px monospace; color: var(--wire); }
+.py-close { flex: none; padding: 0 6px; color: var(--muted); font-size: 17px; }
+.python-shell:not([hidden]) { display: flex; flex-direction: column; min-height: 0; flex: 1; font-size: 12px; overflow: auto; }
+.py-version { color: var(--wire); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.py-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.py-controls button, .py-controls select {
+  border: 1px solid var(--grid); padding: 5px 10px; font: inherit; border-radius: 5px; color: var(--text);
+}
+.py-controls select { background: var(--sheet); max-width: 100%; }
+.py-files { padding: 7px 12px; border-bottom: 1px solid var(--line); }
+.py-files .py-example { color: var(--accent-bright); }
+.py-files .primary { color: var(--wire); border-color: var(--wire); min-width: 88px; }
+.py-files kbd { color: var(--muted); margin-left: 6px; }
+.py-filename { flex: 1; font: 12px/1.5 Consolas, monospace; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.py-filename span { font: 12px "Segoe UI", sans-serif; color: var(--warning); }
+.py-split { display: flex; flex-direction: column; flex: 1; min-height: 230px; }
+.py-style { padding: 4px 12px; gap: 14px; }
+.py-style button { color: var(--muted); padding: 2px 6px; border-color: transparent; }
+.py-caret { color: var(--muted); font-variant-numeric: tabular-nums; }
+.py-code {
+  display: flex; background: var(--sheet); flex: 1; min-height: 76px;
+  overflow: hidden; font-variant-ligatures: none;
+}
+.py-gutter {
+  flex: none; text-align: right; padding: 7px 0.6ch; border-right: 1px solid var(--line); color: var(--muted);
+  user-select: none; white-space: pre; overflow: hidden; background: var(--raised);
+}
+.py-code .source-editor { flex: 1; }
+.workbench .py-code .source-editor > :is(pre, textarea) {
+  font: inherit; font-variant-ligatures: none; tab-size: 4; width: 100%; height: 100%; border: 0;
+  top: 0; left: 0; padding: 7px 10px; outline: none; resize: none; background: transparent;
+}
+.py-code .source-editor:not([data-language]) > textarea { color: var(--text); white-space: pre; }
+.py-divider { height: 6px; flex: none; background: var(--frame); cursor: row-resize; touch-action: none; }
+.py-divider:hover, .py-divider:focus-visible { background: var(--accent); }
+.py-panel { display: flex; flex-direction: column; min-height: 0; }
+.py-panel:has(.py-terminal:not([hidden])) { min-height: 108px; }
+.py-output { padding: 5px 12px; border-bottom: 1px solid var(--line); }
+.py-output h3 { margin: 0; font-size: 12px; font-weight: 600; }
+.py-output span { color: var(--muted); margin: 0 auto 0 6px; }
+.py-output button { padding: 4px 8px; border-color: transparent; }
+.py-terminal:not([hidden]) { display: flex; gap: 8px; flex: 1; min-height: 0; }
+.py-terminal textarea {
+  flex: 1; min-width: 0; border: 0; padding: 8px 16px; line-height: 1.45; resize: none; color: var(--text); background: var(--sheet);
+}
+.py-thumbnail { max-width: 52%; padding: 0; cursor: zoom-in; }
+.py-thumbnail img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.workbench-dialog.py-image { width: fit-content; min-width: min(250px, 85vw); }
+.py-image img { display: block; margin: auto; max-width: 82vw; max-height: 68vh; object-fit: contain; }
+.py-notice { display: flex; gap: 16px; align-items: center; color: var(--muted); padding: 6px 12px; font-size: 11px; }
+.python-shell > .dialog-error { margin: 0; padding: 6px 12px; overflow-wrap: anywhere; }
+.python-shell .workbench-dialog p { margin: 0; overflow-wrap: anywhere; }
+.py-settings label { display: flex; gap: 6px; align-items: center; }
+.py-settings pre { background: var(--sheet); padding: 14px; overflow: auto; }
+@media (max-width: 680px) {
+  .py-files .toolbar-spacer, .py-output span, .workbench[data-python] .project-title { display: none; }
+  .py-controls { gap: 3px; }
+  .py-controls button, .py-controls select { padding: 4px; }
+  .py-output h3 { margin-right: auto; }
+  .py-notice { gap: 6px; }
+}

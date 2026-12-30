@@ -46,6 +46,7 @@ mod pcb_export;
 mod picture_export;
 mod printer_setup;
 mod proteus;
+mod python_shell;
 mod reconciliation;
 mod result_clipboard;
 mod result_export;
@@ -3282,6 +3283,7 @@ pub fn run() -> tauri::Result<()> {
         .manage(Mutex::new(crate::AnalysisModeState::default()))
         .manage(Mutex::new(crate::NetlistEditorState::default()))
         .manage(interpreter::Session::default())
+        .manage(python_shell::Store::default())
         .manage(Mutex::new(crate::tina_import::State::default()))
         .manage(Mutex::new(crate::library::component_bar::Store::default()))
         .manage(Mutex::new(crate::printer_setup::PrinterSetupState::<
@@ -3296,6 +3298,11 @@ pub fn run() -> tauri::Result<()> {
         .manage(Mutex::new(ComponentLibrary::from_environment()))
         .invoke_handler(COMMAND_HANDLER)
         .on_window_event(guard_window_close)
+        .on_page_load(|view, payload| {
+            if view.label() == "main" && payload.event() == tauri::webview::PageLoadEvent::Started {
+                view.state::<python_shell::Store>().reset();
+            }
+        })
         .run(tauri::generate_context!())
 }
 
@@ -3373,6 +3380,12 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     lesson::lesson,
     filter_design::check_filter_design,
     filter_design::create_filter_schematic,
+    python_shell::open_python_shell,
+    python_shell::python_shell_file,
+    python_shell::python_shell_run,
+    python_shell::python_shell_stop,
+    python_shell::python_shell_place,
+    python_shell::close_python_shell,
     logic_design::analyze_logic_design,
     logic_design::create_logic_schematic,
     page_layout,
@@ -3645,6 +3658,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
 
 fn guard_window_close(window: &tauri::Window, event: &tauri::WindowEvent) {
     if matches!(event, tauri::WindowEvent::Destroyed) && window.label() == "main" {
+        window.state::<python_shell::Store>().reset();
         window.state::<autosave::Store>().finish();
         return;
     }
@@ -3695,7 +3709,10 @@ fn guard_window_close(window: &tauri::Window, event: &tauri::WindowEvent) {
         let _ = window.emit("tiara:netlist-close-before-exit", info);
         return;
     }
-    if window.state::<ExitPending>().0.swap(true, Ordering::AcqRel) {
+    if !window
+        .state::<python_shell::Store>()
+        .begin_exit(window, &window.state::<ExitPending>())
+    {
         api.prevent_close();
         return;
     }

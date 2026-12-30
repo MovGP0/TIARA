@@ -32,6 +32,9 @@ import type { IbisDraft, IbisSelection } from "./ibis/types";
 import { MacroWizard } from "./macro-wizard/MacroWizard";
 import { LogicDesignDialog, newFunction } from "./logic-design/LogicDesignDialog";
 import { FilterDesignDialog } from "./filter-design/FilterDesignDialog";
+import { PythonShell } from "./python-shell/PythonShell";
+import { SourceCode } from "./shared/SourceCode";
+import type { PythonSession } from "./python-shell/types";
 import { newFilter } from "./filter-design/settings";
 import { MacroProperties } from "./macro-wizard/MacroProperties";
 import type { MacroPropertiesDraft, MacroPropertiesSpec, MacroRequest } from "./macro-wizard/types";
@@ -271,6 +274,14 @@ export function Workbench()
   const [interactiveOptions, setInteractiveOptions] = useState<InteractiveOptionsInfo | null>(null);
   const [globalParameters, setGlobalParameters] = useState<GlobalParameterInfo | null>(null);
   const [spiceCommands, setSpiceCommands] = useState<SpiceCommandInfo | null>(null);
+  const [python, setPython] = useState<(PythonSession & { owner: string; noteId?: number }) | null>(null);
+  const [pythonActive, setPythonActive] = useState(false);
+  const [pythonMenu, setPythonMenu] = useState<HTMLSpanElement | null>(null);
+  const [pythonTab, setPythonTab] = useState<HTMLSpanElement | null>(null);
+  useEffect(() =>
+  {
+    if (python) { return () => { void bridge.pythonShell.close(python.session).catch(reason => setError(String(reason))); }; }
+  }, [python]);
   const [textInsertion, setTextInsertion] = useState<TextInsertionInfo | null>(null);
   const [acOptimization, setAcOptimization] = useState<AcOptimizationInfo | null>(null);
   const [temperatureOptimization, setTemperatureOptimization] = useState<TemperatureOptimizationInfo | null>(null);
@@ -1941,9 +1952,35 @@ export function Workbench()
   const markerEditable = editable && !!componentOwner && document.selected.length === 1 &&
     !!selectedMarker && canSetMarkerLabel(selectedMarker);
   const textPropertiesEditable = editable && !textInsertion && document.selected.length === 1 &&
-    !!selectedAnnotation && "text" in selectedAnnotation && editableAnnotationText(selectedAnnotation, document.format === "tsc");
+    !!selectedAnnotation && "text" in selectedAnnotation &&
+    (selectedAnnotation.purpose === "PythonScript" || editableAnnotationText(selectedAnnotation, document.format === "tsc"));
+  function openPythonShell(id?: number)
+  {
+    const owner = document.interactiveOwner;
+    if (python)
+    {
+      if (id !== undefined && (python.noteId !== id || python.owner !== owner)) {
+        setError("Close the current Python tab before opening another script.");
+      }
+      else { setPythonActive(true); }
+      return;
+    }
+    if (!owner) { return; }
+    setError("");
+    void rulesOperation(async () =>
+    {
+      const info = await bridge.pythonShell.open(owner, id);
+      if (placementOwner.current === owner) { setPython({ ...info, owner, noteId: id }); setPythonActive(true); }
+      else { await bridge.pythonShell.close(info.session); }
+    }).catch(reason => setError(String(reason)));
+  }
   function openTextProperties(id: number)
   {
+    if (document.notes.some(note => note.id === id && note.purpose === "PythonScript"))
+    {
+      openPythonShell(id);
+      return;
+    }
     if (selectedMarker?.id === id)
     {
       if (markerEditable && componentOwner) { setMarkerDialog({ owner: componentOwner, previous: selectedMarker }); }
@@ -2551,6 +2588,7 @@ export function Workbench()
     })),
     LogicConverter1: { disabled: !available, run: () => { setError(""); setDialog("logicDesign"); } },
     FilterDesign1: { disabled: !available, run: () => { setError(""); setDialog("filterDesign"); } },
+    mnPythonShell: { disabled: !available || !document.interactiveOwner, run: () => openPythonShell() },
     mnBlock: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () => void openBlockWizard() },
     mnMacro: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () => void insertMacro() },
     mnMacroManager: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () =>
@@ -2754,6 +2792,7 @@ export function Workbench()
   }
   function keyDown(event: KeyboardEvent)
   {
+    if (pythonActive) { return; }
     if (lessonOwner || window.document.querySelector("dialog[open]"))
     {
       if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && ["n", "o", "s", "p"].includes(event.key.toLowerCase()))) { event.preventDefault(); }
@@ -2824,13 +2863,14 @@ export function Workbench()
   });
   return <InstrumentProvider port={bridge.instrumentPort} owner={document.interactiveOwner}>
     <DeviceProvider sheet={document}>
-    <div className="workbench" data-theme={theme} data-black-sheet={sheetBackground.black || undefined}
+    <div className="workbench" data-theme={theme} data-python={pythonActive || undefined} data-black-sheet={sheetBackground.black || undefined}
       data-black-results={plotBackground.black || undefined}>
     {lessonOwner && <Lessons owner={lessonOwner} close={() => setLessonOwner(undefined)} />}
     <header className="title-bar">
       <img className="brand" src={wordmark} alt="TIARA" />
-      <MenuBar menus={menus} />
-      <span className="title-divider" /><span className="project-title">Circuit workbench</span><span className="draft-badge">DRAFT</span>
+      {pythonActive ? <span className="py-slot" ref={setPythonMenu} /> : <MenuBar menus={menus} />}
+      <span className="title-divider" /><span className="project-title">{pythonActive ? "Python Shell" : "Circuit workbench"}</span>
+      {!pythonActive && <span className="draft-badge">DRAFT</span>}
       <div className="title-actions"><button aria-label="Toggle theme" title="Toggle theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><Icon name="sun" /></button></div>
     </header>
     {!bridge.native && <div className="preview-banner">Layout preview · Start the Tauri desktop to edit, open, save, and solve circuits.</div>}
@@ -2848,18 +2888,36 @@ export function Workbench()
           onChooseModel={(id, name) => { setModelName(name); choose(`model:${id}`); }}
           onChooseComponent={(id, name) => { setModelName(name); choose(`component:${id}`); }} />
         {library && separator("left")}
-        <main className="editor island" inert={!!netlistEditor && netlistDocked} data-locked={schematicLocked ?? true}>
+        <main className="editor island" inert={!pythonActive && !!netlistEditor && netlistDocked} data-locked={schematicLocked ?? true}>
           <div className="editor-tabs" role="tablist" aria-label="Open circuits">
             {(document.documents ?? [{ id: document.documentId ?? "preview", name: document.name, modified: document.modified }]).map((tab) =>
-              <button key={tab.id} role="tab" aria-selected={tab.id === (document.documentId ?? "preview")}
-                className={`editor-tab${tab.id === (document.documentId ?? "preview") ? " active" : ""}`}
-                disabled={!available} onClick={() => { if (tab.id !== document.documentId) { void perform(() => fileAction(() => bridge.activateDocument(tab.id))); } }}>
+              <button key={tab.id} role="tab" aria-selected={!pythonActive && tab.id === (document.documentId ?? "preview")}
+                className={`editor-tab${!pythonActive && tab.id === (document.documentId ?? "preview") ? " active" : ""}`}
+                disabled={!available} onClick={() => {
+                  setPythonActive(false);
+                  if (tab.id !== document.documentId) { void perform(() => fileAction(() => bridge.activateDocument(tab.id))); }
+                }}>
                 <Icon name="circuit" /><span>{tab.name}</span>{tab.modified && <span className="dirty-dot" aria-label="Unsaved changes" />}
               </button>)}
-            {!!document.macroDepth && <button disabled={busy} onClick={() => { void leaveMacroScope().catch((reason) => setError(String(reason))); }}>Back to parent sheet</button>}
+            <span className="py-slot" ref={setPythonTab} />
+            {!!document.macroDepth && !pythonActive && <button disabled={busy} onClick={() => { void leaveMacroScope().catch((reason) => setError(String(reason))); }}>Back to parent sheet</button>}
             {document.optimizationTarget && <span className="target-status" role="status">Target: {document.optimizationTarget.label}{document.optimizationTarget.node != null ? ` · V(${document.optimizationTarget.node})` : " · no net"}</span>}
             {document.controlObject && <span className="control-status" role="status">Control: {document.controlObject.label}</span>}
-            <span className="tab-trail">{document.macroDepth ? `MACRO LEVEL ${document.macroDepth}` : "SCHEMATIC EDITOR"}</span></div>
+            <span className="tab-trail">{pythonActive ? "CODE EDITOR" : document.macroDepth ? `MACRO LEVEL ${document.macroDepth}` : "SCHEMATIC EDITOR"}</span></div>
+          {python && pythonTab && <PythonShell key={python.session} info={python} active={pythonActive}
+            tab={pythonTab} menu={pythonMenu} onActivate={() => setPythonActive(true)}
+            editable={document.access === "edit" && python.owner === document.interactiveOwner && available}
+            onClose={() => {
+              setPythonActive(false); setPython(null);
+              requestAnimationFrame(() => schematic.current?.focus());
+            }}
+            onPlace={(text, font) => rulesOperation(async () =>
+            {
+              const snapshot = await bridge.pythonShell.place(python.session, text, cursor, font);
+              // The annotation needs a visible SVG for its first text measurement.
+              setPythonActive(false);
+              setDocument(snapshot); setTool("select"); setNetlist(""); setRulesReveal(snapshot.selected);
+            })} />}
           {showToolbar && <div className="editor-toolbar" aria-label="Editor toolbar">
             {(["select", "pan", "wire"] as const).map((item) => <button key={item} title={item === "select" ? "Select (S)" : item === "pan" ? "Pan (H)" : "Wire: click two points (W)"} aria-label={item === "select" ? "Select" : item === "pan" ? "Pan" : "Wire"} aria-pressed={tool === item} disabled={item === "wire" && !editable} onClick={() => choose(item)}><Icon name={item === "select" ? "pointer" : item} /></button>)}
             <button title="Net label (N) — click a pin or wire" aria-label="Net label" aria-keyshortcuts="N"
@@ -3011,10 +3069,15 @@ export function Workbench()
           </div> : selectedPicture ? <div className="annotation-properties"><strong>Picture</strong>
             <dl><dt>Position</dt><dd>{selectedPicture.x}, {selectedPicture.y}</dd></dl>
             <button disabled={!picturePropertiesEditable} onClick={() => { void openPictureProperties(selectedPicture.id); }}>Edit picture properties</button>
-          </div> : selectedAnnotation ? <div className="annotation-properties"><strong>{selectedAnnotation.kind}</strong>
+          </div> : selectedAnnotation ? <div className="annotation-properties">
+            <strong>{"purpose" in selectedAnnotation && selectedAnnotation.purpose === "PythonScript" ? "Python script" : selectedAnnotation.kind}</strong>
             <dl><dt>Position</dt><dd>{"at" in selectedAnnotation ? `${selectedAnnotation.at.x}, ${selectedAnnotation.at.y}` : `${selectedAnnotation.from.x}, ${selectedAnnotation.from.y} → ${selectedAnnotation.to.x}, ${selectedAnnotation.to.y}`}</dd></dl>
-            {"text" in selectedAnnotation && <p>{selectedAnnotation.text}</p>}
-            {textPropertiesEditable && <button onClick={() => openTextProperties(selectedAnnotation.id)}>Edit text</button>}
+            {"text" in selectedAnnotation && (selectedAnnotation.purpose === "PythonScript"
+              ? <SourceCode tabIndex={0} aria-label="Script on schematic" language="python">{selectedAnnotation.text}</SourceCode>
+              : <p>{selectedAnnotation.text}</p>)}
+            {textPropertiesEditable && <button onClick={() => openTextProperties(selectedAnnotation.id)}>
+              {selectedAnnotation.purpose === "PythonScript" ? "Edit Python" : "Edit text"}
+            </button>}
             {selectedMarker && (canSetMarkerLabel(selectedMarker)
               ? <button disabled={!markerEditable} onClick={() => openTextProperties(selectedMarker.id)}>Set Label</button>
               : <p className="property-help">This marker has no editable label.</p>)}
@@ -3033,7 +3096,7 @@ export function Workbench()
       </div>
       {componentExplorer && <ComponentExplorerWindow initial={componentExplorer} activation={explorerActivation}
         revision={JSON.stringify([document.documents, document.documentId, document.macroDepth, document.parts, document.wires, document.virtualLabels, document.notes, document.shapes])}
-        blocked={busy || !!fpgaProject || !!measurementOwner || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!reconciliation || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!componentBar || !!tinaImport || !!converters || aboutVisible}
+        blocked={busy || !!fpgaProject || !!measurementOwner || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!reconciliation || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!python || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!componentBar || !!tinaImport || !!converters || aboutVisible}
         onAction={explorerAction} onFocusSheet={() => schematic.current?.focus()}
         onClose={() => { setComponentExplorer(null); schematic.current?.focus(); }} />}
       <nav className="right-rail" aria-label="Inspector windows"><button title="Properties" aria-label="Properties" aria-pressed={properties && !exam} onClick={toggleProperties}><Icon name="properties" /></button></nav>

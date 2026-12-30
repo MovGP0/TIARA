@@ -27,7 +27,7 @@ export interface SheetNote
 {
   id: number;
   kind: NoteKind;
-  purpose?: "GlobalParameters" | "SpiceCommands";
+  purpose?: "GlobalParameters" | "SpiceCommands" | "PythonScript";
   textFormat?: "Plain" | "Tina";
   at: Point;
   text: string;

@@ -2,6 +2,7 @@ const paths = {
   locked: "M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3",
   unlocked: "M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0 M12 14v3",
   circuit: "M3 5h18v14H3z M7 9h4v6H7z M15 9h2m-2 3h2m-2 3h2",
+  pcb: "M3 4h18v16H3z M3 15h4l4-4V4 M9 20v-3l4-4h3 M18 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0 M7 8v1 M16 8h1",
   library: "M4 4h4v16H4z M10 4h4v16h-4z M16 5l4-1 3 15-4 1z",
   templates: "M3 3h7v6H3z M14 15h7v6h-7z M10 6h7v9 M7 9v9h7 M5 18h4",
   groups: "M3 3h7v5H3z M13 10h8v4h-8z M13 17h8v4h-8z M6 8v11h7 M6 12h7",

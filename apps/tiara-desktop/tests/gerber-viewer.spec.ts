@@ -77,7 +77,7 @@ const setExportReply = (page: Page, reply: ExportReply) => page.evaluate((value)
 
 function locate(page: Page)
 {
-  const viewer = page.getByRole("dialog", { name: "Gerber Viewer", exact: true });
+  const viewer = page.getByRole("region", { name: "Gerber Viewer", exact: true });
   return {
     open: page.getByRole("button", { name: "Open Gerber", exact: true }),
     viewer,
@@ -93,7 +93,8 @@ function locate(page: Page)
     confirmation: viewer.getByRole("region", { name: "Export one layer as Gerber" }),
     confirmExport: viewer.getByRole("button", { name: /^Export(…|ing…)$/ }),
     close: viewer.getByRole("button", { name: "Close", exact: true }),
-    closeHeader: viewer.getByRole("button", { name: "Close Gerber Viewer" }),
+    tab: page.getByRole("tab", { name: "Gerber Viewer", exact: true }),
+    closeTab: page.getByRole("button", { name: "Close Gerber Viewer", exact: true }),
   };
 }
 
@@ -239,7 +240,51 @@ test("Gerber view zooms about the pointer, pans, fits and reports the cursor in 
   await expect.poll(async () => (await mapping(ui.artwork)).offsetX).toBeCloseTo(keyed.offsetX - 48, 6);
 });
 
-test("Gerber viewer closes with Escape, the header button and Close, releasing each native session without touching the circuit", async ({ page }) =>
+test("Gerber zoom, pan, layers and export choice survive switching and splitting tabs", async ({ page }) =>
+{
+  await start(page, "layers");
+  const ui = locate(page);
+  const circuit = page.getByRole("tab", { name: "Untitled circuit" });
+  await ui.open.click();
+  await expect(ui.tab).toHaveAttribute("aria-selected", "true");
+  await expect(ui.stage).toBeFocused();
+  await page.keyboard.press("+");
+  await page.keyboard.press("ArrowRight");
+  await expect(ui.zoom).toHaveText("125%");
+  await ui.layer(layers[1].name).uncheck();
+  await ui.exportLayer.selectOption({ label: layers[2].name });
+  const center = (view: Mapping) => ({
+    x: (view.width / 2 - view.offsetX) / view.scale, y: (view.offsetY - view.height / 2) / view.scale,
+  });
+  const before = center(await mapping(ui.artwork));
+  await circuit.click();
+  await expect(ui.viewer).toBeHidden();
+  await expect(page.locator(".gerber-viewer")).toHaveCount(1);
+  await ui.tab.click();
+  await expect(ui.stage).toBeFocused();
+  await expect(ui.layer(layers[1].name)).not.toBeChecked();
+  await expect(ui.exportLayer).toHaveValue("2");
+  await expect(ui.zoom).toHaveText("125%");
+  await ui.tab.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Split right" }).click();
+  await expect(page.getByRole("separator", { name: "Resize editor groups" })).toBeVisible();
+  await expect(ui.viewer).toBeVisible();
+  await expect(ui.zoom).toHaveText("125%");
+  await expect.poll(async () => center(await mapping(ui.artwork)).x).toBeCloseTo(before.x, 6);
+  await expect.poll(async () => center(await mapping(ui.artwork)).y).toBeCloseTo(before.y, 6);
+  await expect(ui.layer(layers[1].name)).not.toBeChecked();
+  await expect(ui.exportLayer).toHaveValue("2");
+  expect(await ui.viewer.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  expect((await gerberInvocations(page)).map(call => call.command)).toEqual(["open_gerber_layers"]);
+  await ui.stage.focus();
+  await page.keyboard.press("Control+w");
+  await expect(ui.tab).toHaveCount(0);
+  await expect(circuit).toHaveAttribute("aria-selected", "true");
+  await expect.poll(async () => (await gerberInvocations(page)).map(call => call.command))
+    .toEqual(["open_gerber_layers", "close_gerber_layers"]);
+});
+
+test("Gerber viewer closes with Escape, the tab button and Close, releasing each native session without touching the circuit", async ({ page }) =>
 {
   await start(page, "layers");
   const ui = locate(page);
@@ -253,7 +298,7 @@ test("Gerber viewer closes with Escape, the header button and Close, releasing e
   await expect(ui.viewer).toHaveCount(0);
 
   await ui.open.click();
-  await ui.closeHeader.click();
+  await ui.closeTab.click();
   await expect(ui.viewer).toHaveCount(0);
 
   await ui.open.click();
@@ -428,12 +473,14 @@ test("while the native save dialog is open the viewer cannot close and the expor
   await expect(ui.confirmation.getByRole("button", { name: "Cancel", exact: true })).toBeDisabled();
   await expect(ui.confirmation.getByRole("status")).toHaveText("Waiting for the save dialog…");
   await expect(ui.viewer).toHaveAttribute("aria-busy", "true");
-  for (const control of [ui.close, ui.closeHeader, ui.exportLayer, ui.exportGerber]) { await expect(control).toBeDisabled(); }
+  for (const control of [ui.close, ui.closeTab, ui.exportLayer, ui.exportGerber]) { await expect(control).toBeDisabled(); }
 
-  // Escape, Enter and a synthetic click change nothing while the save is pending.
+  // Both tab close paths and shortcuts are refused while the save is pending.
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await page.keyboard.press("Enter");
+  await page.keyboard.press("Control+w");
+  await ui.closeTab.dispatchEvent("click");
   await ui.confirmExport.dispatchEvent("click");
   await expect(ui.viewer).toBeVisible();
   await expect(ui.confirmation).toBeVisible();
@@ -444,6 +491,7 @@ test("while the native save dialog is open the viewer cannot close and the expor
   await expect(ui.viewer.getByRole("status", { name: "Export result" })).toHaveText("Exported board-F_Cu.gbr as board-F_Cu-film.gbr.");
   await expect(ui.viewer).not.toHaveAttribute("aria-busy", /.*/);
   await expect(ui.close).toBeEnabled();
+  await expect(ui.closeTab).toBeEnabled();
   await expect(ui.exportGerber).toBeFocused();
   expect(await exportCalls(page)).toHaveLength(1);
 

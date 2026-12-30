@@ -36,7 +36,7 @@ import { FilterDesignDialog } from "./filter-design/FilterDesignDialog";
 import { DesignToolDialog } from "./design-tool/DesignToolDialog";
 import type { DesignSession } from "./design-tool/types";
 import { PythonShell } from "./python-shell/PythonShell";
-import { DockSpace } from "./docking/DockSpace";
+import { DockSpace, type EditorPanel } from "./docking/DockSpace";
 import { ToolPanel, useToolWindows } from "./docking/ToolWindows";
 import { Templates } from "./docking/Templates";
 import { Groups } from "./docking/Groups";
@@ -291,7 +291,14 @@ export function Workbench()
   const [designSession, setDesignSession] = useState<DesignSession | null>(null);
   const [spiceCommands, setSpiceCommands] = useState<SpiceCommandInfo | null>(null);
   const [python, setPython] = useState<(PythonSession & { owner: string; noteId?: number }) | null>(null);
-  const [pythonActive, setPythonActive] = useState(false);
+  const [activeEditor, setActiveEditor] = useState<"python" | EditorPanel["id"]>();
+  const pythonActive = activeEditor === "python";
+  const activePanel = activeEditor === "python" ? undefined : activeEditor;
+  const recentEditors = useRef<{ current?: typeof activeEditor; previous?: typeof activeEditor }>({});
+  useLayoutEffect(() =>
+  {
+    recentEditors.current = { current: activeEditor, previous: recentEditors.current.current };
+  }, [activeEditor]);
   const [pythonMenu, setPythonMenu] = useState<HTMLSpanElement | null>(null);
   useEffect(() =>
   {
@@ -350,6 +357,10 @@ export function Workbench()
   const [propertiesDialog, setPropertiesDialog] = useState<ComponentProperties | null>(null);
   const [footprintOwner, setFootprintOwner] = useState<string>();
   const [pcb, setPcb] = useState<PcbView>();
+  const [pcbDocument, setPcbDocument] = useState<string>();
+  const [pcbModified, setPcbModified] = useState(false);
+  const [pcbBusy, setPcbBusy] = useState(false);
+  const [pcbClose, requestPcbClose] = useState(0);
   const [recovery, setRecovery] = useState<RecoveryEntry[] | null>(null);
   const [pcbComponentWizard, setPcbComponentWizard] = useState(false);
   useEffect(() =>
@@ -413,13 +424,16 @@ export function Workbench()
     initial?: SymbolSelection; library?: SavedLibrary; onChanged?: (change?: LibraryChange) => void;
   }>();
   const [gerberOpening, setGerberOpening] = useState(false);
+  const [gerberBusy, setGerberBusy] = useState(false);
+  const [gerberClose, requestGerberClose] = useState(0);
   async function openGerber()
   {
+    if (gerberPreview) { setActiveEditor("gerber"); return; }
     setError(""); setGerberOpening(true);
     try
     {
       const preview = await bridge.openGerberLayers();
-      if (preview) { setGerberPreview(preview); }
+      if (preview) { setGerberPreview(preview); setActiveEditor("gerber"); }
     }
     catch (reason) { setError(String(reason)); }
     finally { setGerberOpening(false); }
@@ -2039,7 +2053,7 @@ export function Workbench()
       if (id !== undefined && (python.noteId !== id || python.owner !== owner)) {
         setError("Close the current Python tab before opening another script.");
       }
-      else { setPythonActive(true); }
+      else { setActiveEditor("python"); }
       return;
     }
     if (!owner) { return; }
@@ -2047,7 +2061,7 @@ export function Workbench()
     void rulesOperation(async () =>
     {
       const info = await bridge.pythonShell.open(owner, id);
-      if (placementOwner.current === owner) { setPython({ ...info, owner, noteId: id }); setPythonActive(true); }
+      if (placementOwner.current === owner) { setPython({ ...info, owner, noteId: id }); setActiveEditor("python"); }
       else { await bridge.pythonShell.close(info.session); }
     }).catch(reason => setError(String(reason)));
   }
@@ -2639,14 +2653,15 @@ export function Workbench()
       setError("");
       setPcbComponentWizard(true);
     } },
-    mnPCBWizard: { disabled: !available || !!pcbDesignBlock || !!pcb, reason: pcbDesignBlock, run: () =>
+    mnPCBWizard: { disabled: !available || (!pcb && !!pcbDesignBlock), reason: pcb ? undefined : pcbDesignBlock, run: () =>
     {
-      if (!componentOwner || pcb || pcbDesignBlock) { return; }
+      if (pcb) { void activateEditor("pcb"); return; }
+      if (!componentOwner || pcbDesignBlock) { return; }
       setError("");
       void rulesOperation(async () =>
       {
         const view = await bridge.pcbDesign({ kind: "open", owner: componentOwner });
-        if (view) { setPcb(view); }
+        if (view) { openBoard(view, document.documentId); }
       }).catch(reason => setError(String(reason)));
     } },
     mnCompReport: { disabled: !editable || !componentOwner || !document.footprints?.length,
@@ -2892,9 +2907,70 @@ export function Workbench()
         event.preventDefault(); resizePanel(side, current + delta);
       }} />;
   }
+  function openBoard(view: PcbView, owner?: string)
+  {
+    setPcb(view);
+    setPcbDocument(owner);
+    setPcbModified(view.dirty);
+    setActiveEditor("pcb");
+  }
+  async function activateEditor(id?: string)
+  {
+    if (id === "python" || id === "gerber") { setActiveEditor(id); return true; }
+    const board = id === "pcb";
+    // Board requests validate against their original sheet. Re-select it when
+    // returning from a different circuit, without opening a fresh PCB session.
+    const target = board ? pcbDocument : id;
+    if ((board && (!target || !document.documents?.some(t => t.id === target))) ||
+        (target && target === (document.documentId ?? "preview")))
+    {
+      setActiveEditor(board ? "pcb" : undefined);
+      return true;
+    }
+    let succeeded = false;
+    await perform(() => fileAction(() => target ? bridge.activateDocument(target) : bridge.newDocument()), undefined,
+      () => { succeeded = true; setActiveEditor(board ? "pcb" : undefined); });
+    return succeeded;
+  }
+  function closePanel(id: EditorPanel["id"])
+  {
+    // A native close may finish after another tab has taken focus.
+    const recent = recentEditors.current;
+    if (recent.current !== id) { return; }
+    if (recent.previous === "pcb" && pcb && pcbDocument === document.documentId) { setActiveEditor("pcb"); return; }
+    if (recent.previous === "gerber" && gerberPreview) { setActiveEditor("gerber"); return; }
+    setActiveEditor(undefined);
+    requestAnimationFrame(() => schematic.current?.focus());
+  }
+  const panels: EditorPanel[] = [];
+  if (pcb)
+  {
+    panels.push({
+      id: "pcb", name: "PCB Design", icon: <Icon name="pcb" />, modified: pcbModified, busy: pcbBusy,
+      onClose: () => { void activateEditor("pcb").then(ok => { if (ok) { requestPcbClose(n => n + 1); } }); },
+      render: props => <PcbDesign key={pcb.session} initial={pcb} {...props} closeRequest={pcbClose}
+        onActivate={() => void activateEditor("pcb")} onModified={setPcbModified} onBusy={setPcbBusy}
+        onClose={() => {
+          setPcb(undefined); setPcbDocument(undefined); setPcbModified(false); setPcbBusy(false);
+          requestPcbClose(0); closePanel("pcb");
+        }} />,
+    });
+  }
+  if (gerberPreview)
+  {
+    panels.push({
+      id: "gerber", name: "Gerber Viewer", modified: false, icon: <GerberIcon />, busy: gerberBusy,
+      onClose: () => requestGerberClose(n => n + 1),
+      render: props => <GerberViewer key={gerberPreview.session} {...gerberPreview} {...props}
+        onBusy={setGerberBusy} closeRequest={gerberClose} onClose={() => {
+          void bridge.closeGerberLayers(gerberPreview.session).catch(reason => setError(String(reason)));
+          setGerberPreview(null); requestGerberClose(0); setGerberBusy(false); closePanel("gerber");
+        }} />,
+    });
+  }
   function keyDown(event: KeyboardEvent)
   {
-    if (pythonActive) { return; }
+    if (activeEditor) { return; }
     if (lessonOwner || window.document.querySelector("dialog[open]"))
     {
       if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && ["n", "o", "s", "p"].includes(event.key.toLowerCase()))) { event.preventDefault(); }
@@ -2977,14 +3053,21 @@ export function Workbench()
   });
   return <InstrumentProvider port={bridge.instrumentPort} owner={document.interactiveOwner}>
     <DeviceProvider sheet={document}>
-    <div className="workbench" data-theme={theme} data-python={pythonActive || undefined} data-black-sheet={sheetBackground.black || undefined}
+    <div className="workbench" data-theme={theme} data-python={pythonActive || undefined} data-board={activePanel} data-black-sheet={sheetBackground.black || undefined}
       data-black-results={plotBackground.black || undefined}>
     {lessonOwner && <Lessons owner={lessonOwner} close={() => setLessonOwner(undefined)} />}
     <header className="title-bar">
       <img className="brand" src={wordmark} alt="TIARA" />
-      {pythonActive ? <span className="py-slot" ref={setPythonMenu} /> : <MenuBar menus={menus} />}
-      <span className="title-divider" /><span className="project-title">{pythonActive ? "Python Shell" : "Circuit workbench"}</span>
-      {!pythonActive && <span className="draft-badge">DRAFT</span>}
+      {pythonActive ? <span className="py-slot" ref={setPythonMenu} /> : activePanel ?
+        <nav className="board-nav" aria-label="Board tools">
+          <button onClick={() => setActiveEditor(undefined)}>Schematic</button>
+          {activePanel === "pcb" ? <button disabled={gerberOpening} onClick={() => void openGerber()}>
+            {gerberPreview ? "Gerber Viewer" : "Open Gerber…"}</button>
+            : <button disabled={actions.mnPCBWizard.disabled} onClick={() => actions.mnPCBWizard.run?.()}>PCB Design</button>}
+        </nav> : <MenuBar menus={menus} />}
+      <span className="title-divider" /><span className="project-title">{pythonActive ? "Python Shell" :
+        activePanel === "pcb" ? pcb?.name : activePanel === "gerber" ? gerberPreview?.layers[0]?.name : "Circuit workbench"}</span>
+      {!activeEditor && <span className="draft-badge">DRAFT</span>}
       <div className="title-actions"><button aria-label="Toggle theme" title="Toggle theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><Icon name="sun" /></button></div>
     </header>
     {!bridge.native && <div className="preview-banner">Layout preview · Start the Tauri desktop to edit, open, save, and solve circuits.</div>}
@@ -3018,7 +3101,7 @@ export function Workbench()
               return copy;
             }), undefined, copy => {
               if (copy.documentId) { rememberTemplate(copy.documentId, entry); }
-              setPythonActive(false);
+              setActiveEditor(undefined);
               setClipboardPlacement(null);
             });
           }}
@@ -3040,38 +3123,30 @@ export function Workbench()
         {tools.left && separator("left")}
         <main className="editor island" inert={!pythonActive && !!netlistEditor && netlistDocked} data-locked={schematicLocked ?? true}>
           <DockSpace sheet={document} busy={!available} pythonActive={pythonActive} cameras={cameras.current} onError={setError}
-            onActivate={async id => {
-              if (id === "python") { setPythonActive(true); return true; }
-              setPythonActive(false);
-              if (id && id === (document.documentId ?? "preview")) { return true; }
-              let succeeded = false;
-              await perform(() => fileAction(() => id ? bridge.activateDocument(id) : bridge.newDocument()), undefined,
-                () => { succeeded = true; });
-              return succeeded;
-            }}
+            panels={panels} activePanel={activePanel} onActivate={activateEditor}
             onRefresh={snapshot => {
               void (snapshot ? Promise.resolve(snapshot) : bridge.readSnapshot()).then(next => {
                 setDocument(prev => next.documentId === prev.documentId && !running.current ? next :
                   { ...prev, documents: prev.documents?.map(tab => next.documents?.find(item => item.id === tab.id) ?? tab) });
               }).catch(why => setError(String(why)));
             }}
-            trail={<>
+            trail={activePanel ? null : <>
             {!!document.macroDepth && !pythonActive && <button disabled={busy} onClick={() => { void leaveMacroScope().catch((reason) => setError(String(reason))); }}>Back to parent sheet</button>}
             {document.optimizationTarget && <span className="target-status" role="status">Target: {document.optimizationTarget.label}{document.optimizationTarget.node != null ? ` · V(${document.optimizationTarget.node})` : " · no net"}</span>}
             {document.controlObject && <span className="control-status" role="status">Control: {document.controlObject.label}</span>}
             <span className="tab-trail">{pythonActive ? "CODE EDITOR" : document.macroDepth ? `MACRO LEVEL ${document.macroDepth}` : "SCHEMATIC EDITOR"}</span></>}
           python={python ? props => <PythonShell key={python.session} info={python} {...props}
-            menu={pythonMenu} onActivate={() => setPythonActive(true)}
+            menu={pythonMenu} onActivate={() => setActiveEditor("python")}
             editable={document.access === "edit" && python.owner === document.interactiveOwner && available}
             onClose={() => {
-              setPythonActive(false); setPython(null);
+              setActiveEditor(current => current === "python" ? undefined : current); setPython(null);
               requestAnimationFrame(() => schematic.current?.focus());
             }}
             onPlace={(text, font) => rulesOperation(async () =>
             {
               const snapshot = await bridge.pythonShell.place(python.session, text, cursor, font);
               // The annotation needs a visible SVG for its first text measurement.
-              setPythonActive(false);
+              setActiveEditor(undefined);
               setDocument(snapshot); setTool("select"); setNetlist(""); setRulesReveal(snapshot.selected);
             })} /> : undefined}>
           {showToolbar && <div className="editor-toolbar schematic-toolbar" role="toolbar" aria-label="Editor toolbar">
@@ -3338,7 +3413,7 @@ export function Workbench()
         if (!owner) { throw new Error("Wait for the schematic to open."); }
         const result = await bridge.recoverAutosave(entry.id, owner);
         setRecovery(null);
-        if (result.type === "board") { setPcb(result.board); }
+        if (result.type === "board") { openBoard(result.board); }
         else
         {
           // Recovery has already opened a new native tab. Keep it visible
@@ -3347,7 +3422,6 @@ export function Workbench()
           catch (reason) { setDocument(result.document); setError(String(reason)); }
         }
       })} />}
-    {pcb && <PcbDesign initial={pcb} onClose={() => { setPcb(undefined); schematic.current?.focus(); }} />}
     {pcbComponentWizard && <PcbComponentWizard onChanged={() =>
     {
       if (tool.startsWith("library:")) { choose("select"); }
@@ -3503,11 +3577,6 @@ export function Workbench()
     {
       void bridge.closeMultisimLive(multisim.session).catch(reason => setError(String(reason)));
       setMultisim(null); schematic.current?.focus();
-    }} />}
-    {gerberPreview && <GerberViewer key={gerberPreview.session} {...gerberPreview} onClose={() =>
-    {
-      void bridge.closeGerberLayers(gerberPreview.session).catch((reason) => setError(String(reason)));
-      setGerberPreview(null); schematic.current?.focus();
     }} />}
     {netLabel && netLabel.owner === componentOwner && document.format === "tsm" && document.access === "edit" &&
       <NetLabelDialog sheet={document} target={netLabel.target} busy={busy}

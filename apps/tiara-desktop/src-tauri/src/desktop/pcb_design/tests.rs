@@ -117,6 +117,7 @@ fn pcb_design_ipc_owns_the_layout_and_saves_verified_connections() -> Test {
     let output = schematic.with_extension("kicad_pcb");
     let setup = schematic.with_extension("json");
     let board = schematic.with_extension("tpc");
+    let copy = dir.path().join("rescued.tiara-pcb");
     let package = dir.path().join("R_0805.kicad_mod");
     let ink = r#"
         (fp_rect (start -1.6 -0.8) (end 1.6 0.8) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab"))
@@ -147,6 +148,8 @@ fn pcb_design_ipc_owns_the_layout_and_saves_verified_connections() -> Test {
         Some(file.clone()),
         Some(output.clone()),
         Some(file.clone()),
+        Some(file.clone()),
+        Some(copy.clone()),
     ]);
     let app = test::mock_builder()
         .manage(Mutex::new(workspace))
@@ -186,11 +189,23 @@ fn pcb_design_ipc_owns_the_layout_and_saves_verified_connections() -> Test {
         serde_json::to_value(state.lock().map_err(|_| "lock failed")?.snapshot())?,
         original
     );
+    let bytes = fs::read(&file)?;
     exercise_reopen(&invoke, &open, &saved, &file)?;
+    fs::write(&file, &bytes)?;
     let last = invoke(open)?;
     state.lock().map_err(|_| "lock failed")?.new_document(false);
     assert!(invoke(request(&last, start())).is_err_and(|e| e.contains("changed")));
-    assert!(invoke(request(&last, json!({"kind":"close"})))?.is_null());
+    let owner = original["documentId"].as_str().ok_or("missing tab")?;
+    state.lock().map_err(|_| "lock failed")?.activate(owner)?;
+    let linked = invoke(request(&last, reopen_project(&last)?))?;
+    state.lock().map_err(|_| "lock failed")?.new_document(false);
+    assert!(invoke(request(&linked, json!({"kind":"save"}))).is_err_and(|e| e.contains("changed")));
+    let rescue = request(&linked, json!({"kind":"saveAs"}));
+    assert!(invoke(rescue.clone()).is_err_and(|e| e.contains("new file")));
+    let rescued = invoke(rescue)?;
+    assert_eq!(fs::read(&file)?, bytes);
+    assert_eq!(fs::read(&copy)?, bytes);
+    assert!(invoke(request(&rescued, json!({"kind":"close"})))?.is_null());
     assert_eq!(fs::read(board)?, template()?);
     Ok(())
 }
@@ -257,13 +272,7 @@ fn exercise_wizard(
     Ok(saved)
 }
 
-fn exercise_reopen(
-    invoke: &impl Fn(Value) -> Result<Value, String>,
-    open: &Value,
-    saved: &Value,
-    file: &Path,
-) -> Test {
-    let again = invoke(open.clone())?;
+fn reopen_project(again: &Value) -> Test<Value> {
     let projects = again["projects"].as_array().ok_or("no projects")?;
     let index = projects
         .iter()
@@ -271,6 +280,17 @@ fn exercise_reopen(
         .ok_or("missing TIARA project")?;
     let mut action = start();
     action["project"] = json!(index);
+    Ok(action)
+}
+
+fn exercise_reopen(
+    invoke: &impl Fn(Value) -> Result<Value, String>,
+    open: &Value,
+    saved: &Value,
+    file: &Path,
+) -> Test {
+    let again = invoke(open.clone())?;
+    let action = reopen_project(&again)?;
     let restored = invoke(request(&again, action.clone()))?;
     assert_eq!(saved["layout"], restored["layout"]);
     let data = fs::read_to_string(file)?;

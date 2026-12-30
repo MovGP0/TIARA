@@ -1,7 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { exportGerberLayer } from "../bridge";
-import { trapFocus, useModal } from "../shared/modal";
 import { LAYER_OPACITY, ZOOM_STEP, artworkExtent, compileLayer, fitView, formatMillimetres, layerColor, paintLayer, toArtwork, zoomView } from "./render";
 import type { GerberView } from "./render";
 import type { GerberLayer, GerberPoint } from "./types";
@@ -37,6 +36,17 @@ function layerDetails(layer: GerberLayer)
 }
 
 interface StageSize { width: number; height: number; pixelRatio: number }
+interface Camera { center: GerberPoint; zoom: number }
+interface Props
+{
+  layers: GerberLayer[];
+  session: string;
+  active: boolean;
+  visible: boolean;
+  closeRequest: number;
+  onBusy: (busy: boolean) => void;
+  onClose: () => void;
+}
 
 /** Outcome of the last single-layer export, shown inline above the footer. */
 type ExportFeedback = { kind: "saved" | "cancelled" | "error"; text: string };
@@ -56,9 +66,10 @@ function reasonText(reason: unknown)
  * One layer at a time can be exported: the renderer sends only the native session and the layer index;
  * the native side owns the geometry, the save dialog and the write.
  */
-export function GerberViewer({ layers, session, onClose }: { layers: GerberLayer[]; session: string; onClose: () => void })
+export function GerberViewer({ layers, session, active, visible: inPane, closeRequest, onBusy, onClose }: Props)
 {
-  const ref = useModal("[data-gerber-stage]");
+  const ref = useRef<HTMLElement>(null);
+  const lastClose = useRef(closeRequest);
   const title = useId();
   const [exportChoice, setExportChoice] = useState("");
   const [confirming, setConfirming] = useState<number | null>(null);
@@ -77,29 +88,56 @@ export function GerberViewer({ layers, session, onClose }: { layers: GerberLayer
   const extent = useMemo(() => artworkExtent(layers), [layers]);
   const [visible, setVisible] = useState(() => layers.map(() => true));
   const [size, setSize] = useState<StageSize | null>(null);
-  const [manualView, setManualView] = useState<GerberView | null>(null);
+  const [camera, setCamera] = useState<Camera | null>(null);
   const [cursor, setCursor] = useState<GerberPoint | null>(null);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const layerCanvases = useRef<{ canvas: HTMLCanvasElement; key: string }[]>([]);
   const fit = useMemo(() => size && extent ? fitView(extent, size.width, size.height) : null, [extent, size]);
-  // The view follows the fitted view until the user pans or zooms; Fit returns to it.
-  const view = fit ? manualView ?? fit : null;
+  // Keep the inspected artwork point centered and the zoom relative to Fit when a pane is split or resized.
+  const view = useMemo(() =>
+  {
+    if (!camera || !size || !fit) { return fit; }
+    const scale = fit.scale * camera.zoom;
+    return { scale, offsetX: size.width / 2 - camera.center.x * scale, offsetY: size.height / 2 + camera.center.y * scale };
+  }, [fit, size, camera]);
   const shown = visible.filter(Boolean).length;
 
   useLayoutEffect(() =>
   {
+    if (!inPane) { return; }
     const element = stage.current!;
     const measure = () => setSize({ width: element.clientWidth, height: element.clientHeight, pixelRatio: window.devicePixelRatio });
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [inPane]);
+
+  useLayoutEffect(() =>
+  {
+    if (!active || !inPane)
+    {
+      drag.current = null;
+      setCursor(null);
+      return;
+    }
+    if (!ref.current?.contains(document.activeElement) && !document.querySelector("dialog[open]"))
+    {
+      (confirmPanel.current ?? stage.current)?.focus({ preventScroll: true });
+    }
+  }, [active, inPane]);
 
   useEffect(() =>
   {
     const target = canvas.current;
     if (!target || !size) { return; }
+    if (!inPane)
+    {
+      // The session and view survive a tab switch. Release the full-size layer bitmaps until visible again.
+      layerCanvases.current = [];
+      target.width = 0;
+      return;
+    }
     const width = Math.round(size.width * size.pixelRatio); const height = Math.round(size.height * size.pixelRatio);
     if (target.width !== width || target.height !== height) { target.width = width; target.height = height; }
     const context = target.getContext("2d")!;
@@ -122,11 +160,19 @@ export function GerberViewer({ layers, session, onClose }: { layers: GerberLayer
       context.drawImage(entry.canvas, 0, 0);
     });
     context.globalAlpha = 1;
-  }, [layers, operations, size, view, visible]);
+  }, [inPane, layers, operations, size, view, visible]);
+
+  function moveView(next: GerberView)
+  {
+    if (size && fit)
+    {
+      setCamera({ center: toArtwork(next, size.width / 2, size.height / 2), zoom: next.scale / fit.scale });
+    }
+  }
 
   function zoomAt(factor: number, x: number, y: number)
   {
-    if (view && fit) { setManualView(zoomView(view, fit.scale, factor, x, y)); }
+    if (view && fit) { moveView(zoomView(view, fit.scale, factor, x, y)); }
   }
   function zoomCenter(factor: number)
   {
@@ -134,11 +180,12 @@ export function GerberViewer({ layers, session, onClose }: { layers: GerberLayer
   }
   function pan(dx: number, dy: number)
   {
-    if (view) { setManualView({ ...view, offsetX: view.offsetX + dx, offsetY: view.offsetY + dy }); }
+    if (view) { moveView({ ...view, offsetX: view.offsetX + dx, offsetY: view.offsetY + dy }); }
   }
 
   useEffect(() =>
   {
+    if (!inPane) { return; }
     const element = stage.current!;
     const wheel = (event: WheelEvent) =>
     {
@@ -174,7 +221,7 @@ export function GerberViewer({ layers, session, onClose }: { layers: GerberLayer
       if (view)
       {
         const moved = { ...view, offsetX: view.offsetX + dx, offsetY: view.offsetY + dy };
-        setManualView(moved); setCursor(toArtwork(moved, at.x, at.y));
+        moveView(moved); setCursor(toArtwork(moved, at.x, at.y));
         return;
       }
     }
@@ -187,11 +234,12 @@ export function GerberViewer({ layers, session, onClose }: { layers: GerberLayer
   }
   function stageKey(event: KeyboardEvent<HTMLDivElement>)
   {
+    if (!active || !inPane || event.nativeEvent.isComposing) { return; }
     const actions: Record<string, () => void> = {
       ArrowLeft: () => pan(PAN_STEP_PX, 0), ArrowRight: () => pan(-PAN_STEP_PX, 0),
       ArrowUp: () => pan(0, PAN_STEP_PX), ArrowDown: () => pan(0, -PAN_STEP_PX),
       "+": () => zoomCenter(ZOOM_STEP), "=": () => zoomCenter(ZOOM_STEP), "-": () => zoomCenter(1 / ZOOM_STEP),
-      "0": () => setManualView(null),
+      "0": () => setCamera(null),
     };
     const action = actions[event.key];
     if (action && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); action(); }
@@ -199,14 +247,14 @@ export function GerberViewer({ layers, session, onClose }: { layers: GerberLayer
 
   useEffect(() =>
   {
-    if (confirming !== null) { confirmPanel.current?.focus(); }
+    if (active && inPane && confirming !== null) { confirmPanel.current?.focus(); }
   }, [confirming]);
   useEffect(() =>
   {
     if (restoreExportFocus.current && !exporting && confirming === null)
     {
       restoreExportFocus.current = false;
-      exportButton.current?.focus();
+      if (active && inPane) { exportButton.current?.focus(); }
     }
   });
 
@@ -223,11 +271,18 @@ export function GerberViewer({ layers, session, onClose }: { layers: GerberLayer
     if (fromEscape && confirming !== null) { cancelConfirmation(); return; }
     onClose();
   }
+  useLayoutEffect(() =>
+  {
+    if (closeRequest === lastClose.current) { return; }
+    lastClose.current = closeRequest;
+    if (closeRequest > 0) { requestClose(false); }
+  }, [closeRequest]);
   async function exportConfirmed()
   {
     if (exportBusy.current || confirming === null) { return; }
     const index = confirming; const name = layers[index].name;
     exportBusy.current = true;
+    onBusy(true);
     setExporting(true); setFeedback(null);
     confirmPanel.current?.focus();
     try
@@ -241,6 +296,7 @@ export function GerberViewer({ layers, session, onClose }: { layers: GerberLayer
     finally
     {
       exportBusy.current = false;
+      onBusy(false);
       setExporting(false); setConfirming(null);
       restoreExportFocus.current = true;
     }
@@ -248,17 +304,17 @@ export function GerberViewer({ layers, session, onClose }: { layers: GerberLayer
 
   const pendingLayer = confirming === null ? null : layers[confirming];
   const extentText = extent ? `${formatMillimetres(extent.max.x - extent.min.x)} × ${formatMillimetres(extent.max.y - extent.min.y)}` : "No artwork";
-  return <dialog ref={ref} className="workbench-dialog gerber-viewer" aria-labelledby={title} aria-modal="true" tabIndex={-1} aria-busy={exporting || undefined}
-    onCancel={(event) => { event.preventDefault(); event.stopPropagation(); requestClose(true); }}
+  return <section ref={ref} className="gerber-viewer" role="region" aria-label="Gerber Viewer" aria-busy={exporting || undefined}
     onKeyDown={(event) =>
     {
       event.stopPropagation();
-      // Handling Escape here, with its default prevented, keeps the browser from force-closing the dialog after repeated refusals.
-      if (event.key === "Escape") { event.preventDefault(); requestClose(true); return; }
-      trapFocus(event, ref.current!);
+      if (!active || !inPane || event.nativeEvent.isComposing) { return; }
+      if (event.key === "Escape") { event.preventDefault(); if (!event.repeat) { requestClose(true); } }
+      if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && ["n", "o", "p", "r", "s", "w"].includes(event.key.toLowerCase())))
+      {
+        event.preventDefault();
+      }
     }}>
-    <header><h2 id={title}>Gerber Viewer</h2><span className="gerber-read-only">READ-ONLY</span>
-      <button type="button" aria-label="Close Gerber Viewer" title="Close (Esc)" disabled={exporting} onClick={() => requestClose(false)}>×</button></header>
     <div className="gerber-body">
       <aside className="gerber-layers" aria-label="Gerber layers">
         <div className="gerber-layer-actions">
@@ -286,14 +342,16 @@ export function GerberViewer({ layers, session, onClose }: { layers: GerberLayer
         <div className="gerber-toolbar" role="toolbar" aria-label="Gerber view">
           <button type="button" aria-label="Zoom out" title="Zoom out (−)" disabled={!view} onClick={() => zoomCenter(1 / ZOOM_STEP)}>−</button>
           <button type="button" aria-label="Zoom in" title="Zoom in (+)" disabled={!view} onClick={() => zoomCenter(ZOOM_STEP)}>+</button>
-          <button type="button" aria-label="Fit artwork" title="Fit artwork (0)" disabled={!view} aria-pressed={!!view && !manualView} onClick={() => setManualView(null)}>Fit</button>
+          <button type="button" aria-label="Fit artwork" title="Fit artwork (0)" disabled={!view} aria-pressed={!!view && !camera} onClick={() => setCamera(null)}>Fit</button>
           <span className="separator" />
           <output aria-label="Zoom">{view && fit ? `${Math.round(view.scale / fit.scale * 100)}%` : "—"}</output>
           <span className="toolbar-spacer" />
           <span className="gerber-hint">Drag to pan · wheel to zoom</span>
+          <span className="gerber-read-only">READ-ONLY</span>
         </div>
         <div ref={stage} className="gerber-stage" data-gerber-stage tabIndex={0} aria-label="Gerber artwork view" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + - 0"
           onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd}
+          onLostPointerCapture={() => { drag.current = null; }}
           onPointerLeave={() => { if (!drag.current) { setCursor(null); } }} onKeyDown={stageKey}>
           <canvas ref={canvas} role="img" aria-label={`Gerber artwork, ${shown} of ${layers.length} layers visible`}
             data-scale={view?.scale} data-offset-x={view?.offsetX} data-offset-y={view?.offsetY} />
@@ -337,7 +395,7 @@ export function GerberViewer({ layers, session, onClose }: { layers: GerberLayer
         <button ref={exportButton} type="button" title="Export the chosen layer's geometry to a new Gerber file"
           disabled={chosen === null || exporting || confirming !== null} onClick={() => { if (chosen !== null) { setFeedback(null); setConfirming(chosen); } }}>Export Gerber…</button>
       </div>
-      <button type="button" disabled={exporting} onClick={() => requestClose(false)}>Close</button>
+      <button type="button" disabled={exporting} title="Close Gerber Viewer (Esc)" onClick={() => requestClose(false)}>Close</button>
     </footer>
-  </dialog>;
+  </section>;
 }

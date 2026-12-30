@@ -41,7 +41,7 @@ test("PCB Text previews a centered silkscreen label, snaps to the board grid and
   await expect(board.locator("[data-text-preview] text")).toHaveText("SENSOR DIVIDER");
   await expect(button("Print…")).toBeDisabled();
   await page.keyboard.press("Control+p");
-  await expect(page.getByRole("dialog")).toHaveCount(1);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(await calls(page)).toEqual(initial);
   await page.mouse.click(point.x, point.y);
   const label = board.locator('[data-legend="0"]');

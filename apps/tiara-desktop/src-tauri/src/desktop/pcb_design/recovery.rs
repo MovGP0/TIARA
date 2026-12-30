@@ -65,19 +65,22 @@ impl Source {
 
     pub(super) fn write(&self, path: &Path, bytes: &[u8], first_save: bool) -> Result<(), String> {
         if first_save && matches!(self, Self::Recovered { .. }) {
-            // Save As for the recovered copy must create a new destination,
-            // even if another program creates it while the picker is open.
-            let folder = path.parent().ok_or("Missing destination folder.")?;
-            let fail = |why| format!("Cannot save {}: {why}", path.display());
-            let mut out = tempfile::NamedTempFile::new_in(folder).map_err(fail)?;
-            out.write_all(bytes).map_err(fail)?;
-            out.as_file().sync_all().map_err(fail)?;
-            out.persist_noclobber(path)
-                .map_err(|why| format!("Save the recovered PCB to a new file. {why}"))?;
-        } else {
-            tiara_formats::atomic_file::write(path, bytes)
-                .map_err(|why| format!("{}: {why}", path.display()))?;
+            return Self::write_new(path, bytes);
         }
+        tiara_formats::atomic_file::write(path, bytes)
+            .map_err(|why| format!("{}: {why}", path.display()))
+    }
+
+    // Neither a recovered nor an out-of-date board may replace a file,
+    // even if another program creates it while the picker is open.
+    pub(super) fn write_new(path: &Path, bytes: &[u8]) -> Result<(), String> {
+        let folder = path.parent().ok_or("Missing destination folder.")?;
+        let fail = |why| format!("Cannot save {}: {why}", path.display());
+        let mut out = tempfile::NamedTempFile::new_in(folder).map_err(fail)?;
+        out.write_all(bytes).map_err(fail)?;
+        out.as_file().sync_all().map_err(fail)?;
+        out.persist_noclobber(path)
+            .map_err(|why| format!("Save the PCB to a new file. {why}"))?;
         Ok(())
     }
 }

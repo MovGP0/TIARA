@@ -389,10 +389,19 @@ fn dispatch<R: tauri::Runtime>(
         *slot = None;
         return Ok(None);
     }
-    // A discarded comparison cannot modify the schematic or the board.
-    // Let users dismiss it even if the linked tab has gone away.
-    if !matches!(request.action, Action::DiscardForward) {
-        with_workspace(&state, |ws| session.source.check_owner(ws))?;
+    // Let users dismiss pending previews and rescue unsaved work after the
+    // linked sheet changes. Save As rechecks ownership at the write boundary.
+    if !matches!(
+        request.action,
+        Action::DiscardForward | Action::DiscardRoutes | Action::SaveAs
+    ) {
+        with_workspace(&state, |ws| session.source.check_owner(ws)).map_err(|why| {
+            if session.design.is_some() {
+                format!("{why} Use Save as to keep this board in a new file.")
+            } else {
+                why
+            }
+        })?;
     }
     let message = session.process(request.action, path, &store.1, &state)?;
     session.revision = session.revision.wrapping_add(1);

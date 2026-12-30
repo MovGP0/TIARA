@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Dialog } from "../shared/Dialog";
 import { ForwardAnnotation } from "./ForwardAnnotation";
 import { format, layers } from "./rules";
 import type { DesignProps, FootprintAssignment, Send, Setup } from "./types";
@@ -48,7 +47,7 @@ function Assignment({ item, send }: { item: FootprintAssignment; send: Send })
   </div>;
 }
 
-export function Wizard({ view, busy, error, close, send }: DesignProps)
+export function Wizard({ view, busy, error, close, send, active }: DesignProps)
 {
   const [existing, setExisting] = useState(false);
   const [all, setAll] = useState(false);
@@ -105,15 +104,25 @@ export function Wizard({ view, busy, error, close, send }: DesignProps)
   }
   if (view.forward)
   {
-    return <ForwardAnnotation summary={view.forward} busy={busy} error={error} send={send} />;
+    return active ? <ForwardAnnotation summary={view.forward} busy={busy} error={error} send={send} /> : null;
   }
   const canCompare = project?.format === "tiara" && project.matching;
-  return <Dialog title="PCB Design" className="pcb-wizard" busy={busy} error={error} showHelp={false} helpAvailable={false}
-    initialFocus="input[type=radio]:checked" onCancel={close}
-    submitDisabled={existing ? !project : !valid || automationError || (setup.template && !view.template)}
-    onKeyDown={event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "p") { event.preventDefault(); } }}
-    onSubmit={() => void send({ kind: "start", ...setup, project: existing ? project.index : null,
-      width: valid ? Number(width) : view.setup.width, height: valid ? Number(height) : view.setup.height })}>
+  const disabled = busy || (existing ? !project : !valid || automationError || (setup.template && !view.template));
+  return <form className="pcb-wizard" tabIndex={-1}
+    onKeyDown={event =>
+    {
+      if (!active) { return; }
+      if (event.key === "Escape" && !event.repeat) { event.preventDefault(); close(); }
+      if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && ["n", "o", "s", "p"].includes(event.key.toLowerCase()))) { event.preventDefault(); }
+    }}
+    onSubmit={event =>
+    {
+      event.preventDefault();
+      if (disabled) { return; }
+      void send({ kind: "start", ...setup, project: existing ? project.index : null,
+        width: valid ? Number(width) : view.setup.width, height: valid ? Number(height) : view.setup.height });
+    }}>
+    <fieldset className="dialog-fields" disabled={busy}>
     <section>
       <h3>{view.name}</h3>
       <div className="pcb-row">
@@ -178,5 +187,11 @@ export function Wizard({ view, busy, error, close, send }: DesignProps)
       </div>}
     </section>}
     {view.message && <small role="status">{view.message}</small>}
-  </Dialog>;
+    </fieldset>
+    {error && <p className="dialog-error" role="alert">{error}</p>}
+    <footer>
+      <button type="button" disabled={busy} onClick={close}>Cancel</button>
+      <button type="submit" className="primary" disabled={disabled}>{busy ? "Running…" : "OK"}</button>
+    </footer>
+  </form>;
 }

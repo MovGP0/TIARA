@@ -7,7 +7,15 @@ import { geometry, move, reconcile, resize, type Layout, type Target } from "./l
 import { TabStrip, type Tab, type Popup, type Preview } from "./TabStrip";
 import "./dock.css";
 
+export interface EditorPanel extends Tab {
+  id: "pcb" | "gerber";
+  onClose: () => void;
+  render: (state: { visible: boolean; active: boolean }) => ReactNode;
+}
+
 interface Props {
+  panels: EditorPanel[];
+  activePanel?: EditorPanel["id"];
   sheet: Snapshot; busy: boolean; pythonActive: boolean;
   onActivate: (id?: string) => Promise<boolean>;
   onRefresh: (snapshot?: Snapshot) => void; onError: (message: string) => void;
@@ -20,7 +28,7 @@ interface Props {
 
 const initial: Layout = { id: "root", tabs: [], selected: "" };
 
-export function DockSpace({ sheet, busy, onActivate, python, pythonActive, onRefresh, onError, cameras, children, trail }: Props) {
+export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python, pythonActive, onRefresh, onError, cameras, children, trail }: Props) {
   const space = useRef<HTMLDivElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const serial = useRef(0);
@@ -33,9 +41,11 @@ export function DockSpace({ sheet, busy, onActivate, python, pythonActive, onRef
   const [script, setScript] = useState({ name: "noname.py", dirty: false });
   const [closeRequest, closePython] = useState(0);
   const circuit = sheet.documentId ?? "preview";
-  const active = pythonActive && python ? "python" : circuit;
+  const active = activePanel ?? (pythonActive && python ? "python" : circuit);
   const tabs: Tab[] = sheet.documents?.length ? [...sheet.documents] : [{ id: circuit, name: sheet.name, modified: sheet.modified }];
   if (python) { tabs.push({ id: "python", name: script.name, modified: script.dirty }); }
+  tabs.push(...panels);
+  const panelIds = new Set<string>(panels.map(panel => panel.id));
   const byId = new Map(tabs.map(tab => [tab.id, tab]));
   const docked = tabs.filter(t => !floating.includes(t.id)).map(t => t.id);
   const layout = reconcile(saved, docked, active);
@@ -44,6 +54,18 @@ export function DockSpace({ sheet, busy, onActivate, python, pythonActive, onRef
   const py = panes.find(p => p.group.selected === "python");
   const source = panes.find(p => p.group.tabs.includes(menu?.id ?? ""));
   const disabled = busy || opening;
+  useEffect(() => {
+    const panel = panels.find(p => p.id === active);
+    if (!panel) { return; }
+    function close(e: KeyboardEvent) {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "w") { return; }
+      e.preventDefault();
+      e.stopPropagation();
+      if (!e.repeat && !disabled && !panel?.busy && !document.querySelector("dialog[open]")) { panel?.onClose(); }
+    }
+    window.addEventListener("keydown", close, true);
+    return () => window.removeEventListener("keydown", close, true);
+  }, [panels, active, disabled]);
   useLayoutEffect(() => {
     if (layout !== saved && docked.length) { setLayout(layout); }
   }, [layout, saved, docked.length]);
@@ -72,12 +94,13 @@ export function DockSpace({ sheet, busy, onActivate, python, pythonActive, onRef
   }, [floating, active, sheet.documents, !!python]);
 
   async function detach(id: string) {
-    if (!desktop || disabled || floating.includes(id)) { return; }
+    // PCB and Gerber have native sessions in the main window only.
+    if (!desktop || disabled || floating.includes(id) || panelIds.has(id)) { return; }
     setOpening(true);
     try {
       // The main toolbar always addresses a local circuit. Never move a document by saving and reopening it.
       if (id === circuit || id === active) {
-        const next = docked.find(key => key !== id && key !== "python");
+        const next = docked.find(key => key !== id && key !== "python" && !panelIds.has(key));
         if (!await onActivate(next)) { return; }
       }
       setFloating(all => [...all, id]);
@@ -132,13 +155,22 @@ export function DockSpace({ sheet, busy, onActivate, python, pythonActive, onRef
           if (outside) { void detach(id); }
           else if (target) { place(id, target); }
         }}>{group.selected === active && trail}</TabStrip>
-      {group.selected && group.selected !== active && group.selected !== "python" &&
+      {group.selected && group.selected !== active && group.selected !== "python" && !panelIds.has(group.selected) &&
         <CircuitPane id={group.selected} onActivate={() => void onActivate(group.selected)}
           onChanged={onRefresh} initialCamera={cameras.get(group.selected)} onCameraChange={c => cameras.set(group.selected, c)} />}
     </div>)}
-    <div className="dock-content" data-dock-group={current?.group.id} hidden={!current || active === "python"} style={body(current)}>
+    <div className="dock-content" data-dock-group={current?.group.id} hidden={!current || active !== circuit} style={body(current)}>
       {children}
     </div>
+    {panels.map(panel => {
+      const pane = panes.find(p => p.group.selected === panel.id);
+      const focused = active === panel.id;
+      function activate() { if (pane && !focused && !disabled) { void onActivate(panel.id); } }
+      return <div key={panel.id} id={panel.id + "-editor"} className="dock-content" data-dock-group={pane?.group.id}
+        style={body(pane)} hidden={!pane} onPointerDownCapture={activate} onFocusCapture={activate}>
+        {panel.render({ active: focused, visible: !!pane })}
+      </div>;
+    })}
     {python && <div className="dock-content" data-dock-group={py?.group.id} hidden={!py} style={body(py)}
       onFocusCapture={() => { if (py && !pythonActive) { void onActivate("python"); } }}>
       {python({ active: !!py, focused: pythonActive, detached: floating.includes("python"), closeRequest,
@@ -180,7 +212,8 @@ export function DockSpace({ sheet, busy, onActivate, python, pythonActive, onRef
       {option("Split down", () => place(menu.id, { group: source.group.id, zone: "bottom" }), source.group.tabs.length < 2)}
       {next && next !== source && option("Move to next group", () => place(menu.id, { group: next.group.id, zone: "center" }))}
       {panes.length > 1 && option("Unsplit all", () => setLayout({ id: "root", tabs: order, selected: active }))}
-      {desktop && option("Move to new window", () => void detach(menu.id))}
+      {desktop && !panelIds.has(menu.id) && option("Move to new window", () => void detach(menu.id))}
+      {panelIds.has(menu.id) && option("Close tab", () => byId.get(menu.id)?.onClose?.(), byId.get(menu.id)?.busy)}
       {floating.map(id => <div key={id}>{option("Bring back " + (byId.get(id)?.name ?? id), () => redock(id))}</div>)}
     </div>}
   </div>;

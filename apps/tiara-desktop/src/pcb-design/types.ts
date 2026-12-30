@@ -125,6 +125,7 @@ export type Action = { kind: "open"; owner: string } | (Request & Pick<PcbView, 
 export type Send = (request: Request) => Promise<PcbView | undefined>;
 export interface DesignProps
 {
+  active: boolean;
   view: PcbView;
   send: Send;
   busy: boolean;

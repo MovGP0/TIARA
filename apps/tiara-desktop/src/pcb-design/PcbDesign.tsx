@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { onPcbExit, pcbDesign } from "../bridge";
 import { Dialog } from "../shared/Dialog";
 import { Board } from "./Board";
@@ -6,13 +6,40 @@ import { Wizard } from "./Wizard";
 import type { PcbView, Request } from "./types";
 import "./pcb-design.css";
 
-export function PcbDesign({ initial, onClose }: { initial: PcbView; onClose: () => void })
+interface Props
+{
+  initial: PcbView;
+  active: boolean;
+  visible: boolean;
+  closeRequest: number;
+  onModified: (modified: boolean) => void;
+  onBusy: (busy: boolean) => void;
+  onActivate: () => void;
+  onClose: () => void;
+}
+
+export function PcbDesign({ initial, active, visible, closeRequest, onModified, onBusy, onActivate, onClose }: Props)
 {
   const [view, setView] = useState(initial);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const pending = useRef(false);
+  const pane = useRef<HTMLElement>(null);
+  const focused = active && visible;
+  useLayoutEffect(() => onModified(view.dirty), [view.dirty, onModified]);
+  useLayoutEffect(() => onBusy(busy), [busy, onBusy]);
+
+  // Focus the active tab on entry. A slow command completing in a background
+  // pane must leave the user in the editor they switched to.
+  useLayoutEffect(() =>
+  {
+    if (!focused || document.querySelector("dialog[open]")) { return; }
+    const root = pane.current;
+    if (!root || root.contains(document.activeElement)) { return; }
+    const first = root.querySelector<HTMLElement>('[data-command="select"]:enabled, input[type=radio]:checked:enabled');
+    (first ?? root).focus({ preventScroll: true });
+  }, [focused, !!view.layout, !!view.forward]);
 
   async function send(request: Request, current = view)
   {
@@ -33,7 +60,8 @@ export function PcbDesign({ initial, onClose }: { initial: PcbView; onClose: () 
 
   function close()
   {
-    if (pending.current) { return; }
+    if (pending.current || confirm) { return; }
+    if (!focused && (view.dirty || view.proposal)) { onActivate(); }
     if (view.proposal)
     {
       // Saving is unavailable until the preview has been resolved.
@@ -56,6 +84,13 @@ export function PcbDesign({ initial, onClose }: { initial: PcbView; onClose: () 
 
   const latestClose = useRef(close);
   latestClose.current = close;
+  const consumed = useRef(closeRequest);
+  useEffect(() =>
+  {
+    if (consumed.current === closeRequest) { return; }
+    consumed.current = closeRequest;
+    latestClose.current();
+  }, [closeRequest]);
   useEffect(() =>
   {
     const unsubscribe = onPcbExit(() => latestClose.current()).catch(why => setError(String(why)));
@@ -69,9 +104,12 @@ export function PcbDesign({ initial, onClose }: { initial: PcbView; onClose: () 
     return () => window.removeEventListener("beforeunload", warn);
   }, [view.dirty]);
 
-  const props = { view, busy, error: confirm ? "" : error, close, send };
+  const props = { view, busy, error: confirm ? "" : error, close, send, active: focused };
   return <>
-    {view.layout ? <Board {...props} layout={view.layout} /> : <Wizard {...props} />}
+    <section ref={pane} role="region" aria-label="PCB Design" className="pcb-design-pane" hidden={!visible}
+      aria-busy={busy} tabIndex={-1} onKeyDown={event => event.stopPropagation()}>
+      {view.layout ? <Board {...props} layout={view.layout} /> : <Wizard {...props} />}
+    </section>
     {confirm && <Dialog title="Save PCB changes?" error={error} busy={busy} showHelp={false}
       helpAvailable={false} onSubmit={() => void saveAndClose()} submitLabel="Save" initialFocus="button.primary"
       onCancel={() => setConfirm(false)} onKeyDown={preventPrint}

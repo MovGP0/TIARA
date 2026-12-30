@@ -1,5 +1,5 @@
-import { useLayoutEffect, useState } from "react";
-import { useModal, trapFocus } from "../shared/modal";
+import { useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Canvas, type Tool } from "./Canvas";
 import { BoardPrint } from "./BoardPrint";
 import { BoardViewer } from "./BoardViewer";
@@ -27,19 +27,10 @@ function Size({ layout, resize }: { layout: Layout; resize: (width: number, heig
   </form>;
 }
 
-export function Board({ view, layout, send, close, busy, error }: DesignProps & { layout: Layout })
+export function Board({ view, layout, send, close, busy, error, active }: DesignProps & { layout: Layout })
 {
-  const ref = useModal('[data-command="select"]');
+  const ref = useRef<HTMLDivElement>(null);
   const [placing, setPlacing] = useState<TextDraft>();
-  // Undo can disable its own button. Keep keyboard focus in this workspace
-  // when the browser drops it to the document body after a command.
-  useLayoutEffect(() =>
-  {
-    if (!busy && (document.activeElement === document.body || document.activeElement?.matches(":disabled")))
-    {
-      ref.current?.focus();
-    }
-  }, [busy, view, ref, placing]);
   const [tool, setTool] = useState<Tool>("select");
   const [reference, setReference] = useState(layout.parts.find(part => !part.at)?.reference ?? layout.parts[0]?.reference);
   const [net, setNet] = useState("");
@@ -72,6 +63,15 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
   const nets = [...new Set(layout.parts.flatMap(part => part.pads.flatMap(pad => pad.net ? [pad.net] : [])))].sort();
   const routing = draft.length > 0;
   const modal = !!(editing || editingTrack || plan || editingText || printing || viewing || annotating);
+  // Undo and route previews can disable their own launcher. Restore keyboard
+  // ownership only in this active pane after the child dialog has closed.
+  useLayoutEffect(() =>
+  {
+    if (active && !busy && !modal && (document.activeElement === document.body || document.activeElement?.matches(":disabled")))
+    {
+      ref.current?.focus({ preventScroll: true });
+    }
+  }, [active, busy, modal, view, placing]);
   const unavailable = topolaStatus(layout, copper, !!view.topolaAvailable, routing);
   const instruction = tool === "select" ? "Drag parts to move. Select a pad to highlight its net. Drag the board to pan."
     : tool === "text" ? "Click to place the text on the board. Esc cancels."
@@ -125,7 +125,9 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
   function finishReview()
   {
     setReview(undefined);
-    requestAnimationFrame(() => ref.current?.querySelector<HTMLButtonElement>('[data-command="drc"]')?.focus());
+    requestAnimationFrame(() => {
+      if (ref.current?.dataset.active === "true") { ref.current.querySelector<HTMLButtonElement>('[data-command="drc"]')?.focus(); }
+    });
   }
   async function propose(side: Layer, names: string[])
   {
@@ -214,11 +216,9 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
     if (tool !== "select") { mode("select"); }
     else { close(); }
   }
-  function keyboard(event: React.KeyboardEvent<HTMLDialogElement>)
+  function keyboard(event: React.KeyboardEvent<HTMLDivElement>)
   {
-    event.stopPropagation();
-    if (modal) { return; }
-    trapFocus(event, ref.current!);
+    if (!active || modal) { return; }
     if (event.key === "Escape") { event.preventDefault(); if (!event.repeat) { escape(); } return; }
     if (event.key === "F7" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey)
     {
@@ -258,12 +258,8 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
     if (key === "y" || key === "z") { history(key === "y" || event.shiftKey ? "redo" : "undo"); }
   }
 
-  return <><dialog ref={ref} className="workbench-dialog pcb-board" tabIndex={-1} aria-label="PCB Design" aria-busy={busy}
-    onKeyDown={keyboard} onCancel={event => { event.preventDefault(); escape(); }}>
-    <header>
-      <h2>PCB Design <span>{view.name}{view.dirty ? " • Unsaved" : ""}</span></h2>
-      <button aria-label="Close PCB Design" onClick={close} disabled={busy}>×</button>
-    </header>
+  return <><div ref={ref} className="pcb-board" tabIndex={-1} data-active={active} onKeyDown={keyboard}>
+    <h2>{view.name}{view.dirty && <span>Unsaved</span>}</h2>
     <fieldset className="pcb-controls" disabled={busy}>
       <fieldset className="pcb-toolbar" disabled={!!proposal || !!placing || !!review}>
         <button data-command="select" aria-pressed={tool === "select"} onClick={() => mode("select")}>Select</button>
@@ -381,8 +377,10 @@ export function Board({ view, layout, send, close, busy, error }: DesignProps & 
     <footer><span role="status">{proposal ? "Review the proposed routes. Esc discards them."
       : review ? "Inspecting design rules · Esc returns to editing." : hint || instruction}</span>
       <span>{busy ? "Working…" : view.message}</span></footer>
-  </dialog>
-  {printing && <BoardPrint layout={layout} name={view.name} onClose={() => setPrinting(false)} />}
+  </div>
+  {/* The print stylesheet isolates a direct child of the workbench from the dock. */}
+  {printing && createPortal(<BoardPrint layout={layout} name={view.name} onClose={() => setPrinting(false)} />,
+    ref.current?.closest(".workbench") ?? document.body)}
   {viewing && <BoardViewer layout={layout} name={view.name} onClose={() => setViewing(false)} />}
   {annotating && <BackAnnotation layout={layout} name={view.name} busy={busy} error={error} send={send} onClose={() => setAnnotating(false)} />}
   {editingText && <LegendDialog layout={layout} draft={editingText} busy={busy} error={error}

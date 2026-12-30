@@ -4,7 +4,10 @@ import { Icon } from "../Icon";
 import { desktop } from "./ipc";
 import { zoneAt, type Target } from "./layout";
 
-export interface Tab { id: string; name: string; modified: boolean }
+export interface Tab {
+  id: string; name: string; modified: boolean;
+  icon?: ReactNode; onClose?: () => void; busy?: boolean;
+}
 export interface Preview { id: string; x: number; y: number; target?: Target; outside: boolean }
 export interface Popup { id: string; x: number; y: number }
 
@@ -70,10 +73,10 @@ export function TabStrip({ tabs, selected, primary, disabled, onSelect, closePyt
       onWheel={e => { if (!e.deltaX) { e.currentTarget.scrollLeft += e.deltaY; } }}
       onPointerMove={e => drag(e, false)} onPointerUp={e => drag(e, true)}
       onLostPointerCapture={() => { if (started.current) { started.current = null; preview(); } }}>
-      {tabs.map(({ id, name, modified }) => <div key={id} className="dock-tab" data-dock-tab={id}>
+      {tabs.map(({ id, name, modified, icon, onClose, busy }) => <div key={id} className="dock-tab" data-dock-tab={id}>
         <button type="button" className={"editor-tab" + (selected === id ? " active" : "") + (id === "python" ? " py-tab" : "")}
           role="tab" title={name} aria-selected={selected === id} aria-haspopup="menu" disabled={disabled}
-          aria-controls={id === "python" ? "python-editor" : undefined}
+          aria-controls={id === "python" ? "python-editor" : onClose ? id + "-editor" : undefined}
           onClick={event => {
             if (event.detail === 0 || !ignoreClick.current) { onSelect(id); }
             ignoreClick.current = false;
@@ -99,11 +102,13 @@ export function TabStrip({ tabs, selected, primary, disabled, onSelect, closePyt
             event.preventDefault(); event.stopPropagation();
             strip.current?.querySelectorAll<HTMLButtonElement>(".editor-tab")[(next + tabs.length) % tabs.length]?.focus();
           }}>
-          {id === "python" ? <b aria-hidden="true">&lt;/&gt;</b> : <Icon name="circuit" />}
+          {icon ?? (id === "python" ? <b aria-hidden="true">&lt;/&gt;</b> : <Icon name="circuit" />)}
           <span>{name}</span>{modified && <span className="dirty-dot" aria-label="Unsaved changes" />}
         </button>
         {id === "python" && <button className="py-close" type="button" aria-label="Close Python Shell"
           title="Close Python Shell (Ctrl+W)" onClick={closePython}>×</button>}
+        {onClose && <button className="dock-close" type="button" aria-label={"Close " + name}
+          title={"Close " + name + " (Ctrl+W)"} disabled={disabled || busy} onClick={onClose}>×</button>}
       </div>)}
       {children}
     </div>

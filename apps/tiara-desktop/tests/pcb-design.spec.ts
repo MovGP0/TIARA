@@ -18,6 +18,66 @@ async function menu(page: Page)
   return page.locator('[data-command-id="mnPCBWizard"]');
 }
 
+test("PCB setup and an unfinished trace stay mounted across tab changes and a narrow split", async ({ page }) =>
+{
+  await page.setViewportSize({ width: 1100, height: 800 });
+  const board = await setup(page);
+  const schematic = page.locator('[data-dock-tab="sensor"]').getByRole("tab");
+  const pcb = page.getByRole("tab", { name: /PCB Design/ });
+  const button = (name: string) => board.getByRole("button", { name, exact: true });
+  await page.keyboard.press("Control+Shift+p");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await board.getByLabel("Board width").fill("84");
+  await schematic.click();
+  await expect(board).toBeHidden();
+  await pcb.click();
+  await expect(board.getByLabel("Board width")).toHaveValue("84");
+  await board.getByLabel("Modify existing project").check();
+  await button("OK").click();
+  await button("Zoom in").click();
+  const camera = await board.locator(".pcb-svg").getAttribute("viewBox");
+  await button("Route").click();
+  await board.locator('[data-package="J1"] [data-pad="1"]').click();
+  await expect(button("Cancel route")).toBeVisible();
+  await schematic.click();
+  await expect(board).toBeHidden();
+  await pcb.click();
+  await expect(button("Cancel route")).toBeVisible();
+  await expect(board.locator(".pcb-svg")).toHaveAttribute("viewBox", camera!);
+  await pcb.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Split right" }).click();
+  await expect(page.getByRole("separator", { name: "Resize editor groups" })).toBeVisible();
+  await expect(board.locator(".pcb-svg")).toBeInViewport();
+  await expect(button("Cancel route")).toBeVisible();
+  expect(await board.evaluate(pane => pane.scrollWidth <= pane.clientWidth)).toBe(true);
+  await board.locator('[data-package="R1"] [data-pad="1"]').click();
+  await expect(pcb.getByLabel("Unsaved changes")).toBeVisible();
+  await page.keyboard.press("Control+w");
+  const save = page.getByRole("dialog", { name: "Save PCB changes?" });
+  await save.getByRole("button", { name: "Discard" }).click();
+  await expect(pcb).toHaveCount(0);
+  await expect(schematic).toBeVisible();
+  expect((await calls(page)).map(action => action.kind)).toEqual(["open", "start", "edit", "close"]);
+});
+
+test("closing a hidden dirty board activates it before asking to save", async ({ page }) =>
+{
+  const { board, button } = await openBoard(page, "tracks");
+  await button("Clear tracks").click();
+  const pcb = page.getByRole("tab", { name: /PCB Design/ });
+  await expect(pcb.getByLabel("Unsaved changes")).toBeVisible();
+  await page.locator('[data-dock-tab="sensor"]').getByRole("tab").click();
+  await expect(board).toBeHidden();
+  await page.getByRole("button", { name: "Close PCB Design" }).click();
+  const save = page.getByRole("dialog", { name: "Save PCB changes?" });
+  await expect(save).toBeVisible();
+  await expect(pcb).toHaveAttribute("aria-selected", "true");
+  await save.getByRole("button", { name: "Cancel" }).click();
+  await expect(board).toBeVisible();
+  await expect(button("Undo")).toBeEnabled();
+  expect((await calls(page)).map(action => action.kind)).toEqual(["open", "start", "edit"]);
+});
+
 test("PCB Design shows catalog precedence and selects exact FPL records without losing the setup", async ({ page }) =>
 {
   const dialog = await setup(page,"catalog");
@@ -144,7 +204,7 @@ test("PCB Design validates a new board, routes actual pads and closes with the l
   }
   await button("Export KiCad…").click();
   await expect(dialog.getByText("Exported Sensor.kicad_pcb")).toBeVisible();
-  await button("Close PCB Design").click();
+  await page.getByRole("button", { name: "Close PCB Design" }).click();
   const confirm = page.getByRole("dialog", { name: "Save PCB changes?" });
   await confirm.getByRole("button", { name: "Save", exact: true }).click();
   await expect(confirm).toBeVisible();
@@ -529,7 +589,7 @@ test("closing a dirty board discards a pending Topola preview before the save pr
   await topola.click();
   await page.getByRole("button", { name: "Preview routes" }).click();
   await expect(preview).toBeVisible();
-  await button("Close PCB Design").click();
+  await page.getByRole("button", { name: "Close PCB Design" }).click();
   const prompt = page.getByRole("dialog", { name: "Save PCB changes?" });
   await prompt.getByRole("button", { name: "Cancel" }).click();
   await expect(preview).toHaveCount(0);

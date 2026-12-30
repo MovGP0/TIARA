@@ -27,7 +27,7 @@ function fixture(): Layout
 }
 
 type Scenario = "ready" | "macro" | "empty" | "stale" | "catalog" | "many" | "rules" | "tracks"
-  | "topola" | "topola-error" | "topola-back" | "topola-limit" | "artwork" | "annotation";
+  | "topola" | "topola-error" | "topola-back" | "topola-limit" | "artwork" | "annotation" | "tabs";
 
 export async function setup(page: Page, scenario: Scenario = "ready")
 {
@@ -109,10 +109,16 @@ export async function setup(page: Page, scenario: Scenario = "ready")
           rotation: "None", mirrored: false, hidden: false, locked: false,
           pins: [{ name: "1", offset: { x: -3, y: 0 } }, { name: "2", offset: { x: 3, y: 0 } }] })) };
     const calls: Action[] = [];
+    if (scenario === "tabs") {
+      document.documents = [
+        { id: "sensor", name: document.name, modified: true },
+        { id: "other", name: "Other.tsm", modified: false },
+      ];
+    }
     let cancelled = false;
     const past: Layout[] = [], future: Layout[] = [];
     Object.assign(window, { isTauri: true, pcbCalls: calls, __TAURI_INTERNALS__: {
-      invoke: async (command: string, args: { action: Action }) =>
+      invoke: async (command: string, args: { action: Action; id?: string }) =>
       {
         if (command === "analysis_status") { return analysis; }
         if (command === "interactive_status")
@@ -121,9 +127,36 @@ export async function setup(page: Page, scenario: Scenario = "ready")
         }
         if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
         if (command === "symbol_libraries") { return []; }
-        if (command === "snapshot") { return structuredClone(document); }
+        if (command === "activate_document") {
+          const tab = document.documents?.find(d => d.id === args.id);
+          if (!tab) { throw new Error("Unknown schematic"); }
+          Object.assign(document, { ...tab, documentId: tab.id, interactiveOwner: tab.id + ":[]" });
+          return structuredClone(document);
+        }
+        if (command === "snapshot" || command === "dock_snapshot") { return structuredClone(document); }
+        if (command === "open_gerber_layers") {
+          const point = ([x, y]: Point) => ({ x, y: layout.height - y });
+          const bounds = { min: { x: 0, y: 0 }, max: { x: layout.width, y: layout.height } };
+          const pads = layout.parts.flatMap(p => p.pads.map(pad => ({
+            kind: "flash", polarity: "dark", aperture: { kind: "circle", diameter: 2 },
+            position: point(p.rotation === 90
+              ? [p.at![0] - pad.at[1], p.at![1] + pad.at[0]]
+              : [p.at![0] + pad.at[0], p.at![1] + pad.at[1]]),
+          })));
+          const tracks = routes.flatMap(r => r.points.slice(1).map((end, i) => ({
+            kind: "stroke", polarity: "dark", start: point(r.points[i]), end: point(end), width: r.width,
+          })));
+          const edges = [[0, 0], [layout.width, 0], [layout.width, layout.height], [0, layout.height], [0, 0]] as Point[];
+          return { session: "sensor-fab", layers: [
+            { name: "Sensor-F_Cu.gbr", geometry: { bounds, primitives: [...tracks, ...pads] } },
+            { name: "Sensor-Edge_Cuts.gbr", geometry: { bounds, primitives: edges.slice(1).map((end, i) => ({
+              kind: "stroke", polarity: "dark", start: point(edges[i]), end: point(end), width: 0.15,
+            })) } },
+          ] };
+        }
         if (command === "edit" || command === "save_document") { throw new Error("Schematic changed"); }
         if (command !== "pcb_design") { return null; }
+        if (document.documentId !== "sensor") { throw new Error("Wrong PCB owner"); }
         const action = args.action;
         calls.push(action);
         if (action.kind === "open")
@@ -279,7 +312,7 @@ export async function setup(page: Page, scenario: Scenario = "ready")
   }, { empty: emptySnapshot, scenario, state: view, analysis: emptyAnalysis, layout, routes });
   await page.goto("/");
   await expect(page.getByLabel("Unsaved changes")).toBeVisible();
-  return page.getByRole("dialog", { name: "PCB Design" });
+  return page.getByRole("region", { name: "PCB Design" });
 }
 
 export function calls(page: Page)

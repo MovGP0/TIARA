@@ -4,6 +4,16 @@
 .dock-strip { display: flex; height: 41px; flex: none; border-bottom: 1px solid var(--line); }
 .dock-strip .editor-tabs { flex: 1; min-width: 0; height: 100%; padding: 0 4px; border-bottom: 0; scrollbar-width: none; }
 .dock-tab { display: flex; height: 100%; flex: none; }
+.dock-close { flex: none; align-self: center; padding: 1px 5px; margin-right: 4px; color: var(--muted); font-size: 17px; border-radius: 4px; }
+.dock-close:hover { color: var(--text); background: var(--raised); }
+.workbench[data-board] > .status-bar,
+.workbench[data-board] .work-area > :not(.panel-grid),
+.workbench[data-board] .panel-grid > :not(.editor) { display: none; }
+.workbench[data-board] .panel-grid { display: flex; padding: 0 8px 6px; }
+.workbench[data-board] .editor { flex: 1; }
+.board-nav { display: flex; gap: 6px; font-size: 12px; }
+.board-nav button { padding: 5px 9px; border-radius: 4px; }
+.board-nav button:hover { background: var(--raised); }
 .dock-strip .editor-tab { touch-action: none; user-select: none; }
 .dock-options { font-size: 19px; flex: none; width: 30px; color: var(--muted); }
 .dock-space[data-split] .tab-trail { display: none; }

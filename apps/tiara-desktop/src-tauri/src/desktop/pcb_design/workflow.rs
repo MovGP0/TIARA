@@ -137,9 +137,7 @@ impl Session {
             Action::Redo => self.design()?.redo()?,
             Action::SaveTemplate => return self.save_template(selected()?, state).map(Some),
             Action::Save | Action::SaveAs | Action::Export => {
-                return self
-                    .save(path, matches!(action, Action::Export), state)
-                    .map(Some);
+                return self.save(path, &action, state).map(Some);
             }
             Action::Open { .. }
             | Action::Close
@@ -295,9 +293,10 @@ impl Session {
     fn save(
         &mut self,
         path: Option<PathBuf>,
-        export: bool,
+        action: &Action,
         state: &EditorState<'_>,
     ) -> Result<String, String> {
+        let export = matches!(action, Action::Export);
         let design = self.design.as_mut().ok_or("Open a PCB project first.")?;
         let file = path
             .or_else(|| design.saved.as_ref().map(|s| s.path.clone()))
@@ -326,8 +325,13 @@ impl Session {
             );
         }
         with_workspace(state, |ws| {
-            self.source.check_owner(ws)?;
             ws.protect_output_path(&file)?;
+            if let Err(why) = self.source.check_owner(ws) {
+                if matches!(action, Action::SaveAs) {
+                    return Source::write_new(&file, &bytes);
+                }
+                return Err(why);
+            }
             self.source
                 .write(&file, &bytes, design.saved.is_none() && !export)
         })?;

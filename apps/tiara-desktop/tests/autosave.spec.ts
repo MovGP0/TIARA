@@ -211,7 +211,7 @@ test("board recovery opens the PCB editor", async ({ page }) =>
   await dialog.getByRole("radio", { name: /PCB board/ }).check();
   await dialog.getByRole("button", { name: "Open copy" }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByRole("dialog", { name: "PCB Design" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "PCB Design" })).toBeVisible();
   expect(await calls(page)).toEqual([{ id: "pcb", owner: "sheet-1" }]);
 });
 

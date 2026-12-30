@@ -9,6 +9,8 @@ use std::sync::{
 
 mod order;
 use order::Candidates;
+mod local;
+pub use local::{Layout, LocalSolverStats};
 
 // Limit storage during both stamping and elimination. This counts the upper
 // triangle as well as the active submatrix, excluding the right-hand side.
@@ -66,6 +68,7 @@ pub(super) struct Sparse {
     rhs: Vec<C>,
     entries: usize,
     transposed: bool,
+    pub(super) local: Option<Arc<Layout>>,
 }
 
 impl Sparse {
@@ -75,6 +78,7 @@ impl Sparse {
             rhs: vec![C::ZERO; size],
             entries: 0,
             transposed: false,
+            local: None,
         }
     }
 
@@ -127,18 +131,22 @@ impl Sparse {
     }
 
     pub(super) fn solve(
-        self,
+        mut self,
         names: &[&str],
         pivoting: Pivoting,
         mode: Option<&MatrixExecution>,
     ) -> Result<Vec<C>, Error> {
         self.check_size()?;
         let cache = mode.map(MatrixExecution::sparse_cache);
+        if let Some(layout) = self.local.take() {
+            return layout.solve(self, names, pivoting, cache);
+        }
         let saved = cache.and_then(|c| c.lookup(&self));
         let pattern = (cache.is_some() && saved.is_none()).then(|| self.pattern().collect());
         let index = usize::from(self.transposed);
-        let mut system = System::new(self)?;
-        let reused = system.eliminate(names, pivoting, saved.as_deref())?;
+        let mut system = System::new(self, &[])?;
+        let columns = 1..system.columns.len();
+        let reused = system.eliminate(names, pivoting, saved.as_deref(), columns, &mut None)?;
         let result = system.substitute()?;
         if let Some(cache) = cache {
             cache.solves.fetch_add(1, Ordering::Relaxed);
@@ -169,15 +177,16 @@ struct Pivot {
     rhs: C,
 }
 
-struct System {
+struct System<'a> {
     matrix: Sparse,
+    owners: &'a [usize],
     columns: Vec<BTreeSet<usize>>,
     upper: Vec<Pivot>,
     fill: usize,
 }
 
-impl System {
-    fn new(matrix: Sparse) -> Result<Self, Error> {
+impl<'a> System<'a> {
+    fn new(matrix: Sparse, owners: &'a [usize]) -> Result<Self, Error> {
         let mut columns = vec![BTreeSet::new(); matrix.rows.len()];
         for (i, row) in matrix.rows.iter().enumerate() {
             for (&j, value) in row {
@@ -189,6 +198,7 @@ impl System {
         }
         Ok(Self {
             matrix,
+            owners,
             columns,
             upper: Vec::new(),
             fill: 0,
@@ -204,7 +214,11 @@ impl System {
             name,
             diagonal
                 .into_iter()
-                .chain(indices.iter().copied().filter(|&i| i != column)),
+                .chain(indices.iter().copied().filter(|&i| i != column))
+                // A local Schur complement may update the pin equations,
+                // but cannot borrow a pivot from them. Flat solves have
+                // no owner table and every row is eligible.
+                .filter(|&i| self.owners.is_empty() || self.owners[i] == self.owners[column]),
             |i| rows[i][&column].norm(),
             |i| {
                 rows[i].values().try_fold(0_f64, |largest, value| {
@@ -224,30 +238,38 @@ impl System {
         names: &[&str],
         policy: Pivoting,
         plan: Option<&Plan>,
+        columns: impl ExactSizeIterator<Item = usize>,
+        workspace: &mut Option<Candidates>,
     ) -> Result<bool, Error> {
-        let mut queue = None;
-        for step in 1..self.matrix.rows.len() {
+        let start = self.upper.len();
+        let end = start + columns.len();
+        if let Some(order) = plan {
             // Even a perfectly matching pattern can have a different pivot
             // after a change of frequency, conductance or Newton bias.
-            let (row, column) = if let Some(order) = plan
-                && queue.is_none()
-            {
-                let (row, col) = order.pivots[step - 1];
-                if self.select(col, names[col], policy) == Ok(row) {
-                    (row, col)
-                } else {
-                    queue
-                        .insert(Candidates::new(self))
-                        .next(self, names, policy)?
+            for &(row, col) in &order.pivots {
+                if self.select(col, names[col], policy) != Ok(row) {
+                    break;
                 }
-            } else {
-                queue
-                    .get_or_insert_with(|| Candidates::new(self))
-                    .next(self, names, policy)?
-            };
-            self.reduce(row, column, queue.as_mut())?;
+                self.reduce(row, col, None)?;
+            }
+            if self.upper.len() == end {
+                return Ok(true);
+            }
         }
-        Ok(queue.is_none() && plan.is_some())
+        // Only the active instance's columns can be selected. Reuse the
+        // empty queue between instances instead of allocating N slots per cell.
+        let queue = workspace.get_or_insert_with(|| Candidates::empty(self.columns.len()));
+        for j in columns {
+            queue.insert(self, j);
+        }
+        for pivot in &self.upper[start..] {
+            queue.remove(pivot.column);
+        }
+        while self.upper.len() < end {
+            let (row, column) = queue.next(self, names, policy)?;
+            self.reduce(row, column, Some(queue))?;
+        }
+        Ok(false)
     }
 
     fn reduce(
@@ -343,7 +365,7 @@ mod tests {
         }
         // Simulate the rest of the budget being occupied by unrelated rows.
         matrix.entries = MAX_ENTRIES;
-        let mut system = System::new(matrix.clone())?;
+        let mut system = System::new(matrix.clone(), &[])?;
         // Dropping (2,1) frees one slot but elimination needs two new slots.
         assert_eq!(
             system.reduce(1, 1, None),

@@ -173,12 +173,13 @@ fn compare_with_spicesharp() -> Result<(), Box<dyn std::error::Error>> {
         ladder_samples,
         nested_samples,
         grouped_samples,
+        local_samples,
     ] {
         for row in samples()? {
             check(row, None)?;
         }
     }
-    assert_eq!(checked, 2902);
+    assert_eq!(checked, 2926);
     assert_eq!(lines.next(), None);
     Ok(())
 }
@@ -372,6 +373,80 @@ fn grouped_samples() -> Result<Vec<[f64; 5]>, Error> {
 #[test]
 fn parallel_group_combines_tap_admittances_and_history_currents() -> Result<(), Error> {
     assert_eq!(grouped_samples()?.len(), 24);
+    Ok(())
+}
+
+fn local_samples() -> Result<Vec<[f64; 5]>, Error> {
+    const DT: f64 = 1. / 4096.;
+    let mut cell = Definition::new(["a", "b"]);
+    cell.add("sense", "a", "meter", Voltage(0.));
+    cell.add("feed", "meter", "tap", Resistor(670.));
+    cell.add("C", "tap", "0", Capacitor(1e-6));
+    cell.add("tail", "tap", "b", Resistor(1000.));
+    let mut board = Definition::new(["out", "in"]);
+    board.add("feed", "in", "link", Resistor(330.));
+    board.instance("B", &cell, ["link", "out"], []);
+    let mut root = Definition::new([]);
+    root.add("V", "rail", "0", Voltage(0.));
+    root.instance("A", &board, ["load", "rail"], []);
+    root.add("R", "load", "0", Resistor(2000.));
+    let flat = root.expand()?;
+    let circuit = flat.circuit_with_local_solvers(&[&["A"], &["A", "B"]])?;
+    let link = flat.node(&["A", "link"])?;
+    let tap = flat.node(&["A", "B", "tap"])?;
+    let sensor = flat.component(&["A", "B", "sense"])?;
+    assert_eq!(flat.node(&["A", "B", "a"])?, link);
+    assert_eq!(flat.node(&["A", "B", "b"])?, "load");
+
+    // Both feed resistors carry the sensor current. Only the current
+    // through the 3 kΩ tail and load reaches the external resistor.
+    let real_row = |axis, input: f64, expected: f64, p: &Point<'_, f64>| -> Result<_, Error> {
+        let parent = p.voltage(link)?;
+        let v = p.voltage(tap)?;
+        let i = p.current(sensor)?;
+        let load = p.voltage("load")?;
+        close(v, expected);
+        close(i, (input - expected) / 1000.);
+        close(parent, i.mul_add(-330., input));
+        close(load, 2. * expected / 3.);
+        close(p.current("V")?, -i);
+        Ok([axis, parent, v, i, load])
+    };
+    let mut rows = vec![];
+    for sample in circuit.dc("V", Sweep::linear(-2., 2., 1.)?)? {
+        let (input, p) = sample?;
+        rows.push(real_row(input, input, input * 0.75, &p)?);
+    }
+    for hz in [10., 100., 1000.] {
+        let p = circuit.ac(hz, &[("V", C::ONE)])?;
+        let v = p.voltage(tap)?;
+        let i = p.current(sensor)?;
+        let expected = C::ONE / C::new(1. + 1000. / 3000., std::f64::consts::TAU * hz * 0.001);
+        close((v - expected).norm(), 0.);
+        close((i - (C::ONE - expected) / 1000.).norm(), 0.);
+        rows.push([hz, v.re, v.im, i.re, i.im]);
+    }
+    let mut run = circuit.transient(spicesharp::Integration::BackwardEuler)?;
+    let mut previous = 0.;
+    let g = 1e-6 / DT;
+    for k in 1..=16 {
+        let t = f64::from(k) * DT;
+        let input = (std::f64::consts::TAU * 256. * t).sin();
+        let p = run.step(t, &[("V", input)])?;
+        let expected = g.mul_add(previous, input / 1000.) / (g + 1. / 1000. + 1. / 3000.);
+        rows.push(real_row(t, input, expected, &p)?);
+        close(
+            p.current(sensor)? - expected / 3000.,
+            g * (expected - previous),
+        );
+        previous = expected;
+    }
+    Ok(rows)
+}
+
+#[test]
+fn nested_local_solvers_recover_internal_voltages_and_sensor_current() -> Result<(), Error> {
+    assert_eq!(local_samples()?.len(), 24);
     Ok(())
 }
 

@@ -590,3 +590,54 @@ foreach (int scenario in new[] { 3, 4 })
     foreach (int _ in run.Run(Grouped(new VoltageSource("V1", "in", "0", new Sine(0, 1, 256))), Transient.ExportTransient))
         if (run.Time > 0) WriteGroup(run, run.Time);
 }
+
+// Each level has its own solver, with a different pin order. The inner
+// sensor measures both capacitor charging current and load current.
+{
+    static Circuit LocalNetwork(SpiceSharp.Entities.IEntity drive)
+    {
+        var cell = new SubcircuitDefinition(new Circuit(
+            new VoltageSource("sense", "a", "meter", 0.0),
+            new Resistor("feed", "meter", "tap", 670),
+            new Capacitor("C", "tap", "0", 1e-6),
+            new Resistor("tail", "tap", "b", 1000)), "a", "b");
+        var board = new SubcircuitDefinition(new Circuit(
+            new Resistor("feed", "in", "link", 330),
+            new Subcircuit("B", cell, "link", "out").SetParameter("localsolver", true)), "out", "in");
+        return new Circuit(drive,
+            new Subcircuit("A", board, "load", "rail").SetParameter("localsolver", true),
+            new Resistor("R", "load", "0", 2000));
+    }
+
+    string[] link = ["A", "link"], tap = ["A", "B", "tap"], sensor = ["A", "B", "sense"];
+    var network = LocalNetwork(new VoltageSource("V", "rail", "0", 0.0).SetParameter("acmag", 1.0));
+    var bias = new DC("local-dc", "V", -2.0, 2.0, 1.0);
+    var dcLink = new RealVoltageExport(bias, link);
+    var dcTap = new RealVoltageExport(bias, tap);
+    var dcSensor = new RealCurrentExport(bias, sensor);
+    foreach (int _ in bias.Run(network))
+        writer.WriteLine($"{bias.GetCurrentSweepValue()[0]:R} {dcLink.Value:R} {dcTap.Value:R} {dcSensor.Value:R} {bias.GetVoltage("load"):R}");
+
+    var response = new AC("local-ac", new[] { 10.0, 100.0, 1000.0 });
+    var acTap = new ComplexVoltageExport(response, tap);
+    var acSensor = new ComplexCurrentExport(response, sensor);
+    var child = new SpiceSharp.Simulations.Base.Reference("A", "B");
+    foreach (int _ in response.Run(network, AC.ExportSmallSignal))
+    {
+        // 3.2.3 updates A after each solve but leaves B one frequency behind.
+        // Back-substitute B from A's current pin voltages before exporting.
+        child.GetContainer(response).GetValue<IFrequencyUpdateBehavior>().Update();
+        var v = acTap.Value;
+        var i = acSensor.Value;
+        writer.WriteLine($"{response.Frequency:R} {v.Real:R} {v.Imaginary:R} {i.Real:R} {i.Imaginary:R}");
+    }
+
+    const double dt = 1.0 / 4096;
+    var run = new Transient("local-step", new FixedEuler { Step = dt, StopTime = 16 * dt });
+    var timeLink = new RealVoltageExport(run, link);
+    var timeTap = new RealVoltageExport(run, tap);
+    var timeSensor = new RealCurrentExport(run, sensor);
+    foreach (int _ in run.Run(LocalNetwork(new VoltageSource("V", "rail", "0", new Sine(0, 1, 256))), Transient.ExportTransient))
+        if (run.Time > 0)
+            writer.WriteLine($"{run.Time:R} {timeLink.Value:R} {timeTap.Value:R} {timeSensor.Value:R} {run.GetVoltage("load"):R}");
+}

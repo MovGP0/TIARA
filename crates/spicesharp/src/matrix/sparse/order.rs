@@ -11,22 +11,14 @@ pub(super) struct Candidates {
 }
 
 impl Candidates {
-    pub(super) fn new(system: &System) -> Self {
-        let size = system.columns.len();
-        let mut candidates = Self {
+    pub(super) fn empty(size: usize) -> Self {
+        Self {
             ranks: vec![None; size],
             ready: BTreeSet::new(),
-        };
-        for j in 1..size {
-            candidates.insert(system, j);
         }
-        for pivot in &system.upper {
-            candidates.remove(pivot.column);
-        }
-        candidates
     }
 
-    fn insert(&mut self, system: &System, j: usize) {
+    pub(super) fn insert(&mut self, system: &System<'_>, j: usize) {
         let degree = system.columns[j].len();
         let row = &system.matrix.rows[j];
         // For a diagonal, (row count - 1) * (column count - 1) bounds
@@ -43,7 +35,7 @@ impl Candidates {
         self.ready.insert(rank);
     }
 
-    fn remove(&mut self, j: usize) -> bool {
+    pub(super) fn remove(&mut self, j: usize) -> bool {
         if let Some(rank) = self.ranks[j].take() {
             self.ready.remove(&rank);
             true
@@ -52,7 +44,7 @@ impl Candidates {
         }
     }
 
-    pub(super) fn refresh(&mut self, system: &System, j: usize) {
+    pub(super) fn refresh(&mut self, system: &System<'_>, j: usize) {
         if self.remove(j) {
             self.insert(system, j);
         }
@@ -60,7 +52,7 @@ impl Candidates {
 
     pub(super) fn next(
         &mut self,
-        system: &System,
+        system: &System<'_>,
         names: &[&str],
         policy: Pivoting,
     ) -> Result<(usize, usize), Error> {

@@ -4,7 +4,7 @@ mod program;
 pub use program::MatrixExecution;
 mod sparse;
 use sparse::Sparse;
-pub use sparse::SparseStats;
+pub use sparse::{Layout, LocalSolverStats, SparseStats};
 
 pub const fn use_sparse(size: usize) -> bool {
     size > 128
@@ -26,12 +26,21 @@ pub struct Matrix {
 
 impl Matrix {
     pub fn new(size: usize) -> Result<Self, Error> {
+        Self::for_circuit(size, None)
+    }
+
+    pub fn for_circuit(
+        size: usize,
+        layout: Option<&std::sync::Arc<Layout>>,
+    ) -> Result<Self, Error> {
         if size > crate::MAX_SPARSE_UNKNOWNS + 1 {
             return Err(Error::TooLarge(size - 1));
         }
         Ok(Self {
-            storage: if use_sparse(size) {
-                Storage::Sparse(Sparse::new(size))
+            storage: if use_sparse(size) || layout.is_some() {
+                let mut matrix = Sparse::new(size);
+                matrix.local = layout.cloned();
+                Storage::Sparse(matrix)
             } else {
                 Storage::Dense(vec![vec![C::ZERO; size + 1]; size])
             },

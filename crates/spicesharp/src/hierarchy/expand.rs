@@ -222,6 +222,44 @@ impl<'a> Expanded<'a> {
             .ok_or_else(|| Error::Unknown(path.join("/")))
     }
 
+    /// Reduce selected instances to their pin equations, innermost first.
+    /// Use raw path segments as in [`Self::node`]. Unselected instances
+    /// share their enclosing solver. An empty list is equivalent to
+    /// [`Self::circuit`]. Voltages and currents remain available by name.
+    ///
+    /// # Errors
+    /// Rejects the root, duplicate or unknown paths and invalid circuits.
+    /// A solve returns [`Error::NoEquivalent`] if an instance needs an
+    /// external equation to determine its internal state.
+    pub fn circuit_with_local_solvers(&self, paths: &[&[&str]]) -> Result<Circuit<'_>, Error> {
+        let mut selected = BTreeSet::new();
+        for &path in paths {
+            if path.is_empty() {
+                return Err(Error::EmptyName);
+            }
+            let name = self.scope(path)?.path.as_str();
+            if !selected.insert(name) {
+                return Err(Error::Duplicate(name.into()));
+            }
+        }
+        let mut circuit = self.circuit()?;
+        if !selected.is_empty() {
+            // Descendants follow their parents in expansion order. Reversing
+            // this traversal keeps reduction independent of caller order.
+            let order = self
+                .scopes
+                .iter()
+                .rev()
+                .map(|s| s.path.as_str())
+                .filter(|s| selected.contains(s));
+            circuit.local = Some(Arc::new(crate::matrix::Layout::new(order, &circuit.labels)));
+            circuit
+                .matrix_execution
+                .get_or_insert_with(|| crate::MatrixExecution::new(false));
+        }
+        Ok(circuit)
+    }
+
     /// Bind one solver system for the entire hierarchy. Forward control
     /// references resolve only after all devices are present in their scopes.
     ///

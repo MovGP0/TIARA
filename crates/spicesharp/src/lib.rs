@@ -74,7 +74,7 @@ pub const MAX_SPARSE_UNKNOWNS: usize = 65_536;
 
 mod matrix;
 mod parallel;
-pub use matrix::{MatrixExecution, SparseStats};
+pub use matrix::{LocalSolverStats, MatrixExecution, SparseStats};
 mod sweep;
 mod switch;
 pub use switch::{Switch, SwitchControl, SwitchModel, SwitchStates};
@@ -139,6 +139,8 @@ pub enum Error {
     TooLarge(usize),
     /// Sparse coefficient storage or elimination fill reached its entry limit.
     SparseFill(usize),
+    /// Internal equations of this instance cannot be reduced to its pins.
+    NoEquivalent(String),
     Singular(String),
     /// A nonzero column failed an explicitly requested absolute pivot limit.
     Pivot(String),
@@ -174,6 +176,9 @@ impl fmt::Display for Error {
                 "Sparse matrix exceeds the limit of {n} coefficients including fill-in"
             ),
             Self::Pivot(detail) => write!(f, "PIVTOL rejected {detail}"),
+            Self::NoEquivalent(path) => {
+                write!(f, "No equivalent pin equations for subcircuit {path}")
+            }
             Self::Singular(s) => write!(f, "Singular circuit at {s}"),
             Self::NoConvergence(name) => {
                 write!(f, "Nonlinear iteration did not converge at {name}")
@@ -242,6 +247,7 @@ pub struct Circuit<'a> {
     tolerances: Tolerances,
     pivoting: Pivoting,
     matrix_execution: Option<MatrixExecution>,
+    local: Option<std::sync::Arc<matrix::Layout>>,
     groups: parallel::Groups<'a>,
     iteration_limit: u32,
     devices: Vec<Device<'a>>,
@@ -437,6 +443,7 @@ impl<'a> Circuit<'a> {
             tolerances: Tolerances::default(),
             pivoting: Pivoting::default(),
             matrix_execution: matrix::use_sparse(labels.len()).then(|| MatrixExecution::new(false)),
+            local: None,
             groups: parallel::Groups::default(),
             iteration_limit: 150,
             dispersion: Binding::new(&devices),

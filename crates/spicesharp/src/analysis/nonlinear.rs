@@ -259,7 +259,7 @@ impl<'a> Circuit<'a> {
         constraints: &Constraints<'_, '_>,
         stamps: &Stamps<'_>,
     ) -> Result<Vec<C>, Error> {
-        let mut matrix = constraints.matrix(stamps)?;
+        let mut matrix = constraints.matrix(stamps, self)?;
         self.load_devices(&mut matrix, |target, d| {
             if let Some(rule) = constraints.diffusion.get(d.name) {
                 rule.load(target, d.p, d.n, drive.extra_branches[d.name]);
@@ -548,8 +548,8 @@ impl<'s, 'a> Constraints<'s, 'a> {
         )
     }
 
-    fn matrix(&self, stamps: &Stamps<'_>) -> Result<Matrix, Error> {
-        let mut matrix = Matrix::new(self.labels.len())?;
+    fn matrix(&self, stamps: &Stamps<'_>, circuit: &Circuit<'_>) -> Result<Matrix, Error> {
+        let mut matrix = Matrix::for_circuit(self.labels.len(), circuit.local.as_ref())?;
         for h in &self.holds {
             if matches!(h.terminal, Terminal::Bipolar { junction: 0, .. })
                 && self.parallel.contains(self.labels[h.row])

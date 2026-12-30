@@ -52,7 +52,8 @@ When the two runtimes disagree, investigate the device equations first.
 | Upstream behavior | Rust checks | Current boundary |
 | --- | --- | --- |
 | Circuit binding and validation | [Topology checks](tests/linear.rs) exercise duplicate names, missing ground, floating islands and voltage loops. | Biased circuits require DC paths. At nonzero frequency a linear circuit with zero DC drives can use the dynamic topology even if its DC solution is nonunique. |
-| Subcircuits and parameters | [Hierarchy tests](tests/hierarchy.rs) cover pin maps, scoped controls, nested parameter overrides and transient history. [Typed parameter tests](tests/parameters.rs) check defaults, aliases and explicit assignments. | Nested definitions share one solver. Each instance has its own local nodes and model bindings. |
+| Subcircuits and parameters | [Hierarchy tests](tests/hierarchy.rs) cover pin maps, scoped controls, nested parameter overrides and transient history. [Typed parameter tests](tests/parameters.rs) check defaults, aliases and explicit assignments. | Definitions share one solver by default. Each instance has its own local nodes and model bindings. |
+| Local solvers | [Pin and ordering tests](tests/local.rs) cover aliases, temporary branches, independent reuse and failures. [Device tests](tests/local_devices.rs) check nonlinear charge and differential noise. | [Select individual instances](#local-subcircuit-solvers) for sparse reduction. Each needs an equivalent at its pins. |
 | Custom models | [Behavior tests](tests/behavior.rs) check nonlinear operating points, complex admittance, transient steps, noise and invalid device responses. | A terminal behavior supplies current and slope. Compose multi-pin networks with definitions and use native charge-storage devices for transient history. |
 | Parallel groups | [Worker tests](tests/parallel.rs) check concurrent callbacks, deterministic errors, sparse diode loads and shared matrix entries. [Overlapping simulations](tests/concurrent.rs) check parameter isolation, switch hysteresis and rejected steps. | [Parallel loading](#parallel-component-groups) is opt-in. The matrix solver and accepted history updates stay serial within each run. |
 | Algebra | [Series RLC and a 2,048-section RC ladder](tests/reference.rs) check real and complex responses. [A star network](tests/sparse.rs) checks fill and ordering reuse. | [Sparse modified nodal analysis](#sparse-modified-nodal-analysis) supports up to 65,536 unknowns. [Pivoting tests](tests/pivoting.rs) cover optional relative and absolute thresholds via `Circuit::with_pivoting`. |
@@ -119,6 +120,42 @@ with the existing sweep, measurement and initial-condition APIs. Names use
 Current controls resolve within the device's own scope, including forward
 references. Expansion accepts up to 64 nested levels and 262,144 entities
 including instances. The numerical solver's own limits still apply.
+
+## Local subcircuit solvers
+
+Use the expanded board above to solve each divider internally. Read the
+private tap and feed current through the same paths used for a shared solve.
+
+```rust
+let circuit = flat.circuit_with_local_solvers(&[&["A"], &["B"]])?;
+let point = circuit.op()?;
+assert!((point.voltage(flat.node(&["A", "tap"])?)? - 3.).abs() < 1e-12);
+assert!((point.current(flat.component(&["B", "feed"])?)? - 0.002).abs() < 1e-12);
+let next = circuit.op_with(&[("V", 3.)])?;
+assert!((next.voltage(flat.node(&["A", "tap"])?)? - 1.5).abs() < 1e-12);
+assert_eq!(circuit.local_solver_stats().reuses, 2);
+```
+
+For a nested instance, pass the path as separate segments, for example
+`&["A", "cell"]`. Select both levels to reduce the cell into A and then
+A into the root. Unselected descendants share the nearest enclosing solver.
+An empty list keeps the default behavior.
+
+The solver eliminates each instance's internal voltages and branch currents
+first. Its remaining pin equations contribute to the parent. After solving
+the root, back substitution recovers every internal reading. All blocks
+use one sparse matrix, so the circuit-wide size and fill limits still apply.
+Each block checks and reuses its own pivot order, separately for forward
+and transposed noise solves. Numerical values are recomputed at every step.
+`local_solver_stats()` counts nonempty internal blocks across successful
+solves. A cell containing only a resistor across its pins contributes
+directly without a local factorization.
+
+An ideal voltage source directly across two pins needs the external circuit
+to determine its current. A voltage hold at a transient discontinuity can
+have the same constraint. If the internal block cannot be factored, the
+solve returns `Error::NoEquivalent` with the instance path. Leave that
+instance in its enclosing solver or include a physical series impedance.
 
 ## Parallel component groups
 
@@ -1189,7 +1226,15 @@ material properties at other temperatures or upstream noise calculations.
 | Parallel RC group, DC tap voltage and two source currents from −2 to +2 V | 5 |
 | Same group, complex AC response at 10, 100 and 1,000 Hz | 3 |
 | Same group, backward Euler steps for a 256 Hz sine with two shared capacitors | 16 |
-| **Total** | **2,902** |
+| Nested local solvers, parent link, tap, sensor current and load from −2 to +2 V | 5 |
+| Same local solvers, complex tap and sensor at 10, 100 and 1,000 Hz | 3 |
+| Same local solvers, backward Euler steps for a 256 Hz sine | 16 |
+| **Total** | **2,926** |
+
+For nested AC exports, SpiceSharp 3.2.3 can leave the inner instance one
+frequency behind its parent. The comparison runner calls the child's
+`IFrequencyUpdateBehavior.Update()` after the parent solve. The Rust test
+also checks the phasors against the RC network equations at each frequency.
 
 The matched bipolar fixtures use zero Gmin in both engines to isolate
 transport and charge. The unadjusted table keeps the package default.
@@ -1207,7 +1252,7 @@ value to reproduce the upstream AC experiment. The solver itself includes
 the resistance derivative. [Terminal tests](tests/bipolar.rs) compare it to
 central differences of DC solutions for both polarities. For 16 reverse-bias
 base admittances, the test verifies the DC derivative and bounds the upstream
-difference by the reverse junction secants. The 2,902 rows count comparisons,
+difference by the reverse junction secants. The 2,926 rows count comparisons,
 including these different predictions.
 
 The second JFET configuration uses internal RD and RS in both runtimes.

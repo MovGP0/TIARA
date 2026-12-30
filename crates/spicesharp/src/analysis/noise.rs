@@ -229,7 +229,7 @@ impl<'a> NoiseAnalysis<'_, 'a> {
         };
         let c = self.circuit;
         c.check_topology(&drive)?;
-        let mut matrix = Matrix::new(c.labels.len())?;
+        let mut matrix = Matrix::for_circuit(c.labels.len(), c.local.as_ref())?;
         let mut stamps = nonlinear::Stamps::default();
         c.groups.collect(
             &mut stamps.custom,

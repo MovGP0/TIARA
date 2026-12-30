@@ -38,25 +38,27 @@ Issues in Beads are:
 - **Branch-aware**: Issues can follow your branch workflow
 - **Sync-ready**: Uses Dolt remotes for backup and team sharing
 
-## Repository recovery snapshot
+## Active issue snapshot
 
-`.beads/issues.jsonl` captures issues, comments, labels, and dependency links
-for recovery after a local database loss. Continue using `bd` and Dolt for
-normal work. Before preparing a Git change that includes issue updates, run
-`bd export -o .beads/issues.jsonl` to refresh the snapshot immediately.
+Dolt holds the full history. The committed `.beads/issues.jsonl` contains
+non-closed issues only. It retains each issue's comments, labels and
+dependencies. A link can point to a completed issue available only in Dolt.
 
-In a fresh clone or after a database loss, run `bd bootstrap --dry-run` to
-check which recovery source it will use. If the plan selects the repository
-snapshot, run `bd bootstrap --yes`. To initialize an empty workspace directly
-from the export, run `bd init --from-jsonl --prefix TIARA --non-interactive
---skip-agents --skip-hooks`. For an isolated restore in a scratch clone, clear
-`BEADS_DOLT_SHARED_SERVER` in the current shell to use embedded Dolt. If a
-replacement database already exists, confirm that `bd stats` reports zero issues
-before running `bd import .beads/issues.jsonl` as a recovery step. Verify the
-restored issues with `bd stats` and
-`bd dep cycles`. Keep JSONL recovery separate from normal Dolt sync. The
-snapshot contains issue records and links. Dolt history and branches require
-a Dolt backup or a Dolt remote.
+From the repository root, pass the IDs you changed, including closed issues
+and both ends of a changed dependency. For example, to refresh two tickets
+from the current Beads database, run
+
+```sh
+node .beads/export-active.mjs TIARA-123 TIARA-456
+```
+
+With no IDs the command only removes closed rows already in the file.
+The scoped refresh preserves other contributors' records even if your local
+database is incomplete. A reopened issue returns when you pass its ID.
+Automatic full export is disabled because it includes closed tickets.
+
+Use `bd dolt pull` or a Dolt backup for recovery of the complete tracker.
+The active snapshot alone cannot restore completed issues or their history.
 
 ## Why Beads?
 

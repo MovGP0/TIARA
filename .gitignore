@@ -23,6 +23,8 @@ target
 # Keep the Beads recovery export eligible for Git. Dolt and local state stay ignored.
 /.beads/*
 !/.beads/issues.jsonl
+!/.beads/export-active.mjs
+!/.beads/export-active.test.mjs
 .dolt/
 *.db
 .beads-credential-key

@@ -52,7 +52,8 @@
 
 # Repository recovery snapshot. The Dolt database remains the live tracker.
 export:
-  auto: true
+  # The full auto-export would reintroduce closed issues.
+  auto: false
   path: issues.jsonl
   git-add: false
 # import:

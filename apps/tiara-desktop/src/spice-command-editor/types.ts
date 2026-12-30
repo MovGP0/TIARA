@@ -11,6 +11,7 @@ export interface SpiceCommandInfo
 {
   session: string;
   temporary: boolean;
+  nativeAnnotation?: "add" | "update" | null;
   rows: SpiceCommandRow[];
   syntaxHints: [command: string, hint: string][];
 }

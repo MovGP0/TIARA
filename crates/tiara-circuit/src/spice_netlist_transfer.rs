@@ -131,7 +131,10 @@ fn compile_cases(
                 transfer_input,
                 steps.settings.shunt_conductance,
                 Some(&case),
-                source_directory,
+                super::CompileOptions {
+                    source_directory,
+                    ..super::CompileOptions::default()
+                },
             )
             .map_err(|why| format!("{}: {why}", case.label))?;
             Ok((case.label, deck))

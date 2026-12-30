@@ -20,6 +20,7 @@ pub struct SpiceCommandInfo {
     pub session: String,
     pub rows: Vec<CommandRow>,
     pub temporary: bool,
+    pub native_annotation: Option<&'static str>,
     pub syntax_hints: &'static [(&'static str, &'static str)],
 }
 
@@ -85,6 +86,15 @@ impl Editor {
             session: token.clone(),
             rows,
             temporary: self.native_file,
+            native_annotation: (self.native_file && self.sheet.supports_native_spice_note()).then(
+                || {
+                    if document.last_spice_command_text().is_some() {
+                        "update"
+                    } else {
+                        "add"
+                    }
+                },
+            ),
             syntax_hints: &SYNTAX_HINTS,
         };
         self.spice_command_session = Some(Session {
@@ -135,18 +145,22 @@ impl Editor {
         attached: Option<Id>,
         edit: SpiceTextAction,
     ) -> Result<bool, String> {
-        if self.native_file {
-            return Err(NativeSpiceCommandsUnsupported.to_string());
-        }
-        let change = self
-            .sheet
-            .edit_spice_commands(rows, attached, edit)
-            .map_err(|error| error.to_string())?;
+        let changed = if self.native_file {
+            if !self.sheet.supports_native_spice_note() {
+                return Err(NativeSpiceCommandsUnsupported.to_string());
+            }
+            self.sheet.write_native_spice_note(rows, edit)?
+        } else {
+            self.sheet
+                .edit_spice_commands(rows, attached, edit)
+                .map_err(|error| error.to_string())?
+                .changed
+        };
         self.spice_command_session = None;
-        if change.changed {
+        if changed {
             self.refresh_automatic_rules();
         }
-        Ok(change.changed)
+        Ok(changed)
     }
 
     fn accept_spice_execution(

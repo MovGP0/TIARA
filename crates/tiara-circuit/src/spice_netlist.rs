@@ -412,7 +412,10 @@ fn native_command_case(
         None,
         settings.shunt_conductance,
         case,
-        source_directory,
+        CompileOptions {
+            source_directory,
+            ..CompileOptions::spice_editor()
+        },
     )
 }
 
@@ -870,7 +873,10 @@ pub fn native_transient_in(
         None,
         settings.shunt_conductance,
         None,
-        source_directory,
+        CompileOptions {
+            source_directory,
+            ..CompileOptions::default()
+        },
     )
 }
 
@@ -1075,7 +1081,7 @@ fn native_deck(
         transfer_input,
         settings.shunt_conductance,
         None,
-        None,
+        CompileOptions::default(),
     )
 }
 
@@ -1086,7 +1092,7 @@ fn compile_native_deck(
     transfer_input: Option<Id>,
     shunt_conductance: f64,
     case: Option<&crate::schematic_file::parameter_steps::Case>,
-    source_directory: Option<&Path>,
+    options: CompileOptions<'_>,
 ) -> Result<Netlist, String> {
     if let Some(part) = document.parts().iter().find(|part| {
         !part.hidden
@@ -1105,10 +1111,7 @@ fn compile_native_deck(
         Some(analysis),
         transfer_input,
         case,
-        CompileOptions {
-            source_directory,
-            ..CompileOptions::default()
-        },
+        options,
     );
     if !deck.wanting.is_empty() {
         return Err(deck.wanting.join("\n"));

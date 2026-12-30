@@ -2708,9 +2708,11 @@ impl Sheet {
     ) {
         self.push_note(NoteKind::Text, at, text, format, None);
         if let Some(note) = self.document.notes.last_mut() {
-            if native.mode == texts::PYTHON_SCRIPT {
-                note.purpose = NotePurpose::PythonScript;
-            }
+            note.purpose = match native.mode {
+                texts::PYTHON_SCRIPT => NotePurpose::PythonScript,
+                texts::SPICE_COMMAND => NotePurpose::SpiceCommands,
+                _ => NotePurpose::Plain,
+            };
             note.native_text = Some(native);
         }
     }

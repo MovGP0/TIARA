@@ -20,6 +20,10 @@ export function SpiceCommandEditor({ initial, onAction, onClose }: Props)
   const [error, setError] = useState("");
   const [checked, setChecked] = useState(false);
   const pending = useRef(false);
+  const annotation = initial.temporary ? initial.nativeAnnotation : null;
+  const update = annotation === "update";
+  const canAccept = !initial.temporary || update;
+  const canPlace = canAccept || annotation === "add";
   const current = rows[selected].command;
   const choices = initial.syntaxHints.map(([command]) => command).filter((command) =>
     !rows.some((row) => row.command.toLowerCase() === command));
@@ -58,10 +62,16 @@ export function SpiceCommandEditor({ initial, onAction, onClose }: Props)
   return <Dialog title="SPICE Command Editor" className="spice-command-editor" busy={busy} error={error}
     showHelp={false} helpAvailable={false} initialFocus="[data-spice-command]"
     onSubmit={() => void send({ type: "accept", rows })} onCancel={() => void send({ type: "cancel" })}
-    submitDisabled={initial.temporary}
-    actions={<button type="button" disabled={busy || initial.temporary} onClick={() => void send({ type: "place", rows })}>Add to schematic</button>}>
-    {initial.temporary && <p>These commands run once. {initial.rows.some((row) => row.command || row.value) &&
-      "The draft comes from the schematic’s SPICE note. "}TIARA cannot save commands or change command notes in TSC files yet.</p>}
+    submitDisabled={!canAccept}
+    actions={<button type="button" disabled={busy || !canPlace} onClick={() => void send({ type: "place", rows })}>
+      {update ? "Update on schematic" : "Add to schematic"}
+    </button>}>
+    {initial.temporary && (canPlace
+      ? <p>Execute runs these commands once without changing the schematic. {update
+        ? "Choose Update on schematic or OK to edit the existing SPICE note."
+        : "Choose Add to schematic to attach the commands as a SPICE note."} Save the TSC file to keep the note.</p>
+      : <p>These commands run once. {initial.rows.some((row) => row.command || row.value) &&
+        "The draft comes from the schematic’s SPICE note. "}TIARA cannot add or edit SPICE notes on this sheet.</p>)}
     <div className="spice-command-controls">
       <label className="dialog-field">Choose command<select value="" disabled={busy} onChange={(event) => updateRow(selected, "command", event.target.value)}>
         <option value="" disabled>Command for row {selected + 1}</option>

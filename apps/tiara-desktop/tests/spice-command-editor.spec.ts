@@ -8,8 +8,10 @@ test.beforeEach(async ({ page }) =>
 {
   await mockTauri(page, (empty) =>
   {
-    let rows = [{ command: ".AC", value: "DEC 10 1 1k" }];
-    const temporary = location.search === "?native";
+    const native = new URLSearchParams(location.search).get("native");
+    const temporary = native !== null;
+    let nativeAnnotation = native === "add" ? "add" : undefined;
+    let rows = nativeAnnotation === "add" ? [{ command: "", value: "" }] : [{ command: ".AC", value: "DEC 10 1 1k" }];
     const snapshot = { ...empty, documentId: "spice-document", interactiveOwner: "spice-owner", format: temporary ? "tsc" : "tsm" };
     Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
     {
@@ -22,7 +24,7 @@ test.beforeEach(async ({ page }) =>
           analysis: { sources: [], canRepeat: false, result: null, helpAvailable: false } };
         case "open_spice_commands":
           if (args.owner !== snapshot.interactiveOwner) { throw new Error("Wrong owner"); }
-          return { session: "spice-session", temporary, rows: structuredClone(rows), syntaxHints: [[".ac", "AC hint"], [".tran", "Transient hint"]] };
+          return { session: "spice-session", temporary, nativeAnnotation, rows: structuredClone(rows), syntaxHints: [[".ac", "AC hint"], [".tran", "Transient hint"]] };
         case "execute_spice_commands": {
           if (args.session !== "spice-session") { throw new Error("Wrong session"); }
           const draft = args.rows as SpiceCommandRow[];
@@ -39,7 +41,7 @@ test.beforeEach(async ({ page }) =>
               [[10, 5], [10 + 1000 / 3, 5], [1010 - 1000 / 3, 5], [1010, 5]] },
           };
           return {
-            document: { ...snapshot, modified: !temporary },
+            document: temporary ? null : { ...snapshot, modified: true },
             status: { sources: [], canRepeat: false, result, helpAvailable: false },
             published: true, issues: [],
           };
@@ -54,8 +56,12 @@ test.beforeEach(async ({ page }) =>
             return null;
           }
           if (action.rows.some((row) => row.value === "refused")) { throw new Error("Circuit changed"); }
+          if (temporary) {
+            if (!nativeAnnotation || (nativeAnnotation === "add" && action.type !== "place")) { throw new Error("Missing attachment"); }
+            nativeAnnotation = "update";
+          }
           rows = action.rows.filter((row) => row.command && row.value);
-          return { ...snapshot, modified: true, notes: action.type === "place" ? [{
+          return { ...snapshot, modified: true, notes: temporary || action.type === "place" ? [{
             id: 1, kind: "Text", purpose: "SpiceCommands", at: { x: 2, y: 3 },
             text: rows.map((row) => `${row.command} ${row.value}`).join("\n"),
           }] : [] };
@@ -100,6 +106,59 @@ async function open(page: Page)
   await page.locator('[data-command-id="mnSpiceCommands"]').click();
   return page.getByRole("dialog", { name: "SPICE Command Editor" });
 }
+
+test("native commands run once until attached, then OK and Update edit the existing note", async ({ page }) =>
+{
+  await page.goto("/?native=add");
+  const editor = await open(page);
+  const command = editor.getByLabel("Command 1");
+  const value = editor.getByLabel("Value 1");
+  const ok = editor.getByRole("button", { name: "OK", exact: true });
+  const add = editor.getByRole("button", { name: "Add to schematic" });
+  const update = editor.getByRole("button", { name: "Update on schematic" });
+  const execute = editor.getByRole("button", { name: "Execute" });
+  await expect(editor).toContainText("Execute runs these commands once without changing the schematic");
+  await expect(add).toBeEnabled();
+  await expect(ok).toBeDisabled();
+  await command.fill(".AC");
+  await value.fill("LIN 3 10 1010");
+  await execute.click();
+  await expect(page.getByRole("tabpanel", { name: "Curves" })).toContainText("AC Transfer Characteristic");
+  await open(page);
+  await expect(command).toHaveValue("");
+  await command.fill(".AC");
+  await value.fill("DEC 10 1 1k");
+  await add.click();
+  await expect(editor).toHaveCount(0);
+  const schematic = page.locator(".schematic");
+  await expect(schematic).toContainText(".AC DEC 10 1 1k");
+
+  await open(page);
+  await expect(update).toBeEnabled();
+  await expect(add).toHaveCount(0);
+  await expect(ok).toBeEnabled();
+  await expect(editor).toContainText("edit the existing SPICE note");
+  await value.fill("LIN 3 10 1010");
+  await execute.click();
+  await expect(editor).toHaveCount(0);
+  await expect(schematic).toContainText(".AC DEC 10 1 1k");
+  await open(page);
+  await expect(value).toHaveValue("DEC 10 1 1k");
+  await value.fill("refused");
+  await update.click();
+  await expect(editor.getByRole("alert")).toContainText("Circuit changed");
+  await expect(value).toHaveValue("refused");
+  await value.fill("DEC 20 1 1k");
+  await update.click();
+  await expect(editor).toHaveCount(0);
+  await expect(schematic).toContainText(".AC DEC 20 1 1k");
+  await open(page);
+  await expect(value).toHaveValue("DEC 20 1 1k");
+  await value.fill("DEC 30 1 1k");
+  await ok.click();
+  await expect(editor).toHaveCount(0);
+  await expect(schematic).toContainText(".AC DEC 30 1 1k");
+});
 
 test("the schematic Analysis menu edits, places and reopens stored SPICE commands", async ({ page }) =>
 {

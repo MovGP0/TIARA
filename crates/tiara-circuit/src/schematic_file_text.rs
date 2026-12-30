@@ -18,6 +18,7 @@ pub(super) const TAG: u16 = 0x0106;
 const TEXT_REVISION: u16 = 0x70;
 /// Text subtype passed by the Python Shell's Place command (`FUN_0146f670`).
 pub const PYTHON_SCRIPT: u8 = 7;
+pub const SPICE_COMMAND: u8 = super::operating_point::SPICE_COMMAND_NOTE;
 
 /// Windows registered format for editable equations.
 pub const EQUATION_CLIPBOARD_FORMAT: &str = "Tina &text";
@@ -224,10 +225,12 @@ pub(super) fn rewrite(template: &NativeRecord, note: &Note) -> Result<NativeReco
         .as_ref()
         .ok_or(Error::NativeWriteUnsupported)?;
     let python = native.mode == PYTHON_SCRIPT;
+    let spice = native.mode == SPICE_COMMAND;
     if note.kind != NoteKind::Text
         || note.marker.is_some()
         || (python && (!note.is_python_script() || !note.text_format.is_plain()))
-        || (!python && !note.purpose.is_plain())
+        || (spice && !note.is_spice_command_text())
+        || (!python && !spice && !note.purpose.is_plain())
         || note.appearance.is_some()
         || native.sub_grid != original.native.sub_grid
         || native.symbol_font != original.native.symbol_font
@@ -241,7 +244,11 @@ pub(super) fn rewrite(template: &NativeRecord, note: &Note) -> Result<NativeReco
         record.data[..4].copy_from_slice(&anchor_bytes(note.at, native.sub_grid)?);
     }
     let editable = (matches!(original.native.mode, 0 | 3) && matches!(native.mode, 0 | 3))
-        || (python && original.native.mode == PYTHON_SCRIPT);
+        || (python && original.native.mode == PYTHON_SCRIPT)
+        || (spice
+            && original.native.mode == SPICE_COMMAND
+            && original.text_format.is_plain()
+            && note.text_format.is_plain());
     if native != &original.native {
         if !editable {
             return Err(Error::NativeWriteUnsupported);
@@ -433,7 +440,7 @@ fn write_body(
     data.extend(unicode_lines(text, &native.line_attributes)?);
     data.push(native.mode);
     data.extend(encode_obss_string(&native.symbol_font));
-    let formatting = native.mode != PYTHON_SCRIPT
+    let formatting = !matches!(native.mode, PYTHON_SCRIPT | SPICE_COMMAND)
         && (format == TextFormat::Tina || native_format(text, true) == TextFormat::Plain);
     for value in [
         u32::from(native.background.is_some()),
@@ -499,6 +506,12 @@ pub fn create(
 ) -> Result<(NativeRecord, NativeText), Error> {
     let native = default_text(text)?;
     create_record(at, text, format, native)
+}
+
+pub fn spice_note(at: Point, text: &str) -> Result<(NativeRecord, NativeText), Error> {
+    let mut native = default_text(text)?;
+    native.mode = SPICE_COMMAND;
+    create_record(at, text, TextFormat::Plain, native)
 }
 
 pub fn python_script(

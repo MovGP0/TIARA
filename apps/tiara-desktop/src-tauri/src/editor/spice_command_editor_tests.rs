@@ -1,4 +1,5 @@
 use super::*;
+use tiara_circuit::{schematic_file::spice_command_text, spice_netlist};
 
 const POSITION: Point = Point { x: 7, y: 12 };
 
@@ -12,6 +13,149 @@ fn row(command: &str, value: &str) -> CommandRow {
         command: command.into(),
         value: value.into(),
     }
+}
+
+type Checked<T> = Result<T, Box<dyn std::error::Error>>;
+
+fn native_divider() -> Checked<Workspace> {
+    let mut workspace = Workspace::default();
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/divider.tsc");
+    workspace.active_mut().open(&path)?;
+    Ok(workspace)
+}
+
+fn assert_attachment(editor: &Editor, text: &str) -> Checked<Id> {
+    let document = editor.sheet.document();
+    assert!(document.spice_commands().is_empty());
+    assert_eq!(spice_command_text(document)?, Some(text));
+    let note = document
+        .notes()
+        .iter()
+        .find(|note| note.text == text)
+        .ok_or("Missing command annotation")?;
+    assert_eq!(note.at, POSITION);
+    assert_eq!(note.literal_display_text(), text);
+    Ok(note.id)
+}
+
+fn add_annotation(workspace: &mut Workspace) -> Checked<()> {
+    let info = open(workspace.active_mut(), POSITION);
+    assert!(info.temporary);
+    assert_eq!(serde_json::to_value(&info)?["nativeAnnotation"], "add");
+    let rows = vec![row(".TRAN", "1n 1u"), CommandRow::default()];
+    assert!(
+        workspace
+            .change_spice_commands(
+                &info.session,
+                SpiceCommandAction::Accept { rows: rows.clone() }
+            )
+            .is_err()
+    );
+    assert!(!workspace.active().is_modified());
+    assert!(!workspace.active().sheet.can_undo());
+    let added = workspace
+        .change_spice_commands(&info.session, SpiceCommandAction::Place { rows })?
+        .ok_or("Missing annotation edit")?;
+    assert!(added.modified && added.can_undo);
+    assert_attachment(workspace.active(), ".TRAN 1n 1u")?;
+    Ok(())
+}
+
+fn execute_temporary_transient(workspace: &mut Workspace) -> Checked<()> {
+    let original = workspace.active().sheet.document().clone();
+    let node =
+        spice_netlist::node_at(&original, Point::new(22, 12)).ok_or("Missing divider output")?;
+    let info = open(workspace.active_mut(), POSITION);
+    let job = workspace.accept_spice_execution(&info.session, &[row(".TRAN", "1u 4u")])?;
+    let report = serde_json::to_value(workspace.finish_spice_execution(job.execute(2)))?;
+    assert_eq!(report["issues"], serde_json::json!([]));
+    assert_eq!(report["published"], true);
+    let editor = workspace.active();
+    assert!(editor.is_modified());
+    assert!(editor.sheet.document().same_contents(&original));
+    let result = editor
+        .analysis_status()
+        .result
+        .ok_or("No transient result")?;
+    let output = result
+        .table
+        .columns
+        .iter()
+        .position(|name| name == &format!("V({node})"))
+        .ok_or("Missing divider voltage")?;
+    assert_eq!(result.table.rows.len(), 5);
+    for (sample, time) in result.table.rows.iter().zip([0., 1e-6, 2e-6, 3e-6, 4e-6]) {
+        assert!((sample[0] - time).abs() < 1e-12);
+        assert!((sample[output] - 10. * 8. / (2. + 8.)).abs() < 1e-9);
+    }
+    Ok(())
+}
+
+#[test]
+fn native_add_executes_before_save_and_undo_invalidates_the_editor() -> Checked<()> {
+    let mut workspace = native_divider()?;
+    let before = workspace.active().sheet.document().clone();
+    add_annotation(&mut workspace)?;
+    execute_temporary_transient(&mut workspace)?;
+    let stale = open(workspace.active_mut(), POSITION);
+    workspace.active_mut().sheet.undo();
+    let rows = vec![row(".TRAN", "10n 1u")];
+    assert!(
+        workspace
+            .accept_spice_execution(&stale.session, &rows)
+            .is_err()
+    );
+    assert!(
+        workspace
+            .change_spice_commands(&stale.session, SpiceCommandAction::Place { rows })
+            .unwrap_err()
+            .contains("circuit or scope changed")
+    );
+    let editor = workspace.active();
+    assert!(!editor.is_modified());
+    assert!(!editor.sheet.can_undo() && editor.sheet.can_redo());
+    assert!(editor.sheet.document().same_contents(&before));
+    Ok(())
+}
+
+#[test]
+fn native_attachment_updates_in_place_and_survives_save_as() -> Checked<()> {
+    let folder = tempfile::tempdir()?;
+    let saved = folder.path().join("added.tsc");
+    let mut workspace = native_divider()?;
+    add_annotation(&mut workspace)?;
+    assert!(!workspace.active_mut().save(&saved)?.modified);
+    let rows = vec![row(".TRAN", "50n 2u")];
+    for action in [
+        SpiceCommandAction::Place { rows: rows.clone() },
+        SpiceCommandAction::Accept { rows },
+    ] {
+        let editor = workspace.active_mut();
+        editor.open(&saved)?;
+        let id = assert_attachment(editor, ".TRAN 1n 1u")?;
+        let info = open(editor, Point::new(50, 60));
+        assert!(info.temporary);
+        assert_eq!(serde_json::to_value(&info)?["nativeAnnotation"], "update");
+        assert_eq!(info.rows, vec![row(".TRAN", "1n 1u")]);
+        let updated = workspace
+            .change_spice_commands(&info.session, action)?
+            .ok_or("Missing native edit")?;
+        assert!(updated.modified && updated.can_undo);
+        execute_temporary_transient(&mut workspace)?;
+        let editor = workspace.active_mut();
+        assert_eq!(assert_attachment(editor, ".TRAN 50n 2u")?, id);
+        editor.sheet.undo();
+        assert!(!editor.is_modified());
+        assert_eq!(assert_attachment(editor, ".TRAN 1n 1u")?, id);
+        editor.sheet.redo();
+        assert!(editor.is_modified());
+        let changed = folder.path().join("updated.tsc");
+        assert!(!editor.save(&changed)?.modified);
+        editor.open(&changed)?;
+        assert_attachment(editor, ".TRAN 50n 2u")?;
+        assert_eq!(open(editor, POSITION).rows, vec![row(".TRAN", "50n 2u")]);
+    }
+    Ok(())
 }
 
 #[test]

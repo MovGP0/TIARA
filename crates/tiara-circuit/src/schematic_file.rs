@@ -544,7 +544,14 @@ fn single_run_settings(
     let source = document
         .native_source()
         .ok_or("The native circuit settings are unavailable.")?;
-    let mut container = decode_container(source).map_err(|error| error.to_string())?;
+    // Execute must see pending edits and newly placed notes. Validate the
+    // current representation before exempting exactly one attachment.
+    let mut container = if command_text.is_some() && document.is_modified() {
+        Tsc.to_record(document)
+    } else {
+        decode_container(source)
+    }
+    .map_err(|error| error.to_string())?;
     if let Some(text) = command_text {
         // Only Execute supplies its own directives. Exempt the one decoded
         // attachment from preflight on this temporary copy. Any additional
@@ -1279,7 +1286,16 @@ fn validate_export(document: &Document) -> Result<(), Error> {
     if document.has_virtual_labels() || document.draft_sequence.is_some() {
         return Err(Error::NativeWriteUnsupported);
     }
-    if document.has_spice_command_data() {
+    if !document.spice_commands().is_empty()
+        || document.notes().iter().any(|note| {
+            note.is_spice_command_text()
+                && (document.native_source().is_none()
+                    || note
+                        .native_text
+                        .as_ref()
+                        .is_none_or(|native| native.mode != texts::SPICE_COMMAND))
+        })
+    {
         return Err(Error::NativeSpiceCommandsUnsupported);
     }
     if !document.global_parameters().objects.is_empty()

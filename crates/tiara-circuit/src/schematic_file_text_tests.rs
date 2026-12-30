@@ -18,6 +18,119 @@ fn example(name: &str) -> io::Result<Vec<u8>> {
 }
 
 #[test]
+fn native_spice_note_preserves_opaque_bytes_and_avoids_partial_edits()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::schematic_document::SpiceTextAction;
+    use crate::schematic_file::{encode_container, spice_command_text};
+    use crate::spice_commands::CommandRow;
+    // Turn the authored fixture's plain revision 0x60 note into a mode-4
+    // paragraph independently of the editor and its new-note writer.
+    let mut container = decode_container(&example("notes/links.tsc")?)?;
+    let at = container
+        .records
+        .iter()
+        .position(|r| r.tag == 0x106)
+        .ok_or("note")?;
+    let data = &mut container.records[at].data;
+    assert_eq!(&data[68..72], &1_u32.to_le_bytes());
+    let end = 80 + 2 * usize::try_from(u32::from_le_bytes(data[72..76].try_into()?))?;
+    let text = ".TRAN 1m 10m";
+    let mut paragraph = u32::try_from(text.len())?.to_le_bytes().to_vec();
+    paragraph.extend(text.encode_utf16().flat_map(u16::to_le_bytes));
+    paragraph.extend([7, 0, 0, 0, 4]);
+    let suffix = data[end + 1..].to_vec();
+    data.splice(72..=end, paragraph);
+    let mut sheet = Sheet::holding(decode(&encode_container(&container)?)?);
+    let row = CommandRow {
+        command: ".AC".into(),
+        value: "DEC 3 1 1k".into(),
+    };
+    let initial = sheet.document().clone();
+    for rejected in [
+        vec![],
+        vec![row.clone(), row.clone()],
+        vec![CommandRow {
+            command: ".TRAN".into(),
+            value: "1m\n2m".into(),
+        }],
+    ] {
+        assert!(
+            sheet
+                .write_native_spice_note(&rejected, SpiceTextAction::Accept)
+                .is_err()
+        );
+        assert!(initial.same_contents(sheet.document()) && !sheet.can_undo());
+    }
+    assert!(sheet.write_native_spice_note(std::slice::from_ref(&row), SpiceTextAction::Accept)?);
+    let bytes = checked::encode(sheet.document())?.0;
+    assert_eq!(
+        spice_command_text(&decode(&bytes)?)?,
+        Some(".AC DEC 3 1 1k")
+    );
+    let saved = decode_container(&bytes)?;
+    assert_eq!(saved.records.len(), container.records.len());
+    for (index, (old, new)) in container.records.iter().zip(&saved.records).enumerate() {
+        if index == at {
+            assert_eq!(old.version, new.version);
+            assert_eq!(&old.data[..72], &new.data[..72]);
+            assert!(new.data.ends_with(&suffix));
+            let mode = new.data.len() - suffix.len() - 1;
+            assert_eq!(&new.data[mode - 4..=mode], &[7, 0, 0, 0, 4]);
+        } else {
+            assert_eq!(old, new);
+        }
+    }
+    sheet.undo();
+    assert!(sheet.document().same_contents(&initial));
+    container.records.insert(at, container.records[at].clone());
+    let mut duplicate = Sheet::holding(decode(&encode_container(&container)?)?);
+    assert!(
+        duplicate
+            .write_native_spice_note(&[row], SpiceTextAction::Accept)
+            .is_err()
+    );
+    assert!(!duplicate.can_undo());
+    Ok(())
+}
+
+#[test]
+fn native_spice_add_rejects_unrepresentable_positions_and_embedded_newlines()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::schematic_document::SpiceTextAction;
+    use crate::schematic_file::{new_document, spice_command_text};
+    use crate::spice_commands::CommandRow;
+    let mut sheet = Sheet::holding(new_document()?);
+    let mut row = CommandRow {
+        command: ".TRAN".into(),
+        value: "1u 20u".into(),
+    };
+    let add = |x| SpiceTextAction::Place {
+        at: Point::new(x, 7),
+    };
+    assert!(
+        sheet
+            .write_native_spice_note(std::slice::from_ref(&row), add(i32::MAX))
+            .is_err()
+    );
+    row.value.push('\r');
+    assert!(
+        sheet
+            .write_native_spice_note(std::slice::from_ref(&row), add(2))
+            .is_err()
+    );
+    assert!(!sheet.can_undo() && !sheet.is_modified());
+    row.value = "1u 20u ; µs".into();
+    assert!(sheet.write_native_spice_note(std::slice::from_ref(&row), add(2))?);
+    assert!(!sheet.write_native_spice_note(&[row], add(9))?);
+    let doc = decode(&checked::encode(sheet.document())?.0)?;
+    assert_eq!(doc.notes()[0].at, Point::new(2, 7));
+    assert_eq!(spice_command_text(&doc)?, Some(".TRAN 1u 20u ; µs"));
+    sheet.undo();
+    assert!(!sheet.can_undo() && !sheet.is_modified());
+    Ok(())
+}
+
+#[test]
 fn python_script_exports_as_a_literal_subtype_seven_without_changing_the_draft()
 -> Result<(), Box<dyn std::error::Error>> {
     use crate::{schematic_file, symbol_library::SymbolLibrary};

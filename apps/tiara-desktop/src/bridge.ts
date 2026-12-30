@@ -800,6 +800,10 @@ export function checkFilterDesign(spec: FilterSpec): Promise<FilterPreview>
 {
   return requireNative("check_filter_design", { spec });
 }
+export function exportFilterMacro(spec: FilterSpec): Promise<string>
+{
+  return requireNative("export_filter_macro", { spec });
+}
 export function createFilterSchematic(spec: FilterSpec): Promise<Snapshot>
 {
   return requireNative("create_filter_schematic", { spec });

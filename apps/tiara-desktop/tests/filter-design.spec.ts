@@ -9,6 +9,7 @@ interface State
   websites: string[];
   requests: FilterSpec[];
   created: FilterSpec[];
+  exported: FilterSpec[];
   release: () => void;
 }
 
@@ -23,7 +24,7 @@ async function open(page: Page, fail = false)
   await mockTauri(page, ({ empty, netlist, fail }) =>
   {
     const documents = [{ id: "original", name: "Original", modified: true }];
-    const state: State = { websites: [], requests: [], created: [], release: () => {} };
+    const state: State = { websites: [], requests: [], created: [], exported: [], release: () => {} };
     const sheet = { ...empty, documents, name: "Original", documentId: "original", modified: true };
     Object.assign(window, { isTauri: true, filterState: state, __TAURI_INTERNALS__: {
       invoke: async (command: string, args: { spec: FilterSpec; website: string }) =>
@@ -31,6 +32,12 @@ async function open(page: Page, fail = false)
         if (command === "analysis_status") { return { sources: [], result: null, canRepeat: false }; }
         if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
         if (command === "open_website") { state.websites.push(args.website); return; }
+        if (command === "export_filter_macro")
+        {
+          state.exported.push(args.spec);
+          if (fail) { throw new Error("Cannot export this macro"); }
+          return JSON.stringify({ terminals: ["IN", "OUT"] });
+        }
         if (command === "create_filter_schematic")
         {
           state.created.push(args.spec);
@@ -43,9 +50,11 @@ async function open(page: Page, fail = false)
         state.requests.push(spec);
         if (spec.startHz > spec.edges[0]) { throw new Error("Sweep must cover all band edges."); }
         if (spec.passDb === 4) { await new Promise<void>(resolve => { state.release = resolve; }); }
-        const edges = spec.edges.map((hz, index) => ({ hz, db: index ? -60 : -3, phase: index ? 100 : -135 }));
-        const points = [{ hz: spec.startHz, db: 0, phase: 0 }, ...edges, { hz: spec.stopHz, db: -120, phase: 90 }];
-        return { order: 3, drive: 2, load: 1000, points, edges, parts: [{ name: "R1", value: "1000" }], netlist } satisfies FilterPreview;
+        const nominal = spec.edges.map((hz, index) => ({ hz, db: index ? -60 : -3, phase: index ? 100 : -135 }));
+        const targetEdges = spec.amplifier?.type === "standard" ? nominal : undefined;
+        const edges = targetEdges ? nominal.map(edge => ({ ...edge, db: edge.db - 1, phase: edge.phase - 5 })) : nominal;
+        const points = [{ hz: spec.startHz, db: targetEdges ? 0.000002 : 0, phase: 0 }, ...edges, { hz: spec.stopHz, db: -120, phase: 90 }];
+        return { order: 3, drive: 2, load: 1000, points, edges, targetEdges, parts: [{ name: "R1", value: "1000" }], netlist } satisfies FilterPreview;
       },
     } });
   }, { empty: emptySnapshot, netlist, fail });
@@ -60,7 +69,7 @@ async function open(page: Page, fail = false)
   return dialog;
 }
 
-function calls(page: Page, key: "created" | "requests" | "websites")
+function calls(page: Page, key: "created" | "requests" | "websites" | "exported")
 {
   return page.evaluate(key => (window as unknown as { filterState: State }).filterState[key], key);
 }
@@ -155,6 +164,101 @@ test("elliptic and inverse Chebyshev are checked with the selected realisation",
     { ...defaults, approximation: "inversechebyshev", realisation: "active" }]);
 });
 
+test("op-amp checks compare solved edges with the target and export a separate macro", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const check = dialog.getByRole("button", { name: "Check", exact: true });
+  const download = dialog.getByRole("button", { name: /Download macro/ });
+  await dialog.getByLabel("Realisation").selectOption("opamp");
+  await dialog.getByLabel("Approximation").selectOption("inversechebyshev");
+  await expect(download).toHaveCount(0);
+  await check.click();
+  await expect(download).toBeEnabled();
+  await dialog.getByLabel("Op-amp model").selectOption("standard");
+  await expect(download).toHaveCount(0);
+  await check.click();
+  await expect(dialog.getByText(/misses the requested limits/)).toContainText("1 dB at 10 kHz");
+  const first = dialog.getByRole("row").nth(1);
+  await expect(first).toContainText("-4.00 dB");
+  await expect(first.getByRole("cell").nth(2).locator("small")).toHaveText("-3.00 dB");
+  await expect(first).toContainText("-140.00°");
+  await expect(first.getByRole("cell").nth(3).locator("small")).toHaveText("-135.00°");
+  const active = { ...defaults, realisation: "active", approximation: "inversechebyshev" };
+  const standard = { ...active, amplifier: { type: "standard" } };
+  expect(await calls(page, "requests")).toEqual([{ ...active, amplifier: { type: "ideal" } }, standard]);
+  const saving = page.waitForEvent("download");
+  await download.click();
+  const file = await saving;
+  expect(file.suggestedFilename()).toBe("filter.tsm");
+  expect(JSON.parse(await readFile(await file.path(), "utf8"))).toEqual({ terminals: ["IN", "OUT"] });
+  expect(await calls(page, "exported")).toEqual([standard]);
+  expect(await calls(page, "created")).toEqual([]);
+  await dialog.getByRole("button", { name: "Build" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(await calls(page, "created")).toEqual([standard]);
+});
+
+test("a custom op-amp keeps its source and explicit five-pin mapping through saved settings", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const check = dialog.getByRole("button", { name: "Check", exact: true });
+  await dialog.getByLabel("Realisation").selectOption("opamp");
+  await dialog.getByLabel("Op-amp model").selectOption("spice");
+  const source = ".SUBCKT OP Y VCC N P VEE\nE1 Y 0 P N 1e5\n.ENDS OP\n";
+  const input = dialog.getByLabel("SPICE model file");
+  const editor = dialog.getByLabel("SPICE source");
+  await input.setInputFiles({ name: "amp.lib", mimeType: "text/plain", buffer: Buffer.from(source) });
+  await expect(editor).toHaveValue(source);
+  await editor.fill("µ".repeat(32769));
+  await expect(dialog.getByRole("alert")).toContainText("64 KiB");
+  await expect(editor).toHaveValue(source);
+  await dialog.getByLabel("Terminals").selectOption("5");
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await input.setInputFiles({ name: "large.lib", mimeType: "text/plain", buffer: Buffer.alloc(65537, 65) });
+  await expect(dialog.getByRole("alert")).toContainText("64 KiB");
+  await expect(editor).toHaveValue(source);
+  await dialog.getByLabel("Subcircuit name").fill("OP");
+  await dialog.getByLabel("Non-inverting (+)").fill("P");
+  await dialog.getByLabel("Inverting (−)").fill("N");
+  await dialog.getByLabel("Output", { exact: true }).fill("Y");
+  await dialog.getByLabel("Positive rail").fill("VCC");
+  await dialog.getByLabel("Negative rail").fill("vcc");
+  await check.click();
+  await expect(dialog.getByRole("alert")).toContainText("different .SUBCKT terminal");
+  expect(await calls(page, "requests")).toEqual([]);
+  await dialog.getByLabel("Negative rail").fill("VEE");
+  await dialog.getByLabel("Supply (±V)").fill("12 V");
+  const saving = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Save settings" }).click();
+  const saved = await readFile(await (await saving).path());
+  await dialog.getByRole("button", { name: "Reset" }).click();
+  const incomplete = JSON.parse(saved.toString());
+  delete incomplete.settings.amplifier.negativeRail;
+  await dialog.getByLabel("Filter settings file").setInputFiles({
+    name: "broken.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(incomplete)),
+  });
+  await expect(dialog.getByRole("alert")).toContainText("assign every terminal");
+  await expect(dialog.getByLabel("Realisation")).toHaveValue("passive");
+  await dialog.getByLabel("Filter settings file").setInputFiles({ name: "amp.json", mimeType: "application/json", buffer: saved });
+  await expect(editor).toHaveValue(source);
+  await check.click();
+  await expect(dialog.getByRole("img")).toBeVisible();
+  const amplifier = { type: "spice", model: "OP", source, positive: "P", negative: "N", output: "Y" };
+  const spec = { ...defaults, realisation: "active" };
+  expect(await calls(page, "requests")).toEqual([{ ...spec, amplifier: {
+    ...amplifier, positiveRail: "VCC", negativeRail: "VEE", supply: 12,
+  } }]);
+  await dialog.getByRole("button", { name: "Edit model" }).click();
+  await dialog.getByLabel("Terminals").selectOption("3");
+  const three = source.replace("Y VCC N P VEE", "Y N P");
+  await editor.fill(three);
+  await page.setViewportSize({ width: 390, height: 640 });
+  expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await check.click();
+  await expect(dialog.getByRole("img")).toBeVisible();
+  expect((await calls(page, "requests")).at(-1)).toEqual({ ...spec, amplifier: { ...amplifier, source: three } });
+});
+
 test("a late result cannot revive an invalidated design after a failed check", async ({ page }) =>
 {
   const dialog = await open(page);
@@ -192,6 +296,9 @@ test("settings round trip, unsuitable files preserve the current design, failed 
   await expect(dialog.getByRole("alert")).toContainText("Choose a TIARA filter");
   await expect(dialog.getByLabel("Source resistance")).toHaveValue("50 Ω");
   await dialog.getByRole("button", { name: "Check" }).click();
+  await dialog.getByRole("button", { name: /Download macro/ }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Cannot export this macro");
+  await expect(dialog.getByRole("img")).toBeVisible();
   await dialog.getByRole("button", { name: "Build" }).click();
   await expect(dialog.getByRole("alert")).toContainText("Cannot open another draft");
   await expect(dialog.getByRole("img")).toBeVisible();

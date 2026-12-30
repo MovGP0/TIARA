@@ -175,7 +175,9 @@ impl Wiring {
         if crate::draft_symbols::is_bench_instrument(part) {
             return Ok(None);
         }
-        if !matches!(kind, "R" | "L" | "C" | "V" | "I" | "GND") {
+        // The stock VCCS declares its output pair first, then its control
+        // pair. Use the same verified pin order even after rotation.
+        if !matches!(kind, "R" | "L" | "C" | "V" | "I" | "G" | "GND") {
             return Err(format!("{name}: unsupported block component {kind}."));
         }
         let symbol = crate::draft_symbols::definition(kind)

@@ -5,6 +5,7 @@ fn lowpass() -> Spec {
         selectivity: Selectivity::Lowpass,
         approximation: Approximation::Butterworth,
         realisation: Realisation::Passive,
+        amplifier: None,
         series_first: true,
         pass_db: 1.,
         stop_db: 36.,

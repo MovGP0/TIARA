@@ -30,6 +30,7 @@ fn check_family(family: &str, mode: &str, coils: usize) -> Result<(), Box<dyn st
         .manage(Mutex::new(workspace))
         .invoke_handler(tauri::generate_handler![
             super::check_filter_design,
+            super::export_filter_macro,
             super::create_filter_schematic
         ])
         .build(test::mock_context(test::noop_assets()))?;
@@ -61,6 +62,9 @@ fn check_family(family: &str, mode: &str, coils: usize) -> Result<(), Box<dyn st
     });
     let preview = invoke(check, &spec)?;
     assert_eq!(preview["order"], 3);
+    if family == "butterworth" {
+        verify_amplifiers(&invoke, spec.clone())?;
+    }
     let mut invalid = spec.clone();
     invalid["edges"] = json!([10000, 1000]);
     assert!(invoke(check, &invalid).is_err_and(|e| e.contains("increase")));
@@ -106,6 +110,43 @@ fn check_family(family: &str, mode: &str, coils: usize) -> Result<(), Box<dyn st
     assert_eq!(restored.parts, before.parts);
     assert_eq!(restored.wires, before.wires);
     check_reopened_filter(&path, &prepared.execute()?, &preview)
+}
+
+fn verify_amplifiers(
+    invoke: &impl Fn(&str, &Value) -> Result<Value, String>,
+    mut spec: Value,
+) -> Result<(), Box<dyn std::error::Error>> {
+    spec["realisation"] = json!("active");
+    for amplifier in [
+        json!({"type":"ideal"}),
+        json!({"type":"standard"}),
+        json!({"type":"spice","source":".SUBCKT IC 3 2 1\nE1 3 0 1 2 100000\n.ENDS","model":"IC","positive":"1","negative":"2","output":"3"}),
+    ] {
+        spec["amplifier"] = amplifier;
+        let response = invoke("check_filter_design", &spec)?;
+        assert_eq!(
+            response["targetEdges"].is_array(),
+            spec["amplifier"]["type"] != "ideal"
+        );
+        let saved = invoke("export_filter_macro", &spec)?;
+        let text = saved.as_str().ok_or("missing TSM")?;
+        let file = macro_file::decode(text.as_bytes())?;
+        let interface = file
+            .circuit
+            .macro_interface()
+            .ok_or("missing filter macro")?;
+        assert_eq!(interface.terminals, ["IN", "OUT"]);
+        assert!(file.circuit.parts().iter().any(|p| p.kind == "Macro"));
+    }
+    spec["amplifier"]["output"] = json!("1");
+    for command in [
+        "check_filter_design",
+        "export_filter_macro",
+        "create_filter_schematic",
+    ] {
+        assert!(invoke(command, &spec).is_err_and(|e| e.contains("exactly once")));
+    }
+    Ok(())
 }
 
 fn check_reopened_filter(

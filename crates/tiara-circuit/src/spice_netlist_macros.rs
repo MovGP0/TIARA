@@ -173,8 +173,17 @@ impl Expansion {
 /// # Errors
 /// Returns the first invalid binding, element or parameter.
 pub fn validate_linked_model(body: &Body) -> Result<(), String> {
+    standalone_model_cards(body).map(drop)
+}
+
+/// Flatten a standalone model with external nodes numbered from one
+/// in declaration order. Use this for a model test before placement.
+///
+/// # Errors
+/// Returns the first invalid binding, element or parameter.
+pub fn standalone_model_cards(body: &Body) -> Result<Vec<String>, String> {
     let nodes = (1..=body.root().signature.terminals.len()).map(|n| n.to_string());
-    compile(body, 0, nodes, &mut BTreeSet::new()).map(drop)
+    compile(body, 0, nodes, &mut BTreeSet::new())
 }
 
 /// Validate a replacement library against the owning sheet's globals.

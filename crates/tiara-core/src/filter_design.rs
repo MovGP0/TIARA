@@ -9,6 +9,10 @@ use tiara_circuit::{
 };
 use tiara_simulation::ac_solver;
 
+mod amplifier;
+pub use amplifier::{Amplifier, SpiceAmplifier};
+mod macro_output;
+pub use macro_output::macro_text;
 mod math;
 mod schematic;
 #[cfg(test)]
@@ -22,6 +26,8 @@ pub struct Spec {
     pub selectivity: Selectivity,
     pub approximation: Approximation,
     pub realisation: Realisation,
+    #[serde(default)]
+    pub amplifier: Option<Amplifier>,
     pub series_first: bool,
     pub pass_db: f64,
     pub stop_db: f64,
@@ -52,6 +58,8 @@ pub struct Preview {
     pub load: f64,
     pub points: Vec<Sample>,
     pub edges: Vec<Sample>,
+    #[serde(rename = "targetEdges", skip_serializing_if = "Option::is_none")]
+    pub target_edges: Option<Vec<Sample>>,
     pub parts: Vec<Component>,
     pub netlist: String,
 }
@@ -95,12 +103,7 @@ fn grid(spec: &Spec) -> Vec<f64> {
 // The pole calculation knows nothing about pins, node numbers or SPICE
 // scaling. Compare it with the voltage at the actual Output marker, so a
 // missing connection or wrong component value fails before the tab opens.
-fn verify(
-    document: &Document,
-    deck: &Netlist,
-    design: &math::Design,
-    edges: &[f64],
-) -> Result<(), String> {
+fn response(document: &Document, deck: &Netlist, edges: &[f64]) -> Result<Vec<Sample>, String> {
     if !deck.wanting.is_empty() {
         return Err(deck.wanting.join(", "));
     }
@@ -116,14 +119,38 @@ fn verify(
         .iter()
         .position(|name| *name == expression)
         .ok_or("The filter output is disconnected.")?;
-    for row in &table.rows {
-        let hz = row[0];
+    table
+        .rows
+        .iter()
+        .map(|row| {
+            let voltage = row[index];
+            let phase = row[index + 1];
+            if !voltage.is_finite() || voltage < 0. || !phase.is_finite() {
+                return Err(format!("Invalid AC response at {} Hz.", row[0]));
+            }
+            Ok(Sample {
+                hz: row[0],
+                db: 20. * voltage.max(1e-30).log10(),
+                phase,
+            })
+        })
+        .collect()
+}
+
+fn verify(
+    document: &Document,
+    deck: &Netlist,
+    design: &math::Design,
+    edges: &[f64],
+) -> Result<(), String> {
+    for sample in response(document, deck, edges)? {
+        let hz = sample.hz;
         let (db, phase) = design.response(hz);
         let target = 10_f64.powf(db / 20.);
-        let measured = row[index];
+        let measured = 10_f64.powf(sample.db / 20.);
         // At a transmission zero, the phase is undefined. Check the
         // complex error in volts to keep the comparison meaningful there.
-        let (sin, cos) = (row[index + 1] - phase).to_radians().sin_cos();
+        let (sin, cos) = (sample.phase - phase).to_radians().sin_cos();
         let error = measured.mul_add(cos, -target).hypot(measured * sin);
         if !error.is_finite() || error > target.mul_add(1e-5, 1e-12) {
             return Err(format!(
@@ -151,7 +178,11 @@ fn synthesize(spec: &Spec) -> Result<(math::Design, Document, Netlist), String> 
     );
     frequencies.sort_by(f64::total_cmp);
     frequencies.dedup();
-    verify(&document, &deck, &design, &frequencies)?;
+    if spec.nonideal() {
+        response(&document, &deck, &frequencies)?;
+    } else {
+        verify(&document, &deck, &design, &frequencies)?;
+    }
     Ok((design, document, deck))
 }
 
@@ -173,12 +204,23 @@ pub fn check(spec: &Spec) -> Result<Preview, String> {
             frequencies.insert(i, zero);
         }
     }
+    let targets: Vec<_> = spec.edges.iter().copied().map(sample).collect();
+    let (points, edges, target_edges) = if spec.nonideal() {
+        (
+            response(&document, &deck, &frequencies)?,
+            response(&document, &deck, &spec.edges)?,
+            Some(targets),
+        )
+    } else {
+        (frequencies.into_iter().map(sample).collect(), targets, None)
+    };
     Ok(Preview {
         order: design.order,
         drive: design.drive,
         load: design.load,
-        points: frequencies.into_iter().map(sample).collect(),
-        edges: spec.edges.iter().copied().map(sample).collect(),
+        points,
+        edges,
+        target_edges,
         parts: document
             .parts()
             .iter()

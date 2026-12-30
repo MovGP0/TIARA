@@ -1,11 +1,12 @@
 use super::*;
 use tiara_format_ports::Export;
 
-fn spec() -> Spec {
+pub(super) fn spec() -> Spec {
     Spec {
         selectivity: Selectivity::Lowpass,
         approximation: Approximation::Butterworth,
         realisation: Realisation::Passive,
+        amplifier: None,
         series_first: true,
         pass_db: 3.,
         stop_db: 50.,

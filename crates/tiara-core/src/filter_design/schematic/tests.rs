@@ -18,6 +18,7 @@ fn active_series_and_shunt_coils_survive_draft_export() -> Result<(), String> {
             },
             approximation: Approximation::Butterworth,
             realisation: Realisation::Active,
+            amplifier: None,
             series_first,
             pass_db: 3.,
             stop_db: 15.,

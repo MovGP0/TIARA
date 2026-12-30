@@ -14,6 +14,12 @@
   padding: 5px 8px; height: 32px; width: 100%; min-width: 0;
 }
 .filter-inputs input { font: 14px Consolas, monospace; }
+.filter-inputs .filter-model, .filter-spice .source-editor { grid-column: 1 / -1; }
+.filter-spice .source-editor textarea { background: var(--sheet); border-radius: 4px; height: 170px; resize: vertical; }
+.filter-tools strong { overflow-wrap: anywhere; min-width: 0; }
+.filter-views .filter-export { margin-left: auto; border: 1px solid var(--grid); font-size: 12px; }
+.filter-results small { display: block; color: var(--muted); font-size: 11px; }
+.filter-results .filter-warning { border-left: 3px solid var(--warning); padding-left: 8px; color: var(--warning); }
 .filter-tools, .filter-views, .filter-summary { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .filter-design .dialog-fields button { padding: 6px 10px; }
 .filter-tools button, .filter-results > button { border: 1px solid var(--grid); font-size: 12px; justify-self: start; }

@@ -22,6 +22,7 @@ tiara-format-analysis-parameters.workspace = true
 tiara-format-tdr.workspace = true
 tiara-format-tpc.workspace = true
 tiara-format-spice.workspace = true
+tiara-format-spice-library.workspace = true
 tiara-format-svg.workspace = true
 tiara-format-ports.workspace = true
 tiara-format-text.workspace = true
@@ -51,5 +52,6 @@ winreg.workspace = true
 workspace = true
 
 [dev-dependencies]
+num-complex.workspace = true
 tiara-format-3dv.workspace = true
 tiara-format-tfc.workspace = true

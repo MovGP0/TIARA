@@ -18,7 +18,10 @@ use tiara_formats::numeric_format::format_display_value;
 mod tests;
 
 pub(super) fn build(spec: &Spec, design: &Design) -> Result<Document, String> {
-    let rail = if design
+    let coil = spec.coil()?;
+    let rail = if coil.is_some() {
+        24
+    } else if design
         .ladder
         .iter()
         .any(|b| b.series && matches!(b.elements, Elements::Parallel { .. }))
@@ -32,6 +35,7 @@ pub(super) fn build(spec: &Spec, design: &Design) -> Result<Document, String> {
         .iter()
         .any(|b| !b.series && matches!(b.elements, Elements::Series { .. }));
     let mut layout = Layout {
+        coil,
         sheet: Sheet::default(),
         storage: (spec.realisation == Realisation::Active).then_some(spec.capacitance),
         auxiliary_row: rail + if deep { 44 } else { 28 },
@@ -42,12 +46,19 @@ pub(super) fn build(spec: &Spec, design: &Design) -> Result<Document, String> {
     for &branch in &design.ladder {
         tap = layout.branch(tap, branch)?;
     }
+    if layout.coil.is_some() && layout.coils == 0 {
+        return Err(
+            "This ladder has no inductors to implement with op-amps. Choose another first branch."
+                .into(),
+        );
+    }
     layout.output(tap, design.load)?;
     layout.sheet.clear_selection();
     Ok(layout.sheet.project_document())
 }
 
 struct Layout {
+    coil: Option<super::amplifier::Coil>,
     sheet: Sheet,
     storage: Option<f64>,
     auxiliary_row: i32,
@@ -143,7 +154,13 @@ impl Layout {
     // Parallel resonators occupy a second row or a second tap respectively.
     fn branch(&mut self, start: Point, branch: Branch) -> Result<Point, String> {
         let series = branch.series;
-        let clearance = if self.storage.is_some() { 10 } else { 5 };
+        let clearance = if self.coil.is_some() {
+            14
+        } else if self.storage.is_some() {
+            10
+        } else {
+            5
+        };
         let mut tap = start;
         if !series {
             tap = start.moved(clearance, 0);
@@ -158,7 +175,12 @@ impl Layout {
             }
             Elements::Parallel { l, c } => {
                 let end = self.section(tap, series, Reactance::Coil(l))?;
-                let offset = if series { (0, -8) } else { (13, 0) };
+                let offset = match (series, self.coil.is_some()) {
+                    (true, true) => (0, -14),
+                    (false, true) => (18, 0),
+                    (true, false) => (0, -8),
+                    (false, false) => (13, 0),
+                };
                 let other = tap.moved(offset.0, offset.1);
                 self.wire(tap, other);
                 let far = self.section(other, series, Reactance::Capacitor(c))?;
@@ -179,7 +201,9 @@ impl Layout {
     }
 
     fn section(&mut self, start: Point, series: bool, element: Reactance) -> Result<Point, String> {
-        let half = if series {
+        let half = if self.coil.is_some() {
+            if series { 16 } else { 14 }
+        } else if series {
             if self.storage.is_some() { 11 } else { 7 }
         } else {
             9
@@ -197,6 +221,16 @@ impl Layout {
         } else {
             Rotation::Quarter
         };
+        if let Reactance::Coil(l) = element
+            && let Some(coil) = &self.coil
+        {
+            let (a, b) = coil.place(&mut self.sheet, start, series, l)?;
+            self.coils += 1;
+            let end = along(2 * half);
+            self.wire(start, a);
+            self.wire(b, end);
+            return Ok(end);
+        }
         self.wire(start, along(half - 3));
         match element {
             Reactance::Coil(l) => {

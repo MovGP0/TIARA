@@ -8732,6 +8732,7 @@ name = "tiara-core"
 version = "0.1.0"
 dependencies = [
  "glob",
+ "num-complex",
  "pelite",
  "same-file",
  "serde",
@@ -8750,6 +8751,7 @@ dependencies = [
  "tiara-format-ports",
  "tiara-format-psg",
  "tiara-format-spice",
+ "tiara-format-spice-library",
  "tiara-format-svg",
  "tiara-format-tdr",
  "tiara-format-text",

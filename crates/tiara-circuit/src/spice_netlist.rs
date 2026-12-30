@@ -41,8 +41,8 @@ use crate::stock_components::{
 #[path = "spice_netlist_macros.rs"]
 mod macros;
 pub use macros::{
-    expand_transient_subcircuits, has_transient_model, placed_macro_cards, validate_linked_model,
-    validate_linked_model_in, validate_macro_parameters,
+    expand_transient_subcircuits, has_transient_model, placed_macro_cards, standalone_model_cards,
+    validate_linked_model, validate_linked_model_in, validate_macro_parameters,
 };
 #[path = "spice_netlist_markers.rs"]
 mod markers;

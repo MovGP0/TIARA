@@ -3428,6 +3428,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     lesson::lesson,
     filter_design::check_filter_design,
     filter_design::create_filter_schematic,
+    filter_design::export_filter_macro,
     python_shell::open_python_shell,
     python_shell::python_shell_file,
     python_shell::python_shell_run,

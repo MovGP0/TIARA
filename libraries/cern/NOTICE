@@ -208,4 +208,10 @@ On 2026-12-30 TIARA added DIN EN 60617 views of six biased BJTs,
 four dual transistors and an inductive load driver. The six input
 resistors connect to input pin 1. MDC3105LT1G pin 2 is a power return.
 All terminal numbers, units and wire locations are unchanged.
+On 2026-12-30 TIARA added DIN EN 60617 views of 23 field-effect
+transistor layouts. All 75 wire sites retain CERN numbering, including
+the compact footprints where 2 is source and 3 is the drain tab.
+BSP135 joins drains 2 and 4. Kelvin sources stay separately routable.
+UF3SC120016K4S and UJ4SC075006K4S show both stages of the cascode.
+Check fastening hardware and insulation on horizontal TO-247 boards.
 See ../README.md for the source revision and attribution.

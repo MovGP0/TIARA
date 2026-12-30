@@ -190,3 +190,88 @@ fn cern_isolators_keep_real_contacts_and_cmos_outputs_after_reload() -> Result<(
     }
     Ok(())
 }
+
+// Manufacturer terminal tables, independent of the order used in the drawings.
+// The two channels of a dual package must never share LED returns or load pins.
+#[test]
+fn cern_solid_state_relays_preserve_form_and_contacts_in_both_views() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let saved = fixture.0.join("relay.tsm");
+    let items = library("Optocouplers")?;
+    let bilateral = "1:A 2:K 3:OUT2 4:OUT1";
+    let common = "1:A 2:K 3:DNC 4:D2 5:S 6:D1";
+    let dc = "1:OUT+ 2:OUT- 3:IN+ 4:IN-";
+    let ac = "1:AC1 2:AC2 3:IN+ 4:IN-";
+    let channel_a = "1:A1 2:K1 7:OUT1B 8:OUT1A";
+    let channel_b = "3:A2 4:K2 5:OUT2B 6:OUT2A";
+    for (name, unit, expected) in [
+        ("AQW61X", 1, "1:A1 2:K1 3:A2 4:K2 5:D2B 6:D2A 7:D1B 8:D1A"),
+        ("CRYDOM_MP_AC", 1, ac),
+        ("CRYDOM_MP_DC", 1, dc),
+        ("MOC3020", 1, "1:A 2:K 3:NC 4:MT1 5:DNC 6:MT2"),
+        ("Opto Relay x1 Type1", 1, ac),
+        ("Opto Relay x1 Type2", 1, dc),
+        (
+            "PHOENIX Solid State Relay 2966595",
+            1,
+            "A1:IN+ A2:IN- 13:OUT+ 14:OUT-",
+        ),
+        (
+            "Triac Solid State Relay x1Type1",
+            1,
+            "A1:A A2:K 11:MT2 14:MT1",
+        ),
+        ("PhotoMOS Relay x1 Type1", 1, common),
+        ("PhotoMOS Relay x1 Type2", 1, bilateral),
+        ("PhotoMOS Relay x1 Type3", 1, bilateral),
+        ("PhotoMOS Relay x1 Type4", 1, common),
+        ("PhotoMOS Relay x1 Type5", 1, bilateral),
+        ("PhotoMOS Relay x1 Type5_a", 1, bilateral),
+        ("PhotoMOS Relay x1 Type6", 1, "1:A 2:K 3:S 4:D"),
+        ("PhotoMOS Relay x1 Type7", 1, "1:IN+ 2:IN- 3:OUT2 4:OUT1"),
+        ("PhotoMOS Relay x1 Type8", 1, "1:A 2:K 3:DNC 4:D 5:NC 6:S"),
+        (
+            "PhotoMOS Relay x1 Type9",
+            1,
+            "1:NC 2:A 3:K 4:NC 5:D2 6:S 7:S 8:D1",
+        ),
+        ("PhotoMOS Relay x1 Type10", 1, bilateral),
+        ("PhotoMOS Relay x1 Type11", 1, "1:IN- 2:IN+ 3:S 4:D"),
+        ("PhotoMOS Relay x1 Type12", 1, "2:A 3:K 5:D2 8:D1"),
+        ("PhotoMOS Relay x1 Type13", 1, "2:A 3:K 5:D 8:S"),
+        ("PhotoMOS Relay x2 Type1", 1, channel_a),
+        ("PhotoMOS Relay x2 Type1", 2, channel_b),
+        ("PhotoMOS Relay x2 Type2", 1, channel_a),
+        ("PhotoMOS Relay x2 Type2", 2, channel_b),
+        ("PhotoMOS Relay x2 Type2 [alt]", 1, channel_a),
+        ("PhotoMOS Relay x2 Type2 [alt]", 2, channel_b),
+    ] {
+        let item = items.iter().find(|row| row.name == name).ok_or(name)?;
+        let bonds: &[&[&str]] = if name == "PhotoMOS Relay x1 Type9" {
+            &[&["6", "7"]]
+        } else {
+            &[]
+        };
+        let (standard, first) = probe_groups(item, unit, 1, &[], &saved, bonds)?;
+        let (iec, second) = probe_groups(item, unit, 2, &[], &saved, bonds)?;
+        assert_eq!(standard, iec, "{name} unit {unit}");
+        for body in [&first, &second] {
+            assert_eq!(
+                body.pins.len(),
+                expected.split_whitespace().count(),
+                "{name}"
+            );
+            for pad in expected.split_whitespace() {
+                let (number, label) = pad.split_once(':').ok_or(pad)?;
+                // AQY2C1R6PX drives an oscillator from a voltage input, not a series LED.
+                let role = match (name, label) {
+                    (_, "NC" | "DNC") => "no_connect",
+                    ("PhotoMOS Relay x1 Type7", "IN+") => "input",
+                    _ => "passive",
+                };
+                check(body, number, label, role)?;
+            }
+        }
+    }
+    Ok(())
+}

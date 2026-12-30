@@ -158,4 +158,10 @@ positions and adding DIN EN 60617 views. Check channel C on ISO7231
 (5 OUTC, 12 INC) and both ADUM3300 layouts (5 VIC, 12 VOC), and the
 A4 and B4 labels on SI8641 (6 A4, 11 B4). ISO7240CF is a 25 Mbps part.
 Obsolescence notices apply only to the listed order codes.
+On 2026-12-30 TIARA updated 25 optically and capacitively isolated
+relay layouts in Optocouplers and added DIN EN 60617 views. Check
+PVDZ172N before reusing a board. Pin 5 replaces 4 at the drain, with
+8 at the source. Keep MOC3020 leads 3 and 5 open. Use the DC Type6
+layout for CPC1020N. Type9 has internally joined sources on 6 and 7.
+The two generic unassigned layouts require a package check before use.
 See ../README.md for the source revision and attribution.

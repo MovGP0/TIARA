@@ -23,6 +23,8 @@ static NEXT_DOCUMENT: AtomicU64 = AtomicU64::new(1);
 #[cfg(any(feature = "desktop", test))]
 pub mod design_tool;
 mod groups;
+#[cfg(feature = "desktop")]
+pub mod interpreter_values;
 #[cfg(test)]
 #[path = "../../../../tests/fixtures/measurements/symbols.rs"]
 mod measurement_symbols;

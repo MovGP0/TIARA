@@ -14,6 +14,8 @@ import type { TextEntryRange } from "../insert-text/types";
 import { initialSearch, InterpreterSearch, matches } from "./InterpreterSearch";
 import type { Search } from "./InterpreterSearch";
 import { InterpreterSymbols, symbolText } from "./InterpreterSymbols";
+import { ComponentValuesDialog } from "./ComponentValuesDialog";
+import { NumericalFormatDialog } from "./NumericalFormatDialog";
 import "./interpreter.css";
 
 interface Program { source: string }
@@ -26,6 +28,7 @@ interface Props
   generated?: Program;
   helpAvailable: boolean;
   onDraw: (status: AnalysisStatus) => void;
+  onApplyValues: (snapshot: Snapshot) => void;
   onClose: () => void;
 }
 
@@ -43,7 +46,7 @@ function offsetAt(source: string, line: number, column: number)
   return start + [...lines[row]].slice(0, Math.max(0, column - 1)).join("").length;
 }
 
-export function InterpreterWindow({ visible, activation, document, analysis, generated, helpAvailable, onDraw, onClose }: Props)
+export function InterpreterWindow({ visible, activation, document, analysis, generated, helpAvailable, onDraw, onApplyValues, onClose }: Props)
 {
   const panel = useRef<HTMLElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
@@ -51,7 +54,9 @@ export function InterpreterWindow({ visible, activation, document, analysis, gen
   const { body: source, range, canUndo, canRedo } = useSyncExternalStore(memo.subscribe, memo.getSnapshot);
   const [saved, setSaved] = useState("");
   const [drawing, setDrawing] = useState<DrawingPreferencesInfo>();
-  const [drawingChanged, setDrawingChanged] = useState(false);
+  const [numerical, setNumerical] = useState<bridge.NumericalInfo>();
+  const [proposal, setProposal] = useState<bridge.InterpreterProposal>();
+  const [preferencesChanged, setPreferencesChanged] = useState(false);
   const [path, setPath] = useState("");
   const [error, setError] = useState("");
   const [result, setResult] = useState("");
@@ -73,8 +78,8 @@ export function InterpreterWindow({ visible, activation, document, analysis, gen
   const [replacements, setReplacements] = useState<string[]>([]);
   const seen = useRef<Program | undefined>(undefined);
   const deferred = useRef<Program | undefined>(undefined);
-  const dirty = saved !== source || drawingChanged;
-  const busy = !!operation || !!drawing;
+  const dirty = saved !== source || preferencesChanged;
+  const busy = !!operation || !!drawing || !!numerical || !!proposal;
   const running = operation === "Running…" || operation === "Evaluating…";
   const selected = range.start !== range.end;
   const filename = path.split(/[\\/]/).at(-1) || "noname.ipr";
@@ -155,7 +160,7 @@ export function InterpreterWindow({ visible, activation, document, analysis, gen
     const text = normalize(body);
     const next = new TextMemo(text);
     setSaved(location ? text : "");
-    setDrawingChanged(false);
+    setPreferencesChanged(false);
     setPath(location);
     setMemo(next);
     setCaret(next.getSnapshot().range);
@@ -175,7 +180,7 @@ export function InterpreterWindow({ visible, activation, document, analysis, gen
   {
     const location = await bridge.saveInterpreter(source, as);
     if (!location) { return false; }
-    setSaved(source); setDrawingChanged(false); setPath(location); setStatus("Saved");
+    setSaved(source); setPreferencesChanged(false); setPath(location); setStatus("Saved");
     return true;
   }
   function saveFile(as: boolean)
@@ -248,6 +253,7 @@ export function InterpreterWindow({ visible, activation, document, analysis, gen
           editor.current?.focus();
           if (showSymbols) { refreshSymbols(); }
           if (answer.analysis?.result) { onDraw(answer.analysis); }
+          if (!evaluate && !stopping.current && answer.proposal?.changes.length) { setProposal(answer.proposal); }
         }
         setResult(answer.output);
         setStatus(stopping.current ? "Stopped" : diagnostic ? "Execution failed" : evaluate ? "Evaluated" : "Successfully compiled");
@@ -381,6 +387,15 @@ export function InterpreterWindow({ visible, activation, document, analysis, gen
       setDrawing(info);
     });
   }
+  function numericalFormat()
+  {
+    void perform("Opening numerical settings…", async () =>
+    {
+      const info = await bridge.openNumericalFormat();
+      editor.current?.focus();
+      setNumerical(info);
+    });
+  }
   function shortcut(event: KeyboardEvent<HTMLElement>)
   {
     event.stopPropagation();
@@ -477,6 +492,7 @@ export function InterpreterWindow({ visible, activation, document, analysis, gen
           { label: "Stop", disabled: !running || stopPending, run: stop },
         ] },
         { id: "miSettings", label: "Settings", accelerator: 0, items: [
+          { id: "miNumericalFormat", label: "Numerical format & Precisions…", accelerator: 0, disabled: busy, run: numericalFormat },
           { id: "miDrawing", label: "Drawing Preferences…", accelerator: 0, disabled: busy, run: preferences },
         ] },
       ]} />
@@ -527,7 +543,23 @@ export function InterpreterWindow({ visible, activation, document, analysis, gen
     onClose={accepted =>
     {
       setDrawing(undefined);
-      if (accepted) { setDrawingChanged(true); setStatus("Drawing preferences updated"); }
+      if (accepted) { setPreferencesChanged(true); setStatus("Drawing preferences updated"); }
+    }} />}
+  {visible && numerical && <NumericalFormatDialog initial={numerical} onClose={() => setNumerical(undefined)}
+    onChanged={() =>
+    {
+      setPreferencesChanged(true);
+      setResult("");
+      setStatus("Numerical settings updated");
+      if (showSymbols) { refreshSymbols(); }
+    }} />}
+  {visible && proposal && <ComponentValuesDialog proposal={proposal} onCancel={() => setProposal(undefined)}
+    onApply={snapshot =>
+    {
+      onApplyValues(snapshot);
+      setProposal(undefined);
+      setStatus("Component values applied");
+      if (showSymbols) { refreshSymbols(); }
     }} />}
   {visible && replacement && <Dialog title="Replace Interpreter program?" busy={busy} error="" showHelp={false}
     helpAvailable={false} initialFocus="footer button[type=button]" onCancel={() => setReplacement(undefined)}

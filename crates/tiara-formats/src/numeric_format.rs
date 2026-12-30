@@ -1,5 +1,8 @@
 use std::fmt;
 
+mod display;
+pub use display::NumericalFormat;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EngineeringScale {
     Automatic,
@@ -108,7 +111,7 @@ pub fn format_engineering_number(
     let absolute = value.abs();
     if !value.is_finite() || (absolute != 0.0 && !(1e-15..1e15).contains(&absolute)) {
         return EngineeringNumber {
-            mantissa: format_scientific(value, precision),
+            mantissa: format_scientific(value, precision.unwrap_or(2), true),
             thousand_exponent: 0,
         };
     }
@@ -225,14 +228,19 @@ fn format_decimal(value: f64, precision: Option<u8>) -> String {
     text
 }
 
-fn format_scientific(value: f64, precision: Option<u8>) -> String {
-    let precision = usize::from(precision.unwrap_or(2));
+fn format_scientific(value: f64, precision: u8, trim: bool) -> String {
+    let precision = usize::from(precision);
     let raw = format!("{value:.precision$e}");
     let Some((mantissa, exponent)) = raw.split_once('e') else {
         return raw;
     };
     let exponent = exponent.parse::<i32>().unwrap_or_default();
-    format!("{}E{exponent:+03}", trim_fraction(mantissa))
+    let mantissa = if trim {
+        trim_fraction(mantissa)
+    } else {
+        mantissa
+    };
+    format!("{mantissa}E{exponent:+03}")
 }
 
 fn trim_fraction(value: &str) -> &str {

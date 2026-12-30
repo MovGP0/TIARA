@@ -3,6 +3,7 @@ use super::{Editor, Id, Sheet, Snapshot, context::DocumentContext};
 use serde::Serialize;
 use std::sync::atomic::{AtomicU64, Ordering};
 use tiara_circuit::schematic_document::design::{DesignPreview, DesignProcedure};
+use tiara_formats::numeric_format::NumericalFormat;
 
 static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
 
@@ -11,6 +12,7 @@ pub(super) struct Session {
     owner: String,
     context: DocumentContext,
     group: Option<Id>,
+    format: Option<NumericalFormat>,
 }
 
 #[derive(Serialize)]
@@ -28,8 +30,32 @@ impl Editor {
             owner: owner.clone(),
             context: DocumentContext::capture(self),
             group: document.active_group(),
+            format: None,
         }));
         Ok(Dialog { owner, procedure })
+    }
+
+    fn design_owner(&self, owner: &str) -> Result<&Session, String> {
+        self.design_session
+            .as_deref()
+            .filter(|session| {
+                session.owner == owner
+                    && session.group == self.sheet.document().active_group()
+                    && session.context.is_current(self)
+            })
+            .ok_or_else(|| "The circuit or focus changed. Reopen the Design Tool.".into())
+    }
+
+    #[cfg(feature = "desktop")]
+    pub(crate) fn check_design_owner(&self, owner: &str) -> Result<(), String> {
+        self.design_owner(owner).map(drop)
+    }
+
+    #[cfg(feature = "desktop")]
+    pub(crate) fn set_design_format(&mut self, format: NumericalFormat) {
+        if let Some(session) = self.design_session.as_mut() {
+            session.format = Some(format);
+        }
     }
 
     fn design_candidate(
@@ -38,15 +64,9 @@ impl Editor {
         procedure: DesignProcedure,
         run: bool,
     ) -> Result<(Sheet, DesignPreview), String> {
-        if !self.design_session.as_ref().is_some_and(|session| {
-            session.owner == owner
-                && session.group == self.sheet.document().active_group()
-                && session.context.is_current(self)
-        }) {
-            return Err("The circuit or focus changed. Reopen the Design Tool.".into());
-        }
+        let session = self.design_owner(owner)?;
         let mut next = self.sheet.clone();
-        let preview = next.apply_design(procedure, run)?;
+        let preview = next.apply_design_formatted(procedure, run, session.format)?;
         Ok((next, preview))
     }
 

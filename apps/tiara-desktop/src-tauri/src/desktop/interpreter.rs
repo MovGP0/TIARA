@@ -1,5 +1,6 @@
 //! One application-wide Interpreter, kept separate from schematic undo and TEQ files.
 use super::{EditorState, ExitPending, with_workspace};
+use crate::editor::interpreter_values::{Owner, Pending, Proposal};
 use crate::{
     DrawingPreferencesAction, DrawingPreferencesInfo, DrawingPreferencesReply,
     DrawingPreferencesState,
@@ -15,6 +16,8 @@ use tauri::State;
 use tiara_core::interpreter::{InterpreterSymbol, Options, Report, SignalProgram, run_bound};
 use tiara_format_ipr::Program;
 
+pub(super) mod numerical;
+
 #[cfg(test)]
 mod tests;
 
@@ -26,6 +29,8 @@ struct Document {
     path: Option<PathBuf>,
     original: Vec<u8>,
     drawing: DrawingPreferencesState,
+    dialog: Option<(String, Option<String>)>,
+    proposal: Option<Box<Pending>>,
 }
 
 fn read(path: &Path) -> Result<Vec<u8>, String> {
@@ -48,6 +53,8 @@ impl Document {
             program,
             original,
             drawing: DrawingPreferencesState::default(),
+            dialog: None,
+            proposal: None,
         })
     }
 
@@ -107,6 +114,8 @@ impl Document {
 #[derive(Default)]
 pub(super) struct Session {
     document: Mutex<Document>,
+    design: Mutex<numerical::Design>,
+    allow_values: AtomicBool,
     busy: AtomicBool,
     dirty: AtomicBool,
     cancelled: Arc<AtomicBool>,
@@ -259,6 +268,8 @@ pub fn change_interpreter_drawing(
 #[derive(Serialize)]
 pub struct Execution {
     #[serde(skip_serializing_if = "Option::is_none")]
+    proposal: Option<Proposal>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     analysis: Option<crate::AnalysisStatus>,
     output: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -275,6 +286,7 @@ struct Diagnostic {
 impl Execution {
     fn failed(why: tiara_core::interpreter::Diagnostic) -> Self {
         Self {
+            proposal: None,
             output: String::new(),
             analysis: None,
             diagnostic: Some(Diagnostic {
@@ -334,13 +346,22 @@ pub async fn run_interpreter(
     evaluate: bool,
 ) -> Result<Execution, String> {
     let _operation = session.begin(&exiting)?;
-    let (owner, bindings) = super::with_editor(&state, |editor| {
-        Ok((editor.interactive_owner(), editor.interpreter_bindings()))
+    let may_propose = !evaluate && session.allow_values.load(Ordering::Acquire);
+    let (owner, bindings, target) = super::with_editor(&state, |editor| {
+        Ok((
+            editor.interactive_owner(),
+            editor.interpreter_bindings(),
+            may_propose.then(|| Owner::capture(editor)),
+        ))
     })?;
-    let (options, config) = {
-        let doc = session.lock()?;
-        (doc.options(), doc.program.configuration.clone())
+    let (mut options, config) = {
+        let mut doc = session.lock()?;
+        doc.proposal = None;
+        let inputs = (doc.options(), doc.program.configuration.clone());
+        drop(doc);
+        inputs
     };
+    options.format = Some(numerical::program_format(config.as_ref())?);
     let cancel = Arc::clone(&session.cancelled);
     let (response, drawing) = tauri::async_runtime::spawn_blocking(move || {
         let response = run_bound(&source, evaluate, &cancel, &options, &bindings);
@@ -348,9 +369,22 @@ pub async fn run_interpreter(
     })
     .await
     .map_err(|why| format!("Interpreter worker failed: {why}"))?;
-    let Report { output, traces } = match response {
+    let Report {
+        output,
+        traces,
+        assignments,
+    } = match response {
         Ok(report) => report,
         Err(why) => return Ok(Execution::failed(why)),
+    };
+    let pending = if let Some(target) = target {
+        let values = assignments
+            .into_iter()
+            .map(|(key, z)| (key, (z.re, z.im)))
+            .collect();
+        super::with_editor(&state, |editor| target.preview(editor, values))?
+    } else {
+        None
     };
     let analysis = if traces.is_empty() {
         super::with_editor(&state, |editor| {
@@ -371,10 +405,44 @@ pub async fn run_interpreter(
         })?)
     };
     Ok(Execution {
+        proposal: if let Some((request, info)) = pending {
+            session.lock()?.proposal = Some(Box::new(request));
+            Some(info)
+        } else {
+            None
+        },
         output,
         diagnostic: None,
         analysis,
     })
+}
+
+#[tauri::command]
+pub fn apply_interpreter_values(
+    state: EditorState<'_>,
+    interpreter: State<'_, Session>,
+    exiting: State<'_, ExitPending>,
+    id: String,
+) -> Result<crate::Snapshot, String> {
+    let _operation = interpreter.begin(&exiting)?;
+    if !interpreter.allow_values.load(Ordering::Acquire) {
+        return Err("Modifying component values is disabled.".into());
+    }
+    let proposal = interpreter
+        .lock()?
+        .proposal
+        .take_if(|p| p.matches(&id))
+        .ok_or("Run the program again to review component values.")?;
+    super::with_snapshot(&state, |editor| proposal.apply(editor))
+}
+
+#[tauri::command]
+pub fn discard_interpreter_values(
+    interpreter: State<'_, Session>,
+    id: String,
+) -> Result<(), String> {
+    interpreter.lock()?.proposal.take_if(|p| p.matches(&id));
+    Ok(())
 }
 
 #[tauri::command]

@@ -3330,6 +3330,9 @@ pub fn run() -> tauri::Result<()> {
         .plugin(tauri_plugin_clipboard_manager::init())
         .setup(|app| {
             initialize_preferences(app)?;
+            app.manage(interpreter::Session::with_design_path(
+                app.path().app_config_dir()?.join("design-numerical.json"),
+            ));
             app.manage(parts::Store::new(
                 app.path().app_local_data_dir()?.join("symbols-v1"),
             ));
@@ -3343,7 +3346,6 @@ pub fn run() -> tauri::Result<()> {
         .manage(Mutex::new(crate::DrawingPreferencesState::default()))
         .manage(Mutex::new(crate::AnalysisModeState::default()))
         .manage(Mutex::new(crate::NetlistEditorState::default()))
-        .manage(interpreter::Session::default())
         .manage(python_shell::Store::default())
         .manage(serial_monitor::Store::default())
         .manage(Mutex::new(crate::tina_import::State::default()))
@@ -3390,6 +3392,10 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     equation_clipboard::copy_equation_drawing,
     help_equation_editor,
     interpreter::open_interpreter,
+    interpreter::numerical::open_numerical_format,
+    interpreter::numerical::change_numerical_format,
+    interpreter::apply_interpreter_values,
+    interpreter::discard_interpreter_values,
     interpreter::open_interpreter_drawing,
     interpreter::change_interpreter_drawing,
     interpreter::save_interpreter,

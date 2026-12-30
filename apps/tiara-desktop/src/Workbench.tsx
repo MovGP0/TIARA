@@ -3564,6 +3564,7 @@ export function Workbench()
       onRecheck={recheckRules} onOptions={changeRules} onSelect={selectRules} onFocusSheet={() => schematic.current?.focus()}
       onHelp={bridge.rulesHelp} onClose={closeRules} />}
     <InterpreterWindow visible={interpreterVisible} activation={interpreterActivation} document={document} analysis={analysis}
+      onApplyValues={snapshot => { setDocument(snapshot); setNetlist(""); }}
       generated={generatedProgram} onDraw={showAnalysisCurves}
       helpAvailable={analysis.helpAvailable} onClose={() => { setInterpreterVisible(false); schematic.current?.focus(); }} />
     <EquationEditorWindow visible={equationVisible} activation={equationActivation} resultAvailable={available} result={equationResult}

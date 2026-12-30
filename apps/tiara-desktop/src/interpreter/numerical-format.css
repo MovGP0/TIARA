@@ -1,0 +1,21 @@
+.numerical-format .dialog-fields { display: grid; gap: 12px; font-size: 13px; }
+.numerical-format fieldset:not(.dialog-fields) {
+  min-width: 0; margin: 0; padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 6px;
+}
+.numerical-format legend { font-weight: 600; }
+.numerical-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+.numerical-grid label { display: grid; gap: 4px; font-size: 12px; }
+.numerical-grid :is(input, select) {
+  width: 100%; min-width: 0; height: 32px; padding: 5px 8px; border-radius: 4px;
+  color: var(--text); background: var(--sheet); border: 1px solid var(--grid);
+}
+.numerical-grid input { font: 14px Consolas, monospace; }
+.numerical-format small { color: var(--muted); line-height: 1.45; font-size: 12px; align-self: end; }
+.numerical-permission { border-top: 1px solid var(--line); }
+.numerical-permission .dialog-check { margin-bottom: 4px; }
+.numerical-format [role=status] { color: var(--warning); }
+.numerical-format .dialog-error { overflow-wrap: anywhere; }
+.numerical-format footer { flex-wrap: wrap; }
+@media (max-width: 440px) {
+  .numerical-grid { grid-template-columns: minmax(0, 1fr); }
+}

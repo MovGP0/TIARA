@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { previewDesignTool } from "../bridge";
+import { openNumericalFormat, previewDesignTool, type NumericalInfo } from "../bridge";
+import { NumericalFormatDialog } from "../interpreter/NumericalFormatDialog";
 import { Dialog } from "../shared/Dialog";
+import { ComponentChanges } from "./ComponentChanges";
 import type { DesignInput, DesignPreview, DesignProcedure, DesignSession } from "./types";
 import "./design-tool.css";
 
@@ -23,7 +25,8 @@ export function DesignToolDialog({ initial, busy, onApply, onClose }: Props)
   const [applied, setApplied] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
-  const locked = busy || pending;
+  const [numerical, setNumerical] = useState<NumericalInfo>();
+  const locked = busy || pending || !!numerical;
   const inFlight = useRef(false);
   const focus = useRef<HTMLElement | null>(null);
   const rows = useRef<HTMLTableSectionElement>(null);
@@ -58,17 +61,18 @@ export function DesignToolDialog({ initial, busy, onApply, onClose }: Props)
     requestAnimationFrame(() => rows.current?.lastElementChild?.querySelector("input")?.focus());
   }
 
-  async function submit(action: "preview" | "run" | "save")
+  async function submit(action: "preview" | "run" | "save" | "format")
   {
     if (locked || inFlight.current) { return; }
     inFlight.current = true;
     focus.current = document.activeElement as HTMLElement;
     setPending(true);
     setError("");
-    setApplied(false);
-    setPreview(null);
     try
     {
+      if (action === "format") { setNumerical(await openNumericalFormat(session.owner)); return; }
+      setApplied(false);
+      setPreview(null);
       if (action === "preview") { setPreview(await previewDesignTool(session)); }
       else
       {
@@ -84,7 +88,7 @@ export function DesignToolDialog({ initial, busy, onApply, onClose }: Props)
     finally { inFlight.current = false; setPending(false); }
   }
 
-  return <Dialog title="Design Tool" className="design-tool" busy={locked} error={error}
+  return <><Dialog title="Design Tool" className="design-tool" busy={locked} error={error}
     showHelp={false} helpAvailable={false} onCancel={onClose} submitLabel="Save & Close" onSubmit={() => void submit("save")}
     initialFocus={procedure.inputs.length ? ".design-value" : ".design-title"}
     onKeyDown={event =>
@@ -123,6 +127,7 @@ export function DesignToolDialog({ initial, busy, onApply, onClose }: Props)
     </div> : <p>Add a row for each adjustable value. Min and Max can use component names.</p>}
     <div className="design-tools">
       <h3>Design procedure</h3>
+      <button type="button" onClick={() => void submit("format")}>Numerical format &amp; Precisions…</button>
       <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? "Less" : "More"}</button>
     </div>
     {expanded && <>
@@ -132,16 +137,12 @@ export function DesignToolDialog({ initial, busy, onApply, onClose }: Props)
     </>}
     {preview && <section className="design-preview" aria-label="Preview">
       <h3>Proposed changes</h3>
-      <div className="design-table">
-        <table aria-label="Proposed changes">
-          <thead><tr><th>Component</th><th>Current</th><th>Proposed</th></tr></thead>
-          <tbody>{preview.changes.map(({ label, previous, value }) =>
-            <tr key={label}><td>{label}</td><td>{previous}</td><td>{value}</td></tr>)}</tbody>
-        </table>
-      </div>
+      <ComponentChanges changes={preview.changes} />
       {preview.code !== procedure.code && <details><summary>Updated annotations</summary><pre>{preview.code}</pre></details>}
     </section>}
     <p role="status">{applied ? "Applied to the schematic. Use Undo in the editor to reverse this run."
       : "Run updates the schematic immediately. Save & Close stores the procedure without running it."}</p>
-  </Dialog>;
+  </Dialog>
+  {numerical && <NumericalFormatDialog initial={numerical} owner={session.owner}
+    onChanged={() => setPreview(null)} onClose={() => setNumerical(undefined)} />}</>;
 }

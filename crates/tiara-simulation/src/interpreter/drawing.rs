@@ -1,11 +1,14 @@
 //! Sampling is local to one complete program run. Curves are published together.
-use super::{Complex64, Expr, Frame, Result, Runtime, Token, finite};
+use super::{BTreeMap, Complex64, Expr, Frame, Result, Runtime, Token, finite};
 use std::f64::consts::TAU;
+use tiara_formats::numeric_format::NumericalFormat;
 
 #[derive(Debug)]
 pub struct Options {
     pub differentiation_step: f64,
     pub integration_subdivisions: u32,
+    /// Text output only. None keeps the original unrounded representation.
+    pub format: Option<NumericalFormat>,
     pub drawing: Option<Drawing>,
 }
 
@@ -14,6 +17,7 @@ impl Default for Options {
         Self {
             differentiation_step: 0.01,
             integration_subdivisions: 100,
+            format: None,
             drawing: None,
         }
     }
@@ -51,6 +55,9 @@ pub struct Trace {
 pub struct Report {
     pub output: String,
     pub traces: Vec<Trace>,
+    /// Final global assignments keyed by lowercase identifier. Values retain
+    /// full precision and exclude read-only inputs and function locals.
+    pub assignments: BTreeMap<String, Complex64>,
 }
 
 impl Drawing {

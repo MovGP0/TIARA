@@ -275,6 +275,109 @@ async function setup(page: Page, shortcut = false)
   return { panel, source, output, prompt, button, state, tools, select, selected };
 }
 
+test("Numerical settings stage defaults and report partial writes before saving the program", async ({ page }) =>
+{
+  const { panel, state, button } = await setup(page);
+  await page.evaluate(() => {
+    const native = Reflect.get(window, "__TAURI_INTERNALS__");
+    const invoke = native.invoke;
+    let controls = { notation: 1, angle: 0, complex: 1, imaginary: 0, precision: "2",
+      differentiationStep: "0.025", integrationSubdivisions: "64", allowComponentValues: true };
+    native.invoke = async (command: string, args: { controls: typeof controls | null; session: string; owner?: string }) => {
+      if (command === "open_numerical_format" && !args.owner) { return { session: "program", controls }; }
+      if (command === "change_numerical_format" && !args.owner && args.session === "program") {
+        if (!args.controls) { return { changed: false }; }
+        if (args.controls.precision === "13") { return { changed: false, error: "Display precision must be between 0 and 12." }; }
+        if (args.controls.differentiationStep === "0") {
+          controls = { ...controls, precision: args.controls.precision };
+          return { changed: true, error: "Differentiation step must be a positive finite number." };
+        }
+        controls = args.controls;
+        return { changed: true };
+      }
+      return invoke(command, args);
+    };
+  });
+  const dialog = page.getByRole("dialog", { name: "Numerical format & Precisions" });
+  async function open() {
+    await panel.getByRole("menuitem", { name: "Settings", exact: true }).click();
+    await page.locator('[data-command-id="miNumericalFormat"]').click();
+    await expect(dialog.getByLabel("Notation")).toBeFocused();
+  }
+  const precision = dialog.getByLabel("Display precision");
+  const step = dialog.getByLabel("Differentiation step");
+  const ok = dialog.getByRole("button", { name: "OK" });
+  await open();
+  await expect(precision).toHaveValue("2");
+  await capture(dialog, "numerical-format");
+  await dialog.getByRole("button", { name: "Defaults" }).click();
+  await expect(precision).toHaveValue("4");
+  await expect(dialog.getByLabel("Enable modifying component values")).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  expect((await state()).dirty).toBe(false);
+  await open();
+  await expect(precision).toHaveValue("2");
+  await precision.fill("13");
+  await ok.click();
+  await expect(dialog.getByRole("alert")).toContainText("12");
+  await precision.fill("5");
+  await step.fill("0");
+  await ok.click();
+  await expect(dialog.getByRole("status")).toContainText("already been applied");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect.poll(async () => (await state()).dirty).toBe(true);
+  await open();
+  await expect(precision).toHaveValue("5");
+  await expect(step).toHaveValue("0.025");
+  await dialog.getByLabel("Notation").selectOption("2");
+  await ok.click();
+  await expect(dialog).toHaveCount(0);
+  await button("Save").click();
+  await expect.poll(async () => (await state()).dirty).toBe(false);
+});
+
+test("Interpreter Run proposes component values and only Apply changes the sheet", async ({ page }) =>
+{
+  const { source, button, output } = await setup(page);
+  await page.evaluate(() => {
+    const api = Reflect.get(window, "__TAURI_INTERNALS__");
+    const invoke = api.invoke;
+    const applied: unknown[] = [];
+    Reflect.set(window, "appliedValues", applied);
+    api.invoke = async (cmd: string, args: unknown) => {
+      if (cmd === "run_interpreter") {
+        return { output: "R2 = [333.33]", proposal: { id: "proposal-2",
+          changes: [{ label: "R2", previous: "1k", value: String(1000 / 3) }] } };
+      }
+      if (cmd === "discard_interpreter_values") {
+        Reflect.set(window, "discardedValues", args);
+        return;
+      }
+      if (cmd === "apply_interpreter_values") {
+        applied.push(args);
+        return invoke("snapshot");
+      }
+      return invoke(cmd, args);
+    };
+  });
+  const calls = () => page.evaluate(() => Reflect.get(window, "appliedValues"));
+  const dialog = page.getByRole("dialog", { name: "Apply component values?" });
+  await source.fill("R2:=1000/3; R2=");
+  await source.press("F9");
+  await expect(dialog.getByRole("cell")).toHaveText(["R2", "1k", String(1000 / 3)]);
+  await capture(dialog, "interpreter-values");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(output).toContainText("333.33");
+  await expect(dialog).toHaveCount(0);
+  expect(await page.evaluate(() => Reflect.get(window, "discardedValues"))).toEqual({ id: "proposal-2" });
+  expect(await calls()).toEqual([]);
+  await button("Run").click();
+  await dialog.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(await calls()).toEqual([{ id: "proposal-2" }]);
+});
+
 test("Symbols inserts circuit values and analysis functions as undoable source edits", async ({ page }) =>
 {
   const { source, panel, output, button, select, selected, state } = await setup(page);

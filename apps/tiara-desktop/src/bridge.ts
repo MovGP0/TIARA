@@ -448,6 +448,37 @@ export interface InterpreterResult
   output: string;
   diagnostic?: { message: string; line: number; column: number };
   analysis?: AnalysisStatus;
+  proposal?: InterpreterProposal;
+}
+export interface InterpreterProposal { id: string; changes: DesignPreview["changes"] }
+export interface NumericalControls
+{
+  notation: number;
+  angle: number;
+  complex: number;
+  imaginary: number;
+  precision: string;
+  differentiationStep: string;
+  integrationSubdivisions: string;
+  allowComponentValues: boolean;
+}
+export interface NumericalInfo { session: string; controls: NumericalControls }
+export function openNumericalFormat(owner?: string): Promise<NumericalInfo>
+{
+  return requireNative("open_numerical_format", owner === undefined ? {} : { owner });
+}
+export function changeNumericalFormat(session: string, controls: NumericalControls | null, owner?: string):
+  Promise<{ changed: boolean; permissionChanged: boolean; error?: string }>
+{
+  return requireNative("change_numerical_format", { session, controls, ...(owner === undefined ? {} : { owner }) });
+}
+export function applyInterpreterValues(id: string): Promise<Snapshot>
+{
+  return requireNative("apply_interpreter_values", { id });
+}
+export function discardInterpreterValues(id: string): Promise<void>
+{
+  return requireNative("discard_interpreter_values", { id });
 }
 export interface InterpreterSymbol
 {

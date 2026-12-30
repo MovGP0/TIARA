@@ -21,6 +21,6 @@ export interface DesignSession
 
 export interface DesignPreview
 {
-  changes: { label: string; previous: string; value: string }[];
+  changes: { label: string; previous: string; value: string; displayPrevious?: string; displayValue?: string }[];
   code: string;
 }

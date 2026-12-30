@@ -1,10 +1,17 @@
 use super::{EditorState, with_editor, with_snapshot};
-use crate::editor::{Editor, Snapshot, design_tool::Dialog};
+use crate::editor::{Snapshot, design_tool::Dialog};
 use tiara_circuit::schematic_document::design::{DesignPreview, DesignProcedure};
 
 #[tauri::command]
-pub fn design_tool_open(state: EditorState<'_>) -> Result<Dialog, String> {
-    with_editor(&state, Editor::open_design_tool)
+pub fn design_tool_open(
+    state: EditorState<'_>,
+    interpreter: tauri::State<'_, super::interpreter::Session>,
+) -> Result<Dialog, String> {
+    with_editor(&state, |editor| {
+        let dialog = editor.open_design_tool()?;
+        editor.set_design_format(interpreter.design_format()?);
+        Ok(dialog)
+    })
 }
 
 #[tauri::command]

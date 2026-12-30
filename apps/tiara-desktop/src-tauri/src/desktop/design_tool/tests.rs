@@ -13,6 +13,7 @@ fn design_tool_ipc_validates_ownership_limits_and_undo() -> Result<(), Box<dyn s
     let mut workspace = Workspace::default();
     let before = workspace.new_document(true);
     let app = test::mock_builder()
+        .manage(crate::desktop::interpreter::Session::default())
         .manage(Mutex::new(workspace))
         .invoke_handler(tauri::generate_handler![
             super::design_tool_open,

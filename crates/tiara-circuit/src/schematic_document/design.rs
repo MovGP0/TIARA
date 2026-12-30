@@ -9,7 +9,9 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use tiara_formats::numeric_format::{format_display_value, parse_engineering_number};
+use tiara_formats::numeric_format::{
+    NumericalFormat, format_display_value, parse_engineering_number,
+};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub struct DesignProcedure {
@@ -33,10 +35,34 @@ pub struct DesignPreview {
 }
 
 #[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DesignChange {
     pub label: String,
     pub previous: String,
     pub value: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_previous: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_value: Option<String>,
+}
+
+impl DesignChange {
+    fn new(part: &Part, previous: String, format: Option<NumericalFormat>) -> Self {
+        let display = |raw: &str| {
+            format.and_then(|f| {
+                parse_engineering_number(raw)
+                    .ok()
+                    .map(|value| f.real(value))
+            })
+        };
+        Self {
+            label: part.label.clone(),
+            display_previous: display(&previous),
+            display_value: display(&part.value),
+            previous,
+            value: part.value.clone(),
+        }
+    }
 }
 
 impl Document {
@@ -65,21 +91,29 @@ impl Sheet {
     /// Rejects invalid inputs, unsafe targets and lossy native writes atomically.
     pub fn apply_design(
         &mut self,
+        procedure: DesignProcedure,
+        run: bool,
+    ) -> Result<DesignPreview, String> {
+        self.apply_design_formatted(procedure, run, None)
+    }
+
+    /// Run with optional number formatting for annotations and preview text only.
+    ///
+    /// # Errors
+    /// Rejects invalid inputs, unsafe targets and lossy native writes atomically.
+    pub fn apply_design_formatted(
+        &mut self,
         mut procedure: DesignProcedure,
         run: bool,
+        format: Option<NumericalFormat>,
     ) -> Result<DesignPreview, String> {
         let mut next = self.document.clone();
         let mut environment = Environment::new(&next, &procedure)?;
         let mut changes = Vec::new();
         if run {
-            let code = environment.execute(&procedure.code, &mut next.parts)?;
+            let code = environment.execute(&procedure.code, &mut next.parts, format)?;
             for (index, previous) in environment.original {
-                let part = &next.parts[index];
-                changes.push(DesignChange {
-                    label: part.label.clone(),
-                    previous,
-                    value: part.value.clone(),
-                });
+                changes.push(DesignChange::new(&next.parts[index], previous, format));
             }
             if changes.is_empty() {
                 return Err(
@@ -99,6 +133,41 @@ impl Sheet {
             self.accept_edit(next);
         }
         Ok(DesignPreview { changes, code })
+    }
+
+    /// Apply successful top-level Interpreter assignments as a single undoable edit.
+    /// Keys are lowercase names. Locals and circuit properties are not write targets.
+    ///
+    /// # Errors
+    /// Refuses the entire edit for ambiguous, unavailable or unsafe component values.
+    pub fn apply_interpreter_values(
+        &mut self,
+        assignments: &BTreeMap<String, (f64, f64)>,
+    ) -> Result<Vec<DesignChange>, String> {
+        let environment = Environment::new(&self.document, &DesignProcedure::default())?;
+        let mut next = None;
+        let mut changes = Vec::new();
+        for (name, &(real, imaginary)) in assignments {
+            let Some((index, previous)) = environment.target(name, &self.document.parts, real)?
+            else {
+                continue;
+            };
+            if imaginary != 0.0 {
+                return Err(format!("{name}: component value must be real."));
+            }
+            // Preserve the saved spelling (e.g. 1k) when the raw value is identical.
+            if previous.to_bits() == real.to_bits() {
+                continue;
+            }
+            let document = next.get_or_insert_with(|| self.document.clone());
+            let part = &mut document.parts[index];
+            let old = std::mem::replace(&mut part.value, real.to_string());
+            changes.push(DesignChange::new(part, old, None));
+        }
+        if let Some(document) = next {
+            self.accept_edit(document);
+        }
+        Ok(changes)
     }
 }
 
@@ -210,7 +279,33 @@ impl Environment {
         Ok(())
     }
 
-    fn execute(&mut self, code: &str, parts: &mut [Part]) -> Result<String, String> {
+    fn target(
+        &self,
+        key: &str,
+        parts: &[Part],
+        value: f64,
+    ) -> Result<Option<(usize, f64)>, String> {
+        let Some(slot) = self.components.get(key) else {
+            return Ok(None);
+        };
+        let index = slot.ok_or_else(|| format!("Ambiguous component '{key}'."))?;
+        let part = &parts[index];
+        check_target(part, value).map_err(|why| format!("{}: {why}", part.label))?;
+        let previous = self
+            .values
+            .get(key)
+            .ok_or_else(|| format!("{}: no scalar component value.", part.label))?
+            .as_ref()
+            .map_err(|why| format!("{}: {why}", part.label))?;
+        Ok(Some((index, *previous)))
+    }
+
+    fn execute(
+        &mut self,
+        code: &str,
+        parts: &mut [Part],
+        format: Option<NumericalFormat>,
+    ) -> Result<String, String> {
         let mut result = Vec::new();
         for (index, line) in code.split('\n').enumerate() {
             let text = line.trim_end_matches('\r');
@@ -220,22 +315,24 @@ impl Environment {
                 continue;
             }
             let output = self
-                .statement(statement, parts)
+                .statement(statement, parts, format)
                 .map_err(|why| format!("Line {}: {why}", index + 1))?;
             result.push(output.unwrap_or_else(|| text.to_owned()));
         }
         Ok(result.join("\n"))
     }
 
-    fn statement(&mut self, text: &str, parts: &mut [Part]) -> Result<Option<String>, String> {
+    fn statement(
+        &mut self,
+        text: &str,
+        parts: &mut [Part],
+        format: Option<NumericalFormat>,
+    ) -> Result<Option<String>, String> {
         if let Some((name, expr)) = text.split_once(":=") {
             let key = identifier(name)?;
             let value = self.evaluate(expr)?;
-            if let Some(slot) = self.components.get(&key) {
-                let index = slot.ok_or_else(|| format!("Ambiguous component '{name}'."))?;
+            if let Some((index, _)) = self.target(&key, parts, value)? {
                 let part = &mut parts[index];
-                self.evaluate(name)?;
-                check_target(part, value).map_err(|why| format!("{}: {why}", part.label))?;
                 self.original
                     .entry(index)
                     .or_insert_with(|| part.value.clone());
@@ -255,7 +352,9 @@ impl Environment {
             let rhs = rhs.trim();
             if rhs.is_empty() || (rhs.starts_with('[') && rhs.ends_with(']')) {
                 identifier(name)?;
-                let rendered = format_display_value(self.evaluate(name)?, 7);
+                let value = self.evaluate(name)?;
+                let rendered =
+                    format.map_or_else(|| format_display_value(value, 7), |f| f.real(value));
                 return Ok(Some(format!("{}=[{rendered}]", name.trim())));
             }
         }
@@ -264,6 +363,9 @@ impl Environment {
 }
 
 fn check_target(part: &Part, value: f64) -> Result<(), &'static str> {
+    if !value.is_finite() {
+        return Err("component value must be finite");
+    }
     if part.locked || part.hidden {
         return Err("hidden or locked component");
     }

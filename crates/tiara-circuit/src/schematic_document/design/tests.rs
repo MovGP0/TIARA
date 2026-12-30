@@ -139,3 +139,113 @@ fn design_tool_checks_limits_and_duplicate_inputs_before_execution() {
     );
     assert_eq!(sheet.document().parts[0].value, "1k");
 }
+
+#[test]
+fn formatted_previews_keep_raw_values_and_recalculate_annotations() -> Result<(), String> {
+    let mut sheet = circuit(&[("R", "R1", "1k"), ("V", "V1", "10")]);
+    let design = DesignProcedure {
+        code: "R1:=10/3\nR1=[stale]\nV1:=R1*3\nV1=".into(),
+        ..DesignProcedure::default()
+    };
+    let format = NumericalFormat {
+        notation: 1,
+        angle: 0,
+        complex: 0,
+        imaginary: 0,
+        precision: 2,
+    };
+    let preview = sheet.apply_design_formatted(design.clone(), true, Some(format))?;
+    assert_eq!(preview.code, "R1:=10/3\nR1=[3.33]\nV1:=R1*3\nV1=[10.00]");
+    let raw = (10.0_f64 / 3.0).to_string();
+    assert_eq!(sheet.document().parts[0].value, raw);
+    assert_eq!(sheet.document().parts[1].value, "10");
+    let json = serde_json::to_value(&preview.changes[0]).map_err(|why| why.to_string())?;
+    assert_eq!(
+        json,
+        serde_json::json!({
+            "label": "R1", "previous": "1k", "value": raw,
+            "displayPrevious": "1000.00", "displayValue": "3.33"
+        })
+    );
+    sheet.undo();
+    let legacy = sheet.apply_design(design, true)?;
+    let json = serde_json::to_value(&legacy.changes[0]).map_err(|why| why.to_string())?;
+    assert_eq!(
+        json,
+        serde_json::json!({"label":"R1", "previous":"1k", "value":raw})
+    );
+    Ok(())
+}
+
+#[test]
+fn interpreter_edits_only_named_components_in_a_single_undo() -> Result<(), String> {
+    let mut sheet = circuit(&[("R", "R1", "1k"), ("R", "R2", "2k"), ("V", "V1", "1")]);
+    let design = DesignProcedure {
+        title: "Keep me".into(),
+        code: "R1:=7\nR1=[7]".into(),
+        ..DesignProcedure::default()
+    };
+    sheet.apply_design(design.clone(), false)?;
+    let before = sheet.project_document();
+    let mut sheet = Sheet::holding(before.clone());
+    let mut assignments = BTreeMap::from([
+        ("local".into(), (1.0, 3.0)),
+        ("v1r".into(), (7.0, 0.0)),
+        ("r1".into(), (1000.0, 0.0)),
+    ]);
+    assert!(sheet.apply_interpreter_values(&assignments)?.is_empty());
+    assert!(!sheet.can_undo());
+    assignments.insert("r2".into(), (2.125, 0.0));
+    assignments.insert("v1".into(), (-1.75, 0.0));
+    let changes = sheet.apply_interpreter_values(&assignments)?;
+    assert_eq!(changes.len(), 2);
+    assert_eq!(changes[0].previous, "2k");
+    assert_eq!(changes[0].value, "2.125");
+    assert_eq!(changes[1].label, "V1");
+    assert_eq!(sheet.document().parts[0].value, "1k");
+    assert_eq!(sheet.document().parts[1].value, "2.125");
+    assert_eq!(sheet.document().parts[2].value, "-1.75");
+    assert_eq!(sheet.document().design_procedure()?, Some(design));
+    sheet.undo();
+    assert!(!sheet.can_undo());
+    assert!(before.same_contents(sheet.document()));
+    Ok(())
+}
+
+#[test]
+fn interpreter_rejects_bad_component_batches_without_partial_edits() {
+    let mut sheet = circuit(&[
+        ("R", "R1", "1k"),
+        ("R", "R2", "1k"),
+        ("R", "R3", "R1*2"),
+        ("R", "R4", "1k"),
+        ("R", "r4", "2k"),
+        ("R", "R5", "1k"),
+        ("V", "V1", "SIN(0 1 1k)"),
+        ("D", "D1", "1"),
+    ]);
+    sheet.select(sheet.document().parts[5].id, false);
+    sheet.set_selection_locked(true);
+    let before = sheet.project_document();
+    let mut sheet = Sheet::holding(before.clone());
+    for (name, value) in [
+        ("r2", (0.0, 0.0)),
+        ("r2", (-1.0, 0.0)),
+        ("r2", (f64::INFINITY, 0.0)),
+        ("r2", (f64::NAN, 0.0)),
+        ("r2", (1.0, 1.0)),
+        ("r3", (2.0, 0.0)),
+        ("r4", (3.0, 0.0)),
+        ("r5", (4.0, 0.0)),
+        ("v1", (1.0, 0.0)),
+        ("d1", (1.0, 0.0)),
+    ] {
+        let batch = BTreeMap::from([("r1".into(), (7.0, 0.0)), (name.into(), value)]);
+        assert!(
+            sheet.apply_interpreter_values(&batch).is_err(),
+            "{name}: {value:?}"
+        );
+        assert!(before.same_contents(sheet.document()));
+        assert!(!sheet.can_undo());
+    }
+}

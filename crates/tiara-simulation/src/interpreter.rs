@@ -179,6 +179,7 @@ pub fn run_bound(
     Ok(Report {
         output: machine.output,
         traces: machine.traces,
+        assignments: machine.globals,
     })
 }
 
@@ -268,7 +269,10 @@ impl<'a> Runtime<'a> {
                         return Err(at.error("A sampled function cannot write output."));
                     }
                     let value = self.value(expr, frame)?;
-                    let value = display(value);
+                    let value = self.options.format.map_or_else(
+                        || display(value),
+                        |format| format.complex(value.re, value.im),
+                    );
                     let line = if label.is_empty() {
                         value
                     } else {

@@ -1,5 +1,74 @@
-use super::{Diagnostic, run};
+use super::{
+    Bindings, Complex64, Diagnostic, Drawing, Options, Projection, run, run_bound, run_with_options,
+};
 use std::sync::atomic::AtomicBool;
+use tiara_formats::numeric_format::NumericalFormat;
+
+const FIX: NumericalFormat = NumericalFormat {
+    notation: 1,
+    angle: 0,
+    complex: 0,
+    imaginary: 0,
+    precision: 2,
+};
+
+#[test]
+fn assignments_are_unrounded_globals_only() -> Result<(), Diagnostic> {
+    let mut bindings = Bindings::default();
+    bindings.variable("R1", 1.0, "Resistance");
+    bindings.variable("R2", 3.0, "Resistance");
+    let report = run_bound(
+        "Function Ratio(x); Begin tmp := x/R2; Ratio := tmp; End;
+         r1 := Ratio(R1); R1 =; R1*3; Z := j; z := 3-4*j; z =; pi;",
+        false,
+        &AtomicBool::new(false),
+        &Options {
+            format: Some(FIX),
+            ..Options::default()
+        },
+        &bindings,
+    )?;
+    assert_eq!(report.output, "R1 = [0.33]\n1.00\nz = [3.00-4.00i]\n3.14");
+    assert_eq!(report.assignments.len(), 2);
+    assert_eq!(report.assignments["r1"], Complex64::from(1.0 / 3.0));
+    assert_eq!(report.assignments["z"], Complex64::new(3.0, -4.0));
+    Ok(())
+}
+
+#[test]
+fn polar_display_changes_neither_radian_math_nor_bode_samples() -> Result<(), Diagnostic> {
+    let source = "1+j; Arc(j); Draw(1/(1+s),Response)";
+    let mut options = Options {
+        drawing: Some(Drawing {
+            parameter: "s".into(),
+            left: 1.0,
+            right: 2.0,
+            subdivisions: 4,
+            logarithmic: false,
+            projection: Projection::Bode,
+        }),
+        ..Options::default()
+    };
+    let cancelled = AtomicBool::new(false);
+    let raw = run_with_options(source, false, &cancelled, &options)?;
+    assert_eq!(raw.output, format!("1+1j\n{}", std::f64::consts::FRAC_PI_2));
+    for (angle, expected) in [(0, "1.41 ∠ 45.00°"), (1, "1.41 ∠ 0.79 rad")] {
+        options.format = Some(NumericalFormat {
+            complex: 1,
+            angle,
+            ..FIX
+        });
+        let report = run_with_options(source, false, &cancelled, &options)?;
+        assert_eq!(report.output, format!("{expected}\n1.57"));
+        assert_eq!(report.traces[0].points, raw.traces[0].points);
+        assert_eq!(report.traces[0].phase_degrees, raw.traces[0].phase_degrees);
+        assert!(report.assignments.is_empty());
+        let evaluated = run_with_options("1+j", true, &cancelled, &options)?;
+        assert_eq!(evaluated.output, expected);
+        assert!(evaluated.assignments.is_empty());
+    }
+    Ok(())
+}
 
 fn program(source: &str) -> Result<String, Diagnostic> {
     run(source, false, &AtomicBool::new(false))

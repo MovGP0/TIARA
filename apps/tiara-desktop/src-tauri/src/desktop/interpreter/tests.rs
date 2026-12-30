@@ -5,6 +5,9 @@ type Check = Result<(), Box<dyn std::error::Error>>;
 #[cfg(feature = "ipc-tests")]
 mod frequency;
 
+#[cfg(feature = "ipc-tests")]
+mod format;
+
 #[test]
 fn edit_keeps_line_endings_bom_and_original_configuration_but_never_overwrites_a_newer_file()
 -> Check {
@@ -70,13 +73,21 @@ fn editor_translates_the_whole_equation_then_the_interpreter_runs_it_only_on_req
         test,
         webview::InvokeRequest,
     };
+    let folder = tempfile::tempdir()?;
+    let design = folder.path().join("design-numerical.json");
     let app = test::mock_builder()
         .manage(Mutex::new(crate::Workspace::default()))
-        .manage(Session::default())
+        .manage(Session::with_design_path(design.clone()))
         .manage(ExitPending::default())
         .invoke_handler(tauri::generate_handler![
             super::open_interpreter_drawing,
             super::change_interpreter_drawing,
+            super::numerical::open_numerical_format,
+            super::numerical::change_numerical_format,
+            super::apply_interpreter_values,
+            super::discard_interpreter_values,
+            super::super::design_tool::design_tool_open,
+            super::super::design_tool::design_tool_preview,
             super::translate_equation,
             super::run_interpreter,
             super::super::change_result_page,
@@ -135,7 +146,9 @@ fn editor_translates_the_whole_equation_then_the_interpreter_runs_it_only_on_req
     assert!(!session.busy() && session.dirty());
     verify_drawing(&invoke)?;
     frequency::verify(&invoke)?;
-    verify_bound_commands(&invoke, app.state::<Mutex<crate::Workspace>>())
+    let workspace = app.state::<Mutex<crate::Workspace>>();
+    verify_bound_commands(&invoke, workspace.clone())?;
+    format::verify(&invoke, &session, &workspace, &design)
 }
 
 #[cfg(feature = "ipc-tests")]
@@ -279,11 +292,10 @@ fn verify_drawing(
         .as_f64()
         .ok_or("No log midpoint")?;
     assert!((y - 42.0).abs() < 1e-12);
-    assert!(
-        second["output"]
-            .as_str()
-            .is_some_and(|s| s.starts_with("D(sin(0)) = [0.99998"))
-    );
+    // Saving drawing preferences creates an IPR configuration with SCL 4.
+    let slope = 0.01_f64.sin() / 0.01;
+    let display = tiara_formats::numeric_format::format_display_value(slope, 4);
+    assert_eq!(second["output"], format!("D(sin(0)) = [{display}]"));
     Ok(())
 }
 

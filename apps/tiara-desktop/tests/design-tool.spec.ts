@@ -67,6 +67,45 @@ function requests(page: Page)
   return page.evaluate(() => Reflect.get(window, "requests"));
 }
 
+test("Design Tool owns its format and refreshes the preview without rounding component values", async ({ page }) =>
+{
+  const design = await open(page);
+  await page.evaluate(() => {
+    const native = Reflect.get(window, "__TAURI_INTERNALS__");
+    const invoke = native.invoke;
+    let precision = "4";
+    native.invoke = async (command: string, args: { owner: string; session: string; controls: { precision: string } }) => {
+      if (command === "open_numerical_format" && args.owner === "revision-1") {
+        return { session: "design", controls: { notation: 1, angle: 1, complex: 0, imaginary: 1,
+          precision, differentiationStep: "0.01", integrationSubdivisions: "100", allowComponentValues: false } };
+      }
+      if (command === "change_numerical_format" && args.owner === "revision-1" && args.session === "design") {
+        precision = args.controls.precision;
+        return { changed: true };
+      }
+      const result = await invoke(command, args);
+      if (command === "design_tool_preview") {
+        const change = result.changes[0];
+        change.displayValue = Number(change.value).toFixed(Number(precision));
+      }
+      return result;
+    };
+  });
+  await design.getByLabel("value 1").fill("4");
+  const preview = design.getByRole("button", { name: "Preview" });
+  await preview.click();
+  const changes = design.getByRole("table", { name: "Proposed changes" });
+  await expect(changes).toContainText("666.6667");
+  await design.getByRole("button", { name: "Numerical format & Precisions…" }).click();
+  const format = page.getByRole("dialog", { name: "Numerical format & Precisions" });
+  await format.getByLabel("Display precision").fill("2");
+  await format.getByRole("button", { name: "OK" }).click();
+  await expect(changes).toHaveCount(0);
+  await preview.click();
+  await expect(changes.getByText("666.67")).toHaveAttribute("title", String(4000 / 6));
+  await expect(design.getByLabel("value 1")).toHaveValue("4");
+});
+
 test("Preview leaves the sheet intact, F9 applies once and Save & Close uses the new owner", async ({ page }) =>
 {
   const dialog = await open(page);

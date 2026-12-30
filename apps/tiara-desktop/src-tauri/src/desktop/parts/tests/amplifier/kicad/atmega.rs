@@ -5,6 +5,7 @@ mod lcd;
 mod m1_and_mega0;
 mod usb;
 mod xmega;
+mod xmega_a;
 mod xmega_be;
 
 const LIB: &str = "MCU_Microchip_ATmega";
@@ -81,12 +82,18 @@ pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
 
 #[test]
 fn atmega_parts_keep_package_specific_power_and_port_wiring() -> Result<(), String> {
-    super::check_libraries([(LIB, 396)], check)
+    super::check_libraries([(LIB, 440)], check)
 }
 
 fn check(component: &Component, name: &str, style: u16) {
     if name.starts_with("ATxmega") {
-        if xmega_be::supports(name) {
+        if name
+            .trim_start_matches("ATxmega")
+            .trim_start_matches(|c: char| c.is_ascii_digit())
+            .starts_with('A')
+        {
+            xmega_a::check(component, name, style);
+        } else if xmega_be::supports(name) {
             xmega_be::check(component, name, style);
         } else {
             xmega::check(component, name, style);

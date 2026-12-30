@@ -2,18 +2,36 @@ use tiara_parts::Component;
 
 pub(super) fn bonds(part: &str) -> Option<&'static [&'static [&'static str]]> {
     let (device, package) = part.split_once('-')?;
-    Some(match (device.ends_with('3'), package) {
-        (true, "A") => &[
+    let family = device.trim_start_matches(|c: char| c.is_ascii_digit());
+    // The A, C and D parts share supply locations within each package size.
+    let contacts = match family {
+        "A1" | "A1U" => 100,
+        "A3" | "A3U" | "A3B" | "A3BU" | "C3" | "D3" => 64,
+        "A4U" | "C4" | "D4" => 44,
+        _ => return None,
+    };
+    Some(match (contacts, package) {
+        (100, "A") => &[
+            &["14", "24", "34", "44", "54", "64", "74", "83"],
+            &["3", "13", "23", "33", "43", "53", "63", "73", "84", "93"],
+            &["4", "94"],
+        ],
+        (100, "C" | "C7") => &[
+            &["A2", "A5", "A9", "C1", "C10", "F10", "K6", "K8"],
+            &["A3", "A6", "A8", "D1", "D10", "G1", "G10", "K3", "K7", "K9"],
+            &["H1", "K4"],
+        ],
+        (64, "A") => &[
             &["15", "25", "35", "45", "53"],
             &["14", "24", "34", "44", "52", "60"],
         ],
-        (true, "M") => &[
+        (64, "M") => &[
             &["15", "25", "35", "45", "53"],
             &["14", "24", "34", "44", "52", "60", "65"],
         ],
-        (false, "A") => &[&["9", "19", "31"], &["8", "18", "30", "38"]],
-        (false, "M") => &[&["9", "19", "31"], &["8", "18", "30", "38", "45"]],
-        (false, "C") => &[
+        (44, "A") => &[&["9", "19", "31"], &["8", "18", "30", "38"]],
+        (44, "M") => &[&["9", "19", "31"], &["8", "18", "30", "38", "45"]],
+        (44, "C") => &[
             &["B7", "F1", "G6"],
             &["A3", "B4", "C5", "C7", "D5", "E1", "E2", "E4", "G5"],
         ],

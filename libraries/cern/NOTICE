@@ -134,4 +134,9 @@ five layouts from CERN 4fd4d5fe. The changes cover conventional and
 DIN EN 60617 views, bus direction, isolation, enables, exposed pads and
 order-specific lifecycle notices. Check ISL3280EFHZ wiring before reuse.
 Pin 4 is A and pin 5 is B. THVD2452D has separate receive and drive pairs.
+On 2026-12-30 TIARA updated LTC2377IDE-20 at its existing wire positions
+and added eight layouts from CERN 4fd4d5fe. Both drawings include the
+package contacts, selectable ADC functions and corrected electrical roles.
+Review PVGA-123 nets on existing boards. The old symbol duplicated pad 10
+and omitted pad 8. Pad 8 is RF_OUT/VDD, pad 9 is GND and pad 10 is NC.
 See ../README.md for the source revision and attribution.

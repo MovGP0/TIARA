@@ -178,9 +178,87 @@ fn compare_with_spicesharp() -> Result<(), Box<dyn std::error::Error>> {
     for row in mos1_samples()? {
         compare(row)?;
     }
-    assert_eq!(checked, 2837);
+    for row in lifecycle_samples()? {
+        compare(row)?;
+    }
+    assert_eq!(checked, 2858);
     assert_eq!(lines.next(), None);
     Ok(())
+}
+
+fn lifecycle_samples() -> Result<Vec<[f64; 5]>, Error> {
+    use spicesharp::{
+        Action, Analysis, Control, Event, EventKind, Integration, Sampler, Simulation, TimeSweep,
+        Waveform, mask,
+    };
+
+    let circuit = Circuit::new([
+        ("V", "in", "0", Voltage(2.)),
+        ("R", "in", "0", Resistor(1e3)),
+    ])?;
+    let mut rows = vec![];
+    let mut op = Simulation::new(&circuit, Analysis::OperatingPoint);
+    let flags = Action::BeforeExecute as u32 | Action::AfterExecute as u32 | mask::EXPORTS;
+    for scenario in [1, 2] {
+        let observe = |event: Event<'_, '_>| {
+            let voltage = if let EventKind::OperatingPoint(point) = event.kind {
+                point.voltage("in")?
+            } else {
+                0.
+            };
+            rows.push([
+                f64::from(scenario),
+                f64::from(event.kind.flag().unwrap_or_default()),
+                f64::from(event.pass),
+                0.,
+                voltage,
+            ]);
+            Ok(
+                if scenario == 1
+                    && event.pass == 0
+                    && matches!(event.kind, EventKind::Action(Action::AfterExecute))
+                {
+                    Control::Repeat
+                } else {
+                    Control::Continue
+                },
+            )
+        };
+        if scenario == 1 {
+            op.run(flags, observe)?;
+        } else {
+            op.rerun(flags, observe)?;
+        }
+    }
+    let dt = 1. / 16.;
+    let wave = Waveform::sine(0., 1., 1., 0., 0., 0.)?;
+    let times = [0., dt, 2. * dt, 4. * dt];
+    let config = TimeSweep {
+        start: 2. * dt,
+        sources: &[("V", &wave)],
+        samplers: &[Sampler::new(&times)],
+        ..TimeSweep::new(Integration::BackwardEuler, 4. * dt, dt)
+    };
+    for (scenario, flags) in [(3., mask::EXPORTS), (4., 0)] {
+        Simulation::new(&circuit, Analysis::Transient(config)).run(flags, |event| {
+            let (time, point) = match event.kind {
+                EventKind::OperatingPoint(point) => (0., point),
+                EventKind::Transient { time, point } | EventKind::Sample { time, point, .. } => {
+                    (time, point)
+                }
+                _ => return Err(Error::InvalidValue("unexpected transient event".into())),
+            };
+            rows.push([
+                scenario,
+                f64::from(event.kind.flag().unwrap_or_default()),
+                f64::from(event.pass),
+                time,
+                point.voltage("in")?,
+            ]);
+            Ok(Control::Continue)
+        })?;
+    }
+    Ok(rows)
 }
 
 fn waveform_samples() -> Result<Vec<[f64; 5]>, Error> {

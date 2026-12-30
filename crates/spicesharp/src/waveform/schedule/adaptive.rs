@@ -35,7 +35,7 @@ pub struct AdaptivePoint<'a> {
 }
 
 impl TransientAccuracy {
-    fn validate(self) -> Result<(), Error> {
+    pub(crate) fn validate(self) -> Result<(), Error> {
         if self.relative >= 1.
             || [self.relative, self.voltage, self.current]
                 .iter()
@@ -104,13 +104,13 @@ impl<'a> Transient<'_, 'a> {
         end: f64,
         sources: &[(&str, &Waveform)],
         accuracy: TransientAccuracy,
-    ) -> Result<(Self, Point<'a, f64>, f64), Error> {
+    ) -> Result<(Self, [Point<'a, f64>; 2], f64), Error> {
         let coarse = self.clone().step_left(end, sources)?;
         let mut fine = self.clone();
-        fine.step_left(middle, sources)?;
+        let midpoint = fine.step_left(middle, sources)?;
         let point = fine.step_left(end, sources)?;
         let error = accuracy.error(&coarse, &point);
-        Ok((fine, point, error))
+        Ok((fine, [midpoint, point], error))
     }
 
     /// Advance with local voltage and current error control, ending at the
@@ -133,6 +133,20 @@ impl<'a> Transient<'_, 'a> {
         check_limits(self.time(), until, max_step)?;
         accuracy.validate()?;
         let mut run = self.clone();
+        let result =
+            run.advance_adaptive_observed(until, max_step, sources, accuracy, &mut |_, _| Ok(()))?;
+        *self = run;
+        Ok(result)
+    }
+
+    pub(super) fn advance_adaptive_observed(
+        &mut self,
+        until: f64,
+        max_step: f64,
+        sources: &[(&str, &Waveform)],
+        accuracy: TransientAccuracy,
+        accept: &mut impl FnMut(f64, &Point<'a, f64>) -> Result<(), Error>,
+    ) -> Result<AdaptivePoint<'a>, Error> {
         let mut limit = max_step;
         // Compensate repeated additions. A spurious final interval only
         // a few ulps long can amplify cancellation in a branch current.
@@ -141,14 +155,14 @@ impl<'a> Transient<'_, 'a> {
         let mut rejected_trials = 0;
         let mut last_failure = None;
         for _ in 0..MAX_STEPS {
-            let start = run.time();
+            let start = self.time();
             let cap = sources
                 .iter()
                 .map(|(_, wave)| wave.resolution(start))
                 .fold(limit, f64::min);
             let increment = cap - roundoff;
             let (target, source_corner) = boundary(start, until, increment, sources)?;
-            let (end, corner) = run.waveform_limit(target, source_corner);
+            let (end, corner) = self.waveform_limit(target, source_corner);
             let restart = source_corner && end >= target;
             let middle = start.midpoint(end);
             if middle <= start || middle >= end {
@@ -158,15 +172,15 @@ impl<'a> Transient<'_, 'a> {
                 if end > start
                     && (corner || end >= until)
                     && last_failure.is_none()
-                    && run.has_dispersion()
+                    && self.has_dispersion()
                 {
-                    let point = run.step_left(end, sources)?;
+                    let point = self.step_left(end, sources)?;
                     accepted_steps += 1;
                     if corner {
-                        run.finish_corner(restart);
+                        self.finish_corner(restart);
                     }
+                    accept(end, &point)?;
                     if end >= until {
-                        *self = run;
                         return Ok(AdaptivePoint {
                             point,
                             accepted_steps,
@@ -179,21 +193,24 @@ impl<'a> Transient<'_, 'a> {
                 return Err(last_failure
                     .unwrap_or_else(|| Error::InvalidValue("adaptive time resolution".into())));
             }
-            match run.compare_steps(middle, end, sources, accuracy) {
-                Ok((mut fine, point, error)) if error <= 1. => {
+            match self.compare_steps(middle, end, sources, accuracy) {
+                Ok((fine, [midpoint, point], error)) if error <= 1. => {
+                    *self = fine;
                     accepted_steps += 2;
                     if corner {
-                        fine.finish_corner(restart);
+                        self.finish_corner(restart);
                     }
+                    // Both half steps have passed the same error test. Never
+                    // notify observers of the coarse solve or rejected trials.
+                    accept(middle, &midpoint)?;
+                    accept(end, &point)?;
                     if end >= until {
-                        *self = fine;
                         return Ok(AdaptivePoint {
                             point,
                             accepted_steps,
                             rejected_trials,
                         });
                     }
-                    run = fine;
                     last_failure = None;
                     roundoff = if corner {
                         0.
@@ -203,7 +220,8 @@ impl<'a> Transient<'_, 'a> {
                     // A few ulps between two propagated events reflect the
                     // spacing of the clock. Do not spend the next hundred
                     // steps growing back from the clock resolution.
-                    let clock_gap = run.has_dispersion() && end - start <= 16. * f64::EPSILON * end;
+                    let clock_gap =
+                        self.has_dispersion() && end - start <= 16. * f64::EPSILON * end;
                     let accepted = if corner && !clock_gap {
                         end - start
                     } else {

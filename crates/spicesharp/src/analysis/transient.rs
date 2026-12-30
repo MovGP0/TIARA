@@ -43,7 +43,7 @@ impl<'a, const N: usize> ChargeHistory<'a, N> {
 }
 
 impl Integration {
-    fn validate(self) -> Result<(), Error> {
+    pub(super) fn validate(self) -> Result<(), Error> {
         if let Self::Gear(order) = self
             && !(1..=6).contains(&order)
         {
@@ -515,6 +515,15 @@ impl<'a> Circuit<'a> {
     /// Returns errors from the operating point or an invalid integration
     /// method.
     pub fn transient(&self, method: Integration) -> Result<Transient<'_, 'a>, Error> {
+        self.transient_bias(method, &[]).map(|(run, _)| run)
+    }
+
+    // The exported point at t=0 must be the same solve that seeded storage.
+    pub(super) fn transient_bias(
+        &self,
+        method: Integration,
+        drives: &[(&str, f64)],
+    ) -> Result<(Transient<'_, 'a>, Point<'a, f64>), Error> {
         self.check_unbound_history()?;
         method.validate()?;
         self.check_line_dynamics()?;
@@ -522,6 +531,7 @@ impl<'a> Circuit<'a> {
         let mut mos1 = BTreeMap::new();
         let mut jfet = BTreeMap::new();
         let drive = Drive {
+            sources: self.excitations(drives)?,
             bipolar: self
                 .dynamics
                 .keys()
@@ -563,7 +573,7 @@ impl<'a> Circuit<'a> {
             jfet,
         };
         simulation.stored = simulation.storage(&initial)?;
-        Ok(simulation)
+        Ok((simulation, initial))
     }
 
     /// Start without solving DC. Specify capacitor and diode junction

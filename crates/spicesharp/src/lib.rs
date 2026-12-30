@@ -47,6 +47,10 @@ mod diode;
 pub use analysis::noise::{
     NoiseAnalysis, NoiseContribution, NoiseKind, NoisePoint, NoiseReference,
 };
+pub use analysis::simulation::{
+    Action, Analysis, Control, Event, EventKind, Sampler, Simulation, SimulationStatus, TimeSweep,
+    mask,
+};
 pub use analysis::transient::{
     BipolarState, BipolarStep, Integration, Mos1Step, Transient, TrialPoint,
 };

@@ -10,6 +10,7 @@ mod mos1;
 pub mod noise;
 mod nonlinear;
 mod rail;
+pub mod simulation;
 mod switch;
 pub mod transient;
 

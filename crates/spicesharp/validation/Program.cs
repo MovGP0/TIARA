@@ -450,3 +450,40 @@ foreach (double sign in new[] { 1.0, -1.0 })
             if (run.Time > 0.0) WriteMos(run, run.Time);
     }
 }
+
+// Scenario, yielded flag (zero for a sampler callback), pass, time and input voltage.
+// The first invocation repeats the execution phase. The second uses Rerun.
+{
+    var network = new Circuit(new VoltageSource("V", "in", "0", 2.0), new Resistor("R", "in", "0", 1000));
+    var bias = new OP("lifecycle");
+    const int mask = Simulation.BeforeExecute | Simulation.AfterExecute | Simulation.Exports;
+    foreach (int scenario in new[] { 1, 2 })
+    {
+        int pass = 0;
+        var events = scenario == 1 ? bias.Run(network, mask) : bias.Rerun(mask);
+        foreach (int flag in events)
+        {
+            double voltage = flag == OP.ExportOperatingPoint ? bias.GetVoltage("in") : 0.0;
+            writer.WriteLine($"{scenario} {flag} {pass} 0 {voltage:R}");
+            if (flag == Simulation.AfterExecute)
+            {
+                bias.Repeat = scenario == 1 && pass == 0;
+                pass++;
+            }
+        }
+    }
+}
+
+// Sampling starts at zero even when ordinary exports start later or are masked out.
+foreach (int scenario in new[] { 3, 4 })
+{
+    const double dt = 1.0 / 16;
+    var run = new Transient("sampling", new FixedEuler { Step = dt, StartTime = 2 * dt, StopTime = 4 * dt });
+    void Record(int flag) => writer.WriteLine($"{scenario} {flag} 0 {run.Time:R} {run.GetVoltage("in"):R}");
+    var network = new Circuit(
+        new VoltageSource("V", "in", "0", new Sine(0.0, 1.0, 1.0)),
+        new Resistor("R", "in", "0", 1000),
+        new Sampler("sample", new[] { 0.0, dt, 2 * dt, 4 * dt }, (_, _) => Record(0)));
+    foreach (int flag in run.Run(network, scenario == 3 ? Simulation.Exports : 0))
+        Record(flag);
+}

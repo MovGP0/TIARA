@@ -322,29 +322,61 @@ impl<'a> Transient<'_, 'a> {
     ) -> Result<Point<'a, f64>, Error> {
         check_limits(self.time(), until, max_step)?;
         let mut trial = self.clone();
+        let point = trial.advance_fixed(until, max_step, sources, &mut |_, _| Ok(()))?;
+        *self = trial;
+        Ok(point)
+    }
+
+    // The event runner owns this history and discards it on error. Advance
+    // in place to avoid cloning all device histories at every sample target.
+    pub(crate) fn advance_observed(
+        &mut self,
+        until: f64,
+        max_step: f64,
+        sources: &[(&str, &Waveform)],
+        accuracy: Option<TransientAccuracy>,
+        accept: &mut impl FnMut(f64, &Point<'a, f64>) -> Result<(), Error>,
+    ) -> Result<(), Error> {
+        check_limits(self.time(), until, max_step)?;
+        if let Some(accuracy) = accuracy {
+            accuracy.validate()?;
+            self.advance_adaptive_observed(until, max_step, sources, accuracy, accept)?;
+        } else {
+            self.advance_fixed(until, max_step, sources, accept)?;
+        }
+        Ok(())
+    }
+
+    fn advance_fixed(
+        &mut self,
+        until: f64,
+        max_step: f64,
+        sources: &[(&str, &Waveform)],
+        accept: &mut impl FnMut(f64, &Point<'a, f64>) -> Result<(), Error>,
+    ) -> Result<Point<'a, f64>, Error> {
         let mut roundoff = 0.;
         for _ in 0..MAX_STEPS {
-            let start = trial.time();
-            trial.launch_waveforms(sources)?;
-            let limit = trial.startup_limit(max_step);
+            let start = self.time();
+            self.launch_waveforms(sources)?;
+            let limit = self.startup_limit(max_step);
             let increment = if limit < max_step {
                 crate::rlgc::diffusion::report_step(start, until, limit)
             } else {
                 max_step - roundoff
             };
             let (target, source_corner) = boundary(start, until, increment, sources)?;
-            let (time, corner) = trial.waveform_limit(target, source_corner);
+            let (time, corner) = self.waveform_limit(target, source_corner);
             roundoff = if corner {
                 0.
             } else {
                 (time - start) - increment
             };
-            let point = trial.sample_left(time, sources)?;
+            let point = self.sample_left(time, sources)?;
             if corner {
-                trial.finish_corner(source_corner && time >= target);
+                self.finish_corner(source_corner && time >= target);
             }
+            accept(time, &point)?;
             if time >= until {
-                *self = trial;
                 return Ok(point);
             }
         }

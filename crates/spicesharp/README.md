@@ -67,10 +67,83 @@ When the two runtimes disagree, investigate the device equations first.
 | Lossless transmission lines | [Port tests](tests/line.rs) check both currents, phase, power conservation, open and short terminations, prehistory and interpolation. | Positive constant impedance and one-way delay. No frequency-dependent loss or dispersion. |
 | Distributed RLGC lines | [Circuit tests](tests/rlgc.rs) check both port currents, loss, delay, transfer matrices, resonance and cascading. | DC and AC for passive uniform lines. [Thermal noise](tests/rlgc_noise.rs) includes both ports. Transients support finite-speed propagation with dispersion, distortionless waves, [RC and LG diffusion](#diffusive-transients), static RG and lumped series RL or shunt GC. |
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Manual sampling or automatic subdivision at source corners, with optional adaptive error control. |
+| Simulation events and samplers | [Lifecycle tests](tests/simulation.rs) cover mask bits, execution order, repeats, reruns, independent sampling and adaptive rejection. | A synchronous Rust callback receives borrowed data. The live comparison checks the event sequence, times and voltages against SpiceSharp 3.2.3. |
 
 Other upstream families outside this implementation include higher MOS levels,
-coupled transmission lines, subcircuits, custom behaviors, parallel groups
-and sampler events.
+coupled transmission lines, subcircuits, custom behaviors and parallel groups.
+
+## Sample a transient at selected times
+
+Use `Simulation` to stream events from an operating point, DC sweep, AC sweep,
+noise analysis or transient. Each sampler has its own schedule. For example,
+these two instruments both read the divider at 2 ms. The callback keeps just
+the requested voltages, even though the simulation also takes intermediate steps.
+
+```rust
+use spicesharp::{Analysis, Circuit, Control, Element::*, EventKind, Integration,
+    Sampler, Simulation, TimeSweep, Waveform};
+
+fn main() -> Result<(), spicesharp::Error> {
+    let circuit = Circuit::new([
+        ("V", "in", "0", Voltage(0.)),
+        ("R1", "in", "out", Resistor(1e3)),
+        ("R2", "out", "0", Resistor(1e3)),
+    ])?;
+    let ramp = Waveform::pwl([(0., 0.), (4e-3, 4.)])?;
+    let config = TimeSweep {
+        sources: &[("V", &ramp)],
+        samplers: &[Sampler::new(&[1e-3, 2e-3]), Sampler::new(&[2e-3, 4e-3])],
+        ..TimeSweep::new(Integration::Trapezoidal, 4e-3, 0.3e-3)
+    };
+    let mut simulation = Simulation::new(&circuit, Analysis::Transient(config));
+    let mut readings = Vec::new();
+    simulation.run(0, |event| {
+        if let EventKind::Sample { sampler, time, point } = event.kind {
+            readings.push((sampler, time, point.voltage("out")?));
+        }
+        Ok(Control::Continue)
+    })?;
+    assert_eq!(readings.len(), 4);
+    assert!((readings[1].2 - 1.).abs() < 1e-12);
+    Ok(())
+}
+```
+
+The sampler index follows declaration order. Supply finite, nondecreasing
+times in seconds. Each sampler coalesces targets within its own `min_delta`
+(default 1 ps) of the accepted time. The solver shortens its step to reach
+the next target. A callback reports the actual accepted time. The waveform
+values at zero seed both the operating point and the stored charge and flux.
+At later discontinuities the scheduler reports the left limit.
+
+### Filter exports and rerun
+
+The mask controls delivery. With mask `0`, only independent samplers report.
+Use `mask::EXPORTS` for all ordinary data, `mask::ACTIONS` for lifecycle
+notifications or `u32::MAX` for both. Combine flags with `|`.
+
+| Analysis | Bit 1 | Bit 2 | Bit 4 |
+| --- | --- | --- | --- |
+| Operating point | Bias | | |
+| DC | Each sweep point | | |
+| AC | Bias | Each small-signal solution | |
+| Noise | Bias | Unit input response | Noise at the same frequency |
+| Transient | Initial bias | Accepted steps from `start` through `stop` | |
+
+For a transient, sampling precedes the ordinary export at the same time.
+The `start` filter only affects ordinary transient exports. Adaptive runs
+report both accepted half steps and discard rejected trials.
+
+Use `Action::BeforeExecute as u32` and `Action::AfterExecute as u32` to
+observe each pass. Return `Control::Bias` at the former to change sources
+or resistances for a single operating-point pass. Request `Control::Repeat`
+at the latter to execute again within the same run. Device temperatures are
+already part of the bound models, so the two temperature events mark where
+that stage occurs. A callback error stops delivery immediately.
+
+After validation, `rerun` skips setup and validation and increments the run
+number. Both repeat and rerun reset the sweep, numerical history and sampler
+positions. The counters `event.run` and `event.pass` start at zero.
 
 ## Diode temperature and reverse breakdown
 
@@ -987,7 +1060,9 @@ material properties at other temperatures or upstream noise calculations.
 | MOS1 terminal currents at six bias points, two polarities and two series resistance configurations | 24 |
 | MOS1 AC terminal currents at three frequencies, separate real and imaginary rows | 144 |
 | MOS1 transient currents with GS and GD overlaps, both polarities and integration methods | 128 |
-| **Total** | **2,837** |
+| Operating-point execution flags, repeat and rerun | 9 |
+| Transient sampler callbacks and regular exports with two masks | 12 |
+| **Total** | **2,858** |
 
 The matched bipolar fixtures use zero Gmin in both engines to isolate
 transport and charge. The unadjusted table keeps the package default.
@@ -1005,7 +1080,7 @@ value to reproduce the upstream AC experiment. The solver itself includes
 the resistance derivative. [Terminal tests](tests/bipolar.rs) compare it to
 central differences of DC solutions for both polarities. For 16 reverse-bias
 base admittances, the test verifies the DC derivative and bounds the upstream
-difference by the reverse junction secants. The 2,837 rows count comparisons,
+difference by the reverse junction secants. The 2,858 rows count comparisons,
 including these different predictions.
 
 The second JFET configuration uses internal RD and RS in both runtimes.

@@ -1,6 +1,7 @@
 use tiara_parts::Component;
 
 mod programming;
+mod updi;
 
 const LIB: &str = "MCU_Microchip_ATtiny";
 
@@ -26,17 +27,33 @@ pub(super) fn bonds(name: &str) -> Option<&'static [&'static [&'static str]]> {
         | ("20" | "40", "MM") => Some(&[&["8", "21"]]),
         ("261" | "461" | "861", "M") => Some(&[&["5", "33"]]),
         ("20" | "24" | "44" | "84", "CC") => Some(&[&["D2", "D3"]]),
+        (
+            "406" | "806" | "1606" | "416" | "816" | "1616" | "426" | "826" | "1626" | "3226",
+            "M",
+        ) => Some(&[&["3", "21"]]),
+        (
+            "807" | "1607" | "417" | "817" | "1617" | "3217" | "427" | "827" | "1627" | "3227",
+            "M",
+        ) => Some(&[&["3", "25"]]),
         _ => None,
     }
 }
 
 #[test]
 fn attiny_package_and_port_wiring_match_both_styles() -> Result<(), String> {
-    super::check_libraries([(LIB, 127)], check)
+    super::check_libraries([(LIB, 182)], check)
 }
 
 fn check(component: &Component, name: &str, style: u16) {
     let (model, case) = package(name);
+    if component
+        .pins
+        .iter()
+        .any(|p| p.functions.iter().any(|f| f.name == "UPDI"))
+    {
+        updi::check(component, name, style, model, case);
+        return;
+    }
     if !matches!(model, "13" | "25" | "45" | "85" | "24" | "44" | "84") {
         programming::check(component, name, style, model, case);
         return;

@@ -2,15 +2,18 @@ mod avalanche;
 mod darlington;
 mod digital;
 mod directfet;
+mod dnh0008a;
 mod dual;
 mod dual_fet;
 mod egan;
 mod jfet;
 mod jfet_packages;
+mod leadless_ratings;
 mod lfpak33;
 mod multi_pad_packages;
 mod multi_pad_ratings;
 mod networks;
+mod onsemi_488aa;
 mod power_mosfets;
 mod power_packages;
 mod powerpak;
@@ -40,6 +43,9 @@ pub(super) fn connected_pads(name: &str, unit: u16) -> Option<&'static [&'static
     }
     if stacked_mosfets::eight_leads(name) {
         return Some(&[&["1", "2", "3"], &["5", "6", "7", "8"]]);
+    }
+    if let Some(groups) = stacked_mosfets::leadless_pads(name) {
+        return Some(groups);
     }
     if stacked_mosfets::six_leads(name) {
         return Some(&[&["1", "2", "5", "6"]]);
@@ -122,7 +128,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 551)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 564)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -217,7 +223,10 @@ fn check(component: &Component, name: &str) {
         _ if jfet_packages::contains(name) => return jfet_packages::check(component, name),
         _ if small_pmos::contains(name) => return small_pmos::check(component, name),
         _ if power_mosfets::contains(name) => return power_mosfets::check(component, name),
-        _ if stacked_mosfets::six_leads(name) || stacked_mosfets::eight_leads(name) => {
+        _ if stacked_mosfets::six_leads(name)
+            || stacked_mosfets::eight_leads(name)
+            || stacked_mosfets::leadless(name) =>
+        {
             return stacked_mosfets::check(component, name);
         }
         _ if egan::contains(name) => return egan::check(component, name),

@@ -1,3 +1,4 @@
+import { placementConflict, PlacementToast } from "./PlacementToast";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
 import { flushSync } from "react-dom";
@@ -3538,7 +3539,8 @@ export function Workbench()
       }} />}
     {analysisRunId && <AnalysisProgress key={analysisRunId} runId={analysisRunId} />}
     {fpgaFiles && <FpgaSaved files={fpgaFiles} onDismiss={() => setFpgaFiles(undefined)} />}
-    {(error || document.notices.length > 0) && <div className="notice" role={error ? "alert" : "status"}><span>{error || document.notices.join(" ")}</span><button aria-label="Dismiss message" onClick={() => { setError(""); setDocument((current) => ({ ...current, notices: [] })); }}>×</button></div>}
+    {placementConflict(error) ? <PlacementToast message={error} dismiss={() => setError("")} /> :
+      (error || document.notices.length > 0) && <div className="notice" role={error ? "alert" : "status"}><span>{error || document.notices.join(" ")}</span><button aria-label="Dismiss message" onClick={() => { setError(""); setDocument((current) => ({ ...current, notices: [] })); }}>×</button></div>}
     <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{toolName(tool) ?? (tool === "placeMacro" ? (pendingMacro?.block ? "Place block " : "Place macro ") + pendingMacro?.preview.part.value : tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("library:") || tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span>
       {testcard.active && <output aria-label="Active testcard" title={testcard.active.name}
         className="active-testcard">Testcard · {testcard.active.name}</output>}

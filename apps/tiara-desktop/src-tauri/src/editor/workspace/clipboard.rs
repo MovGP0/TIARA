@@ -315,8 +315,14 @@ impl Workspace {
         let mut candidate = editor.sheet.clone();
         let previous = candidate.clipboard().clone();
         candidate.set_clipboard(selection);
-        candidate.paste_selection_with_options(
+        let offset = super::super::movement::paste::offset(
+            &candidate,
+            &mut editor.symbols,
+            editor.native_file,
             Point::new(dx, dy),
+        )?;
+        candidate.paste_selection_with_options(
+            offset,
             labels,
             rename_duplicate_wire_ids.unwrap_or(false),
         )?;
@@ -359,6 +365,53 @@ mod tests {
     use super::*;
     use tiara_circuit::schematic_document::{ShapeKind, Sheet, WireKind};
     use tiara_circuit::schematic_file::{self, EmbeddedPicture};
+
+    #[test]
+    fn staged_paste_keeps_the_wired_pair_together_and_undo_restores_the_original()
+    -> Result<(), String> {
+        let mut workspace = Workspace::default();
+        for x in [0, 20] {
+            workspace.edit_schematic(
+                Edit::Place {
+                    kind: "R".into(),
+                    at: Point::new(x, 0),
+                },
+                false,
+            )?;
+        }
+        workspace.edit_schematic(
+            Edit::Wire {
+                from: Point::new(3, 0),
+                to: Point::new(17, 0),
+            },
+            false,
+        )?;
+        let before = workspace.edit_schematic(Edit::SelectAll {}, false)?;
+        workspace.edit_schematic(Edit::Copy {}, false)?;
+        let pending = workspace
+            .stage_clipboard_selection()
+            .pending_selection
+            .ok_or("Missing selection")?;
+        let placed = workspace.place_clipboard_selection(
+            &before.interactive_owner,
+            pending.id,
+            pending.anchor,
+            PasteLabels::AssignNew,
+            None,
+        )?;
+        assert_eq!(placed.parts.len(), 4);
+        assert_ne!(placed.parts[2].at, before.parts[0].at);
+        assert_eq!(placed.wires[1].from, placed.parts[2].pin_places()[1].1);
+        assert_eq!(placed.wires[1].to, placed.parts[3].pin_places()[0].1);
+        assert_eq!(
+            tiara_circuit::netlist::nets(workspace.active().sheet.document()).len(),
+            2
+        );
+        let undo = workspace.edit_schematic(Edit::Undo {}, false)?;
+        assert_eq!(undo.parts, before.parts);
+        assert_eq!(undo.wires, before.wires);
+        Ok(())
+    }
 
     #[test]
     fn schematic_copy_and_cut_publish_the_selected_objects_with_local_history() -> Result<(), String>

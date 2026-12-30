@@ -349,7 +349,7 @@ mod tests {
         editor.enter_macro_scope()?;
         editor.edit(Edit::Place {
             kind: "C".into(),
-            at: Point::new(5, 2),
+            at: Point::new(15, 2),
         })?;
         let active = serde_json::to_value(workspace.snapshot())?;
         let (_, bytes) = workspace

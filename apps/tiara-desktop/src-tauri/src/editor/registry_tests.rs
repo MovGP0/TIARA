@@ -175,9 +175,9 @@ fn registry_resistor_and_capacitor_load_the_same_divider_after_reopening() -> Re
         "DEVICES",
         BTreeMap::from([("9".into(), drawing("R")), ("10".into(), drawing("C"))]),
     );
-    for (id, code, handler) in [
-        ("id_component_resistor", 9, "TResistor"),
-        ("id_component_capacitor", 10, "TCapacitor"),
+    for (id, code, handler, x) in [
+        ("id_component_resistor", 9, "TResistor", 64),
+        ("id_component_capacitor", 10, "TCapacitor", 84),
     ] {
         let placed = editor.place_component(
             &Entry {
@@ -185,8 +185,14 @@ fn registry_resistor_and_capacitor_load_the_same_divider_after_reopening() -> Re
                 source: Source::Library("AnaComps.dll".into()),
                 ..entry(id, code)
             },
-            Point::new(44, 12),
+            Point::new(x, 12),
         )?;
+        for y in [12, 36] {
+            editor.edit(Edit::Wire {
+                from: Point::new(x - 20, y),
+                to: Point::new(x, y),
+            })?;
+        }
         assert!(
             !placed
                 .notices

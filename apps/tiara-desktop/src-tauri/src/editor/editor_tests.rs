@@ -346,7 +346,7 @@ fn clipboard_overflow_is_refused_without_changing_the_document() -> Result<(), S
 fn migrated_arrangement_preserves_order_history_and_rejects_unknown_commands() -> Result<(), String>
 {
     let mut editor = Editor::default();
-    for x in [3, 7, 11] {
+    for x in [3, 13, 23] {
         editor.edit(Edit::Place {
             kind: "R".into(),
             at: Point::new(x, 6),

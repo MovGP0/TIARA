@@ -149,6 +149,37 @@ fn resistors(xs: &[i32]) -> Result<Editor, String> {
 }
 
 #[test]
+fn insert_collision_is_atomic_and_paste_searches_past_the_entire_group() -> Result<(), String> {
+    let mut editor = resistors(&[0, 20])?;
+    let place = |x| Edit::Place {
+        kind: "R".into(),
+        at: Point::new(x, 0),
+    };
+    assert!(editor.edit(place(1)).is_err_and(|e| e.contains("overlap")));
+    editor.edit(Edit::SelectAll {})?;
+    let original = editor.edit(Edit::Group {})?;
+    assert!(editor.edit(place(10)).is_err_and(|e| e.contains("group")));
+    assert_eq!(editor.snapshot().parts, original.parts);
+    editor.edit(Edit::Copy {})?;
+    let pasted = editor.edit(Edit::Paste {})?;
+    assert_eq!(pasted.groups.len(), 2);
+    assert_ne!(pasted.parts[2].at, Point::new(2, 2));
+    assert_eq!(
+        pasted.parts[3].at,
+        Point::new(pasted.parts[2].at.x + 20, pasted.parts[2].at.y)
+    );
+    let restored = editor.edit(Edit::Undo {})?;
+    assert_eq!(restored.parts, original.parts);
+    assert_eq!(restored.groups, original.groups);
+    editor.edit(Edit::FocusGroup {
+        id: Some(original.groups[0].id),
+    })?;
+    let inside = editor.edit(place(10))?;
+    assert!(inside.groups[0].members.contains(&inside.parts[2].id));
+    Ok(())
+}
+
+#[test]
 fn component_motion_checks_subgrid_extents_in_all_modes() -> Result<(), String> {
     for automatic in [false, true] {
         let mut editor = resistors(&[0, 20])?;
@@ -302,7 +333,11 @@ fn automatic_wiring_prefers_a_detour_and_drag_and_keyboard_keep_the_two_pins() -
 
 #[test]
 fn automatic_wiring_shifts_one_free_blocker_only_as_a_last_resort() -> Result<(), String> {
-    let mut editor = resistors(&[0, 20, 4])?;
+    let mut editor = resistors(&[0, 20])?;
+    // Imported sheets may contain a blocker that new placements would reject.
+    editor
+        .sheet
+        .place_pinned("R", Point::new(4, 0), definition("R").0);
     let before = editor.snapshot();
     let connect = || Edit::Wire {
         from: Point::new(3, 0),

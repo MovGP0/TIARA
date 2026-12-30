@@ -7,11 +7,15 @@ use std::collections::{BTreeMap, BTreeSet};
 
 type Boxes = BTreeMap<u32, Bounds>;
 
+pub(super) mod paste;
+
 impl Edit {
     pub(super) const fn changes_placement(&self) -> bool {
         matches!(
             self,
-            Self::Move { .. }
+            Self::Place { .. }
+                | Self::Paste {}
+                | Self::Move { .. }
                 | Self::Drag { .. }
                 | Self::ComponentPlacement(_)
                 | Self::DragPicture { .. }
@@ -162,6 +166,12 @@ impl Layout {
             if other == id || !at.intersects(b) || self.related(id, other) {
                 return None;
             }
+            // Pasting preserves the source's internal layout as one unit.
+            if old.is_some_and(|prior| {
+                !prior.occupied.contains_key(&id) && !prior.occupied.contains_key(&other)
+            }) {
+                return None;
+            }
             // Imported sheets can already have intersecting symbol bounds.
             // Translating both unchanged as one unit creates no new contact.
             if let Some(previous) = old
@@ -197,6 +207,9 @@ pub(super) fn validate(
             continue;
         }
         if let Some(other) = next.collision(id, area, Some(&old)) {
+            if after.parts().len() > before.parts().len() {
+                return Err("This placement would overlap another component or group. Choose a clear position.".into());
+            }
             if next.members.contains_key(&id) || next.members.contains_key(&other) {
                 return Err("This move would overlap another group or a component outside the group. Choose a clear position.".into());
             }

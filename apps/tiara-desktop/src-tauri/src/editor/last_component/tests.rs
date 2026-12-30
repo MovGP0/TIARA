@@ -12,11 +12,11 @@ fn active_sheet_tail_follows_undo_and_delete_without_editing_the_sheet() {
     let library = ComponentLibrary::default();
     let owner = editor.interactive_owner();
     assert!(editor.last_component(&owner, &library).is_err());
-    for kind in ["R", "C", "L"] {
+    for (kind, x) in [("R", 0), ("C", 12), ("L", 24)] {
         editor
             .edit(Edit::Place {
                 kind: kind.into(),
-                at: Point::default(),
+                at: Point::new(x, 0),
             })
             .unwrap();
     }

@@ -838,7 +838,7 @@ impl Editor {
         );
         let renumber = matches!(&edit, Edit::Renumber {});
         let policy = groups::Policy::for_edit(&edit);
-        let moving = edit.changes_placement();
+        let check_placement = edit.changes_placement();
         let route = automatic || groups::needs_routing(self.sheet.document(), &edit);
         let mut candidate = self.sheet.clone();
         Self::apply_edit(
@@ -851,7 +851,7 @@ impl Editor {
         )?;
         let renamed = renumber && !candidate.document().same_contents(self.sheet.document());
         policy.check(&mut candidate, self.sheet.document())?;
-        let snapshot = self.install_sheet(candidate, selection_only, moving)?;
+        let snapshot = self.install_sheet(candidate, selection_only, check_placement)?;
         if renamed {
             self.clear_analysis_repeat();
         }
@@ -874,41 +874,59 @@ impl Editor {
         selection_only: bool,
     ) -> Result<Snapshot, String> {
         candidate.finish_group_edit(self.sheet.document(), false)?;
-        self.install_sheet(candidate, selection_only, false)
+        let inserting = candidate.document().parts().len() > self.sheet.document().parts().len();
+        self.install_sheet(candidate, selection_only, inserting)
     }
 
     fn install_sheet(
         &mut self,
         candidate: Sheet,
         selection_only: bool,
-        moving: bool,
+        check_placement: bool,
     ) -> Result<Snapshot, String> {
         if self.native_file {
             schematic_file::validate_write(&candidate).map_err(|error| error.to_string())?;
         }
-        if moving {
+        let inserted = check_placement
+            && candidate.document().parts().len() > self.sheet.document().parts().len();
+        let projection = inserted.then(|| {
+            Self::project_symbols(candidate.document(), &mut self.symbols, self.native_file)
+        });
+        if check_placement {
             movement::validate(
                 self.sheet.document(),
                 candidate.document(),
-                &self.projected_symbols,
+                projection.as_deref().unwrap_or(&self.projected_symbols),
             )?;
         }
         self.sheet = candidate;
         if !selection_only {
-            self.refresh_symbol_projection();
+            if let Some(symbols) = projection {
+                self.projected_symbols = symbols;
+            } else {
+                self.refresh_symbol_projection();
+            }
             self.refresh_automatic_rules();
         }
         Ok(self.snapshot())
     }
 
-    fn refresh_symbol_projection(&mut self) {
-        let document = self.sheet.document();
-        symbols::warm_catalogue(document, &mut self.symbols);
-        self.projected_symbols = if self.native_file {
-            symbols::project(document, &self.symbols)
+    fn project_symbols(
+        document: &Document,
+        library: &mut tiara_circuit::symbol_library::SymbolLibrary,
+        native: bool,
+    ) -> Vec<PartSymbol> {
+        symbols::warm_catalogue(document, library);
+        if native {
+            symbols::project(document, library)
         } else {
-            symbols::project_catalogue(document, &self.symbols)
-        };
+            symbols::project_catalogue(document, library)
+        }
+    }
+
+    fn refresh_symbol_projection(&mut self) {
+        self.projected_symbols =
+            Self::project_symbols(self.sheet.document(), &mut self.symbols, self.native_file);
     }
 
     /// Loads the selected model's exact installed drawing and pins.
@@ -1041,10 +1059,7 @@ impl Editor {
         if !tiara_circuit::library_symbol::valid_packages(candidate.document()) {
             return Err("Choose a matching package with this unit still available.".into());
         }
-        self.sheet = candidate;
-        self.projected_symbols = symbols::project_catalogue(self.sheet.document(), &self.symbols);
-        self.refresh_automatic_rules();
-        Ok(self.snapshot())
+        self.install_sheet(candidate, false, true)
     }
 
     /// Prepares the exact drawing and terminals of a concrete registry entry.
@@ -1264,7 +1279,10 @@ impl Editor {
             Edit::Cut {} => sheet
                 .capture_cut_selection()
                 .map_err(|error| error.to_string())?,
-            Edit::Paste {} => sheet.paste_selection_checked(Point::new(2, 2))?,
+            Edit::Paste {} => {
+                let offset = movement::paste::offset(sheet, symbols, native, Point::new(2, 2))?;
+                sheet.paste_selection_checked(offset)?;
+            }
             Edit::Hide {} => sheet.hide_or_reconnect_selection(),
             Edit::ToggleWireCrossing { at } => {
                 sheet

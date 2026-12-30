@@ -4,9 +4,10 @@ use crate::Edit;
 use tiara_circuit::schematic_document::Point;
 
 fn draw(workspace: &mut Workspace, kind: &str) -> Result<(), String> {
+    let x = i32::try_from(workspace.snapshot().parts.len()).map_err(|why| why.to_string())? * 12;
     workspace.active_mut().edit(Edit::Place {
         kind: kind.into(),
-        at: Point::new(0, 0),
+        at: Point::new(x, 0),
     })?;
     Ok(())
 }

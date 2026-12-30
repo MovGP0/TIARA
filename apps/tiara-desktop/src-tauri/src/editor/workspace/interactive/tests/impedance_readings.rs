@@ -129,8 +129,17 @@ fn interactive_native_open_short_and_overlapping_ports_are_distinct() -> Result<
         .id;
     editor.sheet.select(id, false);
     editor.edit(Edit::Copy {})?;
-    editor.edit(Edit::Paste {})?;
-    editor.sheet.move_selection(-7, -2);
+    let pasted = editor.edit(Edit::Paste {})?;
+    let at = pasted
+        .parts
+        .iter()
+        .find(|p| p.id.number() == pasted.selected[0])
+        .unwrap()
+        .at;
+    let source = pasted.parts.iter().find(|p| p.id == id).unwrap().at;
+    editor
+        .sheet
+        .move_selection(source.x - 5 - at.x, source.y - at.y);
     for y in [12, 17] {
         editor
             .sheet
@@ -173,9 +182,17 @@ fn interactive_native_inductor_and_capacitor_refresh_independently() -> Result<(
         .id;
     sheet.select(id, false);
     editor.edit(Edit::Copy {})?;
-    let copy = editor.edit(Edit::Paste {})?.selected[0];
+    let pasted = editor.edit(Edit::Paste {})?;
+    let copy = pasted.selected[0];
+    let at = pasted
+        .parts
+        .iter()
+        .find(|p| p.id.number() == copy)
+        .unwrap()
+        .at;
+    let source = pasted.parts.iter().find(|p| p.id == id).unwrap().at;
     let sheet = &mut editor.sheet;
-    sheet.move_selection(20, -2);
+    sheet.move_selection(source.x + 22 - at.x, source.y - at.y);
     let meter = sheet
         .document()
         .parts()

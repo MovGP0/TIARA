@@ -17,7 +17,7 @@ fn settings() -> SteadyStateDraft {
 
 fn check_trace(editor: &mut Editor) -> Result<(), String> {
     let node =
-        node_at(editor.sheet.document(), Point::new(15, 15)).ok_or("Missing capacitor node")?;
+        node_at(editor.sheet.document(), Point::new(25, 25)).ok_or("Missing capacitor node")?;
     let transient = editor.analysis_settings.transient.clone();
     let prepared = editor.prepare_analysis(AnalysisRequest::SteadyState {
         settings: settings(),
@@ -69,13 +69,19 @@ fn steady_state_native_capacitor_trace_converges_before_and_after_reopen() -> Re
     workspace.new_native_document(None)?;
     let editor = workspace.active_mut();
     editor.symbols = SymbolLibrary::at(None);
-    for (kind, x, y) in [("V", 10, 10), ("R", 10, 15), ("C", 15, 15), ("GND", 20, 15)] {
+    for (kind, x, y) in [("V", 10, 10), ("R", 10, 25), ("C", 25, 25), ("GND", 40, 25)] {
         editor.edit(Edit::Place {
             kind: kind.into(),
             at: Point::new(x, y),
         })?;
     }
-    for (x, y, u, v) in [(10, 10, 10, 15), (15, 10, 20, 10), (20, 10, 20, 15)] {
+    for (x, y, u, v) in [
+        (10, 10, 10, 25),
+        (15, 25, 25, 25),
+        (30, 25, 40, 25),
+        (15, 10, 40, 10),
+        (40, 10, 40, 25),
+    ] {
         editor.edit(Edit::Wire {
             from: Point::new(x, y),
             to: Point::new(u, v),

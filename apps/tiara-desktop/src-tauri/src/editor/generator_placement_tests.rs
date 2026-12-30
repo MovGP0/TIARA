@@ -25,7 +25,7 @@ fn generator_button(kind: &str) -> Entry {
 }
 
 fn solve_load(editor: &mut Editor, goal: f64) -> Result<(), String> {
-    let node = node_at(editor.sheet.document(), Point::new(10, 15)).ok_or("Missing load node")?;
+    let node = node_at(editor.sheet.document(), Point::new(10, 25)).ok_or("Missing load node")?;
     let request = AnalysisRequest::Transient {
         settings: TransientSettings {
             start_display: "0".into(),
@@ -120,16 +120,20 @@ fn native_generator_placement_runs_edited_steps_before_and_after_first_save() ->
             )?;
             editor.edit(Edit::Place {
                 kind: "R".into(),
-                at: Point::new(10, 15),
+                at: Point::new(10, 25),
             })?;
             editor.edit(Edit::Place {
                 kind: "GND".into(),
-                at: Point::new(15, 15),
+                at: Point::new(30, 25),
+            })?;
+            editor.edit(Edit::Wire {
+                from: Point::new(15, 25),
+                to: Point::new(30, 25),
             })?;
             for x in [10, 15] {
                 editor.edit(Edit::Wire {
                     from: Point::new(x, 10),
-                    to: Point::new(x, 15),
+                    to: Point::new(x, 25),
                 })?;
             }
             solve_load(editor, goal)?;

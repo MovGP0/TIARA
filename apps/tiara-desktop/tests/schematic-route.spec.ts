@@ -48,6 +48,8 @@ async function openSheet(page: Page, docked = false)
         if (command === "edit" || command === "dock_edit")
         {
           commits.push(args.edit);
+          if (args.edit.type === "place") { throw "This placement would overlap another component or group. Choose a clear position."; }
+          if (args.edit.type === "drag" && args.edit.to.x === 15) { throw "The moved component would overlap another component."; }
           if (args.edit.type === "drag")
           {
             state.parts[0].at = drag.moved[0].at;
@@ -135,6 +137,29 @@ test("a late route cannot replace the latest wire preview or keep a displaced pa
   expect(await previews()).toContainEqual({ id: "main", owner: "main:[]", edit });
   await click(20, 7);
   await expect.poll(commits).toEqual([edit]);
+});
+
+test("the main pane rolls back a blocked drag and shows a dismissible collision toast", async ({ page }) =>
+{
+  const { sheet, move } = await openSheet(page);
+  await move(10, 10); await page.mouse.down(); await move(15, 4); await page.mouse.up();
+  const toast = page.locator(".placement-toast");
+  await expect(toast).toContainText("overlap another component");
+  await expect(sheet.locator('[data-part-id="1"]')).toHaveAttribute("transform", "translate(120 120)");
+  await toast.getByRole("button", { name: "Dismiss collision warning" }).click();
+  await expect(toast).toHaveCount(0);
+});
+
+test("a detached insert collision shows a temporary toast and keeps the placement tool", async ({ page }) =>
+{
+  const { sheet, click } = await openSheet(page, true);
+  await sheet.press("r");
+  await click(10, 10);
+  const toast = page.locator(".placement-toast");
+  await expect(toast).toContainText("placement would overlap");
+  await expect(sheet.locator("[data-part-id]")).toHaveCount(2);
+  await expect(page.getByLabel("Place component")).toHaveValue("R");
+  await expect(toast).toHaveCount(0, { timeout: 8000 });
 });
 
 test("manual movement still previews a collision without changing the wires", async ({ page }) =>

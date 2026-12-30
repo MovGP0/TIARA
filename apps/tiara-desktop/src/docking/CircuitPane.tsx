@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Icon } from "../Icon";
+import { placementConflict, PlacementToast } from "../PlacementToast";
 import { Schematic, type SchematicHandle } from "../Schematic";
 import { draftPlacementReason } from "../draftSymbols";
 import type { Camera } from "../geometry";
@@ -168,7 +169,8 @@ function Sheet({ id, revision, onActivate, onRedock, onChanged, initialCamera, o
       {onActivate && <button type="button" className="circuit-return" aria-label="Activate circuit" title="Activate circuit in the full editor"
         disabled={busy} onClick={onActivate}>Activate<span> circuit</span></button>}
     </div>}
-    {error && <div role="alert" className="circuit-error">
+    {placementConflict(error) ? <PlacementToast message={error} dismiss={() => setError("")} /> :
+      error && <div role="alert" className="circuit-error">
       <span>{error}</span>
       <button type="button" disabled={busy} onClick={() => void refresh()}>Refresh</button>
       {sheet && <button type="button" aria-label="Dismiss error" onClick={() => setError("")}><Icon name="close" /></button>}

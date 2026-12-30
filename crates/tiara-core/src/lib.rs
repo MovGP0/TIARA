@@ -28,7 +28,6 @@ pub mod curve_group;
 pub mod curve_import;
 pub mod data_pattern;
 pub mod data_sequence_generator;
-pub mod deeper_routines;
 pub mod device_report;
 pub mod diagram_axis;
 pub mod diagram_item_list;
@@ -39,24 +38,17 @@ pub mod digital_signal_generator_control;
 pub mod digital_signal_generator_file;
 pub mod digital_timing_dialog;
 pub mod document_settings;
-pub mod duplicated_routines;
 pub mod editor_settings;
 pub mod elapsed_time;
 pub mod electrical_rules;
 pub mod elf_project_lists;
 pub mod fault_editor;
-pub mod field_accessors;
-pub mod field_reach;
 pub mod filter_design;
 pub mod filter_report;
-pub mod forwarding_routines;
 pub mod fpga_constraints;
 pub mod fpga_project;
-pub mod frame_pads;
-pub mod frame_pads_many;
 pub mod goal_functions;
 pub mod grid_cell_commit;
-pub mod guarded_routines;
 pub mod harmonic_balance_output;
 pub mod hdl_keyword_probe;
 pub mod hdl_picker;
@@ -68,14 +60,9 @@ pub mod import_from_picture;
 pub mod integer_text;
 pub mod interactive_options;
 pub use tiara_simulation::interpreter;
-pub mod jumping_routines;
-pub mod largest_routines;
 pub mod lesson;
 pub mod logic_analyzer;
 pub mod logic_design;
-pub mod longer_sequences;
-pub mod loop_routines;
-pub mod looping_routines;
 pub mod macro_picker;
 pub mod macro_wizard;
 pub mod matrix_storage;
@@ -84,7 +71,6 @@ pub mod message_dialog;
 pub mod mime_types;
 pub mod mplab_pic18;
 pub mod named_record;
-pub mod nested_routines;
 pub mod netlist_editor;
 pub mod netlist_parameters;
 pub mod netlist_print;
@@ -92,7 +78,6 @@ pub mod netlist_viewer;
 pub mod network_analysis;
 pub mod openssl_imports;
 pub mod optimization;
-pub mod outward_edge;
 pub mod owned_fields;
 pub mod parameter_editor;
 pub mod parameter_stepping;
@@ -103,14 +88,10 @@ pub mod pmbus_data_record;
 pub mod project_settings;
 pub mod pulse_generator;
 pub mod python_shell;
-pub mod question_routines;
 pub mod range_axis_units;
-pub mod reaching_routines;
-pub mod recovered_again;
 pub mod reference_figure;
 pub mod regex_engine;
 pub mod registry_variants;
-pub mod remaining_routines;
 pub mod report_script_symbols;
 pub mod result_file_open;
 pub mod rf_editor;
@@ -119,31 +100,21 @@ pub mod script_host;
 pub mod script_library;
 pub mod settings_reader;
 pub mod settings_writer;
-pub mod shim_routines;
 pub mod simulation_time;
 pub mod simulator_options;
-pub mod small_computations;
 pub mod source_files;
 pub mod source_ranges;
 pub mod step_analysis;
 pub mod step_list;
-pub mod straight_line_routines;
-pub mod stub_routines;
-pub mod substantial_routines;
 pub mod svg;
 pub mod tab_strip;
-pub mod table_dispatchers;
 pub mod task_progress_list;
 pub mod test_bench;
 pub mod test_bench_report;
 pub mod test_bench_run;
 pub mod theme_library;
 pub mod tina_migration;
-pub mod trivial_routines;
-pub mod two_way_routines;
-pub mod unaided_routines;
 pub mod user_settings;
-pub mod value_choices;
 pub mod vhdl_library_manager;
 
 /// The application name that user interfaces display.
@@ -170,6 +141,16 @@ pub use tiara_simulation::{
 pub use tiara_formats::{
     complex_parameter, csv_import, csv_separator, delimited_fields, hexadecimal_text_file, ibis,
     ibis_spice, numeric_format, si_prefix, tlr, touchstone, wav_audio,
+};
+
+// Preserve the original public module paths for users of tiara-core.
+pub use tiara_routines::{
+    deeper_routines, duplicated_routines, field_accessors, field_reach, forwarding_routines,
+    frame_pads, frame_pads_many, guarded_routines, jumping_routines, largest_routines,
+    longer_sequences, loop_routines, looping_routines, nested_routines, outward_edge,
+    question_routines, reaching_routines, recovered_again, remaining_routines, shim_routines,
+    small_computations, straight_line_routines, stub_routines, substantial_routines,
+    table_dispatchers, trivial_routines, two_way_routines, unaided_routines, value_choices,
 };
 
 pub use tiara_runtime::{

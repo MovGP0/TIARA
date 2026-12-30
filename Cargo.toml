@@ -17,6 +17,7 @@ workspace = true
 members = [
   "crates/spicesharp",
   "crates/tiara-core",
+  "crates/tiara-routines",
   "crates/tiara-text",
   "crates/tiara-circuit",
   "crates/tiara-simulation",
@@ -188,6 +189,7 @@ tiara-instrument-signal-analyzer = { path = "crates/tiara-instrument-signal-anal
 tiara-instrument-xy-recorder = { path = "crates/tiara-instrument-xy-recorder" }
 tiara-formats = { path = "crates/tiara-formats", default-features = false }
 tiara-runtime = { path = "crates/tiara-runtime" }
+tiara-routines = { path = "crates/tiara-routines" }
 csv = "1.4.0"
 flate2 = "1.1.2"
 zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2"] }

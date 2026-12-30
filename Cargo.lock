@@ -8769,6 +8769,7 @@ dependencies = [
  "tiara-format-vhdl",
  "tiara-formats",
  "tiara-parts",
+ "tiara-routines",
  "tiara-runtime",
  "tiara-signals",
  "tiara-simulation",
@@ -9731,6 +9732,10 @@ dependencies = [
  "glam 0.25.0",
  "serde",
 ]
+
+[[package]]
+name = "tiara-routines"
+version = "0.1.0"
 
 [[package]]
 name = "tiara-runtime"

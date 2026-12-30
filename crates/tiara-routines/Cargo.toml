@@ -1,0 +1,12 @@
+[package]
+name = "tiara-routines"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Recovered routine tables and address lookups for TIARA"
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true

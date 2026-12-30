@@ -12,7 +12,7 @@
 //! inside one another, and the largest at 87 steps.
 //!
 //! That deepest one is worth naming, because what it is doing is not
-//! complicated. It asks [`crate::delphi_runtime::is_of_class`] against one
+//! complicated. It asks [`tiara_runtime::delphi_runtime::is_of_class`][runtime] against one
 //! class constant after another, each test nested inside the last one's
 //! failure — a Delphi `is` cascade, thirty-five classes long, written as a
 //! staircase because that is what `else if` compiles to when the compiler
@@ -20,6 +20,8 @@
 //! times. Depth in this program is very often not complexity but a list.
 //!
 //! 19 of them are constructors, halves in different steps in every one.
+//!
+//! [runtime]: https://github.com/MovGP0/TIARA/blob/main/crates/tiara-runtime/src/delphi_runtime.rs
 
 // The addresses are written without separators so the port-mapping importer can
 // match them against the recovered functions.
@@ -32,7 +34,7 @@ pub use crate::nested_routines::{
 
 /// The run-time routine that answers whether an object is of a class.
 ///
-/// Delphi's `is`. Recovered in [`crate::delphi_runtime`].
+/// Delphi's `is`. See `tiara_runtime::delphi_runtime::is_of_class`.
 pub const ASKS_WHAT_CLASS: u32 = 0x004113D0;
 
 /// Everything the shaped tables did not take.

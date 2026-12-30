@@ -49,6 +49,12 @@ cargo check --locked --workspace
 cargo test --locked --workspace
 ```
 
+For changes to the recovered routine tables, run
+`cargo test --locked -p tiara-routines`. The table sources keep their
+original paths under `crates/tiara-core/src` for the address mappings.
+Only `tiara-routines` compiles them. `tiara-core` re-exports the modules so
+application code can keep its imports and reuse the compiled tables.
+
 The [test fixtures](tests/fixtures/) include generators for the synthetic
 circuits. Builds and regression tests need only this checkout and public
 dependencies. Use original inputs for new tests.

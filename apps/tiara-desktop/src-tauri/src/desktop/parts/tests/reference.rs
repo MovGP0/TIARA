@@ -87,7 +87,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
         ),
         (
             include_str!("../iec-magnetics.tsv"),
-            &["CBA", "RBB", "RFB", "TAA"][..],
+            &["BCA", "CBA", "RBB", "RFB", "TAA"][..],
         ),
         (
             include_str!("../iec-transistors.tsv"),
@@ -507,7 +507,8 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
             "IND_LAIRD_CM5740Z241B-10"
             | "IND_SCHAFFNER_RB (1Phase)"
             | "IND_SCHAFFNER_RB (1Phase)-" => ("L", "RBB"),
-            _ if name.starts_with("XFMR_MINI-CIRCUITS_") => ("TR", "TAA"),
+            "XFMR_COILCRAFT_CS2106L" => ("TR", "BCA"),
+            _ if name.starts_with("XFMR_") => ("TR", "TAA"),
             _ if name.starts_with("IND_") => ("L", "CBA"),
             _ => ("FL", "RBB"),
         };
@@ -532,6 +533,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 54);
+    assert_eq!(count, 69);
     Ok(())
 }

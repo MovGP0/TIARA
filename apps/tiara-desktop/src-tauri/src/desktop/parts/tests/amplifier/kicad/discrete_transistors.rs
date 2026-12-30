@@ -16,12 +16,12 @@ mod power_packages;
 mod powerpak;
 mod silicon_carbide;
 mod silicon_carbide_pads;
-mod six_lead;
 mod small_pmos;
 mod small_switch_ratings;
 mod small_switches;
 mod so8;
 mod special;
+mod stacked_mosfets;
 mod vishay;
 
 pub(super) fn connected_pads(name: &str, unit: u16) -> Option<&'static [&'static [&'static str]]> {
@@ -38,7 +38,10 @@ pub(super) fn connected_pads(name: &str, unit: u16) -> Option<&'static [&'static
     if is_avalanche(name) || vishay::stacked_sources(name) {
         return Some(&[&["1", "2", "3"]]);
     }
-    if six_lead::contains(name) {
+    if stacked_mosfets::eight_leads(name) {
+        return Some(&[&["1", "2", "3"], &["5", "6", "7", "8"]]);
+    }
+    if stacked_mosfets::six_leads(name) {
         return Some(&[&["1", "2", "5", "6"]]);
     }
     if egan::contains(name) {
@@ -119,7 +122,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 542)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 551)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -214,7 +217,9 @@ fn check(component: &Component, name: &str) {
         _ if jfet_packages::contains(name) => return jfet_packages::check(component, name),
         _ if small_pmos::contains(name) => return small_pmos::check(component, name),
         _ if power_mosfets::contains(name) => return power_mosfets::check(component, name),
-        _ if six_lead::contains(name) => return six_lead::check(component, name),
+        _ if stacked_mosfets::six_leads(name) || stacked_mosfets::eight_leads(name) => {
+            return stacked_mosfets::check(component, name);
+        }
         _ if egan::contains(name) => return egan::check(component, name),
         _ if small_switches::contains(name) => return small_switches::check(component, name),
         _ if jfet::contains(name) => return jfet::check(component, name),

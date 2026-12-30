@@ -16,6 +16,17 @@ const TSOP_CONTACTS: [Contact; 6] = [
     ("6", "drain", [1.1, -0.95]),
 ];
 
+const IR_SO_CONTACTS: [Contact; 8] = [
+    ("1", "source", [-2.34, -1.905]),
+    ("2", "source", [-2.34, -0.635]),
+    ("3", "source", [-2.34, 0.635]),
+    ("4", "gate", [-2.34, 1.905]),
+    ("5", "drain", [2.34, 1.905]),
+    ("6", "drain", [2.34, 0.635]),
+    ("7", "drain", [2.34, -0.635]),
+    ("8", "drain", [2.34, -1.905]),
+];
+
 const EPC_CONTACTS: [Contact; 4] = [
     ("1", "gate", [-0.225, -0.225]),
     ("2", "source", [-0.225, 0.225]),
@@ -52,14 +63,24 @@ fn with_footprint(
     check(&model.pads, &text)
 }
 
-// Both packages mark pad 1 at the upper left in the board's top view.
+// These packages mark pad 1 at the upper left in the board's top view.
 fn check_markings(text: &str, name: &str) {
     let compact = text.split_whitespace().collect::<Vec<_>>().join(" ");
-    let tsop = name.starts_with("Infineon_");
+    let tsop = name.starts_with("Infineon_TSOP");
     let (marker, chamfer) = if tsop {
         (
             "(xy -1.15 -1.56) (xy -1.45 -1.86) (xy -1.45 -1.56)",
             "(xy -0.8125 -1.05)",
+        )
+    } else if name.starts_with("onsemi_SOIC") {
+        (
+            "(xy -2.8 -2.56) (xy -3.1 -2.86) (xy -3.1 -2.56)",
+            "(xy -1.95 -1.475)",
+        )
+    } else if name.starts_with("Infineon_SOIC") {
+        (
+            "(xy -2.34 -2.56) (xy -2.64 -2.86) (xy -2.64 -2.56)",
+            "(xy -1.95 -1.475)",
         )
     } else {
         (
@@ -88,7 +109,7 @@ fn check_markings(text: &str, name: &str) {
     );
     assert_eq!(
         text.matches("(solder_mask_margin").count(),
-        if tsop { 0 } else { 4 },
+        if name.starts_with("EPC_") { 4 } else { 0 },
         "{name} mask overrides"
     );
 }
@@ -170,13 +191,54 @@ fn courtyard(text: &str) -> Result<[f64; 2], String> {
 
 #[test]
 fn irfts9342_tsop_6_keeps_the_vendor_minimum_lands() -> Result<(), String> {
-    with_footprint("Infineon_TSOP-6_1.625x2.9mm_P0.95mm", |pads, text| {
-        assert_eq!(pads.len(), TSOP_CONTACTS.len());
+    check_rectangular_lands(
+        "Infineon_TSOP-6_1.625x2.9mm_P0.95mm",
+        &TSOP_CONTACTS,
+        [1.06, 0.65],
+        [1.625, 2.9],
+    )
+}
+
+#[test]
+fn ir_so_8_keeps_the_recommended_lands_and_pitch() -> Result<(), String> {
+    // All three IR drawings specify 6.46 mm across the outer pad edges.
+    check_rectangular_lands(
+        "Infineon_SOIC-8_3.9x4.9mm_P1.27mm",
+        &IR_SO_CONTACTS,
+        [1.78, 0.72],
+        [4.0, 5.0],
+    )
+}
+
+#[test]
+fn onsemi_751eb_keeps_the_recommended_lands_and_pitch() -> Result<(), String> {
+    // The 5.60 mm dimension on 751EB runs between pad row centres.
+    let contacts =
+        IR_SO_CONTACTS.map(|(number, role, [x, y])| (number, role, [2.8 * x.signum(), y]));
+    check_rectangular_lands(
+        "onsemi_SOIC-8_3.9x4.9mm_P1.27mm",
+        &contacts,
+        [1.75, 0.65],
+        [4.0, 5.0],
+    )
+}
+
+fn check_rectangular_lands(
+    name: &str,
+    contacts: &[Contact],
+    size: [f64; 2],
+    body: [f64; 2],
+) -> Result<(), String> {
+    with_footprint(name, |pads, text| {
+        assert_eq!(pads.len(), contacts.len());
+        if contacts.len() == 8 {
+            assert!(text.contains(r#"(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/SOIC-8_3.9x4.9mm_P1.27mm.step""#), "{name} SOIC-8 model");
+        }
         let outline = courtyard(text)?;
-        for (number, role, position) in TSOP_CONTACTS {
+        for (number, role, position) in contacts.iter().copied() {
             let pad = only(pads, number)?;
             assert!(close(pad.position_mm, position), "{role} {number} position");
-            assert!(close(pad.size_mm, [1.06, 0.65]), "{role} {number} size");
+            assert!(close(pad.size_mm, size), "{role} {number} size");
             assert_eq!(pad.shape, "rect", "{role} {number}");
             assert!(!pad.has_shape_overrides, "{role} {number} overrides");
             // The full land is copper, mask opening and stencil aperture.
@@ -189,7 +251,7 @@ fn irfts9342_tsop_6_keeps_the_vendor_minimum_lands() -> Result<(), String> {
                 assert!(limit - edge >= 0.25 - TOL, "{role} {number} courtyard");
             }
         }
-        for (limit, body) in outline.into_iter().zip([1.625, 2.9]) {
+        for (limit, body) in outline.into_iter().zip(body) {
             assert!(limit - body / 2.0 >= 0.25 - TOL, "body courtyard");
         }
         Ok(())

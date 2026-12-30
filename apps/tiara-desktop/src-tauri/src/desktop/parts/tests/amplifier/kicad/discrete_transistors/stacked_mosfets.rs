@@ -1,7 +1,9 @@
 use super::{Component, Point};
 
 // Pads 1, 2, 5 and 6 are the drain, stacked on one visible pin.
-const ROLES: &str = "DDGSDD";
+const SIX: &str = "DDGSDD";
+// On the eight-lead devices both source and drain have stacked pins.
+const EIGHT: &str = "SSSGDDDD";
 const PIN_LENGTH: i32 = 2_540_000;
 
 // Half the width of an IEC cathode bar, and the length of its hook.
@@ -83,7 +85,22 @@ const IEC_CLAMPED_WIRES: &[&[Point]] = &[
     ],
 ];
 
-pub(super) fn contains(name: &str) -> bool {
+pub(super) fn eight_leads(name: &str) -> bool {
+    matches!(
+        name,
+        "IRF8721PBF-1"
+            | "FDS2734"
+            | "FDS6630A"
+            | "IRF7403"
+            | "Si4162DY"
+            | "IRF7404"
+            | "FDS9435A"
+            | "IRF7606PBF"
+            | "IRF7607PBF"
+    )
+}
+
+pub(super) fn six_leads(name: &str) -> bool {
     matches!(
         name,
         "DMN3033LDM"
@@ -105,52 +122,89 @@ fn clamped(name: &str) -> bool {
 
 // Parts whose IEC body diode has a hooked cathode.
 fn avalanche(name: &str) -> bool {
-    matches!(name, "RQ6E080AJ" | "FDC2512" | "FDC86244")
+    matches!(
+        name,
+        "RQ6E080AJ" | "FDC2512" | "FDC86244" | "IRF8721PBF-1" | "FDS2734" | "Si4162DY"
+    )
 }
 
 // 1 for N-channel parts, -1 for P-channel parts.
 fn polarity(name: &str) -> i32 {
-    if matches!(name, "IRFTS9342PBF" | "PMN48XP") {
+    if matches!(
+        name,
+        "IRFTS9342PBF" | "PMN48XP" | "IRF7404" | "FDS9435A" | "IRF7606PBF"
+    ) {
         -1
     } else {
         1
     }
 }
 
+// 1 with the drain on top, -1 with the source on top.
+fn drain_side(name: &str) -> i32 {
+    if name == "IRF7607PBF" { -1 } else { 1 }
+}
+
 pub(super) fn check(component: &Component, name: &str) {
-    assert!(contains(name), "{name} is not listed");
+    assert!(six_leads(name) || eight_leads(name), "{name} is not listed");
     assert_eq!(component.body_styles, ["Standard", "IEC 60617"], "{name}");
-    assert!(
-        component.artwork.graphics.iter().all(|g| g.style != 0),
-        "{name} unexpected common graphics"
-    );
+    let mut circles = Vec::new();
+    for graphic in &component.artwork.graphics {
+        match (&graphic.geometry, graphic.style) {
+            (super::Geometry::Circle { center, radius_nm }, 1) => {
+                circles.push((*center, *radius_nm));
+            }
+            (super::Geometry::Polyline { .. }, 1 | 2) => (),
+            _ => panic!("{name} unexpected graphic"),
+        }
+    }
+    let mut expected = vec![
+        ([1_651_000, 0], 2_794_000),
+        ([2_540_000, -1_778_000], 254_000),
+        ([2_540_000, 1_778_000], 254_000),
+    ];
+    if clamped(name) {
+        expected.extend([
+            ([-2_286_000, 0], 254_000),
+            ([2_540_000, -2_540_000], 254_000),
+        ]);
+    }
+    expected.sort_unstable();
+    circles.sort_unstable();
+    assert_eq!(circles, expected, "{name} enclosure and junctions");
     check_terminals(component, name);
     check_standard(component, name);
     check_iec(component, name);
 }
 
 fn check_terminals(component: &Component, name: &str) {
-    super::check_pads(component, name, ROLES);
-    assert_eq!(component.pins.len(), ROLES.len(), "{name} pad count");
+    let eight = eight_leads(name);
+    let roles = if eight { EIGHT } else { SIX };
+    super::check_pads(component, name, roles);
+    assert_eq!(component.pins.len(), roles.len(), "{name} pad count");
+    let drain = drain_side(name);
     for pad in &component.pins {
         let number = pad.number.as_str();
-        let (position, hidden) = match number {
-            "1" => ([2_540_000, 5_080_000], false),
-            "2" | "5" | "6" => ([2_540_000, 5_080_000], true),
-            "3" => ([-5_080_000, 0], false),
-            "4" => ([2_540_000, -5_080_000], false),
-            _ => panic!("{name} unexpected pad {number}"),
+        let hidden = if eight {
+            matches!(number, "2" | "3" | "6" | "7" | "8")
+        } else {
+            matches!(number, "2" | "5" | "6")
+        };
+        let side = match pad.name.as_str() {
+            "S" => -drain,
+            "D" => drain,
+            "G" => 0,
+            _ => panic!("{name} unexpected terminal {}", pad.name),
+        };
+        let (position, angle, kind) = match side {
+            0 => ([-5_080_000, 0], 0, "input"),
+            1 => ([2_540_000, 5_080_000], 270, "passive"),
+            _ => ([2_540_000, -5_080_000], 90, "passive"),
         };
         // Unit 1 and style 0: the same pins serve both drawings.
         assert_eq!((pad.unit, pad.style), (1, 0), "{name} pad {number}");
         assert_eq!(pad.position_nm, position, "{name} pad {number}");
         assert_eq!(pad.length_nm, PIN_LENGTH, "{name} pad {number}");
-        let (angle, kind) = match pad.name.as_str() {
-            "D" => (270, "passive"),
-            "S" => (90, "passive"),
-            "G" => (0, "input"),
-            _ => panic!("{name} unexpected terminal {}", pad.name),
-        };
         assert_eq!(pad.angle, angle, "{name} pad {number} rotation");
         assert_eq!(pad.electrical, kind, "{name} pad {number} type");
         assert_eq!(pad.shape, "line", "{name} pad {number} style");
@@ -161,6 +215,7 @@ fn check_terminals(component: &Component, name: &str) {
 fn check_standard(component: &Component, name: &str) {
     let lines = super::standard_lines(component);
     let polarity = polarity(name);
+    let forward = polarity * drain_side(name);
     let clamp = clamped(name);
     check_wires(&lines, STANDARD_WIRES, name);
     if clamp {
@@ -171,7 +226,7 @@ fn check_standard(component: &Component, name: &str) {
     let arrow_x = if polarity > 0 { 1_016_000 } else { 2_286_000 };
     let mut expected = vec![
         ([arrow_x, 0], [-polarity, 0]),
-        ([3_302_000, polarity * 381_000], [0, polarity]),
+        ([3_302_000, forward * 381_000], [0, forward]),
     ];
     if clamp {
         expected.extend([
@@ -229,6 +284,7 @@ fn check_standard(component: &Component, name: &str) {
 fn check_iec(component: &Component, name: &str) {
     let lines = super::iec_lines(component);
     let polarity = polarity(name);
+    let forward = polarity * drain_side(name);
     let clamp = clamped(name);
     let wires = if clamp { IEC_CLAMPED_WIRES } else { IEC_WIRES };
     check_wires(&lines, wires, name);
@@ -239,7 +295,7 @@ fn check_iec(component: &Component, name: &str) {
     super::check_enhancement_channel(&lines, tip[0], name);
     super::avalanche::check_arrow_clearance(&lines, tip, name);
 
-    let mut expected = vec![([3_302_000, polarity * 508_000], polarity)];
+    let mut expected = vec![([3_302_000, forward * 508_000], forward)];
     if clamp {
         // The apexes face each other, so both cathodes point inward.
         expected.extend([
@@ -268,7 +324,7 @@ fn check_wires(lines: &[&[Point]], wires: &[&[Point]], name: &str) {
     for wire in wires {
         let scaled: Vec<Point> = wire
             .iter()
-            .map(|point| point.map(|value| value * 1_000))
+            .map(|&[x, y]| [x * 1_000, y * drain_side(name) * 1_000])
             .collect();
         let found = lines
             .iter()

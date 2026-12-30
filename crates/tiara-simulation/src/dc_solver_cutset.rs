@@ -67,11 +67,16 @@ impl<'a> Islands<'a> {
         // A series winding holds both currents. Other line models can
         // supply current within each port, never between their returns.
         for line in lines {
-            for pins in line.ports() {
-                port(
-                    pins,
-                    matches!(line.lumped(), Some(LumpedLine::Series { .. })),
-                );
+            // Modal windings are internal. Each physical signal exchanges
+            // current with the shared return at its own end of the line.
+            let pins = line.pins();
+            let held = matches!(line.lumped(), Some(LumpedLine::Series { .. }));
+            for end in pins.chunks_exact(pins.len() / 2) {
+                if let Some((reference, signals)) = end.split_last() {
+                    for signal in signals {
+                        port([signal, reference], held);
+                    }
+                }
             }
         }
         if !edges.contains_key(GROUND) {

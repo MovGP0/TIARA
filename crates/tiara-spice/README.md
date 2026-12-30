@@ -73,11 +73,10 @@ When the two runtimes disagree, investigate the device equations first.
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler, trapezoidal and [variable-step Gear 1–6](#transient-stepping). Gear tracks scalar storage, the intrinsic JFET gate junctions, all four bipolar charge branches and the five charge branches of each MOSFET. |
 | Coupled inductors | [Winding tests](tests/coupling.rs) check reciprocity, reflected power, initial flux, ramp response and passive magnetic energy. | Linear inductors with signed coupling and ideal limits. No saturation or hysteretic cores. |
 | Lossless transmission lines | [Port tests](tests/line.rs) check both currents, phase, power conservation, open and short terminations, prehistory and interpolation. | Positive constant impedance and one-way delay. No frequency-dependent loss or dispersion. |
+| [Coupled transmission lines](#coupled-transmission-lines) | [Modal tests](src/cpl.rs) check passivity and energy. [Editor tests](../tiara-simulation/tests/edited_cpl.rs) check delay, termination, crosstalk and reflections. | Lossless P cards with one to eight conductors, separate returns and a local CPL model. |
 | Distributed RLGC lines | [Circuit tests](tests/rlgc.rs) check both port currents, loss, delay, transfer matrices, resonance and cascading. | DC and AC for passive uniform lines. [Thermal noise](tests/rlgc_noise.rs) includes both ports. Transients support finite-speed propagation with dispersion, distortionless waves, [RC and LG diffusion](#diffusive-transients), static RG and lumped series RL or shunt GC. |
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Manual sampling or automatic subdivision at source corners, with optional adaptive error control. |
 | Simulation events and samplers | [Lifecycle tests](tests/simulation.rs) cover mask bits, execution order, repeats, reruns, independent sampling and adaptive rejection. | A synchronous Rust callback receives borrowed data. The live comparison checks the event sequence, times and voltages against SpiceSharp 3.2.3. |
-
-Coupled transmission lines remain outside this implementation.
 
 ## Reuse a circuit definition
 
@@ -422,6 +421,34 @@ sides at the same time and use `next_event` to split later steps. Bind
 `incoming` waves with `Circuit::with_line_inputs` for each trial, then commit
 `Point::outgoing_waves` only on acceptance. The TIARA editor supplies this
 scheduler. It handles hidden wavefronts between displayed samples.
+
+## Coupled transmission lines
+
+The [Netlist Editor example](https://github.com/MovGP0/TIARA/wiki/Netlist-editor#measure-crosstalk-between-two-traces)
+uses the P instance and CPL matrix notation from the
+[ngspice manual, section 6.4.2](https://ngspice.sourceforge.io/docs/ngspice-46-manual.pdf#page=128).
+TIARA supports the lossless case for DC, AC and transient analysis. Omit
+R and G or supply zeros. Nonzero loss is diagnosed at the coefficient.
+Use one consistent length unit for LENGTH, instance LEN, H/unit and F/unit.
+
+`tiara_spice::cpl::modes(&l, &c, length)` takes the upper triangles of
+symmetric positive definite matrices, packed row by row. For three
+conductors the order is 11, 12, 13, 22, 23, 33. C is a Maxwell capacitance
+matrix with signed mutual terms. Neither matrix needs to share eigenvectors
+with the other. The returned modes have characteristic impedances in ohms,
+one-way delays in seconds and rows of a voltage transformation W.
+
+At each end measure conductor voltages relative to that end's return.
+The [adapter](../tiara-simulation/src/dc_solver_line/ports.rs) connects
+the secondaries of ideal transformers in series to form each modal voltage
+`W V`. Their primary currents add to `Wᵀ I_mode`, preserving port power.
+Each mode uses its own lossless line history and arrival times. Only
+physical terminals appear in editor results.
+
+For a symmetric pair, the in-phase mode uses L11 + L12 and C11 + C12.
+The opposite-phase mode uses L11 − L12 and C11 − C12. For each mode the
+delay is length × √(LC) and the impedance is √(L/C). With zero off-diagonal
+entries the conductors behave like separate T lines.
 
 ## Distributed transmission lines
 

@@ -38,16 +38,11 @@ impl Symbols {
         if !self.references.insert(key) {
             return Err(Diagnostic::at(head, "Duplicate device."));
         }
-        if matches!(kind, b'O' | b'Y') {
-            return self.distributed_line(card, reference, models);
-        }
-        if kind == b'T' {
-            return self.transmission_line(card, reference);
-        }
-        if matches!(kind, b'S' | b'W') {
-            return self.switch_device(card, models, reference);
-        }
         let count = match kind {
+            b'O' | b'Y' => return self.distributed_line(card, reference, models),
+            b'P' => return self.coupled_line(card, reference, models),
+            b'T' => return self.transmission_line(card, reference),
+            b'S' | b'W' => return self.switch_device(card, models, reference),
             b'E' | b'G' | b'M' => 4,
             b'J' => 3,
             b'Q' => self.bipolar_pins(card)?,
@@ -124,7 +119,7 @@ impl Symbols {
                 diode,
                 bipolar,
                 switch: None,
-                line: None,
+                lines: Vec::new(),
                 arguments: args.iter().map(|t| t.bytes.clone()).collect(),
                 bytes: card.bytes(),
             },

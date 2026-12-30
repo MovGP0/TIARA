@@ -13,6 +13,7 @@ use std::io;
 
 pub mod bipolar;
 pub mod coupling;
+pub mod cpl;
 mod deck;
 pub mod diode;
 pub mod jfet;

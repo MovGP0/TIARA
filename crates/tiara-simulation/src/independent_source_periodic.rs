@@ -96,6 +96,12 @@ impl PeriodicLinear {
         self.knots[0].before
     }
 
+    pub(crate) fn steps_only(&self) -> bool {
+        self.knots
+            .windows(2)
+            .all(|pair| pair[0].after.to_bits() == pair[1].before.to_bits())
+    }
+
     pub(super) const fn period(&self) -> f64 {
         self.period
     }

@@ -6,6 +6,7 @@ pub use ac::AcNodeVoltage;
 pub use ac_transfer::{AcResponse, AcTransfer};
 mod bipolar;
 mod coupling;
+mod cpl;
 pub use coupling::CouplingCard;
 mod device;
 pub mod digital;
@@ -25,8 +26,8 @@ mod transfer;
 mod transient;
 
 // Cards bound directly by the editor bypass the legacy device reader.
-const DIRECT: [char; 16] = [
-    'T', 't', 'O', 'o', 'Y', 'y', 'J', 'j', 'M', 'm', 'Q', 'q', 'S', 's', 'W', 'w',
+const DIRECT: [char; 18] = [
+    'P', 'p', 'T', 't', 'O', 'o', 'Y', 'y', 'J', 'j', 'M', 'm', 'Q', 'q', 'S', 's', 'W', 'w',
 ];
 pub use nodal::NodeVoltage;
 pub use transfer::{DcTransfer, TemperatureRun};
@@ -115,7 +116,7 @@ pub struct Element {
     pub nodes: Vec<Name>,
     pub model: Option<Name>,
     switch: Option<Box<crate::dc_solver::BoundSwitch>>,
-    line: Option<Box<line::BoundLine>>,
+    lines: Vec<line::BoundLine>,
     bipolar: Option<Box<bipolar::Device>>,
     mosfet: Option<Box<mosfet::Instance>>,
     diode: diode::Instance,
@@ -143,6 +144,7 @@ struct Symbols {
     windings: Vec<passive::Winding>,
     passives: BTreeMap<String, passive::Parameters>,
     references: BTreeSet<String>,
+    modal_unknowns: usize,
     voltage_sources: BTreeMap<String, (String, usize)>,
     nodes: BTreeMap<String, String>,
     models: BTreeMap<String, usize>,

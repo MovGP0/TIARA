@@ -4,6 +4,8 @@ use super::super::{
 };
 use super::*;
 
+#[path = "run_tests/cpl.rs"]
+mod cpl;
 #[path = "run_tests/mos2.rs"]
 mod mos2;
 #[path = "run_tests/mos3.rs"]

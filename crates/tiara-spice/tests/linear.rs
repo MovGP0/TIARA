@@ -8,6 +8,35 @@ fn close(value: f64, want: f64) {
 }
 
 #[test]
+fn transformer_reflects_the_load_with_either_winding_polarity() -> Result<(), Error> {
+    for ratio in [2., -2.] {
+        // The secondary has its own return. A 400 Ω load reflects as 100 Ω.
+        let circuit = Circuit::new([
+            ("I", "0", "p", Current(0.01)),
+            ("V", "ref", "0", Voltage(5.)),
+            ("X", "s", "ref", Transformer("p", "0", ratio)),
+            ("R", "s", "ref", Resistor(400.)),
+        ])?;
+        let op = circuit.op()?;
+        close(op.voltage("p")?, 1.);
+        close(op.voltage("s")?, 5. + ratio);
+        close(op.current("X")?, -ratio / 400.);
+        close(op.current("V")?, 0.);
+        let ac = circuit.ac(1e6, &[("I", C::new(0., 0.01))])?;
+        close(ac.voltage("p")?.im, 1.);
+        close(ac.voltage("s")?.im, ratio);
+        close(ac.current("X")?.im, -ratio / 400.);
+    }
+    for invalid in [0., f64::INFINITY, f64::NAN] {
+        assert!(matches!(
+            Circuit::new([("X", "s", "0", Transformer("p", "0", invalid))]),
+            Err(Error::InvalidValue(_))
+        ));
+    }
+    Ok(())
+}
+
+#[test]
 fn dc_inductor_shorts_and_capacitor_opens() -> Result<(), Error> {
     let circuit = Circuit::new([
         ("V1", "in", "0", Voltage(12.0)),

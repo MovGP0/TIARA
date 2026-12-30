@@ -27,6 +27,7 @@ pub(super) fn remap<'a: 'b, 'b>(
         }),
         DistributedLine([p, n], model) => DistributedLine([node(p)?, node(n)?], model),
         Vcvs(p, n, gain) => Vcvs(node(p)?, node(n)?, gain),
+        Element::Transformer(p, n, ratio) => Element::Transformer(node(p)?, node(n)?, ratio),
         Vccs(p, n, gain) => Vccs(node(p)?, node(n)?, gain),
         Cccs(name, gain) => Cccs(branch(name)?, gain),
         Ccvs(name, gain) => Ccvs(branch(name)?, gain),

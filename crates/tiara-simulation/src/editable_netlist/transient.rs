@@ -151,8 +151,10 @@ impl Program {
         let mut basic = 0;
         let ambient = self.analyses.temperatures.ambient();
         for (index, e) in self.elements.iter().enumerate() {
-            if let Some(line) = &e.line {
-                lines.push(line.transient(&e.reference)?);
+            if !e.lines.is_empty() {
+                for line in &e.lines {
+                    lines.push(line.transient(&e.reference)?);
+                }
                 continue;
             }
             let ordinal = basic;

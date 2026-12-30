@@ -4,6 +4,8 @@ use super::{
     Circuit, Error, Part, StoredEnergy, TransientHistory, TransientRule, VoltageForest, bound::Mode,
 };
 use tiara_spice::{Element, LineHistory, LumpedLine, Point, TransmissionLine};
+#[path = "dc_solver_line/ports.rs"]
+mod ports;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct BoundLine {
@@ -11,6 +13,7 @@ pub struct BoundLine {
     nodes: [String; 4],
     model: LineModel,
     far_label: String,
+    transform: Option<Box<ports::Ports>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -28,10 +31,8 @@ impl BoundLine {
             nodes,
             model,
             far_label,
+            transform: None,
         }
-    }
-    pub(super) const fn pins(&self) -> &[String] {
-        &self.nodes
     }
     fn wave(&self) -> Option<TransmissionLine<'_>> {
         let far = [&*self.nodes[2], &*self.nodes[3]];
@@ -134,7 +135,7 @@ impl Circuit {
                 }
                 Mode::Bias => {}
             }
-            devices.push(line.device());
+            line.load(devices);
         }
         Ok(())
     }
@@ -168,6 +169,35 @@ impl Circuit {
         self.lines
             .iter()
             .filter_map(|line| Some((line, line.wave()?)))
+    }
+    // With only memoryless loads and constant plateaus a real wavefront
+    // changes the left/right values at the same instant. LineHistory
+    // already detects these jumps. Propagating every unrelated corner to
+    // every mode would schedule sums of delays even on silent conductors.
+    fn wave_schedule(&self) -> WaveSchedule {
+        use crate::independent_source::Waveform;
+        if self.lines.iter().any(|line| line.transform.is_some())
+            && self
+                .lines
+                .iter()
+                .all(|line| matches!(line.model, LineModel::Ideal { .. }))
+            && !self.has_nonlinear_models()
+            && self.parts.iter().all(|part| {
+                matches!(
+                    part,
+                    Part::Resistor { .. } | Part::Voltage { .. } | Part::Current { .. }
+                )
+            })
+            && self.drives.iter().all(|(_, wave)| match wave {
+                Waveform::TwoLevels { .. } => true,
+                Waveform::Periodic(pulse) => pulse.steps_only(),
+                _ => false,
+            })
+        {
+            WaveSchedule::JumpsOnly
+        } else {
+            WaveSchedule::AllCorners
+        }
     }
     pub(super) fn line_limit(&self, limit: Option<f64>) -> Option<f64> {
         self.lines
@@ -208,10 +238,18 @@ enum WaveEvent {
     Jump,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum WaveSchedule {
+    #[default]
+    AllCorners,
+    JumpsOnly,
+}
+
 #[derive(Clone, Debug, Default)]
 pub(super) struct Waves {
     time: f64,
     event: WaveEvent,
+    schedule: WaveSchedule,
     local_storage: bool,
     diffusion: Diffusion,
     pub(super) singular: bool,
@@ -234,6 +272,7 @@ impl Waves {
             .iter()
             .any(|line| line.lumped().and_then(LumpedLine::factor).is_some());
         Ok(Self {
+            schedule: circuit.wave_schedule(),
             local_storage,
             diffusion: if !circuit.lines.iter().any(BoundLine::diffusive) {
                 Diffusion::Absent
@@ -498,7 +537,8 @@ impl Waves {
             q.record(
                 self.time,
                 waves,
-                self.event != WaveEvent::Smooth || self.time == 0.,
+                self.schedule == WaveSchedule::AllCorners
+                    && (self.event != WaveEvent::Smooth || self.time == 0.),
             )?;
         }
         Ok(())

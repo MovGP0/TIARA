@@ -14,6 +14,7 @@ pub struct Model {
     pub(super) default_nominal_kelvin: f64,
     pub(super) junction_shunt: f64,
     pub(super) distributed: Option<tiara_spice::Rlgc>,
+    pub(super) coupled: Option<Box<super::cpl::Matrices>>,
     pub name: Name,
     pub family: Name,
     pub parameters: Vec<Parameter>,
@@ -41,6 +42,10 @@ impl Model {
         changes: &[(usize, f64)],
         analyses: &Analyses,
     ) -> Result<Self, Diagnostic> {
+        // CPL uses packed vectors instead of scalar assignments.
+        if super::cpl::Matrices::declared(record) {
+            return super::cpl::Matrices::model(record, analyses);
+        }
         let declaration = model::parse(record).map_err(problem)?;
         let name = Name::read(&declaration.name)?;
         let family = match declaration.family.text.to_ascii_uppercase().as_str() {
@@ -54,7 +59,7 @@ impl Model {
             _ => {
                 return Err(Diagnostic::at(
                     &declaration.family,
-                    "Supported local models are R, C, L, D, NJF, PJF, NMOS, PMOS, NPN, PNP, SW, CSW, LTRA and TXL.",
+                    "Supported local models are R, C, L, D, NJF, PJF, NMOS, PMOS, NPN, PNP, SW, CSW, LTRA, TXL and CPL.",
                 ));
             }
         };
@@ -111,6 +116,7 @@ impl Model {
             });
         }
         let model = Self {
+            coupled: None,
             distributed: line
                 .map(|card| super::line::map_model(&card, &parameters))
                 .transpose()?,
@@ -143,6 +149,7 @@ impl Model {
             "CSW" => b'W',
             "LTRA" => b'O',
             "TXL" => b'Y',
+            "CPL" => b'P',
             "R" => b'R',
             "C" => b'C',
             "L" => b'L',
@@ -154,6 +161,9 @@ impl Model {
     }
 
     pub(super) fn card(&self) -> String {
+        if let Some(coupled) = &self.coupled {
+            return coupled.card(&self.name.text);
+        }
         let family = self.family.text.to_ascii_uppercase();
         let assignments = self
             .parameters

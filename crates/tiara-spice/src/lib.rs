@@ -56,6 +56,7 @@ use rlgc::dispersive::external::{Binding, Origin};
 pub use rlgc::dispersive::external::{DispersiveHistory, LineLaunch};
 pub use rlgc::{LumpedLine, Rlgc};
 mod coupling;
+pub mod cpl;
 pub use coupling::Couplings;
 mod diode;
 pub use analysis::noise::{
@@ -128,6 +129,10 @@ pub enum Element<'a> {
     Current(f64),
     /// Voltage-controlled voltage source (positive control, negative control, gain).
     Vcvs(&'a str, &'a str, f64),
+    /// Ideal transformer with a signed, nonzero secondary-to-primary turns ratio.
+    /// The supplied positive and negative terminals are the secondary. The two
+    /// named primary terminals carry minus the ratio times the secondary current.
+    Transformer(&'a str, &'a str, f64),
     /// Voltage-controlled current source (positive control, negative control, siemens).
     Vccs(&'a str, &'a str, f64),
     /// Current-controlled voltage source (sensing branch, transresistance in ohms).
@@ -362,7 +367,8 @@ impl<'a> Circuit<'a> {
                 }
                 Resistor(v) | Capacitor(v) | Inductor(v) => v.is_finite() && v >= 0.0,
                 Voltage(v) | Current(v) | Ccvs(_, v) | Cccs(_, v) => v.is_finite(),
-                Vcvs(a, b, v) | Vccs(a, b, v) => {
+                Element::Transformer(_, _, 0.) => false,
+                Vcvs(a, b, v) | Vccs(a, b, v) | Element::Transformer(a, b, v) => {
                     node(a)?;
                     node(b)?;
                     v.is_finite()
@@ -400,6 +406,7 @@ impl<'a> Circuit<'a> {
                 Voltage(_)
                     | Inductor(_)
                     | Vcvs(..)
+                    | Element::Transformer(..)
                     | Ccvs(..)
                     | Element::Line(_)
                     | Element::DistributedLine(..)

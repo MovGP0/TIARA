@@ -34,6 +34,12 @@ pub fn problem<'a>(
     for d in devices {
         let fixed = match d.element {
             Voltage(_) | Vcvs(..) | Ccvs(..) => true,
+            Element::Transformer(a, b, _) => {
+                // Only the differential voltages are coupled. The secondary
+                // voltage is not independently fixed by an ideal source.
+                paths.join(indices[a], indices[b]);
+                false
+            }
             Inductor(l) => !dynamic || l == 0.0,
             Element::DistributedLine(far, _) => {
                 paths.join(indices[far[0]], indices[far[1]]);
@@ -143,6 +149,10 @@ pub fn check_jumps(
             }
             Element::Line(line) => {
                 groups.join(circuit.nodes[line.far[0]], circuit.nodes[line.far[1]]);
+                groups.join(p, n);
+            }
+            Element::Transformer(a, b, _) => {
+                groups.join(circuit.nodes[a], circuit.nodes[b]);
                 groups.join(p, n);
             }
             Inductor(l) if l > 0. => (),
@@ -314,6 +324,9 @@ fn port_paths(
             }
             Line(line) if dual => {
                 groups.join(circuit.nodes[line.far[0]], circuit.nodes[line.far[1]]);
+            }
+            Element::Transformer(a, b, _) if dual => {
+                groups.join(circuit.nodes[a], circuit.nodes[b]);
             }
             _ if !dual => continue,
             _ => (),

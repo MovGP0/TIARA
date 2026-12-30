@@ -13,7 +13,7 @@
 //! a property of the question rather than of this code - it is why every
 //! tool that offers fully symbolic analysis offers semi-symbolic beside it -
 //! so this is here for the small circuits where the answer is worth
-//! reading, and [`Self::TERMS`] stops it rather than letting it run away.
+//! reading. [`Expression::TERMS`] limits the size of the expansion.
 //!
 //! What it does not do: anything that has no expression of its own. A diode
 //! and a transistor are refused by name, exactly as the other solvers

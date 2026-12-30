@@ -105,7 +105,7 @@ impl Symbols {
                 jfet: None,
                 bipolar: None,
                 switch: Some(Box::new(switch)),
-                line: None,
+                lines: Vec::new(),
                 arguments,
                 bytes: record.bytes(),
             },

@@ -414,11 +414,17 @@ impl<'a> Circuit<'a> {
                 m.add(branch, branch, -drive.s * l);
                 m.source(branch, drive.history(name));
             }
-            Vcvs(a, b, gain) => {
+            Vcvs(a, b, gain) | Element::Transformer(a, b, gain) => {
                 let branch = self.branches[name];
                 m.branch(p, n, branch);
                 m.add(branch, self.nodes[a], (-gain).into());
                 m.add(branch, self.nodes[b], gain.into());
+                if matches!(element, Element::Transformer(..)) {
+                    // The transpose terms return the secondary current to
+                    // the primary. Power entering the two windings sums to zero.
+                    m.add(self.nodes[a], branch, (-gain).into());
+                    m.add(self.nodes[b], branch, gain.into());
+                }
             }
             Ccvs(control, gain) => {
                 let branch = self.branches[name];
@@ -521,17 +527,11 @@ impl<'a> Circuit<'a> {
                 Element::Mos1(..) | Element::Mos2(..) | Element::Mos3(..) => {
                     let stamp = &stamps.mos1[name];
                     if !drive.ac && (drive.s.re > 0. || drive.mos1.contains_key(name)) {
-                        storage.insert(
-                            name,
-                            stamp.state(
-                                element
-                                    .mos_model()
-                                    .ok_or_else(|| Error::Unknown(name.into()))?,
-                                &x,
-                                drive.s.re,
-                                drive.mos1.get(name),
-                            )?,
-                        );
+                        let model = element
+                            .mos_model()
+                            .ok_or_else(|| Error::Unknown(name.into()))?;
+                        let state = stamp.state(model, &x, drive.s.re, drive.mos1.get(name))?;
+                        storage.insert(name, state);
                     }
                     let values = finite_currents(stamp.currents(&x))?;
                     mos1.insert(name, values);
@@ -574,7 +574,9 @@ impl<'a> Circuit<'a> {
                 Current(dc) => drive.source(name, dc),
                 Vccs(a, b, gain) => (x[self.nodes[a]] - x[self.nodes[b]]) * gain,
                 Cccs(control, gain) => x[self.branches[control]] * gain,
-                Voltage(_) | Inductor(_) | Vcvs(..) | Ccvs(..) => x[self.branches[name]],
+                Voltage(_) | Inductor(_) | Vcvs(..) | Ccvs(..) | Element::Transformer(..) => {
+                    x[self.branches[name]]
+                }
             };
             if !current.is_finite() {
                 return Err(Error::NonFinite);

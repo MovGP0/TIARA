@@ -140,6 +140,20 @@ impl Model {
 
 impl Program {
     pub(super) fn solve_error(&self, error: &Error) -> Diagnostic {
+        if let Error::Singular(name) | Error::InvalidValue(name) = error
+            && let Some(part) = self.modal_owner(name)
+        {
+            let label = part.text.clone();
+            let location = if matches!(error, Error::Singular(_)) {
+                Error::Singular(label)
+            } else {
+                Error::InvalidValue(label)
+            };
+            return Diagnostic {
+                bytes: part.bytes.clone(),
+                message: location.to_string(),
+            };
+        }
         let bytes = match error {
             Error::NoConvergence(name)
             | Error::InvalidValue(name)
@@ -264,8 +278,10 @@ impl Program {
             };
             let model = models.get(&index);
             let label = name.text.as_str();
-            if let Some(line) = &device.line {
-                devices.push(line.device());
+            if !device.lines.is_empty() {
+                for line in &device.lines {
+                    line.load(&mut devices);
+                }
                 continue;
             }
             if let Some(switch) = &device.switch {

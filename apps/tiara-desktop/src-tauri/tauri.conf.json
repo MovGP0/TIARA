@@ -21,11 +21,7 @@
     "security": {
       "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src blob:; connect-src ipc: http://ipc.localhost",
       "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src blob:; connect-src ipc: http://ipc.localhost http://127.0.0.1:1420 ws://127.0.0.1:1420",
-      "capabilities": [{
-        "identifier": "workspace-events",
-        "windows": ["main", "dock-*"],
-        "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
-      }]
+      "capabilities": ["workspace-events"]
     }
   },
   "bundle": { "active": false, "icon": [] }

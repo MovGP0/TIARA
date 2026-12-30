@@ -1,13 +1,16 @@
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     for path in [
         "src",
-        "../src",
         "Cargo.toml",
         "../../../Cargo.toml",
         "../../../LICENSE",
     ] {
         println!("cargo:rerun-if-changed={path}");
     }
+    // Vite serves frontend edits during development. Only the standalone
+    // desktop build embeds its output, including newly added assets.
+    #[cfg(all(feature = "desktop", feature = "custom-protocol"))]
+    println!("cargo:rerun-if-changed=../dist");
     println!("cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH");
     let timestamp = match std::env::var("SOURCE_DATE_EPOCH") {
         Ok(value) => Some(value.parse::<u64>()?),

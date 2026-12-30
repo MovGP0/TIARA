@@ -1,0 +1,5 @@
+{
+  "identifier": "workspace-events",
+  "windows": ["main", "dock-*"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

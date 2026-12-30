@@ -116,6 +116,16 @@ binary with the `desktop` feature enabled. Close the workbench before
 starting another development session. For a standalone build, use
 `npm run desktop:build` in this directory.
 
+Vite reloads changes under `src/` during development. Frontend edits leave
+the native build timestamp in **About** unchanged. Standalone builds watch
+`dist/`, so run `npm run build` first if you invoke Cargo directly with
+`desktop,custom-protocol`. The Tauri build commands do this automatically.
+
+Keep the workspace event permissions in `src-tauri/capabilities/` and
+reference them by name in `tauri.conf.json`. Tauri watches that directory
+even with inline permissions. A missing directory makes Cargo rerun the
+desktop build script on every check.
+
 To draw verified native stock symbols, set `TIARA_TINA_HOME` to the external
 TINA installation before starting the draft. For example:
 

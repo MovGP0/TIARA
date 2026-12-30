@@ -68,6 +68,7 @@ pub(super) fn valid_hook(name: &str, unit: u16, end: Point, rest: &[Point]) -> b
         || super::vishay::avalanche(name)
         || super::silicon_carbide::avalanche(name)
         || super::small_pmos::avalanche(name)
+        || super::power_mosfets::avalanche(name)
         || super::so8::avalanche(name, unit)
     {
         matches!(rest, [hook] if hook[0] == end[0] && hook[1].signum() == end[1].signum() && hook[1].abs() < end[1].abs())

@@ -19708,6 +19708,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "BUZ11"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -19763,7 +19764,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "30A Id, 50V Vds, N-Channel Power MOSFET, TO-220"
+		(property "Description" "N-Channel MOSFET, 50V VDS, 30A ID (Tc=30°C), 40mOhm max RDS(on) at VGS=10V and ID=15A, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19774,7 +19775,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel Power MOSFET"
+		(property "ki_keywords" "Fairchild N-Channel NMOS MOSFET TO-220 Power"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19963,7 +19964,7 @@
 				)
 			)
 		)
-		(symbol "BUZ11_1_1"
+		(symbol "BUZ11_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -20019,6 +20020,152 @@
 				)
 			)
 		)
+		(symbol "BUZ11_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "BUZ31"
@@ -20058,7 +20205,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.mouser.com/ds/2/196/Buz31%20H_%20Rev%202.5-57290.pdf"
+		(property "Datasheet" "https://alhekmh.com/content/BUZ31.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20070,7 +20217,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "14.5A Id, 200V Vds, SIPMOS Power Transistor, N-Channel MOSFET, 0.2 ohms Rds, normal level (Vgs(th) = 2.1 .. 3.0 .. 4.0V), TO-220"
+		(property "Description" "N-Channel MOSFET, 200V VDS, 13.5A ID (Tc=28°C), 200mOhm max RDS(on) at VGS=10V and ID=8.5A, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20081,7 +20228,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Obsolete avalanche-rated Infineon-BUZ31H-halogen-free Siemens-C67078-S.1304-A2"
+		(property "ki_keywords" "Siemens C67078-S1304-A2 N-Channel NMOS MOSFET TO-220 SIPMOS avalanche normal-level Obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20142,7 +20289,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-BUZ31H3046-DS-v02_00-en.pdf?fileId=db3a30433b47825b013b852143eb396e"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-buz31h3046-ds-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20154,7 +20301,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "14.5A Id, 200V Vds, SIPMOS Power Transistor, N-Channel MOSFET, 0.2 ohms Rds, normal level (Vgs(th) = 2.1 .. 3.0 .. 4.0V), TO-262"
+		(property "Description" "N-Channel MOSFET, 200V VDS, 14.5A ID (Tc=30°C), 200mOhm max RDS(on) at VGS=5V and ID=9A, TO-262"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20165,7 +20312,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Obsolete Infineon avalanche-rated halogen-free"
+		(property "ki_keywords" "Infineon N-Channel NMOS MOSFET TO-262 avalanche SIPMOS halogen-free Obsolete normal-level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20226,7 +20373,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.mouser.com/datasheet/2/196/Infineon-BUZ31LH-DS-v02_04-en-522762.pdf"
+		(property "Datasheet" "https://radio-hobby.org/uploads/datasheet/11/buz3/buz31%20l.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20238,7 +20385,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "13.5A Id, 200V Vds, SIPMOS Power Transistor, N-Channel MOSFET, 0.2 ohms Rds, logic level (Vgs(th) = 1.2 .. 1.6 .. 2.0V), TO-220"
+		(property "Description" "N-Channel MOSFET, 200V VDS, 13.5A ID (Tc=28°C), 200mOhm max RDS(on) at VGS=5V and ID=7A, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20249,7 +20396,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Obsolete avalanche-rated Infineon-BUZ31LH-halogen-free Siemens-C67078-S1322-A2"
+		(property "ki_keywords" "Infineon C67078-S1322-A2 N-Channel NMOS MOSFET TO-220 SIPMOS avalanche logic-level Obsolete"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47192,7 +47339,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/FQP27P06-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/fqp27p06-d.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47204,7 +47351,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-27A Id, -60V Vds, QFET P-Channel MOSFET, TO-220"
+		(property "Description" "P-Channel MOSFET, -60V VDS, -27A ID (Tc=25°C), 70mOhm max RDS(on) at VGS=-10V and ID=-13.5A, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47215,7 +47362,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "QFET P-Channel MOSFET"
+		(property "ki_keywords" "onsemi Fairchild P-Channel PMOS MOSFET TO-220 avalanche QFET"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50673,6 +50820,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IPD50R380CE"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -50716,7 +50864,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IPD50R380CE-DS-v02_01-en.pdf?fileId=db3a30433ecb86d4013ed0a2ef580f38"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd50r380ce-ds-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50728,7 +50876,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "14.1A Id, 500V Vds, CoolMOS N-Channel Power MOSFET, 380mOhm Ron, 24.8nC Qg (typ), TO-252-2"
+		(property "Description" "N-Channel MOSFET, 500V VDS, 14.1A ID (Tc=25°C), 380mOhm max RDS(on) at VGS=13V and ID=3.2A, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50739,7 +50887,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "CoolMOS Power MOSFET N-MOS"
+		(property "ki_keywords" "Infineon N-Channel NMOS MOSFET TO-252 avalanche CoolMOS Power N-MOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50928,7 +51076,7 @@
 				)
 			)
 		)
-		(symbol "IPD50R380CE_1_1"
+		(symbol "IPD50R380CE_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -50984,6 +51132,152 @@
 				)
 			)
 		)
+		(symbol "IPD50R380CE_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "IPD50R3K0CE"
@@ -51023,7 +51317,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/IPx50R3K0CE_2_0.pdf?folderId=db3a3043163797a6011637d4bae7003b&fileId=db3a304339dcf4b10139e7e9ff592ce4"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd50r3k0ce-ds-en.pdf?folderId=db3a3043163797a6011637d4bae7003b"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -51035,7 +51329,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "1.7A Id, 500V Vds, CoolMOS N-Channel Power MOSFET, 3Ohm Ron, 4.3nC Qg (typ), TO-252-2"
+		(property "Description" "N-Channel MOSFET, 500V VDS, 2.6A ID (Tc=25°C), 3Ohm max RDS(on) at VGS=13V and ID=0.4A, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -51046,7 +51340,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "CoolMOS Power MOSFET N-MOS"
+		(property "ki_keywords" "Infineon N-Channel NMOS MOSFET TO-252 avalanche CoolMOS Power N-MOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -51960,7 +52254,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IPP060N06N"
-		(extends "BUZ11")
+		(extends "IRF3205")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -51996,7 +52290,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IPP060N06N-DS-v02_02-en.pdf?fileId=db3a30433727a44301372c06d9d7498a"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipp060n06n-ds-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52008,7 +52302,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "45A Id, 60V Vds, Single N-Channel Power MOSFET, 6mOhm Ron, TO-220"
+		(property "Description" "N-Channel MOSFET, 60V VDS, 45A ID (Tc=25°C), 6mOhm max RDS(on) at VGS=10V and ID=45A, TO-220, discontinued (EOL)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52019,7 +52313,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel Power MOSFET Infineon"
+		(property "ki_keywords" "Infineon N-Channel NMOS MOSFET TO-220 avalanche discontinued obsolete EOL Power"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52607,7 +52901,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRF3205"
-		(extends "BUZ11")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -52643,7 +52945,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irf3205.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf3205-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52655,7 +52957,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "110A Id, 55V Vds, Single N-Channel HEXFET Power MOSFET, 8mOhm Ron, TO-220AB"
+		(property "Description" "N-Channel MOSFET, 55V VDS, 75A ID (Tc=25°C, package limit), 8mOhm max RDS(on) at VGS=10V and ID=62A, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52666,7 +52968,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single N-Channel HEXFET Power MOSFET"
+		(property "ki_keywords" "Infineon International Rectifier N-Channel NMOS MOSFET TO-220 avalanche HEXFET Single Power"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52685,6 +52987,375 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "IRF3205_0_1"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.508) (xy 0.762 -0.508)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.27) (xy 0.762 -2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "IRF3205_1_0"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IRF3205_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -53152,7 +53823,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.infineon.com/dgdl/irf4905.pdf?fileId=5546d462533600a4015355e32165197c"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf4905-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53164,7 +53835,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-74A Id, -55V Vds, Single P-Channel HEXFET Power MOSFET, 20mOhm Ron, TO-220AB"
+		(property "Description" "P-Channel MOSFET, -55V VDS, -74A ID (Tc=25°C), 20mOhm max RDS(on) at VGS=-10V and ID=-38A, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53175,7 +53846,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single P-Channel HEXFET Power MOSFET"
+		(property "ki_keywords" "Infineon International Rectifier P-Channel PMOS MOSFET TO-220 avalanche HEXFET Single Power"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53200,7 +53871,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRF540N"
-		(extends "BUZ11")
+		(extends "IRF3205")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -53236,7 +53907,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irf540n.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf540n-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53248,7 +53919,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "33A Id, 100V Vds, HEXFET N-Channel MOSFET, TO-220"
+		(property "Description" "N-Channel MOSFET, 100V VDS, 33A ID (Tc=25°C), 44mOhm max RDS(on) at VGS=10V and ID=16A, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53259,7 +53930,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "HEXFET N-Channel MOSFET"
+		(property "ki_keywords" "Infineon International Rectifier N-Channel NMOS MOSFET TO-220 avalanche HEXFET"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61811,7 +62482,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRF740"
-		(extends "BUZ11")
+		(extends "IRF3205")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -61847,7 +62518,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/91054/91054.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/91054/91054.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61859,7 +62530,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "10A Id, 400V Vds, N-Channel Power MOSFET, 500mOhm Rds, TO-220AB"
+		(property "Description" "N-Channel MOSFET, 400V VDS, 10A ID (Tc=25°C), 550mOhm max RDS(on) at VGS=10V and ID=6A, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61870,7 +62541,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N Channel"
+		(property "ki_keywords" "Vishay Siliconix N-Channel NMOS MOSFET TO-220 avalanche N Channel"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66402,6 +67073,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRF9540N"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -66445,7 +67117,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irf9540n.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf9540n-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66457,7 +67129,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-23A Id, -100V Vds, 117mOhm Rds, P-Channel HEXFET Power MOSFET, TO-220"
+		(property "Description" "P-Channel MOSFET, -100V VDS, -23A ID (Tc=25°C), 117mOhm max RDS(on) at VGS=-10V and ID=-11A, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66468,7 +67140,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "P-Channel MOSFET HEXFET"
+		(property "ki_keywords" "Infineon International Rectifier P-Channel PMOS MOSFET TO-220 avalanche HEXFET"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -66657,7 +67329,7 @@
 				)
 			)
 		)
-		(symbol "IRF9540N_1_1"
+		(symbol "IRF9540N_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -66710,6 +67382,152 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "IRF9540N_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.381) (xy 1.524 0) (xy 1.016 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.302 -0.508) (xy 2.794 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.81 -0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -67398,7 +68216,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRFP4468PbF"
-		(extends "BUZ11")
+		(extends "IRF3205")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -67421,7 +68239,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-3_Vertical"
+		(property "Footprint" "TIARA:Infineon_TO-247-3_P5.46mm_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67434,7 +68252,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/irfp4468pbf.pdf?fileId=5546d462533600a40153562c73472019"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irfp4468-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67446,7 +68264,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "195A Id, 100V Vds, N-Channel Power MOSFET, TO-247"
+		(property "Description" "N-Channel MOSFET, 100V VDS, 195A ID (Tc=25°C), 2.6mOhm max RDS(on) at VGS=10V and ID=180A, TO-247, IRFP4468PBF discontinued, IRFP4468PBFXKMA1 active"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67457,7 +68275,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel Power MOSFET"
+		(property "ki_keywords" "Infineon International Rectifier N-Channel NMOS MOSFET TO-247 avalanche Power"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67468,7 +68286,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Infineon?TO-247-3?P5.46mm?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67482,7 +68300,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRFP4668PbF"
-		(extends "BUZ11")
+		(extends "IRF3205")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -67505,7 +68323,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-3_Vertical"
+		(property "Footprint" "TIARA:Infineon_TO-247-3_P5.46mm_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67518,7 +68336,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/irfp4668pbf.pdf?fileId=5546d462533600a40153562c8528201d"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irfp4668-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67530,7 +68348,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "130A Id, 200V Vds, N-Channel Power MOSFET, TO-247"
+		(property "Description" "N-Channel MOSFET, 200V VDS, 130A ID (Tc=25°C), 9.7mOhm max RDS(on) at VGS=10V and ID=81A, TO-247, IRFP4668PBF discontinued, IRFP4668PBFXKMA1 active"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67541,7 +68359,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel Power MOSFET"
+		(property "ki_keywords" "Infineon International Rectifier N-Channel NMOS MOSFET TO-247 avalanche Power"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67552,7 +68370,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?247*"
+		(property "ki_fp_filters" "Infineon?TO-247-3?P5.46mm?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67566,7 +68384,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRFS4115"
-		(extends "STB15N80K5")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -67602,7 +68428,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/irfs4115pbf.pdf?fileId=5546d462533600a401535636e5d2218f"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irfs4115-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67614,7 +68440,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "99A Id, 150V Vds, 10.3mOhm Rds, N-Channel HEXFET Power MOSFET, D2PAK"
+		(property "Description" "N-Channel MOSFET, 150V VDS, 99A ID (Tc=25°C), 12.1mOhm max RDS(on) at VGS=10V and ID=62A, TO-263, not recommended for new designs (NRND)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67625,7 +68451,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel HEXFET MOSFET"
+		(property "ki_keywords" "Infineon International Rectifier N-Channel NMOS MOSFET TO-263 avalanche NRND HEXFET"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67647,10 +68473,379 @@
 				)
 			)
 		)
+		(symbol "IRFS4115_0_1"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.508) (xy 0.762 -0.508)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.27) (xy 0.762 -2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "IRFS4115_1_0"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IRFS4115_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "IRFS4127"
-		(extends "STB15N80K5")
+		(extends "IRFS4115")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -67686,7 +68881,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/irfs4127pbf.pdf?fileId=5546d462533600a401535636ee7b2192"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irfs4127-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67698,7 +68893,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "72A Id, 200V Vds, 18.6mOhm Rds, N-Channel MOSFET, 18.6mOhm Ron, D2PAK"
+		(property "Description" "N-Channel MOSFET, 200V VDS, 72A ID (Tc=25°C), 22mOhm max RDS(on) at VGS=10V and ID=44A, TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67709,7 +68904,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Infineon International Rectifier N-Channel NMOS MOSFET TO-263 avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67734,7 +68929,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRFS4227"
-		(extends "STB15N80K5")
+		(extends "IRFS4115")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -67770,7 +68965,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/irfs4227pbf.pdf?fileId=5546d462533600a401535639ef64219b"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irfs4227-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67782,7 +68977,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "130A Id, 200V Vds, 22mOhm Rds, N-Channel MOSFET, D2PAK"
+		(property "Description" "N-Channel MOSFET, 200V VDS, 62A ID (Tc=25°C), 26mOhm max RDS(on) at VGS=10V and ID=46A, TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67793,7 +68988,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Infineon International Rectifier N-Channel NMOS MOSFET TO-263 avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67818,7 +69013,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRFS4229"
-		(extends "STB15N80K5")
+		(extends "IRFS4115")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -67854,7 +69049,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/irfs4229pbf.pdf?fileId=5546d462533600a401535639fdc421a1"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irfs4229-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67866,7 +69061,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "91A Id, 250V Vds, 42mOhm Rds, N-Channel MOSFET, D2PAK"
+		(property "Description" "N-Channel MOSFET, 250V VDS, 45A ID (Tc=25°C), 48mOhm max RDS(on) at VGS=10V and ID=26A, TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67877,7 +69072,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Infineon International Rectifier N-Channel NMOS MOSFET TO-263 avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67902,7 +69097,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRFS4310Z"
-		(extends "STB15N80K5")
+		(extends "IRFS4115")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -67938,7 +69133,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/irfb4310zpbf.pdf?fileId=5546d462533600a4015356161b4d1e2d"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irfs4310z-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67950,7 +69145,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "120A Id, 100V Vds, 4.8mOhm Rds, N-Channel HEXFET Power MOSFET, D2PAK"
+		(property "Description" "N-Channel MOSFET, 100V VDS, 120A ID (Tc=25°C, package limit), 6mOhm max RDS(on) at VGS=10V and ID=75A, TO-263, not recommended for new designs (NRND)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67961,7 +69156,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "Infineon International Rectifier N-Channel NMOS MOSFET TO-263 avalanche NRND HEXFET"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67986,7 +69181,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRFS4321"
-		(extends "STB15N80K5")
+		(extends "IRFS4115")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -68022,7 +69217,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/irfs4321pbf.pdf?fileId=5546d462533600a40153563a20dd21ad"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irfs4321-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68034,7 +69229,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "85A Id, 150V Vds, 12mOhm Rds, N-Channel HEXFET Power MOSFET, D2PAK"
+		(property "Description" "N-Channel MOSFET, 150V VDS, 75A ID (Tc=25°C, package limit), 15mOhm max RDS(on) at VGS=10V and ID=33A, TO-263, IRFS4321TRRPBF discontinued, IRFS4321TRLPBF active"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68045,7 +69240,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET HEXFET"
+		(property "ki_keywords" "Infineon International Rectifier N-Channel NMOS MOSFET TO-263 avalanche HEXFET"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69034,7 +70229,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRLB8721PBF"
-		(extends "BUZ11")
+		(extends "IRF3205")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -69070,7 +70265,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.infineon.com/dgdl/irlb8721pbf.pdf?fileId=5546d462533600a40153566056732591"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlb8721-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69082,7 +70277,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "62A Id, 30V Vds, 8.7 mOhm Rds, N-Channel HEXFET Power MOSFET, TO-220"
+		(property "Description" "N-Channel MOSFET, 30V VDS, 62A ID (Tc=25°C), 8.7mOhm max RDS(on) at VGS=10V and ID=31A, TO-220, discontinued (EOL)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69093,7 +70288,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel HEXFET MOSFET Logic-Level"
+		(property "ki_keywords" "Infineon International Rectifier N-Channel NMOS MOSFET TO-220 avalanche discontinued obsolete EOL HEXFET Logic-Level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69118,6 +70313,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRLIZ44N"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -69148,7 +70344,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-220F-3_Vertical"
+		(property "Footprint" "TIARA:Infineon_TO-220_FullPak-3_P2.54mm_Vertical"
 			(at 5.08 -1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69161,7 +70357,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irliz44n.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/non-assigned/49/infineon-irliz44n-ds-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69173,7 +70369,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "30A Id, 55V Vds, 22mOhm Rds, N-Channel HEXFET Power MOSFET, TO-220AB"
+		(property "Description" "N-Channel MOSFET, 55V VDS, 30A ID (Tc=25°C), 22mOhm max RDS(on) at VGS=10V and ID=17A, isolated tab, TO-220 Full-Pak"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69184,7 +70380,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel HEXFET MOSFET Logic-Level"
+		(property "ki_keywords" "Infineon International Rectifier N-Channel NMOS MOSFET TO-220 Full-Pak avalanche HEXFET Logic-Level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69195,7 +70391,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TO?220F*"
+		(property "ki_fp_filters" "Infineon?TO-220?FullPak-3?P2.54mm?Vertical"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69373,7 +70569,7 @@
 				)
 			)
 		)
-		(symbol "IRLIZ44N_1_1"
+		(symbol "IRLIZ44N_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -69426,6 +70622,152 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "IRLIZ44N_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 0.381) (xy 1.016 0) (xy 1.524 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -70020,7 +71362,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRLZ24"
-		(extends "BUZ11")
+		(extends "IRF3205")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -70056,7 +71398,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.vishay.com/docs/91326/sihlz24.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/91326/irlz24.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70068,7 +71410,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "17A Id, 60V Vds, N-Channel Power MOSFET, TO-220AB"
+		(property "Description" "N-Channel MOSFET, 60V VDS, 17A ID (Tc=25°C), 100mOhm max RDS(on) at VGS=5V and ID=10A, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70079,7 +71421,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel Power MOSFET"
+		(property "ki_keywords" "Vishay Siliconix N-Channel NMOS MOSFET TO-220 avalanche Logic-Level Power"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70104,7 +71446,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRLZ34N"
-		(extends "BUZ11")
+		(extends "IRF3205")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -70140,7 +71482,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.infineon.com/dgdl/irlz34npbf.pdf?fileId=5546d462533600a40153567206892720"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz34n-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70152,7 +71494,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "30A Id, 55V Vds, 35mOhm Rds, N-Channel HEXFET Power MOSFET, TO-220AB"
+		(property "Description" "N-Channel MOSFET, 55V VDS, 30A ID (Tc=25°C), 35mOhm max RDS(on) at VGS=10V and ID=16A, TO-220, discontinued (EOL)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70163,7 +71505,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel HEXFET MOSFET Logic-Level"
+		(property "ki_keywords" "Infineon International Rectifier N-Channel NMOS MOSFET TO-220 avalanche discontinued obsolete EOL HEXFET Logic-Level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70188,7 +71530,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IRLZ44N"
-		(extends "BUZ11")
+		(extends "IRF3205")
 		(property "Reference" "Q"
 			(at 5.08 1.905 0)
 			(show_name no)
@@ -70224,7 +71566,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irlz44n.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44n-datasheet-en.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70236,7 +71578,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "47A Id, 55V Vds, 22mOhm Rds Single N-Channel HEXFET Power MOSFET, TO-220AB"
+		(property "Description" "N-Channel MOSFET, 55V VDS, 47A ID (Tc=25°C), 22mOhm max RDS(on) at VGS=10V and ID=25A, TO-220"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70247,7 +71589,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel HEXFET MOSFET Logic-Level"
+		(property "ki_keywords" "Infineon International Rectifier N-Channel NMOS MOSFET TO-220 avalanche HEXFET Logic-Level"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73581,7 +74923,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.jaolen.com/images/pdf/QM6006D.pdf"
+		(property "Datasheet" "https://www.alldatasheet.net/html-pdf/1119717/UPI/QM6006D/62/1/QM6006D.html"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73593,7 +74935,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "35A Id, 60V Vds, N-Channel Power MOSFET, 18mOhm Ron, 19.3nC Qg (typ), TO252"
+		(property "Description" "N-Channel MOSFET, 60V VDS, 35A ID (Tc=25°C), 18mOhm max RDS(on) at VGS=10V and ID=20A, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73604,7 +74946,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "uPI N-Channel NMOS MOSFET TO-252 avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73629,6 +74971,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "QM6015D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -73672,7 +75015,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.jaolen.com/images/pdf/QM6015D.pdf"
+		(property "Datasheet" "https://www.alldatasheet.com/html-pdf/1119722/UPI/QM6015D/62/1/QM6015D.html"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73684,7 +75027,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-35A Id, -60V Vds, P-Channel Power MOSFET, 25mOhm Ron, 25.0nC Qg (typ), TO252"
+		(property "Description" "P-Channel MOSFET, -60V VDS, -35A ID (Tc=25°C), 25mOhm max RDS(on) at VGS=-10V and ID=-18A, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73695,7 +75038,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "P-Channel MOSFET"
+		(property "ki_keywords" "uPI P-Channel PMOS MOSFET TO-252 avalanche"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73884,8 +75227,8 @@
 				)
 			)
 		)
-		(symbol "QM6015D_1_1"
-			(pin passive line
+		(symbol "QM6015D_1_0"
+			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
 				(name "G"
@@ -73937,6 +75280,152 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "QM6015D_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.381) (xy 1.524 0) (xy 1.016 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.302 -0.508) (xy 2.794 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.81 -0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -86469,7 +87958,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.denovocn.com/sites/default/files/RS9N50D.pdf"
+		(property "Datasheet" "https://www.reasunos.com/en/web/bocupload/2025/10/27/176154681633871hqx9.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86481,7 +87970,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "9A Id, 500V Vds, N-Channel Power MOSFET, 650mOhm Ron, 22nC Qg (typ), TO252"
+		(property "Description" "N-Channel MOSFET, 500V VDS, 9A ID (Tc=25°C), 800mOhm max RDS(on) at VGS=10V and ID=4.5A, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86492,7 +87981,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "NFET high voltage"
+		(property "ki_keywords" "Reasunos N-Channel NMOS MOSFET TO-252 avalanche NFET high voltage"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90304,6 +91793,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "STB15N80K5"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -90359,7 +91849,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "14A Id, 800V Vds, N-Channel MOSFET, 375mOhm Ron, D2PAK"
+		(property "Description" "N-Channel MOSFET, 800V VDS, 14A ID (Tc=25°C), 375mOhm max RDS(on) at VGS=10V and ID=7A, gate Zener protection, TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90370,7 +91860,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "STMicroelectronics N-Channel NMOS MOSFET TO-263 avalanche Zener ESD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90559,8 +92049,8 @@
 				)
 			)
 		)
-		(symbol "STB15N80K5_1_1"
-			(pin passive line
+		(symbol "STB15N80K5_1_0"
+			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
 				(name "G"
@@ -90615,6 +92105,176 @@
 				)
 			)
 		)
+		(symbol "STB15N80K5_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.032) (xy 0.508 -2.032) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.841 0.381) (xy 1.333 0) (xy 1.841 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.65 0) (xy -1.65 -3.81) (xy 0.254 -3.81) (xy 0.254 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -1.524) (xy -1.142 -1.524) (xy -1.65 -0.635) (xy -2.158 -1.524)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -0.635) (xy -1.142 -0.635) (xy -1.142 -0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -2.286) (xy -1.142 -2.286) (xy -1.65 -3.175) (xy -2.158 -2.286)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -3.175) (xy -1.142 -3.175) (xy -1.142 -2.921)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "STB33N65M2"
@@ -90666,7 +92326,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "24A Id, 650V Vds, N-Channel MDmesh M2 MOSFET, 140mOhm Ron, D2PAK"
+		(property "Description" "N-Channel MOSFET, 650V VDS, 24A ID (Tc=25°C), 140mOhm max RDS(on) at VGS=10V and ID=12A, gate Zener protection, TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90677,7 +92337,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "STMicroelectronics N-Channel NMOS MOSFET TO-263 avalanche Zener ESD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90750,7 +92410,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "34A Id, 600V Vds, N-Channel MDmesh M2 MOSFET, 78mOhm Ron, D2PAK"
+		(property "Description" "N-Channel MOSFET, 600V VDS, 34A ID (Tc=25°C), 88mOhm max RDS(on) at VGS=10V and ID=17A, gate Zener protection, TO-263"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90761,7 +92421,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "STMicroelectronics N-Channel NMOS MOSFET TO-263 avalanche Zener ESD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90786,6 +92446,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "STD7NK40Z"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -90841,7 +92502,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "5.4A Id, 400V Vds, N-Channel MOSFET, 1Ohm Ron, DPAK"
+		(property "Description" "N-Channel MOSFET, 400V VDS, 5.4A ID (Tc=25°C), 1Ohm max RDS(on) at VGS=10V and ID=2.7A, gate Zener protection, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90852,7 +92513,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "N-Channel MOSFET"
+		(property "ki_keywords" "STMicroelectronics N-Channel NMOS MOSFET TO-252 avalanche Zener ESD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91041,8 +92702,8 @@
 				)
 			)
 		)
-		(symbol "STD7NK40Z_1_1"
-			(pin passive line
+		(symbol "STD7NK40Z_1_0"
+			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
 				(name "G"
@@ -91094,6 +92755,176 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "STD7NK40Z_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0 0) (xy 0 -2.032) (xy 0.508 -2.032) (xy 0.508 1.65)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 3.048) (xy 1.016 1.46)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.8) (xy 1.016 -0.8)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -1.46) (xy 1.016 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.159 0) (xy 2.159 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.841 0.381) (xy 1.333 0) (xy 1.841 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.302 0.508) (xy 2.794 -0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.81 0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.65 0) (xy -1.65 -3.81) (xy 0.254 -3.81) (xy 0.254 -2.54) (xy 1.016 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -1.524) (xy -1.142 -1.524) (xy -1.65 -0.635) (xy -2.158 -1.524)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -0.635) (xy -1.142 -0.635) (xy -1.142 -0.889)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -2.286) (xy -1.142 -2.286) (xy -1.65 -3.175) (xy -2.158 -2.286)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.158 -3.175) (xy -1.142 -3.175) (xy -1.142 -2.921)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -91563,7 +93394,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-8.4A Id, -60V Vds, TrenchFET P-Channel Power MOSFET, 155mOhm Ron, 19nC Qg, -55 to 150 °C, TO-252-2"
+		(property "Description" "P-Channel MOSFET, -60V VDS, -8.2A ID (Tc=25°C), 155mOhm max RDS(on) at VGS=-10V and ID=-5A, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91574,7 +93405,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TrenchFET P-Channel Power MOSFET"
+		(property "ki_keywords" "Vishay Siliconix P-Channel PMOS MOSFET TO-252 avalanche TrenchFET Power"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91647,7 +93478,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-8.8A Id, -100V Vds, TrenchFET P-Channel Power MOSFET, 195mOhm Ron, 34.8nC Qg, -55 to 150 °C, TO-252-2"
+		(property "Description" "P-Channel MOSFET, -100V VDS, -8.8A ID (Tc=25°C), 195mOhm max RDS(on) at VGS=-10V and ID=-3.6A, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91658,7 +93489,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TrenchFET P-Channel Power MOSFET"
+		(property "ki_keywords" "Vishay Siliconix P-Channel PMOS MOSFET TO-252 avalanche TrenchFET Power"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91683,6 +93514,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "SUD19P06-60"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(hide yes)
 		)
@@ -91726,7 +93558,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.vishay.com/docs/69253/sud19p06.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/69253/sud19p06-60.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91738,7 +93570,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-19A Id, -60V Vds, TrenchFET P-Channel Power MOSFET, 60mOhm Ron, 40nC Qg, -55 to 150 °C, TO-252-2"
+		(property "Description" "P-Channel MOSFET, -60V VDS, -18.3A ID (Tc=25°C), 60mOhm max RDS(on) at VGS=-10V and ID=-10A, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91749,7 +93581,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TrenchFET P-Channel Power MOSFET"
+		(property "ki_keywords" "Vishay Siliconix P-Channel PMOS MOSFET TO-252 avalanche TrenchFET Power"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91938,7 +93770,7 @@
 				)
 			)
 		)
-		(symbol "SUD19P06-60_1_1"
+		(symbol "SUD19P06-60_1_0"
 			(pin input line
 				(at -5.08 0 0)
 				(length 2.54)
@@ -91994,6 +93826,152 @@
 				)
 			)
 		)
+		(symbol "SUD19P06-60_1_2"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy -1.27 0) (xy -1.27 -2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 0 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 3.048) (xy 0.635 2.032)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 0.635 -0.635)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.032) (xy 0.635 -3.048)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 2.54) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 0) (xy 1.905 0) (xy 1.905 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0.381) (xy 1.524 0) (xy 1.016 -0.381)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 3.302 2.54) (xy 3.302 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 0.508) (xy 3.81 0.508) (xy 3.302 -0.508) (xy 2.794 0.508)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 3.81 -0.508) (xy 3.81 -0.254)
+				)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "SUD45P03-09"
@@ -92045,7 +94023,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-45A Id, -30V Vds, TrenchFET P-Channel Power MOSFET, 8.7mOhm Ron, 90nC Qg, -55 to 150 °C, TO-252-2"
+		(property "Description" "P-Channel MOSFET, -30V VDS, -45A ID (Tc=25°C, package limit), 8.7mOhm max RDS(on) at VGS=-10V and ID=-20A, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92056,7 +94034,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TrenchFET P-Channel Power MOSFET"
+		(property "ki_keywords" "Vishay Siliconix P-Channel PMOS MOSFET TO-252 avalanche TrenchFET Power"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92129,7 +94107,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-50A Id, -40V Vds, TrenchFET P-Channel Power MOSFET, 8.1mOhm Ron, 159nC Qg, -55 to 150 °C, TO-252-2"
+		(property "Description" "P-Channel MOSFET, -40V VDS, -50A ID (Tc=25°C, package limit), 8.1mOhm max RDS(on) at VGS=-10V and ID=-22A, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92140,7 +94118,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TrenchFET P-Channel Power MOSFET"
+		(property "ki_keywords" "Vishay Siliconix P-Channel PMOS MOSFET TO-252 avalanche TrenchFET Power"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92201,7 +94179,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.vishay.com/docs/68940/sud50p06.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/68940/sud50p06-15.pdf"
 			(at 5.08 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92213,7 +94191,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-50A Id, -60V Vds, TrenchFET P-Channel Power MOSFET, 15mOhm Ron, 165nC Qg, -55 to 150 °C, TO-252-2"
+		(property "Description" "P-Channel MOSFET, -60V VDS, -50A ID (Tc=25°C, package limit), 15mOhm max RDS(on) at VGS=-10V and ID=-17A, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92224,7 +94202,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TrenchFET P-Channel Power MOSFET"
+		(property "ki_keywords" "Vishay Siliconix P-Channel PMOS MOSFET TO-252 avalanche TrenchFET Power"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92297,7 +94275,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-50A Id, -80V Vds, TrenchFET P-Channel Power MOSFET, 25.2mOhm Ron, 160nC Qg, -55 to 175 °C, TO-252-2"
+		(property "Description" "P-Channel MOSFET, -80V VDS, -50A ID (Tc=25°C, package limit), 25.2mOhm max RDS(on) at VGS=-10V and ID=-12.5A, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92308,7 +94286,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TrenchFET P-Channel Power MOSFET"
+		(property "ki_keywords" "Vishay Siliconix P-Channel PMOS MOSFET TO-252 avalanche TrenchFET Power"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92381,7 +94359,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "-37A Id, -100V Vds, TrenchFET P-Channel Power MOSFET, 43mOhm Ron, 160nC Qg, -55 to 150 °C, TO-252-2"
+		(property "Description" "P-Channel MOSFET, -100V VDS, -36.4A ID (Tc=25°C), 43mOhm max RDS(on) at VGS=-10V and ID=-9.2A, TO-252"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92392,7 +94370,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TrenchFET P-Channel Power MOSFET"
+		(property "ki_keywords" "Vishay Siliconix P-Channel PMOS MOSFET TO-252 avalanche TrenchFET Power"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

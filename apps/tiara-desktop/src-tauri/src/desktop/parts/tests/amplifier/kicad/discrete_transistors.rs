@@ -8,6 +8,8 @@ mod jfet;
 mod jfet_packages;
 mod lfpak33;
 mod networks;
+mod power_mosfets;
+mod power_packages;
 mod powerpak;
 mod silicon_carbide;
 mod silicon_carbide_pads;
@@ -105,7 +107,7 @@ fn both_transistor_families_offer_the_iec_style_for_each_pin_order() -> Result<(
 #[test]
 fn kicad_discrete_transistors_keep_pads_and_iec_polarity() -> Result<(), String> {
     super::check_libraries(
-        [("Transistor_BJT", 391), ("Transistor_FET", 470)],
+        [("Transistor_BJT", 391), ("Transistor_FET", 511)],
         |component, name, style| {
             check_bond(component, name, style);
             if style == IEC_STYLE {
@@ -199,6 +201,7 @@ fn check(component: &Component, name: &str) {
         _ if directfet::contains(name) => return directfet::check(component, name),
         _ if jfet_packages::contains(name) => return jfet_packages::check(component, name),
         _ if small_pmos::contains(name) => return small_pmos::check(component, name),
+        _ if power_mosfets::contains(name) => return power_mosfets::check(component, name),
         _ if jfet::contains(name) => return jfet::check(component, name),
         _ if silicon_carbide::contains(name) => return silicon_carbide::check(component, name),
         _ if vishay::contains(name) => return vishay::check(component, name),
@@ -359,6 +362,28 @@ fn check_standard_polarity(component: &Component, name: &str, polarity: i32) {
     assert_eq!(actual, expected, "{name} Standard polarity");
 }
 
+fn check_three_pin_mosfet(component: &Component, name: &str, roles: &str, polarity: i32) {
+    let graphics = &component.artwork.graphics;
+    assert!(
+        graphics.iter().all(|g| g.style != 0),
+        "{name} unexpected common graphics"
+    );
+    check_pads(component, name, roles);
+    jfet::check_terminals(component, name);
+    check_standard_polarity(component, name, polarity);
+    check_mosfet(component, name, 1, polarity);
+    if gate_clamped(name) {
+        vishay::check_gate_clamp(component, name);
+        directfet::check_rails(component, name, 1);
+    } else {
+        small_pmos::check_split_rails(component, name);
+    }
+}
+
+fn gate_clamped(name: &str) -> bool {
+    vishay::clamped(name) || power_mosfets::clamped(name)
+}
+
 fn check_mosfet(component: &Component, name: &str, unit: u16, polarity: i32) {
     let lines = iec_unit_lines(component, unit);
     let (tip, direction) = open_arrow(&lines, name);
@@ -372,6 +397,7 @@ fn check_mosfet(component: &Component, name: &str, unit: u16, polarity: i32) {
         || directfet::contains(name)
         || vishay::contains(name)
         || small_pmos::contains(name)
+        || power_mosfets::contains(name)
     {
         avalanche::check_arrow_clearance(&lines, tip, name);
     }
@@ -383,7 +409,7 @@ fn check_mosfet(component: &Component, name: &str, unit: u16, polarity: i32) {
             [start, corner, apex, end]
                 if start == end
                     && start[1] == corner[1]
-                    && (!vishay::clamped(name) || apex[0] > tip[0]) =>
+                    && (!gate_clamped(name) || apex[0] > tip[0]) =>
             {
                 Some((*apex, (apex[1] - start[1]).signum()))
             }
@@ -453,9 +479,9 @@ fn check_gate_and_source(component: &Component, name: &str, unit: u16, lines: &[
         [p.position_nm[0] + p.length_nm, p.position_nm[1]]
     };
     assert!(
-        lines.iter().any(|line| if lfpak33::contains(name) || is_powerpak(name) || directfet::contains(name) || vishay::contains(name) || silicon_carbide::three_lead(name) || vishay::clamped(name) {
+        lines.iter().any(|line| if lfpak33::contains(name) || is_powerpak(name) || directfet::contains(name) || vishay::contains(name) || silicon_carbide::three_lead(name) || gate_clamped(name) {
             // Leave room below the gate for the ESD clamp return.
-            let gate_y = if vishay::clamped(name) { -2_032_000 } else { inner };
+            let gate_y = if gate_clamped(name) { -2_032_000 } else { inner };
             lfpak33::valid_gate(line, start("G"), gate_y)
         } else {
             matches!(**line, [lead, _, bend, gate]

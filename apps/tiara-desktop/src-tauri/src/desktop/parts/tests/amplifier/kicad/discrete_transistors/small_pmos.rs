@@ -101,30 +101,25 @@ fn lifecycle(name: &str) -> (&'static str, &'static str) {
 
 pub(super) fn check(component: &Component, name: &str) {
     assert!(contains(name), "{name} is not listed");
-    let graphics = &component.artwork.graphics;
-    assert!(
-        graphics.iter().all(|g| g.style != 0),
-        "{name} unexpected common graphics"
-    );
-    let (_, roles, _) = package(name);
-    super::check_pads(component, name, roles);
-    super::jfet::check_terminals(component, name);
-    super::check_standard_polarity(component, name, -1);
-    // This also rejects a gate clamp on every part except Si2371EDS, and
-    // requires the cathode hook only on the avalanche-rated parts.
-    super::check_mosfet(component, name, 1, -1);
-    if name == CLAMPED {
-        super::vishay::check_gate_clamp(component, name);
-        super::directfet::check_rails(component, name, 1);
-    } else {
-        check_split_rails(component, name);
-    }
+    super::check_three_pin_mosfet(component, name, package(name).1, -1);
 }
 
 // On the unclamped template the diode loop joins the two rails at the
 // pin ends. Each rail must also cross its outer channel segment.
-fn check_split_rails(component: &Component, name: &str) {
+pub(super) fn check_split_rails(component: &Component, name: &str) {
     let lines = super::iec_lines(component);
+    assert!(
+        lines.iter().any(|line| matches!(
+            **line,
+            [
+                _,
+                [-1_270_000, 0],
+                [-1_270_000, -2_540_000],
+                [0, -2_540_000]
+            ]
+        )),
+        "{name} gate elbow"
+    );
     let height = 2_540_000;
     let channel = 635_000;
     let terminal = 2_540_000;

@@ -4919,6 +4919,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Core"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -4926,11 +4927,11 @@
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "CORE"
-			(at 3.81 1.27 0)
+			(at 3.81 2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -4964,7 +4965,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Core"
+		(property "Description" "Unwound toroidal magnetic core, no terminals. Material and mounting orientation depend on the catalogue order."
 			(at 0 0 0)
 			(effects
 				(font
@@ -4973,7 +4974,16 @@
 				(hide yes)
 			)
 		)
-		(symbol "Core_1_0"
+		(property "ki_keywords" "toroid ring magnetic core ferrite nanocrystalline unwound pinless"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "Core_1_1"
 			(circle
 				(center 3.81 -3.81)
 				(radius 2.54)
@@ -4997,9 +5007,32 @@
 				)
 			)
 		)
+		(symbol "Core_1_2"
+			(polyline
+				(pts
+					(xy 0.635 -2.54) (xy 0.635 -5.08)
+				)
+				(stroke
+					(width 0.381)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "Toroid"
+				(at 4.445 -3.81 0)
+				(effects
+					(font
+						(size 0.889 0.889)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Core_Adjusting_Screw_RM6"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -5007,16 +5040,15 @@
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "AS"
-			(at 0 1.27 0)
+			(at 2.54 2.54 0)
 			(effects
 				(font
 					(size 1.2192 1.2192)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "Core_Adjusting_Screw_RM6"
@@ -5037,7 +5069,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.tdk-electronics.tdk.com/inf/80/db/fer/rm_6.pdf#page=11"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5046,7 +5078,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Adjusting Screw Part"
+		(property "Description" "TDK B65659F0004X023 RM6 adjusting screw, M2, 9.9 mm long, yellow N22 tube core for tuning. No terminals."
 			(at 0 0 0)
 			(effects
 				(font
@@ -5055,58 +5087,77 @@
 				(hide yes)
 			)
 		)
-		(symbol "Core_Adjusting_Screw_RM6_1_0"
-			(polyline
-				(pts
-					(xy 0 0) (xy 5.08 0)
+		(property "ki_keywords" "TDK EPCOS RM6 B65659F0004X023 tuning adjuster screw N22 M2"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
+				(hide yes)
 			)
-			(polyline
-				(pts
-					(xy 0 -15.24) (xy 5.08 -15.24)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
+		)
+		(symbol "Core_Adjusting_Screw_RM6_1_1"
 			(rectangle
-				(start 5.08 0)
-				(end 0 -15.24)
+				(start 0 0)
+				(end 5.08 -15.24)
 				(stroke
-					(width -0.0001)
+					(width 0.127)
 					(type solid)
-					(color 255 255 176 1)
 				)
 				(fill
-					(type outline)
+					(type background)
 				)
 			)
-			(text "Adjusting"
-				(at 2.54 -1.27 0)
+			(text "Adj."
+				(at 2.54 -1.905 0)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.762 0.762)
 					)
 				)
 			)
 			(text "Screw"
-				(at 2.54 -2.54 0)
+				(at 2.54 -3.81 0)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.762 0.762)
+					)
+				)
+			)
+		)
+		(symbol "Core_Adjusting_Screw_RM6_1_2"
+			(rectangle
+				(start -2.54 0)
+				(end 7.62 -10.16)
+				(stroke
+					(width 0.127)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RM6"
+				(at 2.54 -3.048 0)
+				(effects
+					(font
+						(size 0.889 0.889)
+					)
+				)
+			)
+			(text "Adjusting"
+				(at 2.54 -5.08 0)
+				(effects
+					(font
+						(size 0.889 0.889)
+					)
+				)
+			)
+			(text "screw"
+				(at 2.54 -7.112 0)
+				(effects
+					(font
+						(size 0.889 0.889)
 					)
 				)
 			)
@@ -5114,6 +5165,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Core_Clamp"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -5121,16 +5173,15 @@
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "CL"
-			(at 0 1.27 0)
+			(at 2.54 2.54 0)
 			(effects
 				(font
 					(size 1.2192 1.2192)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "Core_Clamp"
@@ -5151,7 +5202,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ferroxcube.com/en-global/download/download/11#page=334"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5160,7 +5211,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Clamp Part"
+		(property "Description" "Ferroxcube stainless steel clamp for planar cores with slotted plates. CLM-E14/PLT14 or CLM-E18/PLT18. No terminals. See PDF pages 334 and 346."
 			(at 0 0 0)
 			(effects
 				(font
@@ -5169,50 +5220,61 @@
 				(hide yes)
 			)
 		)
-		(symbol "Core_Clamp_1_0"
-			(polyline
-				(pts
-					(xy 0 0) (xy 5.08 0)
+		(property "ki_keywords" "Ferroxcube CLM-E14/PLT14 CLM-E18/PLT18 clamp planar E core slotted plate"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
+				(hide yes)
 			)
-			(polyline
-				(pts
-					(xy 0 -20.32) (xy 5.08 -20.32)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
+		)
+		(symbol "Core_Clamp_1_1"
 			(rectangle
-				(start 5.08 0)
-				(end 0 -20.32)
+				(start 0 0)
+				(end 5.08 -20.32)
 				(stroke
-					(width -0.0001)
+					(width 0.127)
 					(type solid)
-					(color 255 255 176 1)
 				)
 				(fill
-					(type outline)
+					(type background)
 				)
 			)
 			(text "Clamp"
-				(at 2.286 -0.762 0)
+				(at 2.54 -1.905 0)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.762 0.762)
+					)
+				)
+			)
+		)
+		(symbol "Core_Clamp_1_2"
+			(rectangle
+				(start -2.54 0)
+				(end 7.62 -10.16)
+				(stroke
+					(width 0.127)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "Planar E"
+				(at 2.54 -4.064 0)
+				(effects
+					(font
+						(size 0.889 0.889)
+					)
+				)
+			)
+			(text "clamp"
+				(at 2.54 -6.096 0)
+				(effects
+					(font
+						(size 0.889 0.889)
 					)
 				)
 			)
@@ -5220,20 +5282,20 @@
 		(embedded_fonts no)
 	)
 	(symbol "Core_Clamp_RM6"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "CL"
-			(at 0 1.27 0)
+			(at 2.54 2.54 0)
 			(effects
 				(font
 					(size 1.2192 1.2192)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "Core_Clamp_RM6"
@@ -5254,7 +5316,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.tdk-electronics.tdk.com/inf/80/db/fer/rm_6.pdf#page=9"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5263,7 +5325,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Clamp Part"
+		(property "Description" "TDK B65808B2203X000 RM6 spring clamp with one ground terminal (MECH1). Two clamps per assembly, ordered individually."
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "TDK EPCOS RM6 B65808B2203X000 grounding clamp tinned spring steel"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5273,67 +5344,122 @@
 			)
 		)
 		(symbol "Core_Clamp_RM6_1_0"
-			(polyline
-				(pts
-					(xy 0 0) (xy 5.08 0)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -15.24) (xy 5.08 -15.24)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 5.08 0)
-				(end 0 -15.24)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 255 255 176 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(text "Clamp"
-				(at 2.54 -1.27 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-				)
-			)
 			(pin passive line
 				(at -7.62 -12.7 0)
 				(length 5.08)
-				(name "MECH1"
+				(name "GROUND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.889 0.889)
 						)
 					)
 				)
 				(number "MECH1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.889 0.889)
 						)
+					)
+				)
+			)
+		)
+		(symbol "Core_Clamp_RM6_1_1"
+			(rectangle
+				(start 0 0)
+				(end 5.08 -15.24)
+				(stroke
+					(width 0.127)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "Clamp"
+				(at 2.54 -1.905 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -12.7) (xy 0 -12.7)
+				)
+				(stroke
+					(width 0.1524)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 2.54 -12.7 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+		)
+		(symbol "Core_Clamp_RM6_1_2"
+			(rectangle
+				(start -2.54 0)
+				(end 7.62 -15.24)
+				(stroke
+					(width 0.127)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RM6"
+				(at 2.54 -4.064 0)
+				(effects
+					(font
+						(size 0.889 0.889)
+					)
+				)
+			)
+			(text "Clamp"
+				(at 2.54 -6.096 0)
+				(effects
+					(font
+						(size 0.889 0.889)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -12.7) (xy -1.651 -12.7)
+				)
+				(stroke
+					(width 0.12)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.27 -12.7)
+				(radius 0.381)
+				(stroke
+					(width 0.12)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "Ground"
+				(at 3.175 -12.7 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
@@ -5434,6 +5560,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Core_ETD54"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -5441,20 +5568,19 @@
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "CORE"
-			(at 0 3.81 0)
+			(at 2.54 2.54 0)
 			(effects
 				(font
 					(size 1.2192 1.2192)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 1.27 -31.75 0)
+			(at 2.54 -33.02 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -5470,7 +5596,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.tdk-electronics.tdk.com/inf/80/db/fer/etd_54_28_19.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5479,7 +5605,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Core ETD54"
+		(property "Description" "TDK EPCOS B66395G0000X197 ETD 54/28/19 ungapped N97 ferrite core half. A_L = 4600 nH/turn² per ungapped set."
 			(at 0 0 0)
 			(effects
 				(font
@@ -5488,17 +5614,55 @@
 				(hide yes)
 			)
 		)
-		(symbol "Core_ETD54_1_0"
+		(property "ki_keywords" "TDK EPCOS ferrite core unwound B66395G0000X197 ETD54 N97 ungapped"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "Core_ETD54_1_1"
 			(rectangle
-				(start 2.54 0)
-				(end 0 -30.48)
+				(start 0 0)
+				(end 2.54 -30.48)
 				(stroke
-					(width -0.0001)
+					(width 0.127)
 					(type solid)
-					(color 255 255 176 1)
 				)
 				(fill
-					(type outline)
+					(type background)
+				)
+			)
+			(text "ETD54 Core"
+				(at 1.27 -15.24 90)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+		)
+		(symbol "Core_ETD54_1_2"
+			(polyline
+				(pts
+					(xy 0 -13.97) (xy 0 -16.51)
+				)
+				(stroke
+					(width 0.381)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "ETD54"
+				(at 3.81 -15.24 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
 				)
 			)
 		)
@@ -5598,6 +5762,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Core_RM6"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -5605,20 +5770,19 @@
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "CORE"
-			(at 0 3.81 0)
+			(at 2.54 2.54 0)
 			(effects
 				(font
 					(size 1.2192 1.2192)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 2.54 -16.51 0)
+			(at 2.54 -17.78 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -5634,7 +5798,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.tdk-electronics.tdk.com/inf/80/db/fer/rm_6.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5643,7 +5807,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Core RM6"
+		(property "Description" "TDK RM6 gapped N48 ferrite core set, A_L = 400 nH/turn². B65807N0400A048 with threaded sleeve or B65807C0400A048 with center hole."
 			(at 0 0 0)
 			(effects
 				(font
@@ -5652,47 +5816,59 @@
 				(hide yes)
 			)
 		)
-		(symbol "Core_RM6_1_0"
-			(polyline
-				(pts
-					(xy 0 0) (xy 5.08 0)
+		(property "ki_keywords" "TDK EPCOS ferrite core unwound B65807N0400A048 B65807C0400A048 RM6 N48 gapped"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
+				(hide yes)
 			)
-			(polyline
-				(pts
-					(xy 0 -15.24) (xy 5.08 -15.24)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
+		)
+		(symbol "Core_RM6_1_1"
 			(rectangle
-				(start 5.08 0)
-				(end 0 -15.24)
+				(start 0 0)
+				(end 5.08 -15.24)
 				(stroke
-					(width -0.0001)
+					(width 0.127)
 					(type solid)
-					(color 255 255 176 1)
 				)
 				(fill
-					(type outline)
+					(type background)
 				)
 			)
 			(text "Core"
-				(at 2.54 -1.27 0)
+				(at 2.54 -6.35 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "RM6"
+				(at 2.54 -8.89 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+		)
+		(symbol "Core_RM6_1_2"
+			(polyline
+				(pts
+					(xy 0 -6.35) (xy 0 -8.89)
+				)
+				(stroke
+					(width 0.381)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RM6"
+				(at 3.81 -7.62 0)
 				(effects
 					(font
 						(size 0.9144 0.9144)
@@ -5703,6 +5879,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Core_RM7"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -5710,20 +5887,19 @@
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "CORE"
-			(at 0 3.81 0)
+			(at 2.54 2.54 0)
 			(effects
 				(font
 					(size 1.2192 1.2192)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 2.54 -16.51 0)
+			(at 2.54 -17.78 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -5739,7 +5915,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.tdk-electronics.tdk.com/inf/80/db/fer/rm_7.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5748,7 +5924,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Core RM7"
+		(property "Description" "TDK B65819J0000R097 RM7 ungapped N97 ferrite core set without center hole. A_L = 2700 nH/turn²."
 			(at 0 0 0)
 			(effects
 				(font
@@ -5757,47 +5933,59 @@
 				(hide yes)
 			)
 		)
-		(symbol "Core_RM7_1_0"
-			(polyline
-				(pts
-					(xy 0 0) (xy 5.08 0)
+		(property "ki_keywords" "TDK EPCOS ferrite core unwound B65819J0000R097 RM7 N97 ungapped"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
+				(hide yes)
 			)
-			(polyline
-				(pts
-					(xy 0 -15.24) (xy 5.08 -15.24)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
+		)
+		(symbol "Core_RM7_1_1"
 			(rectangle
-				(start 5.08 0)
-				(end 0 -15.24)
+				(start 0 0)
+				(end 5.08 -15.24)
 				(stroke
-					(width -0.0001)
+					(width 0.127)
 					(type solid)
-					(color 255 255 176 1)
 				)
 				(fill
-					(type outline)
+					(type background)
 				)
 			)
 			(text "Core"
-				(at 2.54 -1.27 0)
+				(at 2.54 -6.35 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "RM7"
+				(at 2.54 -8.89 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+		)
+		(symbol "Core_RM7_1_2"
+			(polyline
+				(pts
+					(xy 0 -6.35) (xy 0 -8.89)
+				)
+				(stroke
+					(width 0.381)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RM7"
+				(at 3.81 -7.62 0)
 				(effects
 					(font
 						(size 0.9144 0.9144)
@@ -5808,6 +5996,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Core_Yoke_ETD54"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -5815,16 +6004,15 @@
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "YOKE"
-			(at 0 1.27 0)
+			(at 1.27 2.54 0)
 			(effects
 				(font
 					(size 1.2192 1.2192)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "Core_Yoke_ETD54"
@@ -5845,7 +6033,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.tdk-electronics.tdk.com/inf/80/db/fer/etd_54_28_19.pdf#page=4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5854,7 +6042,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "ETD54 Core Yoke"
+		(property "Description" "TDK EPCOS B66396A2000X000 ETD 54/28/19 spring steel yoke. Two per assembly, ordered individually. No terminals."
 			(at 0 0 0)
 			(effects
 				(font
@@ -5863,17 +6051,62 @@
 				(hide yes)
 			)
 		)
-		(symbol "Core_Yoke_ETD54_1_0"
+		(property "ki_keywords" "TDK EPCOS ETD54 B66396A2000X000 spring steel yoke core retainer"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "Core_Yoke_ETD54_1_1"
 			(rectangle
-				(start 2.54 0)
-				(end 0 -30.48)
+				(start 0 0)
+				(end 2.54 -30.48)
 				(stroke
-					(width -0.0001)
+					(width 0.127)
 					(type solid)
-					(color 255 255 176 1)
 				)
 				(fill
-					(type outline)
+					(type background)
+				)
+			)
+			(text "Yoke"
+				(at 1.27 -15.24 90)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+		)
+		(symbol "Core_Yoke_ETD54_1_2"
+			(rectangle
+				(start -3.81 0)
+				(end 6.35 -10.16)
+				(stroke
+					(width 0.127)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "ETD54"
+				(at 1.27 -4.064 0)
+				(effects
+					(font
+						(size 0.889 0.889)
+					)
+				)
+			)
+			(text "Yoke"
+				(at 1.27 -6.096 0)
+				(effects
+					(font
+						(size 0.889 0.889)
+					)
 				)
 			)
 		)

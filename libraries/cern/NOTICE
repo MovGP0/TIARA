@@ -293,4 +293,8 @@ On 2026-12-31 TIARA added IEC 60617 views for nine unwound coil
 formers. Windings and links must be added separately. Leave the
 070-6915 mounting tabs unconnected. Review the RM7 hole pattern
 and any optional grounding clamps before board use.
+On 2026-12-31 TIARA added IEC 60617 views for eight magnetic core
+and accessory layouts. Only the RM6 grounding clip has a terminal.
+Check the conflicting ETD54 stock key and the historical Philips
+order number before procurement.
 See ../README.md for the source revision and attribution.

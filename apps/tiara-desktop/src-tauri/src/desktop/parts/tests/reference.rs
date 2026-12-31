@@ -758,7 +758,10 @@ fn socket_references_follow_the_selected_style_and_preserve_sk() -> Result<(), S
         };
         let expected = match name {
             "TYCO_1415044-1" => "XDB",
-            "DONGXIN_GZC9-Y(E88CC)" | "DIPS14+C" => "XZA",
+            "DONGXIN_GZC9-Y(E88CC)"
+            | "DIPS14+C"
+            | "Connector CompactFlash 50 Male"
+            | "Connector CompactFlash 50 Male [alt]" => "XZA",
             _ => "X",
         };
         assert_eq!(symbol.field("Reference"), "SK");

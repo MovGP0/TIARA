@@ -15,6 +15,8 @@ X	DIPS48
 X	DIPS56
 X	DIPS6
 X	DIPS8
+X	IDI_220056-000
+X	IDI_220056-000 [alt]
 X	PLCCS20
 X	PLCCS28
 X	PLCCS28_a
@@ -22,9 +24,24 @@ X	PLCCS44
 X	PLCCS44_a
 X	PLCCS84
 X	PLCCS84_a
+X	QFN32 Socket
+X	QFN32 Socket [alt]
+X	QFN56 Socket
+X	QFN56 Socket [alt]
+X	QFN8 Socket
+X	QFN8 Socket [alt]
+X	QFN88 Socket
+X	QFN88 Socket [alt]
+X	QFP208 Socket
+X	QFP208 Socket [alt]
 X	SIPS20
 X	SIPS4
 X	SIPS9
+X	SOIC28 Socket
+X	TSOP44 Socket
+X	TSOP44 Socket [alt]
 XDB	TYCO_1415044-1
+XZA	Connector CompactFlash 50 Male
+XZA	Connector CompactFlash 50 Male [alt]
 XZA	DIPS14+C
 XZA	DONGXIN_GZC9-Y(E88CC)

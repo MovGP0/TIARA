@@ -85106,6 +85106,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_CERN_HCR6BFW"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -85157,6 +85158,44 @@
 			)
 		)
 		(symbol "XFMR_CERN_HCR6BFW_1_0"
+			(pin passive line
+				(at 12.7 -2.54 180)
+				(length 5.08)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -7.62 180)
+				(length 5.08)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_CERN_HCR6BFW_1_1"
 			(polyline
 				(pts
 					(xy -1.27 -2.54) (xy 1.905 -2.54) (xy 1.905 -3.175)
@@ -85301,40 +85340,78 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -2.54 180)
-				(length 5.08)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "XFMR_CERN_HCR6BFW_1_2"
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 5.08 -2.54) (xy 5.08 -7.62) (xy 7.62 -7.62)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -7.62 180)
-				(length 5.08)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 3.81 -7.62)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -3.81) (xy 2.159 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -6.35) (xy 2.159 -6.35)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.159 -3.81)
+				(mid 2.794 -4.445)
+				(end 2.159 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.159 -5.08)
+				(mid 2.794 -5.715)
+				(end 2.159 -6.35)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -86108,6 +86185,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_CERN_HCRAASF002"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -86159,6 +86237,44 @@
 			)
 		)
 		(symbol "XFMR_CERN_HCRAASF002_1_0"
+			(pin passive line
+				(at 12.7 -2.54 180)
+				(length 5.08)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -7.62 180)
+				(length 5.08)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_CERN_HCRAASF002_1_1"
 			(polyline
 				(pts
 					(xy -1.27 -2.54) (xy 1.905 -2.54) (xy 1.905 -3.175)
@@ -86303,40 +86419,78 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -2.54 180)
-				(length 5.08)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "XFMR_CERN_HCRAASF002_1_2"
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 5.08 -2.54) (xy 5.08 -7.62) (xy 7.62 -7.62)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -7.62 180)
-				(length 5.08)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 3.81 -7.62)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -3.81) (xy 2.159 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -6.35) (xy 2.159 -6.35)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.159 -3.81)
+				(mid 2.794 -4.445)
+				(end 2.159 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.159 -5.08)
+				(mid 2.794 -5.715)
+				(end 2.159 -6.35)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -86999,6 +87153,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_CERN_HCRAJJU001"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -87050,6 +87205,44 @@
 			)
 		)
 		(symbol "XFMR_CERN_HCRAJJU001_1_0"
+			(pin passive line
+				(at 12.7 -2.54 180)
+				(length 5.08)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -7.62 180)
+				(length 5.08)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_CERN_HCRAJJU001_1_1"
 			(polyline
 				(pts
 					(xy -1.27 -2.54) (xy 1.905 -2.54) (xy 1.905 -3.175)
@@ -87194,40 +87387,78 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -2.54 180)
-				(length 5.08)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "XFMR_CERN_HCRAJJU001_1_2"
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 5.08 -2.54) (xy 5.08 -7.62) (xy 7.62 -7.62)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -7.62 180)
-				(length 5.08)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 3.81 -7.62)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -3.81) (xy 2.159 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -6.35) (xy 2.159 -6.35)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.159 -3.81)
+				(mid 2.794 -4.445)
+				(end 2.159 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.159 -5.08)
+				(mid 2.794 -5.715)
+				(end 2.159 -6.35)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -88053,6 +88284,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_CERN_HCRAMPO001"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -88104,6 +88336,44 @@
 			)
 		)
 		(symbol "XFMR_CERN_HCRAMPO001_1_0"
+			(pin passive line
+				(at 12.7 -2.54 180)
+				(length 5.08)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -7.62 180)
+				(length 5.08)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_CERN_HCRAMPO001_1_1"
 			(polyline
 				(pts
 					(xy -1.27 -2.54) (xy 1.905 -2.54) (xy 1.905 -3.175)
@@ -88248,40 +88518,78 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -2.54 180)
-				(length 5.08)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "XFMR_CERN_HCRAMPO001_1_2"
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 5.08 -2.54) (xy 5.08 -7.62) (xy 7.62 -7.62)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -7.62 180)
-				(length 5.08)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 3.81 -7.62)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -3.81) (xy 2.159 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -6.35) (xy 2.159 -6.35)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.159 -3.81)
+				(mid 2.794 -4.445)
+				(end 2.159 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.159 -5.08)
+				(mid 2.794 -5.715)
+				(end 2.159 -6.35)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -91254,6 +91562,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_CERN_HCRAOFE"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -91305,6 +91614,44 @@
 			)
 		)
 		(symbol "XFMR_CERN_HCRAOFE_1_0"
+			(pin passive line
+				(at 12.7 -2.54 180)
+				(length 5.08)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -15.24 180)
+				(length 5.08)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_CERN_HCRAOFE_1_1"
 			(polyline
 				(pts
 					(xy -1.27 -2.54) (xy 1.905 -2.54) (xy 1.905 -3.175)
@@ -91545,40 +91892,126 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -2.54 180)
-				(length 5.08)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "XFMR_CERN_HCRAOFE_1_2"
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 5.08 -2.54) (xy 5.08 -15.24) (xy 7.62 -15.24)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 12.7 -15.24 180)
-				(length 5.08)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 3.81 -15.24)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -3.81) (xy 2.159 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -6.35) (xy 2.159 -6.35)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.159 -3.81)
+				(mid 2.794 -4.445)
+				(end 2.159 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.159 -5.08)
+				(mid 2.794 -5.715)
+				(end 2.159 -6.35)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -11.43) (xy 2.159 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -13.97) (xy 2.159 -13.97)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.159 -11.43)
+				(mid 2.794 -12.065)
+				(end 2.159 -12.7)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 2.159 -12.7)
+				(mid 2.794 -13.335)
+				(end 2.159 -13.97)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -116490,6 +116923,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_EDA-03141-V2-0_misc1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -116541,6 +116975,80 @@
 			)
 		)
 		(symbol "XFMR_EDA-03141-V2-0_misc1_1_0"
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "P-DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 5.08)
+				(name "S-DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -7.62 180)
+				(length 5.08)
+				(name "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_EDA-03141-V2-0_misc1_1_1"
 			(polyline
 				(pts
 					(xy 2.54 -2.54) (xy 0 -2.54)
@@ -116753,75 +117261,215 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "P-DOT"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "XFMR_EDA-03141-V2-0_misc1_1_2"
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 3.429 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 3.429 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -2.54)
+				(mid 4.064 -3.175)
+				(end 3.429 -3.81)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -3.81)
+				(mid 4.064 -4.445)
+				(end 3.429 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -5.08)
+				(mid 4.064 -5.715)
+				(end 3.429 -6.35)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -6.35)
+				(mid 4.064 -6.985)
+				(end 3.429 -7.62)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -2.54) (xy 6.731 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -7.62) (xy 6.731 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.731 -2.54)
+				(mid 6.096 -3.175)
+				(end 6.731 -3.81)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.731 -3.81)
+				(mid 6.096 -4.445)
+				(end 6.731 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.731 -5.08)
+				(mid 6.096 -5.715)
+				(end 6.731 -6.35)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.731 -6.35)
+				(mid 6.096 -6.985)
+				(end 6.731 -7.62)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54) (xy 5.08 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 3.683 -1.651)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.477 -1.651)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "PRI"
+				(at 1.27 -5.08 900)
+				(effects
+					(font
+						(size 0.889 0.889)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "LV"
+				(at 1.778 -1.27 0)
+				(effects
+					(font
+						(size 0.889 0.889)
 					)
 				)
 			)
-			(pin passive line
-				(at 15.24 -2.54 180)
-				(length 5.08)
-				(name "S-DOT"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "HV"
+				(at 8.382 -1.27 0)
+				(effects
+					(font
+						(size 0.889 0.889)
 					)
 				)
 			)
-			(pin passive line
-				(at 15.24 -7.62 180)
-				(length 5.08)
-				(name "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "SEC"
+				(at 8.89 -5.08 900)
+				(effects
+					(font
+						(size 0.889 0.889)
 					)
 				)
 			)
@@ -116829,6 +117477,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "XFMR_EDA-03141-V2-0_misc1_a"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -116879,7 +117528,90 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_ExternalPins" "S1,S2"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "XFMR_EDA-03141-V2-0_misc1_a_1_0"
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "P-DOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 21.59 -2.54 180)
+				(length 5.08)
+				(name "S1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "S1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 21.59 -7.62 180)
+				(length 5.08)
+				(name "S2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "S2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XFMR_EDA-03141-V2-0_misc1_a_1_1"
 			(polyline
 				(pts
 					(xy 2.54 -2.54) (xy 0 -2.54)
@@ -117210,40 +117942,336 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "P-DOT"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "XFMR_EDA-03141-V2-0_misc1_a_1_2"
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 3.429 -2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 3.429 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -2.54)
+				(mid 4.064 -3.175)
+				(end 3.429 -3.81)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -3.81)
+				(mid 4.064 -4.445)
+				(end 3.429 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -5.08)
+				(mid 4.064 -5.715)
+				(end 3.429 -6.35)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 3.429 -6.35)
+				(mid 4.064 -6.985)
+				(end 3.429 -7.62)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -2.54) (xy 6.731 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -7.62) (xy 6.731 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.731 -2.54)
+				(mid 6.096 -3.175)
+				(end 6.731 -3.81)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.731 -3.81)
+				(mid 6.096 -4.445)
+				(end 6.731 -5.08)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.731 -5.08)
+				(mid 6.096 -5.715)
+				(end 6.731 -6.35)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.731 -6.35)
+				(mid 6.096 -6.985)
+				(end 6.731 -7.62)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54) (xy 5.08 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 3.683 -1.651)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 6.477 -1.651)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "PRI"
+				(at 1.27 -5.08 900)
+				(effects
+					(font
+						(size 0.889 0.889)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "LV"
+				(at 1.778 -1.27 0)
+				(effects
+					(font
+						(size 0.889 0.889)
 					)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			)
+			(text "HV"
+				(at 8.382 -1.27 0)
+				(effects
+					(font
+						(size 0.889 0.889)
 					)
+				)
+			)
+			(text "SEC"
+				(at 8.89 -5.08 900)
+				(effects
+					(font
+						(size 0.889 0.889)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -2.54) (xy 11.43 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 11.43 -2.54)
+				(mid 12.065 -1.905)
+				(end 12.7 -2.54)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 12.7 -2.54)
+				(mid 13.335 -3.175)
+				(end 13.97 -2.54)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 13.97 -2.54)
+				(mid 14.605 -1.905)
+				(end 15.24 -2.54)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -2.54) (xy 16.51 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -7.62) (xy 11.43 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 11.43 -7.62)
+				(mid 12.065 -6.985)
+				(end 12.7 -7.62)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 12.7 -7.62)
+				(mid 13.335 -8.255)
+				(end 13.97 -7.62)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 13.97 -7.62)
+				(mid 14.605 -6.985)
+				(end 15.24 -7.62)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -7.62) (xy 16.51 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)

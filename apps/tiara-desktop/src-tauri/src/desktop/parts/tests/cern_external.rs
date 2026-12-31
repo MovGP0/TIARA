@@ -361,3 +361,30 @@ fn mounting_pads_are_reserved_only_on_matching_inductor_variants() -> Result<(),
     }
     Ok(())
 }
+
+#[test]
+fn cable_transformer_free_leads_never_claim_board_copper() -> Result<(), String> {
+    let items = library("Inductors & Transformers")?;
+    let wired = find(&items, "XFMR_EDA-03141-V2-0_misc1_a")?;
+    let seated = find(&items, "XFMR_EDA-03141-V2-0_misc1")?;
+    let primary = ["1", "2"];
+    let all = ["1", "2", "3", "4"];
+    let check = compare(wired, &primary)?;
+    assert_eq!(check.external_pins, ["S1", "S2"]);
+    assert_eq!(check.mapping.ok_or("lost primary pads")?.len(), 2);
+    assert!(
+        compare(wired, &["1", "2", "S1"])?
+            .external_pin_error
+            .is_some()
+    );
+    assert!(compare(wired, &all)?.mapping.is_none());
+    assert_eq!(compare(seated, &primary)?.missing, ["3", "4"]);
+    assert_eq!(
+        compare(seated, &all)?
+            .mapping
+            .ok_or("lost cable pads")?
+            .len(),
+        4
+    );
+    Ok(())
+}

@@ -332,4 +332,8 @@ Tech Power three-phase chokes and ETH toroid. Both three-phase devices
 use six paired terminals. The central P1 footprint site remains unassigned.
 The ETH winding uses a polymer former. Keep both support feet unconnected.
 Verify NKL order details and P1 with the supplier before board release.
+On 2026-12-31 TIARA added IEC views of five CERN HF current
+transformers and two EDA-03141 cable layouts. The two-pad alternate
+cable board has external secondary contacts S1 and S2 in TIARA only.
+The winding details and assembly revisions await CERN drawings.
 See ../README.md for the source revision and attribution.

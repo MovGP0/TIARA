@@ -21,6 +21,7 @@ mod cern_contacts;
 mod cern_controls;
 mod cern_cores_and_fittings;
 mod cern_custom_chokes;
+mod cern_custom_magnetics;
 mod cern_devices;
 mod cern_discrete;
 mod cern_drive_transformers;

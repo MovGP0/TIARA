@@ -874,6 +874,15 @@ fn module_iec_references_distinguish_controllers_from_communication_modules() ->
     let items = super::cern::library("PCB Modules")?;
     for (name, prefix) in [
         ("PCBM_ADAFRUIT_ESP32-S2_FEATHER", "KEB"),
+        ("PCBM_DIGILENT_CMODA7", "KE"),
+        ("PCBM_DIGILENT_JTAG-SMT2", "KEC"),
+        ("PCBM_FTDI_UM245R", "KEC"),
+        ("PCBM_FTDI_UMFT231XA", "KEC"),
+        ("PCBM_MBED_LPC1768", "KEB"),
+        ("PCBM_WIZNET_W55RP20-EVB-PICO", "KEB"),
+        ("PCBM_WIZNET_WIZ140SR", "KEC"),
+        ("PCBM_WIZNET_WIZ140SR_a", "KEC"),
+        ("PCBM_WIZNET_WIZ550WEB", "KEC"),
         ("PCBM_ARDUINO DUE", "KEB"),
         ("PCBM_ARDUINO MEGA", "KEB"),
         ("PCBM_ARDUINO NANO", "KEB"),

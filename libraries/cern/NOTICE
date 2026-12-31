@@ -374,4 +374,8 @@ sides before layout. The NTE R25 drawing matches the D39a package.
 On 2026-12-31 TIARA added IEC alternatives to Schrack SR4 and SR6
 and ELESTA SGR282 ZK relays. The dashed links mark mechanical coupling.
 The guidance type applies to the contact set. It is not a contact form.
+On 2026-12-31 TIARA added IEC alternatives to nine Axicom signal
+relays, corrected the IME moving contacts and added unused FP2 and P1
+terminals. HF3 and HF6 group only the three documented ground plane
+connections. The shell terminal stays separate from the RF returns.
 See ../README.md for the source revision and attribution.

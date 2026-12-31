@@ -11,6 +11,7 @@ mod bypass_regulators;
 mod ce_ldo;
 mod cern;
 mod cern_arrays;
+mod cern_axicom_relays;
 mod cern_bias;
 mod cern_bonding;
 mod cern_coil_formers;

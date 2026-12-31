@@ -43,6 +43,7 @@ mod cern_isolation;
 mod cern_magnetics;
 mod cern_mechanical;
 mod cern_meder_relays;
+mod cern_memory_modules;
 mod cern_memory_sockets;
 mod cern_myrra_talema;
 mod cern_network_magnetics;

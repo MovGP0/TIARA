@@ -26,6 +26,7 @@ CBA	IND_COOPER_CTX
 CBA	IND_COOPER_DRQ
 CBA	IND_COOPER_SDQ
 CBA	IND_PULSE_PF0553NL
+CBA	Inductor
 CBA	Inductor 1Dot
 CBA	Inductor Common Mode 1Dot-3 2Dot-4
 CBA	Inductor Common Mode 1Dot-4 3Dot-2

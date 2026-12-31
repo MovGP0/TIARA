@@ -539,7 +539,8 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
             _ if name.starts_with("IND_")
                 || matches!(
                     name,
-                    "Inductor 1Dot"
+                    "Inductor"
+                        | "Inductor 1Dot"
                         | "Inductor With Magnetic core 1Dot"
                         | "Inductor With Magnetic core"
                         | "Inductor With Magnetic core SRU"
@@ -578,6 +579,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 185);
+    assert_eq!(count, 186);
     Ok(())
 }

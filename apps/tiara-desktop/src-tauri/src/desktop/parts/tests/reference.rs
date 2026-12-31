@@ -74,6 +74,7 @@ fn iec_reference_uses_the_selected_style_only_for_new_placements() -> Result<(),
 #[test]
 fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String> {
     for (table, codes) in [
+        (include_str!("../iec-modules.tsv"), &["CFA", "KE"][..]),
         (
             include_str!("../iec-sockets.tsv"),
             &["UA", "UAC", "UAH", "X", "XDB", "XZA"][..],
@@ -819,6 +820,43 @@ fn socket_references_follow_the_selected_style_and_preserve_native_prefix() -> R
                 assert_eq!(
                     placed.parts.last().ok_or("missing socket")?.label,
                     reference,
+                    "{name} unit {unit}"
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn memory_and_carrier_modules_keep_ic_only_on_standard_placements() -> Result<(), String> {
+    let items = super::cern::library("PCB Modules")?;
+    for (name, units, prefix) in [
+        ("PCBM_MICRON_MT18KSF1G72HZ", 2, "CFA"),
+        ("PCBM_MICRON_MT8JTF12864HZ", 2, "CFA"),
+        ("PCBM_MICRON_MT8JTF12864HZ_A", 2, "CFA"),
+        ("PCBM_MICRON_MTA8ATF1G64HZ", 2, "CFA"),
+        ("PCBM_NVIDIA_JETSON NANO", 7, "KE"),
+    ] {
+        let item = super::cern::find(&items, name)?;
+        let Asset::Symbol(symbol) = &item.asset else {
+            return Err(name.to_owned());
+        };
+        assert_eq!(symbol.field("Reference"), "IC");
+        assert_eq!(iec_prefix(symbol), Some(prefix), "{name}");
+        for unit in 1..=units {
+            let mut editor = crate::Editor::default();
+            for (x, style, expected) in [
+                (0, 1, "IC1".to_owned()),
+                (160, 2, format!("{prefix}1")),
+                (320, 1, "IC2".to_owned()),
+                (480, 2, format!("{prefix}2")),
+            ] {
+                let placed =
+                    editor.place_model(&placement(item, unit, style)?, Point::new(x, 10))?;
+                assert_eq!(
+                    placed.parts.last().ok_or("missing module")?.label,
+                    expected,
                     "{name} unit {unit}"
                 );
             }

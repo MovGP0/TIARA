@@ -26,6 +26,7 @@ static DEVICES: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-de
 
 static MAGNETICS: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-magnetics.tsv")));
 static SOCKETS: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-sockets.tsv")));
+static MODULES: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-modules.tsv")));
 static RELAYS: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-relays.tsv")));
 static TRANSISTORS: LazyLock<Prefixes> =
     LazyLock::new(|| index(include_str!("iec-transistors.tsv")));
@@ -53,6 +54,7 @@ pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
         "IC" | "IC?" if matches!(name, "LSK389A_SOIC_8L" | "QPD1013") => {
             TRANSISTORS.get(name).copied()
         }
+        "IC" | "IC?" => MODULES.get(name).copied(),
         "T" | "T?" => TRANSISTORS.get(name).copied(),
         "CORE" if matches!(name, "Core" | "Core_RM6" | "Core_RM7" | "Core_ETD54") => {
             MAGNETICS.get(name).copied()

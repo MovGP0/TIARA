@@ -535,7 +535,7 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
             | "XFMR_TRIAD_CST-1005"
             | "XFMR_TRIAD_CST-1010"
             | "XFMR_TRIAD_CST206-1A" => ("TR", "BCA"),
-            _ if name.starts_with("XFMR_") => ("TR", "TAA"),
+            _ if name.starts_with("XFMR_") || name.starts_with("Transformer ") => ("TR", "TAA"),
             _ if name.starts_with("IND_")
                 || matches!(
                     name,
@@ -573,6 +573,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 168);
+    assert_eq!(count, 180);
     Ok(())
 }

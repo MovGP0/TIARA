@@ -59,6 +59,18 @@ RFB	IND_MINI-CIRCUITS_ADCH-80
 RFB	IND_MINI-CIRCUITS_TCCH-80+
 RFB	IND_WURTH_WE-SL_74420 4 windings
 RFB	Inductor 1Dot+2NC
+TAA	Transformer 1xPrim 1xSec NO PIN
+TAA	Transformer 1xPrim 1xSec Type1
+TAA	Transformer 1xPrim 1xSec Type2
+TAA	Transformer 1xPrim 1xSec Type3
+TAA	Transformer 1xPrim 1xSec VCM36
+TAA	Transformer 1xPrim 2xSec Type1
+TAA	Transformer 1xPrim 2xSec Type2
+TAA	Transformer 1xPrim 2xSec Type3
+TAA	Transformer 1xPrim 2xSec Type4
+TAA	Transformer 2xPrim 2xSec Type1
+TAA	Transformer 2xPrim 2xSec Type2
+TAA	Transformer 2xPrim 2xSec Type3
 TAA	XFMR_ANAREN_BD0205F5050A00
 TAA	XFMR_BOURNS_SM51589PEL
 TAA	XFMR_COILCRAFT_1812WBT2

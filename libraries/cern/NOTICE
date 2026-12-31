@@ -420,4 +420,9 @@ and TYCO_2309407-1_a [alt] (add 245-260 and CASE). Both had the
 pin table of a DDR3 miniDIMM. Surviving contacts keep their wire
 positions. Pin function labels and socket descriptions were corrected.
 Check pad ownership before board transfer, especially the 288-pin DIMMs.
+On 2026-12-31 TIARA added IEC views to 16 CERN sockets, latches
+and spacers. All 269 terminals keep their locations. Check Mini PCIe
+[alt] against the module revision before updating. Its 16 changed
+names follow the Mini Card 1.2 system pinout. The four mechanical
+spacer symbols are excluded from simulation.
 See ../README.md for the source revision and attribution.

@@ -557,17 +557,26 @@ export function resetAxis(plot: AnalysisPlot, state: PlotState, key: AxisKey): P
   return next;
 }
 
-/** FUN_01cd3740: expand each end by one quarter, clamped to data extents. */
-export function zoomOut(range: Range, data: Range): Range
+/** FUN_01cd3740 expands by a quarter of the displayed span on each side.
+ * Logarithmic limits are already in decades. Round only axes that changed. */
+export function zoomOut(range: Range, data: Range, state: Pick<PlotState, "axes" | "adjust">): Range
 {
   const result: Range = [...range];
-  for (const axis of [0, 2])
+  for (const [offset, key, adjust] of [[0, "x", state.adjust[0]], [2, "y", state.adjust[1]]] as const)
   {
-    if (range[axis] <= data[axis] && range[axis + 1] >= data[axis + 1]) { continue; }
-    const step = (range[axis + 1] - range[axis]) / 4;
-    result[axis] = Math.max(data[axis], range[axis] - step); result[axis + 1] = Math.min(data[axis + 1], range[axis + 1] + step);
+    const low = range[offset], high = range[offset + 1];
+    const min = data[offset], max = data[offset + 1];
+    if (low <= min && high >= max) { continue; }
+    const step = (high - low) / 4;
+    let lower = Math.max(min, low - step), upper = Math.min(max, high + step);
+    // A manual window can be entirely outside the samples. In that case
+    // restore the visible data instead of installing an inverted transform.
+    if (lower >= upper) { lower = min; upper = max; }
+    if (adjust) { [lower, upper] = roundLimits(lower, upper, state.axes[key]); }
+    result[offset] = lower;
+    result[offset + 1] = upper;
   }
-  return result;
+  return result.every((value, i) => value === range[i]) ? range : result;
 }
 
 export function scrollX(range: Range, data: Range, direction: number): Range

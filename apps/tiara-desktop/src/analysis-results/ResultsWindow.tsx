@@ -10,7 +10,7 @@ import { FrequencySpectrumDialog } from "../fourier-spectrum/FrequencySpectrumDi
 import { handleHelpKey, trapFocus, useModal } from "../shared/modal";
 import { ResultCanvas } from "./ResultCanvas";
 import { bindingColor } from "./plotBindings";
-import { coordinateGroups, linkedViews, sharedRanges } from "./coordinateGroups";
+import { coordinateGroups, linkedViews, sharedRanges, zoomOutBindings } from "./coordinateGroups";
 import { ArchiveTable } from "./ArchiveTable";
 import { DigitalResults } from "./DigitalResults";
 import { memberNames } from "./digitalBus";
@@ -665,7 +665,24 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
   } : undefined;
   const diagramText = { annotations, tools: textTools };
   function all() { if (plot) { update({ selected: new Set(traces.map((_, index) => index)) }); } }
-  function out() { stopDrawing(); if (data && range) { zoom(zoomOut(range, data)); } }
+  function out()
+  {
+    stopDrawing();
+    if (display.length)
+    {
+      try
+      {
+        const changes = zoomOutBindings(display);
+        for (const change of changes) { session.update(change.index, change.next); }
+        setError("");
+      }
+      catch (reason) { setError(String(reason)); }
+      return;
+    }
+    if (!data || !range || !active) { return; }
+    const next = zoomOut(range, data, active);
+    if (next !== range) { zoom(next); }
+  }
   function cursor(kind: "a" | "b")
   {
     stopDrawing(); setPendingText(undefined);

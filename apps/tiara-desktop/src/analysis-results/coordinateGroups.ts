@@ -1,6 +1,6 @@
 import type { AnalysisPlot } from "../analysis";
 import type { PlotBinding } from "./plotBindings";
-import { assertPlotCoordinates, plotRange } from "./resultPlot";
+import { assertPlotCoordinates, extent, plotRange, zoomOut } from "./resultPlot";
 import type { PlotState, Range } from "./resultPlot";
 
 // The archive owns a coordinate system per diagram. Keep the original plot
@@ -26,16 +26,13 @@ export function coordinateGroups(plots: readonly AnalysisPlot[])
 
 const dimensions = [["xAxis", "x", 0], ["yAxis", "y", 2]] as const;
 
-/** A shared automatic axis spans all its visible series. Manual/zoom bounds
- * remain authoritative. Never write these derived extents into the session. */
-export function sharedRanges(bindings: PlotBinding[]): PlotBinding[]
+function sharedLimits(bindings: PlotBinding[], ranges: (Range | null)[])
 {
-  if (bindings.length < 2) { return bindings; }
   const limits = new Map<number, [number, number]>();
-  const ranges = bindings.map(({ plot, state }) =>
+  bindings.forEach(({ plot }, index) =>
   {
-    const range = plotRange(plot, state);
-    if (!range) { return null; }
+    const range = ranges[index];
+    if (!range) { return; }
     for (const [field, , i] of dimensions)
     {
       const id = plot[field];
@@ -44,13 +41,9 @@ export function sharedRanges(bindings: PlotBinding[]): PlotBinding[]
       const low = range[i], high = range[i + 1];
       limits.set(id, previous ? [Math.min(previous[0], low), Math.max(previous[1], high)] : [low, high]);
     }
-    return range;
   });
-  return bindings.map((binding, index) =>
+  return (plot: AnalysisPlot, source: Range) =>
   {
-    const { state, plot } = binding;
-    const source = ranges[index] ?? plotRange(plot, { ...state, visible: new Set(plot.curves.keys()) });
-    if (!source) { return binding; }
     const range: Range = [...source];
     for (const [field, , i] of dimensions)
     {
@@ -58,7 +51,39 @@ export function sharedRanges(bindings: PlotBinding[]): PlotBinding[]
       const bounds = id === undefined ? undefined : limits.get(id);
       if (bounds) { [range[i], range[i + 1]] = bounds; }
     }
-    return { ...binding, state: { ...state, range } };
+    return range;
+  };
+}
+
+/** A shared automatic axis spans all its visible series. Manual/zoom bounds
+ * remain authoritative. Never write these derived extents into the session. */
+export function sharedRanges(bindings: PlotBinding[]): PlotBinding[]
+{
+  if (bindings.length < 2) { return bindings; }
+  const ranges = bindings.map(({ plot, state }) => plotRange(plot, state));
+  const combine = sharedLimits(bindings, ranges);
+  return bindings.map((binding, index) =>
+  {
+    const { state, plot } = binding;
+    const source = ranges[index] ?? plotRange(plot, { ...state, visible: new Set(plot.curves.keys()) });
+    return source ? { ...binding, state: { ...state, range: combine(plot, source) } } : binding;
+  });
+}
+
+/** FUN_01ce1ae0 visits each axis. A shared axis uses all its visible samples,
+ * while independent axes can reach their limits at different times. */
+export function zoomOutBindings(display: PlotBinding[])
+{
+  const data = display.map(({ plot, state }) => extent(plot, state.visible, state.axes));
+  const combine = sharedLimits(display, data);
+  return display.flatMap(({ plot, state, index }, i) =>
+  {
+    if (!state.range) { return []; }
+    const range = zoomOut(state.range, combine(plot, data[i] ?? state.range), state);
+    if (range === state.range) { return []; }
+    const next = { ...state, range };
+    assertPlotCoordinates(plot, next);
+    return [{ index, next }];
   });
 }
 

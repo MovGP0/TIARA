@@ -174,7 +174,7 @@ test.beforeEach(async ({ page }) =>
       {
         const choice = (window as unknown as { __archiveChoice?: string }).__archiveChoice;
         if (choice === "invalid") { throw new Error("Malformed diagram archive"); }
-        if (choice !== "labels" && choice !== "fixture" && choice !== "speaker" && choice !== "rows" && choice !== "bindings" && choice !== "extrema") { return null; }
+        if (choice !== "labels" && choice !== "fixture" && choice !== "speaker" && choice !== "rows" && choice !== "bindings" && choice !== "zoom" && choice !== "extrema") { return null; }
         const buildPage = (title: string, plots: AnalysisRun["plots"]) => ({
           ...result, id: `owned-result-${++generation}`, title, domain: "archive", engine: "TINA diagram archive",
           summary: "Fixture.tdr", plots: undefined, table: { columns: [], rows: [] }, archive: { plots: plots ?? [] },
@@ -248,6 +248,19 @@ test.beforeEach(async ({ page }) =>
         }
         const captionFont = { family: "Verdana", sizePoints: 11, bold: true, italic: false, underline: false, strikeout: false, color: "#802020" };
         const numberFont = { family: "Consolas", sizePoints: 9, bold: false, italic: true, underline: false, strikeout: false, color: "#345678" };
+        if (choice === "zoom")
+        {
+          const time = { nativeGroup: 11, xAxis: 5, xLabel: "Time", logarithmic: false, xRange: [2, 6] as [number, number] };
+          const saved = buildPage("Zoom limits", [
+            { ...time, title: "Voltage", yAxis: 6, yLabel: "Voltage", yRange: [0, 2],
+              curves: [{ name: "Output", points: [[0, 0], [5, 1.5]] }] },
+            { ...time, title: "Current", yAxis: 7, yLabel: "Current", yRange: [3, 5],
+              curves: [{ name: "Load", points: [[5, 0], [10, 10]] }] },
+          ]);
+          stored.push({ name: saved.title, run: saved });
+          active = saved.id;
+          return structuredClone(status());
+        }
         if (choice === "bindings")
         {
           const time = { nativeGroup: 11, xAxis: 5, xLabel: "Time (s)", xSuffix: "s)", logarithmic: false, xRange: [0, 0.002] as [number, number],
@@ -749,7 +762,7 @@ function audioContextStates(page: Page)
   return page.evaluate(() => (window as unknown as { __audioContexts: BaseAudioContext[] }).__audioContexts.map(({ state }) => state));
 }
 
-async function setAudioRange(page: Page, results: Locator, lower: string, upper: string)
+async function setManualXRange(page: Page, results: Locator, lower: string, upper: string)
 {
   await results.getByRole("button", { name: "Axis properties...", exact: true }).click();
   const axis = page.getByRole("dialog", { name: "X axis properties", exact: true });
@@ -973,7 +986,7 @@ async function exportWav(results: Locator)
 test("WAV export sends only selected curves or falls back to the first group", async ({ page }) =>
 {
   const results = await open(page, "audio");
-  await setAudioRange(page, results, "1.25", "4.25");
+  await setManualXRange(page, results, "1.25", "4.25");
   await results.getByRole("checkbox", { name: "Select SP2", exact: true }).check();
   await exportWav(results);
   await results.getByRole("checkbox", { name: "Select SP2", exact: true }).uncheck();
@@ -1040,7 +1053,7 @@ test("plays only the visible interval of selected speakers and clears its moving
   await results.getByRole("checkbox", { name: "Select SP2", exact: true }).check();
   await results.getByRole("checkbox", { name: "Select SP1", exact: true }).check();
   await expect(play).toBeEnabled();
-  await setAudioRange(page, results, "1.25", "4.25");
+  await setManualXRange(page, results, "1.25", "4.25");
   await play.click();
   await expect(play).toHaveAttribute("aria-pressed", "true");
   await expect.poll(starts).toEqual([{ offset: 1.25, duration: 3 }]);
@@ -1073,7 +1086,7 @@ test("the playhead tracks whole milliseconds and clips to each split plot", asyn
   const results = await open(page, "audio");
   await results.getByRole("checkbox", { name: "Select SP1", exact: true }).check();
   await viewCommand(results, "Separate curves");
-  await setAudioRange(page, results, "0.5", "4.5");
+  await setManualXRange(page, results, "0.5", "4.5");
   const play = results.getByRole("button", { name: "Play sound", exact: true });
   const markers = results.locator("[data-result-playback-position]");
   const advance = (elapsed: number) => page.evaluate((seconds) =>
@@ -1090,7 +1103,7 @@ test("the playhead tracks whole milliseconds and clips to each split plot", asyn
   await expect(markers.first()).toHaveAttribute("height", "310");
   await advance(2.0009);
   await expect.poll(positions).toEqual(expected(2.5, 448));
-  await setAudioRange(page, results, "3", "4");
+  await setManualXRange(page, results, "3", "4");
   await expect.poll(positions).toEqual(expected(2.5));
   await advance(2.5001);
   await expect.poll(positions).toEqual(expected(3, 78));
@@ -1137,7 +1150,7 @@ for (const kind of ["computed", "reopened"])
       await results.getByLabel("Result diagram", { exact: true }).selectOption({ label: "Speakers" });
     }
     await results.getByRole("checkbox", { name: "Select SP2", exact: true }).check();
-    await setAudioRange(page, results, "0.5", "1.75");
+    await setManualXRange(page, results, "0.5", "1.75");
     const play = results.getByRole("button", { name: "Play sound", exact: true });
     const marker = results.locator("[data-result-playback-position]");
     const timers = () => page.evaluate(() => (window as unknown as { __positionTimers: Set<number> }).__positionTimers.size);
@@ -1159,7 +1172,7 @@ test("cleans up after completion, backend errors, and closing with audio still l
   const results = await open(page, "audio");
   const play = results.getByRole("button", { name: "Play sound", exact: true });
   await results.getByRole("checkbox", { name: "Select SP1", exact: true }).check();
-  await setAudioRange(page, results, "0.5", "1.25");
+  await setManualXRange(page, results, "0.5", "1.25");
   await play.click();
   await expect.poll(starts).toEqual([{ offset: 0.5, duration: 0.75 }]);
   await expect(results.locator("[data-result-playback-position]")).toBeVisible();
@@ -1880,6 +1893,78 @@ test("one-shot rectangle zoom changes real geometry, cancels and restores automa
   await page.mouse.move(start.x, start.y); await page.mouse.down(); await page.mouse.move(end.x, end.y); await page.mouse.up();
   await tools.getByRole("button", { name: "Zoom out", exact: true }).click();
   expect((await line.getAttribute("points"))!.split(" ")[0].split(",").map(Number)[0]).toBeCloseTo(78 - 740 / 6);
+});
+
+test("Zoom out at full extent leaves automatic limits responsive to visibility", async function zoomOutFullExtent({ page })
+{
+  const dialog = await open(page);
+  const line = dialog.locator('[data-result-curve="0"] .curve-line');
+  const original = await line.getAttribute("points");
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Zoom out", exact: true }).click();
+  await expect(line).toHaveAttribute("points", original!);
+  await dialog.getByLabel("Show I(out)", { exact: true }).uncheck();
+  // Without the lower current trace the first voltage point is the Y minimum.
+  await expect(line).toHaveAttribute("points", /^78,340 /);
+  await dialog.getByLabel("Show I(out)", { exact: true }).check();
+  await expect(line).toHaveAttribute("points", original!);
+});
+
+test("Zoom out uses visible shared bounds and rounds only the requested independent axis", async function zoomOutAxes({ page })
+{
+  const dialog = await open(page);
+  const tools = dialog.getByRole("toolbar");
+  await page.evaluate(() => Reflect.set(window, "__archiveChoice", "zoom"));
+  await tools.getByRole("button", { name: "Open", exact: true }).click();
+  const canvas = dialog.locator("[data-result-canvas]");
+  const voltage = canvas.locator('[data-result-binding="0"] .curve-line');
+  const current = canvas.locator('[data-result-binding="1"] .curve-line');
+  await dialog.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true }).click();
+  await dialog.getByRole("menuitemcheckbox", { name: "Round Y axis scale" }).click();
+  const out = tools.getByRole("button", { name: "Zoom out", exact: true });
+  await out.click();
+  const points = (line: Locator) => line.evaluate(node => node.getAttribute("points")!.split(" ").map(p => p.split(",").map(Number)));
+  // X starts at 2..6. Each curve covers only half of the 0..10 domain.
+  // Both share 1..7 after expansion. Voltage already covers all its data.
+  const v = await points(voltage), i = await points(current);
+  expect(v[0][0]).toBeCloseTo(78 - 740 / 6);
+  expect(v[1][0]).toBeCloseTo(78 + 740 * 4 / 6);
+  expect(i[0][0]).toBeCloseTo(v[1][0]);
+  expect(i[1][0]).toBeCloseTo(78 + 740 * 9 / 6);
+  expect(v.map(point => point[1])).toEqual([340, 107.5]);
+  // The current axis expands from 3..5 to 2.5..5.5 and rounds to 2..6.
+  expect(i.map(point => point[1])).toEqual([495, -280]);
+  await dialog.getByLabel("Axis binding").selectOption("1");
+  await out.click();
+  expect((await points(voltage))[0][0]).toBeCloseTo(78);
+  expect((await points(current))[1][0]).toBeCloseTo(78 + 740 * 10 / 8.5);
+  await out.click();
+  expect((await points(current))[1][0]).toBeCloseTo(818);
+});
+
+test("Zoom out expands manual log limits and refreshes anchored annotations without moving page labels", async function zoomOutAnnotations({ page })
+{
+  const dialog = await open(page);
+  const tools = dialog.getByRole("toolbar");
+  await page.evaluate(() => Reflect.set(window, "__archiveChoice", "labels"));
+  await tools.getByRole("button", { name: "Open", exact: true }).click();
+  const labels = dialog.getByRole("img", { name: "Response interactive plot" }).locator('[aria-label="Text annotation"]');
+  const anchor = () => labels.last().evaluate((node: SVGGElement) => node.transform.baseVal.getItem(0).matrix.e);
+  const out = tools.getByRole("button", { name: "Zoom out", exact: true });
+  await setManualXRange(page, dialog, "2", "20");
+  await out.click();
+  // One decade grows by a quarter decade on either side.
+  expect(await anchor()).toBeCloseTo(78 + 740 * (1 - Math.log10(2) + 0.25) / 1.5, 4);
+  await expect(labels.first()).toHaveAttribute("transform", "translate(110 100)");
+  await dialog.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true }).click();
+  await dialog.getByRole("menuitemcheckbox", { name: "Round X axis scale" }).click();
+  await out.click();
+  expect(await anchor()).toBeCloseTo(448);
+  await out.click();
+  expect(await anchor()).toBeCloseTo(448);
+  await setManualXRange(page, dialog, "1000", "2000");
+  await out.click();
+  expect(await anchor()).toBeCloseTo(448);
+  await expect(labels.first()).toHaveAttribute("transform", "translate(110 100)");
 });
 
 test("sample cursors read original data, navigate independently and skip AC gaps", async ({ page }) =>

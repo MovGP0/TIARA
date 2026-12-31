@@ -433,4 +433,8 @@ On 2026-12-31 TIARA added IEC views to seven wireless modules.
 Review existing flash, PSRAM, reset and power connections before
 updating ESP or Raspberry Pi modules. The Adafruit Feather overlay
 identifies header locations without adding electrical terminals.
+On 2026-12-31 TIARA added IEC views to nine Arduino layouts.
+Only the Nano_a layout has electrical pins. Check the reset, analog
+and supply roles against the board revision before updating designs.
+The eight other board drawings label contacts for separate headers.
 See ../README.md for the source revision and attribution.

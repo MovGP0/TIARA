@@ -10,6 +10,7 @@ mod bridges;
 mod bypass_regulators;
 mod ce_ldo;
 mod cern;
+mod cern_arduino_modules;
 mod cern_array_sockets;
 mod cern_arrays;
 mod cern_axicom_relays;

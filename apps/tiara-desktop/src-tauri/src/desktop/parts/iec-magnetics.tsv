@@ -26,6 +26,17 @@ CBA	IND_COOPER_CTX
 CBA	IND_COOPER_DRQ
 CBA	IND_COOPER_SDQ
 CBA	IND_PULSE_PF0553NL
+CBA	Inductor 1Dot
+CBA	Inductor Common Mode 1Dot-3 2Dot-4
+CBA	Inductor Common Mode 1Dot-4 3Dot-2
+CBA	Inductor With Magnetic core 1Dot
+R	Inductor Common Mode 1-4 2-3
+R	Inductor Common Mode 1Dot-10 5Dot-6
+R	Inductor Common Mode 1Dot-2 4Dot-3
+R	Inductor Common Mode 1Dot-4 2Dot-3
+R	Inductor Common Mode Type1
+R	Inductor Common Mode Type2
+RAB	Inductor Noise Suppression
 RBB	FIL_MURATA_BNX002
 RBB	FIL_MURATA_BNX016
 RBB	FIL_MURATA_BNX02
@@ -36,6 +47,8 @@ RBB	FIL_TYCO_FN405
 RBB	IND_LAIRD_CM5740Z241B-10
 RBB	IND_SCHAFFNER_RB (1Phase)
 RBB	IND_SCHAFFNER_RB (1Phase)-
+RBB	Inductor Common Mode 1Dot-12 6Dot-7
+RBB	Inductor Common Mode 1Dot-2 3Dot-4
 RBB	XFMR_LAIRD_CMX1211Z321B-10
 RFB	FIL_MURATA_LFL21_TC
 RFB	FIL_MURATA_NFA21SL

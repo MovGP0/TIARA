@@ -87,7 +87,9 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
         ),
         (
             include_str!("../iec-magnetics.tsv"),
-            &["BCA", "CBA", "RBB", "RFB", "TAA", "UAA", "UA", "UQB", "W"][..],
+            &[
+                "BCA", "CBA", "R", "RAB", "RBB", "RFB", "TAA", "UAA", "UA", "UQB", "W",
+            ][..],
         ),
         (
             include_str!("../iec-transistors.tsv"),
@@ -509,13 +511,16 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
             | "IND_MINI-CIRCUITS_TCCH-80+"
             | "IND_MINI-CIRCUITS_ADCH-80"
             | "Inductor 1Dot+2NC" => ("L", "RFB"),
+            "Inductor Noise Suppression" => ("L", "RAB"),
             "Core" | "Core_ETD54" | "Core_RM6" | "Core_RM7" => ("CORE", "W"),
             "Core_Clamp" | "Core_Clamp_RM6" => ("CL", "UQB"),
             "Core_Yoke_ETD54" => ("YOKE", "UQB"),
             "Core_Adjusting_Screw_RM6" => ("AS", "UA"),
             _ if name.starts_with("Coil_Former_") => ("COILF FORMER", "UAA"),
             "XFMR_MURATA_DXW21BN7511SL07" => ("FL", "TAA"),
-            "IND_LAIRD_CM5740Z241B-10"
+            "Inductor Common Mode 1Dot-12 6Dot-7"
+            | "Inductor Common Mode 1Dot-2 3Dot-4"
+            | "IND_LAIRD_CM5740Z241B-10"
             | "IND_SCHAFFNER_RB (1Phase)"
             | "IND_SCHAFFNER_RB (1Phase)-"
             | "XFMR_LAIRD_CMX1211Z321B-10" => ("L", "RBB"),
@@ -531,7 +536,18 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
             | "XFMR_TRIAD_CST-1010"
             | "XFMR_TRIAD_CST206-1A" => ("TR", "BCA"),
             _ if name.starts_with("XFMR_") => ("TR", "TAA"),
-            _ if name.starts_with("IND_") => ("L", "CBA"),
+            _ if name.starts_with("IND_")
+                || matches!(
+                    name,
+                    "Inductor 1Dot"
+                        | "Inductor With Magnetic core 1Dot"
+                        | "Inductor Common Mode 1Dot-3 2Dot-4"
+                        | "Inductor Common Mode 1Dot-4 3Dot-2"
+                ) =>
+            {
+                ("L", "CBA")
+            }
+            _ if name.starts_with("Inductor Common Mode ") => ("L", "R"),
             _ => ("FL", "RBB"),
         };
         let item = super::cern::find(&items, name)?;
@@ -557,6 +573,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 155);
+    assert_eq!(count, 168);
     Ok(())
 }

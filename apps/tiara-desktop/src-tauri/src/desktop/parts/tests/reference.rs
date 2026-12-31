@@ -76,7 +76,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
     for (table, codes) in [
         (
             include_str!("../iec-modules.tsv"),
-            &["CFA", "KE", "KEB", "KEC"][..],
+            &["BRA", "BUA", "CFA", "KE", "KEB", "KEC", "TAB"][..],
         ),
         (
             include_str!("../iec-sockets.tsv"),
@@ -874,6 +874,13 @@ fn module_iec_references_distinguish_controllers_from_communication_modules() ->
     let items = super::cern::library("PCB Modules")?;
     for (name, prefix) in [
         ("PCBM_ADAFRUIT_ESP32-S2_FEATHER", "KEB"),
+        ("PCBM_DHT11", "BUA"),
+        ("PCBM_FLEX_BMR450", "TAB"),
+        ("PCBM_GY-302", "BRA"),
+        ("PCBM_HC-05", "KEC"),
+        ("PCBM_SILVERTEL_AG5800", "TAB"),
+        ("PCBM_SILVERTEL_AG5810", "TAB"),
+        ("PCBM_SYNQOR_IQ65033QMA10", "TAB"),
         ("PCBM_DIGILENT_CMODA7", "KE"),
         ("PCBM_DIGILENT_JTAG-SMT2", "KEC"),
         ("PCBM_FTDI_UM245R", "KEC"),

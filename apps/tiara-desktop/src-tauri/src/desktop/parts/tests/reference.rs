@@ -87,7 +87,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
         ),
         (
             include_str!("../iec-magnetics.tsv"),
-            &["BCA", "CBA", "RBB", "RFB", "TAA", "UAA"][..],
+            &["BCA", "CBA", "RBB", "RFB", "TAA", "UAA", "UA", "UQB", "W"][..],
         ),
         (
             include_str!("../iec-transistors.tsv"),
@@ -506,6 +506,10 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
             "IND_MINI-CIRCUITS_TCCH-80+" | "IND_MINI-CIRCUITS_ADCH-80" | "Inductor 1Dot+2NC" => {
                 ("L", "RFB")
             }
+            "Core" | "Core_ETD54" | "Core_RM6" | "Core_RM7" => ("CORE", "W"),
+            "Core_Clamp" | "Core_Clamp_RM6" => ("CL", "UQB"),
+            "Core_Yoke_ETD54" => ("YOKE", "UQB"),
+            "Core_Adjusting_Screw_RM6" => ("AS", "UA"),
             _ if name.starts_with("Coil_Former_") => ("COILF FORMER", "UAA"),
             "XFMR_MURATA_DXW21BN7511SL07" => ("FL", "TAA"),
             "IND_LAIRD_CM5740Z241B-10"
@@ -550,6 +554,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 144);
+    assert_eq!(count, 152);
     Ok(())
 }

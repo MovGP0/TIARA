@@ -49,6 +49,12 @@ pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
             TRANSISTORS.get(name).copied()
         }
         "T" | "T?" => TRANSISTORS.get(name).copied(),
+        "CORE" if matches!(name, "Core" | "Core_RM6" | "Core_RM7" | "Core_ETD54") => {
+            MAGNETICS.get(name).copied()
+        }
+        "AS" if name == "Core_Adjusting_Screw_RM6" => MAGNETICS.get(name).copied(),
+        "CL" if matches!(name, "Core_Clamp" | "Core_Clamp_RM6") => MAGNETICS.get(name).copied(),
+        "YOKE" if name == "Core_Yoke_ETD54" => MAGNETICS.get(name).copied(),
         "COILF FORMER" if name.starts_with("Coil_Former_") => MAGNETICS.get(name).copied(),
         "TR" | "TR?" if name == "IND_WURTH_WE-SL_74420 4 windings" || name.starts_with("XFMR_") => {
             MAGNETICS.get(name).copied()

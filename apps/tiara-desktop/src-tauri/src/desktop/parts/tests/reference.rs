@@ -85,6 +85,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
                 "QAC",
             ][..],
         ),
+        (include_str!("../iec-relays.tsv"), &["BED"][..]),
         (
             include_str!("../iec-magnetics.tsv"),
             &[
@@ -598,5 +599,43 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         return Err(uncertain.name.clone());
     };
     assert_eq!(iec_prefix(symbol), None);
+    Ok(())
+}
+
+#[test]
+fn reed_relay_references_follow_the_selected_style_on_every_unit() -> Result<(), String> {
+    let items = super::cern::library("Relays")?;
+    for line in include_str!("../iec-relays.tsv").lines() {
+        let (_, name) = line.split_once('\t').ok_or("missing relay")?;
+        let item = super::cern::find(&items, name)?;
+        let Asset::Symbol(symbol) = &item.asset else {
+            return Err(name.to_owned());
+        };
+        assert_eq!(symbol.field("Reference"), "RL");
+        assert_eq!(iec_prefix(symbol), Some("BED"));
+        for unit in 1..=symbol
+            .pins
+            .iter()
+            .map(|p| p.unit)
+            .max()
+            .ok_or("missing relay pins")?
+        {
+            let mut editor = crate::Editor::default();
+            for (x, style, reference) in [
+                (0, 1, "RL1"),
+                (60, 2, "BED1"),
+                (120, 1, "RL2"),
+                (180, 2, "BED2"),
+            ] {
+                let placed =
+                    editor.place_model(&placement(item, unit, style)?, Point::new(x, 10))?;
+                assert_eq!(
+                    placed.parts.last().ok_or("missing relay")?.label,
+                    reference,
+                    "{name} unit {unit}"
+                );
+            }
+        }
+    }
     Ok(())
 }

@@ -316,4 +316,9 @@ are external schematic terminals. Existing board pin numbers and anchors
 are retained. Unused sites use the native no-connect type, including
 the additional AVB pin 3. Check assigned orders against winding counts,
 especially the VC 5,0/2/9 dual output and VCM36 mounting pads.
+On 2026-12-31 TIARA added an IEC 60617 view for the magnetic-core
+inductor. Separate Bourns SRU and 1130/1140, Würth WE-TPC 8020 and
+Coilcraft AGP2923 layouts reserve the mounting pads as no-connect.
+Only WE-TPC 8020 marks the winding start in these four variants.
+Check core material and pad numbers before selecting a layout.
 See ../README.md for the source revision and attribution.

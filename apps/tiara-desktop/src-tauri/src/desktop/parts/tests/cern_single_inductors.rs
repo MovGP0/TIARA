@@ -12,6 +12,11 @@ fn single_windings_keep_the_marked_end_and_core() -> Result<(), String> {
         "Inductor 1Dot",
         "Inductor Noise Suppression",
         "Inductor With Magnetic core 1Dot",
+        "Inductor With Magnetic core",
+        "Inductor With Magnetic core SRU",
+        "Inductor With Magnetic core WE-TPC",
+        "Inductor With Magnetic core 11x0",
+        "Inductor With Magnetic core AGP2923",
     ] {
         let item = find(&items, name)?;
         let Asset::Symbol(symbol) = &item.asset else {
@@ -25,18 +30,39 @@ fn single_windings_keep_the_marked_end_and_core() -> Result<(), String> {
         assert_eq!(a, b, "{name}");
         assert_eq!(standard.pins, iec.pins);
         assert!(standard.artwork.graphics.len() > 2);
-        assert_eq!(iec.pins.len(), 2);
+        let unused: &[(&str, i32, u16, i32)] = match name {
+            "Inductor With Magnetic core SRU" | "Inductor With Magnetic core WE-TPC" => {
+                &[("3", 0, 0, 1_905_000), ("4", 7_620_000, 180, 1_905_000)]
+            }
+            "Inductor With Magnetic core 11x0" => &[("3", 0, 0, 1_905_000)],
+            "Inductor With Magnetic core AGP2923" => &[("MECH", 0, 0, 4_445_000)],
+            _ => &[],
+        };
+        assert_eq!(iec.pins.len(), 2 + unused.len());
+        for &(pad, x, angle, length) in unused {
+            check(&iec, pad, "NC", "no_connect")?;
+            let pin = iec.terminal(pad).ok_or("lost mounting pad")?;
+            assert_eq!(pin.position_nm, [x, -2_540_000]);
+            assert_eq!(pin.angle, angle);
+            assert_eq!(pin.length_nm, length);
+            assert_eq!(pin.shape, "line");
+            assert!(!pin.hidden);
+        }
         let length = 1_905_000;
         for (number, x, angle) in [("1", 0, 0), ("2", 7_620_000, 180)] {
             check(&iec, number, number, "passive")?;
-            let pin = iec.terminal(number).ok_or("lost bead pin")?;
+            let pin = iec.terminal(number).ok_or("lost winding terminal")?;
             assert_eq!(pin.position_nm, [x, 0]);
             assert_eq!(pin.length_nm, length);
             assert_eq!(pin.angle, angle);
             assert_eq!(pin.shape, "line");
             assert!(!pin.hidden);
         }
-        let marked = name.ends_with("1Dot");
+        let mark = match name {
+            "Inductor With Magnetic core WE-TPC" => Some([1_016_000, 1_905_000]),
+            _ if name.ends_with("1Dot") => Some([1_270_000, 1_270_000]),
+            _ => None,
+        };
         for body in [&standard, &iec] {
             let dots: Vec<_> = body
                 .artwork
@@ -47,10 +73,7 @@ fn single_windings_keep_the_marked_end_and_core() -> Result<(), String> {
                     _ => None,
                 })
                 .collect();
-            assert_eq!(dots.len(), usize::from(marked));
-            if marked {
-                assert_eq!(dots, [[1_270_000, 1_270_000]]);
-            }
+            assert_eq!(dots, mark.as_slice(), "{name}");
         }
         let mut arcs = Vec::new();
         let mut cores = 0;

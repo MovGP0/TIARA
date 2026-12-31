@@ -322,3 +322,42 @@ fn vcm_terminals_distinguish_mounting_lands_from_external_tabs() -> Result<(), S
     assert!(compare(plain, &lands)?.mapping.is_none());
     Ok(())
 }
+
+#[test]
+fn mounting_pads_are_reserved_only_on_matching_inductor_variants() -> Result<(), String> {
+    let items = library("Inductors & Transformers")?;
+    let plain = find(&items, "Inductor With Magnetic core")?;
+    let terminals = ["1", "2"];
+    let pair = ["1", "2", "3", "4"];
+    let centre = ["1", "2", "3"];
+    let supports = ["1", "2", "MECH", "MECH", "MECH", "MECH"];
+    assert!(compare(plain, &terminals)?.mapping.is_some());
+    for (name, pads, unused) in [
+        ("Inductor With Magnetic core SRU", pair.as_slice(), 2),
+        ("Inductor With Magnetic core WE-TPC", pair.as_slice(), 2),
+        ("Inductor With Magnetic core 11x0", centre.as_slice(), 1),
+        (
+            "Inductor With Magnetic core AGP2923",
+            supports.as_slice(),
+            1,
+        ),
+    ] {
+        let variant = find(&items, name)?;
+        assert!(compare(variant, &terminals)?.mapping.is_none());
+        assert!(compare(plain, pads)?.mapping.is_none());
+        let mapping = compare(variant, pads)?
+            .mapping
+            .ok_or("lost mounting site")?;
+        assert_eq!(mapping.len(), 2 + unused);
+        assert_eq!(mapping.iter().filter(|g| g.reserved).count(), unused);
+        for (index, pad) in pads.iter().enumerate() {
+            let group = mapping
+                .iter()
+                .find(|g| g.indices.contains(&index))
+                .ok_or("lost copper")?;
+            assert_eq!(group.number, *pad);
+            assert_eq!(group.reserved, index >= 2);
+        }
+    }
+    Ok(())
+}

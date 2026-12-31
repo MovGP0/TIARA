@@ -751,7 +751,7 @@ fn relay_references_follow_the_selected_style_on_every_unit() -> Result<(), Stri
 }
 
 #[test]
-fn socket_references_follow_the_selected_style_and_preserve_sk() -> Result<(), String> {
+fn socket_references_follow_the_selected_style_and_preserve_native_prefix() -> Result<(), String> {
     let items = super::cern::library("Sockets")?;
     for row in include_str!("../iec-sockets.tsv").lines() {
         let (_, name) = row.split_once('\t').ok_or("missing socket")?;
@@ -759,7 +759,12 @@ fn socket_references_follow_the_selected_style_and_preserve_sk() -> Result<(), S
         let Asset::Symbol(symbol) = &item.asset else {
             return Err(name.to_owned());
         };
+        let memory = super::cern_memory_sockets::SOCKETS
+            .iter()
+            .find(|row| row.0 == name)
+            .map(|row| row.1);
         let expected = match name {
+            _ if memory.is_some() => "XZA",
             "SOCKET Clam NoPin" => "UAH",
             "TYCO_1415044-1" => "XDB",
             "DONGXIN_GZC9-Y(E88CC)"
@@ -769,7 +774,8 @@ fn socket_references_follow_the_selected_style_and_preserve_sk() -> Result<(), S
             | "Connector CompactFlash 50 Male [alt]" => "XZA",
             _ => "X",
         };
-        assert_eq!(symbol.field("Reference"), "SK");
+        let native = memory.unwrap_or("SK");
+        assert_eq!(symbol.field("Reference"), native);
         assert_eq!(iec_prefix(symbol), Some(expected), "{name}");
         let mut units: std::collections::BTreeSet<_> = symbol.pins.iter().map(|p| p.unit).collect();
         if units.is_empty() {
@@ -788,10 +794,10 @@ fn socket_references_follow_the_selected_style_and_preserve_sk() -> Result<(), S
             }
             // Leave room for the four-sided Ironwood drawing with 52 pins per edge.
             for (x, style, reference) in [
-                (0, 1, "SK1"),
-                (240, 2, &format!("{expected}1")),
-                (480, 1, "SK2"),
-                (720, 2, &format!("{expected}2")),
+                (0, 1, format!("{native}1")),
+                (240, 2, format!("{expected}1")),
+                (480, 1, format!("{native}2")),
+                (720, 2, format!("{expected}2")),
             ] {
                 let placed = editor
                     .place_model(&placement(item, unit, style)?, Point::new(x, 10))

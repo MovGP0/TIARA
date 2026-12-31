@@ -48,7 +48,7 @@ pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
         "RLS" | "RLS?" | "SK" | "SK?" if name.starts_with("RELS") => RELAYS.get(name).copied(),
         "SK" | "SK?" => SOCKETS.get(name).copied(),
         "RL" | "RL?" => RELAYS.get(name).copied(),
-        "J" | "J?" => CONNECTORS.get(name).copied(),
+        "J" | "J?" => CONNECTORS.get(name).or_else(|| SOCKETS.get(name)).copied(),
         "U" | "U?" => DEVICES.get(name).copied(),
         "IC" | "IC?" if matches!(name, "LSK389A_SOIC_8L" | "QPD1013") => {
             TRANSISTORS.get(name).copied()

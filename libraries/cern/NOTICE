@@ -324,4 +324,7 @@ Check core material and pad numbers before selecting a layout.
 On 2026-12-31 TIARA added an IEC 60617 alternative to the general
 inductor. It has no winding mark and no magnetic core line. Standard
 keeps the original coil. Both views use the same passive terminals.
+On 2026-12-31 TIARA added IEC alternatives to Sirio TI 112 and 113,
+Traco TCK-138 and Data Delay Devices 1513. The 1513 uses four passive
+terminals and internally joins the return pins 1 and 7 in TIARA.
 See ../README.md for the source revision and attribution.

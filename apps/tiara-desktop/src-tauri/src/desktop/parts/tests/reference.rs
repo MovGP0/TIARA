@@ -74,6 +74,7 @@ fn iec_reference_uses_the_selected_style_only_for_new_placements() -> Result<(),
 #[test]
 fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String> {
     for (table, codes) in [
+        (include_str!("../iec-sockets.tsv"), &["X", "XDB", "XZA"][..]),
         (
             include_str!("../iec-connectors.tsv"),
             &["X", "XGA", "XZA", "TFD"][..],
@@ -738,6 +739,50 @@ fn relay_references_follow_the_selected_style_on_every_unit() -> Result<(), Stri
                 assert_eq!(
                     placed.parts.last().ok_or("missing relay")?.label,
                     *reference,
+                    "{name} unit {unit}"
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn socket_references_follow_the_selected_style_and_preserve_sk() -> Result<(), String> {
+    let items = super::cern::library("Sockets")?;
+    for row in include_str!("../iec-sockets.tsv").lines() {
+        let (_, name) = row.split_once('\t').ok_or("missing socket")?;
+        let item = super::cern::find(&items, name)?;
+        let Asset::Symbol(symbol) = &item.asset else {
+            return Err(name.to_owned());
+        };
+        let expected = match name {
+            "TYCO_1415044-1" => "XDB",
+            "DONGXIN_GZC9-Y(E88CC)" | "DIPS14+C" => "XZA",
+            _ => "X",
+        };
+        assert_eq!(symbol.field("Reference"), "SK");
+        assert_eq!(iec_prefix(symbol), Some(expected), "{name}");
+        let units: std::collections::BTreeSet<_> = symbol.pins.iter().map(|p| p.unit).collect();
+        assert!(!units.is_empty());
+        for unit in units {
+            let mut editor = crate::Editor::default();
+            if matches!(name, "DIPS8" | "DIPS44" | "DIPS56") {
+                let mut adapter = crate::Editor::default();
+                let placed = adapter.place_model(&placement(item, unit, 3)?, Point::new(0, 10))?;
+                assert_eq!(placed.parts.last().ok_or("missing adapter")?.label, "X1");
+            }
+            for (x, style, reference) in [
+                (0, 1, "SK1"),
+                (120, 2, &format!("{expected}1")),
+                (240, 1, "SK2"),
+                (360, 2, &format!("{expected}2")),
+            ] {
+                let placed =
+                    editor.place_model(&placement(item, unit, style)?, Point::new(x, 10))?;
+                assert_eq!(
+                    placed.parts.last().ok_or("missing socket")?.label,
+                    reference,
                     "{name} unit {unit}"
                 );
             }

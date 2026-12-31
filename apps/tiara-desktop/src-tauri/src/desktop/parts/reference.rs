@@ -5,7 +5,7 @@ use super::Component;
 
 fn is_iec_style(component: &Component, style: &str) -> bool {
     style == "IEC 60617"
-        || (matches!(component.field("Reference"), "J" | "J?")
+        || (matches!(component.field("Reference"), "J" | "J?" | "SK" | "SK?")
             && include_str!("iec-connector-styles.txt")
                 .lines()
                 .any(|face| style == face))
@@ -25,6 +25,7 @@ static CONNECTORS: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec
 static DEVICES: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-devices.tsv")));
 
 static MAGNETICS: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-magnetics.tsv")));
+static SOCKETS: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-sockets.tsv")));
 static RELAYS: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-relays.tsv")));
 static TRANSISTORS: LazyLock<Prefixes> =
     LazyLock::new(|| index(include_str!("iec-transistors.tsv")));
@@ -45,6 +46,7 @@ pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
     match component.field("Reference") {
         "J" | "J?" if name.starts_with("Conn_") || name.starts_with("Connector ") => Some("X"),
         "RLS" | "RLS?" | "SK" | "SK?" if name.starts_with("RELS") => RELAYS.get(name).copied(),
+        "SK" | "SK?" => SOCKETS.get(name).copied(),
         "RL" | "RL?" => RELAYS.get(name).copied(),
         "J" | "J?" => CONNECTORS.get(name).copied(),
         "U" | "U?" => DEVICES.get(name).copied(),

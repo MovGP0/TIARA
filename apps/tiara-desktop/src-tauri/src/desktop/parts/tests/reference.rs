@@ -644,6 +644,21 @@ fn relay_references_follow_the_selected_style_on_every_unit() -> Result<(), Stri
             | "REL_TYCO_SCHRACK_SR6A"
             | "REL_TYCO_SCHRACK_SR6B"
             | "REL_TYCO_SCHRACK_SR6C"
+            | "REL_TYCO-SCHRACK_MSR Form C"
+            | "REL_TYCO-SCHRACK_RYII CO"
+            | "REL_TYCO-SCHRACK_SNR Form A"
+            | "REL_TYCO-SCHRACK_SNR Form C"
+            | "REL_TYCO_PCH"
+            | "REL_TYCO_PE01"
+            | "REL_TYCO_PT5710xx"
+            | "REL_TYCO_SCHRACK_MT32"
+            | "REL_TYCO_SCHRACK_PT2"
+            | "REL_TYCO_SCHRACK_RT21xxxx"
+            | "REL_TYCO_SCHRACK_RT314FXX"
+            | "REL_TYCO_SCHRACK_RT31xxxx"
+            | "REL_TYCO_SCHRACK_RT42xxxx"
+            | "REL_TYCO_SCHRACK_RT44xxxx"
+            | "REL_TYCO_SCHRACK_RTD1xxxx"
             | "REL_HONGFA_HF115F-2Z4"
             | "REL_HONGFA_HF118F-1H5"
             | "REL_ZETTLER_AZ2150-1A"
@@ -655,8 +670,9 @@ fn relay_references_follow_the_selected_style_on_every_unit() -> Result<(), Stri
             .pins
             .iter()
             .map(|p| p.unit)
+            .chain(symbol.artwork.graphics.iter().map(|g| g.unit))
             .max()
-            .ok_or("missing relay pins")?
+            .ok_or("missing relay units")?
         {
             let mut editor = crate::Editor::default();
             for (x, style, reference) in [

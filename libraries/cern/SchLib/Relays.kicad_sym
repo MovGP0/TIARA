@@ -92401,6 +92401,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO-SCHRACK_MSR Form C"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -92444,7 +92445,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "MSR Low Power PCB Relay Form C (1 CO Contact)"
+		(property "Description" "TE Schrack MSR SPDT PCB power relay, monostable DC coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -92454,30 +92455,6 @@
 			)
 		)
 		(symbol "REL_TYCO-SCHRACK_MSR Form C_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
@@ -92515,7 +92492,103 @@
 				)
 			)
 		)
+		(symbol "REL_TYCO-SCHRACK_MSR Form C_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.27) (xy 6.35 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO-SCHRACK_MSR Form C_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "REL_TYCO-SCHRACK_MSR Form C_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO-SCHRACK_MSR Form C_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -92551,7 +92624,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -92561,64 +92634,49 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_TYCO-SCHRACK_MSR Form C_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
 				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 2.54 180)
-				(length 4.445)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
 				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -2.54 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
 				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO-SCHRACK_RYII CO"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -92662,7 +92720,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "RYII PCB Relay Form C (1 CO Contact)"
+		(property "Description" "TE Schrack RYII SPDT PCB relay, monostable DC coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -92672,30 +92730,6 @@
 			)
 		)
 		(symbol "REL_TYCO-SCHRACK_RYII CO_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
@@ -92733,7 +92767,103 @@
 				)
 			)
 		)
+		(symbol "REL_TYCO-SCHRACK_RYII CO_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.27) (xy 6.35 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO-SCHRACK_RYII CO_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "REL_TYCO-SCHRACK_RYII CO_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO-SCHRACK_RYII CO_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -92769,7 +92899,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -92779,64 +92909,49 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_TYCO-SCHRACK_RYII CO_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
 				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 2.54 180)
-				(length 4.445)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
 				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -2.54 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
 				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO-SCHRACK_SNR Form A"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -92880,7 +92995,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "SNR Slim PCB Relay Form A (1 NO Contact)"
+		(property "Description" "TE Schrack SNR SPST-NO slim relay, four terminals, monostable DC coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -92890,30 +93005,6 @@
 			)
 		)
 		(symbol "REL_TYCO-SCHRACK_SNR Form A_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
@@ -92951,7 +93042,85 @@
 				)
 			)
 		)
+		(symbol "REL_TYCO-SCHRACK_SNR Form A_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.27) (xy 6.35 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO-SCHRACK_SNR Form A_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "REL_TYCO-SCHRACK_SNR Form A_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO-SCHRACK_SNR Form A_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -92965,7 +93134,7 @@
 			)
 			(polyline
 				(pts
-					(xy 9.906 2.286) (xy 5.588 0.254)
+					(xy 9.906 2.286) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -92986,46 +93155,37 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_TYCO-SCHRACK_SNR Form A_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
 				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
 				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO-SCHRACK_SNR Form C"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -93069,7 +93229,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "SNR Slim PCB Relay Form C (1 CO Contact)"
+		(property "Description" "TE Schrack SNR SPDT slim relay, monostable DC coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -93079,30 +93239,6 @@
 			)
 		)
 		(symbol "REL_TYCO-SCHRACK_SNR Form C_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
@@ -93140,7 +93276,103 @@
 				)
 			)
 		)
+		(symbol "REL_TYCO-SCHRACK_SNR Form C_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.27) (xy 6.35 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO-SCHRACK_SNR Form C_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "REL_TYCO-SCHRACK_SNR Form C_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO-SCHRACK_SNR Form C_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -93176,7 +93408,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -93186,58 +93418,42 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_TYCO-SCHRACK_SNR Form C_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
 				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 2.54 180)
-				(length 4.445)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
 				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -2.54 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
 				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -94738,6 +94954,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO_PCH"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -94781,7 +94998,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "5A SPDT PCB Relay, PCH Serie"
+		(property "Description" "TE PCH SPDT PCB power relay, monostable DC coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -94791,34 +95008,10 @@
 			)
 		)
 		(symbol "REL_TYCO_PCH_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
-				(name "COIL"
+				(name "COIL1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -94836,7 +95029,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "COIL"
+				(name "COIL2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -94852,7 +95045,103 @@
 				)
 			)
 		)
+		(symbol "REL_TYCO_PCH_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.27) (xy 6.35 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_PCH_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "REL_TYCO_PCH_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_PCH_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -94888,7 +95177,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -94898,64 +95187,49 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_TYCO_PCH_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 2.54 180)
-				(length 4.445)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -2.54 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO_PE01"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -94999,7 +95273,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "1 form C (CO) General Purpose Low Power PCB Relay, PE Series"
+		(property "Description" "TE Schrack PE014F05 SPDT bistable relay, pulse A1 positive to set, reverse to reset, shown reset"
 			(at 0 0 0)
 			(effects
 				(font
@@ -95009,12 +95283,50 @@
 			)
 		)
 		(symbol "REL_TYCO_PE01_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "SET+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SET-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_PE01_1_1"
 			(polyline
 				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -95023,10 +95335,10 @@
 			)
 			(polyline
 				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
+					(xy 3.81 -1.27) (xy 6.35 1.27)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -95034,14 +95346,328 @@
 				)
 			)
 			(text "+"
-				(at 2.286 0.254 0)
+				(at 2.54 -1.27 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1 1)
 					)
-					(justify left bottom)
 				)
 			)
+			(text "-"
+				(at 7.62 -1.27 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "SET"
+				(at 5.08 -5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_PE01_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 -3.81) (xy 5.715 -3.81) (xy 5.715 -3.175) (xy 4.445 -3.175) (xy 4.445 -3.81) (xy 3.81 -3.81) (xy 3.81 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.445 -3.81) (xy 5.715 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.54 -1.27 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "-"
+				(at 7.62 -1.27 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "SET"
+				(at 5.08 -5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(circle
+				(center 2.54 -2.54)
+				(radius 0.22)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "REL_TYCO_PE01_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_PE01_2_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.592 2.256) (xy 5.648 0.284)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RESET"
+				(at 7.62 -4.77 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_PE01_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 9.525 -3.5)
+				(radius 0.22)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "RESET"
+				(at 7.62 -4.77 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "REL_TYCO_PT5710xx"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "RL"
+			(at 5.08 3.81 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Value" "*"
+			(at 2.286 -3.048 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "TE Schrack PT5710xx 4PDT industrial PCB relay, test button, 6 A at 240 V AC"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "REL_TYCO_PT5710xx_1_0"
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
@@ -95079,34 +95705,13 @@
 				)
 			)
 		)
-		(symbol "REL_TYCO_PE01_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
+		(symbol "REL_TYCO_PT5710xx_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
 				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -95115,235 +95720,33 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 3.81 -1.27) (xy 6.35 1.27)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 15.24 2.54 180)
-				(length 4.445)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 15.24 -2.54 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
 		)
-		(embedded_fonts no)
-	)
-	(symbol "REL_TYCO_PT5710xx"
-		(pin_names
-			(offset 1.27)
-			(hide yes)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "RL"
-			(at 5.08 3.81 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "*"
-			(at 2.286 -3.048 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "6A/240VAC, 4 form C (CO) General Purpose Industrial PCB Relay, PT Series"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "REL_TYCO_PT5710xx_1_0"
+		(symbol "REL_TYCO_PT5710xx_1_2"
 			(polyline
 				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -2.54) (xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "A1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "A2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
 				)
 			)
 		)
 		(symbol "REL_TYCO_PT5710xx_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -95361,7 +95764,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -95379,7 +95782,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -95398,7 +95801,7 @@
 				)
 			)
 		)
-		(symbol "REL_TYCO_PT5710xx_3_0"
+		(symbol "REL_TYCO_PT5710xx_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -95434,7 +95837,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -95444,7 +95847,47 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_TYCO_PT5710xx_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_PT5710xx_3_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -95462,7 +95905,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -95480,7 +95923,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -95499,7 +95942,7 @@
 				)
 			)
 		)
-		(symbol "REL_TYCO_PT5710xx_4_0"
+		(symbol "REL_TYCO_PT5710xx_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -95535,7 +95978,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -95545,7 +95988,47 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_TYCO_PT5710xx_3_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_PT5710xx_4_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -95563,7 +96046,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -95581,7 +96064,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -95600,7 +96083,7 @@
 				)
 			)
 		)
-		(symbol "REL_TYCO_PT5710xx_5_0"
+		(symbol "REL_TYCO_PT5710xx_4_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -95636,7 +96119,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -95646,7 +96129,47 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_TYCO_PT5710xx_4_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_PT5710xx_5_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -95664,7 +96187,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -95682,7 +96205,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -95701,17 +96224,103 @@
 				)
 			)
 		)
+		(symbol "REL_TYCO_PT5710xx_5_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.592 2.256) (xy 5.648 0.284)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_PT5710xx_5_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO_SCHRACK_MT32"
 		(pin_numbers
 			(hide yes)
 		)
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RL"
@@ -95750,7 +96359,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10A/250VAC, 3 Form C (CO) General Purpose Panel/Plug-In Relay, MT Series"
+		(property "Description" "TE Schrack MT32 3PDT plug-in relay, LED and test button, accessory drawing only, wire the socket"
 			(at 0 0 0)
 			(effects
 				(font
@@ -95759,13 +96368,13 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_TYCO_SCHRACK_MT32_1_0"
+		(symbol "REL_TYCO_SCHRACK_MT32_1_1"
 			(polyline
 				(pts
-					(xy 0 0) (xy 5.08 0)
+					(xy 5.08 2.54) (xy 7.62 2.54) (xy 7.62 -2.54) (xy 5.08 -2.54) (xy 5.08 2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -95774,10 +96383,22 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 1.27) (xy 5.08 -1.27)
+					(xy 5.08 -1.27) (xy 7.62 1.27)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 5.08 0)
+				)
+				(stroke
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -95789,19 +96410,7 @@
 					(xy 7.62 0) (xy 12.7 0)
 				)
 				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -2.54) (xy 7.62 2.54) (xy 5.08 2.54) (xy 5.08 -2.54) (xy 7.62 -2.54)
-				)
-				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -95812,32 +96421,93 @@
 				(at 2.54 1.27 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.27 1.27)
 					)
-				)
-			)
-			(text "+"
-				(at 3.556 0.254 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
 				)
 			)
 			(text "10"
-				(at 9.652 1.27 0)
+				(at 10.16 1.27 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "LED"
+				(at 6.35 -3.81 0)
+				(effects
+					(font
+						(size 1 1)
 					)
 				)
 			)
 		)
-		(symbol "REL_TYCO_SCHRACK_MT32_2_0"
+		(symbol "REL_TYCO_SCHRACK_MT32_1_2"
 			(polyline
 				(pts
-					(xy 0 0) (xy 4.318 0)
+					(xy 5.08 2.54) (xy 7.62 2.54) (xy 7.62 -2.54) (xy 5.08 -2.54) (xy 5.08 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 5.08 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 0) (xy 12.7 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "2"
+				(at 2.54 1.27 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "10"
+				(at 10.16 1.27 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "LED"
+				(at 6.35 -3.81 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_MT32_2_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 4.445 0)
 				)
 				(stroke
 					(width 0)
@@ -95882,7 +96552,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -95894,7 +96564,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.922 2.54) (xy 15.24 2.54)
+					(xy 10.795 2.54) (xy 15.24 2.54)
 				)
 				(stroke
 					(width 0)
@@ -95906,7 +96576,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.922 -2.54) (xy 15.24 -2.54)
+					(xy 10.795 -2.54) (xy 15.24 -2.54)
 				)
 				(stroke
 					(width 0)
@@ -95941,10 +96611,72 @@
 				)
 			)
 		)
-		(symbol "REL_TYCO_SCHRACK_MT32_3_0"
+		(symbol "REL_TYCO_SCHRACK_MT32_2_2"
 			(polyline
 				(pts
-					(xy 0 0) (xy 4.318 0)
+					(xy 0 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "11"
+				(at 2.7 1.27 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "8"
+				(at 12.7 3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "9"
+				(at 12.7 -1.27 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_MT32_3_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 4.445 0)
 				)
 				(stroke
 					(width 0)
@@ -95989,7 +96721,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -96001,7 +96733,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.922 2.54) (xy 15.24 2.54)
+					(xy 10.795 2.54) (xy 15.24 2.54)
 				)
 				(stroke
 					(width 0)
@@ -96013,7 +96745,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.922 -2.54) (xy 15.24 -2.54)
+					(xy 10.795 -2.54) (xy 15.24 -2.54)
 				)
 				(stroke
 					(width 0)
@@ -96048,10 +96780,72 @@
 				)
 			)
 		)
-		(symbol "REL_TYCO_SCHRACK_MT32_4_0"
+		(symbol "REL_TYCO_SCHRACK_MT32_3_2"
 			(polyline
 				(pts
-					(xy 0 0) (xy 4.318 0)
+					(xy 0 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "6"
+				(at 2.7 1.27 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "5"
+				(at 12.7 3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "7"
+				(at 12.7 -1.27 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_MT32_4_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 4.445 0)
 				)
 				(stroke
 					(width 0)
@@ -96096,7 +96890,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -96108,7 +96902,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.922 2.54) (xy 15.24 2.54)
+					(xy 10.795 2.54) (xy 15.24 2.54)
 				)
 				(stroke
 					(width 0)
@@ -96120,7 +96914,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.922 -2.54) (xy 15.24 -2.54)
+					(xy 10.795 -2.54) (xy 15.24 -2.54)
 				)
 				(stroke
 					(width 0)
@@ -96155,9 +96949,72 @@
 				)
 			)
 		)
+		(symbol "REL_TYCO_SCHRACK_MT32_4_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "1"
+				(at 2.7 1.27 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "4"
+				(at 12.7 3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "3"
+				(at 12.7 -1.27 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO_SCHRACK_PT2"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -96201,7 +97058,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "12A/24VDC, DPDT (2 Form C) Industrial Relays, 400VCA, PT Series"
+		(property "Description" "TE Schrack PT2 DPDT industrial PCB relay, test button, 12 A at 240 V AC"
 			(at 0 0 0)
 			(effects
 				(font
@@ -96211,54 +97068,6 @@
 			)
 		)
 		(symbol "REL_TYCO_SCHRACK_PT2_1_0"
-			(polyline
-				(pts
-					(xy 2.54 0) (xy 3.81 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 0) (xy 7.62 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.54)
@@ -96296,34 +97105,13 @@
 				)
 			)
 		)
-		(symbol "REL_TYCO_SCHRACK_PT2_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
+		(symbol "REL_TYCO_SCHRACK_PT2_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
 				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -96332,17 +97120,81 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 3.81 -1.27) (xy 6.35 1.27)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.81 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 0) (xy 7.62 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_PT2_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.81 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 0) (xy 7.62 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_PT2_2_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -96360,7 +97212,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -96378,7 +97230,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -96397,7 +97249,7 @@
 				)
 			)
 		)
-		(symbol "REL_TYCO_SCHRACK_PT2_3_0"
+		(symbol "REL_TYCO_SCHRACK_PT2_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -96433,7 +97285,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -96443,7 +97295,47 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_TYCO_SCHRACK_PT2_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_PT2_3_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -96461,7 +97353,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -96479,7 +97371,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -96498,9 +97390,95 @@
 				)
 			)
 		)
+		(symbol "REL_TYCO_SCHRACK_PT2_3_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.592 2.256) (xy 5.648 0.284)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_PT2_3_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO_SCHRACK_RT21xxxx"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -96544,7 +97522,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "RT1 PCB Relay Form C (1 CO Contact)"
+		(property "Description" "TE Schrack RT1 SPDT PCB power relay, CERN RT214730 with 230 V AC coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -96554,30 +97532,6 @@
 			)
 		)
 		(symbol "REL_TYCO_SCHRACK_RT21xxxx_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
@@ -96615,7 +97569,139 @@
 				)
 			)
 		)
+		(symbol "REL_TYCO_SCHRACK_RT21xxxx_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.27) (xy 6.35 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT21xxxx_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 3.81 -4.76) (xy 6.35 -4.76) (xy 6.35 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 4.25 -3.65)
+				(mid 4.665 -3.38)
+				(end 5.08 -3.65)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 5.08 -3.65)
+				(mid 5.495 -3.92)
+				(end 5.91 -3.65)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "REL_TYCO_SCHRACK_RT21xxxx_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT21xxxx_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -96651,7 +97737,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -96661,64 +97747,49 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT21xxxx_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
 				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 2.54 180)
-				(length 4.445)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
 				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -2.54 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
 				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO_SCHRACK_RT314FXX"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -96762,7 +97833,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "RT1 PCB Relay Form C (1 CO Contact), 2 Coil"
+		(property "Description" "TE Schrack RT314F dual-winding bistable SPDT relay, A3 common positive, A1 reset and A2 set, shown reset"
 			(at 0 0 0)
 			(effects
 				(font
@@ -96772,109 +97843,10 @@
 			)
 		)
 		(symbol "REL_TYCO_SCHRACK_RT314FXX_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 0) (xy 8.89 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 0) (xy 7.62 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.89 2.54) (xy 11.43 2.54) (xy 11.43 -2.54) (xy 8.89 -2.54) (xy 8.89 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.89 1.27) (xy 11.43 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "-"
-				(at 3.175 0 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "+"
-				(at 8.255 0 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "-"
-				(at 12.065 0 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
-				(name "A1"
+				(name "RESET-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -96892,17 +97864,17 @@
 			(pin passive line
 				(at 7.62 -5.08 90)
 				(length 3.81)
-				(name "A3"
+				(name "COM+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
 				(number "A3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.84 0.84)
 						)
 					)
 				)
@@ -96910,7 +97882,7 @@
 			(pin passive line
 				(at 15.24 0 180)
 				(length 3.81)
-				(name "A2"
+				(name "SET-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -96926,7 +97898,337 @@
 				)
 			)
 		)
+		(symbol "REL_TYCO_SCHRACK_RT314FXX_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.032) (xy 5.842 2.032) (xy 5.842 -2.032) (xy 3.81 -2.032) (xy 3.81 2.032)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.016) (xy 5.842 1.016)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.398 2.032) (xy 11.43 2.032) (xy 11.43 -2.032) (xy 9.398 -2.032) (xy 9.398 2.032)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.398 1.016) (xy 11.43 -1.016)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0) (xy 9.398 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 0) (xy 7.62 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 7.62 0)
+				(radius 0.2)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "-"
+				(at 2.54 -1.27 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "-"
+				(at 12.7 -1.27 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "+"
+				(at 7.62 1.32 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "RESET"
+				(at 3.3 -5.12 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(text "SET"
+				(at 11.52 -5.12 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT314FXX_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.032) (xy 5.842 2.032) (xy 5.842 -2.032) (xy 3.81 -2.032) (xy 3.81 2.032)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.032) (xy 5.842 -2.032) (xy 5.842 -3.048) (xy 5.334 -3.048) (xy 5.334 -2.54) (xy 4.318 -2.54) (xy 4.318 -3.048) (xy 3.81 -3.048) (xy 3.81 -2.032)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.318 -3.048) (xy 5.334 -3.048)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.398 2.032) (xy 11.43 2.032) (xy 11.43 -2.032) (xy 9.398 -2.032) (xy 9.398 2.032)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.398 -2.032) (xy 11.43 -2.032) (xy 11.43 -3.048) (xy 10.922 -3.048) (xy 10.922 -2.54) (xy 9.906 -2.54) (xy 9.906 -3.048) (xy 9.398 -3.048) (xy 9.398 -2.032)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.906 -3.048) (xy 10.922 -3.048)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 0) (xy 9.398 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 0) (xy 7.62 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 7.62 0)
+				(radius 0.2)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "-"
+				(at 2.54 -1.27 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "-"
+				(at 12.7 -1.27 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "+"
+				(at 7.62 1.32 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "RESET"
+				(at 3.3 -5.12 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(text "SET"
+				(at 11.52 -5.12 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+		)
 		(symbol "REL_TYCO_SCHRACK_RT314FXX_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT314FXX_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -96962,7 +98264,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -96972,57 +98274,57 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "RESET"
+				(at 7.62 -4.77 0)
+				(effects
+					(font
+						(size 0.89 0.89)
 					)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 2.54 180)
-				(length 4.445)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT314FXX_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
 				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -2.54 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
 				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RESET"
+				(at 7.62 -4.77 0)
+				(effects
+					(font
+						(size 0.89 0.89)
 					)
 				)
 			)
@@ -97030,6 +98332,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO_SCHRACK_RT31xxxx"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -97073,7 +98376,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "RT1 PCB Relay Form C (1 CO Contact)"
+		(property "Description" "TE Schrack RT31 SPDT PCB power relay, monostable coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -97083,30 +98386,6 @@
 			)
 		)
 		(symbol "REL_TYCO_SCHRACK_RT31xxxx_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
@@ -97144,7 +98423,103 @@
 				)
 			)
 		)
+		(symbol "REL_TYCO_SCHRACK_RT31xxxx_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.27) (xy 6.35 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT31xxxx_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "REL_TYCO_SCHRACK_RT31xxxx_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT31xxxx_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -97180,7 +98555,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -97190,64 +98565,49 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT31xxxx_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
 				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 2.54 180)
-				(length 4.445)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
 				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -2.54 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
 				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO_SCHRACK_RT42xxxx"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -97291,7 +98651,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "8A, DPDT Low Power PCB Relay, RT2 Series"
+		(property "Description" "TE Schrack RT42 DPDT PCB power relay, monostable coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -97301,34 +98661,10 @@
 			)
 		)
 		(symbol "REL_TYCO_SCHRACK_RT42xxxx_1_0"
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -2.54) (xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
-				(name "COIL"
+				(name "A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97346,7 +98682,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "COIL"
+				(name "A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97362,34 +98698,13 @@
 				)
 			)
 		)
-		(symbol "REL_TYCO_SCHRACK_RT42xxxx_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
+		(symbol "REL_TYCO_SCHRACK_RT42xxxx_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
 				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -97398,17 +98713,33 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 3.81 -1.27) (xy 6.35 1.27)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_TYCO_SCHRACK_RT42xxxx_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT42xxxx_2_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -97426,7 +98757,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -97444,7 +98775,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -97463,7 +98794,7 @@
 				)
 			)
 		)
-		(symbol "REL_TYCO_SCHRACK_RT42xxxx_3_0"
+		(symbol "REL_TYCO_SCHRACK_RT42xxxx_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -97499,7 +98830,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -97509,7 +98840,47 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_TYCO_SCHRACK_RT42xxxx_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT42xxxx_3_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -97527,7 +98898,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -97545,7 +98916,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -97564,9 +98935,95 @@
 				)
 			)
 		)
+		(symbol "REL_TYCO_SCHRACK_RT42xxxx_3_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.592 2.256) (xy 5.648 0.284)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT42xxxx_3_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO_SCHRACK_RT44xxxx"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -97610,7 +99067,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "8A, DSPST (2 Form A (NO)) Low Power PCB Relay, RT2 Series"
+		(property "Description" "TE Schrack RT44 DPST-NO PCB power relay, monostable coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -97620,291 +99077,6 @@
 			)
 		)
 		(symbol "REL_TYCO_SCHRACK_RT44xxxx_1_0"
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -2.54) (xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "A1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "A2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(symbol "REL_TYCO_SCHRACK_RT44xxxx_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 9.906 2.286) (xy 5.588 0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(symbol "REL_TYCO_SCHRACK_RT44xxxx_3_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 9.906 2.286) (xy 5.588 0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "21"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "24"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(embedded_fonts no)
-	)
-	(symbol "REL_TYCO_SCHRACK_RTD1xxxx"
-		(pin_names
-			(offset 1.27)
-			(hide yes)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "RL"
-			(at 5.08 3.81 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "*"
-			(at 2.286 -3.048 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "RT PCB Relay Form C (1 CO Contact)"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "REL_TYCO_SCHRACK_RTD1xxxx_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
@@ -97942,7 +99114,437 @@
 				)
 			)
 		)
+		(symbol "REL_TYCO_SCHRACK_RT44xxxx_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.27) (xy 6.35 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT44xxxx_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT44xxxx_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT44xxxx_2_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.906 2.286) (xy 5.648 0.284)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT44xxxx_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT44xxxx_3_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT44xxxx_3_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.906 2.286) (xy 5.648 0.284)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RT44xxxx_3_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "REL_TYCO_SCHRACK_RTD1xxxx"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "RL"
+			(at 5.08 3.81 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Value" "*"
+			(at 2.286 -3.048 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "TE Schrack RTD1 SPDT PCB power relay, monostable coil"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RTD1xxxx_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RTD1xxxx_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.27) (xy 6.35 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RTD1xxxx_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "REL_TYCO_SCHRACK_RTD1xxxx_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_SCHRACK_RTD1xxxx_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -97978,7 +99580,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -97988,58 +99590,42 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_TYCO_SCHRACK_RTD1xxxx_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
 				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 2.54 180)
-				(length 4.445)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
 				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -2.54 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
 				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)

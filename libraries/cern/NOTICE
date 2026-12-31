@@ -378,4 +378,7 @@ On 2026-12-31 TIARA added IEC alternatives to nine Axicom signal
 relays, corrected the IME moving contacts and added unused FP2 and P1
 terminals. HF3 and HF6 group only the three documented ground plane
 connections. The shell terminal stays separate from the RF returns.
+On 2026-12-31 TIARA added IEC alternatives to fifteen TE power relays.
+PE014F05 and RT314F show the reset position. The RT21 AC mark identifies
+the RT214730 order. MT32 is a drawing for use with its wired socket.
 See ../README.md for the source revision and attribution.

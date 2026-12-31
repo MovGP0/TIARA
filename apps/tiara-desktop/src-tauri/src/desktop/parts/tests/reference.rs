@@ -74,7 +74,10 @@ fn iec_reference_uses_the_selected_style_only_for_new_placements() -> Result<(),
 #[test]
 fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String> {
     for (table, codes) in [
-        (include_str!("../iec-modules.tsv"), &["CFA", "KE"][..]),
+        (
+            include_str!("../iec-modules.tsv"),
+            &["CFA", "KE", "KEB", "KEC"][..],
+        ),
         (
             include_str!("../iec-sockets.tsv"),
             &["UA", "UAC", "UAH", "X", "XDB", "XZA"][..],
@@ -860,6 +863,43 @@ fn memory_and_carrier_modules_keep_ic_only_on_standard_placements() -> Result<()
                     "{name} unit {unit}"
                 );
             }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn wireless_iec_references_distinguish_controllers_from_communication_modules() -> Result<(), String>
+{
+    let items = super::cern::library("PCB Modules")?;
+    for (name, prefix) in [
+        ("PCBM_ADAFRUIT_ESP32-S2_FEATHER", "KEB"),
+        ("PCBM_AI-THINKER_ESP-01", "KEC"),
+        ("PCBM_ESP-WROOM-02", "KEC"),
+        ("PCBM_ESP32-WROOM-32E-NxR2", "KEC"),
+        ("PCBM_ESP32-WROVER-I", "KEC"),
+        ("PCBM_RASPBERRY_PI_PICO_W", "KEB"),
+        ("PCBM_RASPBERRY_PI_RADIO_MODULE_2", "KEC"),
+    ] {
+        let item = super::cern::find(&items, name)?;
+        let Asset::Symbol(symbol) = &item.asset else {
+            return Err(name.to_owned());
+        };
+        assert_eq!(symbol.field("Reference"), "PCBM");
+        assert_eq!(iec_prefix(symbol), Some(prefix));
+        let mut editor = crate::Editor::default();
+        for (x, style, expected) in [
+            (0, 1, "PCBM1".to_owned()),
+            (160, 2, format!("{prefix}1")),
+            (320, 1, "PCBM2".to_owned()),
+            (480, 2, format!("{prefix}2")),
+        ] {
+            let placed = editor.place_model(&placement(item, 1, style)?, Point::new(x, 10))?;
+            assert_eq!(
+                placed.parts.last().ok_or("missing wireless module")?.label,
+                expected,
+                "{name}"
+            );
         }
     }
     Ok(())

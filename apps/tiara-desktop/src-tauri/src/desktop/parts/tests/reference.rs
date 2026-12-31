@@ -87,7 +87,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
         ),
         (
             include_str!("../iec-relays.tsv"),
-            &["BAB", "BED", "KFA", "KFB", "QAA", "QAC"][..],
+            &["BAB", "BED", "KFA", "KFB", "QAA", "QAC", "XDB", "XGA"][..],
         ),
         (
             include_str!("../iec-magnetics.tsv"),
@@ -606,6 +606,13 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
 }
 
 fn expected_relay_prefix(name: &str) -> &'static str {
+    if name.starts_with("RELS") {
+        return if name == "RELS_TYCO_27E129" {
+            "XGA"
+        } else {
+            "XDB"
+        };
+    }
     match name {
         "REL_FINDER_30.22"
         | "REL_MALUSKA_FRS1"
@@ -698,7 +705,12 @@ fn relay_references_follow_the_selected_style_on_every_unit() -> Result<(), Stri
         let Asset::Symbol(symbol) = &item.asset else {
             return Err(name.to_owned());
         };
-        assert_eq!(symbol.field("Reference"), "RL");
+        let standard = match name {
+            "RELS_TYCO_1415044-1" => "SK",
+            socket if socket.starts_with("RELS") => "RLS",
+            _ => "RL",
+        };
+        assert_eq!(symbol.field("Reference"), standard);
         let expected = expected_relay_prefix(name);
         assert_eq!(iec_prefix(symbol), Some(expected), "{name}");
         for unit in 1..=symbol
@@ -709,18 +721,23 @@ fn relay_references_follow_the_selected_style_on_every_unit() -> Result<(), Stri
             .max()
             .ok_or("missing relay units")?
         {
+            // MT unit A is a pinless key diagram. The package starts on B.
+            if name == "RELS_TYCO_1415044-1" && unit == 1 {
+                assert!(symbol.pins.iter().all(|pin| pin.unit > 1));
+                continue;
+            }
             let mut editor = crate::Editor::default();
             for (x, style, reference) in [
-                (0, 1, "RL1"),
+                (0, 1, &format!("{standard}1")),
                 (60, 2, &format!("{expected}1")),
-                (120, 1, "RL2"),
+                (120, 1, &format!("{standard}2")),
                 (180, 2, &format!("{expected}2")),
             ] {
                 let placed =
                     editor.place_model(&placement(item, unit, style)?, Point::new(x, 10))?;
                 assert_eq!(
                     placed.parts.last().ok_or("missing relay")?.label,
-                    reference,
+                    *reference,
                     "{name} unit {unit}"
                 );
             }

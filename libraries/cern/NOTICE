@@ -441,4 +441,8 @@ On 2026-12-31 TIARA added IEC views to nine FTDI, Digilent, mbed
 and WIZnet layouts. W55RP20 and WIZ140SR are placement overlays.
 Use WIZ140SR_a for the wired module. Check UART3 and UART4 against
 the installed board before replacing older WIZ140SR symbols.
+On 2026-12-31 TIARA added IEC views to seven sensors, radio
+and power modules. Verify the carrier variant for generic modules.
+Both Silvertel outputs are sources. Check the board configuration
+before accepting an ERC conflict in a parallel installation.
 See ../README.md for the source revision and attribution.

@@ -68376,6 +68376,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_DHT11"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -68383,15 +68384,15 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 7.62 1.27 0)
+			(at 7.62 1.9 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 7.62 -13.97 0)
+		(property "Value" "DHT11"
+			(at 7.62 -14.6 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -68407,7 +68408,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.electronicoscaldas.com/datasheet/DHT11_Aosong.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -68416,7 +68417,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Temperature and Humidity Module"
+		(property "Description" "DHT11 digital temperature and humidity sensor"
 			(at 0 0 0)
 			(effects
 				(font
@@ -68426,34 +68427,6 @@
 			)
 		)
 		(symbol "PCBM_DHT11_1_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -12.7)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(text "°C"
-				(at 11.43 -5.08 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "%RH"
-				(at 11.43 -7.62 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -68490,7 +68463,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "NC"
@@ -68523,6 +68496,149 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_DHT11_1_1"
+			(polyline
+				(pts
+					(xy 1.27 -12.7) (xy 13.97 -12.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 13.97 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -11.43) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -11.43)
+				(mid 0.371974 -12.328)
+				(end 1.27 -12.7)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -1.27)
+				(mid 0.371974 -0.371974)
+				(end 1.27 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -11.43) (xy 15.24 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 15.24 -11.43)
+				(mid 14.868 -12.328)
+				(end 13.97 -12.7)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 15.24 -1.27)
+				(mid 14.868 -0.371974)
+				(end 13.97 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "°C"
+				(at 11.43 -5.08 0)
+				(effects
+					(font
+						(size 1.24 1.24)
+					)
+				)
+			)
+			(text "%RH"
+				(at 11.43 -7.62 0)
+				(effects
+					(font
+						(size 1.24 1.24)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_DHT11_1_2"
+			(rectangle
+				(start 0 0)
+				(end 15.24 -12.7)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "°C"
+				(at 11.43 -5.08 0)
+				(effects
+					(font
+						(size 1.24 1.24)
+					)
+				)
+			)
+			(text "%RH"
+				(at 11.43 -7.62 0)
+				(effects
+					(font
+						(size 1.24 1.24)
 					)
 				)
 			)
@@ -95342,6 +95458,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_FLEX_BMR450"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -95349,15 +95466,15 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 10.16 1.27 0)
+			(at 10.16 1.9 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 10.16 -39.37 0)
+		(property "Value" "BMR4501002/020"
+			(at 10.16 -40 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -95373,7 +95490,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://flex.com/downloads/bmr450-digital-pol-regulators-20a"
 			(at 0 0 0)
 			(effects
 				(font
@@ -95382,7 +95499,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "4.5V - 14V Input, Output up to 20A/100W Digital PoL Regulator Module"
+		(property "Description" "Flex 20 A digital point-of-load DC/DC regulator"
 			(at 0 0 0)
 			(effects
 				(font
@@ -95392,27 +95509,7 @@
 			)
 		)
 		(symbol "PCBM_FLEX_BMR450_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -38.1)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(text "Digital PoL Regulator Module"
-				(at 2.54 -19.05 900)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(pin input line
+			(pin power_in line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "VIN"
@@ -95448,7 +95545,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin power_out line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "VOUT"
@@ -95466,7 +95563,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "+S"
@@ -95484,7 +95581,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at 25.4 -15.24 180)
 				(length 5.08)
 				(name "-S"
@@ -95502,7 +95599,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 25.4 -17.78 180)
 				(length 5.08)
 				(name "SA0"
@@ -95520,7 +95617,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 25.4 -20.32 180)
 				(length 5.08)
 				(name "SA1"
@@ -95538,7 +95635,7 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin bidirectional clock
 				(at 25.4 -22.86 180)
 				(length 5.08)
 				(name "SCL"
@@ -95574,7 +95671,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 25.4 -27.94 180)
 				(length 5.08)
 				(name "FLEX"
@@ -95610,7 +95707,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin open_collector inverted
 				(at 25.4 -33.02 180)
 				(length 5.08)
 				(name "SALERT"
@@ -95643,6 +95740,228 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_FLEX_BMR450_1_1"
+			(polyline
+				(pts
+					(xy 1.27 -38.1) (xy 19.05 -38.1)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 19.05 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -36.83) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -36.83)
+				(mid 0.371974 -37.728)
+				(end 1.27 -38.1)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -1.27)
+				(mid 0.371974 -0.371974)
+				(end 1.27 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 20.32 -36.83) (xy 20.32 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 20.32 -36.83)
+				(mid 19.948 -37.728)
+				(end 19.05 -38.1)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 20.32 -1.27)
+				(mid 19.948 -0.371974)
+				(end 19.05 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PoL"
+				(at 5.6 -21 0)
+				(effects
+					(font
+						(size 1.35 1.35)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_FLEX_BMR450_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -38.1)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.96 -10.36)
+				(end 9.24 -17.64)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.96 -17.64) (xy 9.24 -10.36)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.597 -11.3064) (xy 6.237 -11.3064)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.597 -12.2164) (xy 4.053 -12.2164)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.781 -12.2164) (xy 6.237 -12.2164)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.963 -15.82) (xy 8.603 -15.82)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.963 -16.73) (xy 6.419 -16.73)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.147 -16.73) (xy 8.603 -16.73)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PoL"
+				(at 5.6 -21 0)
+				(effects
+					(font
+						(size 1.35 1.35)
 					)
 				)
 			)
@@ -97204,6 +97523,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_GY-302"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -97211,15 +97531,15 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 7.62 1.27 0)
+			(at 7.62 1.9 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 7.62 -16.51 0)
+		(property "Value" "GY-302"
+			(at 7.62 -17.14 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -97235,7 +97555,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.nznelectronics.co.nz/apps/nzn/doc/bh1750-gy-302-light-sensor-module-digital-lux-i2c-3v-to-5v/46239850070112"
 			(at 0 0 0)
 			(effects
 				(font
@@ -97244,7 +97564,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Light Intensity Illumination Module"
+		(property "Description" "GY-302 I2C ambient light module"
 			(at 0 0 0)
 			(effects
 				(font
@@ -97254,125 +97574,6 @@
 			)
 		)
 		(symbol "PCBM_GY-302_1_0"
-			(polyline
-				(pts
-					(xy 9.398 -8.382) (xy 10.16 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 9.652 -6.35) (xy 8.636 -6.35)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 9.906 -5.08) (xy 9.144 -4.318)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 11.43 -4.572) (xy 11.43 -3.556)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 11.43 -6.35)
-				(radius 1.27)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 11.43 -8.128) (xy 11.43 -9.144)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 12.7 -5.08) (xy 13.462 -4.318)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 12.7 -7.62) (xy 13.462 -8.382)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 13.208 -6.35) (xy 14.224 -6.35)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 15.24 0)
-				(end 0 -15.24)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -97448,7 +97649,7 @@
 			(pin input line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "ADRR"
+				(name "ADDR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97464,9 +97665,233 @@
 				)
 			)
 		)
+		(symbol "PCBM_GY-302_1_1"
+			(polyline
+				(pts
+					(xy 1.27 -15.24) (xy 13.97 -15.24)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 13.97 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -13.97) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -13.97)
+				(mid 0.371974 -14.868)
+				(end 1.27 -15.24)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -1.27)
+				(mid 0.371974 -0.371974)
+				(end 1.27 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -13.97) (xy 15.24 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 15.24 -13.97)
+				(mid 14.868 -14.868)
+				(end 13.97 -15.24)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 15.24 -1.27)
+				(mid 14.868 -0.371974)
+				(end 13.97 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "lx"
+				(at 11.43 -9.6 0)
+				(effects
+					(font
+						(size 1.4 1.4)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.5 -3.81) (xy 9.3 -7.19)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.24 -6.11) (xy 9.3 -7.19) (xy 10.31 -6.8)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.62 -3.81) (xy 11.42 -7.19)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.36 -6.11) (xy 11.42 -7.19) (xy 12.43 -6.8)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "PCBM_GY-302_1_2"
+			(rectangle
+				(start 0 0)
+				(end 15.24 -15.24)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "lx"
+				(at 11.43 -9.6 0)
+				(effects
+					(font
+						(size 1.4 1.4)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.5 -3.81) (xy 9.3 -7.19)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.24 -6.11) (xy 9.3 -7.19) (xy 10.31 -6.8)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.62 -3.81) (xy 11.42 -7.19)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.36 -6.11) (xy 11.42 -7.19) (xy 12.43 -6.8)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_HC-05"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -97474,15 +97899,15 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 7.62 1.27 0)
+			(at 7.62 1.9 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+		(property "Value" "HC-05"
+			(at 7.62 -19.68 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -97498,7 +97923,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/10/SmartElex-HC-05-6-pin-Bluetooth-Module-%E2%80%93-1-PCS.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -97507,7 +97932,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Bluetooth to Serial Port Module"
+		(property "Description" "HC-05 Bluetooth to UART module"
 			(at 0 0 0)
 			(effects
 				(font
@@ -97517,30 +97942,6 @@
 			)
 		)
 		(symbol "PCBM_HC-05_1_0"
-			(polyline
-				(pts
-					(xy 11.43 -7.62) (xy 13.97 -8.89) (xy 12.7 -10.16) (xy 12.7 -6.35) (xy 13.97 -7.62) (xy 11.43 -8.89)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 15.24 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -97631,7 +98032,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "STATE"
@@ -97646,6 +98047,149 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_HC-05_1_1"
+			(polyline
+				(pts
+					(xy 1.27 -17.78) (xy 13.97 -17.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 13.97 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -16.51) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -16.51)
+				(mid 0.371974 -17.408)
+				(end 1.27 -17.78)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -1.27)
+				(mid 0.371974 -0.371974)
+				(end 1.27 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -16.51) (xy 15.24 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 15.24 -16.51)
+				(mid 14.868 -17.408)
+				(end 13.97 -17.78)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 15.24 -1.27)
+				(mid 14.868 -0.371974)
+				(end 13.97 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "BT"
+				(at 11.43 -7.2 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(text "UART"
+				(at 11.43 -10.58 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_HC-05_1_2"
+			(rectangle
+				(start 0 0)
+				(end 15.24 -17.78)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "BT"
+				(at 11.43 -7.2 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(text "UART"
+				(at 11.43 -10.58 0)
+				(effects
+					(font
+						(size 1.12 1.12)
 					)
 				)
 			)
@@ -223353,6 +223897,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_SILVERTEL_AG5800"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -223360,15 +223905,15 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 15.24 1.27 0)
+			(at 15.24 1.9 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 15.24 -39.37 0)
+		(property "Value" "AG5800"
+			(at 15.24 -40 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -223384,7 +223929,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://silvertel.com/wp-content/uploads/2026/06/Ag5800-datasheet-IEEE802_3bt-Power-over-Ethernet-4-pair-PD.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -223393,7 +223938,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "IEEE802.3bt Power Over Ethernet Module"
+		(property "Description" "Silvertel Ag5800 PoE module with dual isolated outputs"
 			(at 0 0 0)
 			(effects
 				(font
@@ -223403,19 +223948,7 @@
 			)
 		)
 		(symbol "PCBM_SILVERTEL_AG5800_1_0"
-			(rectangle
-				(start 30.48 0)
-				(end 0 -38.1)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin output line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "VIN+"
@@ -223451,7 +223984,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "PoH_En"
@@ -223469,7 +224002,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin open_collector inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "TYP4-Det"
@@ -223487,7 +224020,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin open_collector inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "TYP3-Det"
@@ -223505,7 +224038,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin open_collector inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "AT-Det"
@@ -223523,7 +224056,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "SA2"
@@ -223541,7 +224074,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "SA1"
@@ -223572,7 +224105,7 @@
 				(number "MECH1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
@@ -223590,7 +224123,7 @@
 				(number "MECH2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
@@ -223608,7 +224141,7 @@
 				(number "MECH3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
@@ -223626,12 +224159,12 @@
 				(number "MECH4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin power_out line
 				(at 35.56 -2.54 180)
 				(length 5.08)
 				(name "VOUT2"
@@ -223649,7 +224182,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 35.56 -5.08 180)
 				(length 5.08)
 				(name "VOUT2"
@@ -223667,7 +224200,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 35.56 -7.62 180)
 				(length 5.08)
 				(name "0V2"
@@ -223685,7 +224218,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 35.56 -10.16 180)
 				(length 5.08)
 				(name "0V2"
@@ -223703,7 +224236,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 35.56 -12.7 180)
 				(length 5.08)
 				(name "VOUT1"
@@ -223721,7 +224254,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 35.56 -15.24 180)
 				(length 5.08)
 				(name "VOUT1"
@@ -223739,7 +224272,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 35.56 -17.78 180)
 				(length 5.08)
 				(name "0V1"
@@ -223775,7 +224308,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 35.56 -22.86 180)
 				(length 5.08)
 				(name "ADJ"
@@ -223866,9 +224399,232 @@
 				)
 			)
 		)
+		(symbol "PCBM_SILVERTEL_AG5800_1_1"
+			(polyline
+				(pts
+					(xy 1.27 -38.1) (xy 29.21 -38.1)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 29.21 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -36.83) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -36.83)
+				(mid 0.371974 -37.728)
+				(end 1.27 -38.1)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -1.27)
+				(mid 0.371974 -0.371974)
+				(end 1.27 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 30.48 -36.83) (xy 30.48 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 30.48 -36.83)
+				(mid 30.108 -37.728)
+				(end 29.21 -38.1)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 30.48 -1.27)
+				(mid 30.108 -0.371974)
+				(end 29.21 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PoE"
+				(at 16.51 -18.54 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_SILVERTEL_AG5800_1_2"
+			(rectangle
+				(start 0 0)
+				(end 30.48 -38.1)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 13.21 -8.13)
+				(end 19.81 -14.73)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.21 -14.73) (xy 19.81 -8.13)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.7875 -8.988) (xy 17.0875 -8.988)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.7875 -9.813) (xy 15.1075 -9.813)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.7675 -9.813) (xy 17.0875 -9.813)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.9325 -13.08) (xy 19.2325 -13.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.9325 -13.905) (xy 17.2525 -13.905)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 17.9125 -13.905) (xy 19.2325 -13.905)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PoE"
+				(at 16.51 -18.54 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_SILVERTEL_AG5810"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -223876,15 +224632,15 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 15.24 1.27 0)
+			(at 15.24 1.9 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 15.24 -34.29 0)
+		(property "Value" "AG5810"
+			(at 15.24 -34.92 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -223900,7 +224656,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://silvertel.com/wp-content/uploads/2026/06/Ag5810-datasheet-IEEE802_3bt-Power-over-Ethernet-4-pair-PD.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -223909,7 +224665,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "60W IEEE802.3bt Type 4 Power Over Ethernet Module"
+		(property "Description" "Silvertel Ag5810 PoE module with dual isolated outputs"
 			(at 0 0 0)
 			(effects
 				(font
@@ -223919,19 +224675,7 @@
 			)
 		)
 		(symbol "PCBM_SILVERTEL_AG5810_1_0"
-			(rectangle
-				(start 30.48 0)
-				(end 0 -33.02)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin output line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "VIN+"
@@ -223967,7 +224711,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin open_collector inverted
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "TYP2-Det"
@@ -223985,7 +224729,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin open_collector inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "TYP4-Det"
@@ -224003,7 +224747,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "SA1"
@@ -224021,7 +224765,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "SA2"
@@ -224052,7 +224796,7 @@
 				(number "MECH1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
@@ -224070,7 +224814,7 @@
 				(number "MECH2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
@@ -224088,7 +224832,7 @@
 				(number "MECH3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
@@ -224106,12 +224850,12 @@
 				(number "MECH4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.88 0.88)
 						)
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 35.56 -2.54 180)
 				(length 5.08)
 				(name "VOUT1"
@@ -224129,7 +224873,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 35.56 -5.08 180)
 				(length 5.08)
 				(name "VOUT1"
@@ -224147,7 +224891,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 35.56 -7.62 180)
 				(length 5.08)
 				(name "0V1"
@@ -224165,7 +224909,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin power_out line
 				(at 35.56 -10.16 180)
 				(length 5.08)
 				(name "VOUT2"
@@ -224183,7 +224927,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 35.56 -12.7 180)
 				(length 5.08)
 				(name "0V2"
@@ -224201,7 +224945,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 35.56 -15.24 180)
 				(length 5.08)
 				(name "0V2"
@@ -224219,7 +224963,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 35.56 -17.78 180)
 				(length 5.08)
 				(name "ADJ"
@@ -224270,6 +225014,228 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_SILVERTEL_AG5810_1_1"
+			(polyline
+				(pts
+					(xy 1.27 -33.02) (xy 29.21 -33.02)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 29.21 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -31.75) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -31.75)
+				(mid 0.371974 -32.648)
+				(end 1.27 -33.02)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -1.27)
+				(mid 0.371974 -0.371974)
+				(end 1.27 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 30.48 -31.75) (xy 30.48 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 30.48 -31.75)
+				(mid 30.108 -32.648)
+				(end 29.21 -33.02)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 30.48 -1.27)
+				(mid 30.108 -0.371974)
+				(end 29.21 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PoE"
+				(at 16.51 -18.54 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_SILVERTEL_AG5810_1_2"
+			(rectangle
+				(start 0 0)
+				(end 30.48 -33.02)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 13.21 -8.13)
+				(end 19.81 -14.73)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.21 -14.73) (xy 19.81 -8.13)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.7875 -8.988) (xy 17.0875 -8.988)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.7875 -9.813) (xy 15.1075 -9.813)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.7675 -9.813) (xy 17.0875 -9.813)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.9325 -13.08) (xy 19.2325 -13.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.9325 -13.905) (xy 17.2525 -13.905)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 17.9125 -13.905) (xy 19.2325 -13.905)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PoE"
+				(at 16.51 -18.54 0)
+				(effects
+					(font
+						(size 1.22 1.22)
 					)
 				)
 			)
@@ -243772,6 +244738,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_SYNQOR_IQ65033QMA10"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -243779,15 +244746,15 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 17.78 1.27 0)
+			(at 17.78 1.9 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 17.78 -41.91 0)
+		(property "Value" "IQ65033QMA10ENF-G"
+			(at 17.78 -42.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -243803,7 +244770,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.octopart.com/IQ65033QMA10ENF-G-Synqor-datasheet-181254285.pdf"
 			(at 0 0 0)
 			(effects
 				(font
@@ -243812,7 +244779,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quarter-Brick ATCA Power Interface Module"
+		(property "Description" "SynQor dual-feed ATCA power interface module"
 			(at 0 0 0)
 			(effects
 				(font
@@ -243822,19 +244789,7 @@
 			)
 		)
 		(symbol "PCBM_SYNQOR_IQ65033QMA10_1_0"
-			(rectangle
-				(start 35.56 0)
-				(end 0 -40.64)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "VRTN_A"
@@ -243888,7 +244843,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "VRTN_B"
@@ -243960,7 +244915,7 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin bidirectional clock
 				(at -5.08 -27.94 0)
 				(length 5.08)
 				(name "I2C_CLK"
@@ -243996,7 +244951,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -38.1 0)
 				(length 5.08)
 				(name "SHELF_GND"
@@ -244014,7 +244969,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin power_out line
 				(at 40.64 -2.54 180)
 				(length 5.08)
 				(name "VRTN_OUT"
@@ -244068,7 +245023,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin power_out line
 				(at 40.64 -12.7 180)
 				(length 5.08)
 				(name "-48V_OUT"
@@ -244086,7 +245041,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin power_out line
 				(at 40.64 -17.78 180)
 				(length 5.08)
 				(name "5V0"
@@ -244104,7 +245059,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin power_out line
 				(at 40.64 -22.86 180)
 				(length 5.08)
 				(name "3V3"
@@ -244122,7 +245077,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin open_collector line
 				(at 40.64 -33.02 180)
 				(length 5.08)
 				(name "ALARM"
@@ -244140,7 +245095,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 40.64 -38.1 180)
 				(length 5.08)
 				(name "LOGIC_GND"
@@ -244155,6 +245110,228 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_SYNQOR_IQ65033QMA10_1_1"
+			(polyline
+				(pts
+					(xy 1.27 -40.64) (xy 34.29 -40.64)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 34.29 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -39.37) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -39.37)
+				(mid 0.371974 -40.268)
+				(end 1.27 -40.64)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -1.27)
+				(mid 0.371974 -0.371974)
+				(end 1.27 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 35.56 -39.37) (xy 35.56 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 35.56 -39.37)
+				(mid 35.188 -40.268)
+				(end 34.29 -40.64)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 35.56 -1.27)
+				(mid 35.188 -0.371974)
+				(end 34.29 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "ATCA"
+				(at 19 -27.94 0)
+				(effects
+					(font
+						(size 1.24 1.24)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_SYNQOR_IQ65033QMA10_1_2"
+			(rectangle
+				(start 0 0)
+				(end 35.56 -40.64)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 14.8 -16.12)
+				(end 23.2 -24.52)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.8 -24.52) (xy 23.2 -16.12)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.535 -17.212) (xy 19.735 -17.212)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.535 -18.262) (xy 17.215 -18.262)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.055 -18.262) (xy 19.735 -18.262)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.265 -22.42) (xy 22.465 -22.42)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.265 -23.47) (xy 19.945 -23.47)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 20.785 -23.47) (xy 22.465 -23.47)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "ATCA"
+				(at 19 -27.94 0)
+				(effects
+					(font
+						(size 1.24 1.24)
 					)
 				)
 			)

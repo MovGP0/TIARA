@@ -67,6 +67,7 @@ mod cern_rf_transformers;
 mod cern_schrack_relays;
 mod cern_selectors;
 mod cern_sensing_and_flyback;
+mod cern_sensor_power_modules;
 mod cern_signal_power_relays;
 mod cern_single_inductors;
 mod cern_sockets;

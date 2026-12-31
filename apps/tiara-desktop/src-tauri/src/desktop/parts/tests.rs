@@ -20,6 +20,7 @@ mod cern_controls;
 mod cern_devices;
 mod cern_discrete;
 mod cern_drive_transformers;
+mod cern_encapsulated_and_coupled;
 mod cern_external;
 mod cern_fasteners;
 mod cern_filters;

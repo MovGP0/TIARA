@@ -40,6 +40,7 @@ mod cern_graphics;
 mod cern_guided_relays;
 mod cern_industrial_relays;
 mod cern_interface;
+mod cern_interface_modules;
 mod cern_isolation;
 mod cern_magnetics;
 mod cern_mechanical;

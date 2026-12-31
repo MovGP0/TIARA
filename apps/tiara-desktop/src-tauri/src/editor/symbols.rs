@@ -242,6 +242,15 @@ pub(super) fn project_catalogue(document: &Document, symbols: &SymbolLibrary) ->
             }
             if let tiara_circuit::device_catalogue::Symbol::Library { unit, drawing, .. } = symbol {
                 if let Some(layout) = drawing && matching.is_some() {
+                    if !result.available {
+                        // A mechanical body has artwork but no pin bounds. Discard the
+                        // missing-symbol placeholder before measuring the actual drawing.
+                        let [x, y] = layout.extents()[0];
+                        let x = f64::from(x) / f64::from(layout.grid_nm);
+                        let y = -f64::from(y) / f64::from(layout.grid_nm);
+                        result.bounds = Bounds { left: x, right: x, top: y, bottom: y };
+                        result.available = true;
+                    }
                     for [x,y] in layout.extents() {
                         result.bounds.include(LocalPoint {
                             x: f64::from(x) / f64::from(layout.grid_nm),

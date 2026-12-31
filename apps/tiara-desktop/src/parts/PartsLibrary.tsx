@@ -3,7 +3,7 @@ import { partsLibrary } from "../bridge";
 import { Dialog } from "../shared/Dialog";
 import { SourceCode } from "../shared/SourceCode";
 import { sourceLanguage } from "../shared/syntax";
-import { libraryLabel, packageBonds, readOnlyFormat, symbolPlacement, symbolUnits, unitStyles,
+import { libraryLabel, mechanicalHint, packageBonds, readOnlyFormat, symbolPlacement, symbolUnits, unitStyles,
   type FootprintChoice, type SymbolSelection } from "./symbolSelection";
 import { schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
 import type { Detail, Page, Pad, LocalModel, LibraryChange, SavedLibrary, Row } from "./types";
@@ -366,7 +366,7 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
   const members = instance ? options?.get(instance) : undefined;
   const target = members && !members.has(unit) ? instance : undefined;
   const placementFootprint = target ? undefined : selected?.footprint;
-  const { pins, stacks, stackError, supplies, validPower, supported } = symbolPlacement(symbol, unit, style);
+  const { pins, stacks, stackError, supplies, validPower, mechanical, supported } = symbolPlacement(symbol, unit, style);
   return <><Dialog title="Library manager" className="parts-library" busy={busy} error={error} helpAvailable={false} showHelp={false}
     onCancel={onClose} onSubmit={() => {
       if (selected && symbol && draft && supported) { onPlace(selected.id, unit, style, symbol.name, [...choices], target, model, placementFootprint); }
@@ -410,8 +410,9 @@ export function PartsLibrary({ draft, parts, initial, library: initialLibrary, o
     {format && <p className="parts-hint">Read-only {format} library. Export in the original .{library?.format} format or convert to KiCad and import the copy for editing.
       {(library?.format === "schlib" || library?.format === "intlib") && " Only the original file preserves native models and footprints."}</p>}
     {symbol && <p className="parts-hint">{library?.format === "tld" && !symbol.pins.length ? "No matching DDB symbol. This record is searchable but cannot be placed. Import the referenced DDB file first, then import this TLD again."
-      : !symbol.pins.some(p => visible(p,unit,style)) ? "Preview only. This drawing has no electrical pins."
+      : !mechanical && !symbol.pins.some(p => visible(p,unit,style)) ? "Preview only. This drawing has no electrical pins."
       : !draft ? "Open a TIARA draft to place parts."
+      : mechanical ? mechanicalHint
       : !validPower || !supplies.every(validSupply) ? "Cannot safely identify the hidden supply or power symbol."
       : supported && symbol.power && pins[0].electrical === "power_out" ? "This power flag marks a driver. It does not join separate wires."
       : supported && symbol.power ? "This power symbol joins scalar wires by its editable value."

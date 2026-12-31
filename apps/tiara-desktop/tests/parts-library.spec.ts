@@ -204,6 +204,59 @@ test("search, inspect model references and place one symbol unit from the librar
   await expect(body.locator("text").first()).toHaveCSS("fill","rgb(68, 78, 101)");
 });
 
+test("pinless board hardware can be placed but drawings and empty electrical units stay preview only", async ({page}) =>
+{
+  await mockTauri(page, ({empty,analysis}) =>
+  {
+    const graphic = { unit:1, style:1, stroke:{width_nm:150000,pattern:"solid",color:null}, fill:{kind:"none"},
+      geometry:{kind:"rectangle",start:[-1270000,1270000],end:[1270000,-1270000]} };
+    const artwork = { show_names:false, show_numbers:false, name_offset_nm:0, graphics:[graphic,{...graphic,style:2}] };
+    const base = { pins:[], fields:[], include_in_bom:true, on_board:true, exclude_from_sim:true,
+      simulation:null, artwork, body_styles:["Standard","IEC 60617"] };
+    const parts = [
+      { ...base, name:"Core" },
+      { ...base, name:"Graphic", include_in_bom:false },
+      { ...base, name:"Offboard", on_board:false },
+      { ...base, name:"Simulated", exclude_from_sim:false },
+      { ...base, name:"Blank", artwork:{...artwork,graphics:[]} },
+      { ...base, name:"Supply", power:"global" },
+      { ...base, name:"Bonded", bonds:[["1","2"]] },
+      { ...base, name:"Package", package_bonds:[[[1,"1"],[2,"2"]]] },
+      { ...base, name:"Other unit", pins:[{unit:2,style:0,number:"1",name:"A",electrical:"input",
+        shape:"line",hidden:false,angle:0,position_nm:[0,0],length_nm:1270000,name_size_nm:900000,number_size_nm:900000}] },
+    ];
+    const rows = parts.map(({name},id) => ({id,name,library:"Hardware",kind:"symbol"}));
+    Object.assign(window, {isTauri:true,__TAURI_INTERNALS__:{ invoke:async (command:string,args:Record<string,unknown> = {}) =>
+    {
+      if (command === "analysis_status") { return analysis; }
+      if (command === "library_snapshot") { return {installed:false,totalModels:0,categories:[],groups:[]}; }
+      if (command === "find_library_parts") { return {rows,total:rows.length}; }
+      if (command === "library_part") { return {asset:{kind:"symbol",data:parts[Number(args.id)]},footprint_id:null,links:[]}; }
+      if (command === "place_library_part") { Object.assign(window,{__placement:args}); }
+      return empty;
+    } } });
+  }, {empty:emptySnapshot,analysis:emptyAnalysis});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Parts library",exact:true}).click();
+  const dialog = page.getByRole("dialog",{name:"Library manager"});
+  const place = dialog.getByRole("button",{name:"Place on draft"});
+  for (const name of ["Graphic","Offboard","Simulated","Blank","Supply","Bonded","Package","Other unit"])
+  {
+    await dialog.getByRole("button",{name:new RegExp(name + ".*Hardware")}).click();
+    await expect(dialog.getByRole("heading",{name,exact:true})).toBeVisible();
+    await expect(dialog.getByText(/Preview only/)).toBeVisible();
+    await expect(place).toBeDisabled();
+  }
+  await dialog.getByRole("button",{name:/Core.*Hardware/}).click();
+  await expect(dialog.getByText(/mechanical part has no electrical pins/)).toBeVisible();
+  await expect(place).toBeEnabled();
+  await dialog.getByLabel("Body style").selectOption("2");
+  await place.click();
+  await page.locator(".schematic").click({position:{x:140,y:150}});
+  await expect.poll(() => page.evaluate(() => (window as unknown as {__placement:unknown}).__placement))
+    .toMatchObject({id:0,unit:1,style:2});
+});
+
 test("artwork-only units preview first and changing units preserves only compatible choices", async ({page}) =>
 {
   await mockTauri(page, ({empty,analysis}) =>

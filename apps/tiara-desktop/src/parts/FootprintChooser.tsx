@@ -14,17 +14,20 @@ type Request = { id: number; row?: Row };
 
 // Pad matching covers the entire package, so changing only the unit or body
 // style keeps the same assignment. The enclosing preview is keyed by symbol ID.
-export function useFootprintChoice(id: number, symbol: SymbolPart, detail: Detail, onCancel: () => void)
+export function useFootprintChoice(id: number, symbol: SymbolPart, detail: Detail, onCancel: () => void, mechanical: boolean)
 {
-  const applicable = !symbol.power && symbol.on_board !== false;
+  const applicable = !mechanical && !symbol.power && symbol.on_board !== false;
   const field = symbol.fields.find(f => f.name.toLowerCase() === "footprint")?.value.trim();
   const libraryDefault = field && field !== "~" ? field : "";
   const defaultId = detail.footprint_id;
   const [assignment, setAssignment] = useState<Assignment>({});
-  const [request, setRequest] = useState<Request | undefined>(
+  const [pending, setRequest] = useState<Request | undefined>(
     applicable && defaultId != null ? { id: defaultId } : undefined);
   const [problem, setProblem] = useState<string | FootprintComparison>();
-  const { choice, preview } = assignment;
+  // Omit the choice to retain the library field. No electrical comparison
+  // can validate physical fit for a pinless part.
+  const request = mechanical ? undefined : pending;
+  const { choice, preview }: Assignment = mechanical ? {} : assignment;
 
   useEffect(() =>
   {
@@ -71,11 +74,12 @@ export function useFootprintChoice(id: number, symbol: SymbolPart, detail: Detai
       setAssignment(next ? { choice: { kind: "unassigned" } } : {});
     }
   }
-  const unresolved = applicable && !choice && !preview && libraryDefault;
-  const caption = preview ? preview.comparison.library + ":" + preview.comparison.name
+  const unresolved = (applicable || (mechanical && defaultId == null)) && !choice && !preview && libraryDefault;
+  const caption = mechanical && libraryDefault && defaultId != null ? libraryDefault
+    : preview ? preview.comparison.library + ":" + preview.comparison.name
     : unresolved ? (request ? "Checking…" : "Unresolved · " + libraryDefault) : "Unassigned";
   const blocked = !!request || (applicable && !choice && !preview && defaultId != null && !detail.footprint_issue);
-  return { id, applicable, choice, preview, caption, libraryDefault, problem, select, blocked,
+  return { id, applicable, mechanical, choice, preview, caption, libraryDefault, problem, select, blocked,
     busy: !!request, fields: symbol.fields, issue: unresolved ? detail.footprint_issue : null };
 }
 
@@ -98,6 +102,10 @@ export function FootprintChooser({ state, onCancel }: { state: ReturnType<typeof
   return <section aria-label="PCB footprint" className="sidebar-footprint">
     <strong>PCB footprint</strong>
     <div>{caption}</div>
+    {state.mechanical && libraryDefault && <>
+      <small>Placement keeps the library footprint. Physical fit is unverified.</small>
+      {state.issue && <p>{state.issue}</p>}
+    </>}
     {applicable && <>
       <div className="pad-actions">
         <button ref={trigger} type="button" aria-expanded={picking} disabled={busy && !choice && !preview}

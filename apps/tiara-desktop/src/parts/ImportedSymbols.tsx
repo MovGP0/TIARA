@@ -4,7 +4,7 @@ import { Icon } from "../Icon";
 import { SymbolPreview } from "./LibraryDrawing";
 import { FootprintChooser, useFootprintChoice } from "./FootprintChooser";
 import { PartMetadata } from "./PartMetadata";
-import { packageBonds, symbolPlacement, symbolUnits, unitStyles, type SymbolSelection } from "./symbolSelection";
+import { mechanicalHint, packageBonds, symbolPlacement, symbolUnits, unitStyles, type SymbolSelection } from "./symbolSelection";
 import type { Detail, LibraryChange, Page, Row, SavedLibrary, SymbolPart } from "./types";
 import "./importedPreview.css";
 
@@ -49,15 +49,15 @@ function SymbolDetails({ id, library, available, canPlace, onCancel, onManage, o
   const [unit, setUnit] = useState(units[0]);
   const styles = unitStyles(symbol, unit);
   const [style, setStyle] = useState(styles[0] ?? 1);
-  const footprint = useFootprintChoice(id, symbol, detail, onCancel);
-  const { supported } = symbolPlacement(symbol, unit, style);
+  const { mechanical, supported } = symbolPlacement(symbol, unit, style);
+  const footprint = useFootprintChoice(id, symbol, detail, onCancel, mechanical);
   const selection: SymbolSelection = { id, unit, style, footprint: footprint.choice };
   const rows: [string, string][] = [
     ["Library", detail.library ?? library?.name ?? "—"], ["Name", symbol.name], ["Unit", String(unit)],
   ];
   if (symbol.body_styles[style-1]) { rows.push(["Body style", symbol.body_styles[style-1]]); }
   rows.push(["Footprint", footprint.caption]);
-  if (footprint.libraryDefault) { rows.push(["Library footprint", footprint.libraryDefault]); }
+  if (!mechanical && footprint.libraryDefault) { rows.push(["Library footprint", footprint.libraryDefault]); }
   for (const { name, value } of symbol.fields)
   {
     if (name.toLowerCase() === "footprint" || name === "TIARA_Bonds" || name === "TIARA_PackageBonds") { continue; }
@@ -84,6 +84,7 @@ function SymbolDetails({ id, library, available, canPlace, onCancel, onManage, o
       {library?.format === "tld" && !symbol.pins.length ? <p>No matching DDB symbol. This catalogue record is available for inspection only.</p>
         : !canPlace ? <p>Open an editable TIARA draft to place symbols.</p>
         : !supported ? <p>Preview only. Inspect the pins for details.</p>
+        : mechanical ? <p>{mechanicalHint}</p>
         : packageBonds(detail, unit) ? <p>Place starts a new package. Use Inspect to choose an existing package.</p> : null}
     </div>
     <div className="imported-actions">

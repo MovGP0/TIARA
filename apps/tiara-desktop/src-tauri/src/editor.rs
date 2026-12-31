@@ -961,7 +961,10 @@ impl Editor {
         let drawing = self
             .symbols
             .drawing_with_component_fallback(&mut identity.symbol)
-            .filter(|drawing| !drawing.pins.is_empty())
+            .filter(|drawing| {
+                !drawing.pins.is_empty()
+                    || tiara_circuit::library_symbol::is_mechanical(&identity.symbol)
+            })
             .ok_or_else(|| format!("{}: installed symbol or pins unavailable.", entry.name))?;
         let mut sheet = Sheet::default();
         sheet.place_catalogue(identity, Point::new(0, 0), drawing.pins);

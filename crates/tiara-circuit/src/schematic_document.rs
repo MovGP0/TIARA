@@ -534,13 +534,23 @@ impl Part {
             .collect()
     }
 
+    /// Legacy parts without a resolved pinout use their origin as a contact.
+    /// Explicit mechanical artwork never creates a connection.
+    pub(crate) fn joins_at_origin(&self) -> bool {
+        self.pins.is_empty()
+            && !self
+                .catalogue
+                .as_ref()
+                .is_some_and(|id| crate::library_symbol::is_mechanical(&id.symbol))
+    }
+
     /// Everywhere a wire may join this part.
     ///
     /// Its pins where it has them, and otherwise its own place - which is
     /// all that could be said before symbols carried pins.
     #[must_use]
     pub fn joins(&self) -> Vec<Point> {
-        if self.pins.is_empty() {
+        if self.joins_at_origin() {
             return vec![self.at];
         }
         self.pin_places().into_iter().map(|(_, at)| at).collect()

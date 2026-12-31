@@ -746,3 +746,56 @@ fn legacy_automatic_library_layout_stays_version_26() -> Result<(), String> {
     assert_eq!(reopened.symbols, placed.symbols);
     Ok(())
 }
+
+#[test]
+fn pinless_hardware_never_joins_a_wire_at_its_origin() -> Result<(), String> {
+    use tiara_circuit::{netlist, schematic_document::Point};
+    let f = Fixture::new()?;
+    f.write(
+        "hardware.kicad_sym",
+        r#"(kicad_symbol_lib(version 20241209)(symbol "Clip"
+        (exclude_from_sim yes)(in_bom yes)(on_board yes)
+        (symbol "Clip_1_1" (rectangle (start -1.27 1.27)(end 1.27 -1.27)
+        (stroke (width 0.254)(type default))(fill (type none))))))"#,
+    )?;
+    let mut items = files::load(&f.0.join("hardware.kicad_sym"), None)?;
+    let item = &mut items[0];
+    let entry = placement(item, 1, 1)?;
+    let mut editor = crate::Editor::default();
+    let at = Point::new(30, 30);
+    let placed = editor.place_model(&entry, at)?;
+    assert!(placed.parts[0].joins().is_empty());
+    assert!(placed.symbols[0].available);
+    editor.wire_test_terminals(&[(at, Point::new(40, 30))])?;
+    let file = f.0.join("hardware.tsm");
+    editor.save(&file)?;
+    let opened = crate::Editor::default().open(&file)?;
+    assert!(opened.symbols[0].available && !opened.symbols[0].primitives.is_empty());
+    assert_eq!(opened.symbols[0].bounds, placed.symbols[0].bounds);
+    let doc = tiara_core::macro_file::read(&file)
+        .map_err(|why| why.to_string())?
+        .circuit;
+    let nets = netlist::nets(&doc);
+    assert_eq!(nets.len(), 1);
+    assert!(nets[0].pins.is_empty() && nets[0].parts.is_empty());
+    for (exclude, board, bom) in [
+        (false, true, true),
+        (true, false, true),
+        (true, true, false),
+    ] {
+        let Asset::Symbol(symbol) = &mut item.asset else {
+            return Err("missing clip".into());
+        };
+        symbol.exclude_from_sim = exclude;
+        symbol.on_board = board;
+        symbol.include_in_bom = bom;
+        assert!(placement(item, 1, 1).is_err());
+    }
+    let Asset::Symbol(symbol) = &mut item.asset else {
+        return Err("missing clip".into());
+    };
+    symbol.include_in_bom = true;
+    symbol.bonds.push(vec!["1".into(), "2".into()]);
+    assert!(placement(item, 1, 1).is_err());
+    Ok(())
+}

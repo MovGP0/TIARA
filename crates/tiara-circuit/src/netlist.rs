@@ -250,8 +250,7 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
     let mut found = sheet_wires(document);
     let power_sites = add_contacts(document, parts.clone(), &mut found);
 
-    // A part joins a net at each of its pins, or at its own place where it
-    // has none.
+    // Only legacy parts with an unknown pinout join a net at their origin.
     let mut bonded = Contacts {
         groups: bond_groups(parts.clone()),
         ..Contacts::default()
@@ -261,8 +260,9 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
             continue;
         }
         if part.pins.is_empty() {
-            if let Some(index) =
-                attachment(&found, |net| !net.terminal_only() && net.holds(part.at))
+            if part.joins_at_origin()
+                && let Some(index) =
+                    attachment(&found, |net| !net.terminal_only() && net.holds(part.at))
             {
                 found[index].parts.push(part.id);
             }

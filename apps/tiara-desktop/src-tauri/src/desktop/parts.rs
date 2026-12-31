@@ -955,7 +955,15 @@ fn configured_placement(
         // Older libraries hid the sole physical pin on a power symbol.
         pin.hidden = false;
     }
-    let grid_nm = placement_grid_nm(&terminals)?;
+    // Do not infer hardware from an empty style or a filtered pin list.
+    let grid_nm = if component.pins.is_empty()
+        && component.bonds.is_empty()
+        && component.package_bonds.is_empty()
+    {
+        tiara_circuit::library_symbol::MECHANICAL_GRID_NM
+    } else {
+        placement_grid_nm(&terminals)?
+    };
     apply_pin_functions(&mut terminals, functions)?;
     let all = terminals.iter().chain(&supplies);
     let pins: Vec<_> = all.clone().map(|p| p.number.clone()).collect();
@@ -986,26 +994,27 @@ fn configured_placement(
     if pins.iter().any(|number| number.trim().is_empty()) {
         return Err("Each physical pin needs a number.".into());
     }
-    if !body.valid_connections() || !body.valid_package(unit) {
+    let valid = body.valid_connections() && body.valid_package(unit);
+    let symbol = Symbol::Library {
+        unit,
+        subcircuit: None,
+        drawing: Some(Box::new(body)),
+        numbers: pins.clone(),
+        pin_names,
+        fields,
+        exclude_from_sim: component.exclude_from_sim,
+        include_in_bom: component.include_in_bom,
+        on_board: component.on_board,
+    };
+    if !valid && !tiara_circuit::library_symbol::is_mechanical(&symbol) {
         return Err(
             "Invalid power symbol, hidden supply, duplicate pin or internal pad connection.".into(),
         );
     }
-    let drawing = Some(Box::new(body));
     Ok(Entry {
         name: component.name.clone(),
         kind: DeviceKind::Model,
-        symbol: Symbol::Library {
-            unit,
-            subcircuit: None,
-            drawing,
-            numbers: pins.clone(),
-            pin_names,
-            fields,
-            exclude_from_sim: component.exclude_from_sim,
-            include_in_bom: component.include_in_bom,
-            on_board: component.on_board,
-        },
+        symbol,
         pins,
         category: item.library.clone(),
         maker: component.field("Manufacturer").to_owned(),

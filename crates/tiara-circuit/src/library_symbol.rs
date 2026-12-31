@@ -69,6 +69,30 @@ pub fn power_ground(part: &Part) -> bool {
     )
 }
 
+/// A pinless physical item has no contacts from which to infer scale.
+/// Keep its artwork on the normal 50 mil library grid.
+pub const MECHANICAL_GRID_NM: i32 = 1_270_000;
+
+/// Only accept explicitly non-simulated board hardware. An empty electrical
+/// unit, missing body or implicit supply must never become a mechanical part.
+#[must_use]
+pub fn is_mechanical(symbol: &Symbol) -> bool {
+    matches!(symbol, Symbol::Library {
+        drawing: Some(body),
+        exclude_from_sim: true,
+        include_in_bom: true,
+        on_board: true,
+        numbers,
+        pin_names,
+        subcircuit: None,
+        ..
+    } if body.grid_nm == MECHANICAL_GRID_NM
+        && numbers.is_empty() && pin_names.is_empty()
+        && body.pins.is_empty() && body.supplies.is_empty()
+        && body.power.is_none() && body.package.is_none()
+        && body.bonds.is_empty() && !body.artwork.graphics.is_empty())
+}
+
 fn project(symbol: &Symbol) -> Option<Vec<Pin>> {
     let Symbol::Library {
         unit,
@@ -82,7 +106,7 @@ fn project(symbol: &Symbol) -> Option<Vec<Pin>> {
     };
     let grid = body.grid_nm;
     let applies = |u, s| (u == 0 || u == *unit) && (s == 0 || s == body.style);
-    if !body.valid_connections()
+    if !(body.valid_connections() || is_mechanical(symbol))
         || !body.valid_package(*unit)
         || *unit == 0
         || body.style == 0

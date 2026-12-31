@@ -69,7 +69,7 @@ impl Sheet {
     fn crossing_has_terminal(&self, at: Point) -> bool {
         self.document.parts.iter().any(|part| {
             !part.hidden
-                && ((part.pins.is_empty() && part.at == at)
+                && ((part.joins_at_origin() && part.at == at)
                     || part.pin_places().iter().any(|(_, pin)| *pin == at))
         }) || self.document.notes.iter().any(|note| {
             note.marker

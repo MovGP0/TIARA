@@ -49,11 +49,24 @@ test.beforeEach(async ({ page }) =>
           return { rows: found.slice(start, start+100), total: found.length };
         }
         if (command === "library_part_offset") { return rows.findIndex(row => row.id === args.id); }
+        if (Reflect.get(window, "mechanicalFixture") &&
+          (command === "compare_library_footprint" || (command === "library_part" && args.id === 700)))
+        {
+          Object.assign(window, { comparedFootprint: true });
+          throw new Error("Unexpected electrical footprint check");
+        }
         if (command === "library_part")
         {
           const row = rows.find(row => row.id === args.id);
           if (!row) { throw new Error("Stale symbol ID"); }
           calls.push(row.id);
+          if (row.name === "Amp 0" && Reflect.get(window, "mechanicalFixture"))
+          {
+            return { library: row.library, footprint_id: 700, footprint_check: null, footprint_issue: null, links: [],
+              asset: { kind: "symbol", data: { name: "Core", artwork, pins: [], simulation: null,
+                fields: [{ name: "Footprint", value: "Cores:RM6" }], body_styles: ["Standard", "IEC 60617"],
+                include_in_bom: true, on_board: true, exclude_from_sim: true } } };
+          }
           const video = row.name === "Amp 0" && Reflect.get(window, "videoFixture");
           return { library: row.library, footprint_id: null, links: [], iecReference: video ? "XGA" : undefined, asset: { kind: "symbol", data: {
             name: video ? "DVI-D_Dual_Link" : row.name, fields: video ? [{name: "Reference", value: "J?"}] : definitions.get(row.name)?.fields ?? [], artwork,
@@ -153,6 +166,24 @@ test.beforeEach(async ({ page }) =>
   }, { empty: emptySnapshot, analysis: emptyAnalysis });
   await page.goto("/");
   await expect(page.getByLabel("Component group")).toHaveValue("*");
+});
+
+test("a pinless mechanical symbol keeps its resolved library footprint without a pad comparison", async ({ page }) =>
+{
+  await page.evaluate(() => Reflect.set(window, "mechanicalFixture", true));
+  const panel = page.getByLabel("Component library panel");
+  await panel.getByRole("button", { name: /Amp 0.*Logic/ }).click();
+  const footprint = panel.getByRole("region", { name: "PCB footprint" });
+  await expect(footprint.getByText("Cores:RM6", { exact: true })).toBeVisible();
+  await expect(footprint.getByText(/Physical fit is unverified/)).toBeVisible();
+  await expect(footprint.getByRole("button")).toHaveCount(0);
+  await panel.getByLabel("Body style").selectOption("2");
+  await panel.getByRole("button", { name: "Place symbol" }).click();
+  await page.locator(".schematic").click({ position: { x: 140, y: 150 } });
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, "placement")))
+    .toMatchObject({ id: 2_500_000, unit: 1, style: 2 });
+  expect(await page.evaluate(() => Reflect.get(window, "placement").footprint)).toBeUndefined();
+  expect(await page.evaluate(() => Reflect.get(window, "comparedFootprint"))).toBeUndefined();
 });
 
 test("IEC preview uses the new placement reference in both library views", async ({ page }) =>

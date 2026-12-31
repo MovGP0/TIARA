@@ -414,4 +414,10 @@ three unconnected overlays from simulation. All pad numbers and wire
 positions remain unchanged. Review the PGA225 transposition and the
 reflected Ironwood footprint before board transfer. The alternative
 insets show different physical maps without changing connectivity.
+On 2026-12-31 TIARA added IEC views to 20 CERN memory sockets.
+Review wiring before updating RDIMM_DDR3 [alt] (remove 241-244)
+and TYCO_2309407-1_a [alt] (add 245-260 and CASE). Both had the
+pin table of a DDR3 miniDIMM. Surviving contacts keep their wire
+positions. Pin function labels and socket descriptions were corrected.
+Check pad ownership before board transfer, especially the 288-pin DIMMs.
 See ../README.md for the source revision and attribution.

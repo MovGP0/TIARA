@@ -87,7 +87,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
         ),
         (
             include_str!("../iec-relays.tsv"),
-            &["BAB", "BED", "KFA", "KFB", "QAA"][..],
+            &["BAB", "BED", "KFA", "KFB", "QAA", "QAC"][..],
         ),
         (
             include_str!("../iec-magnetics.tsv"),
@@ -605,6 +605,90 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
     Ok(())
 }
 
+fn expected_relay_prefix(name: &str) -> &'static str {
+    match name {
+        "REL_FINDER_30.22"
+        | "REL_MALUSKA_FRS1"
+        | "REL_KEMET_EC2_NU"
+        | "REL_TELEDYNE_172D"
+        | "REL_TELEDYNE_712TN"
+        | "REL_TELEDYNE_732"
+        | "REL_TYCO-AXICOM_FP2 Non-latching"
+        | "REL_TYCO-AXICOM_HF3 5X"
+        | "REL_TYCO-AXICOM_HF6 5X"
+        | "REL_TYCO-AXICOM_IMB"
+        | "REL_TYCO-AXICOM_MT2"
+        | "REL_TYCO-AXICOM_P2 Non-latching"
+        | "REL_TYCO-AXICOM_V23026A1xxxB201"
+        | "REL_TYCO_IM Non-latching"
+        | "REL_TYCO_IME Non-latching" => "KFA",
+        "REL_ABB_B7-30-10-P-80"
+        | "REL_ABB_BC6-30-10-P"
+        | "REL_FCL_FTR-F1C"
+        | "REL_IMO_SRM-1C"
+        | "REL_NTE_R24-5D10-24"
+        | "REL_NTE_R25-11D10-24"
+        | "REL_PHOENIX_REL-MR"
+        | "REL_RELPOL_RM84-xx12"
+        | "REL_ELESTA_RELEYS_SGR282ZK"
+        | "REL_TYCO_SCHRACK_SR4D"
+        | "REL_TYCO_SCHRACK_SR4M"
+        | "REL_TYCO_SCHRACK_SR6A"
+        | "REL_TYCO_SCHRACK_SR6B"
+        | "REL_TYCO_SCHRACK_SR6C"
+        | "REL_TYCO-SCHRACK_MSR Form C"
+        | "REL_TYCO-SCHRACK_RYII CO"
+        | "REL_TYCO-SCHRACK_SNR Form A"
+        | "REL_TYCO-SCHRACK_SNR Form C"
+        | "REL_TYCO_PCH"
+        | "REL_TYCO_PE01"
+        | "REL_TYCO_PT5710xx"
+        | "REL_TYCO_SCHRACK_MT32"
+        | "REL_TYCO_SCHRACK_PT2"
+        | "REL_TYCO_SCHRACK_RT21xxxx"
+        | "REL_TYCO_SCHRACK_RT314FXX"
+        | "REL_TYCO_SCHRACK_RT31xxxx"
+        | "REL_TYCO_SCHRACK_RT42xxxx"
+        | "REL_TYCO_SCHRACK_RT44xxxx"
+        | "REL_TYCO_SCHRACK_RTD1xxxx"
+        | "REL_ENERDIS_F-OK B"
+        | "REL_TYCO KUEP 1 Form X"
+        | "REL_TYCO KUEP 1 Form X [alt]"
+        | "REL_TYCO_FCB-205-BZ1"
+        | "REL_HONGFA_HF115F-2Z4"
+        | "REL_HONGFA_HF118F-1H5"
+        | "REL_ZETTLER_AZ2150-1A"
+        | "REL_ZETTLER_AZ733W-2AE" => "QAA",
+        "REL_ENERDIS_OKTMS4R" => "KFB",
+        "REL_SELECTRON_EMRSU21L" => "BAB",
+        "REL_FINDER_34.81" => "QAC",
+        name if name.starts_with("REL_FINDER_") => "QAA",
+        name if name.starts_with("REL_OMRON_") => {
+            let power = [
+                "REL_OMRON_G2R",
+                "REL_OMRON_G5Q",
+                "REL_OMRON_G6B",
+                "REL_OMRON_G6C",
+                "REL_OMRON_G6RL",
+            ];
+            if power.iter().any(|series| name.starts_with(*series)) {
+                "QAA"
+            } else {
+                "KFA"
+            }
+        }
+        name if name.starts_with("REL_PANASONIC_") => {
+            // TX2-TH switches inrush loads. The regular TX2 transmits signals.
+            match name.trim_start_matches("REL_PANASONIC_") {
+                "AGN200" | "AGQ200A" | "DS1E" | "DS2E 1 Coil" | "TQ2" | "TQ2-2M" | "TQ2-L2"
+                | "TX2" | "TXS2-L" | "TXS2SS" => "KFA",
+                _ => "QAA",
+            }
+        }
+        _ => "BED",
+    }
+}
+
 #[test]
 fn relay_references_follow_the_selected_style_on_every_unit() -> Result<(), String> {
     let items = super::cern::library("Relays")?;
@@ -615,62 +699,7 @@ fn relay_references_follow_the_selected_style_on_every_unit() -> Result<(), Stri
             return Err(name.to_owned());
         };
         assert_eq!(symbol.field("Reference"), "RL");
-        let expected = match name {
-            "REL_MALUSKA_FRS1"
-            | "REL_KEMET_EC2_NU"
-            | "REL_TELEDYNE_172D"
-            | "REL_TELEDYNE_712TN"
-            | "REL_TELEDYNE_732"
-            | "REL_TYCO-AXICOM_FP2 Non-latching"
-            | "REL_TYCO-AXICOM_HF3 5X"
-            | "REL_TYCO-AXICOM_HF6 5X"
-            | "REL_TYCO-AXICOM_IMB"
-            | "REL_TYCO-AXICOM_MT2"
-            | "REL_TYCO-AXICOM_P2 Non-latching"
-            | "REL_TYCO-AXICOM_V23026A1xxxB201"
-            | "REL_TYCO_IM Non-latching"
-            | "REL_TYCO_IME Non-latching" => "KFA",
-            "REL_ABB_B7-30-10-P-80"
-            | "REL_ABB_BC6-30-10-P"
-            | "REL_FCL_FTR-F1C"
-            | "REL_IMO_SRM-1C"
-            | "REL_NTE_R24-5D10-24"
-            | "REL_NTE_R25-11D10-24"
-            | "REL_PHOENIX_REL-MR"
-            | "REL_RELPOL_RM84-xx12"
-            | "REL_ELESTA_RELEYS_SGR282ZK"
-            | "REL_TYCO_SCHRACK_SR4D"
-            | "REL_TYCO_SCHRACK_SR4M"
-            | "REL_TYCO_SCHRACK_SR6A"
-            | "REL_TYCO_SCHRACK_SR6B"
-            | "REL_TYCO_SCHRACK_SR6C"
-            | "REL_TYCO-SCHRACK_MSR Form C"
-            | "REL_TYCO-SCHRACK_RYII CO"
-            | "REL_TYCO-SCHRACK_SNR Form A"
-            | "REL_TYCO-SCHRACK_SNR Form C"
-            | "REL_TYCO_PCH"
-            | "REL_TYCO_PE01"
-            | "REL_TYCO_PT5710xx"
-            | "REL_TYCO_SCHRACK_MT32"
-            | "REL_TYCO_SCHRACK_PT2"
-            | "REL_TYCO_SCHRACK_RT21xxxx"
-            | "REL_TYCO_SCHRACK_RT314FXX"
-            | "REL_TYCO_SCHRACK_RT31xxxx"
-            | "REL_TYCO_SCHRACK_RT42xxxx"
-            | "REL_TYCO_SCHRACK_RT44xxxx"
-            | "REL_TYCO_SCHRACK_RTD1xxxx"
-            | "REL_ENERDIS_F-OK B"
-            | "REL_TYCO KUEP 1 Form X"
-            | "REL_TYCO KUEP 1 Form X [alt]"
-            | "REL_TYCO_FCB-205-BZ1"
-            | "REL_HONGFA_HF115F-2Z4"
-            | "REL_HONGFA_HF118F-1H5"
-            | "REL_ZETTLER_AZ2150-1A"
-            | "REL_ZETTLER_AZ733W-2AE" => "QAA",
-            "REL_ENERDIS_OKTMS4R" => "KFB",
-            "REL_SELECTRON_EMRSU21L" => "BAB",
-            _ => "BED",
-        };
+        let expected = expected_relay_prefix(name);
         assert_eq!(iec_prefix(symbol), Some(expected), "{name}");
         for unit in 1..=symbol
             .pins

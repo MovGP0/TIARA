@@ -1,6 +1,6 @@
-//! Detached from schematic state. Each native file action uses the exact
-//! editor session and revision that launched it, including after a dialog.
-use super::{ExitPending, library_files};
+//! Native file actions use the session and revision that launched them.
+//! Embedded sessions also verify circuit identity and selection at apply time.
+use super::{EditorState, ExitPending, library_files, with_workspace};
 use session::{Picker, Session};
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -72,9 +72,12 @@ pub(super) async fn flowchart<R: tauri::Runtime>(
         None
     };
     tauri::async_runtime::spawn_blocking(move || {
-        window
-            .state::<Store>()
-            .dispatch(&window.state::<ExitPending>(), &request, path)
+        window.state::<Store>().dispatch(
+            &window.state::<ExitPending>(),
+            &request,
+            path,
+            &window.state::<Mutex<crate::Workspace>>(),
+        )
     })
     .await
     .map_err(|why| format!("Flowchart worker failed. {why}"))?

@@ -3,7 +3,7 @@
 #![forbid(unsafe_code)]
 
 mod generate;
-pub use generate::{Generated, Target, generate, generate_for};
+pub use generate::{Generated, Target, generate, generate_at, generate_for};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Graph {

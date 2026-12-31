@@ -55,6 +55,8 @@ mod context;
 pub mod exam_manager;
 #[cfg(feature = "desktop")]
 pub mod lesson;
+#[cfg(feature = "desktop")]
+pub mod mcu;
 mod nodal_probe;
 mod phasor_diagram;
 pub use nodal_probe::{NodalProbeTarget, NodalVoltageReading};
@@ -425,6 +427,9 @@ pub struct Snapshot {
     pub interactive_owner: String,
     #[cfg(feature = "desktop")]
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub mcu_flowchart: Option<u32>,
+    #[cfg(feature = "desktop")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub exam_manager: Option<exam_manager::View>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     impedance_meters: Vec<instruments::MeterInfo>,
@@ -708,6 +713,8 @@ impl Editor {
         Snapshot {
             document_id: format!("document-{}", self.document_generation),
             interactive_owner: self.interactive_owner(),
+            #[cfg(feature = "desktop")]
+            mcu_flowchart: self.selected_mcu(&selected),
             #[cfg(feature = "desktop")]
             exam_manager: self.exam_manager_view(),
             impedance_meters: instruments::meter_info(document, self.native_file),

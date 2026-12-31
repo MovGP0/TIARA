@@ -1,4 +1,6 @@
 use super::*;
+
+mod mcu;
 use std::collections::VecDeque;
 
 #[derive(Default)]
@@ -25,6 +27,7 @@ struct App(tauri::App<test::MockRuntime>);
 impl App {
     fn new() -> Test<Self> {
         let app = test::mock_builder()
+            .manage(Mutex::new(crate::Workspace::default()))
             .manage(Store::default())
             .manage(ExitPending::default())
             .manage(Paths::default())
@@ -163,7 +166,7 @@ fn cancelled_or_failed_replacements_and_external_changes_do_not_lose_edits() -> 
     let folder = tempfile::tempdir()?;
     let file = folder.path().join("protected.tfc");
     let bad = folder.path().join("bad.tfc");
-    fs::write(&bad, 111_u32.to_le_bytes())?;
+    fs::write(&bad, 112_u32.to_le_bytes())?;
     let view = app.start()?;
     app.pick(Some(file.clone()))?;
     let view = app.send(&view, json!({"type":"saveAs"}))?;
@@ -182,7 +185,7 @@ fn cancelled_or_failed_replacements_and_external_changes_do_not_lose_edits() -> 
     app.pick(Some(bad))?;
     assert!(
         app.send(&moved, json!({"type":"open","discard":true}))
-            .is_err_and(|e| e.contains("111"))
+            .is_err_and(|e| e.contains("112"))
     );
     fs::write(&file, b"another writer")?;
     assert!(
@@ -236,7 +239,8 @@ fn drafts_revisions_wrong_windows_and_exit_guard_protect_the_session() -> Test {
 fn build_a_two_input_adder_and_check_target_specific_output() -> Test {
     let app = App::new()?;
     let mut view = app.start()?;
-    assert_eq!(view["target"], "PIC16F84A");
+    assert_eq!(view["target"], "PIC16F73");
+    view = app.send(&view, json!({"type":"target","target":"PIC16F84A"}))?;
     view = app.send(&view, json!({"type":"target","target":"PIC16F73"}))?;
     assert_eq!(view["dirty"], false);
     for id in [1, 2] {
@@ -298,6 +302,9 @@ fn example_opens_as_a_clean_chart_and_requires_a_port_c_target() -> Test {
     let view = app.send(&Value::Null, json!({"type":"open","discard":false}))?;
     assert_eq!(view["dirty"], false);
     assert_eq!(view["name"], "Port adder.tfc");
+    assert_eq!(view["target"], "PIC16F73");
+    assert!(view["generated"]["hex"].is_string());
+    let view = app.send(&view, json!({"type":"target","target":"PIC16F84A"}))?;
     assert!(view["generated"].is_null());
     let ready = app.send(&view, json!({"type":"target","target":"PIC16F73"}))?;
     assert_eq!(ready["problem"], "");

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { emptyAnalysis } from "../src/analysis";
-import { emptySnapshot } from "../src/types";
+import { emptySnapshot, type Snapshot } from "../src/types";
 import type { BlockSpec, FlowAction, FlowBlock, FlowView } from "../src/flowchart/bridge";
 import { mockTauri } from "./fixtures/tauri";
 
@@ -12,7 +12,7 @@ function block(id: number, title: string, spec: BlockSpec): FlowBlock {
 }
 
 const sample: FlowView = {
-  target: "PIC16F84A", session: "chart1", revision: 0, name: "Untitled.tfc", dirty: false, canUndo: false, canRedo: false,
+  target: "PIC16F73", session: "chart1", revision: 0, name: "Untitled.tfc", dirty: false, canUndo: false, canRedo: false,
   problem: "", notice: "",
   blocks: [block(0, "START", { kind: "start" }), block(1, "Delay 10 ms", { kind: "delay", duration: 10, micros: false }),
     block(2, "STOP", { kind: "stop" })],
@@ -26,10 +26,20 @@ interface State {
   dirty: boolean;
   cancel?: string;
   hold?: boolean;
+  stale?: boolean;
   release?: () => void;
 }
 
-async function start(page: Page, initial = sample) {
+const circuit: Snapshot = {
+  ...emptySnapshot, name: "Controller.tsc", documentId: "controller", interactiveOwner: "circuit:1", format: "tsc",
+  selected: [12], mcuFlowchart: 12,
+  parts: [12, 13].map((id, i) => ({
+    id, kind: "Macro", label: "U" + (i + 1), value: "PIC16F73", at: { x: 8 + i * 18, y: 8 },
+    hidden: false, locked: false, pins: [], rotation: "None", mirrored: false,
+  })),
+};
+
+async function start(page: Page, initial = sample, sheet = emptySnapshot) {
   await mockTauri(page, ({ initial, empty, analysis }) => {
     const state: State = { requests: [], dirty: false };
     let view: FlowView | null = null;
@@ -38,20 +48,33 @@ async function start(page: Page, initial = sample) {
     let serial = 0;
     Object.assign(window, {
       isTauri: true, chartFixture: state,
-      __TAURI_INTERNALS__: { invoke: async (command: string, args: Request & { request: Request; dirty: boolean }) => {
+      __TAURI_INTERNALS__: { invoke: async (command: string, args: { request: Request; dirty: boolean; edit: { type: string; id: number } }) => {
         if (command === "analysis_status") { return analysis; }
         if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
         if (command === "set_flowchart_draft") { state.dirty = args.dirty; return; }
+        if (command === "edit" && args.edit.type === "select") {
+          empty.mcuFlowchart = args.edit.id;
+          empty.selected = [args.edit.id];
+        }
+        if (command === "edit" && args.edit.type === "undo") {
+          empty.canUndo = false; empty.canRedo = true; empty.modified = false;
+        }
         if (command !== "flowchart") { return structuredClone(empty); }
         const { session, revision, action: a } = args.request;
         state.requests.push(structuredClone(args.request));
         if ((view?.session ?? null) !== session || (view?.revision ?? 0) !== revision) { throw new Error("Stale chart"); }
         if (state.hold) { await new Promise<void>(resolve => { state.release = () => { state.hold = false; resolve(); }; }); }
         if (state.cancel === a.type) { state.cancel = undefined; return null; }
-        if (a.type === "new" || a.type === "open") {
+        if (a.type === "new" || a.type === "open" || a.type === "openMcu") {
           view = structuredClone(initial);
           view.session = "chart" + ++serial;
           if (a.type === "open") { view.name = "Loop.tfc"; }
+          if (a.type === "openMcu") {
+            if (a.id !== empty.mcuFlowchart || a.owner !== empty.interactiveOwner) { throw new Error("Wrong MCU"); }
+            const component = empty.parts.find(p => p.id === a.id)!.label;
+            view.link = { id: a.id, owner: a.owner, component, frequencyHz: 1e6 };
+            view.name = component + ".tfc";
+          }
           state.dirty = false;
           history.length = 0; redo.length = 0;
           return structuredClone(view);
@@ -65,9 +88,16 @@ async function start(page: Page, initial = sample) {
           (a.type === "undo" ? redo : history).push(view);
           view = (a.type === "undo" ? history : redo).pop()!;
         } else if (a.type === "save" || a.type === "saveAs") {
-          view.dirty = false;
-          view.name = "Timer.tfc";
-          view.notice = "Saved Timer.tfc";
+          if (view.link && a.type === "save") {
+            if (state.stale) { throw new Error("The original MCU changed. Save a separate copy."); }
+            empty.modified = true; empty.canUndo = true;
+            view.dirty = false;
+            view.notice = "Applied to the MCU. Save the circuit to keep the change.";
+            view.revision++;
+            return structuredClone({ ...view, updatedCircuit: empty });
+          }
+          if (!view.link) { view.dirty = false; view.name = "Timer.tfc"; }
+          view.notice = view.link ? "Saved a separate TFC copy. The MCU is unchanged." : "Saved Timer.tfc";
         } else if (a.type === "export") {
           view.notice = "Saved timer." + a.format;
         } else {
@@ -98,7 +128,7 @@ async function start(page: Page, initial = sample) {
         return structuredClone(view);
       } },
     });
-  }, { empty: emptySnapshot, analysis: emptyAnalysis, initial });
+  }, { empty: sheet, analysis: emptyAnalysis, initial });
   await page.goto("/");
   await page.getByRole("menuitem", { name: "Tools", exact: true }).click();
   await page.locator('[data-command-id="mnFlowchartEditor"]').click();
@@ -228,6 +258,8 @@ test("PIC16F73 adder edits allow full port masks, variable operands and a feedba
   };
   const { panel, button, tab } = await start(page, adder);
   const target = panel.getByLabel("Target MCU");
+  await expect(target).toHaveValue("PIC16F73");
+  await target.selectOption("PIC16F84A");
   await target.selectOption("PIC16F73");
   await expect(tab.getByLabel("Unsaved changes")).toHaveCount(0);
   for (const [label, variable, source] of [
@@ -246,6 +278,7 @@ test("PIC16F73 adder edits allow full port masks, variable operands and a feedba
   await button("Save as…").click();
   await expect(tab).toHaveText(/Timer.tfc/);
   expect((await requests(page)).slice(1).map(r => r.action)).toEqual([
+    { type: "target", target: "PIC16F84A" },
     { type: "target", target: "PIC16F73" },
     { type: "update", id: 1, block: { kind: "read", port: "PORTA", variable: "x", mask: 255 } },
     { type: "update", id: 2, block: { kind: "read", port: "PORTB", variable: "y", mask: 255 } },
@@ -289,4 +322,100 @@ test("splitting a chart preserves pending fields and only offers supported tab a
   await page.keyboard.press("Control+w");
   await expect(tab).toHaveCount(0);
   expect((await requests(page)).at(-1)?.action).toEqual({ type: "close", discard: false });
+});
+
+test("the selected MCU owns the processor, Ctrl+S writes the chart and the schematic owns undo", async ({ page }) => {
+  const { panel, tab, button } = await start(page, sample, circuit);
+  expect(await requests(page)).toEqual([
+    { session: null, revision: 0, action: { type: "openMcu", id: 12, owner: "circuit:1", discard: false } },
+  ]);
+  const schematic = page.getByRole("tab", { name: /Controller.tsc/ });
+  await expect(panel.getByLabel("Target MCU")).toBeDisabled();
+  await expect(panel.locator(".fc-device")).toContainText("1 MHz");
+  await button("Delay 10 ms · #1").click();
+  await panel.getByLabel("Duration").fill("25");
+  await page.keyboard.press("Control+s");
+  await expect(schematic.getByLabel("Unsaved changes")).toBeVisible();
+  await expect(tab.getByLabel("Unsaved changes")).toHaveCount(0);
+  await expect(button("Delay 25 ms · #1")).toBeVisible();
+  await expect(panel.locator("footer").getByRole("status")).toContainText("Save the circuit");
+  await schematic.click();
+  await page.keyboard.press("Control+z");
+  await expect(schematic.getByLabel("Unsaved changes")).toHaveCount(0);
+  await page.getByRole("menuitem", { name: "Tools", exact: true }).click();
+  await page.locator('[data-command-id="mnFlowchartEditor"]').click();
+  await expect(button("Delay 10 ms · #1")).toBeVisible();
+  expect((await requests(page)).map(r => r.action.type)).toEqual(["openMcu", "update", "save", "openMcu"]);
+});
+
+test("cancel and save copy leave changes linked to their original MCU after stale write rejection", async ({ page }) => {
+  const { panel, tab, button } = await start(page, sample, circuit);
+  await button("Delay 10 ms · #1").click();
+  await panel.getByLabel("Duration").fill("18");
+  await page.keyboard.press("Control+w");
+  const prompt = page.getByRole("dialog", { name: "Save flowchart changes?" });
+  await prompt.getByRole("button", { name: "Cancel" }).click();
+  await expect(panel.getByLabel("Duration")).toHaveValue("18");
+  await configure(page, { stale: true });
+  await button("Apply to U1").click();
+  await expect(panel.getByRole("alert")).toContainText("original MCU changed");
+  await page.keyboard.press("Control+Shift+s");
+  await expect(panel.locator("footer").getByRole("status")).toContainText("Saved a separate TFC copy.");
+  await expect(button("Apply to U1")).toBeEnabled();
+  await expect(tab.getByLabel("Unsaved changes")).toBeVisible();
+  await expect(page.getByRole("tab", { name: /Controller.tsc/ }).getByLabel("Unsaved changes")).toHaveCount(0);
+  await page.keyboard.press("Control+w");
+  await prompt.getByRole("button", { name: "Discard" }).click();
+  await expect(tab).toHaveCount(0);
+  expect((await requests(page)).map(r => r.action.type)).toEqual(["openMcu", "update", "save", "saveAs", "close"]);
+});
+
+test("opening a different MCU asks before replacing pending fields and cannot retarget them", async ({ page }) => {
+  const { panel, tab, button } = await start(page, sample, circuit);
+  await button("Delay 10 ms · #1").click();
+  await panel.getByLabel("Duration").fill("31");
+  await page.getByRole("tab", { name: /Controller.tsc/ }).click();
+  await page.locator('[data-part-id="13"] .part-hit').dblclick({ force: true });
+  const prompt = page.getByRole("dialog", { name: "Save flowchart changes?" });
+  await expect(prompt.getByRole("button", { name: "Apply to U1" })).toBeDisabled();
+  await prompt.getByRole("button", { name: "Cancel" }).click();
+  await expect(panel.getByLabel("Duration")).toHaveValue("31");
+  await expect(button("Save copy…")).toBeEnabled();
+  await expect(button("Apply to U1")).toBeDisabled();
+  await page.keyboard.press("Control+s");
+  await expect(panel.getByRole("alert")).toContainText("Select U1");
+  await expect(panel.getByLabel("Duration")).toHaveValue("31");
+  await expect(tab.getByLabel("Unsaved changes")).toBeVisible();
+  await page.getByRole("tab", { name: /Controller.tsc/ }).click();
+  await page.getByRole("menuitem", { name: "Tools", exact: true }).click();
+  await page.locator('[data-command-id="mnFlowchartEditor"]').click();
+  await prompt.getByRole("button", { name: "Discard" }).click();
+  await expect(button("Apply to U2")).toBeEnabled();
+  await expect(tab.getByLabel("Unsaved changes")).toHaveCount(0);
+  expect((await requests(page)).map(r => r.action)).toEqual([
+    { type: "openMcu", id: 12, owner: "circuit:1", discard: false },
+    { type: "openMcu", id: 13, owner: "circuit:1", discard: true },
+  ]);
+});
+
+test("revision 111 keeps graph topology and geometry fixed while allowing property and label edits", async ({ page }) => {
+  const { panel, button } = await start(page, { ...sample, version: 111 }, circuit);
+  await expect(panel.getByRole("note")).toContainText("Only block properties and labels");
+  await expect(button("Assignment")).toBeDisabled();
+  const delay = button("Delay 10 ms · #1");
+  await delay.click();
+  await expect(panel.getByRole("combobox", { name: "Next" })).toBeDisabled();
+  await expect(button("Delete block")).toBeDisabled();
+  await delay.press("ArrowRight");
+  await delay.press("Delete");
+  const box = (await delay.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width, box.y + box.height, { steps: 4 });
+  await page.mouse.up();
+  await panel.getByLabel("Duration").fill("20");
+  await panel.getByLabel("User label").fill("Wait");
+  await button("Apply").click();
+  await expect(button("Wait · #1")).toHaveAttribute("aria-pressed", "true");
+  expect((await requests(page)).map(r => r.action.type)).toEqual(["openMcu", "update", "label"]);
 });

@@ -9,8 +9,18 @@ use tiara_formats::windows_1252::{ansi_byte, ansi_char};
 
 use crate::{Flowchart, Node, NodeData, Operation as Record, Shape};
 
-fn decode(bytes: &[u8]) -> String {
-    bytes.iter().copied().map(ansi_char).collect()
+fn decode(bytes: &[u8], version: u32) -> io::Result<String> {
+    if version == 111 {
+        return String::from_utf8(bytes.to_vec()).map_err(io::Error::other);
+    }
+    Ok(bytes.iter().copied().map(ansi_char).collect())
+}
+
+pub fn encode_label(text: &str, version: u32) -> io::Result<Vec<u8>> {
+    if version == 111 {
+        return Ok(text.as_bytes().to_vec());
+    }
+    encode(text)
 }
 
 pub fn encode(text: &str) -> io::Result<Vec<u8>> {
@@ -23,7 +33,7 @@ pub fn encode(text: &str) -> io::Result<Vec<u8>> {
         .collect()
 }
 
-fn drawing(node: &Node) -> Drawing {
+fn drawing(node: &Node, version: u32) -> io::Result<Drawing> {
     let mut paths = Vec::new();
     let mut captions = Vec::new();
     for shape in &node.shapes {
@@ -31,10 +41,10 @@ fn drawing(node: &Node) -> Drawing {
             // Anchors can be identical across blocks. Connector local points
             // can be opaque. Only world vertices are diagram coordinates.
             Shape::Path { world, .. } => paths.push(world.iter().map(|p| [p.x, p.y]).collect()),
-            Shape::Text { caption, .. } => captions.push(decode(caption)),
+            Shape::Text { caption, .. } => captions.push(decode(caption, version)?),
         }
     }
-    Drawing { paths, captions }
+    Ok(Drawing { paths, captions })
 }
 
 fn operation(kind: u8, record: &Record, version: u32) -> io::Result<Operation> {
@@ -61,8 +71,8 @@ fn operation(kind: u8, record: &Record, version: u32) -> io::Result<Operation> {
                     _ => Expression::Arithmetic,
                 },
                 argument: *argument,
-                left: decode(left),
-                right: decode(right),
+                left: decode(left, version)?,
+                right: decode(right, version)?,
                 flag: *flag,
                 bit_option: *bit_option,
                 mode: *mode,
@@ -88,8 +98,8 @@ fn operation(kind: u8, record: &Record, version: u32) -> io::Result<Operation> {
             },
         ) => Operation::Port {
             output: kind == 7,
-            left: decode(left),
-            right: decode(right),
+            left: decode(left, version)?,
+            right: decode(right, version)?,
             argument: *argument,
             mode: *mode,
             mask: *mask,
@@ -97,7 +107,9 @@ fn operation(kind: u8, record: &Record, version: u32) -> io::Result<Operation> {
         (8 | 9, Record::Terminal(entry)) if entry.is_some() == (version >= 108) => {
             let (mode, name) = entry
                 .as_ref()
-                .map_or_else(|| (0, String::new()), |(mode, name)| (*mode, decode(name)));
+                .map(|(mode, name)| decode(name, version).map(|name| (*mode, name)))
+                .transpose()?
+                .unwrap_or_default();
             if kind == 8 {
                 Operation::Start { mode, name }
             } else {
@@ -110,11 +122,14 @@ fn operation(kind: u8, record: &Record, version: u32) -> io::Result<Operation> {
                 name, parameter, ..
             },
         ) if version >= 108 => Operation::Interrupt {
-            name: decode(name),
+            name: decode(name, version)?,
             parameter: *parameter,
         },
         (12, Record::Code { lines, .. }) if version == 110 => Operation::Code {
-            lines: lines.iter().map(|line| decode(line)).collect(),
+            lines: lines
+                .iter()
+                .map(|line| decode(line, version))
+                .collect::<io::Result<_>>()?,
         },
         _ => return Err(io::Error::other("Incompatible TFC block operation.")),
     })
@@ -135,11 +150,8 @@ impl ImportMapper<Flowchart, Graph> for GraphMapper {
         let mut blocks = Vec::new();
         let mut connections = Vec::new();
         for node in &chart.nodes {
-            if node.family.is_some() != (chart.version == 110) {
-                return Err(io::Error::other(
-                    "TFC node family does not match the revision.",
-                ));
-            }
+            crate::check_kind(chart.version, node.kind)?;
+            crate::check_family(chart.version, node.family)?;
             if !ids.insert(node.id) {
                 return Err(io::Error::other(format!("Duplicate TFC node {}.", node.id)));
             }
@@ -151,7 +163,7 @@ impl ImportMapper<Flowchart, Graph> for GraphMapper {
                 } => {
                     records.insert(node.id, node);
                     let pins = node.links[0].as_slice();
-                    let len = if chart.version == 110 {
+                    let len = if chart.version >= 110 {
                         pins.len().min(output_count(node))
                     } else {
                         pins.len()
@@ -159,10 +171,10 @@ impl ImportMapper<Flowchart, Graph> for GraphMapper {
                     outputs.insert(node.id, &pins[..len]);
                     blocks.push(Block {
                         id: node.id,
-                        label: decode(label),
-                        user_label: decode(user_label),
+                        label: decode(label, chart.version)?,
+                        user_label: decode(user_label, chart.version)?,
                         operation: operation(node.kind, op, chart.version)?,
-                        drawing: drawing(node),
+                        drawing: drawing(node, chart.version)?,
                     });
                 }
                 NodeData::Connector { fields, extension } => {
@@ -188,12 +200,12 @@ impl ImportMapper<Flowchart, Graph> for GraphMapper {
                         branch,
                         destination,
                         input,
-                        drawing: drawing(node),
+                        drawing: drawing(node, chart.version)?,
                     });
                 }
             }
         }
-        if chart.version == 110 {
+        if chart.version >= 110 {
             direct_connections(&records, &mut connections, chart)?;
         }
         check_outputs(&connections, &outputs)?;
@@ -334,7 +346,7 @@ impl ExportMapper<Graph, Flowchart> for EditMapper<'_> {
                 if new.user_label.contains('\0') {
                     return Err(io::Error::other("TFC labels cannot contain NUL."));
                 }
-                *user_label = encode(&new.user_label)?;
+                *user_label = encode_label(&new.user_label, self.0.version)?;
                 old.user_label.clone_from(&new.user_label);
             }
             if let (
@@ -352,7 +364,7 @@ impl ExportMapper<Graph, Flowchart> for EditMapper<'_> {
                     .iter_mut()
                     .find(|s| matches!(s, Shape::Text { .. }))
                 {
-                    *caption = encode(&old.drawing.captions[0])?;
+                    *caption = encode_label(&old.drawing.captions[0], self.0.version)?;
                 }
             }
         }

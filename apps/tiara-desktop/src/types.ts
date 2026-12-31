@@ -187,6 +187,7 @@ export interface Snapshot
   examManager?: ExamManagerState;
   canSolveDraftNodal?: boolean;
   interactiveOwner?: string;
+  mcuFlowchart?: number | null;
   footprints?: FootprintRow[];
   impedanceMeters?: import("./instruments/types").SchematicMeter[];
   quickMeters?: import("./instruments/types").QuickMeter[];

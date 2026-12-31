@@ -19,8 +19,9 @@ use std::{
 pub struct Instance {
     pub(crate) drawing: SymbolDrawing,
     pub(crate) package: Option<Arc<PackageSelection>>,
-    names: Option<Vec<String>>,
-    spice: bool,
+    pub(super) names: Option<Vec<String>>,
+    pub(super) spice: bool,
+    pub(crate) mcu: Option<Arc<super::mcu::Program>>,
     pub(crate) name: String,
     pub(crate) shared: bool,
     pub(crate) locked: bool,
@@ -45,6 +46,8 @@ pub(super) fn wrapper(version: u16, body: &[u8]) -> Option<Wrapper<'_>> {
     let revision = read_u16(rest, 2)?;
     let spice = match (tag, revision) {
         (0x108, 0x15..=0x17) => false,
+        (0x111, 0x34) if version == 0x42 => false,
+        (0x111, 0x3b) if version == 0x44 => false,
         (0x109, 0x14..=0x21) => true,
         _ => return None,
     };
@@ -161,6 +164,13 @@ pub(super) fn read(version: u16, body: &[u8], nested: Option<&Document>) -> Opti
         spice,
         payload,
     } = wrapper(version, body)?;
+    if tag == 0x111 {
+        return if nested.is_none() {
+            super::mcu::read(version, body)
+        } else {
+            None
+        };
+    }
     let name = latin1(short_string(payload)?.0);
     let (device, declared, after) = crate::macro_symbol::prefix(payload, tag, revision, 0)?;
     let drawing = drawing_from_device(&device);
@@ -192,6 +202,7 @@ pub(super) fn read(version: u16, body: &[u8], nested: Option<&Document>) -> Opti
     let names = names.filter(|_| !declared && !inactive && valid_drawing(&drawing));
     Some(Instance {
         drawing,
+        mcu: None,
         package: package.map(Arc::new),
         names,
         spice,

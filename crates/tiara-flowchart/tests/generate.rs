@@ -377,3 +377,47 @@ fn pic16f73_adder_configures_digital_io_and_adds_all_input_pairs() -> Result<(),
     }
     Ok(())
 }
+
+#[test]
+fn explicit_clock_scales_delays_and_sets_the_oscillator_in_all_formats() -> Result<(), String> {
+    use tiara_flowchart::generate_at;
+    let delay = |duration| {
+        chain(vec![Operation::Delay {
+            duration,
+            unit: TimeUnit::Microseconds,
+        }])
+    };
+    for target in [Target::Pic16F73, Target::Pic16F84A] {
+        for (freq, cycles, config, mode) in [
+            (1_000_000, 10, 0x3ff1_u16, "XT 1 MHz"),
+            (4_000_000, 40, 0x3ff1, "XT 4 MHz"),
+            (16_000_000, 160, 0x3ff2, "HS 16 MHz"),
+        ] {
+            let code = generate_at(&delay(40), target, freq)?;
+            assert!(code.asm.contains(mode));
+            assert!(code.asm.contains(&format!("__CONFIG 0x{config:04X}")));
+            assert!(code.lst.contains(&format!("2007  {config:04X}")));
+            let image = decode(code.hex.as_bytes()).map_err(|why| why.to_string())?;
+            let reference = generate_for(&delay(cycles), target)?;
+            let baseline = decode(reference.hex.as_bytes()).map_err(|why| why.to_string())?;
+            assert_eq!(image.records().count(), baseline.records().count());
+            for (record, expected) in image.records().zip(baseline.records()) {
+                if let Record::Data {
+                    offset: 0x400e,
+                    bytes,
+                } = record
+                {
+                    assert_eq!(bytes, &config.to_le_bytes());
+                } else {
+                    assert_eq!(record, expected);
+                }
+            }
+        }
+        assert!(
+            generate_at(&delay(1), target, 1_000_000)
+                .is_err_and(|e| e.contains("whole instruction"))
+        );
+        assert!(generate_at(&delay(1), target, 0).is_err());
+    }
+    Ok(())
+}

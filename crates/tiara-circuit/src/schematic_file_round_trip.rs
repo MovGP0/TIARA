@@ -156,6 +156,7 @@ fn same_part(expected: &Part, actual: &Part) -> bool {
         && expected
             .native_bom_parameters()
             .is_none_or(|values| actual.native_bom_parameters() == Some(values))
+        && expected.mcu_program() == actual.mcu_program()
         && expected.native_digital == actual.native_digital
         && expected.native_speaker_channel() == actual.native_speaker_channel()
         && expected

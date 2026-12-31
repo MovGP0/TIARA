@@ -1,7 +1,8 @@
 //! `TINA flowchart` import and export boundary (TIARA-8a4.36.63).
-//! Revisions 104, 106, 108 and 110 store counted shapes, node links and variant-specific
-//! operations. Byte strings and opaque drawing attributes retain their original
-//! encoding. Unknown discriminators fail because nodes lack a size prefix.
+//! Revisions 104, 106, 108 and 110 retain native single-byte strings.
+//! In revision 111, text fields use UTF-8 bytes in memory and counted UTF-16LE
+//! units on disk. Drawing attributes retain their original bytes.
+//! Unknown discriminators fail because nodes lack a size prefix.
 #![forbid(unsafe_code)]
 
 use std::io::{self, Read, Write};
@@ -10,7 +11,10 @@ use tiara_format_ports::{Export, Format, Import};
 mod editor;
 mod mapper;
 pub use editor::{BlockSpec, Change, block_spec, center, edit, new_chart};
+mod mcu;
+pub use mcu::McuBody;
 mod streams;
+mod text;
 pub use mapper::{EditMapper, GraphMapper};
 pub use streams::TfcStreams;
 
@@ -62,7 +66,7 @@ pub struct Node {
     pub flags: [u8; 5],
     pub id: u32,
     pub attributes: [u8; 3],
-    /// MCU family code carried by each node in revision 110.
+    /// MCU family code carried by each node in revisions 110 and 111.
     pub family: Option<u32>,
     pub links: [Vec<[u32; 2]>; 2],
     pub marker: u8,
@@ -160,8 +164,11 @@ fn point(data: &mut &[u8]) -> io::Result<Point> {
     })
 }
 
-fn shape(data: &mut &[u8]) -> io::Result<Shape> {
+fn shape(data: &mut &[u8], version: u32) -> io::Result<Shape> {
     let kind = byte(data)?;
+    if version == 111 && kind == 1 {
+        return Err(io::Error::other("Unsupported TFC 111 path kind."));
+    }
     match kind {
         0..=2 => {
             let flag = byte(data)?;
@@ -192,8 +199,8 @@ fn shape(data: &mut &[u8]) -> io::Result<Shape> {
         }
         3 => Ok(Shape::Text {
             style: fixed(data)?,
-            caption: block(data)?.to_vec(),
-            expression: block(data)?.to_vec(),
+            caption: text::read(data, version)?,
+            expression: text::read(data, version)?,
             attributes: fixed(data)?,
         }),
         _ => Err(io::Error::other("Unknown TFC shape")),
@@ -228,8 +235,8 @@ fn operation(
             argument: word(data)?,
             mode: byte(data)?,
             modifier: (kind >= 3).then(|| byte(data)).transpose()?,
-            left: block(data)?.to_vec(),
-            right: block(data)?.to_vec(),
+            left: text::read(data, version)?,
+            right: text::read(data, version)?,
             flag: byte(data)?,
             bit_option: (version == 110 && kind == 1)
                 .then(|| byte(data))
@@ -242,19 +249,19 @@ fn operation(
         6 | 7 => Ok(Operation::Port {
             argument: word(data)?,
             mode: byte(data)?,
-            left: block(data)?.to_vec(),
-            right: block(data)?.to_vec(),
+            left: text::read(data, version)?,
+            right: text::read(data, version)?,
             mask: word(data)?,
         }),
         8 | 9 => Ok(Operation::Terminal(if version >= 108 {
-            Some((byte(data)?, block(data)?.to_vec()))
+            Some((byte(data)?, text::read(data, version)?))
         } else {
             None
         })),
         11 if version >= 108 => {
             let options = fixed(data)?;
             let tag = byte(data)?;
-            let name = block(data)?.to_vec();
+            let name = text::read(data, version)?;
             let parameter = word(data)?;
             let settings = match (family, tag) {
                 (Some(id), _) => Settings::Device {
@@ -279,7 +286,7 @@ fn operation(
             let options = fixed(data)?;
             let mut lines = Vec::new();
             for _ in 0..word(data)? {
-                lines.push(block(data)?.to_vec());
+                lines.push(text::read(data, version)?);
             }
             Ok(Operation::Code { options, lines })
         }
@@ -287,11 +294,30 @@ fn operation(
     }
 }
 
+// Revision 111 has been verified only for PIC timing charts with direct
+// pin links. Other records have no length prefix, so do not guess their width.
+fn check_kind(version: u32, kind: u8) -> io::Result<()> {
+    if version == 111 && !matches!(kind, 5 | 7..=9) {
+        return Err(io::Error::other(format!(
+            "Unsupported TFC 111 node kind {kind}."
+        )));
+    }
+    Ok(())
+}
+
+fn check_family(version: u32, family: Option<u32>) -> io::Result<()> {
+    if family.is_some() != (version >= 110) || (version == 111 && family != Some(1)) {
+        return Err(io::Error::other("Invalid TFC node family for revision."));
+    }
+    Ok(())
+}
+
 fn node(data: &mut &[u8], version: u32) -> io::Result<Node> {
     let kind = byte(data)?;
+    check_kind(version, kind)?;
     let mut shapes = Vec::new();
     for _ in 0..word(data)? {
-        shapes.push(shape(data)?);
+        shapes.push(shape(data, version)?);
     }
     let anchors = [point(data)?, point(data)?];
     if word(data)? != u32::from(kind) {
@@ -300,7 +326,8 @@ fn node(data: &mut &[u8], version: u32) -> io::Result<Node> {
     let flags = fixed(data)?;
     let id = word(data)?;
     let attributes = fixed(data)?;
-    let family = (version == 110).then(|| word(data)).transpose()?;
+    let family = (version >= 110).then(|| word(data)).transpose()?;
+    check_family(version, family)?;
     let mut links = [Vec::new(), Vec::new()];
     for group in &mut links {
         for _ in 0..word(data)? {
@@ -319,8 +346,8 @@ fn node(data: &mut &[u8], version: u32) -> io::Result<Node> {
         }
     } else {
         NodeData::Block {
-            label: block(data)?.to_vec(),
-            user_label: block(data)?.to_vec(),
+            label: text::read(data, version)?,
+            user_label: text::read(data, version)?,
             operation: operation(data, kind, version, family)?,
         }
     };
@@ -354,7 +381,7 @@ fn write_point(out: &mut Vec<u8>, p: &Point) {
     out.extend(p.y.to_le_bytes());
 }
 
-fn write_shape(out: &mut Vec<u8>, item: &Shape) -> io::Result<()> {
+fn write_shape(out: &mut Vec<u8>, item: &Shape, version: u32) -> io::Result<()> {
     match item {
         Shape::Path {
             kind,
@@ -365,7 +392,7 @@ fn write_shape(out: &mut Vec<u8>, item: &Shape) -> io::Result<()> {
             markers,
             attributes,
         } => {
-            if *kind > 2 {
+            if *kind > 2 || (version == 111 && *kind == 1) {
                 return Err(io::Error::other("Invalid TFC path"));
             }
             out.extend([*kind, *flag]);
@@ -389,8 +416,8 @@ fn write_shape(out: &mut Vec<u8>, item: &Shape) -> io::Result<()> {
         } => {
             out.push(3);
             out.extend(style);
-            sized(out, caption)?;
-            sized(out, expression)?;
+            text::write(out, caption, version)?;
+            text::write(out, expression, version)?;
             out.extend(attributes);
         }
     }
@@ -420,8 +447,8 @@ fn write_operation(
             out.extend(argument.to_le_bytes());
             out.push(*mode);
             out.extend(modifier);
-            sized(out, left)?;
-            sized(out, right)?;
+            text::write(out, left, version)?;
+            text::write(out, right, version)?;
             out.push(*flag);
             out.extend(bit_option);
         }
@@ -429,7 +456,7 @@ fn write_operation(
             out.extend(options);
             count(out, lines.len())?;
             for line in lines {
-                sized(out, line)?;
+                text::write(out, line, version)?;
             }
         }
         Operation::Port {
@@ -441,8 +468,8 @@ fn write_operation(
         } if matches!(kind, 6 | 7) => {
             out.extend(argument.to_le_bytes());
             out.push(*mode);
-            sized(out, left)?;
-            sized(out, right)?;
+            text::write(out, left, version)?;
+            text::write(out, right, version)?;
             out.extend(mask.to_le_bytes());
         }
         Operation::Delay { duration, options } if kind == 5 => {
@@ -454,7 +481,7 @@ fn write_operation(
         {
             if let Some((flag, name)) = value {
                 out.push(*flag);
-                sized(out, name)?;
+                text::write(out, name, version)?;
             }
         }
         Operation::Interrupt {
@@ -475,7 +502,7 @@ fn write_operation(
                 _ => return Err(io::Error::other("Invalid TFC interrupt settings.")),
             };
             out.push(tag);
-            sized(out, name)?;
+            text::write(out, name, version)?;
             out.extend(parameter.to_le_bytes());
             out.extend(bytes);
         }
@@ -489,10 +516,11 @@ fn write_operation(
 }
 
 fn write_node(out: &mut Vec<u8>, item: &Node, version: u32) -> io::Result<()> {
+    check_kind(version, item.kind)?;
     out.push(item.kind);
     count(out, item.shapes.len())?;
     for s in &item.shapes {
-        write_shape(out, s)?;
+        write_shape(out, s, version)?;
     }
     for p in &item.anchors {
         write_point(out, p);
@@ -501,9 +529,7 @@ fn write_node(out: &mut Vec<u8>, item: &Node, version: u32) -> io::Result<()> {
     out.extend(item.flags);
     out.extend(item.id.to_le_bytes());
     out.extend(item.attributes);
-    if item.family.is_some() != (version == 110) {
-        return Err(io::Error::other("Invalid TFC node family for revision."));
-    }
+    check_family(version, item.family)?;
     if let Some(id) = item.family {
         out.extend(id.to_le_bytes());
     }
@@ -533,8 +559,8 @@ fn write_node(out: &mut Vec<u8>, item: &Node, version: u32) -> io::Result<()> {
             user_label,
             operation,
         } => {
-            sized(out, label)?;
-            sized(out, user_label)?;
+            text::write(out, label, version)?;
+            text::write(out, user_label, version)?;
             write_operation(out, operation, item.kind, version, item.family)?;
         }
     }

@@ -1,5 +1,6 @@
-use super::wire::{Action, Format, Request, Target, View, generate};
-use super::{ExitPending, Store, library_files};
+use super::wire::{Action, Format, Link, Request, Target, View, generate};
+use super::{EditorState, ExitPending, Store, library_files, with_workspace};
+use crate::editor::mcu::Source;
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::{
@@ -8,6 +9,7 @@ use std::sync::{
 };
 use tiara_flowchart::Graph;
 use tiara_format_ports::{Export, Import, ImportMapper};
+use tiara_format_tfc::McuBody;
 use tiara_format_tfc::{Flowchart, GraphMapper, Tfc, edit, new_chart};
 
 const STALE: &str = "The flowchart changed or closed. Reopen its current tab.";
@@ -17,7 +19,14 @@ static NEXT: AtomicU64 = AtomicU64::new(1);
 
 type Bytes = Arc<[u8]>;
 
+struct Attached {
+    source: Source,
+    link: Link,
+    name: String,
+}
+
 pub struct Session {
+    attached: Option<Box<Attached>>,
     token: String,
     target: Target,
     revision: u32,
@@ -61,7 +70,8 @@ pub enum Picker {
 impl Session {
     fn new(path: Option<PathBuf>, data: Bytes) -> Self {
         Self {
-            target: Target::Pic16F84A,
+            target: Target::Pic16F73,
+            attached: None,
             token: format!("flowchart-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
             revision: 0,
             path,
@@ -72,7 +82,56 @@ impl Session {
         }
     }
 
+    fn from_mcu(state: &EditorState<'_>, owner: &str, id: u32) -> Result<Self, String> {
+        let source = with_workspace(state, |ws| ws.active().mcu_source(owner, id))?;
+        let body = McuBody::parse_revision(
+            source.record.payload(),
+            source.record.processor(),
+            source.record.revision(),
+        )
+        .map_err(|why| why.to_string())?;
+        if body.chart().len() > LIMIT {
+            return Err("The embedded chart exceeds the 8 MiB editor limit.".into());
+        }
+        let mut session = Self::new(None, body.chart().into());
+        session.target = match body.target() {
+            tiara_flowchart::Target::Pic16F73 => Target::Pic16F73,
+            tiara_flowchart::Target::Pic16F84A => Target::Pic16F84A,
+        };
+        let link = Link {
+            owner: owner.to_owned(),
+            id,
+            component: source.component.clone(),
+            frequency_hz: body.frequency_hz(),
+        };
+        // A stored filename is descriptive only. Never propose a path
+        // supplied by the circuit to a native picker.
+        let name = body
+            .name()
+            .rsplit(['/', '\\'])
+            .next()
+            .filter(|s| {
+                s.len() > 4
+                    && s.to_ascii_lowercase().ends_with(".tfc")
+                    && !s.contains([':', '*', '?', '"', '<', '>', '|'])
+                    && !s.contains(char::is_control)
+            })
+            .unwrap_or("Flowchart.tfc")
+            .to_owned();
+        session.attached = Some(Box::new(Attached { source, link, name }));
+        Ok(session)
+    }
+
+    fn frequency_hz(&self) -> u32 {
+        self.attached
+            .as_ref()
+            .map_or(4_000_000, |m| m.link.frequency_hz)
+    }
+
     fn name(&self) -> String {
+        if let Some(mcu) = &self.attached {
+            return mcu.name.clone();
+        }
         self.path.as_deref().and_then(Path::file_name).map_or_else(
             || "Untitled.tfc".to_owned(),
             |name| name.to_string_lossy().into_owned(),
@@ -84,11 +143,14 @@ impl Session {
     }
 
     fn view(&self, chart: &Flowchart, graph: Graph, notice: String) -> View {
-        let (generated, problem) = match generate(self.target, &graph, chart) {
+        let (generated, problem) = match generate(self.target, self.frequency_hz(), &graph, chart) {
             Ok(output) => (Some(output.into()), String::new()),
             Err(why) => (None, why),
         };
         View {
+            version: chart.version,
+            link: self.attached.as_ref().map(|m| m.link.clone()),
+            updated_circuit: None,
             session: self.token.clone(),
             target: self.target,
             revision: self.revision,
@@ -131,6 +193,9 @@ impl Session {
         let current = &self.history[self.cursor];
         tiara_formats::atomic_file::write(&path, current)
             .map_err(|why| format!("Cannot save flowchart. {why}"))?;
+        if self.attached.is_some() {
+            return Ok("Saved a separate TFC copy. The MCU is unchanged.".into());
+        }
         self.origin = current.clone();
         self.path = Some(path);
         Ok(format!("Saved {}", self.name()))
@@ -144,7 +209,7 @@ impl Session {
         graph: &Graph,
     ) -> Result<String, String> {
         let path = checked(path, format.extension())?;
-        let output = generate(self.target, graph, chart)?;
+        let output = generate(self.target, self.frequency_hz(), graph, chart)?;
         tiara_formats::atomic_file::write(&path, format.select(&output).as_bytes())
             .map_err(|why| format!("Cannot export firmware. {why}"))?;
         Ok(format!(
@@ -153,7 +218,32 @@ impl Session {
         ))
     }
 
-    fn apply(&mut self, action: &Action, path: Option<PathBuf>) -> Result<View, String> {
+    fn update_mcu(&mut self, state: &EditorState<'_>) -> Result<Box<crate::Snapshot>, String> {
+        let attached = self.attached.as_mut().ok_or(STALE)?;
+        let current = &self.history[self.cursor];
+        let record = &attached.source.record;
+        let body = McuBody::parse_revision(record.payload(), record.processor(), record.revision())
+            .map_err(|why| why.to_string())?;
+        let replacement = body.replace(current).map_err(|why| why.to_string())?;
+        let updated = with_workspace(state, |ws| {
+            if ws.interactive_status().busy {
+                return Err("Stop interactive simulation before updating the MCU.".into());
+            }
+            let snapshot = ws
+                .active_mut()
+                .apply_mcu(&mut attached.source, &replacement)?;
+            Ok(Box::new(ws.decorate(snapshot)))
+        })?;
+        self.origin = current.clone();
+        Ok(updated)
+    }
+
+    fn apply(
+        &mut self,
+        action: &Action,
+        path: Option<PathBuf>,
+        state: &EditorState<'_>,
+    ) -> Result<View, String> {
         let revision = self
             .revision
             .checked_add(1)
@@ -171,6 +261,7 @@ impl Session {
         };
         let (mut chart, mut graph) = decode(&self.history[index])?;
         let mut notice = String::new();
+        let mut updated_circuit = None;
         match action {
             Action::Modify(change) => {
                 let next = edit(&chart, change).map_err(|why| why.to_string())?;
@@ -182,7 +273,16 @@ impl Session {
                 self.record(bytes);
             }
             Action::Undo | Action::Redo => self.cursor = index,
-            Action::Target { target } => self.target = *target,
+            Action::Target { target } => {
+                if self.attached.is_some() {
+                    return Err("The target processor is fixed by the selected MCU.".into());
+                }
+                self.target = *target;
+            }
+            Action::Save if self.attached.is_some() => {
+                updated_circuit = Some(self.update_mcu(state)?);
+                notice = "Applied to the MCU. Save the circuit to keep the change.".into();
+            }
             Action::Save | Action::SaveAs => {
                 let target = if matches!(action, Action::Save) {
                     self.path.clone().or(path)
@@ -195,7 +295,9 @@ impl Session {
             _ => return Err(STALE.into()),
         }
         self.revision = revision;
-        Ok(self.view(&chart, graph, notice))
+        let mut view = self.view(&chart, graph, notice);
+        view.updated_circuit = updated_circuit;
+        Ok(view)
     }
 }
 
@@ -231,6 +333,7 @@ impl Store {
                         request.action,
                         Action::New { discard: false }
                             | Action::Open { discard: false }
+                            | Action::OpenMcu { discard: false, .. }
                             | Action::Close { discard: false }
                     )
                 {
@@ -239,7 +342,10 @@ impl Store {
             }
             None if request.session.is_none()
                 && request.revision == 0
-                && matches!(request.action, Action::New { .. } | Action::Open { .. }) => {}
+                && matches!(
+                    request.action,
+                    Action::New { .. } | Action::Open { .. } | Action::OpenMcu { .. }
+                ) => {}
             _ => return Err(STALE.into()),
         }
         Ok(slot)
@@ -254,7 +360,9 @@ impl Store {
         let current = slot.as_ref();
         let choice = match request.action {
             Action::Open { .. } => Some(Picker::Open),
-            Action::Save if current.is_some_and(|s| s.path.is_some()) => None,
+            Action::Save if current.is_some_and(|s| s.path.is_some() || s.attached.is_some()) => {
+                None
+            }
             Action::Save | Action::SaveAs => {
                 Some(Picker::Save(current.ok_or(STALE)?.name(), "tfc"))
             }
@@ -277,6 +385,7 @@ impl Store {
         exiting: &ExitPending,
         request: &Request,
         path: Option<PathBuf>,
+        state: &EditorState<'_>,
     ) -> Result<Option<View>, String> {
         // Recheck identity after native pickers. A cancel never enters here.
         let mut slot = self.validate(exiting, request)?;
@@ -285,8 +394,10 @@ impl Store {
                 *slot = None;
                 Ok(None)
             }
-            Action::Open { .. } | Action::New { .. } => {
-                let next = if matches!(request.action, Action::New { .. }) {
+            Action::Open { .. } | Action::New { .. } | Action::OpenMcu { .. } => {
+                let next = if let Action::OpenMcu { owner, id, .. } = &request.action {
+                    Session::from_mcu(state, owner, *id)?
+                } else if matches!(request.action, Action::New { .. }) {
                     Session::new(None, encode(&new_chart())?)
                 } else {
                     let path = checked(path, "tfc")?;
@@ -301,7 +412,7 @@ impl Store {
             _ => slot
                 .as_mut()
                 .ok_or(STALE)?
-                .apply(&request.action, path)
+                .apply(&request.action, path, state)
                 .map(Some),
         }
     }

@@ -51,10 +51,11 @@ interface Props {
   select: (id?: number) => void;
   place: BlockSpec | null;
   locked: boolean;
+  movable: boolean;
   run: (action: FlowAction) => void;
 }
 
-export function Diagram({ view, selected, select, place, locked, run }: Props) {
+export function Diagram({ view, selected, select, place, locked, movable, run }: Props) {
   const id = useId();
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -103,7 +104,7 @@ export function Diagram({ view, selected, select, place, locked, run }: Props) {
     const dx = (event.clientX - op.start.x) / op.camera.scale;
     const dy = (event.clientY - op.start.y) / op.camera.scale;
     if (op.block) {
-      setPreview({ id: op.block.id, x: snap(dx), y: snap(dy) });
+      if (movable) { setPreview({ id: op.block.id, x: snap(dx), y: snap(dy) }); }
     } else {
       setCamera({ x: op.camera.x - dx, y: op.camera.y - dy, scale: op.camera.scale });
     }
@@ -120,7 +121,7 @@ export function Diagram({ view, selected, select, place, locked, run }: Props) {
     }
     const dx = snap((event.clientX - op.start.x) / op.camera.scale);
     const dy = snap((event.clientY - op.start.y) / op.camera.scale);
-    if (dx || dy) {
+    if (movable && (dx || dy)) {
       setCamera(op.camera);
       run({ type: "move", id: op.block.id, x: op.block.x + dx, y: op.block.y + dy });
     } else {
@@ -143,7 +144,7 @@ export function Diagram({ view, selected, select, place, locked, run }: Props) {
         if (event.key === "Enter" && place && !locked) {
           run({ type: "add", block: place, x: snap(x), y: snap(y) });
         }
-        if (!selected || locked || place || drag.current) { return; }
+        if (!selected || locked || !movable || place || drag.current) { return; }
         const focused = (event.target as Element).closest("[data-flow-id]");
         if (focused && focused.getAttribute("data-flow-id") !== String(selected.id)) { return; }
         if (event.key === "Delete" && !event.repeat) {

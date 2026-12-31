@@ -5,7 +5,7 @@ use std::io::{self, Write};
 use tiara_format_ports::{Export, Import};
 
 pub const fn supported(version: u32) -> bool {
-    matches!(version, 104 | 106 | 108 | 110)
+    matches!(version, 104 | 106 | 108 | 110 | 111)
 }
 
 pub fn read_chart(data: &mut &[u8]) -> io::Result<Flowchart> {

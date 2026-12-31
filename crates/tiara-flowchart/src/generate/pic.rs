@@ -9,7 +9,8 @@ use tiara_format_intel_hex::Record;
 use super::Generated;
 
 // XT oscillator, power-up timer enabled, watchdog and code protection off.
-const CONFIG: u16 = 0x3ff1;
+const XT_CONFIG: u16 = 0x3ff1;
+const HS_CONFIG: u16 = 0x3ff2;
 pub(super) const STATUS: u8 = 3;
 pub(super) const PORT_A: u8 = 5;
 pub(super) const PORT_B: u8 = 6;
@@ -123,19 +124,26 @@ enum Line {
 
 pub(super) struct Program {
     pub target: Target,
+    oscillator_hz: u32,
     lines: Vec<Line>,
     labels: BTreeMap<String, u16>,
     words: u16,
 }
 
 impl Program {
-    pub const fn new(target: Target) -> Self {
-        Self {
+    pub fn new(target: Target, oscillator_hz: u32) -> Result<Self, String> {
+        if !matches!(oscillator_hz, 1_000_000 | 4_000_000 | 16_000_000) {
+            return Err(format!(
+                "Unsupported PIC oscillator frequency {oscillator_hz} Hz."
+            ));
+        }
+        Ok(Self {
+            oscillator_hz,
             lines: Vec::new(),
             labels: BTreeMap::new(),
             words: 0,
             target,
-        }
+        })
     }
     pub fn label(&mut self, name: String) {
         self.labels.insert(name.clone(), self.words);
@@ -175,23 +183,32 @@ impl Program {
         self.jump(label);
     }
 
-    /// The delay body alone consumes exactly one instruction cycle per
-    /// microsecond. Control transfer to the next block is charged separately.
-    pub fn delay(&mut self, mut micros: u64) {
+    /// Control transfer to the next block is charged separately.
+    pub fn delay(&mut self, micros: u64) -> Result<(), String> {
+        // Reduce the supported frequencies to MHz first so even u32::MAX ms fits.
+        let periods = micros * u64::from(self.oscillator_hz / 1_000_000);
+        if !periods.is_multiple_of(4) {
+            return Err(format!(
+                "{micros} us is not a whole instruction cycle count at {} Hz.",
+                self.oscillator_hz
+            ));
+        }
+        let mut remaining = periods / 4;
         let mut per_iteration = [3_u64; 6];
         for i in 1..per_iteration.len() {
             per_iteration[i] = per_iteration[i - 1] * 256 + 4;
         }
         for (depth, cycles) in (0u8..6).zip(per_iteration).rev() {
-            while micros > cycles {
-                let n = ((micros - 1) / cycles).min(256);
+            while remaining > cycles {
+                let n = ((remaining - 1) / cycles).min(256);
                 self.repeat(depth, n);
-                micros -= n * cycles + 1;
+                remaining -= n * cycles + 1;
             }
         }
-        for _ in 0..micros {
+        for _ in 0..remaining {
             self.push(Op::Nop);
         }
+        Ok(())
     }
 
     pub fn finish(self, vars: &BTreeMap<String, u8>) -> Result<Generated, String> {
@@ -203,19 +220,25 @@ impl Program {
             let _ = writeln!(lst, "            {line}");
         };
         let device = self.target.name();
+        let (mode, config_word) = if self.oscillator_hz > 4_000_000 {
+            ("HS", HS_CONFIG)
+        } else {
+            ("XT", XT_CONFIG)
+        };
+        let mhz = self.oscillator_hz / 1_000_000;
         heading(&format!(
-            "; TIARA  PIC{device}  XT 4 MHz  WDT off  1 us per instruction cycle"
+            "; TIARA  PIC{device}  {mode} {mhz} MHz  WDT off  4 clocks per instruction cycle"
         ));
         heading("; Delay bodies exclude the two-cycle jump to the next block.");
         for (name, reg) in vars {
             heading(&format!("; 0x{reg:02X}  {name}"));
         }
         heading(&format!("        LIST    P={device}"));
-        let config = format!("        __CONFIG 0x{CONFIG:04X}");
+        let config = format!("        __CONFIG 0x{config_word:04X}");
         let _ = writeln!(asm, "{config}\n        ORG     0x0000");
         let _ = writeln!(
             lst,
-            "2007  {CONFIG:04X}  {config}\n                    ORG     0x0000"
+            "2007  {config_word:04X}  {config}\n                    ORG     0x0000"
         );
         for line in self.lines {
             let pc = bytes.len() / 2;
@@ -243,12 +266,12 @@ impl Program {
         Ok(Generated {
             asm,
             lst,
-            hex: hex(&bytes)?,
+            hex: hex(&bytes, config_word)?,
         })
     }
 }
 
-fn hex(bytes: &[u8]) -> Result<String, String> {
+fn hex(bytes: &[u8], config_word: u16) -> Result<String, String> {
     let mut output = String::new();
     let mut add = |record: Record| {
         output.push_str(&record.to_line().map_err(|e| e.to_string())?);
@@ -263,7 +286,7 @@ fn hex(bytes: &[u8]) -> Result<String, String> {
     }
     add(Record::Data {
         offset: 0x400e,
-        bytes: CONFIG.to_le_bytes().to_vec(),
+        bytes: config_word.to_le_bytes().to_vec(),
     })?;
     add(Record::End)?;
     Ok(output)

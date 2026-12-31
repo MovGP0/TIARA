@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import type { Snapshot } from "../types";
 
 export type BlockSpec =
   | { kind: "start" | "stop" }
@@ -38,6 +39,9 @@ export interface FlowConnection {
 export type FlowTarget = "PIC16F84A" | "PIC16F73";
 
 export interface FlowView {
+  version?: number;
+  link?: { owner: string; id: number; component: string; frequencyHz: number } | null;
+  updatedCircuit?: Snapshot | null;
   target: FlowTarget;
   session: string;
   revision: number;
@@ -52,9 +56,12 @@ export interface FlowView {
   notice: string;
 }
 
+export type Leave = { type: "new" | "open" | "close"; discard: boolean }
+  | { type: "openMcu"; owner: string; id: number; discard: boolean };
+
 export type FlowAction =
   | { type: "target"; target: FlowTarget }
-  | { type: "new" | "open" | "close"; discard: boolean }
+  | Leave
   | { type: "save" | "saveAs" | "undo" | "redo" }
   | { type: "export"; format: "asm" | "lst" | "hex" }
   | { type: "add"; x: number; y: number; block: BlockSpec }

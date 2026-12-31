@@ -299,6 +299,7 @@ impl PartialEq for Part {
             && self.editable_fault().unwrap_or(ComponentFault::Normal)
                 == other.editable_fault().unwrap_or(ComponentFault::Normal)
             && self.native_speaker_channel() == other.native_speaker_channel()
+            && self.mcu_program() == other.mcu_program()
             && self.native_digital == other.native_digital
     }
 }
@@ -2034,6 +2035,44 @@ impl Sheet {
         self.remember();
         self.document.global_parameters = parameters;
         true
+    }
+
+    /// Apply a codec-validated MCU program to one selected instance in one undo step.
+    ///
+    /// # Errors
+    /// Rejects stale snapshots, empty programs and unavailable or ambiguous owners.
+    pub fn replace_native_mcu(
+        &mut self,
+        id: Id,
+        expected: &crate::schematic_file::NativeMcu,
+        replacement: &[u8],
+    ) -> Result<(), String> {
+        if self.document.selection.len() != 1 || !self.document.is_selected(id) {
+            return Err("Select only the MCU being edited.".into());
+        }
+        if &self.document.native_mcu(id)? != expected {
+            return Err("The MCU instance or its program changed. Reopen its flowchart.".into());
+        }
+        if replacement.is_empty() || u32::try_from(replacement.len()).is_err() {
+            return Err("Invalid MCU program length.".into());
+        }
+        if expected.payload() == replacement {
+            return Ok(());
+        }
+        let index = self
+            .document
+            .parts
+            .iter()
+            .position(|p| p.id == id)
+            .ok_or("Missing MCU.")?;
+        let mut instance = self.document.parts[index]
+            .native_macro
+            .clone()
+            .ok_or("Missing MCU wrapper.")?;
+        Arc::make_mut(&mut instance).mcu = Some(expected.updated(replacement));
+        self.remember();
+        self.document.parts[index].native_macro = Some(instance);
+        Ok(())
     }
 
     /// Keeps where the sheet is, before changing it.

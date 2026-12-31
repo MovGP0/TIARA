@@ -113,6 +113,11 @@ pub enum Action {
     Open {
         discard: bool,
     },
+    OpenMcu {
+        owner: String,
+        id: u32,
+        discard: bool,
+    },
     Close {
         discard: bool,
     },
@@ -162,9 +167,23 @@ impl Format {
     }
 }
 
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Link {
+    pub owner: String,
+    pub id: u32,
+    pub component: String,
+    pub frequency_hz: u32,
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct View {
+    pub version: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub link: Option<Link>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub updated_circuit: Option<Box<crate::Snapshot>>,
     pub target: Target,
     pub session: String,
     pub revision: u32,
@@ -298,6 +317,7 @@ impl From<Connection> for Edge {
 
 pub fn generate(
     target: Target,
+    oscillator_hz: u32,
     graph: &Graph,
     chart: &tiara_format_tfc::Flowchart,
 ) -> Result<tiara_flowchart::Generated, String> {
@@ -315,5 +335,5 @@ pub fn generate(
         Target::Pic16F84A => tiara_flowchart::Target::Pic16F84A,
         Target::Pic16F73 => tiara_flowchart::Target::Pic16F73,
     };
-    tiara_flowchart::generate_for(graph, device)
+    tiara_flowchart::generate_at(graph, device, oscillator_hz)
 }

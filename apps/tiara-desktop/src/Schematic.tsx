@@ -120,7 +120,7 @@ interface Props
   onPictureProperties?: (id: number) => void;
   onTitleBlockProperties?: (id: number) => void;
   onEditSymbol?: (id: number) => void;
-  onEditHdl?: () => void;
+  onEditProgram?: () => void;
   onTextProperties?: (id: number) => void;
   onTextLink?: (id: number, destination: string) => void;
   controller?: Ref<SchematicHandle>;
@@ -132,7 +132,7 @@ interface Props
   autoWire?: boolean | null;
 }
 
-export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onExamPart, onProbe, onPinSelect, onNetLabel, onPictureProperties, onTitleBlockProperties, onEditSymbol, onEditHdl, onTextProperties, onTextLink, controller, display, initialCamera, fitOnResize, onCameraChange, page, autoWire: preference }: Props)
+export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onExamPart, onProbe, onPinSelect, onNetLabel, onPictureProperties, onTitleBlockProperties, onEditSymbol, onEditProgram, onTextProperties, onTextLink, controller, display, initialCamera, fitOnResize, onCameraChange, page, autoWire: preference }: Props)
 {
   const ref = useRef<SVGSVGElement>(null);
   const gridId = useId().replaceAll(":", "");
@@ -764,12 +764,12 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
         if (document.access !== "edit" || tool !== "select" || (event.target as Element).closest("[data-equation-link]")) { return; }
         const target = grouped ? memberId(event.target as Element) : undefined;
         if (target != null && !scope.direct(target)) { return; }
-        if (onEditHdl && enabled && plainClick(event))
+        if (onEditProgram && enabled && plainClick(event))
         {
           // Pointer capture during a component gesture can retarget the click to the sheet.
           const hit = event.currentTarget.ownerDocument.elementFromPoint(event.clientX, event.clientY);
           const part = hit?.closest("[data-part-id]");
-          if (part && Number(part.getAttribute("data-part-id")) === document.selected[0]) { onEditHdl(); return; }
+          if (part && Number(part.getAttribute("data-part-id")) === document.selected[0]) { onEditProgram(); return; }
         }
         if ((event.target as Element).closest("[data-net-label-id]"))
         {

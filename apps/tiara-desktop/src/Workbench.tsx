@@ -421,7 +421,11 @@ export function Workbench()
   const [printPreview, setPrintPreview] = useState<PrintPreviewInfo | null>(null);
   const [proteus, setProteus] = useState<ProteusReport | null>(null);
   const [multisim, setMultisim] = useState<MultisimReport | null>(null);
-  const charts = useFlowchart(() => setActiveEditor("flowchart"), () => closePanel("flowchart"), setError);
+  const charts = useFlowchart(document, () => setActiveEditor("flowchart"), () => closePanel("flowchart"),
+    setError, rulesOperation, snapshot => {
+      setDocument(current => current.interactiveOwner === snapshot.interactiveOwner ? snapshot : current);
+      setNetlist(""); setTool("select");
+    });
   const [gerberPreview, setGerberPreview] = useState<GerberPreview | null>(null);
   const [partsDialog, setPartsDialog] = useState<{
     initial?: SymbolSelection; library?: SavedLibrary; onChanged?: (change?: LibraryChange) => void;
@@ -1947,6 +1951,8 @@ export function Workbench()
   const selectedParts = document.parts.filter((part) => document.selected.includes(part.id));
   const propertiesEditable = editable && document.selected.length === 1 && selectedParts.length === 1 &&
     !selectedParts[0].locked && groupState.direct(selectedParts[0].id);
+  const editFlowchart = document.mcuFlowchart != null && propertiesEditable && document.interactiveOwner &&
+    document.mcuFlowchart === selectedParts[0].id && !charts.busy ? charts.open : undefined;
   const editableMacro = tsmEditable && propertiesEditable && document.interactiveOwner && !wizardOwner &&
     selectedParts[0].kind === "Macro" && !selectedParts[0].hidden;
   const macroSymbol = editableMacro ? document.symbols.find(s => s.id === selectedParts[0].id) : undefined;
@@ -2531,7 +2537,8 @@ export function Workbench()
     TemperatureOptimization: { disabled: !analyzable || !document.parts.length || !!temperatureOptimization,
       run: () => { void openTemperatureOptimization().catch((reason) => setError(String(reason))); } },
     mnSymbolicResults: { checked: equationVisible, run: () => { setEquationVisible(true); setEquationActivation((current) => current + 1); } },
-    mnFlowchartEditor: { disabled: !available || charts.busy, run: () => void charts.open() },
+    mnFlowchartEditor: { disabled: !available || charts.busy || (document.mcuFlowchart != null && !editFlowchart),
+      run: () => void charts.open() },
     mnInterpreter: { checked: interpreterVisible, disabled: !bridge.native, run: () => showInterpreter() },
     mnSPiceEditor: { checked: !!netlistEditor, disabled: !available, run: () => { void openNetlistEditor(); } },
     FixSchematicEditor: { checked: schematicLocked ?? true, disabled: lockDisabled, run: toggleSchematicLock },
@@ -3219,7 +3226,7 @@ export function Workbench()
           {steps.panel}
           {liveMeters?.length ? <LiveImpedances readings={liveMeters} /> : null}
           <Schematic onEditSymbol={symbolEditor ? openBlockWizard : undefined}
-            onEditHdl={macroSymbol?.hdlSource ? openMacroProperties : undefined}
+            onEditProgram={macroSymbol?.hdlSource ? openMacroProperties : editFlowchart}
             key={document.documentId ?? "preview"} document={document} logicMarkers={digitalStates ? steps.markers : undefined} tool={tool} enabled={available} controller={schematic} display={{ ...display, wireIds: wireIds === true }}
             meterValues={liveMeters && new Map(liveMeters.map((reading) => [reading.id, meterValue(reading)]))}
             pendingPicture={tool === "pastePicture" && clipboardPlacement?.type === "pastePicture" && clipboardPlacement.owner === document.interactiveOwner ? clipboardPlacement.preview : undefined}

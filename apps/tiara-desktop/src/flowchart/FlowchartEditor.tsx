@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Dialog } from "../shared/Dialog";
 import { Icon } from "../Icon";
-import { flowchart, type BlockSpec, type FlowAction, type FlowView } from "./bridge";
+import { flowchart, type BlockSpec, type FlowAction, type FlowView, type Leave } from "./bridge";
 import { changes, names, palette, type Fields } from "./blocks";
 import { Diagram } from "./Diagram";
 import { GeneratedCode } from "./GeneratedCode";
@@ -16,14 +16,15 @@ export function FlowchartIcon() {
   </svg>;
 }
 
-type Leave = "new" | "open" | "close";
 type Mode = "Flowchart" | "Split" | "Code";
 
 interface Props {
   view: FlowView;
   active: boolean;
   visible: boolean;
-  closeRequest: number;
+  request?: Leave;
+  canApply: boolean;
+  runCircuit: <T>(action: () => Promise<T>) => Promise<T>;
   onChange: (view: FlowView) => void;
   onBusy: (busy: boolean) => void;
   onDraft: (dirty: boolean) => void;
@@ -31,7 +32,7 @@ interface Props {
   onClose: () => void;
 }
 
-export function FlowchartEditor({ view, active, visible, closeRequest, onChange, onBusy, onDraft, flushDraft, onClose }: Props) {
+export function FlowchartEditor({ view, active, visible, request, canApply, runCircuit, onChange, onBusy, onDraft, flushDraft, onClose }: Props) {
   const [mode, setMode] = useState<Mode>("Flowchart");
   const [selectedId, select] = useState<number>();
   const [place, setPlace] = useState<BlockSpec | null>(null);
@@ -40,7 +41,12 @@ export function FlowchartEditor({ view, active, visible, closeRequest, onChange,
   const [error, setError] = useState("");
   const [prompt, setPrompt] = useState<Leave>();
   const locked = useRef(false);
-  const lastClose = useRef(closeRequest);
+  const lastRequest = useRef(request);
+  const { link } = view;
+  const propertiesOnly = view.version === 111;
+  const component = link?.component || "MCU #" + link?.id;
+  const saveLabel = link ? "Apply to " + component : "Save";
+  const reselect = !canApply ? "Select " + component + " in its schematic to apply changes, or save a copy." : "";
   const selected = view.blocks.find(block => block.id === selectedId);
   const dirty = view.dirty || !!draft;
   function edit(next: Fields | null) {
@@ -49,10 +55,19 @@ export function FlowchartEditor({ view, active, visible, closeRequest, onChange,
     setError("");
   }
 
+  async function issue(current: FlowView, action: FlowAction) {
+    if (action.type === "save" && current.link) {
+      await flushDraft();
+      return runCircuit(() => flowchart(current, action));
+    }
+    return flowchart(current, action);
+  }
+
   // Advance the revision after every accepted change. A later validation
   // error leaves the remaining draft visible, including after a cancelled save.
   async function run(action?: FlowAction, saveFirst = false) {
     if (locked.current) { return; }
+    if (!canApply && (saveFirst || action?.type === "save")) { setError(reselect); return; }
     locked.current = true;
     setBusy(true); onBusy(true); setError(""); setPrompt(undefined);
     try {
@@ -67,16 +82,16 @@ export function FlowchartEditor({ view, active, visible, closeRequest, onChange,
       }
       if (!action) { return; }
       if (saveFirst) {
-        const saved = await flowchart(current, { type: "save" });
+        const saved = await issue(current, { type: "save" });
         if (!saved) { return; }
         current = saved; onChange(saved);
       }
       // Reverting fields may still be clearing the native unsaved-changes guard.
       if ("discard" in action) { await flushDraft(); }
-      const result = await flowchart(current, action);
+      const result = await issue(current, action);
       if (action.type === "close") { onClose(); return; }
       if (!result) { return; }
-      if (action.type === "new" || action.type === "open") {
+      if (action.type === "new" || action.type === "open" || action.type === "openMcu") {
         setDraft(null); select(undefined); setPlace(null);
       } else if (action.type === "add") {
         const ids = new Set(current.blocks.map(b => b.id));
@@ -96,17 +111,18 @@ export function FlowchartEditor({ view, active, visible, closeRequest, onChange,
     }
   }
 
-  function leave(type: Leave) {
+  function leave(next: Leave | "open" | "new") {
     if (locked.current) { return; }
-    if (dirty) { setPrompt(type); }
-    else { void run({ type, discard: false }); }
+    const action = typeof next === "string" ? { type: next, discard: false } : next;
+    if (dirty) { setPrompt(action); }
+    else { void run(action); }
   }
   useEffect(() => {
-    if (closeRequest !== lastClose.current) {
-      lastClose.current = closeRequest;
-      leave("close");
+    if (request && request !== lastRequest.current) {
+      lastRequest.current = request;
+      leave(request);
     }
-  }, [closeRequest]);
+  }, [request]);
 
   const keys = useEffectEvent((event: KeyboardEvent) => {
     if (!active || !visible || prompt || event.defaultPrevented || event.altKey || document.querySelector("dialog[open]")) { return; }
@@ -140,14 +156,18 @@ export function FlowchartEditor({ view, active, visible, closeRequest, onChange,
         <span className="fc-new">+</span>New</button>
       <button type="button" disabled={busy} onClick={() => leave("open")} title="Open flowchart (Ctrl+O)">
         <Icon name="open" />Open…</button>
-      <button type="button" disabled={busy} onClick={() => void run({ type: "save" })} title="Save flowchart (Ctrl+S)">
-        <Icon name="save" />Save</button>
-      <button type="button" disabled={busy} onClick={() => void run({ type: "saveAs" })} title="Save a copy (Ctrl+Shift+S)">Save as…</button>
+      <button type="button" disabled={busy || !canApply} onClick={() => void run({ type: "save" })}
+        title={reselect || (link ? "Update the MCU (Ctrl+S), then save the schematic to keep your changes." : "Save flowchart (Ctrl+S)")}>
+        <Icon name="save" />{saveLabel}</button>
+      <button type="button" disabled={busy} onClick={() => void run({ type: "saveAs" })}
+        title={link ? "Save a separate TFC file and keep editing this MCU (Ctrl+Shift+S)" : "Save a copy (Ctrl+Shift+S)"}>
+        {link ? "Save copy…" : "Save as…"}</button>
       <span className="fc-divider" />
       <button type="button" disabled={!view.canUndo || !!draft || busy} onClick={() => void run({ type: "undo" })}
         aria-label="Undo" title="Undo (Ctrl+Z)"><Icon name="undo" /></button>
       <button type="button" disabled={!view.canRedo || !!draft || busy} onClick={() => void run({ type: "redo" })}
         aria-label="Redo" title="Redo (Ctrl+Y)"><Icon name="redo" /></button>
+      {propertiesOnly && <span role="note">TFC 111 · Only block properties and labels can be edited.</span>}
       <span className="toolbar-spacer" />
       <div className="fc-segment" role="group" aria-label="Editor view">
         {(["Flowchart", "Split", "Code"] as const).map(item =>
@@ -159,7 +179,7 @@ export function FlowchartEditor({ view, active, visible, closeRequest, onChange,
       {mode !== "Code" && <div className="fc-chart">
         <div className="fc-palette" role="group" aria-label="Place a block">
           <strong>Blocks</strong>
-          {palette.map(spec => <button key={spec.kind} type="button" disabled={busy || !!draft}
+          {palette.map(spec => <button key={spec.kind} type="button" disabled={busy || !!draft || propertiesOnly}
             aria-pressed={place?.kind === spec.kind} title={"Place " + names[spec.kind]}
             aria-label={spec.kind === "code" ? "Assembly block" : undefined}
             onClick={() => setPlace(place?.kind === spec.kind ? null : spec)}>
@@ -168,8 +188,8 @@ export function FlowchartEditor({ view, active, visible, closeRequest, onChange,
             </svg>{names[spec.kind]}</button>)}
         </div>
         <Diagram key={view.session} view={view} selected={selected} select={id => { select(id); setError(""); }}
-          place={place} locked={busy || !!draft} run={run} />
-        {selected && <Inspector block={selected} view={view} draft={draft} edit={edit} busy={busy} run={run} />}
+          place={propertiesOnly ? null : place} movable={!propertiesOnly} locked={busy || !!draft} run={run} />
+        {selected && <Inspector block={selected} view={view} draft={draft} edit={edit} busy={busy} propertiesOnly={propertiesOnly} run={run} />}
       </div>}
       {mode !== "Flowchart" && <GeneratedCode view={view} block={selected?.id} disabled={busy || !!draft}
         onExport={format => void run({ type: "export", format })} />}
@@ -178,21 +198,25 @@ export function FlowchartEditor({ view, active, visible, closeRequest, onChange,
       <button type="button" aria-label="Dismiss error" onClick={() => setError("")}><Icon name="close" /></button></div>}
     <footer>
       <span>{view.blocks.length} blocks</span><span>{view.connections.length} connections</span>
-      <span role="status">{busy ? "Working…" : draft ? "Apply or revert the block changes." :
-        view.notice || (mode === "Flowchart" && view.problem) || (mode !== "Code" && "Select a block to edit it. Drag to move.")}</span>
-      <label className="fc-device" title="Compiler target for this session only. TFC files do not store this setting.">
-        <select aria-label="Target MCU" value={view.target} disabled={busy || !!draft}
+      <span role="status">{busy ? "Working…" : draft ? reselect || "Apply or revert the block changes." :
+        [view.notice, reselect].filter(Boolean).join(" ") || (mode === "Flowchart" && view.problem) ||
+        (link ? "Apply changes to " + component + ", then save the schematic." : mode !== "Code" && (propertiesOnly ? "Select a block to edit it." : "Select a block to edit it. Drag to move."))}</span>
+      <label className="fc-device" title={link ? "Target and clock come from the selected MCU." :
+        "Compiler target for this session only. TFC files do not store this setting."}>
+        <select aria-label="Target MCU" value={view.target} disabled={busy || !!draft || !!link}
           onChange={event => void run({ type: "target", target: event.target.value as FlowView["target"] })}>
           <option>PIC16F84A</option><option>PIC16F73</option>
-        </select> · 4 MHz
+        </select> · {link ? link.frequencyHz / 1e6 : 4} MHz
       </label>
     </footer>
     {prompt && <Dialog title="Save flowchart changes?" busy={busy} error="" showHelp={false}
-      helpAvailable={false} submitLabel="Save" onCancel={() => setPrompt(undefined)}
-      onSubmit={() => void run({ type: prompt, discard: true }, true)}
-      actions={<button type="button" onClick={() => void run({ type: prompt, discard: true })}>Discard</button>}>
-      Save changes to {view.name} before {prompt === "open" ? "opening another file" :
-        prompt === "new" ? "creating a new chart" : "closing"}?
+      helpAvailable={false} submitLabel={saveLabel} submitDisabled={!canApply} onCancel={() => setPrompt(undefined)}
+      onSubmit={() => void run({ ...prompt, discard: true }, true)}
+      actions={<button type="button" onClick={() => void run({ ...prompt, discard: true })}>Discard</button>}>
+      {reselect ? "Cancel to return to the chart and save a copy, or discard the changes to " + component + "." :
+        <>{link ? "Apply changes to " + component : "Save changes to " + view.name} before {prompt.type === "open" ? "opening another file" :
+        prompt.type === "openMcu" ? "opening the selected MCU chart" : prompt.type === "new" ? "creating a new chart" : "closing"}?
+        {link && " Save the schematic afterward to keep your changes."}</>}
     </Dialog>}
   </section>;
 }

@@ -7,10 +7,11 @@ interface Props {
   draft: Fields | null;
   edit: (draft: Fields | null) => void;
   busy: boolean;
+  propertiesOnly: boolean;
   run: (action?: FlowAction) => void;
 }
 
-export function Inspector({ block, view, draft, edit, busy, run }: Props) {
+export function Inspector({ block, view, draft, edit, busy, propertiesOnly, run }: Props) {
   const values = draft ?? fields(block);
   const spec = block.spec;
   const set = (patch: Partial<Fields>) => {
@@ -59,7 +60,7 @@ export function Inspector({ block, view, draft, edit, busy, run }: Props) {
         </div>}
       </fieldset>
     </form>
-    {targets.length > 0 && <fieldset className="fc-targets" disabled={busy || !!draft}>
+    {targets.length > 0 && <fieldset className="fc-targets" disabled={busy || !!draft || propertiesOnly}>
       <legend>Connections</legend>
       {targets.map((label, branch) => {
         const to = outputs.find(edge => edge.branch === branch)?.destination;
@@ -75,7 +76,7 @@ export function Inspector({ block, view, draft, edit, busy, run }: Props) {
       })}
     </fieldset>}
     <div className="fc-buttons">
-      <button type="button" disabled={busy || !!draft} onClick={() => run({ type: "delete", id: block.id })}>Delete block</button>
+      <button type="button" disabled={busy || !!draft || propertiesOnly} onClick={() => run({ type: "delete", id: block.id })}>Delete block</button>
     </div>
   </aside>;
 }

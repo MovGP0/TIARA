@@ -37,9 +37,19 @@ pub fn generate(graph: &Graph) -> Result<Generated, String> {
 /// Returns a diagnostic for malformed graphs, unsupported block or operand
 /// semantics, and programs outside the target's RAM or page budget.
 pub fn generate_for(graph: &Graph, target: Target) -> Result<Generated, String> {
+    generate_at(graph, target, 4_000_000)
+}
+
+/// Generate at an explicit PIC oscillator frequency. A machine cycle takes
+/// four clock periods. Never silently round an unrepresentable delay.
+///
+/// # Errors
+/// Returns a diagnostic for an unsupported clock, a fractional instruction
+/// delay, or any of the graph or instruction errors from [`generate_for`].
+pub fn generate_at(graph: &Graph, target: Target, oscillator_hz: u32) -> Result<Generated, String> {
     let (entry, exits) = validate(graph)?;
     let vars = variables(&graph.blocks, target)?;
-    let mut program = Program::new(target);
+    let mut program = Program::new(target, oscillator_hz)?;
     if target == Target::Pic16F73 {
         // ADCON1 (0x9F) PCFG=110 selects digital I/O on all PORTA pins.
         program.push(Op::Load(6));
@@ -242,7 +252,7 @@ fn compile(p: &mut Program, b: &Block, exits: &Exits, vars: &Variables) -> Resul
                 TimeUnit::Milliseconds => 1000,
                 TimeUnit::Unknown => return Err("Unknown delay unit.".into()),
             };
-            p.delay(u64::from(*duration) * scale);
+            p.delay(u64::from(*duration) * scale)?;
         }
         Operation::Port {
             output,

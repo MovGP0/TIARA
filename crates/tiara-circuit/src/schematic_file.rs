@@ -58,12 +58,15 @@ pub use impedance::is_meter as is_impedance_meter_tag;
 pub(crate) mod initial_condition;
 #[path = "schematic_file_markers.rs"]
 mod markers;
+#[path = "schematic_file_mcu.rs"]
+mod mcu;
 #[path = "schematic_file_module_name.rs"]
 pub(crate) mod module_name;
 #[path = "schematic_file_multiplier.rs"]
 pub(crate) mod multiplier;
 #[path = "schematic_file_macro.rs"]
 pub(crate) mod native_macro;
+pub use mcu::NativeMcu;
 #[path = "schematic_file_operating_point.rs"]
 mod operating_point;
 #[path = "schematic_file_parameter_steps.rs"]
@@ -1939,6 +1942,7 @@ fn encode_preserved_component(
             changed.data.splice(range, bytes.iter().copied());
         }
     }
+    mcu::write(&mut changed, part)?;
     encode_storage_startup(&mut changed, part)?;
     passives::write_fault(&mut changed, part)?;
     speaker::write_channel(&mut changed, part)?;

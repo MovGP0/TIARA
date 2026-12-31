@@ -5,7 +5,7 @@ use std::io;
 use tiara_flowchart::{Block, Graph};
 use tiara_format_ports::ImportMapper;
 
-use crate::{Flowchart, GraphMapper, Node, NodeData, mapper::encode};
+use crate::{Flowchart, GraphMapper, Node, NodeData, mapper::encode_label};
 
 mod blocks;
 mod drawing;
@@ -140,6 +140,11 @@ pub fn edit(chart: &Flowchart, change: &Change) -> io::Result<Flowchart> {
             | Change::Delete { .. }
             | Change::Disconnect { .. }
     ) {
+        if chart.version == 111 {
+            return Err(io::Error::other(
+                "TFC 111 supports property and label edits only. Moving or rewiring would require unverified connector records.",
+            ));
+        }
         let minimum = chart
             .nodes
             .iter()
@@ -161,7 +166,7 @@ pub fn edit(chart: &Flowchart, change: &Change) -> io::Result<Flowchart> {
                 ));
             }
             if let NodeData::Block { user_label, .. } = &mut record(&mut next, *id)?.data {
-                *user_label = encode(text)?;
+                *user_label = encode_label(text, chart.version)?;
             }
         }
         Change::Move { id, x, y } => {

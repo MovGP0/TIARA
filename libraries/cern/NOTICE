@@ -395,4 +395,11 @@ On 2026-12-31 TIARA added IEC alternatives and socket face diagrams
 to the 18 relay socket entries. The TE 27E046 alternate now uses A1 and A2
 for the paired relay. Its previous ten contact numbers belonged to an
 unrelated Panasonic socket. Review every wire before updating that layout.
+On 2026-12-31 TIARA added IEC views to 30 Sockets entries, made
+socket contacts passive, clarified the E88CC screen on pin 9 and fixed
+the four-contact DIPS4 description. DIPS8, DIPS44 and DIPS56 also
+support the male pins of Winslow adapters. No electrical pad
+was added or moved.
+Check the PLCCS84_a footprint assignment before use. The original CERN
+order points to a padless accessory.
 See ../README.md for the source revision and attribution.

@@ -76,7 +76,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
     for (table, codes) in [
         (
             include_str!("../iec-sockets.tsv"),
-            &["UAH", "X", "XDB", "XZA"][..],
+            &["UA", "UAC", "UAH", "X", "XDB", "XZA"][..],
         ),
         (
             include_str!("../iec-connectors.tsv"),
@@ -753,12 +753,19 @@ fn relay_references_follow_the_selected_style_on_every_unit() -> Result<(), Stri
 #[test]
 fn socket_references_follow_the_selected_style_and_preserve_native_prefix() -> Result<(), String> {
     let items = super::cern::library("Sockets")?;
-    for row in include_str!("../iec-sockets.tsv").lines() {
+    let rows = include_str!("../iec-sockets.tsv").lines();
+    assert_eq!(rows.clone().count(), items.len());
+    let mut seen = std::collections::BTreeSet::new();
+    for row in rows {
         let (_, name) = row.split_once('\t').ok_or("missing socket")?;
+        assert!(seen.insert(name), "duplicate socket {name}");
         let item = super::cern::find(&items, name)?;
         let Asset::Symbol(symbol) = &item.asset else {
             return Err(name.to_owned());
         };
+        let special = super::cern_special_sockets::SOCKETS
+            .iter()
+            .find(|row| row.0 == name);
         let memory = super::cern_memory_sockets::SOCKETS
             .iter()
             .find(|row| row.0 == name)
@@ -774,14 +781,21 @@ fn socket_references_follow_the_selected_style_and_preserve_native_prefix() -> R
             | "Connector CompactFlash 50 Male [alt]" => "XZA",
             _ => "X",
         };
-        let native = memory.unwrap_or("SK");
+        let (native, expected) =
+            special.map_or_else(|| (memory.unwrap_or("SK"), expected), |row| (row.1, row.2));
         assert_eq!(symbol.field("Reference"), native);
         assert_eq!(iec_prefix(symbol), Some(expected), "{name}");
         let mut units: std::collections::BTreeSet<_> = symbol.pins.iter().map(|p| p.unit).collect();
         if units.is_empty() {
             assert!(matches!(
                 name,
-                "SOCKET NoPin" | "SOCKET Clam NoPin" | "SOCKET NoPin+C"
+                "SOCKET NoPin"
+                    | "SOCKET Clam NoPin"
+                    | "SOCKET NoPin+C"
+                    | "LED SPACER"
+                    | "TO5 Spacer"
+                    | "TO5-4 Spacer"
+                    | "TO18-4 Spacer"
             ));
             units.insert(1);
         }

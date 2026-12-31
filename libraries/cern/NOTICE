@@ -388,4 +388,7 @@ socket. Its third unit identifies unused positions 5, 6 and 7.
 On 2026-12-31 TIARA marked the polarized windings of 52 Omron,
 Panasonic, KEMET, Pickering and Coto relays in their IEC body styles.
 The Standard drawings, terminals and contact assignments are unchanged.
+On 2026-12-31 TIARA added IEC alternatives to six relay contact and
+coil examples, clarified their switching states and corrected the passive
+contact types, winding polarity labels and diode drawing.
 See ../README.md for the source revision and attribution.

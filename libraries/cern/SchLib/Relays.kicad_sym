@@ -3,6 +3,7 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "9.0")
 	(symbol "Exemple Contact SPDT Form C"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -46,7 +47,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Contact : Single Pole Double Throw Form C"
+		(property "Description" "Relay changeover contact example, Form C, 3 common, 4 closed at rest, 5 open at rest"
 			(at 0 0 0)
 			(effects
 				(font
@@ -56,52 +57,7 @@
 			)
 		)
 		(symbol "Exemple Contact SPDT Form C_1_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -119,7 +75,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -137,7 +93,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -156,9 +112,95 @@
 				)
 			)
 		)
+		(symbol "Exemple Contact SPDT Form C_1_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.64796 0.283981) (xy 9.59204 2.25602)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Exemple Contact SPDT Form C_1_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 1.9050)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 2.5400) (xy 9.5250 2.5400) (xy 9.5250 1.2700)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 -2.5400) (xy 9.5250 -2.5400)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Exemple Contact SPST Form A"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -202,7 +244,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Contact : Single Pole Single Throw Form A"
+		(property "Description" "Normally open relay contact example, Form A"
 			(at 0 0 0)
 			(effects
 				(font
@@ -212,41 +254,7 @@
 			)
 		)
 		(symbol "Exemple Contact SPST Form A_1_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 9.906 2.286) (xy 5.588 0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -264,7 +272,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"
@@ -283,9 +291,72 @@
 				)
 			)
 		)
+		(symbol "Exemple Contact SPST Form A_1_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 0)
+				(radius 0.635)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.65907 0.260582) (xy 10.16 2.286)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Exemple Contact SPST Form A_1_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Exemple Contact SPST Form B"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -329,7 +400,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Contact : Single Pole Single Throw Form B"
+		(property "Description" "Normally closed relay contact example, Form B"
 			(at 0 0 0)
 			(effects
 				(font
@@ -339,41 +410,7 @@
 			)
 		)
 		(symbol "Exemple Contact SPST Form B_1_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.414 0.762) (xy 5.588 0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -391,7 +428,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NC"
@@ -410,9 +447,72 @@
 				)
 			)
 		)
+		(symbol "Exemple Contact SPST Form B_1_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 0)
+				(radius 0.635)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.715 0) (xy 9.525 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Exemple Contact SPST Form B_1_2"
+			(polyline
+				(pts
+					(xy 4.4450 0.0000) (xy 5.0800 0.0000) (xy 10.1600 -1.7780)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.7950 0.0000) (xy 9.5250 0.0000) (xy 9.5250 -2.0320)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Exemple Non Polarized Coil"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -456,7 +556,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Polarized Coil"
+		(property "Description" "Non-polarized relay coil example"
 			(at 0 0 0)
 			(effects
 				(font
@@ -466,34 +566,10 @@
 			)
 		)
 		(symbol "Exemple Non Polarized Coil_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
-				(name "BO+"
+				(name "COIL"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -511,7 +587,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "BO-"
+				(name "COIL"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -527,9 +603,50 @@
 				)
 			)
 		)
+		(symbol "Exemple Non Polarized Coil_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.27) (xy 6.35 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Exemple Non Polarized Coil_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Exemple Polarized Coil"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -573,7 +690,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Polarized Coil"
+		(property "Description" "Polarized relay coil example, 1 positive and 2 negative"
 			(at 0 0 0)
 			(effects
 				(font
@@ -583,43 +700,10 @@
 			)
 		)
 		(symbol "Exemple Polarized Coil_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "+"
-				(at 2.286 0.254 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
-				(name "1"
+				(name "COIL+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -637,7 +721,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "2"
+				(name "COIL-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -653,9 +737,106 @@
 				)
 			)
 		)
+		(symbol "Exemple Polarized Coil_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.27) (xy 6.35 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.3 -1.1 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(text "-"
+				(at 7.86 -1.1 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+		)
+		(symbol "Exemple Polarized Coil_1_2"
+			(polyline
+				(pts
+					(xy 3.8100 -2.032) (xy 3.8100 2.032) (xy 6.3500 2.032) (xy 6.3500 -2.032) (xy 3.8100 -2.032)
+				)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.032) (xy 6.35 -2.032) (xy 6.35 -3.048) (xy 5.715 -3.048) (xy 5.715 -2.54) (xy 4.445 -2.54) (xy 4.445 -3.048) (xy 3.81 -3.048) (xy 3.81 -2.032)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.445 -3.048) (xy 5.715 -3.048)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.3 -1.1 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(text "-"
+				(at 7.86 -1.1 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Exemple Polarized Coil With Diode"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -699,7 +880,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Polarized Coil With Diode"
+		(property "Description" "Polarized relay coil example with suppression diode, cathode on positive terminal 1"
 			(at 0 0 0)
 			(effects
 				(font
@@ -709,151 +890,10 @@
 			)
 		)
 		(symbol "Exemple Polarized Coil With Diode_1_0"
-			(polyline
-				(pts
-					(xy 2.54 0) (xy 3.81 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.048 -0.762) (xy 3.048 -3.81) (xy 7.112 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 0) (xy 3.048 -0.762)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 -3.048) (xy 4.572 -4.572)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.334 -4.572) (xy 4.572 -3.81) (xy 5.334 -3.048) (xy 5.334 -4.572)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 0) (xy 7.112 -0.762)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 0) (xy 7.62 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.112 -3.81) (xy 7.112 -0.762)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 7.62 3.81)
-				(end 2.54 -5.08)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(text "+"
-				(at 1.016 0.254 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 2.54)
-				(name "1"
+				(name "COIL+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -871,7 +911,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "2"
+				(name "COIL-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -884,6 +924,278 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "Exemple Polarized Coil With Diode_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.27) (xy 6.35 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 1.5 -1.1 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(text "-"
+				(at 8.66 -1.1 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 3.55) (xy 7.62 3.55) (xy 7.62 -5.08) (xy 2.54 -5.08) (xy 2.54 3.55)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.81 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 0) (xy 7.62 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 3.05 0)
+				(radius 0.165)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 7.11 0)
+				(radius 0.165)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.05 0) (xy 3.05 -3.81) (xy 7.11 -3.81) (xy 7.11 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.445 -3.1115) (xy 4.445 -4.5085)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.715 -3.1115) (xy 4.445 -3.81) (xy 5.715 -4.5085) (xy 5.715 -3.1115)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Exemple Polarized Coil With Diode_1_2"
+			(polyline
+				(pts
+					(xy 3.81 1.69333) (xy 6.35 1.69333) (xy 6.35 -1.69333) (xy 3.81 -1.69333) (xy 3.81 1.69333)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.69333) (xy 6.35 -1.69333) (xy 6.35 -2.54) (xy 5.715 -2.54) (xy 5.715 -2.11667) (xy 4.445 -2.11667) (xy 4.445 -2.54) (xy 3.81 -2.54) (xy 3.81 -1.69333)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.445 -2.54) (xy 5.715 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 1.5 -1.1 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(text "-"
+				(at 8.66 -1.1 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.81 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 0) (xy 7.62 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 3.05 0)
+				(radius 0.165)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 7.11 0)
+				(radius 0.165)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.05 0) (xy 3.05 -3.81) (xy 7.11 -3.81) (xy 7.11 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.445 -3.1115) (xy 4.445 -4.5085)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.715 -3.1115) (xy 4.445 -3.81) (xy 5.715 -4.5085) (xy 5.715 -3.1115)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)

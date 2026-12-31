@@ -87,7 +87,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
         ),
         (
             include_str!("../iec-magnetics.tsv"),
-            &["BCA", "CBA", "RBB", "RFB", "TAA"][..],
+            &["BCA", "CBA", "RBB", "RFB", "TAA", "UAA"][..],
         ),
         (
             include_str!("../iec-transistors.tsv"),
@@ -506,6 +506,7 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
             "IND_MINI-CIRCUITS_TCCH-80+" | "IND_MINI-CIRCUITS_ADCH-80" | "Inductor 1Dot+2NC" => {
                 ("L", "RFB")
             }
+            _ if name.starts_with("Coil_Former_") => ("COILF FORMER", "UAA"),
             "XFMR_MURATA_DXW21BN7511SL07" => ("FL", "TAA"),
             "IND_LAIRD_CM5740Z241B-10"
             | "IND_SCHAFFNER_RB (1Phase)"
@@ -532,6 +533,8 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         };
         assert_eq!(symbol.field("Reference"), base, "{name}");
         assert_eq!(iec_prefix(symbol), Some(code), "{name}");
+        // The standard library field contains a space, so placement uses the usual U fallback.
+        let base = if base == "COILF FORMER" { "U" } else { base };
         let mut editor = crate::Editor::default();
         for (x, style, reference) in [
             (0, 1, format!("{base}1")),
@@ -547,6 +550,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 135);
+    assert_eq!(count, 144);
     Ok(())
 }

@@ -955,15 +955,19 @@ fn configured_placement(
         // Older libraries hid the sole physical pin on a power symbol.
         pin.hidden = false;
     }
-    // Do not infer hardware from an empty style or a filtered pin list.
-    let grid_nm = if component.pins.is_empty()
-        && component.bonds.is_empty()
-        && component.package_bonds.is_empty()
-    {
-        tiara_circuit::library_symbol::MECHANICAL_GRID_NM
-    } else {
-        placement_grid_nm(&terminals)?
-    };
+    // A module may put its passive mounting contacts on a separate unit.
+    // Inspect unfiltered pins across all styles so a missing lead, a shared
+    // pin or an empty electrical style cannot masquerade as board hardware.
+    let grid_nm =
+        if component.pins.iter().all(|pin| {
+            pin.unit != 0 && pin.unit != unit && !pin.hidden && pin.electrical == "passive"
+        }) && component.bonds.is_empty()
+            && component.package_bonds.is_empty()
+        {
+            tiara_circuit::library_symbol::MECHANICAL_GRID_NM
+        } else {
+            placement_grid_nm(&terminals)?
+        };
     apply_pin_functions(&mut terminals, functions)?;
     let all = terminals.iter().chain(&supplies);
     let pins: Vec<_> = all.clone().map(|p| p.number.clone()).collect();

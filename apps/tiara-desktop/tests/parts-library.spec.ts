@@ -224,6 +224,10 @@ test("pinless board hardware can be placed but drawings and empty electrical uni
       { ...base, name:"Package", package_bonds:[[[1,"1"],[2,"2"]]] },
       { ...base, name:"Other unit", pins:[{unit:2,style:0,number:"1",name:"A",electrical:"input",
         shape:"line",hidden:false,angle:0,position_nm:[0,0],length_nm:1270000,name_size_nm:900000,number_size_nm:900000}] },
+      { ...base, name:"Mounts", pins:[{unit:2,style:0,number:"1",name:"A",electrical:"passive",
+        shape:"line",hidden:false,angle:0,position_nm:[0,0],length_nm:1270000,name_size_nm:900000,number_size_nm:900000}] },
+      { ...base, name:"Other style", pins:[{unit:1,style:2,number:"1",name:"A",electrical:"passive",
+        shape:"line",hidden:false,angle:0,position_nm:[0,0],length_nm:1270000,name_size_nm:900000,number_size_nm:900000}] },
     ];
     const rows = parts.map(({name},id) => ({id,name,library:"Hardware",kind:"symbol"}));
     Object.assign(window, {isTauri:true,__TAURI_INTERNALS__:{ invoke:async (command:string,args:Record<string,unknown> = {}) =>
@@ -240,13 +244,16 @@ test("pinless board hardware can be placed but drawings and empty electrical uni
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
   const dialog = page.getByRole("dialog",{name:"Library manager"});
   const place = dialog.getByRole("button",{name:"Place on draft"});
-  for (const name of ["Graphic","Offboard","Simulated","Blank","Supply","Bonded","Package","Other unit"])
+  for (const name of ["Graphic","Offboard","Simulated","Blank","Supply","Bonded","Package","Other unit","Other style"])
   {
     await dialog.getByRole("button",{name:new RegExp(name + ".*Hardware")}).click();
     await expect(dialog.getByRole("heading",{name,exact:true})).toBeVisible();
     await expect(dialog.getByText(/Preview only/)).toBeVisible();
     await expect(place).toBeDisabled();
   }
+  await dialog.getByRole("button",{name:/Mounts.*Hardware/}).click();
+  await expect(dialog.getByText(/mechanical part has no electrical pins/)).toBeVisible();
+  await expect(place).toBeEnabled();
   await dialog.getByRole("button",{name:/Core.*Hardware/}).click();
   await expect(dialog.getByText(/mechanical part has no electrical pins/)).toBeVisible();
   await expect(place).toBeEnabled();

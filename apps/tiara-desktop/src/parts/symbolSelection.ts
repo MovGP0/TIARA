@@ -59,11 +59,12 @@ export const mechanicalHint = "This mechanical part has no electrical pins and i
 // empty on an electrical symbol, so check the entire source symbol first.
 function isMechanical(symbol: SymbolPart, unit: number, style: number)
 {
-  if (symbol.pins.length || symbol.power || symbol.bonds?.length || symbol.package_bonds?.length ||
+  if (symbol.pins.some(p => !p.unit || p.unit === unit || p.hidden || p.electrical !== "passive") ||
+      symbol.power || symbol.bonds?.length || symbol.package_bonds?.length ||
       !symbol.include_in_bom || !symbol.on_board || !symbol.exclude_from_sim ||
       !unit || !symbol.body_styles[style-1]?.trim()) { return false; }
   const graphics = symbol.artwork.graphics;
-  const owner = unit === 1 && graphics.every(g => !g.unit) ? 0 : unit;
+  const owner = unit === 1 && !symbol.pins.length && graphics.every(g => !g.unit) ? 0 : unit;
   return graphics.some(g => g.unit === owner && visible(g, unit, style));
 }
 

@@ -327,4 +327,9 @@ keeps the original coil. Both views use the same passive terminals.
 On 2026-12-31 TIARA added IEC alternatives to Sirio TI 112 and 113,
 Traco TCK-138 and Data Delay Devices 1513. The 1513 uses four passive
 terminals and internally joins the return pins 1 and 7 in TIARA.
+On 2026-12-31 TIARA added IEC views of the NKL R1003VKS, CERN and
+Tech Power three-phase chokes and ETH toroid. Both three-phase devices
+use six paired terminals. The central P1 footprint site remains unassigned.
+The ETH winding uses a polymer former. Keep both support feet unconnected.
+Verify NKL order details and P1 with the supplier before board release.
 See ../README.md for the source revision and attribution.

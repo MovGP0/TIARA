@@ -71,8 +71,8 @@ const CASES: &[(&str, &[Case])] = &[
     (
         "cern/SchLib/Inductors & Transformers",
         &[
-            case("IND_CERN_HCRANDH001-0", 1, "!Pads 1 and 2 overlap"),
-            case("IND_TECHPOWER_C20800136", 1, "!Pads 1 and 2 overlap"),
+            case("IND_CERN_HCRANDH001-0", 1, "1,2 3,4 5,6 7,8 10,9 11,12"),
+            case("IND_TECHPOWER_C20800136", 1, "1,2 3,4 5,6 7,8 10,9 11,12"),
         ],
     ),
     (

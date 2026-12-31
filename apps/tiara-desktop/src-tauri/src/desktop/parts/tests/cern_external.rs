@@ -446,3 +446,29 @@ fn guenther_top_contacts_have_wires_but_no_board_lands() -> Result<(), String> {
     );
     Ok(())
 }
+
+#[test]
+fn meder_axial_contacts_and_support_sites_map_to_different_domains() -> Result<(), String> {
+    let items = library("Relays")?;
+    for name in ["REL_MEDER_HI05-1A66", "REL_MEDER_HI05-1A75"] {
+        let item = find(&items, name)?;
+        let result = compare(item, &["3", "4", "5", "6"])?;
+        assert_eq!(result.external_pins, ["1", "2"]);
+        assert_eq!(result.mapping.ok_or("missing HI sites")?.len(), 4);
+        assert_eq!(compare(item, &["3", "5"])?.missing, ["4", "6"]);
+        for extra in ["1", "2"] {
+            assert!(
+                compare(item, &["3", "4", "5", "6", extra])?
+                    .mapping
+                    .is_none()
+            );
+        }
+    }
+    for name in ["CRF-1A", "CRR3-1AS", "CRR03-1AS", "CRR05-1AS"] {
+        let item = find(&items, &format!("REL_MEDER_{name}"))?;
+        let mapping = compare(item, &["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"])?;
+        assert_eq!(mapping.mapping.ok_or("missing CRF or CRR sites")?.len(), 10);
+        assert!(mapping.external_pins.is_empty());
+    }
+    Ok(())
+}

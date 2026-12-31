@@ -359,4 +359,9 @@ On 2026-12-31 TIARA added IEC alternatives to ten more reed relays.
 Guenther 1272 terminals 5 and 6 are top leads in TIARA only. Celduc
 D31A5100 exposes two bonded lead pairs and two unused sites. Verify
 the SIW D1 option and the BE05 BV539 and 2E windings before use.
+On 2026-12-31 TIARA added IEC alternatives to Meder miniature
+and high-insulation reed relays, preserving CRR3 alongside CRR03
+and CRR05. HI axial terminals 1 and 2 are schematic leads only.
+The CRF shield joins pads 1, 4, 6 and 9. CRR has no such bond.
+Review the original KT contact pad spacing before fabrication.
 See ../README.md for the source revision and attribution.

@@ -2,7 +2,21 @@
 //! preview. A successful build adds one tab to the editor workspace.
 use super::{EditorState, with_workspace};
 use crate::editor::Snapshot;
-use tiara_core::filter_design::{Preview, Spec, check, macro_text, verified_draft};
+use tiara_core::filter_design::{Preview, Spec, check, dtb, macro_text, verified_draft};
+
+#[tauri::command]
+pub async fn import_filter_dtb(bytes: Vec<u8>) -> Result<dtb::Filter, String> {
+    tauri::async_runtime::spawn_blocking(move || dtb::read(&bytes))
+        .await
+        .map_err(|why| why.to_string())?
+}
+
+#[tauri::command]
+pub async fn export_filter_dtb(spec: Spec, original: Option<Vec<u8>>) -> Result<Vec<u8>, String> {
+    tauri::async_runtime::spawn_blocking(move || dtb::write(&spec, original.as_deref()))
+        .await
+        .map_err(|why| why.to_string())?
+}
 
 #[tauri::command]
 pub async fn export_filter_macro(spec: Spec) -> Result<String, String> {

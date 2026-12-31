@@ -31,12 +31,14 @@ fn check_family(family: &str, mode: &str, coils: usize) -> Result<(), Box<dyn st
         .invoke_handler(tauri::generate_handler![
             super::check_filter_design,
             super::export_filter_macro,
+            super::import_filter_dtb,
+            super::export_filter_dtb,
             super::create_filter_schematic
         ])
         .build(test::mock_context(test::noop_assets()))?;
     let window = WebviewWindowBuilder::new(&app, "main", tauri::WebviewUrl::default()).build()?;
     let url = url::Url::parse("http://tauri.localhost")?;
-    let invoke = |cmd: &str, spec: &Value| -> Result<Value, String> {
+    let send = |cmd: &str, body: Value| -> Result<Value, String> {
         test::get_ipc_response(
             &window,
             InvokeRequest {
@@ -44,7 +46,7 @@ fn check_family(family: &str, mode: &str, coils: usize) -> Result<(), Box<dyn st
                 callback: CallbackFn(0),
                 error: CallbackFn(1),
                 url: url.clone(),
-                body: InvokeBody::Json(json!({"spec": spec})),
+                body: InvokeBody::Json(body),
                 headers: tauri::http::HeaderMap::new(),
                 invoke_key: test::INVOKE_KEY.to_owned(),
             },
@@ -53,6 +55,7 @@ fn check_family(family: &str, mode: &str, coils: usize) -> Result<(), Box<dyn st
         .deserialize::<Value>()
         .map_err(|why| why.to_string())
     };
+    let invoke = |cmd: &str, spec: &Value| send(cmd, json!({"spec": spec}));
     let check = "check_filter_design";
     let build = "create_filter_schematic";
     let spec = json!({
@@ -64,6 +67,7 @@ fn check_family(family: &str, mode: &str, coils: usize) -> Result<(), Box<dyn st
     assert_eq!(preview["order"], 3);
     if family == "butterworth" {
         verify_amplifiers(&invoke, spec.clone())?;
+        verify_dtb(&send, &spec)?;
     }
     let mut invalid = spec.clone();
     invalid["edges"] = json!([10000, 1000]);
@@ -175,5 +179,36 @@ fn check_reopened_filter(
             .iter()
             .all(|card| text.lines().any(|line| card == line))
     );
+    Ok(())
+}
+
+fn verify_dtb(
+    send: &impl Fn(&str, Value) -> Result<Value, String>,
+    spec: &Value,
+) -> Result<(), String> {
+    let save = "export_filter_dtb";
+    let load = "import_filter_dtb";
+    let bytes = send(save, json!({"spec":spec,"original":null}))?;
+    let file = send(load, json!({"bytes":bytes}))?;
+    assert_eq!(file["encoding"], "ADFDc");
+    assert_eq!(file["order"], 3);
+    assert_eq!(file["sections"].as_array().map(Vec::len), Some(2));
+    assert_eq!(file["edges"], json!([10_000., 100_000.]));
+    assert!(file["points"].as_array().is_some_and(|p| p.len() > 2));
+    assert_eq!(send(save, json!({"spec":spec,"original":bytes}))?, bytes);
+    let mut changed = spec.clone();
+    changed["selectivity"] = json!("bandstop");
+    changed["edges"] = json!([5000., 20_000., 40_000., 160_000.]);
+    changed["passDb2"] = json!(1.);
+    changed["stopDb2"] = json!(60.);
+    let edited = send(save, json!({"spec":changed,"original":bytes}))?;
+    let reopened = send(load, json!({"bytes":edited}))?;
+    assert_eq!(reopened["selectivity"], "bandstop");
+    assert_eq!(reopened["passDb2"], 1.);
+    assert_eq!(reopened["stopDb2"], 60.);
+    assert_eq!(reopened["edges"], changed["edges"]);
+    assert_ne!(reopened["sections"], file["sections"]);
+    assert!(send(load, json!({"bytes":[65,68]})).is_err());
+    assert!(send(save, json!({"spec":spec,"original":[65,68]})).is_err());
     Ok(())
 }

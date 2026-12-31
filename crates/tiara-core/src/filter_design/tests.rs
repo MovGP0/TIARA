@@ -10,6 +10,8 @@ pub(super) fn spec() -> Spec {
         series_first: true,
         pass_db: 3.,
         stop_db: 50.,
+        pass_db2: None,
+        stop_db2: None,
         edges: vec![10_000., 100_000.],
         resistance: 1000.,
         capacitance: 1e-9,

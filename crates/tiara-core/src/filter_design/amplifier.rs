@@ -1,7 +1,7 @@
 //! Floating simulated inductors built from a differential integrator and
 //! two unity-gain inverters. Each block contains the actual amplifier cards.
 use super::{Realisation, Spec};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::fmt::Write;
 use tiara_circuit::{
     device_catalogue::Symbol,
@@ -13,7 +13,7 @@ mod custom;
 #[cfg(test)]
 mod tests;
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(tag = "type", rename_all = "lowercase", deny_unknown_fields)]
 pub enum Amplifier {
     Ideal,
@@ -21,7 +21,7 @@ pub enum Amplifier {
     Spice(SpiceAmplifier),
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SpiceAmplifier {
     pub model: String,

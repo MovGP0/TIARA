@@ -3509,6 +3509,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     crate::editor::measurement_options::hardware::fault_mapping::map_exam_fault,
     lesson::lesson,
     filter_design::check_filter_design,
+    filter_design::import_filter_dtb,
+    filter_design::export_filter_dtb,
     design_tool::design_tool_open,
     design_tool::design_tool_preview,
     design_tool::design_tool_apply,

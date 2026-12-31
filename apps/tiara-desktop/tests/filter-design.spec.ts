@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import type { FilterPreview, FilterSpec } from "../src/filter-design/settings";
+import type { DtbFilter, FilterPreview, FilterSpec } from "../src/filter-design/settings";
 import { emptySnapshot } from "../src/types";
 import { mockTauri } from "./fixtures/tauri";
 
@@ -10,6 +10,8 @@ interface State
   requests: FilterSpec[];
   created: FilterSpec[];
   exported: FilterSpec[];
+  dtbImports: number[][];
+  dtbExports: { spec: FilterSpec; original: number[] | null }[];
   release: () => void;
 }
 
@@ -24,14 +26,40 @@ async function open(page: Page, fail = false)
   await mockTauri(page, ({ empty, netlist, fail }) =>
   {
     const documents = [{ id: "original", name: "Original", modified: true }];
-    const state: State = { websites: [], requests: [], created: [], exported: [], release: () => {} };
+    const state: State = { websites: [], requests: [], created: [], exported: [], dtbImports: [], dtbExports: [], release: () => {} };
     const sheet = { ...empty, documents, name: "Original", documentId: "original", modified: true };
     Object.assign(window, { isTauri: true, filterState: state, __TAURI_INTERNALS__: {
-      invoke: async (command: string, args: { spec: FilterSpec; website: string }) =>
+      invoke: async (command: string, args: { spec: FilterSpec; website: string; bytes: number[]; original: number[] | null }) =>
       {
         if (command === "analysis_status") { return { sources: [], result: null, canRepeat: false }; }
         if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
         if (command === "open_website") { state.websites.push(args.website); return; }
+        if (command === "import_filter_dtb")
+        {
+          state.dtbImports.push(args.bytes);
+          if (args.bytes.length < 3) { throw new Error("Truncated DTB section"); }
+          if (args.bytes[0] === 0) { await new Promise<void>(resolve => { state.release = resolve; }); }
+          const tau = 2 * Math.PI;
+          const square = (tau * 1000) ** 2;
+          const edges = [250, 980, 1010, 4000];
+          const grid = Array.from({ length: 201 }, (_, i) => 10 ** (1 + i / 50));
+          const points = [...grid, ...edges].sort((a, b) => a - b).map(hz => {
+            const x = (1e6 - hz ** 2) / (3750 * hz);
+            return { hz, db: Math.max(-600, 20 * Math.log10(Math.abs(x) / Math.hypot(x, 1))), phase: 0 };
+          });
+          return {
+            encoding: "ADFDc", description: "1 kHz notch filter", order: 2, gain: 1,
+            selectivity: "bandstop", approximation: "butterworth", realisation: "passive",
+            passDb: 3.5, passDb2: 3.2, stopDb: 36, stopDb2: 40,
+            startHz: 10, stopHz: 1e5, edges, points, sections: [[1, 0, square, 1, tau * 3750, square]],
+          } satisfies DtbFilter;
+        }
+        if (command === "export_filter_dtb")
+        {
+          state.dtbExports.push({ spec: args.spec, original: args.original });
+          if (fail) { throw new Error("Cannot encode this DTB"); }
+          return args.original ?? [0x41, 0x44, 0x46];
+        }
         if (command === "export_filter_macro")
         {
           state.exported.push(args.spec);
@@ -69,10 +97,111 @@ async function open(page: Page, fail = false)
   return dialog;
 }
 
-function calls(page: Page, key: "created" | "requests" | "websites" | "exported")
+function calls(page: Page, key: "created" | "requests" | "websites" | "exported" | "dtbImports" | "dtbExports")
 {
   return page.evaluate(key => (window as unknown as { filterState: State }).filterState[key], key);
 }
+
+test("DTB keeps the original coefficients and both band limits separate from TIARA JSON", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const input = dialog.getByLabel("Filter settings file");
+  const original = [65, 0, 255, 13, 10];
+  const spec = { ...defaults, selectivity: "bandstop", passDb: 3.5, passDb2: 3.2, stopDb: 36, stopDb2: 40,
+    startHz: 10, stopHz: 1e5, edges: [250, 980, 1010, 4000] };
+  await dialog.getByLabel("Realisation").selectOption("opamp");
+  await input.setInputFiles({ name: "notch.DtB", mimeType: "application/octet-stream", buffer: Buffer.from(original) });
+  const table = dialog.getByRole("table", { name: "Original DTB coefficients" });
+  await expect(table).toBeVisible();
+  await expect(dialog.getByText("1 kHz notch filter")).toBeVisible();
+  await expect(table.getByRole("cell").nth(5)).toHaveAttribute("title", String(2 * Math.PI * 3750));
+  await expect(dialog.getByLabel("Realisation")).toHaveValue("passive");
+  await expect(dialog.getByLabel("Passband 2 loss")).toHaveValue("3.2");
+  await expect(dialog.getByLabel("Stopband 2 loss")).toHaveValue("40");
+  const plot = dialog.getByRole("img", { name: /Magnitude/ });
+  await expect(plot.locator("circle")).toHaveCount(4);
+  await expect(plot.locator("circle title").first()).toHaveText("250 Hz · -3.01 dB");
+  const points = await plot.locator("polyline").getAttribute("points");
+  await dialog.getByLabel("Sweep stop").fill("200k");
+  await expect(plot.locator("polyline")).toHaveAttribute("points", points!);
+  await dialog.getByLabel("Sweep stop").fill("100000");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+Shift+f");
+  await expect(table).toBeVisible();
+  const saving = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Save DTB" }).click();
+  const file = await saving;
+  expect(file.suggestedFilename()).toBe("filter.dtb");
+  expect(await readFile(await file.path())).toEqual(Buffer.from(original));
+  expect(await calls(page, "dtbExports")).toEqual([{ original, spec }]);
+  const json = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Save settings" }).click();
+  const saved = await readFile(await (await json).path());
+  const settings = JSON.parse(saved.toString()).settings;
+  expect(settings).toMatchObject({ passDb2: "3.2", stopDb2: "40" });
+  expect(settings).not.toHaveProperty("dtb");
+  const injected = { ...JSON.parse(saved.toString()), settings: { ...settings, dtb: { original: [1, 2, 3] } } };
+  await input.setInputFiles({
+    name: "untrusted.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(injected)),
+  });
+  await expect(dialog.getByRole("alert")).toContainText("Choose a TIARA filter");
+  await expect(table).toBeVisible();
+  await input.setInputFiles({ name: "settings.json", mimeType: "application/json", buffer: saved });
+  await expect(table).toHaveCount(0);
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Save DTB" }).click();
+  await download;
+  expect(await calls(page, "dtbExports")).toEqual([{ original, spec }, { original: null, spec }]);
+  await dialog.getByRole("button", { name: "Check" }).click();
+  await expect(dialog.getByRole("img")).toBeVisible();
+  expect(await calls(page, "requests")).toEqual([spec]);
+  await dialog.getByLabel("Selectivity").selectOption("bandpass");
+  await expect(dialog.getByLabel("Passband 2 loss")).toHaveCount(0);
+  const limit = dialog.getByLabel("Stopband 2 loss");
+  await expect(limit).toHaveValue("");
+  await expect(limit).toHaveAttribute("placeholder", "36");
+  await limit.fill("53");
+  await dialog.getByRole("button", { name: "Check" }).click();
+  await expect(dialog.getByRole("img")).toBeVisible();
+  expect((await calls(page, "requests")).at(-1)).toEqual({ ...defaults, selectivity: "bandpass",
+    passDb: 3.5, stopDb: 36, stopDb2: 53, startHz: 10, stopHz: 1e5, edges: [5000, 20000, 40000, 100000] });
+});
+
+test("cancelled, invalid and superseded DTB loads leave the active editor intact", async ({ page }) =>
+{
+  const dialog = await open(page, true);
+  const input = dialog.getByLabel("Filter settings file");
+  const load = (buffer: Buffer) => input.setInputFiles({ name: "input.DTB", mimeType: "application/octet-stream", buffer });
+  const build = dialog.getByRole("button", { name: "Build" });
+  await dialog.getByRole("button", { name: "Check" }).click();
+  await expect(build).toBeEnabled();
+  await input.setInputFiles([]);
+  await expect(build).toBeEnabled();
+  await load(Buffer.alloc(65537));
+  await expect(dialog.getByRole("alert")).toContainText("64 KiB");
+  expect(await calls(page, "dtbImports")).toEqual([]);
+  await load(Buffer.from([65]));
+  await expect(dialog.getByRole("alert")).toContainText("Truncated DTB");
+  await dialog.getByRole("button", { name: "Save DTB" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Cannot encode this DTB");
+  await expect(dialog.getByRole("img")).toBeVisible();
+  await expect(build).toBeEnabled();
+  await load(Buffer.from([0, 66, 67]));
+  await expect.poll(() => calls(page, "dtbImports")).toEqual([[65], [0, 66, 67]]);
+  await dialog.getByLabel("Passband loss").fill("2");
+  await page.evaluate(() => (window as unknown as { filterState: State }).filterState.release());
+  await expect(dialog.getByLabel("Passband loss")).toHaveValue("2");
+  await expect(dialog.getByLabel("Selectivity")).toHaveValue("lowpass");
+  await expect(build).toBeDisabled();
+  await load(Buffer.from([1, 66, 67]));
+  await expect(dialog.getByLabel("Selectivity")).toHaveValue("bandstop");
+  await page.setViewportSize({ width: 390, height: 640 });
+  expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await dialog.getByRole("button", { name: "Reset" }).click();
+  await expect(dialog.getByLabel("Imported DTB")).toHaveCount(0);
+  await expect(dialog.getByLabel("Selectivity")).toHaveValue("lowpass");
+  expect(await calls(page, "created")).toEqual([]);
+});
 
 test("Check previews the response and SPICE file, Build creates a separate editable tab", async ({ page }) =>
 {

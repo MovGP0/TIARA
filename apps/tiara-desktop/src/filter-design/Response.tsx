@@ -16,8 +16,19 @@ function maskExcess(spec: FilterSpec, { hz, db }: FilterPreview["points"][number
     : spec.selectivity === "bandpass" ? inBand : outside;
   const stop = spec.selectivity === "lowpass" ? hz >= b : spec.selectivity === "highpass" ? hz <= a
     : spec.selectivity === "bandpass" ? outside : inBand;
-  if (pass) { return Math.max(db, -spec.passDb - db, 0); }
-  return stop ? Math.max(db + spec.stopDb, 0) : 0;
+  const { passDb, stopDb } = designLimits(spec);
+  if (pass) { return Math.max(db, -passDb - db, 0); }
+  return stop ? Math.max(db + stopDb, 0) : 0;
+}
+
+type PlotSettings = Pick<FilterSpec, "startHz" | "stopHz" | "passDb" | "passDb2" | "stopDb" | "stopDb2">;
+
+function designLimits(spec: PlotSettings)
+{
+  return {
+    passDb: Math.min(spec.passDb, spec.passDb2 ?? spec.passDb),
+    stopDb: Math.max(spec.stopDb, spec.stopDb2 ?? spec.stopDb),
+  };
 }
 
 function worstMiss(spec: FilterSpec, points: FilterPreview["points"])
@@ -31,10 +42,11 @@ function worstMiss(spec: FilterSpec, points: FilterPreview["points"])
   return worst;
 }
 
-function Magnitude({ spec, preview }: Props)
+export function Magnitude({ spec, preview }: { spec: PlotSettings; preview: Pick<FilterPreview, "points" | "edges"> })
 {
   const clip = useId();
-  const { startHz, stopHz, stopDb } = spec;
+  const { startHz, stopHz } = spec;
+  const { passDb, stopDb } = designLimits(spec);
   const { points, edges } = preview;
   const low = Math.log10(startHz);
   const high = Math.log10(stopHz);
@@ -64,7 +76,7 @@ function Magnitude({ spec, preview }: Props)
       <line x1="55" x2="445" y1={y(db)} y2={y(db)} />
       <text x="46" y={y(db) + 4} textAnchor="end">{db === top ? db + " dB" : db}</text>
     </g>)}
-    {[-spec.passDb, -spec.stopDb].map(db =>
+    {[-passDb, -stopDb].map(db =>
       <line key={db} className="filter-limit" x1="55" x2="445" y1={y(db)} y2={y(db)} />)}
     <defs><clipPath id={clip}><rect x="55" y="16" width="390" height="176" /></clipPath></defs>
     <polyline clipPath={`url(#${clip})`} points={points.map(({ hz, db }) => `${x(hz)},${y(db)}`).join(" ")} />

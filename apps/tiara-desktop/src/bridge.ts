@@ -3,7 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import type { InstrumentPort } from "./instruments/types";
 import type { LessonAction, LessonState } from "./lessons/types";
 import type { LogicAnalysis, LogicInput } from "./logic-design/types";
-import type { FilterPreview, FilterSpec } from "./filter-design/settings";
+import type { DtbFilter, FilterPreview, FilterSpec } from "./filter-design/settings";
 import type { DesignPreview, DesignSession } from "./design-tool/types";
 import type { FileAction, PythonMode, PythonSession, RunReport, ScriptFile, ScriptFont } from "./python-shell/types";
 import type { Action as SerialAction, MonitorInfo, Reply as SerialReply } from "./serial-monitor/types";
@@ -868,6 +868,14 @@ export function applyDesignTool({ owner, procedure }: DesignSession, run: boolea
 export function checkFilterDesign(spec: FilterSpec): Promise<FilterPreview>
 {
   return requireNative("check_filter_design", { spec });
+}
+export function importFilterDtb(bytes: number[]): Promise<DtbFilter>
+{
+  return requireNative("import_filter_dtb", { bytes });
+}
+export function exportFilterDtb(spec: FilterSpec, original: number[] | null): Promise<number[]>
+{
+  return requireNative("export_filter_dtb", { spec, original });
 }
 export function exportFilterMacro(spec: FilterSpec): Promise<string>
 {

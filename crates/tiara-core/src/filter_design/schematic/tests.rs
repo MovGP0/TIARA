@@ -22,6 +22,8 @@ fn active_series_and_shunt_coils_survive_draft_export() -> Result<(), String> {
             series_first,
             pass_db: 3.,
             stop_db: 15.,
+            pass_db2: None,
+            stop_db2: None,
             edges: vec![100., 1000.],
             resistance: 1e6,
             capacitance: 1e-8,

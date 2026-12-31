@@ -8,6 +8,7 @@ use std::f64::consts::{LN_10, PI, TAU};
 
 mod ladder;
 mod prototype;
+mod sections;
 mod transmission;
 
 #[cfg(test)]
@@ -167,9 +168,23 @@ impl Transform {
     }
 }
 
-fn validate(spec: &Spec) -> Result<(), String> {
+pub(super) fn validate(spec: &Spec) -> Result<(), String> {
     const HZ: std::ops::RangeInclusive<f64> = 1e-3..=1e10;
-    if !(0. < spec.pass_db && spec.pass_db < spec.stop_db && spec.stop_db <= 300.) {
+    if (spec.pass_db2.is_some() && spec.selectivity != Selectivity::Bandstop)
+        || (spec.stop_db2.is_some()
+            && matches!(
+                spec.selectivity,
+                Selectivity::Lowpass | Selectivity::Highpass
+            ))
+    {
+        return Err("The selected filter has no second band for that limit.".into());
+    }
+    let pass = [spec.pass_db, spec.pass_db2.unwrap_or(spec.pass_db)];
+    let stop = [spec.stop_db, spec.stop_db2.unwrap_or(spec.stop_db)];
+    if !pass
+        .into_iter()
+        .all(|p| p > 0. && stop.into_iter().all(|s| p < s && s <= 300.))
+    {
         return Err(
             "Pass attenuation must be positive and below stop attenuation (maximum 300 dB).".into(),
         );
@@ -205,6 +220,22 @@ fn ripple(db: f64) -> f64 {
 
 pub(super) fn calculate(spec: &Spec) -> Result<Design, String> {
     validate(spec)?;
+    // The prototype has one ripple and one rejection target. Meet both
+    // bands without overwriting the independent limits in the editor/file.
+    if spec.pass_db2.is_some() || spec.stop_db2.is_some() {
+        let mut common = spec.clone();
+        common.pass_db = spec
+            .pass_db
+            .min(common.pass_db2.take().unwrap_or(spec.pass_db));
+        common.stop_db = spec
+            .stop_db
+            .max(common.stop_db2.take().unwrap_or(spec.stop_db));
+        return calculate_common(&common);
+    }
+    calculate_common(spec)
+}
+
+fn calculate_common(spec: &Spec) -> Result<Design, String> {
     let (transform, ratio) = Transform::from_spec(spec)?;
     let eps = ripple(spec.pass_db);
     let loss = ripple(spec.stop_db) / eps;

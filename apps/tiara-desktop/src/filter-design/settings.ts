@@ -34,6 +34,8 @@ interface Settings<T>
   seriesFirst: boolean;
   passDb: T;
   stopDb: T;
+  passDb2?: T;
+  stopDb2?: T;
   edges: T[];
   resistance: T;
   capacitance: T;
@@ -41,8 +43,29 @@ interface Settings<T>
   stopHz: T;
 }
 
-export type FilterDraft = Settings<string>;
 export type FilterSpec = Settings<number>;
+export interface DtbFilter extends Pick<FilterSpec, "selectivity" | "approximation" | "realisation" | "passDb" | "stopDb"
+  | "passDb2" | "stopDb2" | "edges" | "startHz" | "stopHz">
+{
+  description: string;
+  order: number;
+  gain: number;
+  sections: number[][];
+  encoding: string;
+  points: Sample[];
+}
+
+export type FilterDraft = Settings<string> & { dtb?: { original: number[]; filter: DtbFilter } };
+
+export function fromDtb(filter: DtbFilter, original: number[]): FilterDraft
+{
+  const { selectivity, approximation, realisation, passDb, stopDb, passDb2, stopDb2, edges, startHz, stopHz } = filter;
+  return {
+    ...newFilter(), selectivity, approximation, realisation, passDb: String(passDb), stopDb: String(stopDb),
+    passDb2: passDb2?.toString(), stopDb2: stopDb2?.toString(), edges: edges.map(String),
+    startHz: String(startHz), stopHz: String(stopHz), dtb: { original, filter },
+  };
+}
 
 export interface Sample { hz: number; db: number; phase: number }
 export interface FilterPreview
@@ -61,7 +84,7 @@ export function newFilter(): FilterDraft
 {
   return {
     selectivity: "lowpass", approximation: "butterworth", realisation: "passive", amplifier: undefined, seriesFirst: true,
-    passDb: "3", stopDb: "50", resistance: "1k", capacitance: "1n",
+    passDb: "3", stopDb: "50", passDb2: undefined, stopDb2: undefined, resistance: "1k", capacitance: "1n",
     edges: bands.lowpass.edges, startHz: "1k", stopHz: "1M",
   };
 }
@@ -70,7 +93,9 @@ function value(label: string, text: string, unit: string)
 {
   const result = parseQuantity(text, unit);
   if (result === undefined || result <= 0) { throw Error(`${label} must be a positive value in ${unit}.`); }
-  return result;
+  // Keep the full precision of unscaled DTB numbers. The SI prefix parser
+  // rounds scaled quantities to fifteen significant digits.
+  return Number.isFinite(Number(text)) ? Number(text) : result;
 }
 
 export function newSpice(source = ""): SpiceAmplifier<string>
@@ -135,10 +160,17 @@ export function specification(draft: FilterDraft): FilterSpec
     throw Error("Inverse Chebyshev requires an active filter.");
   }
   if (draft.amplifier !== undefined && realisation !== "active") { throw Error("A passive filter cannot use an op-amp."); }
+  if ((draft.passDb2 !== undefined && selectivity !== "bandstop")
+    || (draft.stopDb2 !== undefined && selectivity !== "bandstop" && selectivity !== "bandpass"))
+  {
+    throw Error("The extra attenuation limits do not apply to this filter.");
+  }
   return {
     selectivity, approximation, realisation, seriesFirst,
     ...(draft.amplifier !== undefined && { amplifier: amplifierSpec(draft.amplifier) }),
     passDb: value("Passband loss", draft.passDb, "dB"), stopDb: value("Stopband loss", draft.stopDb, "dB"),
+    ...(draft.passDb2?.trim() && { passDb2: value("Passband 2 loss", draft.passDb2, "dB") }),
+    ...(draft.stopDb2?.trim() && { stopDb2: value("Stopband 2 loss", draft.stopDb2, "dB") }),
     edges: draft.edges.map((edge, i) => value(bands[selectivity].labels[i] + " edge", edge, "Hz")),
     resistance: value("Source resistance", draft.resistance, "Ω"),
     capacitance: value(draft.amplifier ? "Integrator capacitance" : "Gyrator capacitance",
@@ -151,7 +183,8 @@ export function specification(draft: FilterDraft): FilterSpec
 export function settingsText(draft: FilterDraft)
 {
   specification(draft);
-  const text = JSON.stringify({ format: "tiara-filter-1", settings: draft }, null, 2);
+  const { dtb: _dtb, ...settings } = draft;
+  const text = JSON.stringify({ format: "tiara-filter-1", settings }, null, 2);
   if (new TextEncoder().encode(text).length > maxSettings) { throw Error("Filter settings exceed the file size limit."); }
   return text;
 }
@@ -166,6 +199,7 @@ export async function readFilter(file: File): Promise<FilterDraft>
     || typeof draft.selectivity !== "string" || !Object.hasOwn(bands, draft.selectivity)
     || !["butterworth", "chebyshev", "elliptic", "inversechebyshev"].includes(draft.approximation)
     || !["passive", "active"].includes(draft.realisation) || typeof draft.seriesFirst !== "boolean"
+    || [draft.passDb2, draft.stopDb2].some(text => text !== undefined && typeof text !== "string")
     || !Array.isArray(draft.edges) || draft.edges.length !== bands[draft.selectivity as keyof typeof bands].labels.length
     || [...draft.edges, draft.resistance, draft.capacitance, draft.passDb, draft.stopDb, draft.startHz, draft.stopHz]
       .some(text => typeof text !== "string"))
@@ -176,11 +210,11 @@ export async function readFilter(file: File): Promise<FilterDraft>
   return { ...keys, ...draft };
 }
 
-export function download(name: string, text: string, type: string)
+export function download(name: string, content: BlobPart, type: string)
 {
   const link = document.createElement("a");
   link.download = name;
-  link.href = URL.createObjectURL(new Blob([text], { type }));
+  link.href = URL.createObjectURL(new Blob([content], { type }));
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }

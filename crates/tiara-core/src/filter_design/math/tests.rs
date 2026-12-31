@@ -9,6 +9,8 @@ fn lowpass() -> Spec {
         series_first: true,
         pass_db: 1.,
         stop_db: 36.,
+        pass_db2: None,
+        stop_db2: None,
         edges: vec![1000., 3000.],
         resistance: 50.,
         capacitance: 1e-9,

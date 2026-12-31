@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { checkFilterDesign, exportFilterMacro, openWebsite } from "../bridge";
+import { checkFilterDesign, exportFilterDtb, exportFilterMacro, openWebsite } from "../bridge";
 import { Dialog } from "../shared/Dialog";
+import { readDtb, StoredDtb } from "./Dtb";
 import { Response } from "./Response";
 import { SpiceModel } from "./SpiceModel";
 import {
@@ -21,26 +22,31 @@ interface Props
 export function FilterDesignDialog({ draft, onChange, busy, onCreate, onClose }: Props)
 {
   const [checked, setChecked] = useState<{ spec: FilterSpec; preview: FilterPreview }>();
-  const [pending, setPending] = useState<"check" | "load" | "macro" | null>(null);
+  const [pending, setPending] = useState<"check" | "load" | "macro" | "dtb" | null>(null);
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const request = useRef(0);
   const custom = useRef<SpiceAmplifier<string> | undefined>(undefined);
   useEffect(() => () => { request.current++; }, []);
 
-  function change(edit: Partial<FilterDraft>)
+  function apply(settings: FilterDraft)
   {
     request.current++;
     setPending(null);
     setError("");
     setChecked(undefined);
-    onChange({ ...draft, ...edit });
+    onChange(settings);
+  }
+
+  function change(edit: Partial<FilterDraft>)
+  {
+    apply({ ...draft, ...edit });
   }
 
   function replace(settings: FilterDraft)
   {
     custom.current = undefined;
-    change(settings);
+    apply(settings);
   }
 
   function editSpice(amplifier: SpiceAmplifier<string>)
@@ -89,7 +95,8 @@ export function FilterDesignDialog({ draft, onChange, busy, onCreate, onClose }:
     setError("");
     try
     {
-      const settings = spice ? { ...draft, amplifier: await readSpice(file) } : await readFilter(file);
+      const settings = spice ? { ...draft, amplifier: await readSpice(file) }
+        : /\.dtb$/i.test(file.name) ? await readDtb(file) : await readFilter(file);
       if (request.current === id) { replace(settings); }
     }
     catch (reason) { if (request.current === id) { setError(String(reason)); } }
@@ -111,6 +118,20 @@ export function FilterDesignDialog({ draft, onChange, busy, onCreate, onClose }:
     finally { if (request.current === id) { setPending(null); } }
   }
 
+  async function saveDtb()
+  {
+    const id = ++request.current;
+    setPending("dtb");
+    setError("");
+    try
+    {
+      const bytes = await exportFilterDtb(specification(draft), draft.dtb?.original ?? null);
+      if (request.current === id) { download("filter.dtb", new Uint8Array(bytes), "application/octet-stream"); }
+    }
+    catch (reason) { if (request.current === id) { setError(String(reason)); } }
+    finally { if (request.current === id) { setPending(null); } }
+  }
+
   function save()
   {
     setError("");
@@ -121,13 +142,16 @@ export function FilterDesignDialog({ draft, onChange, busy, onCreate, onClose }:
     catch (reason) { setError(String(reason)); }
   }
 
-  function field(key: "passDb" | "stopDb" | "resistance" | "capacitance" | "startHz" | "stopHz", label: string)
+  function field(key: "passDb" | "stopDb" | "passDb2" | "stopDb2" | "resistance" | "capacitance" | "startHz" | "stopHz",
+    label: string, placeholder?: string)
   {
-    return <label>{label}<input value={draft[key]} autoComplete="off" spellCheck={false}
+    return <label>{label}<input value={draft[key] ?? ""} placeholder={placeholder} autoComplete="off" spellCheck={false}
       onChange={event => change({ [key]: event.target.value })} /></label>;
   }
 
   const active = draft.realisation === "active";
+  const bandstop = draft.selectivity === "bandstop";
+  const band = bandstop || draft.selectivity === "bandpass";
   const { amplifier } = draft;
   return <Dialog title="Filter Design" className="filter-design" busy={busy} initialFocus="select" error={error}
     helpAvailable onHelp={() => void openWebsite("filterDesign").catch(reason => setError(String(reason)))}
@@ -143,20 +167,24 @@ export function FilterDesignDialog({ draft, onChange, busy, onCreate, onClose }:
       {pending === "check" ? "Checking…" : "Check"}
     </button>}>
     <section className="filter-inputs" aria-label="Filter settings" aria-busy={pending === "load"}>
-      <div className="filter-tools">
-        <input hidden ref={input} type="file" accept=".json,application/json" aria-label="Filter settings file"
+      <div className="filter-tools filter-files">
+        <input hidden ref={input} type="file" accept=".json,.dtb,application/json" aria-label="Filter settings file"
           onChange={event => {
             const file = event.target.files?.[0];
             event.target.value = "";
             if (file) { void load(file); }
           }} />
-        <button type="button" onClick={() => input.current?.click()}>Load settings</button>
-        <button type="button" onClick={save}>Save settings</button>
+        <button type="button" title="Open TIARA JSON or a legacy DTB file" onClick={() => input.current?.click()}>Load settings</button>
+        <button type="button" title="Download TIARA JSON" onClick={save}>Save settings</button>
+        <button type="button" className="filter-save-dtb" onClick={() => void saveDtb()} disabled={!!pending}>
+          {pending === "dtb" ? "Saving…" : "Save DTB"}
+        </button>
         <button type="button" onClick={() => replace(newFilter())}>Reset</button>
       </div>
+      <p>Load JSON or DTB. Use Save settings for JSON with circuit options, or Save DTB for filter limits and coefficients.</p>
       <label>Selectivity<select value={draft.selectivity} onChange={event => {
         const selectivity = event.target.value as FilterDraft["selectivity"];
-        change({ selectivity, edges: bands[selectivity].edges });
+        change({ selectivity, edges: bands[selectivity].edges, passDb2: undefined, stopDb2: undefined });
       }}>
         {Object.entries(bands).map(([id, band]) => <option key={id} value={id}>{band.title}</option>)}
       </select></label>
@@ -166,7 +194,11 @@ export function FilterDesignDialog({ draft, onChange, busy, onCreate, onClose }:
         <option value="elliptic">Elliptic</option>
         {active && <option value="inversechebyshev">Inverse Chebyshev</option>}
       </select></label>
-      {field("passDb", "Passband loss (dB)")}{field("stopDb", "Stopband loss (dB)")}
+      {field("passDb", bandstop ? "Passband 1 loss (dB)" : "Passband loss (dB)")}
+      {field("stopDb", band ? "Stopband 1 loss (dB)" : "Stopband loss (dB)")}
+      {bandstop && field("passDb2", "Passband 2 loss (dB)", draft.passDb)}
+      {band && field("stopDb2", "Stopband 2 loss (dB)", draft.stopDb)}
+      {band && <p>Leave the second limit blank to match the first. Synthesis uses the stricter limit of each pair.</p>}
       <h3>Band edges</h3>
       {bands[draft.selectivity].labels.map((label, index) =>
         <label key={label}>{label} edge (Hz)<input spellCheck={false} autoComplete="off" value={draft.edges[index]}
@@ -213,7 +245,7 @@ export function FilterDesignDialog({ draft, onChange, busy, onCreate, onClose }:
     {checked ? <Response {...checked} onExport={() => void exportMacro()} exporting={pending === "macro"} disabled={!!pending} />
       : amplifier?.type === "spice" ? <SpiceModel model={amplifier} onChange={editSpice}
         onImport={file => void load(file, true)} />
-      : <section className="filter-empty" role="status">
+      : draft.dtb ? <StoredDtb filter={draft.dtb.filter} /> : <section className="filter-empty" role="status">
       <h3>{pending === "check" ? "Calculating response…" : "Filter preview"}</h3>
       <p>Choose Check to calculate gain, phase and component values. You can also download the SPICE netlist.</p>
       <p>Build opens an editable circuit. Download a .tsm macro to reuse the filter in another schematic.</p>

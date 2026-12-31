@@ -24,6 +24,12 @@
 .filter-design .dialog-fields button { padding: 6px 10px; }
 .filter-tools button, .filter-results > button { border: 1px solid var(--grid); font-size: 12px; justify-self: start; }
 .filter-tools button:last-child { margin-left: auto; }
+.filter-design .filter-files button { padding-inline: 7px; }
+.filter-files .filter-save-dtb { border-color: var(--wire); }
+.filter-dtb { border-radius: 6px; border: 1px solid var(--line); padding: 18px; background: var(--sheet); }
+.filter-dtb h3 { font-size: 16px; overflow-wrap: anywhere; }
+.filter-dtb .filter-parts { font-size: 12px; white-space: nowrap; }
+.filter-dtb td[title] { cursor: help; }
 .filter-empty { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 24px; align-content: center; }
 .filter-empty p { max-width: 42ch; font-size: 13px; }
 .filter-empty p:last-child { padding-top: 12px; border-top: 1px solid var(--grid); }

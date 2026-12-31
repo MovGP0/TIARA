@@ -11,6 +11,7 @@ use tiara_simulation::ac_solver;
 
 mod amplifier;
 pub use amplifier::{Amplifier, SpiceAmplifier};
+pub mod dtb;
 mod macro_output;
 pub use macro_output::macro_text;
 mod math;
@@ -20,7 +21,7 @@ mod tests;
 
 /// Positive attenuation limits in dB. Edges in ascending Hz, including
 /// stop edges. Resistance and active integrator capacitance are in Ω and F.
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Spec {
     pub selectivity: Selectivity,
@@ -31,6 +32,11 @@ pub struct Spec {
     pub series_first: bool,
     pub pass_db: f64,
     pub stop_db: f64,
+    /// Optional second band limits. Absent limits track the first band.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pass_db2: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stop_db2: Option<f64>,
     pub edges: Vec<f64>,
     pub resistance: f64,
     pub capacitance: f64,

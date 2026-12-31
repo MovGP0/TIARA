@@ -87,7 +87,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
         ),
         (
             include_str!("../iec-relays.tsv"),
-            &["BED", "KFA", "QAA"][..],
+            &["BAB", "BED", "KFA", "KFB", "QAA"][..],
         ),
         (
             include_str!("../iec-magnetics.tsv"),
@@ -659,10 +659,16 @@ fn relay_references_follow_the_selected_style_on_every_unit() -> Result<(), Stri
             | "REL_TYCO_SCHRACK_RT42xxxx"
             | "REL_TYCO_SCHRACK_RT44xxxx"
             | "REL_TYCO_SCHRACK_RTD1xxxx"
+            | "REL_ENERDIS_F-OK B"
+            | "REL_TYCO KUEP 1 Form X"
+            | "REL_TYCO KUEP 1 Form X [alt]"
+            | "REL_TYCO_FCB-205-BZ1"
             | "REL_HONGFA_HF115F-2Z4"
             | "REL_HONGFA_HF118F-1H5"
             | "REL_ZETTLER_AZ2150-1A"
             | "REL_ZETTLER_AZ733W-2AE" => "QAA",
+            "REL_ENERDIS_OKTMS4R" => "KFB",
+            "REL_SELECTRON_EMRSU21L" => "BAB",
             _ => "BED",
         };
         assert_eq!(iec_prefix(symbol), Some(expected), "{name}");

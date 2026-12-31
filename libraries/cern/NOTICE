@@ -371,4 +371,7 @@ The AZ2150 Form A has four leads and the AZ733W has two make contacts.
 On 2026-12-31 TIARA added IEC views for six industrial relays and
 two ABB contactors. Verify the IMO SRM and ABB BC6 footprint viewing
 sides before layout. The NTE R25 drawing matches the D39a package.
+On 2026-12-31 TIARA added IEC alternatives to Schrack SR4 and SR6
+and ELESTA SGR282 ZK relays. The dashed links mark mechanical coupling.
+The guidance type applies to the contact set. It is not a contact form.
 See ../README.md for the source revision and attribution.

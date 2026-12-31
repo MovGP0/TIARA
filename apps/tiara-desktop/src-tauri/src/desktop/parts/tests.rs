@@ -34,6 +34,7 @@ mod cern_ferrite_beads;
 mod cern_filters;
 mod cern_finder;
 mod cern_graphics;
+mod cern_guided_relays;
 mod cern_industrial_relays;
 mod cern_interface;
 mod cern_isolation;

@@ -364,4 +364,8 @@ and high-insulation reed relays, preserving CRR3 alongside CRR03
 and CRR05. HI axial terminals 1 and 2 are schematic leads only.
 The CRF shield joins pads 1, 4, 6 and 9. CRR has no such bond.
 Review the original KT contact pad spacing before fabrication.
+On 2026-12-31 TIARA added IEC alternatives to eleven reed, signal and
+power relays. The HE721C and FRS1 commons are bonded in TIARA. Both
+DIP families expose unused sites. The 172D includes a clamping diode.
+The AZ2150 Form A has four leads and the AZ733W has two make contacts.
 See ../README.md for the source revision and attribution.

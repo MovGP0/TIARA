@@ -472,3 +472,16 @@ fn meder_axial_contacts_and_support_sites_map_to_different_domains() -> Result<(
     }
     Ok(())
 }
+
+#[test]
+fn az2150_form_a_needs_a_four_site_footprint() -> Result<(), String> {
+    let items = library("Relays")?;
+    let item = find(&items, "REL_ZETTLER_AZ2150-1A")?;
+    let sites = compare(item, &["1", "2", "4", "5"])?;
+    assert_eq!(sites.mapping.ok_or("missing Form A sites")?.len(), 4);
+    // Pad 3 belongs to the break contact on the changeover version only.
+    let shared = compare(item, &["1", "2", "3", "4", "5"])?;
+    assert_eq!(shared.extra, ["3"]);
+    assert!(shared.mapping.is_none());
+    Ok(())
+}

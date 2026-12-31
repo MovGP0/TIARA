@@ -616,8 +616,20 @@ fn relay_references_follow_the_selected_style_on_every_unit() -> Result<(), Stri
         };
         assert_eq!(symbol.field("Reference"), "RL");
         let expected = match name {
-            "REL_MALUSKA_FRS1" | "REL_KEMET_EC2_NU" | "REL_TELEDYNE_172D"
-            | "REL_TELEDYNE_712TN" | "REL_TELEDYNE_732" => "KFA",
+            "REL_MALUSKA_FRS1"
+            | "REL_KEMET_EC2_NU"
+            | "REL_TELEDYNE_172D"
+            | "REL_TELEDYNE_712TN"
+            | "REL_TELEDYNE_732"
+            | "REL_TYCO-AXICOM_FP2 Non-latching"
+            | "REL_TYCO-AXICOM_HF3 5X"
+            | "REL_TYCO-AXICOM_HF6 5X"
+            | "REL_TYCO-AXICOM_IMB"
+            | "REL_TYCO-AXICOM_MT2"
+            | "REL_TYCO-AXICOM_P2 Non-latching"
+            | "REL_TYCO-AXICOM_V23026A1xxxB201"
+            | "REL_TYCO_IM Non-latching"
+            | "REL_TYCO_IME Non-latching" => "KFA",
             "REL_ABB_B7-30-10-P-80"
             | "REL_ABB_BC6-30-10-P"
             | "REL_FCL_FTR-F1C"

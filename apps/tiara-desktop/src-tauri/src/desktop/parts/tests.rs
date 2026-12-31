@@ -50,6 +50,7 @@ mod cern_pairs;
 mod cern_panasonic;
 mod cern_passives;
 mod cern_pickering;
+mod cern_polarized_relays;
 mod cern_power;
 mod cern_pulse_and_delay;
 mod cern_reed_relays;

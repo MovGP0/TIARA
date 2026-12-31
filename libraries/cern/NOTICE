@@ -385,4 +385,7 @@ On 2026-12-31 TIARA added IEC alternatives for Enerdis, Selectron,
 KUEP, FCB and JWD relays. Existing KUEP alternate users must check coil
 wires on A1 and A2 and load wiring on 4 and 6. Selectron uses a separate
 socket. Its third unit identifies unused positions 5, 6 and 7.
+On 2026-12-31 TIARA marked the polarized windings of 52 Omron,
+Panasonic, KEMET, Pickering and Coto relays in their IEC body styles.
+The Standard drawings, terminals and contact assignments are unchanged.
 See ../README.md for the source revision and attribution.

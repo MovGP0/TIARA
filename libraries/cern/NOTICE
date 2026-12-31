@@ -391,4 +391,8 @@ The Standard drawings, terminals and contact assignments are unchanged.
 On 2026-12-31 TIARA added IEC alternatives to six relay contact and
 coil examples, clarified their switching states and corrected the passive
 contact types, winding polarity labels and diode drawing.
+On 2026-12-31 TIARA added IEC alternatives and socket face diagrams
+to the 18 relay socket entries. The TE 27E046 alternate now uses A1 and A2
+for the paired relay. Its previous ten contact numbers belonged to an
+unrelated Panasonic socket. Review every wire before updating that layout.
 See ../README.md for the source revision and attribution.

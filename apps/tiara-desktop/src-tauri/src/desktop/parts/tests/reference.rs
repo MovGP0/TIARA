@@ -589,6 +589,12 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 201);
+    assert_eq!(count, 214);
+    // The CERN symbol says current sensing, the order says gate drive.
+    let uncertain = super::cern::find(&items, "XFMR_CERN_HCRAJFX")?;
+    let Asset::Symbol(symbol) = &uncertain.asset else {
+        return Err(uncertain.name.clone());
+    };
+    assert_eq!(iec_prefix(symbol), None);
     Ok(())
 }

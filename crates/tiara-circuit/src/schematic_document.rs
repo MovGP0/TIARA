@@ -48,7 +48,9 @@ pub mod reconciliation;
 mod symbol_edit;
 #[path = "schematic_text_appearance.rs"]
 mod text_appearance;
+mod xml_translation;
 pub use text_appearance::{TextAppearance, TextBorder, TextProperties};
+pub use xml_translation::{XmlTextChange, XmlTranslation};
 
 #[path = "schematic_clipboard.rs"]
 mod clipboard;

@@ -64,6 +64,15 @@ pub(super) fn project(record: &NativeRecord) -> Option<Decoded> {
     decode(record).ok().flatten()
 }
 
+/// The last short string in a 0x102 text record is its persisted identity.
+/// Earlier records and opaque bodies have no verified XML binding.
+pub fn translation_key(record: &NativeRecord) -> Option<(String, bool)> {
+    let note = project(record)?;
+    let id = TextBody(record.data.get(note.identity_at?..)?).short_string()?;
+    let formatted = TextBody(record.data.get(note.formatting_at..)?).u32()? != 0;
+    (!id.is_empty()).then_some((id, formatted))
+}
+
 fn decode_body(data: &[u8], version: u16, revision: u16) -> Option<Decoded> {
     let units = NATIVE_UNITS_PER_GRID_SQUARE;
     let [x, y] = [i32::from(read_i16(data, 0)?), i32::from(read_i16(data, 2)?)];

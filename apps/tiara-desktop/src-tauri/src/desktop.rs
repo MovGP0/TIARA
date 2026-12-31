@@ -3617,6 +3617,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     pcb_export::export_pcb,
     schematic_xml::export_schematic_xml,
     schematic_xml::import_schematic_xml,
+    schematic_xml::finish_xml_translation,
     kicad_import::import_kicad_schematic,
     schematic_image::import_schematic_image,
     picture_export::export_schematic_picture,

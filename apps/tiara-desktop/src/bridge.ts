@@ -1039,9 +1039,21 @@ export async function copyResultImage(frame: Uint8Array): Promise<void>
 {
   return requireNative("copy_result_image", frame);
 }
-export async function importSchematicXml(owner: string): Promise<Snapshot | null>
+export interface XmlTranslation
+{
+  token: string;
+  filename: string;
+  changes: { id: string; before: string; after: string }[];
+}
+
+export async function importSchematicXml(owner: string): Promise<Snapshot | { translation: XmlTranslation } | null>
 {
   return requireNative("import_schematic_xml", { owner });
+}
+
+export function finishXmlTranslation(token: string, apply: boolean): Promise<Snapshot | null>
+{
+  return requireNative("finish_xml_translation", { token, apply });
 }
 
 export async function importSchematicImage(owner: string, name: string, circuit: import("./image-import/types").Candidate): Promise<Snapshot>

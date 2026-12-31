@@ -127,6 +127,8 @@ pub struct Workspace {
     converters: converters::State,
     interactive: interactive::State,
     #[cfg(feature = "desktop")]
+    xml_translation: Option<Box<schematic_xml::PendingTranslation>>,
+    #[cfg(feature = "desktop")]
     pub(super) reconciliation: Option<Box<super::reconciliation::Session>>,
     #[cfg(feature = "desktop")]
     pub(super) measurement: Option<super::measurement_options::hardware::Session>,
@@ -181,6 +183,8 @@ impl Default for Workspace {
             ltspice: ltspice::State::default(),
             converters: converters::State::default(),
             interactive: interactive::State::default(),
+            #[cfg(feature = "desktop")]
+            xml_translation: None,
             #[cfg(feature = "desktop")]
             reconciliation: None,
             #[cfg(feature = "desktop")]

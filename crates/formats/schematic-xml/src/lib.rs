@@ -84,6 +84,7 @@ pub enum Item {
 pub struct Schematic {
     xml: String,
     projection_error: Option<String>,
+    translation: bool,
     language: Option<String>,
     items: Vec<Item>,
 }
@@ -208,7 +209,42 @@ fn text(node: Node<'_, '_>) -> io::Result<Text> {
     })
 }
 
+// An overlay has no electrical objects or positions. SVG is an independent
+// rendering of the source language, never a source of translated paragraphs.
+fn translation(root: Node<'_, '_>, circuit: Node<'_, '_>) -> bool {
+    let structural = |n: Node<'_, '_>| {
+        n.tag_name().namespace().is_none()
+            && !n
+                .children()
+                .any(|child| child.is_text() && child.text().is_some_and(|s| !s.trim().is_empty()))
+    };
+    structural(root)
+        && structural(circuit)
+        && root.children().filter(Node::is_element).count() == 1
+        && circuit.children().any(|n| n.is_element())
+        && circuit.children().filter(Node::is_element).all(|n| {
+            n.has_tag_name("text")
+                && n.tag_name().namespace().is_none()
+                && !n.has_attribute("position")
+                && n.attribute("id").is_some_and(|id| !id.trim().is_empty())
+                && n.attribute("type").is_none_or(|kind| kind == "1")
+                && n.children()
+                    .filter(Node::is_element)
+                    .all(|child| child.has_tag_name("svg"))
+                && n.children().filter(Node::is_element).count() <= 1
+                && n.children().any(|child| {
+                    child.is_text() && child.text().is_some_and(|s| !s.trim().is_empty())
+                })
+        })
+}
+
 impl Schematic {
+    /// True for a text-only language overlay requiring an existing native sheet.
+    #[must_use]
+    pub const fn is_translation(&self) -> bool {
+        self.translation
+    }
+
     #[must_use]
     pub fn language(&self) -> Option<&str> {
         self.language.as_deref()
@@ -333,6 +369,7 @@ impl Import<Schematic> for Xml {
         Ok(Schematic {
             xml: xml.to_owned(),
             projection_error: flat::unsupported(root),
+            translation: translation(root, circuit),
             language: attr(root, "language"),
             items,
         })

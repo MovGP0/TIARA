@@ -166,6 +166,7 @@ import type { TinaImportInfo } from "./tina-import/types";
 import { AnalysisOptionsEntry } from "./analysis-options/entry";
 import type { AnalysisOptionsAction, AnalysisOptionsInfo } from "./analysis-options/types";
 import { GlobalParametersDialog } from "./global-parameters/GlobalParametersDialog";
+import { XmlTranslationDialog } from "./schematic-xml/XmlTranslationDialog";
 import { TextDialog } from "./insert-text/TextDialog";
 import type { TextInsertionAction, TextInsertionInfo } from "./insert-text/types";
 import { annotationTextLines, editableAnnotationText } from "./annotationText";
@@ -291,6 +292,7 @@ export function Workbench()
   const [noiseAnalysis, setNoiseAnalysis] = useState<NoiseDialogInfo | null>(null);
   const [interactiveOptions, setInteractiveOptions] = useState<InteractiveOptionsInfo | null>(null);
   const [globalParameters, setGlobalParameters] = useState<GlobalParameterInfo | null>(null);
+  const [translation, setTranslation] = useState<(bridge.XmlTranslation & { owner: string }) | null>(null);
   const [designSession, setDesignSession] = useState<DesignSession | null>(null);
   const [spiceCommands, setSpiceCommands] = useState<SpiceCommandInfo | null>(null);
   const [python, setPython] = useState<(PythonSession & { owner: string; noteId?: number }) | null>(null);
@@ -865,6 +867,16 @@ export function Workbench()
       setError("");
       const imported = await (format === "xml" ? bridge.importSchematicXml : bridge.importKicadSchematic)(owner);
       if (!imported) { return; }
+      if ("translation" in imported)
+      {
+        if (placementOwner.current !== owner)
+        {
+          await bridge.finishXmlTranslation(imported.translation.token, false);
+          return;
+        }
+        setTranslation({ ...imported.translation, owner });
+        return;
+      }
       const snapshot = await fileAction(async () => imported);
       if (format === "xml") { setDocument(snapshot); return; }
       // Keep the hierarchy summary in the banner and longer mapping warnings
@@ -878,6 +890,31 @@ export function Workbench()
       }
     });
   }
+  useEffect(() =>
+  {
+    if (!translation || busy || document.interactiveOwner === translation.owner) { return; }
+    setTranslation(null);
+    void bridge.finishXmlTranslation(translation.token, false).catch(reason => setError(String(reason)));
+  }, [translation, busy, document.interactiveOwner]);
+
+  async function finishTranslation(apply: boolean)
+  {
+    if (!translation || running.current) { return; }
+    const { owner, token } = translation;
+    try
+    {
+      const snapshot = await rulesOperation(() => bridge.finishXmlTranslation(token, apply && owner === placementOwner.current));
+      if (!apply || owner !== placementOwner.current) { return; }
+      if (!snapshot || snapshot.interactiveOwner !== owner)
+      {
+        throw new Error("The active schematic changed. Import the translation again.");
+      }
+      setDocument(current => current.interactiveOwner === owner ? snapshot : current);
+    }
+    catch (reason) { setError(String(reason)); }
+    finally { setTranslation(null); }
+  }
+
   async function exportTinaCircuit()
   {
     setTinaExport({ error: "" });
@@ -3428,7 +3465,7 @@ export function Workbench()
         onClose={() => { setSerial(null); schematic.current?.focus(); }} />}
       {componentExplorer && <ComponentExplorerWindow initial={componentExplorer} activation={explorerActivation}
         revision={JSON.stringify([document.documents, document.documentId, document.macroDepth, document.parts, document.wires, document.virtualLabels, document.notes, document.shapes])}
-        blocked={busy || !!fpgaProject || !!measurementOwner || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!reconciliation || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!designSession || !!spiceCommands || !!python || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!componentBar || !!tinaImport || !!converters || aboutVisible}
+        blocked={busy || !!fpgaProject || !!measurementOwner || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!reconciliation || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!translation || !!designSession || !!spiceCommands || !!python || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!componentBar || !!tinaImport || !!converters || aboutVisible}
         onAction={explorerAction} onFocusSheet={() => schematic.current?.focus()}
         onClose={() => { setComponentExplorer(null); schematic.current?.focus(); }} />}
       <nav className="right-rail" aria-label="Inspector windows"><button title="Properties" aria-label="Properties" aria-pressed={properties && !exam} onClick={toggleProperties}><Icon name="properties" /></button></nav>
@@ -3693,6 +3730,8 @@ export function Workbench()
       onFolder={bridge.selectAnalysisFolder}
       onHelp={bridge.helpAnalysisOptions} onClose={() => closeAnalysisOptions(analysisOptions.session)} />}
     {globalParameters && <GlobalParametersDialog key={globalParameters.session} initial={globalParameters} at={cursor} onAction={globalParameterAction} onClose={() => { setGlobalParameters(null); schematic.current?.focus(); }} />}
+    {translation && translation.owner === document.interactiveOwner && <XmlTranslationDialog preview={translation}
+      target={document.name} busy={busy} onFinish={finishTranslation} />}
     {spiceCommands && <SpiceCommandEditor key={spiceCommands.session} initial={spiceCommands}
       onAction={spiceCommandAction} onClose={() => { setSpiceCommands(null); schematic.current?.focus(); }} />}
     {textInsertion && <TextDialog key={textInsertion.session} initial={textInsertion} onAction={textInsertionAction}

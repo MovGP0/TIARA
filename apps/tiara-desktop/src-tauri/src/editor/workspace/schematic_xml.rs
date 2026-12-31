@@ -1,5 +1,15 @@
 use super::{OpenDocument, Snapshot, Workspace};
-use tiara_circuit::schematic_document::{Document, Sheet};
+use std::sync::atomic::{AtomicU64, Ordering};
+use tiara_circuit::schematic_document::{Document, Sheet, XmlTranslation};
+
+static NEXT_TRANSLATION: AtomicU64 = AtomicU64::new(1);
+
+#[derive(Debug)]
+pub(super) struct PendingTranslation {
+    owner: String,
+    token: String,
+    edit: XmlTranslation,
+}
 
 impl Workspace {
     pub(crate) fn check_import_owner(&self, owner: &str) -> Result<(), String> {
@@ -7,6 +17,59 @@ impl Workspace {
             return Err("The active schematic changed. Start import again.".into());
         }
         Ok(())
+    }
+
+    pub(crate) fn xml_source(&self, owner: &str) -> Result<Document, String> {
+        self.check_import_owner(owner)?;
+        Ok(self.active().sheet.document().clone())
+    }
+
+    pub(crate) fn stage_translation(
+        &mut self,
+        owner: String,
+        edit: XmlTranslation,
+    ) -> Result<String, String> {
+        self.check_import_owner(&owner)?;
+        let editor = self.active();
+        if !editor.native_file || !edit.is_current(editor.sheet.document()) {
+            return Err("The native schematic changed. Import the translation again.".into());
+        }
+        if edit.changes().len() == 0 {
+            return Err("All matching notes already contain this translation.".into());
+        }
+        let token = format!(
+            "translation-{}",
+            NEXT_TRANSLATION.fetch_add(1, Ordering::Relaxed)
+        );
+        self.xml_translation = Some(Box::new(PendingTranslation {
+            owner,
+            token: token.clone(),
+            edit,
+        }));
+        Ok(token)
+    }
+
+    pub(crate) fn finish_translation(
+        &mut self,
+        token: &str,
+        apply: bool,
+    ) -> Result<Option<Snapshot>, String> {
+        let pending = self
+            .xml_translation
+            .take_if(|entry| entry.token == token)
+            .ok_or("This translation preview has expired. Import it again.")?;
+        if !apply {
+            return Ok(None);
+        }
+        self.check_import_owner(&pending.owner)?;
+        let editor = self.active_mut();
+        if !editor.native_file {
+            return Err("The source circuit is no longer a native schematic.".into());
+        }
+        pending.edit.apply(&mut editor.sheet)?;
+        editor.refresh_automatic_rules();
+        self.stop_interactive();
+        Ok(Some(self.snapshot()))
     }
 
     pub(crate) fn adopt_import(

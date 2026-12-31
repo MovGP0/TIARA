@@ -2600,3 +2600,6 @@ pub fn with_extension(path: &Path) -> PathBuf {
 #[cfg(test)]
 #[path = "schematic_file_tests.rs"]
 mod schematic_file_tests;
+#[cfg(test)]
+#[path = "schematic_file_xml_translation_tests.rs"]
+mod xml_translation_tests;

@@ -541,6 +541,11 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
                     name,
                     "Inductor 1Dot"
                         | "Inductor With Magnetic core 1Dot"
+                        | "Inductor With Magnetic core"
+                        | "Inductor With Magnetic core SRU"
+                        | "Inductor With Magnetic core WE-TPC"
+                        | "Inductor With Magnetic core 11x0"
+                        | "Inductor With Magnetic core AGP2923"
                         | "Inductor Common Mode 1Dot-3 2Dot-4"
                         | "Inductor Common Mode 1Dot-4 3Dot-2"
                 ) =>
@@ -573,6 +578,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 180);
+    assert_eq!(count, 185);
     Ok(())
 }

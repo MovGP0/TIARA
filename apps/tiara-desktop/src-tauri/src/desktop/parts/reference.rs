@@ -66,12 +66,8 @@ pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
         "L" | "L?"
             if name.starts_with("IND_")
                 || name.starts_with("Inductor Common Mode ")
-                || matches!(
-                    name,
-                    "Inductor 1Dot"
-                        | "Inductor Noise Suppression"
-                        | "Inductor With Magnetic core 1Dot"
-                )
+                || name.starts_with("Inductor With Magnetic core")
+                || matches!(name, "Inductor 1Dot" | "Inductor Noise Suppression")
                 || matches!(
                     name,
                     "Ferrite Bead" | "Ferrite Bead Type2" | "Ferrite Bead [alt]"

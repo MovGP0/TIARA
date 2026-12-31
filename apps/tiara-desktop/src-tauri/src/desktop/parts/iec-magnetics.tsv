@@ -29,7 +29,12 @@ CBA	IND_PULSE_PF0553NL
 CBA	Inductor 1Dot
 CBA	Inductor Common Mode 1Dot-3 2Dot-4
 CBA	Inductor Common Mode 1Dot-4 3Dot-2
+CBA	Inductor With Magnetic core
+CBA	Inductor With Magnetic core 11x0
 CBA	Inductor With Magnetic core 1Dot
+CBA	Inductor With Magnetic core AGP2923
+CBA	Inductor With Magnetic core SRU
+CBA	Inductor With Magnetic core WE-TPC
 R	Inductor Common Mode 1-4 2-3
 R	Inductor Common Mode 1Dot-10 5Dot-6
 R	Inductor Common Mode 1Dot-2 4Dot-3

@@ -49,6 +49,7 @@ mod cern_selectors;
 mod cern_sensing_and_flyback;
 mod cern_single_inductors;
 mod cern_timing;
+mod cern_transformer_layouts;
 mod cern_triad;
 mod cern_windings;
 mod common_pad;

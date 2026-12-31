@@ -310,4 +310,10 @@ On 2026-12-31 TIARA added IEC 60617 alternatives for two dotted
 inductor layouts and a switching noise suppressor. Both styles use the
 same two passive pins. The mark identifies terminal 1. Check winding
 direction against the drawing of the selected order.
+On 2026-12-31 TIARA added IEC 60617 views to eleven generic transformer
+layouts plus a VCM36 variant with a reserved mounting group. VCM50 tabs
+are external schematic terminals. Existing board pin numbers and anchors
+are retained. Unused sites use the native no-connect type, including
+the additional AVB pin 3. Check assigned orders against winding counts,
+especially the VC 5,0/2/9 dual output and VCM36 mounting pads.
 See ../README.md for the source revision and attribution.

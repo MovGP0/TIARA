@@ -297,3 +297,28 @@ fn push_pull_rf_sources_wire_through_the_flange_only() -> Result<(), String> {
     }
     Ok(())
 }
+
+#[test]
+fn vcm_terminals_distinguish_mounting_lands_from_external_tabs() -> Result<(), String> {
+    let items = library("Inductors & Transformers")?;
+    let tabs = find(&items, "Transformer 1xPrim 1xSec NO PIN")?;
+    let check = compare(tabs, &[])?;
+    assert_eq!(check.external_pins, ["P1", "P2", "S1", "S2"]);
+    assert!(check.missing.is_empty() && check.mapping.is_none());
+    assert!(compare(tabs, &["P1"])?.external_pin_error.is_some());
+    let mounted = find(&items, "Transformer 1xPrim 1xSec VCM36")?;
+    let lands = ["1", "2", "3", "4", "MECH", "MECH", "MECH", "MECH"];
+    let groups = compare(mounted, &lands)?
+        .mapping
+        .ok_or("missing mounting lands")?;
+    assert_eq!(groups.len(), 5);
+    let mech = groups
+        .iter()
+        .find(|g| g.reserved)
+        .ok_or("missing reserved group")?;
+    assert_eq!(mech.number, "MECH");
+    assert_eq!(mech.indices, [4, 5, 6, 7]);
+    let plain = find(&items, "Transformer 1xPrim 1xSec Type1")?;
+    assert!(compare(plain, &lands)?.mapping.is_none());
+    Ok(())
+}

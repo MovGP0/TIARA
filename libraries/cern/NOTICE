@@ -336,4 +336,9 @@ On 2026-12-31 TIARA added IEC views of five CERN HF current
 transformers and two EDA-03141 cable layouts. The two-pad alternate
 cable board has external secondary contacts S1 and S2 in TIARA only.
 The winding details and assembly revisions await CERN drawings.
+On 2026-12-31 TIARA added IEC alternatives to fourteen CERN RM
+assemblies. Explicit unused contacts have native no-connect types
+and mounting clips no longer require a power source. Two split-unit
+layouts infer winding functions from matching single-unit records.
+Confirm assembly details against production drawings.
 See ../README.md for the source revision and attribution.

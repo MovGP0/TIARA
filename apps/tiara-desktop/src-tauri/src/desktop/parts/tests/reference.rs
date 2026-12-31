@@ -618,7 +618,15 @@ fn relay_references_follow_the_selected_style_on_every_unit() -> Result<(), Stri
         let expected = match name {
             "REL_MALUSKA_FRS1" | "REL_KEMET_EC2_NU" | "REL_TELEDYNE_172D"
             | "REL_TELEDYNE_712TN" | "REL_TELEDYNE_732" => "KFA",
-            "REL_HONGFA_HF115F-2Z4"
+            "REL_ABB_B7-30-10-P-80"
+            | "REL_ABB_BC6-30-10-P"
+            | "REL_FCL_FTR-F1C"
+            | "REL_IMO_SRM-1C"
+            | "REL_NTE_R24-5D10-24"
+            | "REL_NTE_R25-11D10-24"
+            | "REL_PHOENIX_REL-MR"
+            | "REL_RELPOL_RM84-xx12"
+            | "REL_HONGFA_HF115F-2Z4"
             | "REL_HONGFA_HF118F-1H5"
             | "REL_ZETTLER_AZ2150-1A"
             | "REL_ZETTLER_AZ733W-2AE" => "QAA",

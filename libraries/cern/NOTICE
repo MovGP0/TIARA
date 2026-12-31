@@ -321,4 +321,7 @@ inductor. Separate Bourns SRU and 1130/1140, Würth WE-TPC 8020 and
 Coilcraft AGP2923 layouts reserve the mounting pads as no-connect.
 Only WE-TPC 8020 marks the winding start in these four variants.
 Check core material and pad numbers before selecting a layout.
+On 2026-12-31 TIARA added an IEC 60617 alternative to the general
+inductor. It has no winding mark and no magnetic core line. Standard
+keeps the original coil. Both views use the same passive terminals.
 See ../README.md for the source revision and attribution.

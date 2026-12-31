@@ -9,6 +9,7 @@ fn single_windings_keep_the_marked_end_and_core() -> Result<(), String> {
     let saved = fixture.0.join("single.tsm");
     let items = library("Inductors & Transformers")?;
     for name in [
+        "Inductor",
         "Inductor 1Dot",
         "Inductor Noise Suppression",
         "Inductor With Magnetic core 1Dot",
@@ -91,7 +92,10 @@ fn single_windings_keep_the_marked_end_and_core() -> Result<(), String> {
                 _ => return Err(name.into()),
             }
         }
-        assert_eq!(cores, usize::from(name != "Inductor 1Dot"));
+        assert_eq!(
+            cores,
+            usize::from(!matches!(name, "Inductor" | "Inductor 1Dot"))
+        );
         assert_eq!(arcs.len(), 4);
         for j in 0..4 {
             let x = length + j * 952_500;

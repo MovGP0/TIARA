@@ -88,7 +88,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
         (
             include_str!("../iec-magnetics.tsv"),
             &[
-                "BCA", "CBA", "R", "RAB", "RBB", "RFB", "TAA", "UAA", "UA", "UQB", "W",
+                "BCA", "CBA", "KFB", "R", "RAB", "RBB", "RFB", "TAA", "UAA", "UA", "UQB", "W",
             ][..],
         ),
         (
@@ -517,6 +517,8 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
             "Core_Yoke_ETD54" => ("YOKE", "UQB"),
             "Core_Adjusting_Screw_RM6" => ("AS", "UA"),
             _ if name.starts_with("Coil_Former_") => ("COILF FORMER", "UAA"),
+            "DL_DATA-DELAY-DEVICES_1513" => ("DL", "KFB"),
+            "XFMR_TRACO_TCK-138" => ("TR", "RBB"),
             "XFMR_MURATA_DXW21BN7511SL07" => ("FL", "TAA"),
             "Inductor Common Mode 1Dot-12 6Dot-7"
             | "Inductor Common Mode 1Dot-2 3Dot-4"
@@ -579,6 +581,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 186);
+    assert_eq!(count, 190);
     Ok(())
 }

@@ -381,4 +381,8 @@ connections. The shell terminal stays separate from the RF returns.
 On 2026-12-31 TIARA added IEC alternatives to fifteen TE power relays.
 PE014F05 and RT314F show the reset position. The RT21 AC mark identifies
 the RT214730 order. MT32 is a drawing for use with its wired socket.
+On 2026-12-31 TIARA added IEC alternatives for Enerdis, Selectron,
+KUEP, FCB and JWD relays. Existing KUEP alternate users must check coil
+wires on A1 and A2 and load wiring on 4 and 6. Selectron uses a separate
+socket. Its third unit identifies unused positions 5, 6 and 7.
 See ../README.md for the source revision and attribution.

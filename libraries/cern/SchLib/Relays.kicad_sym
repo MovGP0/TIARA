@@ -13331,6 +13331,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_ENERDIS_F-OK B"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -13374,7 +13375,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10A, Plug-in Relays with 4 Double-Break Changeover Contacts, ENERDIS F-OK Serie"
+		(property "Description" "Enerdis F-OK B 400 plug-in relay, four double-break changeovers, 48 V DC coil with suppression diode"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "D1,D2;D3,D4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -13384,12 +13394,110 @@
 			)
 		)
 		(symbol "REL_ENERDIS_F-OK B_1_0"
+			(pin passive line
+				(at 0 1.27 0)
+				(length 2.54)
+				(name "COIL+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "D1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -1.27 0)
+				(length 2.54)
+				(name "COIL+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "D2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 1.27 180)
+				(length 2.54)
+				(name "COIL-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "D3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -1.27 180)
+				(length 2.54)
+				(name "COIL-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "D4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_F-OK B_1_1"
 			(polyline
 				(pts
-					(xy 2.54 1.27) (xy 2.54 -1.27)
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.27) (xy 6.35 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.27) (xy 2.54 -3.81)
+				)
+				(stroke
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -13401,7 +13509,7 @@
 					(xy 2.54 0) (xy 3.81 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -13410,69 +13518,40 @@
 			)
 			(circle
 				(center 2.54 0)
-				(radius 0.254)
+				(radius 0.18)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type outline)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.048 -0.762) (xy 3.048 -3.81) (xy 7.112 -3.81)
-				)
+			(circle
+				(center 2.54 -1.27)
+				(radius 0.18)
 				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 0) (xy 3.048 -0.762)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.572 -3.048) (xy 4.572 -4.572)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.334 -4.572) (xy 4.572 -3.81) (xy 5.334 -3.048) (xy 5.334 -4.572)
-				)
-				(stroke
-					(width -0.0001)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type outline)
 				)
 			)
+			(text "+"
+				(at 3.23 1.58 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
+					(xy 7.62 1.27) (xy 7.62 -3.81)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -13481,58 +13560,10 @@
 			)
 			(polyline
 				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
+					(xy 7.62 0) (xy 6.35 0)
 				)
 				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 0) (xy 7.112 -0.762)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 0) (xy 7.62 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.112 -3.81) (xy 7.112 -0.762)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 1.27) (xy 7.62 -1.27)
-				)
-				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -13541,137 +13572,40 @@
 			)
 			(circle
 				(center 7.62 0)
-				(radius 0.254)
+				(radius 0.18)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type outline)
 				)
 			)
-			(rectangle
-				(start 8.89 3.81)
-				(end 1.27 -5.08)
+			(circle
+				(center 7.62 -1.27)
+				(radius 0.18)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
-					(color 128 0 0 1)
 				)
 				(fill
-					(type background)
+					(type outline)
 				)
 			)
-			(text "+"
-				(at 2.032 1.016 0)
+			(text "-"
+				(at 6.93 1.58 0)
 				(effects
 					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(pin passive line
-				(at 0 1.27 0)
-				(length 2.54)
-				(name "D1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "D1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+						(size 0.85 0.85)
 					)
 				)
 			)
-			(pin passive line
-				(at 0 -1.27 0)
-				(length 2.54)
-				(name "D2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 2.54 -3.81) (xy 4.445 -3.81)
 				)
-				(number "D2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 10.16 1.27 180)
-				(length 2.54)
-				(name "D3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "D3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 10.16 -1.27 180)
-				(length 2.54)
-				(name "D4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "D4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(symbol "REL_ENERDIS_F-OK B_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
 				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -13680,20 +13614,216 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 7.62 -3.81) (xy 5.715 -3.81)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(polyline
+				(pts
+					(xy 4.445 -3.05) (xy 4.445 -4.57)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.715 -3.05) (xy 4.445 -3.81) (xy 5.715 -4.57) (xy 5.715 -3.05)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_F-OK B_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.27) (xy 2.54 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.81 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 0)
+				(radius 0.18)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.27)
+				(radius 0.18)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "+"
+				(at 3.23 1.58 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 1.27) (xy 7.62 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 0) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 7.62 0)
+				(radius 0.18)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 7.62 -1.27)
+				(radius 0.18)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "-"
+				(at 6.93 1.58 0)
+				(effects
+					(font
+						(size 0.85 0.85)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -3.81) (xy 4.445 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -3.81) (xy 5.715 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.445 -3.05) (xy 4.445 -4.57)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.715 -3.05) (xy 4.445 -3.81) (xy 5.715 -4.57) (xy 5.715 -3.05)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_F-OK B_2_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "B1"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13708,10 +13838,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "A1"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13726,10 +13856,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "C1"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13745,12 +13875,13 @@
 				)
 			)
 		)
-		(symbol "REL_ENERDIS_F-OK B_3_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
+		(symbol "REL_ENERDIS_F-OK B_2_1"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.38 0)
+				)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -13758,21 +13889,22 @@
 				)
 			)
 			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
+				(center 5.38 0)
+				(radius 0.16)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 2.54) (xy 6.35 2.54) (xy 6.35 2.33)
+				)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -13781,20 +13913,187 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 10.795 2.54) (xy 8.89 2.54) (xy 8.89 2.33)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(circle
+				(center 6.35 2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 8.89 2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 -2.54) (xy 6.35 -2.54) (xy 6.35 -2.33)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 8.89 -2.54) (xy 8.89 -2.33)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 -2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 8.89 -2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.93 1.67) (xy 9.31 1.67)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_F-OK B_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.38 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.38 0)
+				(radius 0.16)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 2.54) (xy 6.35 2.54) (xy 6.35 1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 8.89 2.54) (xy 8.89 1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 -2.54) (xy 6.35 -2.54) (xy 6.35 -1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 8.89 -2.54) (xy 8.89 -1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.93 1.65) (xy 9.31 1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_F-OK B_3_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "B2"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13809,10 +14108,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "A2"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13827,10 +14126,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "C2"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13846,12 +14145,13 @@
 				)
 			)
 		)
-		(symbol "REL_ENERDIS_F-OK B_4_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
+		(symbol "REL_ENERDIS_F-OK B_3_1"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.38 0)
+				)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -13859,21 +14159,22 @@
 				)
 			)
 			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
+				(center 5.38 0)
+				(radius 0.16)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 2.54) (xy 6.35 2.54) (xy 6.35 2.33)
+				)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -13882,20 +14183,187 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 10.795 2.54) (xy 8.89 2.54) (xy 8.89 2.33)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(circle
+				(center 6.35 2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 8.89 2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 -2.54) (xy 6.35 -2.54) (xy 6.35 -2.33)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 8.89 -2.54) (xy 8.89 -2.33)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 -2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 8.89 -2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.93 1.67) (xy 9.31 1.67)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_F-OK B_3_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.38 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.38 0)
+				(radius 0.16)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 2.54) (xy 6.35 2.54) (xy 6.35 1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 8.89 2.54) (xy 8.89 1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 -2.54) (xy 6.35 -2.54) (xy 6.35 -1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 8.89 -2.54) (xy 8.89 -1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.93 1.65) (xy 9.31 1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_F-OK B_4_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "B3"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13910,10 +14378,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "A3"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13928,10 +14396,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "C3"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13947,12 +14415,13 @@
 				)
 			)
 		)
-		(symbol "REL_ENERDIS_F-OK B_5_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
+		(symbol "REL_ENERDIS_F-OK B_4_1"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.38 0)
+				)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -13960,21 +14429,22 @@
 				)
 			)
 			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
+				(center 5.38 0)
+				(radius 0.16)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 2.54) (xy 6.35 2.54) (xy 6.35 2.33)
+				)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -13983,20 +14453,187 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 10.795 2.54) (xy 8.89 2.54) (xy 8.89 2.33)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(circle
+				(center 6.35 2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 8.89 2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 -2.54) (xy 6.35 -2.54) (xy 6.35 -2.33)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 8.89 -2.54) (xy 8.89 -2.33)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 -2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 8.89 -2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.93 1.67) (xy 9.31 1.67)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_F-OK B_4_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.38 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.38 0)
+				(radius 0.16)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 2.54) (xy 6.35 2.54) (xy 6.35 1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 8.89 2.54) (xy 8.89 1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 -2.54) (xy 6.35 -2.54) (xy 6.35 -1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 8.89 -2.54) (xy 8.89 -1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.93 1.65) (xy 9.31 1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_F-OK B_5_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "B4"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14011,10 +14648,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "A4"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14029,10 +14666,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "C4"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14048,9 +14685,224 @@
 				)
 			)
 		)
+		(symbol "REL_ENERDIS_F-OK B_5_1"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.38 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.38 0)
+				(radius 0.16)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 2.54) (xy 6.35 2.54) (xy 6.35 2.33)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 8.89 2.54) (xy 8.89 2.33)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 8.89 2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 -2.54) (xy 6.35 -2.54) (xy 6.35 -2.33)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 8.89 -2.54) (xy 8.89 -2.33)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 6.35 -2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 8.89 -2)
+				(radius 0.33)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.93 1.67) (xy 9.31 1.67)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_F-OK B_5_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.38 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.38 0)
+				(radius 0.16)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 2.54) (xy 6.35 2.54) (xy 6.35 1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 8.89 2.54) (xy 8.89 1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.38 0) (xy 5.38 -2.54) (xy 6.35 -2.54) (xy 6.35 -1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 8.89 -2.54) (xy 8.89 -1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.93 1.65) (xy 9.31 1.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_ENERDIS_OKTMS4R"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -14094,7 +14946,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10A, 4 Changeover Contacts, Programmable Off Time-Delay Relay, ENERDIS OK tms Serie"
+		(property "Description" "Enerdis OK TMS4R adjustable off-delay relay with LED, four changeovers, 48 V DC supply and separate control"
 			(at 0 0 0)
 			(effects
 				(font
@@ -14104,126 +14956,10 @@
 			)
 		)
 		(symbol "REL_ENERDIS_OKTMS4R_1_0"
-			(polyline
-				(pts
-					(xy 3.81 2.54) (xy 3.81 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 1.27) (xy 2.54 1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 -1.27) (xy 2.54 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 -3.81) (xy 6.35 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 0) (xy 8.89 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 6.35 -2.54)
-				(end 3.81 -3.81)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -3.81) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 8.89 3.81)
-				(end 1.27 -5.08)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(text "+"
-				(at 2.032 1.016 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(pin passive line
+			(pin input line
 				(at 0 1.27 0)
 				(length 2.54)
-				(name "1B"
+				(name "CTRL+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14238,10 +14974,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at 0 -1.27 0)
 				(length 2.54)
-				(name "2B"
+				(name "V+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14256,10 +14992,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at 10.16 0 180)
 				(length 1.27)
-				(name "1A"
+				(name "V-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14274,105 +15010,218 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at 10.16 -5.08 180)
+				(length 2.54)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_OKTMS4R_1_1"
+			(polyline
+				(pts
+					(xy 3.05 2.54) (xy 7.11 2.54) (xy 7.11 -2.54) (xy 3.05 -2.54) (xy 3.05 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.05 -2.54) (xy 7.11 -2.54) (xy 7.11 -3.56) (xy 3.05 -3.56) (xy 3.05 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.27) (xy 3.05 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.27) (xy 3.05 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.11 0) (xy 8.89 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "S+"
+				(at 5.08 1.27 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "U+"
+				(at 5.08 -1.27 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "-"
+				(at 7.98 -1.05 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "NC"
+				(at 6.5 -5.08 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_OKTMS4R_1_2"
+			(polyline
+				(pts
+					(xy 3.05 2.54) (xy 7.11 2.54) (xy 7.11 -2.54) (xy 3.05 -2.54) (xy 3.05 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.05 -2.54) (xy 7.11 -2.54) (xy 7.11 -3.56) (xy 3.05 -3.56) (xy 3.05 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.27) (xy 3.05 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.27) (xy 3.05 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.11 0) (xy 8.89 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "S+"
+				(at 5.08 1.27 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "U+"
+				(at 5.08 -1.27 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "-"
+				(at 7.98 -1.05 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "NC"
+				(at 6.5 -5.08 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
 		)
 		(symbol "REL_ENERDIS_OKTMS4R_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.874 -1.016) (xy 7.874 1.651)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 8.128 1.676) (xy 7.8276 1.676) (xy 7.5427 1.5431) (xy 7.3496 1.313)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.382 -1.143) (xy 8.382 1.651)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 8.9063 1.313) (xy 8.7132 1.5431) (xy 8.4283 1.676) (xy 8.128 1.676)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.668 -2.032) (xy 5.588 -0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "3B"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14387,10 +15236,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "4B"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14405,10 +15254,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "5B"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14424,60 +15273,24 @@
 				)
 			)
 		)
-		(symbol "REL_ENERDIS_OKTMS4R_3_0"
+		(symbol "REL_ENERDIS_OKTMS4R_2_1"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 4.6 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(circle
 				(center 5.08 0)
-				(radius 0.635)
+				(radius 0.48)
 				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.874 -1.016) (xy 7.874 1.651)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 8.128 1.676) (xy 7.8276 1.676) (xy 7.5427 1.5431) (xy 7.3496 1.313)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.382 -1.143) (xy 8.382 1.651)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 8.9063 1.313) (xy 8.7132 1.5431) (xy 8.4283 1.676) (xy 8.128 1.676)
-				)
-				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -14486,20 +15299,9 @@
 			)
 			(circle
 				(center 10.16 2.54)
-				(radius 0.635)
+				(radius 0.48)
 				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -14508,20 +15310,167 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 -2.032) (xy 5.588 -0.254)
+					(xy 10.64 2.54) (xy 10.795 2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.48)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -2.54) (xy 10.795 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.50933 -0.21466) (xy 9.73067 -2.32534)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.4 -1.16) (xy 7.4 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.84 -1.38) (xy 7.84 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.62 -3.78)
+				(mid 7.62 -2.78)
+				(end 8.62 -3.78)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_OKTMS4R_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 -1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54) (xy 9.525 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.4 -0.867717) (xy 7.4 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.84 -1.03228) (xy 7.84 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.62 -3.78)
+				(mid 7.62 -2.78)
+				(end 8.62 -3.78)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_OKTMS4R_3_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "6B"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14536,10 +15485,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "7B"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14554,10 +15503,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "8B"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14573,60 +15522,24 @@
 				)
 			)
 		)
-		(symbol "REL_ENERDIS_OKTMS4R_4_0"
+		(symbol "REL_ENERDIS_OKTMS4R_3_1"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 4.6 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(circle
 				(center 5.08 0)
-				(radius 0.635)
+				(radius 0.48)
 				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.874 -1.016) (xy 7.874 1.651)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 8.128 1.676) (xy 7.8276 1.676) (xy 7.5427 1.5431) (xy 7.3496 1.313)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.382 -1.143) (xy 8.382 1.651)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 8.9063 1.313) (xy 8.7132 1.5431) (xy 8.4283 1.676) (xy 8.128 1.676)
-				)
-				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -14635,20 +15548,9 @@
 			)
 			(circle
 				(center 10.16 2.54)
-				(radius 0.635)
+				(radius 0.48)
 				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -14657,20 +15559,167 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 -2.032) (xy 5.588 -0.254)
+					(xy 10.64 2.54) (xy 10.795 2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.48)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -2.54) (xy 10.795 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.50933 -0.21466) (xy 9.73067 -2.32534)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.4 -1.16) (xy 7.4 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.84 -1.38) (xy 7.84 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.62 -3.78)
+				(mid 7.62 -2.78)
+				(end 8.62 -3.78)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_OKTMS4R_3_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 -1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54) (xy 9.525 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.4 -0.867717) (xy 7.4 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.84 -1.03228) (xy 7.84 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.62 -3.78)
+				(mid 7.62 -2.78)
+				(end 8.62 -3.78)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_OKTMS4R_4_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "3A"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14685,10 +15734,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "4A"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14703,10 +15752,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "5A"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14722,60 +15771,24 @@
 				)
 			)
 		)
-		(symbol "REL_ENERDIS_OKTMS4R_5_0"
+		(symbol "REL_ENERDIS_OKTMS4R_4_1"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 4.6 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(circle
 				(center 5.08 0)
-				(radius 0.635)
+				(radius 0.48)
 				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.874 -1.016) (xy 7.874 1.651)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 8.128 1.676) (xy 7.8276 1.676) (xy 7.5427 1.5431) (xy 7.3496 1.313)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.382 -1.143) (xy 8.382 1.651)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 8.9063 1.313) (xy 8.7132 1.5431) (xy 8.4283 1.676) (xy 8.128 1.676)
-				)
-				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -14784,20 +15797,9 @@
 			)
 			(circle
 				(center 10.16 2.54)
-				(radius 0.635)
+				(radius 0.48)
 				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -14806,20 +15808,167 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 -2.032) (xy 5.588 -0.254)
+					(xy 10.64 2.54) (xy 10.795 2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.48)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -2.54) (xy 10.795 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.50933 -0.21466) (xy 9.73067 -2.32534)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.4 -1.16) (xy 7.4 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.84 -1.38) (xy 7.84 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.62 -3.78)
+				(mid 7.62 -2.78)
+				(end 8.62 -3.78)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_OKTMS4R_4_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 -1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54) (xy 9.525 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.4 -0.867717) (xy 7.4 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.84 -1.03228) (xy 7.84 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.62 -3.78)
+				(mid 7.62 -2.78)
+				(end 8.62 -3.78)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_OKTMS4R_5_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
-				(name "6A"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14834,10 +15983,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
-				(name "7A"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14852,10 +16001,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "8A"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14868,6 +16017,199 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_OKTMS4R_5_1"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 4.6 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.08 0)
+				(radius 0.48)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 2.54)
+				(radius 0.48)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 2.54) (xy 10.795 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.48)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -2.54) (xy 10.795 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.50933 -0.21466) (xy 9.73067 -2.32534)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.4 -1.16) (xy 7.4 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.84 -1.38) (xy 7.84 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.62 -3.78)
+				(mid 7.62 -2.78)
+				(end 8.62 -3.78)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ENERDIS_OKTMS4R_5_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 -1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54) (xy 9.525 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.4 -0.867717) (xy 7.4 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.84 -1.03228) (xy 7.84 -2.806)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 6.62 -3.78)
+				(mid 7.62 -2.78)
+				(end 8.62 -3.78)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -83982,11 +85324,12 @@
 		(pin_numbers
 			(hide yes)
 		)
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RL"
@@ -84025,7 +85368,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "DPDT 1-Phase Direct-Current Voltage Monitoring Relay"
+		(property "Description" "Selectron EMR SU21L 48 V DC undervoltage or window monitor, two changeovers, wire the socket separately"
 			(at 0 0 0)
 			(effects
 				(font
@@ -84034,13 +85377,13 @@
 				(hide yes)
 			)
 		)
-		(symbol "REL_SELECTRON_EMRSU21L_1_0"
+		(symbol "REL_SELECTRON_EMRSU21L_1_1"
 			(polyline
 				(pts
-					(xy 0 0) (xy 3.81 0)
+					(xy 2.54 2.54) (xy 7.62 2.54) (xy 7.62 -2.54) (xy 2.54 -2.54) (xy 2.54 2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -84049,10 +85392,10 @@
 			)
 			(polyline
 				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
+					(xy 0 0) (xy 2.54 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -84061,22 +85404,10 @@
 			)
 			(polyline
 				(pts
-					(xy 6.35 0) (xy 10.16 0)
+					(xy 7.62 0) (xy 10.16 0)
 				)
 				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -2.54) (xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54)
-				)
-				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -84087,35 +85418,144 @@
 				(at 1.27 1.27 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.15 1.15)
 					)
-				)
-			)
-			(text "+"
-				(at 2.286 0.254 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
 				)
 			)
 			(text "10"
 				(at 8.89 1.27 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "+"
+				(at 1.27 -1.27 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "-"
+				(at 8.89 -1.27 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "U<"
+				(at 5.08 1.18 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "U<>"
+				(at 5.08 -1.18 0)
+				(effects
+					(font
+						(size 1.03 1.03)
 					)
 				)
 			)
 		)
-		(symbol "REL_SELECTRON_EMRSU21L_2_0"
+		(symbol "REL_SELECTRON_EMRSU21L_1_2"
 			(polyline
 				(pts
-					(xy 0 0) (xy 4.318 0)
+					(xy 2.54 2.54) (xy 7.62 2.54) (xy 7.62 -2.54) (xy 2.54 -2.54) (xy 2.54 2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 2.54 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "2"
+				(at 1.27 1.27 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "10"
+				(at 8.89 1.27 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "+"
+				(at 1.27 -1.27 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "-"
+				(at 8.89 -1.27 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "U<"
+				(at 5.08 1.18 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(text "U<>"
+				(at 5.08 -1.18 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+		)
+		(symbol "REL_SELECTRON_EMRSU21L_2_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 4.6 0)
+				)
+				(stroke
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -84124,9 +85564,9 @@
 			)
 			(circle
 				(center 5.08 0)
-				(radius 0.635)
+				(radius 0.48)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -84135,9 +85575,21 @@
 			)
 			(circle
 				(center 10.16 2.54)
-				(radius 0.635)
+				(radius 0.48)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 2.54) (xy 15.24 2.54)
+				)
+				(stroke
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -84146,9 +85598,9 @@
 			)
 			(circle
 				(center 10.16 -2.54)
-				(radius 0.635)
+				(radius 0.48)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -84157,10 +85609,10 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 10.64 -2.54) (xy 15.24 -2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -84169,22 +85621,10 @@
 			)
 			(polyline
 				(pts
-					(xy 10.922 2.54) (xy 15.24 2.54)
+					(xy 5.50933 0.21466) (xy 9.73067 2.32534)
 				)
 				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.922 -2.54) (xy 15.24 -2.54)
-				)
-				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -84192,37 +85632,135 @@
 				)
 			)
 			(text "11"
-				(at 1.27 1.27 0)
+				(at 2.54 1.27 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
 					)
 				)
 			)
 			(text "8"
-				(at 13.335 3.81 0)
+				(at 12.7 3.81 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
 					)
 				)
 			)
 			(text "9"
-				(at 13.335 -1.27 0)
+				(at 12.7 -1.27 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
 					)
 				)
 			)
 		)
-		(symbol "REL_SELECTRON_EMRSU21L_3_0"
+		(symbol "REL_SELECTRON_EMRSU21L_2_2"
 			(polyline
 				(pts
-					(xy 0 0) (xy 4.318 0)
+					(xy 0 0) (xy 5.08 0) (xy 10.16 1.9)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "11"
+				(at 2.54 1.27 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "8"
+				(at 12.7 3.81 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "9"
+				(at 12.7 -1.27 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+		)
+		(symbol "REL_SELECTRON_EMRSU21L_3_1"
+			(text "5   6   7"
+				(at 5.08 0 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(text "Unused"
+				(at 5.08 -2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+		)
+		(symbol "REL_SELECTRON_EMRSU21L_3_2"
+			(text "5   6   7"
+				(at 5.08 0 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(text "Unused"
+				(at 5.08 -2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+		)
+		(symbol "REL_SELECTRON_EMRSU21L_4_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 4.6 0)
+				)
+				(stroke
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -84231,9 +85769,9 @@
 			)
 			(circle
 				(center 5.08 0)
-				(radius 0.635)
+				(radius 0.48)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -84242,9 +85780,21 @@
 			)
 			(circle
 				(center 10.16 2.54)
-				(radius 0.635)
+				(radius 0.48)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 2.54) (xy 15.24 2.54)
+				)
+				(stroke
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -84253,9 +85803,9 @@
 			)
 			(circle
 				(center 10.16 -2.54)
-				(radius 0.635)
+				(radius 0.48)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -84264,10 +85814,10 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 10.64 -2.54) (xy 15.24 -2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -84276,129 +85826,10 @@
 			)
 			(polyline
 				(pts
-					(xy 10.922 2.54) (xy 15.24 2.54)
+					(xy 5.50933 0.21466) (xy 9.73067 2.32534)
 				)
 				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.922 -2.54) (xy 15.24 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "6"
-				(at 1.27 1.27 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "5"
-				(at 13.335 3.81 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "7"
-				(at 13.335 -1.27 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-		)
-		(symbol "REL_SELECTRON_EMRSU21L_4_0"
-			(polyline
-				(pts
-					(xy 0 0) (xy 4.318 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.922 2.54) (xy 15.24 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.922 -2.54) (xy 15.24 -2.54)
-				)
-				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -84406,26 +85837,88 @@
 				)
 			)
 			(text "1"
-				(at 1.27 1.27 0)
+				(at 2.54 1.27 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
 					)
 				)
 			)
 			(text "4"
-				(at 13.335 3.81 0)
+				(at 12.7 3.81 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
 					)
 				)
 			)
 			(text "3"
-				(at 13.335 -1.27 0)
+				(at 12.7 -1.27 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.1 1.1)
+					)
+				)
+			)
+		)
+		(symbol "REL_SELECTRON_EMRSU21L_4_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "1"
+				(at 2.54 1.27 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "4"
+				(at 12.7 3.81 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "3"
+				(at 12.7 -1.27 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -86203,6 +87696,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO KUEP 1 Form X"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -86246,7 +87740,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "6A 250VAC, 4 Poles (3 Form A (NO) + 1 Form B (NC)), Slim Type Safety Relay, SF Series, Use Only With Socket"
+		(property "Description" "TE Potter and Brumfield KUEP-3D15-12 Form X power relay, 12 V DC coil A1/A2, double-make load 4 negative and 6 positive, separate units"
 			(at 0 0 0)
 			(effects
 				(font
@@ -86256,30 +87750,6 @@
 			)
 		)
 		(symbol "REL_TYCO KUEP 1 Form X_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
@@ -86317,45 +87787,51 @@
 				)
 			)
 		)
-		(symbol "REL_TYCO KUEP 1 Form X_2_0"
+		(symbol "REL_TYCO KUEP 1 Form X_1_1"
 			(polyline
 				(pts
-					(xy 5.08 -0.762) (xy 10.16 -0.762)
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(circle
-				(center 5.08 -2.54)
-				(radius 0.635)
+			(polyline
+				(pts
+					(xy 3.81 -1.27) (xy 6.35 1.27)
+				)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
+		)
+		(symbol "REL_TYCO KUEP 1 Form X_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
+		)
+		(symbol "REL_TYCO KUEP 1 Form X_2_0"
 			(pin passive line
 				(at 0 -2.54 0)
 				(length 4.445)
-				(name "4"
+				(name "LOAD-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86370,11 +87846,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 0 -7.62 0)
 				(length 4.445)
-				(hide yes)
-				(name "1"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86389,11 +87864,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 0 -10.16 0)
 				(length 4.445)
-				(hide yes)
-				(name "2"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86408,11 +87882,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 0 -12.7 0)
 				(length 4.445)
-				(hide yes)
-				(name "3"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86427,11 +87900,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 0 -15.24 0)
 				(length 4.445)
-				(hide yes)
-				(name "5"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86449,7 +87921,7 @@
 			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
-				(name "6"
+				(name "LOAD+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86464,11 +87936,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -7.62 180)
 				(length 4.445)
-				(hide yes)
-				(name "7"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86483,11 +87954,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -10.16 180)
 				(length 4.445)
-				(hide yes)
-				(name "8"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86502,11 +87972,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 15.24 -12.7 180)
 				(length 4.445)
-				(hide yes)
-				(name "9"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86522,9 +87991,228 @@
 				)
 			)
 		)
+		(symbol "REL_TYCO KUEP 1 Form X_2_1"
+			(polyline
+				(pts
+					(xy 4.7 -0.76) (xy 10.54 -0.76)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.08 -2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "-"
+				(at 5.08 -3.9 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(text "+"
+				(at 10.16 -3.9 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(text "NC"
+				(at 5.65 -7.62 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 9.59 -7.62 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 5.65 -10.16 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 9.59 -10.16 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 5.65 -12.7 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 9.59 -12.7 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 5.65 -15.24 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO KUEP 1 Form X_2_2"
+			(polyline
+				(pts
+					(xy 4.7 -0.76) (xy 10.54 -0.76)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.445 -2.54) (xy 5.08 -2.54) (xy 5.08 -1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 10.16 -2.54) (xy 10.16 -1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "-"
+				(at 5.08 -3.9 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(text "+"
+				(at 10.16 -3.9 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(text "NC"
+				(at 5.65 -7.62 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 9.59 -7.62 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 5.65 -10.16 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 9.59 -10.16 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 5.65 -12.7 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 9.59 -12.7 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 5.65 -15.24 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO KUEP 1 Form X [alt]"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -86568,7 +88256,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "6A 250VAC, 4 Poles (3 Form A (NO) + 1 Form B (NC)), Slim Type Safety Relay, SF Series, Use Only With Socket"
+		(property "Description" "TE Potter and Brumfield KUEP-3D15-12 Form X power relay, 12 V DC coil A1/A2, double-make load 4 negative and 6 positive, combined layout"
 			(at 0 0 0)
 			(effects
 				(font
@@ -86578,311 +88266,82 @@
 			)
 		)
 		(symbol "REL_TYCO KUEP 1 Form X [alt]_1_0"
-			(polyline
-				(pts
-					(xy 4.826 -6.858) (xy 9.652 -7.366)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 5.08 -7.62)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 5.08 -15.24)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 5.08 -22.86)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 5.08 -30.48)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -2.54) (xy 7.62 -3.81)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -5.08) (xy 7.62 -6.35)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -7.62) (xy 7.62 -8.89)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -10.16) (xy 7.62 -11.43)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -12.7) (xy 7.62 -13.97)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -15.24) (xy 7.62 -16.51)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -17.78) (xy 7.62 -19.05)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -20.32) (xy 7.62 -21.59)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -22.86) (xy 7.62 -24.13)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -25.4) (xy 7.62 -26.67)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -27.94) (xy 7.62 -29.21)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.89 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 8.89 -2.54) (xy 8.89 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.89 1.27) (xy 6.35 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 9.906 -12.954) (xy 5.588 -14.986)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 9.906 -20.574) (xy 5.588 -22.606)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 9.906 -28.194) (xy 5.588 -30.226)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -7.62)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -15.24)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -22.86)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -30.48)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "+"
-				(at 10.414 0.254 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 6.35)
-				(name "2"
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 6.35)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 0)
+				(length 4.445)
+				(name "LOAD-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -12.7 0)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -15.24 0)
+				(length 4.445)
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86897,21 +88356,389 @@
 					)
 				)
 			)
-			(pin passive line
-				(at 15.24 0 180)
-				(length 6.35)
-				(name "1"
+			(pin no_connect line
+				(at 0 -17.78 0)
+				(length 4.445)
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -20.32 0)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -7.62 180)
+				(length 4.445)
+				(name "LOAD+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 15.24 -12.7 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 15.24 -15.24 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 15.24 -17.78 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO KUEP 1 Form X [alt]_1_1"
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 8.89 2.54) (xy 8.89 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -1.27) (xy 8.89 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.7 -5.84) (xy 10.54 -5.84)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.08 -7.62)
+				(radius 0.635)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -7.62)
+				(radius 0.635)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "-"
+				(at 5.08 -8.98 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(text "+"
+				(at 10.16 -8.98 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 7.62 -5.84)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "NC"
+				(at 5.65 -12.7 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 9.59 -12.7 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 5.65 -15.24 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 9.59 -15.24 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 5.65 -17.78 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 9.59 -17.78 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 5.65 -20.32 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO KUEP 1 Form X [alt]_1_2"
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 8.89 2.54) (xy 8.89 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.7 -5.84) (xy 10.54 -5.84)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.445 -7.62) (xy 5.08 -7.62) (xy 5.08 -6.98)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -7.62) (xy 10.16 -7.62) (xy 10.16 -6.98)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "-"
+				(at 5.08 -8.98 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(text "+"
+				(at 10.16 -8.98 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -2.54) (xy 7.62 -5.84)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "NC"
+				(at 5.65 -12.7 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 9.59 -12.7 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 5.65 -15.24 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 9.59 -15.24 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 5.65 -17.78 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 9.59 -17.78 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "NC"
+				(at 5.65 -20.32 0)
+				(effects
+					(font
+						(size 0.86 0.86)
 					)
 				)
 			)
@@ -93460,6 +95287,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO_FCB-205-BZ1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -93503,7 +95331,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "FCB-205 Serie Mid-Range Military/Aerospace Relays 5 AMPERES, DPDT"
+		(property "Description" "TE CII FCB-205-BZ1 DPDT polarized power relay, 6 V DC coil without suppression diode"
 			(at 0 0 0)
 			(effects
 				(font
@@ -93513,43 +95341,10 @@
 			)
 		)
 		(symbol "REL_TYCO_FCB-205-BZ1_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "+"
-				(at 2.286 0.254 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
-				(name "X1"
+				(name "COIL+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -93567,7 +95362,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "X2"
+				(name "COIL-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -93583,34 +95378,13 @@
 				)
 			)
 		)
-		(symbol "REL_TYCO_FCB-205-BZ1_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
+		(symbol "REL_TYCO_FCB-205-BZ1_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
 				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -93619,17 +95393,89 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 3.81 -1.27) (xy 6.35 1.27)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(text "+"
+				(at 2.73 -1.18 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "-"
+				(at 7.43 -1.18 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_FCB-205-BZ1_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.73 -1.18 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "-"
+				(at 7.43 -1.18 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 -3.81) (xy 5.715 -3.81) (xy 5.715 -3.175) (xy 4.445 -3.175) (xy 4.445 -3.81) (xy 3.81 -3.81) (xy 3.81 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.445 -3.81) (xy 5.715 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_FCB-205-BZ1_2_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -93647,7 +95493,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -93665,7 +95511,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -93684,12 +95530,24 @@
 				)
 			)
 		)
-		(symbol "REL_TYCO_FCB-205-BZ1_3_0"
+		(symbol "REL_TYCO_FCB-205-BZ1_2_1"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 4.6 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(circle
 				(center 5.08 0)
-				(radius 0.635)
+				(radius 0.48)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -93698,20 +95556,9 @@
 			)
 			(circle
 				(center 10.16 2.54)
-				(radius 0.635)
+				(radius 0.48)
 				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -93720,17 +95567,92 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 10.64 2.54) (xy 10.795 2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.48)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -2.54) (xy 10.795 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.50933 0.21466) (xy 9.73067 2.32534)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_FCB-205-BZ1_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_FCB-205-BZ1_3_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -93748,7 +95670,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -93766,7 +95688,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -93782,6 +95704,127 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_FCB-205-BZ1_3_1"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 4.6 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.08 0)
+				(radius 0.48)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 2.54)
+				(radius 0.48)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 2.54) (xy 10.795 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.48)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -2.54) (xy 10.795 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.50933 0.21466) (xy 9.73067 2.32534)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_FCB-205-BZ1_3_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -94650,6 +96693,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_TYCO_JWD Form B"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -94693,7 +96737,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual In-Line Package Dry Reed Relays Form B (1 NC Contact)"
+		(property "Description" "TE Potter and Brumfield JWD-171-12 polarized Form B reed relay, 5 or 6 V DC coil, no diode"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "1,14;7,8"
 			(at 0 0 0)
 			(effects
 				(font
@@ -94703,43 +96756,10 @@
 			)
 		)
 		(symbol "REL_TYCO_JWD Form B_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "+"
-				(at 2.286 0.254 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
-				(name "2"
+				(name "COIL+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -94757,7 +96777,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "6"
+				(name "COIL-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -94772,13 +96792,136 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at 0 -5.08 0)
+				(length 2.54)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 10.16 -5.08 180)
+				(length 2.54)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
-		(symbol "REL_TYCO_JWD Form B_2_0"
-			(circle
-				(center 2.54 -1.27)
-				(radius 0.254)
+		(symbol "REL_TYCO_JWD Form B_1_1"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
 				(stroke
-					(width 0)
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -1.27) (xy 6.35 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.73 -1.18 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "-"
+				(at 7.43 -1.18 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "NC"
+				(at 3.57 -5.08 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "NC"
+				(at 6.59 -5.08 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_JWD Form B_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.73 -1.18 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "-"
+				(at 7.43 -1.18 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 -3.81) (xy 5.715 -3.81) (xy 5.715 -3.175) (xy 4.445 -3.175) (xy 4.445 -3.81) (xy 3.81 -3.81) (xy 3.81 -2.54)
+				)
+				(stroke
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -94787,22 +96930,114 @@
 			)
 			(polyline
 				(pts
-					(xy 2.54 -2.54) (xy 2.54 0)
+					(xy 4.445 -3.81) (xy 5.715 -3.81)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
+			(text "NC"
+				(at 3.57 -5.08 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "NC"
+				(at 6.59 -5.08 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_JWD Form B_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "C"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -2.54 0)
+				(length 2.54)
+				(name "C"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "NC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "NC"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_TYCO_JWD Form B_2_1"
 			(polyline
 				(pts
-					(xy 4.445 -1.27) (xy 2.54 -1.27)
+					(xy 2.54 0) (xy 2.54 -2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -94810,49 +97045,14 @@
 				)
 			)
 			(circle
-				(center 5.08 -1.27)
-				(radius 0.635)
+				(center 2.54 -1.27)
+				(radius 0.18)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 -0.508) (xy 5.588 -1.016)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -1.27)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.795 -1.27) (xy 12.7 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+					(type outline)
 				)
 			)
 			(polyline
@@ -94860,7 +97060,7 @@
 					(xy 12.7 0) (xy 12.7 -2.54)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -94869,85 +97069,143 @@
 			)
 			(circle
 				(center 12.7 -1.27)
-				(radius 0.254)
+				(radius 0.18)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type outline)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 2.54)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 2.54 -1.27) (xy 4.6 -1.27)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 -2.54 0)
-				(length 2.54)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 5.08 -1.27)
+				(radius 0.48)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 2.54)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 5.56 -1.27) (xy 9.68 -1.27)
 				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -2.54 180)
-				(length 2.54)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 10.16 -1.27)
+				(radius 0.48)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -1.27) (xy 12.7 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_TYCO_JWD Form B_2_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 -1.27)
+				(radius 0.18)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 0) (xy 12.7 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 12.7 -1.27)
+				(radius 0.18)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.27) (xy 5.08 -1.27) (xy 10.16 0.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -1.27) (xy 9.525 -1.27) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)

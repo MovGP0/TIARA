@@ -62,6 +62,7 @@ mod cern_sensing_and_flyback;
 mod cern_signal_power_relays;
 mod cern_single_inductors;
 mod cern_special_windings;
+mod cern_specialty_relays;
 mod cern_timing;
 mod cern_transformer_layouts;
 mod cern_triad;

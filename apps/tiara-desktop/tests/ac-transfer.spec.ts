@@ -61,6 +61,7 @@ test("AC defaults and all controls produce exact settings and real logarithmic d
   await expect(dialog.getByLabel("Start frequency [Hz]")).toHaveValue("10");
   await expect(dialog.getByLabel("End frequency [Hz]")).toHaveValue("1meg");
   await expect(dialog.getByLabel("Number of points")).toHaveValue("100");
+  await expect(dialog.getByLabel("Number of points")).toHaveAccessibleDescription(/Total samples across the sweep/);
   await expect(dialog.getByLabel("Logarithmic", { exact: true })).toBeChecked();
   await expect(dialog.getByLabel("Ampl & Phase (Bode)", { exact: true })).toBeChecked();
   for (const label of ["Amplitude", "Phase", "Nyquist", "Group Delay", "Show Loop Gain output only"])

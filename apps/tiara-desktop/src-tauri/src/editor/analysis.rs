@@ -32,6 +32,7 @@ use super::{
     result_audio::SpeakerAudio,
 };
 
+mod ac_grid;
 mod curve_groups;
 mod dc_sources;
 mod frequency;
@@ -242,7 +243,16 @@ enum Plan {
 #[derive(Debug)]
 enum AcSweep {
     Directive(Analysis),
-    SpiceEditorGrid(Vec<f64>),
+    Grid(Vec<f64>),
+}
+
+impl AcSweep {
+    fn draft(settings: &AcTransferSettings) -> Result<Self, String> {
+        match settings.sweep_type {
+            Spacing::Linear => settings.request().map(Self::Directive),
+            Spacing::Logarithmic => settings.draft_logarithmic_grid().map(Self::Grid),
+        }
+    }
 }
 
 impl Plan {
@@ -667,7 +677,7 @@ impl Editor {
                 )
             }
             AnalysisRequest::AcTransfer { settings } => (
-                Plan::Ac(AcSweep::Directive(settings.request()?), settings.clone()),
+                Plan::Ac(AcSweep::draft(settings)?, settings.clone()),
                 "AC Transfer Characteristic",
             ),
             AnalysisRequest::AcNodal { frequency } | AnalysisRequest::AcTable { frequency } => (
@@ -1544,14 +1554,7 @@ impl PreparedAnalysis {
             .as_ref()
             .and_then(|run| run.logarithmic_grid.as_deref())
         {
-            return TableAttempt {
-                dc_width: 0,
-                result: ac_solver::ac_sweep_at(deck, grid).map_err(|why| {
-                    format!("{why}; the external simulator cannot run the exact native logarithmic frequency grid")
-                }),
-                external: false,
-                voltage_solution_unavailable: false,
-            };
+            return ac_grid::solve(deck, grid, &std::cell::OnceCell::new());
         }
         let mut external = false;
         let mut voltage_solution_unavailable = false;
@@ -1632,7 +1635,9 @@ impl PreparedAnalysis {
             Plan::Noise(..) | Plan::Frequency(..) => {
                 Err("Collect Noise Analysis with the multi-page execution path.".into())
             }
-            Plan::Ac(AcSweep::SpiceEditorGrid(grid), _) => return self.solve_spice_ac_grid(grid),
+            Plan::Ac(AcSweep::Grid(grid), _) => {
+                return ac_grid::solve(deck, grid, &std::cell::OnceCell::new());
+            }
         };
         TableAttempt {
             result,

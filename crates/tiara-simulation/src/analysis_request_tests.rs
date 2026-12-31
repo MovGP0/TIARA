@@ -457,3 +457,22 @@ fn temperature_grids_are_distinct_even_across_changes_in_floating_point_spacing(
         assert!(values.windows(2).all(|p| p[0] < p[1]));
     }
 }
+
+#[test]
+fn draft_logarithmic_points_do_not_inherit_the_native_record_limit() -> Result<(), String> {
+    let mut fields = AcTransferSettings {
+        points: "100000".into(),
+        ..AcTransferSettings::default()
+    };
+    assert_eq!(fields.draft_logarithmic_grid()?.len(), 100_000);
+    assert!(fields.native_request().is_err());
+    fields.points = "100001".into();
+    assert!(fields.draft_logarithmic_grid().is_err());
+    fields.points = "1".into();
+    assert_eq!(fields.draft_logarithmic_grid()?, [10.0]);
+    fields.points = "5".into();
+    fields.start_frequency = "1".into();
+    fields.end_frequency = "1.0000000000000002".into();
+    assert!(fields.draft_logarithmic_grid().is_err());
+    Ok(())
+}

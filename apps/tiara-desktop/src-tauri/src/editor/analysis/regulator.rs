@@ -195,7 +195,7 @@ impl Editor {
             }
             return Ok(prepared);
         }
-        let plan = Plan::Ac(AcSweep::Directive(sweep.request()?), settings.clone());
+        let plan = Plan::Ac(AcSweep::draft(&sweep)?, settings.clone());
         // A frequency sweep measures the averaged response even when
         // the transient dialog most recently selected switching mode.
         let deck = spice_netlist::transient_model_deck(document, "TIARA circuit", false)?;

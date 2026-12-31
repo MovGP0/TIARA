@@ -3,7 +3,6 @@ use tiara_circuit::spice_commands::{Directives, ac, noise};
 use tiara_circuit::spice_netlist::{self, Analysis, Netlist};
 use tiara_simulation::dc_sweep::CommandRequest;
 use tiara_simulation::noise::PreparedNoise;
-use tiara_simulation::simulator::{Simulator, Table};
 
 #[cfg(test)]
 #[path = "spice_execution_tests.rs"]
@@ -12,7 +11,6 @@ mod tests;
 use super::super::{AnalysisRun, Snapshot, Workspace};
 use super::{
     AcSweep, AnalysisStatus, DocumentContext, Editor, Plan, PreparedAnalysis, Spacing, Sweep,
-    TableAttempt, ac_solver, split_ac_nodal_samples,
 };
 
 pub struct PreparedSpiceExecution {
@@ -138,58 +136,8 @@ impl Editor {
         settings.start_frequency = arguments.start_hz.to_string();
         settings.end_frequency = arguments.end_hz.to_string();
         settings.points = grid.len().to_string();
-        Ok(Plan::Ac(AcSweep::SpiceEditorGrid(grid), settings))
+        Ok(Plan::Ac(AcSweep::Grid(grid), settings))
     }
-}
-
-impl PreparedAnalysis {
-    pub(super) fn solve_spice_ac_grid(&self, grid: &[f64]) -> TableAttempt {
-        let (result, external) = match ac_solver::ac_sweep_at(&self.netlist, grid) {
-            Ok(table) => (Ok(table), false),
-            Err(tiara_simulation::dc_solver::Error::Cancelled) => {
-                (Err(tiara_simulation::parallel::Cancelled.into()), false)
-            }
-            Err(error) => {
-                let result = Simulator::found()
-                    .ok_or_else(|| format!("{error}; no external simulator was found"))
-                    .and_then(|simulator| {
-                        simulator
-                            .run_ac_grid(&self.netlist, grid)
-                            .map_err(|error| error.to_string())
-                    })
-                    .and_then(grid_voltages);
-                (result, true)
-            }
-        };
-        TableAttempt {
-            result,
-            dc_width: 0,
-            external,
-            voltage_solution_unavailable: false,
-        }
-    }
-}
-
-fn grid_voltages(table: Table) -> Result<Table, String> {
-    if super::ac_response::column_pairs(&table.columns, &table.rows).is_ok() {
-        return Ok(table);
-    }
-    let mut voltages = Table {
-        columns: Vec::new(),
-        rows: Vec::with_capacity(table.rows.len()),
-    };
-    for row in table.rows {
-        let point = Table {
-            columns: table.columns.clone(),
-            rows: vec![row],
-        };
-        let (point, _) = split_ac_nodal_samples(point)?;
-        if voltages.columns.is_empty() {
-            voltages.columns = point.columns;
-        }
-        voltages.rows.extend(point.rows);
-    }
-    Ok(voltages)
 }
 
 impl PreparedSpiceExecution {

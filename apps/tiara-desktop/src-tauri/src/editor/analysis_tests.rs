@@ -1,6 +1,9 @@
 #[path = "ac_formula_tests.rs"]
 mod ac_formulas;
 
+#[path = "analysis_grid_tests.rs"]
+mod grid;
+
 #[cfg(feature = "ipc-tests")]
 #[path = "analysis_ipc_tests.rs"]
 mod ipc;
@@ -5004,20 +5007,23 @@ fn ac_rc_response_and_every_diagram_follow_independent_circuit_equations() -> Re
             },
         },
     )?;
-    assert_eq!(logarithmic.table.rows.len(), 501);
+    assert_eq!(logarithmic.table.rows.len(), 100);
     assert!((logarithmic.table.rows.last().unwrap()[0] - 1e6).abs() < 1e-6);
     assert!(logarithmic.plots.unwrap().is_empty());
     Ok(())
 }
 
 #[test]
-fn ac_external_fallback_keeps_its_directive_and_refuses_unrecognized_phase_columns()
+fn linear_ac_external_fallback_keeps_its_directive_and_refuses_unrecognized_phase_columns()
 -> Result<(), String> {
     let mut editor = Editor::default();
     editor.example();
     let previous = run(&mut editor, AnalysisRequest::OperatingPoint)?;
     let mut prepared = editor.prepare_analysis(AnalysisRequest::AcTransfer {
-        settings: AcTransferSettings::default(),
+        settings: AcTransferSettings {
+            sweep_type: Spacing::Linear,
+            ..AcTransferSettings::default()
+        },
     })?;
     prepared
         .netlist
@@ -5026,7 +5032,7 @@ fn ac_external_fallback_keeps_its_directive_and_refuses_unrecognized_phase_colum
     let result = prepared.execute_with_fallback(|netlist, _| {
         assert_eq!(
             netlist.asking.as_ref().unwrap().directive(),
-            ".AC DEC 100 10 1meg"
+            ".AC LIN 100 10 1meg"
         );
         Ok(Table {
             columns: vec!["frequency".into(), "real(out)".into()],

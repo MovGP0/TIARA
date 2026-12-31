@@ -595,7 +595,7 @@ pub fn spice_ac_grid(arguments: crate::spice_commands::ac::Arguments) -> Result<
 }
 
 impl AcTransferSettings {
-    /// The reference AC sweep, bounded before the solver allocates frequencies.
+    /// A SPICE AC directive, bounded before the solver allocates frequencies.
     /// Invalid integer text uses 100, as the reference's integer editor does.
     /// # Errors
     /// Names invalid frequencies, excessive runs and unavailable loop-gain mapping.
@@ -614,6 +614,16 @@ impl AcTransferSettings {
             }
         }
         Ok(self.sweep_request(sweep, points))
+    }
+
+    /// Resolve a draft's total sample count without the native file's 16-bit
+    /// storage limit or the points-per-decade interpretation of SPICE DEC.
+    ///
+    /// # Errors
+    /// Rejects invalid settings or frequencies that round to the same value.
+    pub fn draft_logarithmic_grid(&self) -> Result<Vec<f64>, String> {
+        let (points, from, to) = self.validated_sweep(false)?;
+        logarithmic_grid(points, from, to)
     }
 
     /// Validates a native sweep and returns its exact logarithmic grid when requested.
@@ -645,26 +655,9 @@ impl AcTransferSettings {
             logarithmic: self.sweep_type == Spacing::Logarithmic,
         };
         setup.validate()?;
-        let frequencies = if self.sweep_type == Spacing::Linear {
-            None
-        } else if points == 1 {
-            Some(vec![from])
-        } else {
-            let start = from.ln();
-            let intervals = points - 1;
-            let step = (to.ln() - start) / f64::from(intervals);
-            let grid: Vec<_> = std::iter::once(from)
-                .chain((1..intervals).map(|index| f64::from(index).mul_add(step, start).exp()))
-                .chain(std::iter::once(to))
-                .collect();
-            if grid
-                .windows(2)
-                .any(|pair| pair[0] >= pair[1] || !pair[1].is_finite())
-            {
-                return Err("The requested AC frequencies cannot be distinguished.".into());
-            }
-            Some(grid)
-        };
+        let frequencies = (self.sweep_type == Spacing::Logarithmic)
+            .then(|| logarithmic_grid(points, from, to))
+            .transpose()?;
         Ok(NativeAcTransferRequest {
             setup,
             // A native expression such as 2*1M must never be reparsed as
@@ -709,6 +702,26 @@ impl AcTransferSettings {
             to: self.end_frequency.clone(),
         }
     }
+}
+
+fn logarithmic_grid(points: u32, from: f64, to: f64) -> Result<Vec<f64>, String> {
+    if points == 1 {
+        return Ok(vec![from]);
+    }
+    let start = from.ln();
+    let intervals = points - 1;
+    let step = (to.ln() - start) / f64::from(intervals);
+    let grid: Vec<_> = std::iter::once(from)
+        .chain((1..intervals).map(|index| f64::from(index).mul_add(step, start).exp()))
+        .chain(std::iter::once(to))
+        .collect();
+    if grid
+        .windows(2)
+        .any(|pair| pair[0] >= pair[1] || !pair[1].is_finite())
+    {
+        return Err("The requested AC frequencies cannot be distinguished.".into());
+    }
+    Ok(grid)
 }
 
 #[cfg(test)]

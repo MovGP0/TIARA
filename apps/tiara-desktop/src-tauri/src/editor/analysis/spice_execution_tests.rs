@@ -6,6 +6,7 @@ use tiara_simulation::noise::NoiseDiagram;
 use super::super::AnalysisRequest;
 use super::*;
 use crate::SpiceCommandAction;
+use tiara_simulation::simulator::Simulator;
 
 fn row(command: &str, value: &str) -> CommandRow {
     CommandRow {
@@ -711,15 +712,13 @@ fn exact_ac_grid_routes_a_controlled_source_to_the_external_engine() {
     let token = session(&mut workspace);
     let rows = [row(".ac", "DEC 2 100 160")];
     let mut prepared = workspace.accept_spice_execution(&token, &rows).unwrap();
-    // The local AC engine refuses controlled sources. This one adds 1 mS
-    // to the output conductance, which gives a closed-form RC response.
-    prepared.jobs[0]
-        .1
-        .as_mut()
-        .unwrap()
-        .netlist
-        .lines
-        .push("G1 2 0 2 0 1m".into());
+    // A current-controlled current source doubles the 2 kΩ load current.
+    // The resulting 1 mS shunt gives a closed-form RC response.
+    prepared.jobs[0].1.as_mut().unwrap().netlist.lines.extend([
+        "Vsense 2 99 0".into(),
+        "Rload 99 0 2k".into(),
+        "Fmirror 2 0 Vsense 1".into(),
+    ]);
     let completed = prepared.execute(2);
     assert!(completed.issues.is_empty(), "{:?}", completed.issues);
     let result = &completed.pages[0];

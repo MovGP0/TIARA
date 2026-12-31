@@ -35,7 +35,7 @@ export function AcTransferFields({ draft, change, loopGainAvailable = false, nor
   return <>
     <label className="dialog-field">Start frequency [Hz]<input value={draft.startFrequency} maxLength={256} onChange={(event) => change({ startFrequency: event.target.value })} /></label>
     <label className="dialog-field">End frequency [Hz]<input value={draft.endFrequency} maxLength={256} onChange={(event) => change({ endFrequency: event.target.value })} /></label>
-    <label className="dialog-field">Number of points<input value={draft.points} maxLength={256} onChange={(event) => change({ points: event.target.value })} onBlur={normalizePoints ? () => change({ points: integerText(draft.points) }) : undefined} /></label>
+    <label className="dialog-field">Number of points<input title="Total samples across the sweep. One point samples only the start frequency." value={draft.points} maxLength={256} onChange={(event) => change({ points: event.target.value })} onBlur={normalizePoints ? () => change({ points: integerText(draft.points) }) : undefined} /></label>
     <fieldset className="dialog-options"><legend>Sweep type</legend>
       {(["linear", "logarithmic"] as const).map((value) => <label key={value}><input type="radio" name="ac-sweep" checked={draft.sweepType === value} onChange={() => change({ sweepType: value })} />{value === "linear" ? "Linear" : "Logarithmic"}</label>)}
     </fieldset>

@@ -97,9 +97,8 @@ fn solve(
     engine: &OnceCell<Option<Simulator>>,
 ) -> Result<(Table, bool), String> {
     if let Some(grid) = &transfer.logarithmic_grid {
-        return ac_solver::ac_sweep_at(deck, grid).map(|table| (table, false)).map_err(|why| {
-            format!("{why}; the external simulator cannot run the exact native logarithmic frequency grid")
-        });
+        let attempt = super::ac_grid::solve(deck, grid, engine);
+        return attempt.result.map(|table| (table, attempt.external));
     }
     match built_in(deck) {
         Ok(table) => Ok((table, false)),

@@ -76,6 +76,7 @@ mod cern_timing;
 mod cern_transformer_layouts;
 mod cern_triad;
 mod cern_windings;
+mod cern_wireless_modules;
 mod common_pad;
 mod connector_catalogue;
 mod contacts;

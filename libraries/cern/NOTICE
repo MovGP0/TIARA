@@ -429,4 +429,8 @@ On 2026-12-31 TIARA added IEC views to four Micron memory layouts
 and the NVIDIA Jetson Nano in PCB Modules. Check the corrected memory
 signals and the two new Nano mounting terminals MEC1 and MEC2. Wire
 both to carrier ground. The 260 card contacts remain with the socket.
+On 2026-12-31 TIARA added IEC views to seven wireless modules.
+Review existing flash, PSRAM, reset and power connections before
+updating ESP or Raspberry Pi modules. The Adafruit Feather overlay
+identifies header locations without adding electrical terminals.
 See ../README.md for the source revision and attribution.

@@ -520,7 +520,10 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
             "DL_DATA-DELAY-DEVICES_1513" => ("DL", "KFB"),
             "XFMR_TRACO_TCK-138" => ("TR", "RBB"),
             "XFMR_MURATA_DXW21BN7511SL07" => ("FL", "TAA"),
-            "Inductor Common Mode 1Dot-12 6Dot-7"
+            "IND_NKL_R1003VKS"
+            | "IND_CERN_HCRANDH001-0"
+            | "IND_TECHPOWER_C20800136"
+            | "Inductor Common Mode 1Dot-12 6Dot-7"
             | "Inductor Common Mode 1Dot-2 3Dot-4"
             | "IND_LAIRD_CM5740Z241B-10"
             | "IND_SCHAFFNER_RB (1Phase)"
@@ -581,6 +584,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 190);
+    assert_eq!(count, 194);
     Ok(())
 }

@@ -67,6 +67,14 @@ test.beforeEach(async ({ page }) =>
                 fields: [{ name: "Footprint", value: "Cores:RM6" }], body_styles: ["Standard", "IEC 60617"],
                 include_in_bom: true, on_board: true, exclude_from_sim: true } } };
           }
+          if (row.name === "Amp 0" && Reflect.get(window, "socketFixture"))
+          {
+            return { library: row.library, footprint_id: null, links: [], iecReference: "X", asset: { kind: "symbol", data: {
+              name: "Socket", fields: [{ name: "Reference", value: Reflect.get(window, "socketFixture") }], artwork,
+              body_styles: ["Standard", "IEC 60617 socket", "IEC 60617 pin", "IEC 60617 mirrored", "IEC 60617 Aries 15001", "IEC 60617 pinout"],
+              simulation: null, pins: [{ ...pin, unit: 1, name: "A", number: "1" }],
+            } } };
+          }
           const video = row.name === "Amp 0" && Reflect.get(window, "videoFixture");
           return { library: row.library, footprint_id: null, links: [], iecReference: video ? "XGA" : undefined, asset: { kind: "symbol", data: {
             name: video ? "DVI-D_Dual_Link" : row.name, fields: video ? [{name: "Reference", value: "J?"}] : definitions.get(row.name)?.fields ?? [], artwork,
@@ -185,6 +193,30 @@ test("a pinless mechanical symbol keeps its resolved library footprint without a
   expect(await page.evaluate(() => Reflect.get(window, "placement").footprint)).toBeUndefined();
   expect(await page.evaluate(() => Reflect.get(window, "comparedFootprint"))).toBeUndefined();
 });
+
+for (const source of ["SK", "SK?"])
+{
+  test("socket previews match placement on named IEC styles for " + source, async ({ page }) =>
+  {
+    await page.evaluate(value => Reflect.set(window, "socketFixture", value), source);
+    const panel = page.getByLabel("Component library panel");
+    await panel.getByRole("button", { name: /Amp 0.*Logic/ }).click();
+    const preview = panel.getByRole("img", { name: "Symbol preview" });
+    await expect(preview.getByText("SK?", { exact: true })).toBeVisible();
+    await panel.getByLabel("Body style").selectOption({ label: "IEC 60617 mirrored" });
+    await expect(preview.getByText("X?", { exact: true })).toBeVisible();
+    await panel.getByRole("button", { name: "Inspect…" }).click();
+    const dialog = page.getByRole("dialog", { name: "Library manager" });
+    const inspected = dialog.getByRole("img", { name: "Symbol preview" });
+    for (const label of ["IEC 60617 mirrored", "IEC 60617 Aries 15001", "IEC 60617 socket", "IEC 60617 pin"])
+    {
+      await dialog.getByLabel("Body style").selectOption({ label });
+      await expect(inspected.getByText("X?", { exact: true })).toBeVisible();
+    }
+    await dialog.getByLabel("Body style").selectOption({ label: "IEC 60617 pinout" });
+    await expect(inspected.getByText("SK?", { exact: true })).toBeVisible();
+  });
+}
 
 test("IEC preview uses the new placement reference in both library views", async ({ page }) =>
 {

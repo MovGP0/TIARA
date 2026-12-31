@@ -74,7 +74,10 @@ fn iec_reference_uses_the_selected_style_only_for_new_placements() -> Result<(),
 #[test]
 fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String> {
     for (table, codes) in [
-        (include_str!("../iec-sockets.tsv"), &["X", "XDB", "XZA"][..]),
+        (
+            include_str!("../iec-sockets.tsv"),
+            &["UAH", "X", "XDB", "XZA"][..],
+        ),
         (
             include_str!("../iec-connectors.tsv"),
             &["X", "XGA", "XZA", "TFD"][..],
@@ -757,8 +760,10 @@ fn socket_references_follow_the_selected_style_and_preserve_sk() -> Result<(), S
             return Err(name.to_owned());
         };
         let expected = match name {
+            "SOCKET Clam NoPin" => "UAH",
             "TYCO_1415044-1" => "XDB",
             "DONGXIN_GZC9-Y(E88CC)"
+            | "SOCKET NoPin+C"
             | "DIPS14+C"
             | "Connector CompactFlash 50 Male"
             | "Connector CompactFlash 50 Male [alt]" => "XZA",
@@ -766,23 +771,31 @@ fn socket_references_follow_the_selected_style_and_preserve_sk() -> Result<(), S
         };
         assert_eq!(symbol.field("Reference"), "SK");
         assert_eq!(iec_prefix(symbol), Some(expected), "{name}");
-        let units: std::collections::BTreeSet<_> = symbol.pins.iter().map(|p| p.unit).collect();
-        assert!(!units.is_empty());
+        let mut units: std::collections::BTreeSet<_> = symbol.pins.iter().map(|p| p.unit).collect();
+        if units.is_empty() {
+            assert!(matches!(
+                name,
+                "SOCKET NoPin" | "SOCKET Clam NoPin" | "SOCKET NoPin+C"
+            ));
+            units.insert(1);
+        }
         for unit in units {
             let mut editor = crate::Editor::default();
-            if matches!(name, "DIPS8" | "DIPS44" | "DIPS56") {
+            if symbol.body_styles.len() == 3 {
                 let mut adapter = crate::Editor::default();
                 let placed = adapter.place_model(&placement(item, unit, 3)?, Point::new(0, 10))?;
                 assert_eq!(placed.parts.last().ok_or("missing adapter")?.label, "X1");
             }
+            // Leave room for the four-sided Ironwood drawing with 52 pins per edge.
             for (x, style, reference) in [
                 (0, 1, "SK1"),
-                (120, 2, &format!("{expected}1")),
-                (240, 1, "SK2"),
-                (360, 2, &format!("{expected}2")),
+                (240, 2, &format!("{expected}1")),
+                (480, 1, "SK2"),
+                (720, 2, &format!("{expected}2")),
             ] {
-                let placed =
-                    editor.place_model(&placement(item, unit, style)?, Point::new(x, 10))?;
+                let placed = editor
+                    .place_model(&placement(item, unit, style)?, Point::new(x, 10))
+                    .map_err(|why| format!("{name} unit {unit} style {style} at {x} — {why}"))?;
                 assert_eq!(
                     placed.parts.last().ok_or("missing socket")?.label,
                     reference,

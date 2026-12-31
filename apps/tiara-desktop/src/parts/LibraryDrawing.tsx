@@ -237,7 +237,7 @@ function previewReference(symbol: SymbolPart, style: number, iecReference?: stri
   if (!raw || raw.startsWith("#") || raw === "~" || symbol.power) { return ""; }
   if (!/^[a-zA-Z]+\??$/.test(raw)) { return raw; }
   const name = symbol.body_styles[style-1];
-  const iec = name === "IEC 60617" || ((raw === "J" || raw === "J?") && connectorStyles.has(name));
+  const iec = name === "IEC 60617" || (/^(?:J|SK)\??$/.test(raw) && connectorStyles.has(name));
   const prefix = iec && iecReference ? iecReference : raw;
   return prefix.replace(/\?$/, "") + "?";
 }

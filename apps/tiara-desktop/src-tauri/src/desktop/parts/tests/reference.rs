@@ -529,7 +529,12 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
             | "IND_SCHAFFNER_RB (1Phase)"
             | "IND_SCHAFFNER_RB (1Phase)-"
             | "XFMR_LAIRD_CMX1211Z321B-10" => ("L", "RBB"),
-            "XFMR_COILCRAFT_CS2106L"
+            "XFMR_CERN_HCR6BFW"
+            | "XFMR_CERN_HCRAASF002"
+            | "XFMR_CERN_HCRAJJU001"
+            | "XFMR_CERN_HCRAMPO001"
+            | "XFMR_CERN_HCRAOFE"
+            | "XFMR_COILCRAFT_CS2106L"
             | "XFMR_PULSE_PA1005"
             | "XFMR_PULSE_PE-51688"
             | "XFMR_TALEMA_AC"
@@ -584,6 +589,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 194);
+    assert_eq!(count, 201);
     Ok(())
 }

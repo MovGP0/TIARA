@@ -275,4 +275,9 @@ On 2026-12-31 TIARA added IEC 60617 views for eleven Schaffner,
 Schurter, VAC and Vigortronix transformer layouts. Check old wiring
 at IT370 pin 3 and the unpopulated VTX-121 positions 2 and 3.
 F5046-X100 now includes dummy leads 1 and 6.
+On 2026-12-31 TIARA added IEC 60617 views for ten Pulse, Talema
+and Wurth symbols. Review PH9085 pin 2 and the 750811611 revision
+before wiring either tap. The latter follows Midcom revision 6B.
+AQ-25125 requires a corrected footprint with blank leads 3 and 4.
+Check the historical 7750311692 order against Wurth 750311692.
 See ../README.md for the source revision and attribution.

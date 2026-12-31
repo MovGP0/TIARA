@@ -40,6 +40,7 @@ mod cern_rf;
 mod cern_rf_baluns;
 mod cern_rf_transformers;
 mod cern_selectors;
+mod cern_sensing_and_flyback;
 mod cern_timing;
 mod cern_triad;
 mod cern_windings;

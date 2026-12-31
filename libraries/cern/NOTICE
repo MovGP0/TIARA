@@ -352,4 +352,7 @@ relays, corrected contact and coil roles and recorded documented
 shield bonds. The 2341 symbol represents the shielded -05-010
 order. It requires a matching pad 6, absent in the original CERN
 footprint. Check the two 2377 screen terminals before wiring.
+On 2026-12-31 TIARA added IEC alternatives to twelve Pickering
+reed relays. The 219 Form B contact is normally closed. Verify
+200RF lands against the supplier drawing before fabrication.
 See ../README.md for the source revision and attribution.

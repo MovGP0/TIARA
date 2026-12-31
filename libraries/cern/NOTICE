@@ -341,4 +341,10 @@ assemblies. Explicit unused contacts have native no-connect types
 and mounting clips no longer require a power source. Two split-unit
 layouts infer winding functions from matching single-unit records.
 Confirm assembly details against production drawings.
+On 2026-12-31 TIARA added IEC alternatives to fourteen custom
+transformers, inductors and assemblies. Six previously graphical
+symbols use schematic leads in TIARA only. No lead is assigned to
+a mounting hole or unverified coil former pad. FIELDTR Standard
+now exposes both windings and completes the B2 lead. Check production
+drawings before using provisional winding and screen assignments.
 See ../README.md for the source revision and attribution.

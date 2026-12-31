@@ -52,6 +52,7 @@ mod cern_rf_transformers;
 mod cern_selectors;
 mod cern_sensing_and_flyback;
 mod cern_single_inductors;
+mod cern_special_windings;
 mod cern_timing;
 mod cern_transformer_layouts;
 mod cern_triad;

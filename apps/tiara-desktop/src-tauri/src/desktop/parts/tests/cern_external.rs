@@ -388,3 +388,35 @@ fn cable_transformer_free_leads_never_claim_board_copper() -> Result<(), String>
     );
     Ok(())
 }
+
+#[test]
+fn winding_leads_are_not_bobbin_or_mounting_sites() -> Result<(), String> {
+    let items = library("Inductors & Transformers")?;
+    for (name, expected) in [
+        (
+            "XFMR_TALEMA_308-752",
+            &["P1", "P2", "S1", "S2", "S3", "S4", "S5", "S6"][..],
+        ),
+        (
+            "XFMR_TALEMA_308863",
+            &["P1", "P2", "S1", "S2", "S3", "S4"][..],
+        ),
+        (
+            "XFMR_COMATEC_TTR/0041.385/CRN/01",
+            &["P1", "P2", "S1", "S2", "S3", "S4", "S5", "S6"][..],
+        ),
+        ("IND_EDA-01905-V1-0_misc3", &["L1", "L2"][..]),
+        ("XFMR_EDA-01905-V1-0_misc4", &["P1", "P2", "S1", "S2"][..]),
+        (
+            "XFMR_EDA-02116_misc1",
+            &["BLUE", "CATHODE", "GATE", "SCREEN", "WHITE"][..],
+        ),
+    ] {
+        let item = find(&items, name)?;
+        let result = compare(item, &["1"])?;
+        assert_eq!(result.external_pins, expected);
+        assert!(result.external_pin_error.is_none());
+        assert!(compare(item, &[expected[0]])?.external_pin_error.is_some());
+    }
+    Ok(())
+}

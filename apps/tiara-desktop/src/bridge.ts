@@ -700,6 +700,10 @@ export async function exportResult(id: string, name: string, sampleRevision: str
   const data = output.target === "picture" ? output.image : encoder.encode(output.text);
   return requireNative("export_result", resultFrame(metadata, data));
 }
+export async function saveNodalTable(resultId: string, categories: import("./analysis").NodalCategory[]): Promise<string | null>
+{
+  return requireNative("save_nodal_table", { resultId, categories });
+}
 export async function probeNodalVoltage(target: NodalProbeTarget): Promise<NodalVoltageReading | null> { return requireNative("probe_nodal_voltage", { target }); }
 export async function openNoiseAnalysis(): Promise<NoiseDialogInfo> { return requireNative("open_noise_analysis"); }
 export async function acceptNoiseAnalysis(session: string, settings: NoiseSettings): Promise<void> { return requireNative("accept_noise_analysis", { session, settings }); }

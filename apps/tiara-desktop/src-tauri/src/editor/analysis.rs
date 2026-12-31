@@ -18,7 +18,7 @@ use tiara_formats::numeric_format::format_display_value;
 use tiara_simulation::ac_solver::{ImpedanceNetwork, PortImpedance};
 use tiara_simulation::analysis_request::{
     AcTransferSettings, AnalysisSettings, DcTransferSettings, Spacing, StartingPoint,
-    TemperatureSettings, TransientSettings, ac_nodal_request,
+    TemperatureSettings, TransientSettings, ac_nodal_request, schematic_frequency, schematic_value,
 };
 use tiara_simulation::instrument::{NodalCurrents, dc_nodal_currents, split_ac_nodal_samples};
 use tiara_simulation::noise::{NoiseSettings, PreparedNoise};
@@ -39,6 +39,7 @@ mod frequency;
 mod interpreter;
 mod steady;
 pub use frequency::FrequencyRequest;
+pub mod nodal_table;
 mod output_voltages;
 mod parameter_steps;
 mod regulator;
@@ -60,6 +61,8 @@ pub(super) fn next_result_id() -> String {
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 pub enum AnalysisRequest {
     OperatingPoint,
+    DcTable,
+    AcTable { frequency: String },
     DcTransfer { settings: DcTransferSettings },
     Transient { settings: TransientSettings },
     AcTransfer { settings: AcTransferSettings },
@@ -146,14 +149,19 @@ pub struct AnalysisRun {
     pub(super) phasor_diagram: Option<PhasorDiagram>,
     #[serde(rename = "speakerAudio", skip_serializing_if = "Option::is_none")]
     pub(super) speaker_audio: Option<SpeakerAudio>,
-    #[serde(skip)]
+    #[serde(flatten)]
     pub(super) nodal: NodalSamples,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub(super) struct NodalSamples {
+    #[serde(rename = "nodalTable", skip_serializing_if = "Option::is_none")]
+    pub(super) table: Option<nodal_table::Report>,
+    #[serde(skip)]
     pub(super) currents: NodalCurrents,
+    #[serde(skip)]
     pub(super) dc_sources: BTreeMap<Id, MeterBinding>,
+    #[serde(skip)]
     pub(super) impedances: BTreeMap<Id, Result<PortImpedance, String>>,
 }
 
@@ -238,9 +246,13 @@ enum AcSweep {
 }
 
 impl Plan {
-    fn transient(settings: &TransientSettings, document: &Document) -> Result<Self, String> {
+    fn transient(
+        settings: &TransientSettings,
+        document: &Document,
+        native: bool,
+    ) -> Result<Self, String> {
         Ok(Self::Transient {
-            analysis: settings.request()?,
+            analysis: settings.schematic_request(native)?,
             draw_excitation: settings.draw_excitation,
             outputs: spice_netlist::output_markers(document)?,
         })
@@ -251,6 +263,7 @@ impl Plan {
 #[derive(Debug)]
 pub struct PreparedAnalysis {
     source: DocumentContext,
+    result_table: bool,
     netlist: Netlist,
     native_cases: Option<Vec<(String, Netlist)>>,
     impedance_ports: Vec<(Id, ImpedancePort)>,
@@ -415,6 +428,8 @@ impl Editor {
             let scoped = matches!(
                 request,
                 AnalysisRequest::AcNodal { .. }
+                    | AnalysisRequest::AcTable { .. }
+                    | AnalysisRequest::DcTable
                     | AnalysisRequest::AcPhasor
                     | AnalysisRequest::Frequency { .. }
                     | AnalysisRequest::SteadyState { .. }
@@ -542,6 +557,15 @@ impl Editor {
                 AnalysisRequest::Transient { .. } | AnalysisRequest::SteadyState { .. }
             ),
         )?;
+        if matches!(
+            request,
+            AnalysisRequest::DcTable | AnalysisRequest::AcTable { .. }
+        ) {
+            let (plan, title) = self.plan_for_request(&request)?;
+            let mut prepared = self.prepare_plan(plan, title)?;
+            prepared.result_table = true;
+            return Ok(prepared);
+        }
         if let AnalysisRequest::SteadyState { settings } = request {
             return self.prepare_steady_state(settings);
         }
@@ -615,6 +639,10 @@ impl Editor {
 
     fn plan_for_request(&self, request: &AnalysisRequest) -> Result<(Plan, &'static str), String> {
         Ok(match request {
+            AnalysisRequest::DcTable => (
+                Plan::Single(Analysis::OperatingPoint),
+                "Table of DC results",
+            ),
             AnalysisRequest::OperatingPoint => {
                 (Plan::Single(Analysis::OperatingPoint), "DC operating point")
             }
@@ -634,7 +662,7 @@ impl Editor {
                     timing.use_switch_model = false;
                 }
                 (
-                    Plan::transient(&timing, self.sheet.document())?,
+                    Plan::transient(&timing, self.sheet.document(), self.native_file)?,
                     "Transient Analysis",
                 )
             }
@@ -642,16 +670,24 @@ impl Editor {
                 Plan::Ac(AcSweep::Directive(settings.request()?), settings.clone()),
                 "AC Transfer Characteristic",
             ),
-            AnalysisRequest::AcNodal { frequency } => (
+            AnalysisRequest::AcNodal { frequency } | AnalysisRequest::AcTable { frequency } => (
                 Plan::AcNodal {
-                    analysis: ac_nodal_request(frequency)?,
+                    analysis: if self.native_file {
+                        single_ac_point(schematic_frequency(frequency, true)?)
+                    } else {
+                        ac_nodal_request(frequency)?
+                    },
                     frequency: frequency.trim().to_owned(),
                 },
-                "AC Nodal Voltages",
+                if matches!(request, AnalysisRequest::AcTable { .. }) {
+                    "Table of AC results"
+                } else {
+                    "AC Nodal Voltages"
+                },
             ),
             AnalysisRequest::Noise { settings } => (
                 Plan::Noise(
-                    PreparedNoise::from_schematic(self.sheet.document(), settings)?,
+                    PreparedNoise::from_editor(self.sheet.document(), settings, self.native_file)?,
                     settings.clone(),
                 ),
                 "Noise Analysis",
@@ -671,7 +707,7 @@ impl Editor {
 
     fn dc_plan(&self, settings: &DcTransferSettings) -> Result<Plan, String> {
         let document = self.sheet.document();
-        let sweep = settings.request(&self.analysis_sources())?;
+        let sweep = settings.schematic_request(&self.analysis_sources(), self.native_file)?;
         Ok(Plan::Dc(
             dc_sweep::CommandRequest::from_schematic(sweep, document)?,
             spice_netlist::output_markers(document)?,
@@ -693,6 +729,8 @@ impl Editor {
                 self.analysis_settings.temperature = settings.clone();
             }
             AnalysisRequest::OperatingPoint
+            | AnalysisRequest::DcTable
+            | AnalysisRequest::AcTable { .. }
             | AnalysisRequest::Transient { .. }
             | AnalysisRequest::AcNodal { .. }
             | AnalysisRequest::AcPhasor
@@ -953,6 +991,7 @@ impl Editor {
         };
         PreparedAnalysis {
             source: DocumentContext::capture(self),
+            result_table: false,
             netlist,
             native_cases: None,
             impedance_ports,
@@ -1016,9 +1055,18 @@ impl Editor {
         if let Plan::AcNodal { frequency, .. } = &prepared.plan {
             self.last_ac_nodal_frequency = Some(frequency.clone());
             self.analysis_repeat_scope = Some(self.sheet.scope_path());
-            self.remember_analysis_request(AnalysisRequest::AcNodal {
-                frequency: frequency.clone(),
+            self.remember_analysis_request(if prepared.result_table {
+                AnalysisRequest::AcTable {
+                    frequency: frequency.clone(),
+                }
+            } else {
+                AnalysisRequest::AcNodal {
+                    frequency: frequency.clone(),
+                }
             });
+        } else if prepared.result_table {
+            self.analysis_repeat_scope = Some(self.sheet.scope_path());
+            self.remember_analysis_request(AnalysisRequest::DcTable);
         }
         if let (Some(run), Plan::Ac(_, settings)) = (&prepared.native_transfer, &prepared.plan) {
             if let Some(edit) = &run.edit {
@@ -1081,8 +1129,8 @@ impl Editor {
 
 fn native_setup(settings: &TransientSettings) -> Result<TransientSetup, String> {
     Ok(TransientSetup {
-        start: value(&settings.start_display)?,
-        stop: value(&settings.end_display)?,
+        start: schematic_value("Start display", &settings.start_display, true)?,
+        stop: schematic_value("End display", &settings.end_display, true)?,
         initial_state: match settings.starting_point {
             StartingPoint::CalculateOperatingPoint => SavedTransientInitialState::OperatingPoint,
             StartingPoint::UseInitialConditions => SavedTransientInitialState::SavedConditions,
@@ -1259,6 +1307,41 @@ impl PreparedAnalysis {
         self.execute_deck(&self.netlist, fallback)
     }
 
+    fn nodal_frequency(&self) -> Result<Option<f64>, String> {
+        let frequency = match &self.plan {
+            // `frequency` retains authored text for Repeat. The directive
+            // already contains the resolved frequency in SPICE syntax.
+            Plan::AcNodal {
+                analysis: Analysis::Ac { from, .. },
+                ..
+            } => Some(value(from)?),
+            Plan::AcPhasor { frequency, .. } => Some(*frequency),
+            _ => None,
+        };
+        Ok(frequency)
+    }
+
+    fn normalize_solution(
+        &self,
+        deck: &Netlist,
+        table: Table,
+        nodal: &mut NodalSamples,
+        frequency: Option<f64>,
+        external: bool,
+    ) -> Result<(Table, Option<String>), String> {
+        validate_table(&table)?;
+        let Some(hertz) = frequency else {
+            return Ok((table, None));
+        };
+        let (mut voltages, mut currents) = split_ac_nodal_samples(table)?;
+        if self.result_table {
+            self.complete_currents(deck, &voltages, &mut currents, frequency, external)?;
+        }
+        let summary = present_ac_nodal(&mut voltages, &mut currents, hertz, self.ac_base_function)?;
+        nodal.currents = currents;
+        Ok((voltages, Some(summary)))
+    }
+
     fn execute_deck(
         &self,
         deck: &Netlist,
@@ -1267,11 +1350,7 @@ impl PreparedAnalysis {
         if let Plan::Frequency(settings) = &self.plan {
             return self.frequency_result(settings);
         }
-        let frequency = match &self.plan {
-            Plan::AcNodal { frequency, .. } => Some(value(frequency)?),
-            Plan::AcPhasor { frequency, .. } => Some(*frequency),
-            _ => None,
-        };
+        let frequency = self.nodal_frequency()?;
         let mut nodal = self.measure_impedances(deck, frequency);
         let TableAttempt {
             result,
@@ -1280,20 +1359,13 @@ impl PreparedAnalysis {
             voltage_solution_unavailable,
         } = self.solve_table(deck, frequency, fallback);
         let result = result.and_then(|table| {
-            validate_table(&table)?;
-            let Some(hertz) = frequency else {
-                return Ok((table, None));
-            };
-            let (mut voltages, mut currents) = split_ac_nodal_samples(table)?;
-            let summary =
-                present_ac_nodal(&mut voltages, &mut currents, hertz, self.ac_base_function)?;
-            nodal.currents = currents;
-            Ok((voltages, Some(summary)))
+            self.normalize_solution(deck, table, &mut nodal, frequency, external)
         });
         let (mut table, nodal_summary) = match result {
             Ok(projected) => projected,
             Err(error)
                 if voltage_solution_unavailable
+                    && !self.result_table
                     && !matches!(
                         self.plan,
                         Plan::AcPhasor {
@@ -1324,6 +1396,12 @@ impl PreparedAnalysis {
             }
             (None, run_results::described(&table))
         };
+        if self.result_table {
+            if frequency.is_none() {
+                self.complete_currents(deck, &table, &mut nodal.currents, None, external)?;
+            }
+            nodal.table = Some(self.nodal_report(deck, &table, &nodal.currents, frequency)?);
+        }
         let run = AnalysisRun {
             curve_groups: self.curve_groups(&table.columns),
             output_groups: self.output_groups(dc_width, table.columns.len() - 1),
@@ -1352,7 +1430,11 @@ impl PreparedAnalysis {
                 Plan::Ac(..) | Plan::AcNodal { .. } | Plan::AcPhasor { .. } => "frequency",
                 _ => "sweep",
             },
-            plots,
+            plots: if self.result_table {
+                Some(Vec::new())
+            } else {
+                plots
+            },
             table: RunTable {
                 columns: table.columns,
                 rows: table.rows,
@@ -1480,6 +1562,9 @@ impl PreparedAnalysis {
             let nodal_result = match self.plan {
                 Plan::AcNodal { .. } | Plan::AcPhasor { .. } => {
                     frequency.map(|f| ac_solver::ac_nodal(netlist, f))
+                }
+                Plan::Single(Analysis::OperatingPoint) if self.result_table => {
+                    Some(dc_solver::operating_point_with_currents(netlist))
                 }
                 Plan::Single(Analysis::OperatingPoint) => Some(dc_solver::operating_point(netlist)),
                 _ => None,

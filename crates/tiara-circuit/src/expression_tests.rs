@@ -1,4 +1,21 @@
-use super::{Error, Names, evaluate, evaluate_with};
+use super::{Error, Names, evaluate, evaluate_native, evaluate_with};
+
+#[test]
+fn native_analysis_scales_literals_without_changing_spice_or_function_names() {
+    for (text, expected) in [
+        ("1M", 1e6),
+        ("1m", 1e-3),
+        ("1meg", 1e6),
+        ("1MHz / 1mHz", 1e9),
+        ("MAX(2.5e-1M, 10k) + 2m", 250_000.002),
+        ("2µs + 1μs", 3e-6),
+    ] {
+        assert!(near(evaluate_native(text).unwrap(), expected), "{text}");
+    }
+    assert!(near(evaluate("1M").unwrap(), 1e-3));
+    assert_eq!(evaluate_native("M"), Err(Error::Unknown("M".to_owned())));
+    assert!(evaluate_native(&"1M+".repeat(100)).is_err());
+}
 
 #[test]
 fn every_expression_error_has_a_specific_message() {

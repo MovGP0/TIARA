@@ -26,7 +26,8 @@ mod drive;
 pub use drive::{DcCircuit, DcDrive, DcElement, DcSolution, TerminalReading};
 mod point;
 pub use point::{
-    NodalCurrents, NodalPoint, PointReading, dc_nodal_currents, split_ac_nodal_samples,
+    NodalCurrents, NodalPoint, PointReading, dc_nodal_currents, result_currents,
+    result_currents_external, split_ac_nodal_samples,
 };
 mod window;
 pub use window::{Quantity, SampleWindow, sample_window};

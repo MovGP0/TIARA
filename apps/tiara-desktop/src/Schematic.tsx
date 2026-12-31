@@ -114,7 +114,9 @@ interface Props
   onCursor: (point: Point) => void;
   onEscape: () => void;
   onExamPart?: (id: number) => void;
-  onProbe?: (at: Point, wire?: number, part?: number) => void;
+  located?: Set<number>;
+  locatedPins?: Point[];
+  onProbe?: (at: Point, wire?: number, part?: number, note?: number) => void;
   onPinSelect?: (id: number, pin: number) => void;
   onNetLabel?: (target: LabelTarget) => void;
   onPictureProperties?: (id: number) => void;
@@ -132,7 +134,7 @@ interface Props
   autoWire?: boolean | null;
 }
 
-export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onExamPart, onProbe, onPinSelect, onNetLabel, onPictureProperties, onTitleBlockProperties, onEditSymbol, onEditProgram, onTextProperties, onTextLink, controller, display, initialCamera, fitOnResize, onCameraChange, page, autoWire: preference }: Props)
+export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onExamPart, onProbe, located, locatedPins, onPinSelect, onNetLabel, onPictureProperties, onTitleBlockProperties, onEditSymbol, onEditProgram, onTextProperties, onTextLink, controller, display, initialCamera, fitOnResize, onCameraChange, page, autoWire: preference }: Props)
 {
   const ref = useRef<SVGSVGElement>(null);
   const gridId = useId().replaceAll(":", "");
@@ -464,10 +466,11 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     if (tool === "voltageProbe")
     {
       event.preventDefault();
-      const hit = (event.target as Element).closest("[data-wire-id], [data-part-id]");
+      const hit = (event.target as Element).closest("[data-wire-id], [data-part-id], [data-note-id]");
       const wire = hit?.getAttribute("data-wire-id");
       const part = hit?.getAttribute("data-part-id");
-      onProbe?.(snap(world), wire == null ? undefined : Number(wire), part == null ? undefined : Number(part));
+      const note = hit?.getAttribute("data-note-id");
+      onProbe?.(snap(world), wire == null ? undefined : Number(wire), part == null ? undefined : Number(part), note == null ? undefined : Number(note));
       return;
     }
     if (!editable && tool !== "select") { return; }
@@ -914,7 +917,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
           block={block} selected={drawing.selected.includes(block.id)} outsideGroup={scope.outside(block.id)} />)}
         {grouped && <GroupFrames sheet={drawing} enabled={enabled && tool === "select"}
           select={(group, add) => void onEdit({ type: "selectMany", ids: group.members, add })} />}
-        {drawing.wires.map((wire) => <g key={wire.id} data-wire-id={wire.id} data-outside-group={scope.outside(wire.id) || undefined} className={`wire ${wire.kind === "Bus" ? "bus" : ""} ${drawing.selected.includes(wire.id) ? "selected" : ""}`}>
+        {drawing.wires.map((wire) => <g key={wire.id} data-wire-id={wire.id} data-outside-group={scope.outside(wire.id) || undefined} className={`wire ${wire.kind === "Bus" ? "bus" : ""} ${(located?.has(wire.id) ?? drawing.selected.includes(wire.id)) ? "selected" : ""}`}>
           <line className="wire-hit" x1={wire.from.x * GRID} y1={wire.from.y * GRID} x2={wire.to.x * GRID} y2={wire.to.y * GRID} />
           <line x1={wire.from.x * GRID} y1={wire.from.y * GRID} x2={wire.to.x * GRID} y2={wire.to.y * GRID} />
         </g>)}
@@ -923,7 +926,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
         {(drawing.netNames ?? []).filter((net) => display?.wireIds || net.visible).map((net) =>
           <text key={net.wire ?? net.name} className="net-name" data-wire-label-for={net.wire} data-outside-group={net.wire != null && scope.outside(net.wire) || undefined}
             x={net.at.x * GRID} y={net.at.y * GRID} dy={net.wire == null ? undefined : -3}>{net.name}</text>)}
-        {drawing.parts.map((part) => <PartDrawing key={part.id} part={part} selected={drawing.selected.includes(part.id)}
+        {drawing.parts.map((part) => <PartDrawing key={part.id} part={part} selected={located?.has(part.id) ?? drawing.selected.includes(part.id)}
           examFault={examFaults.get(part.id)}
           outsideGroup={scope.outside(part.id)}
           meter={tool === "select" && scope.direct(part.id) && meterIds.has(part.id)}
@@ -931,10 +934,12 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
           targeted={document.optimizationTarget?.id === part.id}
           controlled={document.controlObject?.id === part.id}
           symbol={symbols.get(part.id)} native={document.format === "tsc"} onBounds={onBounds} />)}
-        {[...drawing.notes, ...drawing.shapes].map((item) => <AnnotationDrawing key={item.id} item={item} selected={drawing.selected.includes(item.id)}
+        {[...drawing.notes, ...drawing.shapes].map((item) => <AnnotationDrawing key={item.id} item={item} selected={located?.has(item.id) ?? drawing.selected.includes(item.id)}
           equation={drawing.formattedNotes?.find((entry) => entry.id === item.id)?.content} onBounds={onAnnotationBounds}
           outsideGroup={scope.outside(item.id)} interactive={enabled && tool === "select" && scope.direct(item.id)}
           onLink={enabled && tool === "select" && scope.direct(item.id) && onTextLink ? (destination) => onTextLink(item.id, destination) : undefined} />)}
+        {locatedPins?.map(({ x, y }) => <circle key={x + ":" + y} cx={x * GRID} cy={y * GRID} r={5}
+          stroke="var(--accent-bright)" strokeWidth={2} fill="none" pointerEvents="none" aria-hidden="true" />)}
         {logicMarkers?.map(({ net, at, name, level }) => <g key={net} pointerEvents="none" role="img"
           aria-label={`${name} ${logicDisplay[level].name}`} transform={`translate(${at.x * GRID} ${at.y * GRID}) scale(${1 / camera.scale})`}>
           <rect x={-7} y={-17} width={14} height={16} rx={2} fill={logicDisplay[level].color} stroke="white" />

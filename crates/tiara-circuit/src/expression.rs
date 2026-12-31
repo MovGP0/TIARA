@@ -103,6 +103,19 @@ pub fn evaluate(expression: &str) -> Result<f64, Error> {
     evaluate_with(expression, &Names::new())
 }
 
+/// Evaluate an expression from a native schematic's analysis controls.
+/// The prefix is attached to each literal, including inside functions.
+/// SPICE commands and draft fields keep using [`evaluate`].
+///
+/// # Errors
+/// Rejects invalid expressions, unknown names and excessive input.
+pub fn evaluate_native(expression: &str) -> Result<f64, Error> {
+    if expression.len() > 256 {
+        return Err(Error::NotANumber("oversized analysis expression".into()));
+    }
+    evaluate_mode(expression, Mode::Analysis, &mut |_| Ok(None))
+}
+
 /// Works out what an expression comes to, with names to look up.
 ///
 /// # Errors
@@ -136,6 +149,7 @@ pub(crate) fn evaluate_resolving(
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mode {
+    Analysis,
     Design,
     Tina,
     General,
@@ -371,10 +385,12 @@ impl Reader<'_> {
             let raw = digits + &letters;
             return crate::spice_commands::library_number(&raw).map_err(|_| Error::NotANumber(raw));
         }
-        let suffix = if self.mode == Mode::Tina && letters == "M" {
-            "meg"
-        } else {
-            &letters
+        let suffix = match self.mode {
+            Mode::Analysis if letters.starts_with(['µ', 'μ']) => "u",
+            // Optional unit text follows the prefix, e.g. MHz, mHz or MV.
+            Mode::Analysis if letters.starts_with('M') => "meg",
+            Mode::Tina if letters == "M" => "meg",
+            _ => &letters,
         };
         scaled_value(&digits, suffix).ok_or(Error::NotANumber(digits))
     }

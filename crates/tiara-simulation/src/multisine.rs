@@ -47,7 +47,7 @@ impl Settings {
         if !(2..=64).contains(&points) || !(1..=128).contains(&self.cycles) {
             return Err("Choose 2 to 64 tones and 1 to 128 cycles.".into());
         }
-        let request = self.sweep.native_request()?;
+        let request = self.sweep.spice_grid_request()?;
         let start = request.setup.start;
         let end_hz = request.setup.stop;
         let grid = request.logarithmic_grid.unwrap_or_else(|| {

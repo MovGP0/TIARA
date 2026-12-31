@@ -150,6 +150,8 @@ pub use schematic_pictures::PicturePropertyInfo;
 #[cfg(any(feature = "desktop", all(test, windows)))]
 pub use schematic_pictures::preview as schematic_picture_preview;
 mod spice_command_editor;
+#[cfg(feature = "desktop")]
+pub use analysis::nodal_table::Category as NodalCategory;
 pub use analysis::{CompletedSpiceExecution, PreparedSpiceExecution, SpiceExecutionReport};
 pub use spice_command_editor::{SpiceCommandAction, SpiceCommandInfo};
 mod symbolic_analysis;

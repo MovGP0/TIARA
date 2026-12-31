@@ -373,7 +373,13 @@ pub fn single_ac_reference(netlist: &Netlist) -> Option<(&str, f64)> {
     reference
 }
 
-/// Complex excitation in each source kind's original order.
+pub(crate) fn source_phasor(
+    source: &crate::independent_source::Excitation,
+) -> tiara_spice::Complex64 {
+    let phasor = Complex::polar(source.magnitude, source.phase);
+    tiara_spice::Complex64::new(phasor.real, phasor.imaginary)
+}
+
 /// Independent sources in device order, using the same scalar fallback and
 /// cosine phase convention for both linear and biased AC analyses.
 pub(crate) fn named_drives(lines: &[String]) -> Result<Vec<(&str, tiara_spice::Complex64)>, Error> {
@@ -384,11 +390,7 @@ pub(crate) fn named_drives(lines: &[String]) -> Result<Vec<(&str, tiara_spice::C
         };
         if name.starts_with(['V', 'v', 'I', 'i']) {
             let source = read(line)?;
-            let phasor = Complex::polar(source.magnitude, source.phase);
-            drives.push((
-                name,
-                tiara_spice::Complex64::new(phasor.real, phasor.imaginary),
-            ));
+            drives.push((name, source_phasor(&source)));
         }
     }
     Ok(drives)

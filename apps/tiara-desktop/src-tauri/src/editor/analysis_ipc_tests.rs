@@ -89,7 +89,12 @@ fn rc_network() -> Workspace {
 
 #[test]
 fn ipc_linear_analysis_uses_the_built_in_rc_network_and_repeats() -> Result<(), String> {
+    let folder = tempfile::tempdir().map_err(|why| why.to_string())?;
+    let export = folder.path().join("Currents.tsv");
     let app = test::mock_builder()
+        .manage(crate::desktop::TableDestination(Mutex::new(Some(
+            export.clone(),
+        ))))
         .manage(Mutex::new(rc_network()))
         .manage(Mutex::new(crate::AnalysisOptionsState::default()))
         .manage(Mutex::new(ComponentLibrary::default()))
@@ -101,6 +106,7 @@ fn ipc_linear_analysis_uses_the_built_in_rc_network_and_repeats() -> Result<(), 
         ))))
         .invoke_handler(tauri::generate_handler![
             crate::desktop::analysis_run,
+            crate::desktop::save_nodal_table,
             crate::desktop::analysis_options_dialog,
             crate::desktop::cancel_analysis_run,
             crate::desktop::validate_result_print
@@ -188,7 +194,47 @@ fn ipc_linear_analysis_uses_the_built_in_rc_network_and_repeats() -> Result<(), 
     assert!(invoke(json!({"type":"transient", "settings":limited})).is_err());
     let repeated = invoke(json!({"type":"repeat"}))?;
     assert_eq!(repeated["table"], fine["table"]);
+    check_nodal_tables(&command, &export)?;
     check_thread_commands(&app, command)?;
+    Ok(())
+}
+
+fn check_nodal_tables(
+    command: &impl Fn(&str, Value) -> Result<Value, String>,
+    export: &std::path::Path,
+) -> Result<(), String> {
+    let run = |request: Value| command("analysis_run", json!({"request":request}));
+    let ac = run(json!({"type":"acTable","frequency":"1k"}))?;
+    assert_eq!(ac["nodalTable"]["frequency"], 1000.0);
+    assert_eq!(ac["plots"], json!([]));
+    let dc = run(json!({"type":"dcTable"}))?;
+    let rows = dc["nodalTable"]["rows"]
+        .as_array()
+        .ok_or("Missing DC rows")?;
+    let source = rows
+        .iter()
+        .find(|r| r["name"] == "V1" && r["category"] == "current")
+        .ok_or("Missing current")?;
+    assert!(
+        (source["value"].as_f64().ok_or("Missing signed current")? + 10.0 / 2000.0).abs() < 1e-12
+    );
+    assert!(source.get("phase").is_none());
+    let save = |page: &Value, categories: Value| {
+        command(
+            "save_nodal_table",
+            json!({"resultId":page["id"],"categories":categories}),
+        )
+    };
+    assert!(save(&ac, json!(["current"])).is_err());
+    assert!(save(&dc, json!(["unknown"])).is_err());
+    assert!(save(&dc, json!([])).is_err());
+    assert_eq!(save(&dc, json!(["current"]))?, json!(export));
+    let text = std::fs::read_to_string(export).map_err(|why| why.to_string())?;
+    assert!(text.contains("Currents\tV1"));
+    assert!(!text.contains("Other voltages"));
+    assert!(save(&dc, json!(["node"]))?.is_null());
+    let again = run(json!({"type":"repeat"}))?;
+    assert_eq!(again["nodalTable"], dc["nodalTable"]);
     Ok(())
 }
 

@@ -2,7 +2,8 @@
 
 use super::{
     AcSweep, AcTransferSettings, AnalysisRequest, Document, Editor, NativeTransferRun, Netlist,
-    Plan, PreparedAnalysis, TransientSettings, VoltageOutput, ac_solver, expression, spice_netlist,
+    Plan, PreparedAnalysis, TransientSettings, VoltageOutput, ac_solver, schematic_value,
+    spice_netlist,
 };
 use tiara_circuit::schematic_document::NoteKind;
 
@@ -101,8 +102,7 @@ impl Editor {
         request: &AnalysisRequest,
         save_loop_gain: impl FnOnce(bool) -> Result<(), String>,
     ) -> Result<(), String> {
-        let parsed =
-            |text: &str| text.len() <= 256 && expression::evaluate(text).is_ok_and(f64::is_finite);
+        let parsed = |text: &str| schematic_value("Value", text, self.native_file).is_ok();
         match request {
             AnalysisRequest::Transient { settings }
                 if parsed(&settings.start_display) && parsed(&settings.end_display) =>
@@ -144,7 +144,7 @@ impl Editor {
                 let mut timing = settings.clone();
                 // The selector is applied to macro expansion, not to the solver's time grid.
                 timing.use_switch_model = false;
-                let mut plan = Plan::transient(&timing, document)?;
+                let mut plan = Plan::transient(&timing, document, false)?;
                 if let Plan::Transient { analysis, .. } = &mut plan {
                     *analysis = spice_netlist::draft_transient_request(document, analysis.clone())?;
                 }

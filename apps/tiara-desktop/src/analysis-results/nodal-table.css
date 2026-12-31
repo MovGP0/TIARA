@@ -1,0 +1,25 @@
+.run-results.nodal-table { display: flex; flex-direction: column; min-width: 0; padding: 0; }
+.nodal-filters { display: flex; align-items: center; gap: 14px; padding: 4px 12px; white-space: nowrap; overflow-x: auto; flex: none; }
+.nodal-filters strong { color: var(--accent-bright); }
+.nodal-filters label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+.nodal-filters input { accent-color: var(--accent); margin: 0; }
+.nodal-filters span { color: var(--muted); margin-left: auto; }
+.nodal-filters button { padding: 4px 8px; border: 1px solid var(--line); background: var(--raised); }
+.nodal-table [role="status"], .nodal-table [role="alert"] { flex: none; padding: 0 12px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nodal-table [role="alert"] { color: var(--warning); }
+.nodal-scroll { min-height: 60px; overflow: auto; scroll-padding-top: 26px; }
+.nodal-table :is(td, th) { padding: 4px 12px; }
+.nodal-table :is(td, th):nth-child(-n+4) { text-align: left; }
+.nodal-table thead th { position: sticky; top: 0; background: var(--raised); }
+.nodal-table th[scope="row"] { color: var(--text); }
+.nodal-table .locate-reading { margin: -2px -5px; padding: 2px 5px; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+.nodal-table .locate-reading:hover { color: var(--accent-bright); }
+.nodal-table tbody tr:hover { background: var(--hover); }
+.nodal-table tbody tr[aria-current] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.nodal-table tr[aria-current] th { color: var(--accent-bright); }
+
+@media print
+{
+  .nodal-table :is(.nodal-filters, [role="status"], [role="alert"]) { display: none; }
+  .nodal-table .nodal-scroll { overflow: visible; }
+}

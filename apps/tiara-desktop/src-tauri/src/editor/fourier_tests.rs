@@ -40,6 +40,21 @@ fn settings(output: &str) -> SeriesSettings {
 }
 
 #[test]
+fn native_engineering_suffixes_set_the_fourier_sampling_period() -> Result<(), String> {
+    let mut settings = settings("V(2)");
+    settings.base_frequency = "1M".into();
+    assert_eq!(
+        settings.sampling(true)?.0.stop.to_bits(),
+        1e-6_f64.to_bits()
+    );
+    assert_eq!(
+        settings.sampling(false)?.0.stop.to_bits(),
+        1e3_f64.to_bits()
+    );
+    Ok(())
+}
+
+#[test]
 fn calculate_uses_real_solver_data_copies_text_and_draw_alone_publishes() -> Result<(), String> {
     let mut editor = Editor::default();
     editor.example();

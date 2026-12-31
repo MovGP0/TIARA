@@ -1,6 +1,98 @@
 use super::*;
 
 #[test]
+fn native_time_dc_and_noise_controls_use_the_same_prefixes() -> Result<(), String> {
+    let transient = TransientSettings {
+        start_display: "1m".into(),
+        end_display: "0.002M".into(),
+        max_step: Some("1M / 1e5".into()),
+        ..TransientSettings::default()
+    };
+    let Analysis::TransientConfigured {
+        start,
+        stop,
+        max_step,
+        ..
+    } = transient.schematic_request(true)?
+    else {
+        return Err("Missing transient settings".into());
+    };
+    assert_eq!(start, "0.001");
+    assert_eq!(stop, "2000");
+    assert_eq!(max_step.as_deref(), Some("10"));
+    assert!(transient.request().is_err());
+    let sources = vec!["V1".into(), "V2".into()];
+    let mut dc = DcTransferSettings::default();
+    dc.main.input = "V1".into();
+    dc.main.start = "1m".into();
+    dc.main.end = "1M".into();
+    dc.nested = SweepSettings {
+        input: "V2".into(),
+        sweep_type: Spacing::Logarithmic,
+        ..dc.main.clone()
+    };
+    let sweep = dc.schematic_request(&sources, true)?;
+    assert_eq!(sweep.main.from, "0.001");
+    assert_eq!(sweep.main.to, "1000000");
+    assert!(matches!(sweep.nested, Some(NestedSweep::Logarithmic(log)) if log.to == "1000000"));
+    assert!(dc.request(&sources).is_err());
+    let noise = crate::noise::NoiseSettings {
+        start_frequency: "10k".into(),
+        end_frequency: "1M".into(),
+        signal_amplitude: "1M * 1m".into(),
+        ..crate::noise::NoiseSettings::default()
+    };
+    noise.validate_schematic(true)?;
+    assert_eq!(noise.schematic_signal(true)?.to_bits(), 1e3f64.to_bits());
+    assert!(noise.validate().is_err());
+    Ok(())
+}
+
+#[test]
+fn native_transfer_and_nodal_frequencies_keep_si_scales_through_deck_generation() {
+    let fields = AcTransferSettings {
+        start_frequency: "1m".into(),
+        end_frequency: "2 * 0.5M".into(),
+        points: "4".into(),
+        ..AcTransferSettings::default()
+    };
+    let native = fields.native_request().unwrap();
+    assert_eq!(native.analysis.directive(), ".AC LIN 4 0.001 1000000");
+    let grid = native.logarithmic_grid.unwrap();
+    for (actual, expected) in grid.iter().zip([1e-3, 1., 1e3, 1e6]) {
+        assert!((actual / expected - 1.).abs() < 1e-12);
+    }
+    assert!(fields.spice_grid_request().is_err());
+    assert!(fields.request().is_err());
+    assert_eq!(
+        schematic_frequency("1M", true).unwrap().to_bits(),
+        1e6f64.to_bits()
+    );
+    assert_eq!(
+        schematic_frequency("1M", false).unwrap().to_bits(),
+        1e-3f64.to_bits()
+    );
+    assert_eq!(
+        ac_nodal_request("1M").unwrap().directive(),
+        ".AC LIN 1 0.001 0.001"
+    );
+    let spice = AcTransferSettings {
+        start_frequency: "1u".into(),
+        end_frequency: "1M".into(),
+        ..fields
+    };
+    assert_eq!(
+        spice.spice_grid_request().unwrap().setup.stop.to_bits(),
+        1e-3f64.to_bits()
+    );
+    assert_eq!(spice.request().unwrap().directive(), ".AC DEC 4 1u 1M");
+    let directive = tiara_circuit::spice_commands::ac::parse("DEC 4 1M 1MEG").unwrap();
+    assert_eq!(directive.start_hz.to_bits(), 1e-3_f64.to_bits());
+    assert_eq!(directive.end_hz.to_bits(), 1e6_f64.to_bits());
+    assert!(schematic_frequency("1M/0", true).is_err());
+}
+
+#[test]
 fn spice_tran_uses_the_rounded_print_count_and_builtin_ceiling() {
     use tiara_circuit::spice_commands::transient::parse;
 

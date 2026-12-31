@@ -127,21 +127,43 @@ impl Default for SweepSettings {
 }
 
 fn number(field: &str, text: &str) -> Result<f64, String> {
+    schematic_value(field, text, false)
+}
+
+/// Read a schematic field using the owning editor's numeric syntax.
+/// Native analysis uses SI prefixes. Drafts and SPICE use case-insensitive scales.
+///
+/// # Errors
+/// Rejects invalid expressions, nonfinite results and oversized input.
+pub fn schematic_value(field: &str, text: &str, native: bool) -> Result<f64, String> {
     if text.len() > 256 {
         return Err(format!("{field} is too long"));
     }
-    crate::expression::evaluate(text)
+    let result = if native {
+        crate::expression::evaluate_native(text)
+    } else {
+        crate::expression::evaluate(text)
+    };
+    result
         .ok()
         .filter(|value| value.is_finite())
         .ok_or_else(|| format!("{field} must be a finite number"))
 }
 
-/// Parse a single AC nodal frequency in hertz for either editor.
+/// Parse a single AC nodal frequency in hertz using SPICE scales.
 ///
 /// # Errors
 /// Requires a finite, positive frequency.
 pub fn ac_nodal_frequency(text: &str) -> Result<f64, String> {
-    let frequency = number("Frequency", text)?;
+    schematic_frequency(text, false)
+}
+
+/// Parse the test frequency for a native or draft schematic.
+///
+/// # Errors
+/// Requires a finite, positive frequency.
+pub fn schematic_frequency(text: &str, native: bool) -> Result<f64, String> {
+    let frequency = schematic_value("Frequency", text, native)?;
     if frequency <= 0.0 {
         return Err("Frequency must be greater than zero".into());
     }
@@ -167,6 +189,7 @@ impl SweepSettings {
         &self,
         nested: bool,
         sources: &[String],
+        native: bool,
     ) -> Result<(String, f64, f64, usize), String> {
         let name = if nested { "Nested sweep" } else { "Main sweep" };
         let matching: Vec<_> = sources
@@ -176,8 +199,8 @@ impl SweepSettings {
         if matching.len() != 1 {
             return Err(format!("{name} input must name one available sweep target"));
         }
-        let from = number(&format!("{name} Start value"), &self.start)?;
-        let to = number(&format!("{name} End value"), &self.end)?;
+        let from = schematic_value(&format!("{name} Start value"), &self.start, native)?;
+        let to = schematic_value(&format!("{name} End value"), &self.end, native)?;
         crate::dc_sweep::validate_resistive_bounds(matching[0], from, to, nested)?;
         if from.partial_cmp(&to) == Some(std::cmp::Ordering::Equal) {
             return Err(format!(
@@ -199,14 +222,19 @@ impl SweepSettings {
         Ok((matching[0].clone(), from, to, count))
     }
 
-    fn linear(&self, nested: bool, sources: &[String]) -> Result<(DcSweepRange, usize), String> {
+    fn linear(
+        &self,
+        nested: bool,
+        sources: &[String],
+        native: bool,
+    ) -> Result<(DcSweepRange, usize), String> {
         let name = if nested { "Nested sweep" } else { "Main sweep" };
         if self.sweep_type != Spacing::Linear {
             return Err(format!(
                 "{name}: logarithmic DC spacing is not supported yet"
             ));
         }
-        let (source, from, to, count) = self.fields(nested, sources)?;
+        let (source, from, to, count) = self.fields(nested, sources, native)?;
         let intervals =
             u32::try_from(count - 1).map_err(|_| format!("{name} has too many points"))?;
         let step = (to - from) / f64::from(intervals);
@@ -239,7 +267,14 @@ impl DcTransferSettings {
     /// # Errors
     /// Names invalid fields, source choices, unsupported options and excessive runs.
     pub fn request(&self, sources: &[String]) -> Result<Request, String> {
-        let (main, main_count) = self.main.linear(false, sources)?;
+        self.schematic_request(sources, false)
+    }
+
+    /// Validate both sweep ranges in the owning schematic's dialect.
+    /// # Errors
+    /// Names invalid fields, source choices, unsupported options and excessive runs.
+    pub fn schematic_request(&self, sources: &[String], native: bool) -> Result<Request, String> {
+        let (main, main_count) = self.main.linear(false, sources, native)?;
         if self.hysteresis {
             return Err("Hysteresis DC runs are not supported yet".into());
         }
@@ -250,10 +285,10 @@ impl DcTransferSettings {
             None
         } else {
             let (nested, count) = if self.nested.sweep_type == Spacing::Linear {
-                let (range, count) = self.nested.linear(true, sources)?;
+                let (range, count) = self.nested.linear(true, sources, native)?;
                 (NestedSweep::Linear(range), count)
             } else {
-                let (source, from, to, count) = self.nested.fields(true, sources)?;
+                let (source, from, to, count) = self.nested.fields(true, sources, native)?;
                 (
                     NestedSweep::Logarithmic(LogarithmicRange {
                         source,
@@ -336,8 +371,24 @@ impl TransientSettings {
     /// # Errors
     /// Refuses invalid display times, ceilings and excessive step counts.
     pub fn timing(&self) -> Result<(f64, Option<f64>), String> {
-        let start = number("Start display", &self.start_display)?;
-        let stop = number("End display", &self.end_display)?;
+        self.schematic_timing(false)
+    }
+
+    /// Validate the time window and step ceiling in the owning schematic's dialect.
+    /// # Errors
+    /// Refuses invalid display times, ceilings and excessive step counts.
+    pub fn schematic_timing(&self, native: bool) -> Result<(f64, Option<f64>), String> {
+        let start = schematic_value("Start display", &self.start_display, native)?;
+        let stop = schematic_value("End display", &self.end_display, native)?;
+        self.checked_timing(start, stop, native)
+    }
+
+    fn checked_timing(
+        &self,
+        start: f64,
+        stop: f64,
+        native: bool,
+    ) -> Result<(f64, Option<f64>), String> {
         if start < 0.0 {
             return Err("Start display must be a finite, non-negative time".into());
         }
@@ -356,7 +407,7 @@ impl TransientSettings {
             .as_deref()
             .filter(|text| !text.trim().is_empty())
             .map(|text| {
-                let ceiling = number("Maximum time step", text)?;
+                let ceiling = schematic_value("Maximum time step", text, native)?;
                 if ceiling <= 0. {
                     return Err("Maximum time step must be positive.".to_owned());
                 }
@@ -371,7 +422,16 @@ impl TransientSettings {
     /// # Errors
     /// Names invalid times, integration settings, and unsupported switch options.
     pub fn request(&self) -> Result<Analysis, String> {
-        let (interval, max_step) = self.timing()?;
+        self.schematic_request(false)
+    }
+
+    /// Capture a timed simulation with native controls translated to seconds.
+    /// # Errors
+    /// Names invalid times, integration settings and unsupported switch options.
+    pub fn schematic_request(&self, native: bool) -> Result<Analysis, String> {
+        let start = schematic_value("Start display", &self.start_display, native)?;
+        let stop = schematic_value("End display", &self.end_display, native)?;
+        let (interval, max_step) = self.checked_timing(start, stop, native)?;
         if self.use_switch_model {
             return Err("Use switch model is not supported by the simulation adapter".into());
         }
@@ -382,8 +442,16 @@ impl TransientSettings {
             max_step: max_step.map(|value| value.to_string()),
             integration: self.integration,
             step: interval.to_string(),
-            stop: self.end_display.clone(),
-            start: self.start_display.clone(),
+            stop: if native {
+                stop.to_string()
+            } else {
+                self.end_display.clone()
+            },
+            start: if native {
+                start.to_string()
+            } else {
+                self.start_display.clone()
+            },
             initial_state: self.starting_point.transient_initial_state(),
         })
     }
@@ -534,7 +602,7 @@ impl AcTransferSettings {
     pub fn request(&self) -> Result<Analysis, String> {
         use crate::spice_netlist::Sweep;
 
-        let (points, from, to) = self.validated_sweep()?;
+        let (points, from, to) = self.validated_sweep(false)?;
         let sweep = match self.sweep_type {
             Spacing::Linear => Sweep::Linear,
             Spacing::Logarithmic => Sweep::Decade,
@@ -553,9 +621,22 @@ impl AcTransferSettings {
     /// # Errors
     /// Names unsupported settings and a grid with indistinguishable frequencies.
     pub fn native_request(&self) -> Result<NativeAcTransferRequest, String> {
+        self.sample_grid(true)
+    }
+
+    /// Use the same total sample count as the native dialog for draft
+    /// instruments and editable netlists, retaining their SPICE scales.
+    ///
+    /// # Errors
+    /// Rejects invalid or indistinguishable sweep values.
+    pub fn spice_grid_request(&self) -> Result<NativeAcTransferRequest, String> {
+        self.sample_grid(false)
+    }
+
+    fn sample_grid(&self, native: bool) -> Result<NativeAcTransferRequest, String> {
         use crate::spice_netlist::Sweep;
 
-        let (points, from, to) = self.validated_sweep()?;
+        let (points, from, to) = self.validated_sweep(native)?;
         let setup = tiara_circuit::schematic_file::AcTransferSetup {
             start: from,
             stop: to,
@@ -586,14 +667,21 @@ impl AcTransferSettings {
         };
         Ok(NativeAcTransferRequest {
             setup,
-            analysis: self.sweep_request(Sweep::Linear, points),
+            // A native expression such as 2*1M must never be reparsed as
+            // SPICE at solver dispatch or when writing an external deck.
+            analysis: Analysis::Ac {
+                sweep: Sweep::Linear,
+                points,
+                from: from.to_string(),
+                to: to.to_string(),
+            },
             logarithmic_grid: frequencies,
         })
     }
 
-    fn validated_sweep(&self) -> Result<(u32, f64, f64), String> {
-        let from = number("Start frequency", &self.start_frequency)?;
-        let to = number("End frequency", &self.end_frequency)?;
+    fn validated_sweep(&self, native: bool) -> Result<(u32, f64, f64), String> {
+        let from = schematic_value("Start frequency", &self.start_frequency, native)?;
+        let to = schematic_value("End frequency", &self.end_frequency, native)?;
         if from <= 0.0 {
             return Err("Start frequency must be greater than zero".into());
         }

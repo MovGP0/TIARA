@@ -2,6 +2,7 @@ use super::*;
 use timing::Transition;
 
 mod acquisition;
+mod currents;
 mod drive;
 mod impedance;
 mod point;

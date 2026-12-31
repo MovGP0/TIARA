@@ -94,16 +94,16 @@ export function LiveImpedances({ readings }: { readings: LiveImpedance[] })
   </section>;
 }
 
-export function NodalProbe({ reading, sourceCurrent, onClose }: { reading: NodalVoltageReading | string | null; sourceCurrent: boolean; onClose: () => void })
+export function NodalProbe({ reading, sourceCurrent, locate, onClose }: { locate?: boolean; reading: NodalVoltageReading | string | null; sourceCurrent: boolean; onClose: () => void })
 {
-  const prompt = sourceCurrent
+  const prompt = locate ? "Click a wire or terminal to find its node, or a component to highlight its results." : sourceCurrent
     ? "Click a wire or terminal for voltage, a voltage source body for current, or a meter for its reading."
     : "Click a wire or terminal for voltage, or click a meter to read it.";
-  return <section className="nodal-probe" aria-label="Voltage probe">
+  return <section className="nodal-probe" aria-label={locate ? "Table locator" : "Voltage probe"}>
     <div role="status">
       {reading == null ? prompt :
         typeof reading === "string" ? reading : <Readout reading={reading} />}
     </div>
-    <button aria-label="Exit voltage probe" onClick={onClose}>Done</button>
+    <button aria-label={locate ? "Exit table locator" : "Exit voltage probe"} onClick={onClose}>Done</button>
   </section>;
 }

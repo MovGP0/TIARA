@@ -121,7 +121,7 @@ impl PreparedAnalysis {
                 if sweep.points.trim().parse::<u16>().is_err() {
                     return Err("Use an integer point count.".into());
                 }
-                let range = sweep.native_request()?.setup;
+                let range = sweep.spice_grid_request()?.setup;
                 let reference_ohms = value(reference)?;
                 device.configure(Settings {
                     start_hz: range.start,

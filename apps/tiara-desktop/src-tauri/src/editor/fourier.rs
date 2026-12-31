@@ -9,8 +9,7 @@ use std::sync::{
 use serde::{Deserialize, Serialize};
 use tiara_core::{
     ac_response::{Curve, Plot},
-    analysis_request::StartingPoint,
-    expression,
+    analysis_request::{StartingPoint, schematic_value},
     fourier::{self, CoefficientFormat, Transform},
     simulator::Table,
     spice_netlist::{self, Analysis},
@@ -107,16 +106,6 @@ struct Sampling {
     initial: StartingPoint,
 }
 
-fn number(label: &str, text: &str) -> Result<f64, String> {
-    if text.len() > 256 {
-        return Err(format!("{label} is too long"));
-    }
-    expression::evaluate(text)
-        .ok()
-        .filter(|value| value.is_finite())
-        .ok_or_else(|| format!("{label} must be a finite number"))
-}
-
 fn sample_count(text: &str) -> Result<u32, String> {
     text.trim()
         .parse::<u32>()
@@ -146,9 +135,9 @@ fn transient_source(
 }
 
 impl SeriesSettings {
-    fn sampling(&self) -> Result<(Sampling, u32), String> {
-        let start = number("Sampling start time", &self.start_time)?;
-        let frequency = number("Base frequency", &self.base_frequency)?;
+    fn sampling(&self, native: bool) -> Result<(Sampling, u32), String> {
+        let start = schematic_value("Sampling start time", &self.start_time, native)?;
+        let frequency = schematic_value("Base frequency", &self.base_frequency, native)?;
         if start < 0.0 || frequency <= 0.0 {
             return Err(
                 "Sampling start time must be non-negative and Base frequency must be positive"
@@ -363,7 +352,7 @@ impl Editor {
             .as_ref()
             .filter(|session| session.id == id)
             .ok_or("The Fourier dialog session has expired")?;
-        let (sampling, _) = settings.sampling()?;
+        let (sampling, _) = settings.sampling(self.native_file)?;
         let reused = session
             .cache
             .as_ref()
@@ -428,7 +417,7 @@ impl Editor {
         if !completed.computed.origin.current(self) {
             return Err("The Fourier source changed during calculation".into());
         }
-        let (_, last) = completed.settings.sampling()?;
+        let (_, last) = completed.settings.sampling(self.native_file)?;
         let headings = columns(completed.settings.format);
         let rows: Vec<_> = completed
             .computed
@@ -509,11 +498,11 @@ impl Editor {
         if width > 6 {
             return Err("Curve width must be between 0 and 6".into());
         }
-        let (_, last) = settings.sampling()?;
+        let (_, last) = settings.sampling(self.native_file)?;
         let bins = &cache.transform.harmonics[..=last as usize];
         let series = SeriesResult::new(
             settings.format,
-            number("Base frequency", &settings.base_frequency)?,
+            schematic_value("Base frequency", &settings.base_frequency, self.native_file)?,
         );
         let polar: Vec<_> = bins
             .iter()

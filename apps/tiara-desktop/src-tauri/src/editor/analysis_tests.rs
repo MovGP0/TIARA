@@ -4133,6 +4133,80 @@ fn page_rename_uses_the_active_page_at_commit_and_clear_preserves_repeat() -> Re
 }
 
 #[test]
+fn native_engineering_suffixes_persist_through_linear_transfer_save_and_repeat()
+-> Result<(), String> {
+    let mut editor = Editor::default();
+    let dir = tempfile::tempdir().map_err(|why| why.to_string())?;
+    let input = dir.path().join("Single.tsc");
+    std::fs::write(&input, rlc_single_mode(&native_example("analog/rlc.tsc"))?)
+        .map_err(|why| why.to_string())?;
+    editor.open(&input)?;
+    let fields = AcTransferSettings {
+        start_frequency: "1m".into(),
+        end_frequency: "max(1M, 10k)".into(),
+        points: "3".into(),
+        sweep_type: Spacing::Linear,
+        ..AcTransferSettings::default()
+    };
+    let result = run(
+        &mut editor,
+        AnalysisRequest::AcTransfer { settings: fields },
+    )?;
+    assert_eq!(result.table.rows.len(), 3);
+    for (row, hz) in result.table.rows.iter().zip([1e-3, 500_000.000_5, 1e6]) {
+        assert!((row[0] / hz - 1.).abs() < 1e-12);
+    }
+    assert_eq!(
+        run(&mut editor, AnalysisRequest::Repeat)?.table.rows,
+        result.table.rows
+    );
+    let target = dir.path().join("Engineering.tsc");
+    editor.save(&target)?;
+    let mut reopened = Editor::default();
+    reopened.open(&target)?;
+    let saved = reopened
+        .native_ac_transfer_settings()?
+        .native_request()?
+        .setup;
+    assert_eq!(saved.start.to_bits(), 1e-3_f64.to_bits());
+    assert_eq!(saved.stop.to_bits(), 1e6_f64.to_bits());
+    Ok(())
+}
+
+#[test]
+fn native_engineering_suffixes_reuse_the_resolved_nodal_frequency_and_retain_text()
+-> Result<(), String> {
+    let mut editor = Editor::default();
+    editor.open(&native_example("analog/rc.tsc"))?;
+    for (input, hz) in [("1m", 1e-3), ("1M", 1e6), ("1M / 5k", 200.)] {
+        let result = run(
+            &mut editor,
+            AnalysisRequest::AcNodal {
+                frequency: input.into(),
+            },
+        )?;
+        assert!((result.table.rows[0][0] / hz - 1.).abs() < 1e-12);
+        assert_eq!(
+            editor.analysis_status().ac_nodal_frequency.as_deref(),
+            Some(input)
+        );
+        assert_eq!(
+            run(&mut editor, AnalysisRequest::Repeat)?.table.rows,
+            result.table.rows
+        );
+    }
+    editor.example();
+    let draft = run(
+        &mut editor,
+        AnalysisRequest::AcNodal {
+            frequency: "1M".into(),
+        },
+    )?;
+    assert!((draft.table.rows[0][0] - 1e-3).abs() < 1e-12);
+    Ok(())
+}
+
+#[test]
 fn native_ac_transfer_uses_generator_input_and_matches_the_manual_rlc_response()
 -> Result<(), String> {
     let mut editor = Editor::default();
@@ -4140,7 +4214,7 @@ fn native_ac_transfer_uses_generator_input_and_matches_the_manual_rlc_response()
     editor.open(&source)?;
     let settings = AcTransferSettings {
         start_frequency: "10k".into(),
-        end_frequency: "1meg".into(),
+        end_frequency: "1M".into(),
         points: "41".into(),
         diagrams: vec![AcDiagram::Amplitude, AcDiagram::Bode, AcDiagram::Nyquist],
         ..AcTransferSettings::default()

@@ -250,7 +250,7 @@ fn spectrum_views_use_known_tone_coefficients_and_band() -> Result<(), String> {
         Diagram::Energy,
         Diagram::Amplitude,
     ];
-    let (options, band) = settings.sampling(DEFAULT_NUMERIC_PRECISION)?;
+    let (options, band) = settings.sampling(DEFAULT_NUMERIC_PRECISION, false)?;
     let table = Table {
         columns: vec!["time".into(), "V(2)".into()],
         rows: (0..=128)
@@ -276,7 +276,7 @@ fn spectrum_views_use_known_tone_coefficients_and_band() -> Result<(), String> {
     settings.diagrams = vec![Diagram::Amplitude, Diagram::Energy];
     settings.scale = Scale::LinearDb;
     settings.reference_voltage = "0.5".into();
-    let (options, band) = settings.sampling(DEFAULT_NUMERIC_PRECISION)?;
+    let (options, band) = settings.sampling(DEFAULT_NUMERIC_PRECISION, false)?;
     let db = build_result(&table, &["V(2)".into()], &settings, options, band, "test")?;
     for (plot, expected_ratio) in db
         .plots
@@ -334,7 +334,7 @@ fn spectrum_uses_native_band_tolerance_without_changing_shared_bins() -> Result<
     let mut draft = settings();
     draft.minimum_frequency = "0".into();
     draft.maximum_frequency.clear();
-    let (options, band) = draft.sampling(DEFAULT_NUMERIC_PRECISION)?;
+    let (options, band) = draft.sampling(DEFAULT_NUMERIC_PRECISION, false)?;
     let full = build_result(&table, &outputs, &draft, options, band, "test")?;
     assert_eq!(full.table.rows.len(), 64);
     assert!((full.table.rows[63][0] - 63_000.0).abs() < 1e-8);
@@ -342,7 +342,7 @@ fn spectrum_uses_native_band_tolerance_without_changing_shared_bins() -> Result<
     draft.minimum_frequency = "2450".into();
     for (maximum, end) in [("4000", 5), ("4000.002", 5), ("4000.02", 6)] {
         draft.maximum_frequency = maximum.into();
-        let (options, band) = draft.sampling(DEFAULT_NUMERIC_PRECISION)?;
+        let (options, band) = draft.sampling(DEFAULT_NUMERIC_PRECISION, false)?;
         let result = build_result(&table, &outputs, &draft, options, band, "test")?;
         assert_eq!(
             result.table.rows,
@@ -352,7 +352,7 @@ fn spectrum_uses_native_band_tolerance_without_changing_shared_bins() -> Result<
     }
 
     // Applying a different precision shifts the boundary without a new FFT.
-    let (options, mut band) = draft.sampling(DEFAULT_NUMERIC_PRECISION)?;
+    let (options, mut band) = draft.sampling(DEFAULT_NUMERIC_PRECISION, false)?;
     let transform = options.transform_table(&table, "V(out)")?;
     band.precision = 4;
     assert_eq!(provider_band(&transform.bins, band, options), 2..5);
@@ -429,10 +429,10 @@ fn spectrum_phase_starts_at_the_selected_band_and_unwraps_each_output() -> Resul
         diagrams: vec![Diagram::Phase],
         ..settings()
     };
-    let (options, band) = draft.sampling(DEFAULT_NUMERIC_PRECISION)?;
+    let (options, band) = draft.sampling(DEFAULT_NUMERIC_PRECISION, false)?;
     let full = build_result(&table, &outputs, &draft, options, band, "test")?;
     draft.minimum_frequency = "3k".into();
-    let (options, band) = draft.sampling(DEFAULT_NUMERIC_PRECISION)?;
+    let (options, band) = draft.sampling(DEFAULT_NUMERIC_PRECISION, false)?;
     let narrow = build_result(&table, &outputs, &draft, options, band, "test")?;
     assert_eq!(narrow.table.rows, full.table.rows[3..]);
 
@@ -490,7 +490,7 @@ fn spectrum_complex_amplitude_matches_the_v16_manual_pulse_example() -> Result<(
         (SpectrumMode::Spectrum, "Amplitude [V]", duration.recip()),
     ] {
         draft.mode = mode;
-        let (options, band) = draft.sampling(DEFAULT_NUMERIC_PRECISION)?;
+        let (options, band) = draft.sampling(DEFAULT_NUMERIC_PRECISION, false)?;
         let run = build_result(&table, &["V(pulse)".into()], &draft, options, band, "test")?;
         let plots = run.plots.ok_or("Missing pulse plot")?;
         let plot = &plots[0];
@@ -556,7 +556,7 @@ fn all_spectrum_views_follow_an_analytic_tone_in_both_modes_and_each_scale() -> 
         ];
         for scale in [Scale::Linear, Scale::Logarithmic, Scale::LinearDb] {
             draft.scale = scale;
-            let (options, band) = draft.sampling(DEFAULT_NUMERIC_PRECISION)?;
+            let (options, band) = draft.sampling(DEFAULT_NUMERIC_PRECISION, false)?;
             let run = build_result(&table, &["V(tone)".into()], &draft, options, band, "test")?;
             let plots = run.plots.ok_or("Missing tone plots")?;
             assert_eq!(plots.len(), diagrams.len());

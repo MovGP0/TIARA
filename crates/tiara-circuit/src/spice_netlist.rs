@@ -48,8 +48,11 @@ pub use macros::{
 mod markers;
 #[path = "spice_netlist_probes.rs"]
 mod probes;
+#[path = "spice_netlist_table.rs"]
+mod table;
 pub use markers::{AnalysisMarkerNodes, analysis_marker_nodes};
 pub use probes::{Probe, ProbeKind, schematic_probes};
+pub use table::{ResultBranch, ResultNode, result_targets};
 #[path = "spice_netlist_catalogue.rs"]
 mod catalogue;
 #[path = "spice_netlist_library.rs"]

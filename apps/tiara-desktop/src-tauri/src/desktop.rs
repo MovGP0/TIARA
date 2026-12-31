@@ -2006,6 +2006,48 @@ fn analysis_status(
     })
 }
 
+#[cfg(all(test, feature = "ipc-tests"))]
+pub struct TableDestination(pub Mutex<Option<PathBuf>>);
+
+async fn nodal_table_destination<R: tauri::Runtime>(window: &tauri::Window<R>) -> Option<PathBuf> {
+    #[cfg(all(test, feature = "ipc-tests"))]
+    if let Some(dest) = window.try_state::<TableDestination>() {
+        return dest.0.lock().ok()?.take();
+    }
+    rfd::AsyncFileDialog::new()
+        .set_parent(window)
+        .set_title("Save visible results")
+        .add_filter("Tab-separated text", &["txt", "tsv"])
+        .set_file_name("Results.txt")
+        .save_file()
+        .await
+        .map(|file| file.path().to_owned())
+}
+
+#[tauri::command]
+pub async fn save_nodal_table<R: tauri::Runtime>(
+    window: tauri::Window<R>,
+    state: EditorState<'_>,
+    result_id: String,
+    categories: Vec<crate::editor::NodalCategory>,
+) -> Result<Option<String>, String> {
+    let text = with_editor(&state, |editor| {
+        editor.nodal_table_text(&result_id, &categories)
+    })?;
+    let Some(path) = nodal_table_destination(&window).await else {
+        return Ok(None);
+    };
+    if !path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("txt") || ext.eq_ignore_ascii_case("tsv"))
+    {
+        return Err("Choose a .txt or .tsv destination.".into());
+    }
+    tiara_formats::atomic_file::write(&path, text.as_bytes())
+        .map_err(|why| format!("Cannot save results. {why}"))?;
+    Ok(Some(path.to_string_lossy().into_owned()))
+}
+
 #[tauri::command]
 fn probe_nodal_voltage(
     state: EditorState<'_>,
@@ -3682,6 +3724,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     place_component,
     analysis_status,
     probe_nodal_voltage,
+    save_nodal_table,
     validate_result_print,
     change_result_page,
     open_result_archive,

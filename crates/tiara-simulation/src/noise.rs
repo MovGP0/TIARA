@@ -50,8 +50,15 @@ impl NoiseSettings {
     /// # Errors
     /// Reports malformed values and invalid or indistinguishable frequency ranges.
     pub fn validate(&self) -> Result<(), String> {
-        self.frequencies()?;
-        self.signal()?;
+        self.validate_schematic(false)
+    }
+
+    /// Validate the native or draft Noise Analysis dialog before acceptance.
+    /// # Errors
+    /// Reports malformed values and invalid or indistinguishable frequency ranges.
+    pub fn validate_schematic(&self, native: bool) -> Result<(), String> {
+        self.frequencies(native)?;
+        self.schematic_signal(native)?;
         Ok(())
     }
 
@@ -60,12 +67,19 @@ impl NoiseSettings {
     /// # Errors
     /// Refuses unrepresentable or malformed amplitude text.
     pub fn signal(&self) -> Result<f64, String> {
-        number("S/N signal amplitude", &self.signal_amplitude)
+        self.schematic_signal(false)
     }
 
-    fn frequencies(&self) -> Result<Vec<f64>, String> {
-        let start = number("Start frequency", &self.start_frequency)?;
-        let stop = number("End frequency", &self.end_frequency)?;
+    /// Read the S/N amplitude with the owning editor's scales.
+    /// # Errors
+    /// Reports an invalid or out-of-range value.
+    pub fn schematic_signal(&self, native: bool) -> Result<f64, String> {
+        number("S/N signal amplitude", &self.signal_amplitude, native)
+    }
+
+    fn frequencies(&self, native: bool) -> Result<Vec<f64>, String> {
+        let start = number("Start frequency", &self.start_frequency, native)?;
+        let stop = number("End frequency", &self.end_frequency, native)?;
         let intervals = self
             .points
             .trim()
@@ -91,10 +105,9 @@ impl NoiseSettings {
     }
 }
 
-fn number(label: &str, text: &str) -> Result<f64, String> {
-    (text.len() <= 256)
-        .then(|| crate::expression::evaluate(text).ok())
-        .flatten()
+fn number(label: &str, text: &str, native: bool) -> Result<f64, String> {
+    crate::analysis_request::schematic_value(label, text, native)
+        .ok()
         .filter(|value| value.abs() <= 1e50)
         .ok_or_else(|| format!("{label} must be a number between -1e50 and 1e50."))
 }
@@ -339,6 +352,7 @@ pub enum NoiseEngine {
 
 #[derive(Debug, Clone)]
 pub struct PreparedNoise {
+    signal_amplitude: f64,
     deck: Netlist,
     input: NoiseInput,
     reference: Option<VoltageOutput>,
@@ -354,9 +368,21 @@ impl PreparedNoise {
     /// # Errors
     /// Names missing or ambiguous bindings and unsupported circuit data.
     pub fn from_schematic(document: &Document, settings: &NoiseSettings) -> Result<Self, String> {
+        Self::from_editor(document, settings, false)
+    }
+
+    /// Capture the input amplitude and grid in the editor's dialect.
+    /// # Errors
+    /// Names missing or ambiguous bindings and unsupported circuit data.
+    pub fn from_editor(
+        document: &Document,
+        settings: &NoiseSettings,
+        native: bool,
+    ) -> Result<Self, String> {
         let (deck, input) = spice_netlist::noise_deck(document)?;
         let (outputs, monitors) = probes::resolve(document, &deck)?;
-        let mut prepared = Self::prepare(deck, input.as_deref(), outputs, monitors, settings)?;
+        let mut prepared =
+            Self::prepare(deck, input.as_deref(), outputs, monitors, settings, native)?;
         prepared.reference = reference::resolve(document)?;
         Ok(prepared)
     }
@@ -371,7 +397,13 @@ impl PreparedNoise {
         outputs: Vec<VoltageOutput>,
         settings: &NoiseSettings,
     ) -> Result<Self, String> {
-        Self::prepare(deck, input_name, outputs, BTreeMap::new(), settings)
+        Self::prepare(deck, input_name, outputs, BTreeMap::new(), settings, false)
+    }
+
+    /// The S/N amplitude used when accepting this job's frequency grid.
+    #[must_use]
+    pub const fn signal_amplitude(&self) -> f64 {
+        self.signal_amplitude
     }
 
     fn prepare(
@@ -380,9 +412,10 @@ impl PreparedNoise {
         outputs: Vec<VoltageOutput>,
         current_monitors: BTreeMap<String, String>,
         settings: &NoiseSettings,
+        native: bool,
     ) -> Result<Self, String> {
-        let frequencies = settings.frequencies()?;
-        settings.signal()?;
+        let frequencies = settings.frequencies(native)?;
+        let signal_amplitude = settings.schematic_signal(native)?;
         if !deck.wanting.is_empty() {
             return Err(deck.wanting.join("\n"));
         }
@@ -415,6 +448,7 @@ impl PreparedNoise {
         let input = noise_input(&deck, input_name, &current_monitors)?;
         deck.asking = None;
         Ok(Self {
+            signal_amplitude,
             deck,
             input,
             reference: None,

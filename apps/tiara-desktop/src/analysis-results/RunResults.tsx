@@ -1,4 +1,6 @@
 import { useMemo, useId, useSyncExternalStore } from "react";
+import { NodalTableView } from "./NodalTableView";
+import type { TableLocation } from "./tableLocation";
 import { AnalysisTable } from "./AnalysisTable";
 import type { AnalysisRun } from "../analysis";
 import { CurvePath } from "./CurvePath";
@@ -33,7 +35,7 @@ export function SnrLimits({ run }: { run: AnalysisRun })
   return limits.length ? <p className="snr-note" role="note">S/N curve gaps · {limits.join(" · ")}. The table retains these samples.</p> : null;
 }
 
-export function RunResults({ run, mode, session, phasorTools, textTools, axisLabels }: { run: AnalysisRun; axisLabels?: { xLabel: string; yLabel: string }; mode: "Table" | "Curves"; session?: ResultSession; phasorTools?: PhasorTools; textTools?: ResultTextTools })
+export function RunResults({ run, mode, session, phasorTools, textTools, axisLabels, location }: { run: AnalysisRun; location?: TableLocation; axisLabels?: { xLabel: string; yLabel: string }; mode: "Table" | "Curves"; session?: ResultSession; phasorTools?: PhasorTools; textTools?: ResultTextTools })
 {
   const clip = useId().replaceAll(":", "");
   const local = useMemo(() => new ResultSession(run), [run]);
@@ -41,6 +43,10 @@ export function RunResults({ run, mode, session, phasorTools, textTools, axisLab
   const states = useSyncExternalStore(store.subscribe, store.getPresentationSnapshot);
   const annotations = useSyncExternalStore(store.subscribe, store.getText);
   const { rows } = run.table;
+  if (run.id && run.nodalTable)
+  {
+    return <NodalTableView key={run.id} resultId={run.id} table={run.nodalTable} {...location} />;
+  }
   if (run.phasorDiagram)
   {
     return mode === "Table" ? <PhasorTable diagram={run.phasorDiagram} session={store} />

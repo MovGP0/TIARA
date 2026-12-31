@@ -64,6 +64,7 @@ import type { MenuActions } from "./referenceMenus";
 import { groupViewItems } from "./viewMenu";
 import { Schematic } from "./Schematic";
 import { LiveImpedances, meterValue, NodalProbe } from "./nodal-probe";
+import { tableLocation, type TablePick } from "./analysis-results/tableLocation";
 import type { NodalVoltageReading } from "./nodal-probe";
 import type { SchematicHandle } from "./Schematic";
 import { setDisplay, toggleDisplay, useDisplayOptions } from "./editor-options/display";
@@ -383,6 +384,7 @@ export function Workbench()
   const [pickedPin, setPickedPin] = useState<{ owner: string; id: number; pin: number }>();
   const [netLabel, setNetLabel] = useState<{ owner: string; target: LabelTarget }>();
   const [probeReading, setProbeReading] = useState<NodalVoltageReading | string | null>(null);
+  const [tablePick, setTablePick] = useState<TablePick>();
   const probePick = useRef(0);
   const [rulesReport, setRulesReport] = useState<RulesReport | null>(null);
   const [rulesVisible, setRulesVisible] = useState(false);
@@ -1063,11 +1065,15 @@ export function Workbench()
     {
       const status = await bridge.changeResultPage(action);
       acceptAnalysisStatus(status);
-      if (status.result) { setOutput(runText(status.result)); }
+      if (status.result)
+      {
+        setOutput(runText(status.result));
+        if (status.result.nodalTable) { setOutputTab("Table"); }
+      }
       else { setOutput("No result pages."); setOutputTab("Output"); }
     });
   }
-  const [dialog, setDialog] = useState<"dc" | "transient" | "ac" | "acNodal" | "acTime" | "network" | "multisine" | "temperature" | "series" | "spectrum" | "timing" | "systemVerilog" | "imageImport" | "logicDesign" | "filterDesign" | null>(null);
+  const [dialog, setDialog] = useState<"dc" | "transient" | "ac" | "acNodal" | "acTable" | "acTime" | "network" | "multisine" | "temperature" | "series" | "spectrum" | "timing" | "systemVerilog" | "imageImport" | "logicDesign" | "filterDesign" | null>(null);
   const [logicDesign, setLogicDesign] = useState(newFunction);
   const [filterDesign, setFilterDesign] = useState(newFilter);
   const [timingSetup, setTimingSetup] = useState<Awaited<ReturnType<typeof bridge.openDigitalTiming>>>();
@@ -1498,7 +1504,7 @@ export function Workbench()
       return reply;
     });
   }
-  async function openAnalysis(kind: "dc" | "transient" | "ac" | "acNodal" | "acTime" | "network" | "multisine" | "temperature")
+  async function openAnalysis(kind: "dc" | "transient" | "ac" | "acNodal" | "acTable" | "acTime" | "network" | "multisine" | "temperature")
   {
     if (running.current) { return; }
     interactiveController.setPaused(true);
@@ -1541,8 +1547,20 @@ export function Workbench()
       throw reason;
     }
   }
-  const probePage = tool === "voltageProbe" && analysis.result?.id === document.nodalProbePage
+  const tableVisible = results && outputTab === "Table" && !!analysis.result?.nodalTable;
+  const probePage = tool === "voltageProbe" && (!analysis.result?.nodalTable || tableVisible)
+    && analysis.result?.id === document.nodalProbePage
     ? document.nodalProbePage : undefined;
+  const currentTable = tableVisible && analysis.result?.id && analysis.result.id === document.nodalProbePage
+    ? analysis.result.nodalTable : undefined;
+  const tableTarget = probePage && tablePick?.resultId === probePage ? tablePick : undefined;
+  const located = useMemo(() => tableLocation(currentTable, tableTarget, document.selected), [currentTable, tableTarget, document.selected]);
+  function locateReading(row: import("./analysis").NodalRow)
+  {
+    if (!currentTable || !document.nodalProbePage) { return; }
+    setTablePick({ resultId: document.nodalProbePage, row: currentTable.rows.indexOf(row) });
+    setTool("voltageProbe");
+  }
   useEffect(() =>
   {
     if (tool === "voltageProbe" && !probePage) { setTool("select"); }
@@ -1552,9 +1570,14 @@ export function Workbench()
     if (probePage && !dialog) { schematic.current?.focus(); }
   }, [probePage, dialog]);
 
-  async function pickNodalVoltage(at: Point, wire?: number, part?: number)
+  async function pickNodalVoltage(at: Point, wire?: number, part?: number, note?: number)
   {
     if (!probePage) { return; }
+    if (analysis.result?.nodalTable)
+    {
+      setTablePick({ resultId: probePage, at, wire, part: part ?? note });
+      return;
+    }
     const pick = ++probePick.current;
     try
     {
@@ -1588,7 +1611,7 @@ export function Workbench()
     try
     {
       const result = await solveAnalysis(request);
-      const useProbe = openProbe || (request.type === "repeat" && tool === "voltageProbe");
+      const useProbe = !!result.nodalTable || openProbe || (request.type === "repeat" && tool === "voltageProbe");
       const nativeSetupRun = document.format === "tsc" && (request.type === "transient" || request.type === "acTransfer" || request.type === "repeat");
       if (useProbe || nativeSetupRun)
       {
@@ -1600,6 +1623,7 @@ export function Workbench()
           {
             probePick.current++;
             setProbeReading(null);
+            setTablePick(undefined);
             setTool("voltageProbe");
           }
         }
@@ -1613,12 +1637,12 @@ export function Workbench()
         setAnalysis((status) => ({
           ...status,
           repeatSymbolic: undefined, repeatTiming: false,
-          ...(result.phasorDiagram || request.type === "acTimeFunction" || request.type === "frequency" ? { repeatSeries: null, repeatSpectrum: false, repeatNoise: false } : {}),
+          ...(result.nodalTable || result.phasorDiagram || request.type === "acTimeFunction" || request.type === "frequency" ? { repeatSeries: null, repeatSpectrum: false, repeatNoise: false } : {}),
           canRepeat: true, result, pages: result.id ? [...(status.pages ?? (status.result?.id ? [{ id: status.result.id, name: status.result.title, title: status.result.title, summary: status.result.summary }] : [])), { id: result.id, name: result.title, title: result.title, summary: result.summary }] : status.pages,
         }));
       }
       setOutput(runText(result));
-      setOutputTab(result.phasorDiagram ? "Curves" : result.plots?.length === 0 ? "Table" : result.table.rows.length > 1 || result.plots ? "Curves" : "Output");
+      setOutputTab(result.nodalTable ? "Table" : result.phasorDiagram ? "Curves" : result.plots?.length === 0 ? "Table" : result.table.rows.length > 1 || result.plots ? "Curves" : "Output");
       setResults(true);
       if (result.phasorDiagram) { setResultsWindow(true); }
       return null;
@@ -1655,7 +1679,7 @@ export function Workbench()
   }
   async function acceptAcNodal(frequency: string)
   {
-    const why = await runAnalysis({ type: "acNodal", frequency }, true);
+    const why = await runAnalysis({ type: dialog === "acTable" ? "acTable" : "acNodal", frequency }, true);
     if (!why) { setDialog(null); }
     return why;
   }
@@ -2789,8 +2813,8 @@ export function Workbench()
       }
       else { void runAnalysis({ type: "repeat" }); }
     } },
-    mnTableofDCresults: { disabled: !analysis.result, run: () => { setOutputTab("Table"); setResults(true); } },
-    mnTableofACresults: { disabled: !analysis.result, run: () => { setOutputTab("Table"); setResults(true); } },
+    mnTableofDCresults: { disabled: !canRunDc, run: () => { void runAnalysis({ type: "dcTable" }); } },
+    mnTableofACresults: { disabled: !canRunDc, run: () => { void openAnalysis("acTable"); } },
     Contents: helpAction,
     HelpOnComponents: helpAction,
     miTiaraWiki: websiteAction("wiki"),
@@ -3221,7 +3245,7 @@ export function Workbench()
               </fieldset>
             </div>
           </div>}
-          {probePage && <NodalProbe reading={probeReading} sourceCurrent={document.format === "tsc" && analysis.result?.domain === "point"}
+          {probePage && <NodalProbe reading={probeReading} locate={!!analysis.result?.nodalTable} sourceCurrent={document.format === "tsc" && analysis.result?.domain === "point"}
             onClose={() => { setTool("select"); schematic.current?.focus(); }} />}
           {steps.panel}
           {liveMeters?.length ? <LiveImpedances readings={liveMeters} /> : null}
@@ -3236,7 +3260,7 @@ export function Workbench()
             autoWire={autoWire}
             initialCamera={cameras.current.get(document.documentId ?? "preview")}
             onCameraChange={(camera) => { cameras.current.set(document.documentId ?? "preview", camera); }}
-            onProbe={pickNodalVoltage}
+            onProbe={pickNodalVoltage} located={located?.objects} locatedPins={located?.pins}
             onExamPart={pickExamPart}
             onPinSelect={pickConnectionPin}
             onNetLabel={componentOwner && document.format === "tsm" ? openNetLabel : undefined}
@@ -3367,10 +3391,12 @@ export function Workbench()
         {results && separator("bottom")}
         {results && <section className="results island" aria-label="Results">
           <div className="results-tabs" role="tablist" aria-label="Results views">
-            {["Output", "Netlist", ...(analysis.result ? ["Curves", "Table"] : [])].map((tab) => <button key={tab} role="tab" aria-selected={outputTab === tab} onClick={() => { setOutputTab(tab); if (tab === "Netlist" && tsmEditable) { void perform(bridge.readNetlist, "Netlist"); } }}>{tab === "Output" && <span className="status-dot" />}{tab}</button>)}
+            {["Output", "Netlist", ...(analysis.result?.nodalTable ? ["Table"] : analysis.result ? ["Curves", "Table"] : [])].map((tab) => <button key={tab} role="tab" aria-selected={outputTab === tab} onClick={() => { setOutputTab(tab); if (tab === "Netlist" && tsmEditable) { void perform(bridge.readNetlist, "Netlist"); } }}>{tab === "Output" && <span className="status-dot" />}{tab}</button>)}
             <span className="toolbar-spacer" /><span className="results-engine">{analysis.result?.engine ?? "Built-in solver"}</span><button disabled={analysisResultsAction.disabled} title="Open Analysis results" aria-label="Open Analysis results" onClick={analysisResultsAction.run}>↗</button><button title="Hide results" aria-label="Hide results" onClick={() => changeResultsVisibility(false)}><Icon name="close" /></button>
           </div>
-          {analysis.result && (outputTab === "Curves" || outputTab === "Table") ? <RunResults key={analysis.result.id} run={analysis.result} session={presentationSession(analysis.result)} mode={outputTab} phasorTools={{ helpAvailable: analysis.helpAvailable }} />
+          {analysis.result && (outputTab === "Curves" || outputTab === "Table") ? <RunResults key={analysis.result.id} run={analysis.result}
+            location={currentTable && { ...located, onLocate: available && (tool === "select" || probePage) ? locateReading : undefined }}
+            session={presentationSession(analysis.result)} mode={outputTab} phasorTools={{ helpAvailable: analysis.helpAvailable }} />
             : <pre role="tabpanel" aria-label={outputTab}>{outputTab === "Netlist" ? (netlist || "Run SPICE netlist from Analysis to inspect the current circuit.") : output}</pre>}
         </section>}
       </div>
@@ -3551,7 +3577,7 @@ export function Workbench()
       if (!error) { setDialog(null); }
       return error;
     }} />}
-    {dialog === "acNodal" && <AcNodalDialog frequency={analysis.acNodalFrequency ?? ""} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptAcNodal} onCancel={() => setDialog(null)} onHelp={help} />}
+    {(dialog === "acNodal" || dialog === "acTable") && <AcNodalDialog title={dialog === "acTable" ? "Table of AC results" : undefined} frequency={analysis.acNodalFrequency ?? ""} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptAcNodal} onCancel={() => setDialog(null)} onHelp={help} />}
     {dialog === "imageImport" && componentOwner && <ImageImportDialog key={componentOwner}
       onClose={() => setDialog(null)} onImport={(name, circuit) => rulesOperation(async () =>
       {
@@ -3668,7 +3694,7 @@ export function Workbench()
     {fpgaFiles && <FpgaSaved files={fpgaFiles} onDismiss={() => setFpgaFiles(undefined)} />}
     {placementConflict(error) ? <PlacementToast message={error} dismiss={() => setError("")} /> :
       (error || document.notices.length > 0) && <div className="notice" role={error ? "alert" : "status"}><span>{error || document.notices.join(" ")}</span><button aria-label="Dismiss message" onClick={() => { setError(""); setDocument((current) => ({ ...current, notices: [] })); }}>×</button></div>}
-    <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{toolName(tool) ?? (tool === "placeMacro" ? (pendingMacro?.block ? "Place block " : "Place macro ") + pendingMacro?.preview.part.value : tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("library:") || tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span>
+    <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{probePage && tableVisible ? "Table locator (Esc to exit)" : toolName(tool) ?? (tool === "placeMacro" ? (pendingMacro?.block ? "Place block " : "Place macro ") + pendingMacro?.preview.part.value : tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("library:") || tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span>
       {testcard.active && <output aria-label="Active testcard" title={testcard.active.name}
         className="active-testcard">Testcard · {testcard.active.name}</output>}
       <span className="toolbar-spacer" />

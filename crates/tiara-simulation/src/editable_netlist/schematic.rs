@@ -33,7 +33,7 @@ pub fn schematic_models(netlist: &Netlist) -> Result<Option<Program>, Error> {
 }
 
 impl Program {
-    pub(crate) fn schematic_bias(&self) -> Result<Table, Error> {
+    pub(crate) fn schematic_bias(&self, measure_coils: bool) -> Result<Table, Error> {
         let nodes = Self::checked_nodes(&self.elements, false).map_err(invalid)?;
         let parts = self.device_parts().map_err(invalid)?;
         let circuit = self.bound_circuit(&parts, true).map_err(invalid)?;
@@ -47,6 +47,12 @@ impl Program {
         for (index, name) in ac_solver::voltage_branches(&self.netlist).enumerate() {
             columns.push(format!("I(V{})", index + 1));
             row.push(point.current(name)?);
+        }
+        if measure_coils {
+            for (index, name) in crate::dc_solver::winding_names(&self.netlist).enumerate() {
+                columns.push(format!("I(L{})", index + 1));
+                row.push(point.current(name)?);
+            }
         }
         Ok(Table {
             columns,

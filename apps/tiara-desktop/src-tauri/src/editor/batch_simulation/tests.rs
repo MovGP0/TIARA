@@ -4,6 +4,35 @@ mod regulator;
 mod resistive;
 
 #[test]
+fn native_engineering_suffixes_validate_all_batch_frames_before_launch() -> Result<(), String> {
+    let mut editor = Editor::default();
+    editor.open(&std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc"))?;
+    let dialog = editor.open_batch_simulation()?;
+    let mut fields = dialog.settings;
+    fields.included = Included {
+        ac_transfer: true,
+        transient: false,
+        dc_transfer: false,
+        noise: false,
+    };
+    fields.ac_transfer.start_frequency = "10k".into();
+    fields.ac_transfer.end_frequency = "1M".into();
+    fields.noise.start_frequency = "1m".into();
+    fields.noise.end_frequency = "1M".into();
+    fields.dc_transfer.main.start = "1m".into();
+    fields.dc_transfer.main.end = "1M".into();
+    fields.transient.start_display = "1m".into();
+    fields.transient.end_display = "1M / 1e6".into();
+    let issues = editor.accept_batch_simulation(&dialog.session, fields)?;
+    assert!(issues.is_empty(), "{issues:?}");
+    let batch = editor.take_batch_simulation(&dialog.session)?;
+    assert_eq!(batch.requests.len(), 1);
+    let (_, request) = batch.requests.into_iter().next().unwrap();
+    editor.prepare_batch_analysis(request)?;
+    Ok(())
+}
+
+#[test]
 fn dc_dialog_and_batch_share_targets_fallback_and_bound_global_samples() -> Result<(), String> {
     use tiara_circuit::global_parameters::{GlobalParameterRow, GlobalParameters};
     let mut editor = Editor::default();

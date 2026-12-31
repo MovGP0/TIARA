@@ -33,7 +33,7 @@ pub enum AcTransfer {
 }
 
 fn frequencies(fields: &AcTransferSettings) -> Result<Vec<f64>, String> {
-    let request = fields.native_request()?;
+    let request = fields.spice_grid_request()?;
     let setup = request.setup;
     if let Some(grid) = request.logarithmic_grid {
         return Ok(grid);

@@ -74,7 +74,7 @@ impl Editor {
         settings: NoiseSettings,
     ) -> Result<(), String> {
         self.noise_session(id, false)?;
-        settings.validate()?;
+        settings.validate_schematic(self.native_file)?;
         self.analysis_settings.noise = settings.clone();
         if let Some(session) = &mut self.noise_session {
             session.accepted = Some(settings);
@@ -113,7 +113,7 @@ pub(super) fn result_pages(
         NoiseEngine::BuiltIn => "Built-in solver",
         NoiseEngine::External => "External simulator",
     };
-    let result = Arc::new(spectra.summarize(settings.signal()?)?);
+    let result = Arc::new(spectra.summarize(prepared.signal_amplitude())?);
     let views = result.views(&settings.diagrams);
     let omitted = settings.diagrams.contains(&NoiseDiagram::Input)
         && !views.iter().any(|v| v.diagram == NoiseDiagram::Input);

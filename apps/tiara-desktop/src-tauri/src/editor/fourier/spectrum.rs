@@ -14,8 +14,8 @@ use tiara_core::{
 use crate::analysis_options::DEFAULT_NUMERIC_PRECISION;
 
 use super::{
-    AnalysisRun, Editor, PreparedAnalysis, RunTable, SeriesSource, number, sample_count, token,
-    transient_source,
+    AnalysisRun, Editor, PreparedAnalysis, RunTable, SeriesSource, sample_count, schematic_value,
+    token, transient_source,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -233,11 +233,11 @@ struct Band {
 }
 
 impl SpectrumSettings {
-    fn fit_to_curve(&mut self, start: f64, stop: f64) {
-        let lower = number("Sampling start time", &self.start_time)
+    fn fit_to_curve(&mut self, start: f64, stop: f64, native: bool) {
+        let lower = schematic_value("Sampling start time", &self.start_time, native)
             .unwrap_or(start)
             .max(start);
-        let upper = number("Sampling end time", &self.end_time)
+        let upper = schematic_value("Sampling end time", &self.end_time, native)
             .unwrap_or(stop)
             .min(stop);
         let (lower, upper) = if lower < upper {
@@ -247,13 +247,14 @@ impl SpectrumSettings {
         };
         self.start_time = lower.to_string();
         self.end_time = upper.to_string();
-        if self.sampling(DEFAULT_NUMERIC_PRECISION).is_err() {
+        if self.sampling(DEFAULT_NUMERIC_PRECISION, native).is_err() {
             self.minimum_frequency = "0".into();
             self.maximum_frequency.clear();
         }
     }
 
-    fn sampling(&self, precision: u8) -> Result<(SpectrumOptions, Band), String> {
+    fn sampling(&self, precision: u8, native: bool) -> Result<(SpectrumOptions, Band), String> {
+        let number = |name, text: &str| schematic_value(name, text, native);
         let start = number("Sampling start time", &self.start_time)?;
         let stop = number("Sampling end time", &self.end_time)?;
         let samples = sample_count(&self.samples)?;
@@ -360,7 +361,7 @@ impl Editor {
                 settings.start_time = start.to_string();
                 settings.end_time = stop.to_string();
             }
-            settings.fit_to_curve(start, stop);
+            settings.fit_to_curve(start, stop, self.native_file);
             settings.output = curve.output().into();
             let name = format!("{} · {}", page.title, settings.output);
             (vec![settings.output.clone()], Some(name), Some(curve))
@@ -402,7 +403,7 @@ impl Editor {
             .as_ref()
             .filter(|active| active.id == session)
             .ok_or("The Spectrum dialog session has expired")?;
-        let (options, band) = settings.sampling(precision)?;
+        let (options, band) = settings.sampling(precision, self.native_file)?;
         let (source, outputs) = if let Some(curve) = &active.curve {
             curve.validate(self)?;
             if settings.output != curve.output() {

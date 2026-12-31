@@ -82,7 +82,7 @@ export interface AnalysisSettings
   acTransfer: AcTransferSettings;
   temperature: TemperatureSettings;
 }
-export type AnalysisRequest = { type: "frequency"; settings: import("./ac-nodal-analysis/FrequencyDialog").FrequencySettings } | { type: "operatingPoint" | "repeat" | "acPhasor" } | { type: "dcTransfer"; settings: DcTransferSettings } | { type: "transient"; settings: TransientSettings } | { type: "acTransfer"; settings: AcTransferSettings } | { type: "acNodal"; frequency: string } | { type: "acTimeFunction"; cycles: number } | { type: "temperature"; settings: TemperatureSettings } | { type: "steadyState"; settings: import("./steady-state-analysis/types").SteadyStateDraft };
+export type AnalysisRequest = { type: "frequency"; settings: import("./ac-nodal-analysis/FrequencyDialog").FrequencySettings } | { type: "operatingPoint" | "repeat" | "acPhasor" | "dcTable" } | { type: "dcTransfer"; settings: DcTransferSettings } | { type: "transient"; settings: TransientSettings } | { type: "acTransfer"; settings: AcTransferSettings } | { type: "acNodal" | "acTable"; frequency: string } | { type: "acTimeFunction"; cycles: number } | { type: "temperature"; settings: TemperatureSettings } | { type: "steadyState"; settings: import("./steady-state-analysis/types").SteadyStateDraft };
 export type ResultCell = number | "+∞" | "−∞" | "Undefined";
 type ResultRow = number[] | [number, ...ResultCell[]];
 export interface CurveDefinition { name: string; expression: string; xExpression?: string }
@@ -94,7 +94,23 @@ export interface PostProcessor
   trajectory?: boolean;
   acSignals?: { name: string; unit: string; complex: boolean }[];
 }
-export interface AnalysisRun { id?: string; postProcessor?: PostProcessor; curveGroups?: number[][]; outputGroups?: number[][]; sampleRevision?: string; curveWidth?: number; title: string; engine: string; summary: string; table: { columns: string[]; rows: ResultRow[] }; plots?: AnalysisPlot[]; phasorDiagram?: PhasorDiagram; fourierSeries?: { xLabel: string }; noiseAnalysis?: { diagram: NoiseDiagram }; archive?: { plots: AnalysisPlot[]; figureRevision?: number }; domain?: "point" | "sweep" | "time" | "frequency" | "archive" | "smith"; speakerAudio?: { sampleRate: number; curves: { column: number; channel: SpeakerChannel }[] } }
+export type NodalCategory = "node" | "voltage" | "current" | "output";
+export interface NodalRow
+{
+  category: NodalCategory;
+  name: string;
+  positive: string;
+  negative: string;
+  value: number;
+  unit: "V" | "A";
+  phase?: number;
+  part?: number;
+  wires: number[];
+  pins: import("./types").Point[];
+}
+
+export interface NodalTable { frequency?: number; basis?: AcBaseFunction; rows: NodalRow[] }
+export interface AnalysisRun { id?: string; nodalTable?: NodalTable; postProcessor?: PostProcessor; curveGroups?: number[][]; outputGroups?: number[][]; sampleRevision?: string; curveWidth?: number; title: string; engine: string; summary: string; table: { columns: string[]; rows: ResultRow[] }; plots?: AnalysisPlot[]; phasorDiagram?: PhasorDiagram; fourierSeries?: { xLabel: string }; noiseAnalysis?: { diagram: NoiseDiagram }; archive?: { plots: AnalysisPlot[]; figureRevision?: number }; domain?: "point" | "sweep" | "time" | "frequency" | "archive" | "smith"; speakerAudio?: { sampleRate: number; curves: { column: number; channel: SpeakerChannel }[] } }
 export interface ResultPageInfo { id: string; name: string; title: string; summary: string }
 export type ResultPageAction = { type: "activate" | "delete"; id: string } | { type: "rename"; name: string } | { type: "clear" };
 type NativeSetupStatus<T> = { type: "ready"; settings: T } | { type: "unavailable"; message: string };

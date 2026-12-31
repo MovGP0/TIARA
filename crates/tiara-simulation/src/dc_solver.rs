@@ -316,9 +316,35 @@ pub(crate) enum Part {
 /// [`Error::DoesNotSettle`] where the circuit has no single answer.
 pub fn operating_point(netlist: &crate::spice_netlist::Netlist) -> Result<Table, Error> {
     if let Some(model) = crate::editable_netlist::schematic_models(netlist)? {
-        return model.schematic_bias();
+        return model.schematic_bias(false);
     }
     operating_point_with(netlist, Vec::new())
+}
+
+/// Solve the DC results table, retaining winding currents after the ordinary
+/// voltage-source columns.
+///
+/// A tiny winding drop can round to zero even with
+/// nonzero current, so use the same branch equations as transient startup.
+///
+/// # Errors
+/// Reports the same bias and model errors as [`operating_point`].
+pub fn operating_point_with_currents(
+    netlist: &crate::spice_netlist::Netlist,
+) -> Result<Table, Error> {
+    if let Some(model) = crate::editable_netlist::schematic_models(netlist)? {
+        return model.schematic_bias(true);
+    }
+    let circuit = pwl::read(netlist)?;
+    pwl::initial(&circuit, &circuit.parts, &mut Vec::new())
+}
+
+pub(crate) fn winding_names(netlist: &crate::spice_netlist::Netlist) -> impl Iterator<Item = &str> {
+    netlist
+        .lines
+        .iter()
+        .filter_map(|line| line.split_whitespace().next())
+        .filter(|name| name.starts_with(['L', 'l']))
 }
 
 /// Append temporary instrument branches after the schematic's own branches.

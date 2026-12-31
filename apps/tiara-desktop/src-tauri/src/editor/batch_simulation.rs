@@ -244,9 +244,16 @@ impl Editor {
                 BatchAnalysis::Transient,
                 "Start display",
                 &frame.start_display,
+                self.native_file,
             )
             .is_ok()
-            && number(BatchAnalysis::Transient, "End display", &frame.end_display).is_ok()
+            && number(
+                BatchAnalysis::Transient,
+                "End display",
+                &frame.end_display,
+                self.native_file,
+            )
+            .is_ok()
         {
             self.apply_native_switch_mode(frame.use_switch_model)?;
             let source = DocumentContext::capture(self);
@@ -261,6 +268,7 @@ impl Editor {
             &mut self.analysis_settings,
             &mut self.batch_simulation,
             tiara_circuit::spice_netlist::has_transient_model(self.sheet.document()),
+            self.native_file,
             settings,
             &sources,
             &mut issues,
@@ -319,13 +327,24 @@ fn collect_settings(
     retained: &mut AnalysisSettings,
     state: &mut BatchState,
     has_transient_model: bool,
+    native: bool,
     mut draft: BatchSettings,
     sources: &[String],
     issues: &mut Vec<BatchIssue>,
 ) -> Result<(), BatchIssue> {
     let transient = BatchAnalysis::Transient;
-    let start = number(transient, "Start display", &draft.transient.start_display)?;
-    let end = number(transient, "End display", &draft.transient.end_display)?;
+    let start = number(
+        transient,
+        "Start display",
+        &draft.transient.start_display,
+        native,
+    )?;
+    let end = number(
+        transient,
+        "End display",
+        &draft.transient.end_display,
+        native,
+    )?;
     if has_transient_model {
         retained.transient.use_switch_model = draft.transient.use_switch_model;
     }
@@ -334,7 +353,7 @@ fn collect_settings(
             transient,
             "End display must follow a nonnegative start time.",
         ));
-    } else if let Err(message) = draft.transient.timing() {
+    } else if let Err(message) = draft.transient.schematic_timing(native) {
         issues.push(BatchIssue::new(transient, message));
     } else {
         retained.transient = draft.transient;
@@ -346,6 +365,7 @@ fn collect_settings(
         &draft.ac_transfer.start_frequency,
         &draft.ac_transfer.end_frequency,
         &draft.ac_transfer.points,
+        native,
     )?;
     retained.ac_transfer.loop_gain_only = draft.ac_transfer.loop_gain_only;
     if !ac_range {
@@ -353,8 +373,8 @@ fn collect_settings(
     }
 
     let dc = BatchAnalysis::DcTransfer;
-    let main = sweep_range("Main sweep", &draft.dc_transfer.main)?;
-    let nested = sweep_range("Nested sweep", &draft.dc_transfer.nested)?;
+    let main = sweep_range("Main sweep", &draft.dc_transfer.main, native)?;
+    let nested = sweep_range("Nested sweep", &draft.dc_transfer.nested, native)?;
     if !main || !nested {
         let message = if main {
             "The nested sweep range is invalid."
@@ -380,10 +400,11 @@ fn collect_settings(
         &draft.noise.start_frequency,
         &draft.noise.end_frequency,
         &draft.noise.points,
+        native,
     )?;
     draft
         .noise
-        .signal()
+        .schematic_signal(native)
         .map_err(|error| BatchIssue::new(noise, error))?;
     if noise_range {
         retained.noise = draft.noise;
@@ -414,10 +435,14 @@ const FLOAT_LIMIT: f64 = 1e50;
 const FREQUENCY_RANGE_ERROR: &str =
     "End frequency must be greater than a positive start frequency.";
 
-fn number(analysis: BatchAnalysis, label: &str, text: &str) -> Result<f64, BatchIssue> {
-    (text.len() <= 256)
-        .then(|| tiara_core::expression::evaluate(text).ok())
-        .flatten()
+fn number(
+    analysis: BatchAnalysis,
+    label: &str,
+    text: &str,
+    native: bool,
+) -> Result<f64, BatchIssue> {
+    tiara_simulation::analysis_request::schematic_value(label, text, native)
+        .ok()
         .filter(|value| value.abs() <= FLOAT_LIMIT)
         .ok_or_else(|| {
             BatchIssue::new(
@@ -446,17 +471,18 @@ fn frequency_range(
     start: &str,
     end: &str,
     count: &str,
+    native: bool,
 ) -> Result<bool, BatchIssue> {
-    let start = number(analysis, "Start frequency", start)?;
-    let end = number(analysis, "End frequency", end)?;
+    let start = number(analysis, "Start frequency", start, native)?;
+    let end = number(analysis, "End frequency", end, native)?;
     points(analysis, "Number of points", count)?;
     Ok(start > 0.0 && end > start)
 }
 
-fn sweep_range(label: &str, sweep: &SweepSettings) -> Result<bool, BatchIssue> {
+fn sweep_range(label: &str, sweep: &SweepSettings, native: bool) -> Result<bool, BatchIssue> {
     let dc = BatchAnalysis::DcTransfer;
-    let start = number(dc, &format!("{label} Start value"), &sweep.start)?;
-    let end = number(dc, &format!("{label} End value"), &sweep.end)?;
+    let start = number(dc, &format!("{label} Start value"), &sweep.start, native)?;
+    let end = number(dc, &format!("{label} End value"), &sweep.end, native)?;
     points(dc, &format!("{label} Number of points"), &sweep.points)?;
     Ok(match sweep.sweep_type {
         Spacing::Linear => start.partial_cmp(&end) != Some(std::cmp::Ordering::Equal),

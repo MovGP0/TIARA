@@ -509,7 +509,8 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
             "XFMR_MURATA_DXW21BN7511SL07" => ("FL", "TAA"),
             "IND_LAIRD_CM5740Z241B-10"
             | "IND_SCHAFFNER_RB (1Phase)"
-            | "IND_SCHAFFNER_RB (1Phase)-" => ("L", "RBB"),
+            | "IND_SCHAFFNER_RB (1Phase)-"
+            | "XFMR_LAIRD_CMX1211Z321B-10" => ("L", "RBB"),
             "XFMR_COILCRAFT_CS2106L"
             | "XFMR_PULSE_PA1005"
             | "XFMR_PULSE_PE-51688"
@@ -546,6 +547,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 125);
+    assert_eq!(count, 135);
     Ok(())
 }

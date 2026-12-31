@@ -259,7 +259,11 @@ async function start(page: Page, mode = "single")
         }
         return bytes;
       }
-      if (command === "convert_wav_signal_path") { return args.absolute ? "C:\\Circuit\\drive.wav" : "drive.wav"; }
+      if (command === "convert_wav_signal_path")
+      {
+        if (Reflect.get(window, "__noWavBase")) { throw new Error("A relative WAV path needs the circuit directory."); }
+        return args.absolute ? "C:\\Circuit\\drive.wav" : "drive.wav";
+      }
       if (command === "apply_component_properties")
       {
         if (args.value === "bad") { throw new Error("Owned value is invalid."); }
@@ -1315,6 +1319,58 @@ test("the Signal Editor opens, edits, previews, saves and applies a PWL waveform
   await expect(text).toHaveValue("0 0\n1m 2\n");
 });
 
+test("WAV path conversion changes only the draft and keeps the previous link on failure", async function wavPathConversion({ page })
+{
+  await start(page, "generator");
+  await page.getByRole("button", { name: "Edit component properties" }).click();
+  const properties = page.getByRole("dialog", { name: "Properties of VG", exact: true });
+  const signalLink = properties.getByRole("button", { name: "Edit signal" });
+  await signalLink.click();
+  const editor = page.getByRole("dialog", { name: "Signal Editor", exact: true });
+  const waveform = editor.getByRole("combobox", { name: "Waveform" });
+  const original = await waveform.inputValue();
+  await waveform.selectOption("wav");
+  const absolute = editor.getByRole("checkbox", { name: "Use absolute path" });
+  const choose = editor.getByRole("button", { name: "Choose WAV…" });
+  const conversions = async () => (await calls(page)).filter(call => call.command === "convert_wav_signal_path").map(call => call.args);
+  await absolute.check();
+  await choose.click();
+  await expect(editor.getByRole("alert")).toContainText("Cannot open WAV file bad.wav");
+  expect(await calls(page)).toContainEqual({ command: "open_wav_signal", args: { session: "owned-session", absolute: true } });
+  await absolute.uncheck();
+  await choose.click();
+  await expect(editor.getByText("drive.wav", { exact: true })).toBeVisible();
+  expect(await conversions()).toEqual([]);
+  await editor.getByLabel("Maximum level [V]").fill("3");
+  await editor.getByRole("combobox", { name: "Channel" }).selectOption("1");
+  await editor.getByLabel("Repeat waveform").check();
+  await editor.getByLabel("Embed WAV in circuit").check();
+  await absolute.check();
+  const full = "C:\\Circuit\\drive.wav";
+  await expect(editor.getByText(full, { exact: true })).toBeVisible();
+  await page.evaluate(() => Reflect.set(window, "__noWavBase", true));
+  await absolute.click();
+  await expect(editor.getByRole("alert")).toContainText("needs the circuit directory");
+  await expect(absolute).toBeChecked();
+  await expect(editor.getByText(full, { exact: true })).toBeVisible();
+  await page.evaluate(() => Reflect.set(window, "__noWavBase", false));
+  await absolute.uncheck();
+  await expect(editor.getByText("drive.wav", { exact: true })).toBeVisible();
+  await expect(editor.getByLabel("Maximum level [V]")).toHaveValue("3");
+  await expect(editor.getByRole("combobox", { name: "Channel" })).toHaveValue("1");
+  await expect(editor.getByLabel("Repeat waveform")).toBeChecked();
+  await expect(editor.getByLabel("Embed WAV in circuit")).toBeChecked();
+  expect(await conversions()).toEqual([
+    { session: "owned-session", path: "drive.wav", absolute: true },
+    { session: "owned-session", path: full, absolute: false },
+    { session: "owned-session", path: full, absolute: false }
+  ]);
+  await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+  await signalLink.click();
+  await expect(waveform).toHaveValue(original);
+  expect((await calls(page)).some(call => call.command === "apply_component_properties")).toBe(false);
+});
+
 test("the Signal Editor previews WAV channels, converts the reference and stages embedding", async ({ page }) =>
 {
   await start(page, "generator");
@@ -1370,6 +1426,8 @@ test("the Signal Editor plays PCM, pauses and stops, and discards audio after re
   const audio = controls.locator("audio");
   const time = () => audio.evaluate((player: HTMLAudioElement) => player.currentTime);
 
+  await expect(editor.getByRole("checkbox", { name: "Use absolute path" })).toBeDisabled();
+  expect((await calls(page)).some(call => call.command === "convert_wav_signal_path")).toBe(false);
   await play.click();
   await expect.poll(time).toBeGreaterThan(0);
   await pause.click();

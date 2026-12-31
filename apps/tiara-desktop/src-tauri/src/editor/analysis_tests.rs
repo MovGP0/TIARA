@@ -2859,6 +2859,8 @@ fn replace_triangle_signal(signal: Vec<u8>) -> Result<Vec<u8>, String> {
     Ok(bytes)
 }
 
+#[path = "analysis/signal_apply_tests.rs"]
+mod signal_apply_tests;
 #[path = "analysis/wav_editor_tests.rs"]
 mod wav_editor_tests;
 #[path = "analysis/wav_tests.rs"]

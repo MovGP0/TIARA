@@ -555,6 +555,8 @@ impl Editor {
                         mode,
                     )?
                 } else {
+                    // FUN_011244a0 replaces the active waveform payload. Build it on
+                    // the candidate so a failed draft leaves the old source intact.
                     candidate.set_properties_with_parameters_in(
                         current.id,
                         label,
@@ -690,7 +692,13 @@ impl Editor {
         if !self.native_file || part.native_generator_signal().is_none() {
             return Err("Select an editable native generator to open a WAV file.".into());
         }
-        Ok(self.path.as_deref().and_then(Path::parent))
+        // A missing circuit drive or directory must never fall back to the
+        // process working directory when choosing or converting a WAV link.
+        Ok(self
+            .path
+            .as_deref()
+            .filter(|path| path.is_absolute())
+            .and_then(Path::parent))
     }
 
     #[cfg(feature = "desktop")]
@@ -752,10 +760,25 @@ impl Editor {
         absolute: bool,
     ) -> Result<String, String> {
         let directory = self.wav_source_directory(session)?;
+        // FUN_01127b00 changes only a linked file name in the open draft.
+        if matches!(path, "" | "<embedded>") {
+            return Ok(path.to_owned());
+        }
+        #[cfg(not(windows))]
+        let path = &path.replace('\\', "/");
         let path = Path::new(path);
         let directory = directory.ok_or("A relative WAV path needs the circuit directory.")?;
         let directory = std::path::absolute(directory).map_err(|why| why.to_string())?;
+        if path.is_absolute() == absolute {
+            return wav_path_text(path.to_path_buf());
+        }
         if absolute {
+            if matches!(
+                path.components().next(),
+                Some(std::path::Component::Prefix(_))
+            ) {
+                return Err("Choose a WAV file with a complete drive path.".into());
+            }
             return wav_path_text(
                 std::path::absolute(directory.join(path)).map_err(|why| why.to_string())?,
             );
@@ -886,7 +909,9 @@ fn relative_wav_path(directory: &Path, file: &Path) -> Option<PathBuf> {
     let shared = directory
         .components()
         .zip(file.components())
-        .take_while(|(a, b)| a == b)
+        .take_while(|(a, b)| {
+            a == b || (cfg!(windows) && a.as_os_str().eq_ignore_ascii_case(b.as_os_str()))
+        })
         .count();
     let mut result = PathBuf::new();
     for component in directory.components().skip(shared) {

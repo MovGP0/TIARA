@@ -363,3 +363,88 @@ fn native_wav_generator_resolves_absolute_file_and_names_a_missing_relative_file
     let _ = std::fs::remove_file(audio);
     result
 }
+
+// Four little-endian PCM widths with the same exact binary fractions.
+// Use the high bytes of each signed 32-bit sample. Only 8-bit PCM is biased.
+fn stereo_pcm(width: u16) -> Vec<u8> {
+    let block = 2 * width;
+    let length = 3 * u32::from(block);
+    let mut bytes = b"RIFF".to_vec();
+    bytes.extend((36 + length).to_le_bytes());
+    bytes.extend(b"WAVEfmt \x10\0\0\0\x01\0\x02\0");
+    bytes.extend(1024_u32.to_le_bytes());
+    bytes.extend((1024 * u32::from(block)).to_le_bytes());
+    bytes.extend(block.to_le_bytes());
+    bytes.extend((8 * width).to_le_bytes());
+    bytes.extend(b"data");
+    bytes.extend(length.to_le_bytes());
+    for sample in [i32::MIN, 1 << 29, 1 << 30, -(3 << 29), -(1 << 30), 1 << 30] {
+        let raw = sample.to_le_bytes();
+        if width == 1 {
+            bytes.push(raw[3] ^ 0x80);
+        } else {
+            bytes.extend_from_slice(&raw[4 - usize::from(width)..]);
+        }
+    }
+    bytes
+}
+
+#[test]
+fn wav_interpolates_each_channel_and_the_mix_through_the_last_frame() -> Result<(), String> {
+    let path = super::super::super::editor_tests::test_file("generator-wav-widths.tsc")
+        .map_err(|why| why.to_string())?;
+    let exercise = || {
+        for width in 1..=4 {
+            let bytes = stereo_pcm(width);
+            let pad = if width == 1 { -1. } else { 0. };
+            for channel in 0..=2 {
+                let circuit = envelope(0x10 | channel, "<embedded>", Some(&bytes))?;
+                std::fs::write(&path, circuit).map_err(|why| why.to_string())?;
+                let mut editor = Editor::default();
+                editor.open(&path)?;
+                let result = generator_transient(&mut editor, "3.90625m")?;
+                let column = excitation_column(&result)?;
+                let mut checked = [false; 4];
+                for row in &result.table.rows {
+                    let phase = row[0] * 1024.;
+                    let interpolate = |[a, b, c]: [f64; 3]| {
+                        if phase < 1. {
+                            (b - a).mul_add(phase, a)
+                        } else if phase < 2. {
+                            (c - b).mul_add(phase - 1., b)
+                        } else if phase < 3. {
+                            (pad - c).mul_add(phase - 2., c)
+                        } else {
+                            pad
+                        }
+                    };
+                    let left = interpolate([-1., 0.5, -0.5]);
+                    let right = interpolate([0.25, -0.75, 0.5]);
+                    // The stored maximum level is 2. Channel zero averages
+                    // the interpolated channels before applying this gain.
+                    let expected = match channel {
+                        1 => 2. * left,
+                        2 => 2. * right,
+                        _ => left + right,
+                    };
+                    assert!(
+                        (row[column] - expected).abs() < 1e-11,
+                        "width {width}, channel {channel}, frame {phase}: {} vs {expected}",
+                        row[column]
+                    );
+                    for (n, seen) in (0..4).zip(&mut checked) {
+                        *seen |= f64::from(n) < phase && phase < f64::from(n + 1);
+                    }
+                }
+                assert!(
+                    checked.into_iter().all(|seen| seen),
+                    "missing interpolation interval"
+                );
+            }
+        }
+        Ok(())
+    };
+    let result = exercise();
+    let _ = std::fs::remove_file(path);
+    result
+}

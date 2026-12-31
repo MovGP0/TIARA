@@ -41,8 +41,11 @@ export function WavSignalFields({ session, values, unit, channels, onChange, set
     finally { setBusy(false); }
   }
 
+  // FUN_01127b00 acts on user edits only. An empty field sets the next
+  // picker's preference. Embedded bytes have no file path to convert.
   async function changePathType(checked: boolean)
   {
+    if (stored || checked === (absolute === "1")) { return; }
     if (!path) { change(3, checked ? "1" : "0"); return; }
     setBusy(true);
     setError("");

@@ -192,3 +192,77 @@ fn check_reopened_waveform(path: &Path, id: Id, pwl: GeneratorSignal) -> Result<
     }
     Ok(())
 }
+
+#[test]
+fn scaled_pwl_uses_each_repeat_origin_and_scales_before_adding_bias() -> Result<(), String> {
+    let mut editor = Editor::default();
+    let opened = editor.open(&native_example("analog/filter.tsc"))?;
+    let id = opened
+        .parts
+        .iter()
+        .find(|part| part.label == "Vin")
+        .ok_or("Missing Vin")?
+        .id;
+    editor.edit(Edit::Select {
+        id: Some(id.number()),
+    })?;
+    let pending = editor.component_properties(id.number())?;
+    let pwl = draft(
+        "TIME_SCALE_FACTOR=0.0009765625\nVALUE_SCALE_FACTOR=-2\n\
+         * Repeat offsets use ticks, not seconds\n\
+         0 0\n+1 1\nREPEAT FOR 2 (1,2) (+0.5,-1) (2,1) ENDREPEAT\n8 0\n+1 3\n",
+        false,
+    );
+    // The opening delay advances from the preceding point. Inside the
+    // block +0.5 advances from that opening, while 2 is relative to it.
+    // The 8 after ENDREPEAT is absolute again.
+    let knots = [
+        (0., 0.),
+        (1., 1.),
+        (2., 2.),
+        (2.5, -1.),
+        (4., 1.),
+        (5., 2.),
+        (5.5, -1.),
+        (7., 1.),
+        (8., 0.),
+        (9., 3.),
+    ];
+    let preview = editor.preview_component_signal(&pending.session, "0.5", &pwl)?;
+    for (tick, level) in knots {
+        assert!(
+            preview.points.iter().any(|&[time, value]| {
+                (time.mul_add(1024., -tick)).abs() < 1e-12
+                    && (value - ((-2.0_f64).mul_add(level, 0.5))).abs() < 1e-12
+            }),
+            "missing tick {tick}, level {level}"
+        );
+    }
+    editor.apply_component_properties_with_signal(
+        &pending.session,
+        "Vin".into(),
+        "0.5".into(),
+        Some(&pwl),
+    )?;
+    let run = generator_transient(&mut editor, "8.7890625m")?;
+    let column = generator_excitation_column(&run)?;
+    for pair in knots.windows(2) {
+        let ((begin, left), (end, right)) = (pair[0], pair[1]);
+        let mut interior = false;
+        for row in &run.table.rows {
+            let time = row[0] * 1024.;
+            if (begin..=end).contains(&time) {
+                let fraction = (time - begin) / (end - begin);
+                let expected = (-2.0_f64).mul_add((right - left).mul_add(fraction, left), 0.5);
+                assert!(
+                    (row[column] - expected).abs() < 1e-10,
+                    "tick {time}: {}",
+                    row[column]
+                );
+                interior |= time > begin && time < end;
+            }
+        }
+        assert!(interior, "no interpolated sample in {begin}..{end}");
+    }
+    Ok(())
+}

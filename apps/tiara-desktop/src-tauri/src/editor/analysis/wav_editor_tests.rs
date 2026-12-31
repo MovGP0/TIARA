@@ -21,6 +21,81 @@ fn draft(path: String, channel: &str, embed: bool) -> GeneratorSignal {
 }
 
 #[test]
+fn native_wav_path_conversion_is_session_bound_and_preserves_the_source() -> Result<(), String> {
+    let mut editor = Editor::default();
+    let circuit = native_example("analog/filter.tsc");
+    let id = editor
+        .open(&circuit)?
+        .parts
+        .iter()
+        .find(|part| part.label == "Vin")
+        .ok_or("Missing Vin")?
+        .id;
+    let before = editor.edit(Edit::Select {
+        id: Some(id.number()),
+    })?;
+    let pending = editor.component_properties(id.number())?;
+    let session = &pending.session;
+    let source = native_example("audio/stéréo.wav");
+    let full = source.to_str().ok_or("Invalid fixture path")?;
+    let relative = editor.convert_wav_path(session, full, false)?;
+    assert_eq!(Path::new(&relative), Path::new("../audio/stéréo.wav"));
+    let linked = editor.convert_wav_path(session, r"..\audio\stéréo.wav", true)?;
+    assert!(Path::new(&linked).is_absolute());
+    assert_eq!(editor.convert_wav_path(session, &linked, false)?, relative);
+    assert_eq!(
+        editor.convert_wav_path(session, &relative, false)?,
+        relative
+    );
+    assert_eq!(editor.convert_wav_path(session, full, true)?, full);
+
+    #[cfg(windows)]
+    {
+        editor.path = Some(r"C:\Schematics\filter.tsc".into());
+        assert_eq!(
+            editor.convert_wav_path(session, r"c:\schematics\Drive.WAV", false)?,
+            "Drive.WAV"
+        );
+        assert!(
+            editor
+                .convert_wav_path(session, r"D:\drive.wav", false)
+                .is_err()
+        );
+        assert!(
+            editor
+                .convert_wav_path(session, r"D:drive.wav", true)
+                .is_err()
+        );
+    }
+
+    for base in [None, Some("filter.tsc".into())] {
+        editor.path = base;
+        for absolute in [false, true] {
+            for unchanged in ["", "<embedded>"] {
+                assert_eq!(
+                    editor.convert_wav_path(session, unchanged, absolute)?,
+                    unchanged
+                );
+            }
+            let path = if absolute { &relative } else { full };
+            let error = editor
+                .convert_wav_path(session, path, absolute)
+                .unwrap_err();
+            assert!(error.contains("circuit directory"), "{error}");
+        }
+    }
+
+    editor.path = Some(circuit);
+    editor.cancel_component_properties(session);
+    assert!(editor.convert_wav_path(session, "", true).is_err());
+    let after = editor.snapshot();
+    assert_eq!(after.parts, before.parts);
+    assert_eq!(after.can_undo, before.can_undo);
+    assert_eq!(after.modified, before.modified);
+    Ok(())
+}
+
+#[test]
 fn native_wav_editor_authors_a_link_then_embeds_and_reopens_without_the_file() -> Result<(), String>
 {
     let directory = super::super::super::editor_tests::test_file("wav-editor")

@@ -325,6 +325,11 @@ pub fn refresh_parameter_text_lines(
 #[must_use]
 pub fn parameter_display_lines(text: &str) -> Vec<&str> {
     let lines = text.lines().collect::<Vec<_>>();
+    if let Some((last, displayed)) = lines.split_last()
+        && compact_configuration(last).is_some()
+    {
+        return displayed.to_vec();
+    }
     let Some(begin) = lines.iter().position(|line| *line == CONFIGURATION_BEGIN) else {
         return lines;
     };
@@ -341,7 +346,54 @@ pub fn parameter_display_lines(text: &str) -> Vec<&str> {
         .collect()
 }
 
-fn configuration_lines(lines: &[String]) -> Vec<String> {
+// Native TText stores the whole configuration in one final paragraph.
+// Drafts use one line per entry between the same two sentinels.
+fn compact_configuration(line: &str) -> Option<&str> {
+    line.strip_prefix(CONFIGURATION_BEGIN)?
+        .strip_suffix(CONFIGURATION_END)
+}
+
+pub(crate) fn is_native_parameter_text(text: &str) -> bool {
+    // Mode 2 is also used for .PARAM source blocks. Only project a list
+    // of named assignments, optionally followed by a configuration.
+    let mut lines = text.lines().peekable();
+    if lines.peek().is_none() {
+        return false;
+    }
+    while let Some(line) = lines.next() {
+        if let Some(config) = compact_configuration(line) {
+            return lines.peek().is_none() && config.ends_with(',');
+        }
+        let Some((name, _)) = line.split_once('=') else {
+            return false;
+        };
+        if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+            return false;
+        }
+    }
+    true
+}
+
+/// Names suppressed on this annotation. Values in local overrides remain
+/// part of the note, separate from the circuit's parameter definitions.
+#[must_use]
+pub fn hidden_parameter_names(text: &str) -> BTreeSet<String> {
+    configuration_lines(&text.lines().map(str::to_owned).collect::<Vec<_>>())
+        .iter()
+        .map(|line| configuration_name(line).to_ascii_uppercase())
+        .collect()
+}
+
+pub(crate) fn configuration_name(line: &str) -> &str {
+    line.split_once('=').map_or(line, |(name, _)| name)
+}
+
+pub(crate) fn configuration_lines(lines: &[String]) -> Vec<String> {
+    if let Some(last) = lines.last()
+        && let Some(entries) = compact_configuration(last)
+    {
+        return entries.split_terminator(',').map(str::to_owned).collect();
+    }
     let Some(begin) = lines.iter().position(|line| line == CONFIGURATION_BEGIN) else {
         return Vec::new();
     };

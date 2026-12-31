@@ -189,7 +189,10 @@ export async function pasteInsertText(session: string): Promise<string | null>
   return requireNative("paste_insert_text", { session });
 }
 
-export async function openGlobalParameters(): Promise<GlobalParameterInfo> { return requireNative("open_global_parameters"); }
+export async function openGlobalParameters(attached?: number): Promise<GlobalParameterInfo>
+{
+  return requireNative("open_global_parameters", attached === undefined ? undefined : { attached });
+}
 export async function changeGlobalParameters(session: string, action: GlobalParameterAction): Promise<GlobalParameterReply>
 {
   return requireNative("change_global_parameters", { session, action });

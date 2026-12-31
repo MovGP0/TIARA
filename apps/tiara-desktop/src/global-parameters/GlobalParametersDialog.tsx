@@ -25,7 +25,9 @@ export function GlobalParametersDialog({ initial, at, onAction, onClose }: Props
   const nextRow = useRef(1);
   const values = useRef(new Map<string, HTMLInputElement>());
   const [focus, setFocus] = useState<{ id: string } | null>(null);
-  const canPlace = initial.canPlace ?? initial.canApply;
+  const attached = initial.attached != null;
+  const canPlace = !attached && (initial.canPlace ?? initial.canApply);
+  const canChangeVisibility = attached ? initial.canApply : canPlace;
   useEffect(() => { if (focus) { values.current.get(focus.id)?.focus(); } }, [focus]);
 
   function change(index: number, update: Partial<ParameterRow>)
@@ -57,7 +59,10 @@ export function GlobalParametersDialog({ initial, at, onAction, onClose }: Props
     onSubmit={() => void send({ type: "accept", rows })} submitDisabled={!initial.canApply}
     onCancel={() => void send({ type: "cancel" })}
     actions={<><button type="button" disabled={busy} onClick={() => void send({ type: "check", rows })}>Syntax check</button>
-      <button type="button" disabled={busy || !canPlace} onClick={() => void send({ type: "place", rows, at: placement })}>Add to schematic</button></>}>
+      {!attached && <button type="button" disabled={busy || !canPlace} onClick={() => void send({ type: "place", rows, at: placement })}>Add to schematic</button>}</>}>
+    {canChangeVisibility && <p className="dialog-hint">{attached
+      ? "Names and values apply to the circuit. Visibility changes only this annotation."
+      : "Choose the rows to show when you add a new annotation. Double-click an existing annotation to change its visible rows."}</p>}
     <div className="parameter-grid-scroll"><table className="parameter-grid"><thead><tr><th scope="col">Row</th><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Visible</th></tr></thead>
       <tbody>{rows.map((row, index) =>
       {
@@ -68,7 +73,7 @@ export function GlobalParametersDialog({ initial, at, onAction, onClose }: Props
             value={row.name} onFocus={() => setSelected(index)} onChange={(event) => change(index, { name: event.target.value })} /></td>
           <td><input data-parameter-value aria-label={`Parameter value ${index + 1}`} ref={(element) => { if (element) { values.current.set(row.id, element); } else { values.current.delete(row.id); } }}
             value={row.value} onFocus={() => setSelected(index)} onChange={(event) => change(index, { value: event.target.value })} /></td>
-          <td><input type="checkbox" aria-label={`Show parameter ${index + 1}`} disabled={!canPlace} checked={row.visible} onChange={(event) => change(index, { visible: event.target.checked })} /></td>
+          <td><input type="checkbox" aria-label={`Show parameter ${index + 1}`} disabled={!canChangeVisibility} checked={row.visible} onChange={(event) => change(index, { visible: event.target.checked })} /></td>
         </tr>;
       })}</tbody></table></div>
     <div className="parameter-row-actions"><button type="button" onClick={() => editRows(false)}>Add</button><button type="button" disabled={rows.length <= 1} onClick={() => editRows(true)}>Delete</button></div>

@@ -444,8 +444,14 @@ fn change_insert_text(
 }
 
 #[tauri::command]
-fn open_global_parameters(state: EditorState<'_>) -> Result<crate::GlobalParameterInfo, String> {
-    with_editor(&state, |editor| Ok(editor.open_global_parameters()))
+fn open_global_parameters(
+    state: EditorState<'_>,
+    attached: Option<u32>,
+) -> Result<crate::GlobalParameterInfo, String> {
+    with_editor(&state, |editor| match attached {
+        Some(id) => editor.open_parameter_annotation(id),
+        None => Ok(editor.open_global_parameters()),
+    })
 }
 
 #[tauri::command]

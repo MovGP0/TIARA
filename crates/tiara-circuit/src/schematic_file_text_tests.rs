@@ -561,3 +561,96 @@ fn native_text_edit_preserves_legacy_style_when_unicode_requires_a_newer_text_re
     assert_eq!(note.text, "Gain Ω 🧪");
     Ok(())
 }
+
+#[test]
+fn native_parameter_text_refresh_preserves_local_overrides_style_and_unrelated_source()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::global_parameters::{GlobalParameterRow, parameter_display_lines};
+    use crate::schematic_document::ParameterTextAction;
+    use crate::schematic_file::encode_container;
+    let mut container = decode_container(&example("notes/links.tsc")?)?;
+    let template = container
+        .records
+        .iter()
+        .find(|r| r.tag == 0x106)
+        .ok_or("note")?;
+    // Author the revision 0x60 paragraphs independently of the mode-2 writer.
+    let make = |lines: &[(&str, i32)]| -> Result<_, Box<dyn std::error::Error>> {
+        let mut record = template.clone();
+        let data = &mut record.data;
+        let end = 80 + 2 * usize::try_from(u32::from_le_bytes(data[72..76].try_into()?))?;
+        let mut body = u32::try_from(lines.len())?.to_le_bytes().to_vec();
+        for &(line, attribute) in lines {
+            body.extend(u32::try_from(line.encode_utf16().count())?.to_le_bytes());
+            body.extend(line.encode_utf16().flat_map(u16::to_le_bytes));
+            body.extend(attribute.to_le_bytes());
+        }
+        body.push(2);
+        data.splice(68..=end, body);
+        Ok(record)
+    };
+    let config = "@ Configuration beginBias=3,Trim,.@ Configuration end";
+    let annotation = make(&[("Supply=5", 7), (config, 12)])?;
+    let source = make(&[(".PARAM Bias=0.1", 8)])?;
+    let ordinary = template.clone();
+    let at = container
+        .records
+        .iter()
+        .position(|r| r.tag == 0x106)
+        .unwrap();
+    container.records.insert(at, source.clone());
+    container.records.insert(at, annotation);
+    let mut sheet = Sheet::holding(decode(&encode_container(&container)?)?);
+    let note = sheet
+        .document()
+        .notes()
+        .iter()
+        .find(|n| n.is_parameter_text())
+        .unwrap();
+    let id = note.id;
+    let original = note.native_text.clone().unwrap();
+    assert_eq!(parameter_display_lines(&note.text), ["Supply=5"]);
+    // Some macro bodies display parameters with no local definitions.
+    assert!(sheet.document().global_parameters().rows.is_empty());
+    assert_eq!(
+        checked::encode(sheet.document())?.0,
+        encode_container(&container)?
+    );
+    let mut rows = vec![
+        GlobalParameterRow::new("Load", "1k", true),
+        GlobalParameterRow::new("Supply", "12", true),
+        GlobalParameterRow::new("Bias", "Supply/2", true),
+        GlobalParameterRow::new("Trim", "1", true),
+    ];
+    let accept = |attached| ParameterTextAction::Accept {
+        attached,
+        minimum_aggregate_mode: false,
+    };
+    sheet.edit_global_parameters(&rows, vec![], accept(None), &[])?;
+    let bytes = checked::encode(sheet.document())?.0;
+    let doc = decode(&bytes)?;
+    let note = doc.notes().iter().find(|n| n.is_parameter_text()).unwrap();
+    assert_eq!(note.text, format!("Load=1k\nSupply=12\n{config}"));
+    let mut expected = original;
+    expected.line_attributes = vec![0, 7, 12];
+    assert_eq!(note.native_text.as_ref(), Some(&expected));
+    let after = decode_container(&bytes)?;
+    assert!(after.records.contains(&ordinary));
+    assert!(after.records.contains(&source));
+    rows[2].set_visible(false);
+    sheet.edit_global_parameters(&rows, vec![], accept(Some(id)), &[])?;
+    let doc = decode(&checked::encode(sheet.document())?.0)?;
+    let note = doc.notes().iter().find(|n| n.is_parameter_text()).unwrap();
+    assert_eq!(
+        note.text,
+        "Load=1k\nSupply=12\nTrim=1\n@ Configuration beginBias=3,.@ Configuration end"
+    );
+    assert_eq!(doc.global_parameters().rows[2].value, "Supply/2");
+    let mut reopened = Sheet::holding(doc);
+    reopened.set_global_parameters(crate::global_parameters::GlobalParameters::default());
+    assert!(matches!(
+        checked::encode(reopened.document()),
+        Err(Error::NativeGlobalParametersUnsupported)
+    ));
+    Ok(())
+}

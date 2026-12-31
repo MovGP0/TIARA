@@ -2853,6 +2853,12 @@ impl Sheet {
             note.purpose = match native.mode {
                 texts::PYTHON_SCRIPT => NotePurpose::PythonScript,
                 texts::SPICE_COMMAND => NotePurpose::SpiceCommands,
+                texts::GLOBAL_PARAMETERS
+                    if note.text_format.is_plain()
+                        && crate::global_parameters::is_native_parameter_text(&note.text) =>
+                {
+                    NotePurpose::GlobalParameters
+                }
                 _ => NotePurpose::Plain,
             };
             note.native_text = Some(native);

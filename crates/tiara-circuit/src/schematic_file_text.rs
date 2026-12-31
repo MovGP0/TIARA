@@ -18,6 +18,7 @@ pub(super) const TAG: u16 = 0x0106;
 const TEXT_REVISION: u16 = 0x70;
 /// Text subtype passed by the Python Shell's Place command (`FUN_0146f670`).
 pub const PYTHON_SCRIPT: u8 = 7;
+pub const GLOBAL_PARAMETERS: u8 = 2;
 pub const SPICE_COMMAND: u8 = super::operating_point::SPICE_COMMAND_NOTE;
 
 /// Windows registered format for editable equations.
@@ -226,11 +227,15 @@ pub(super) fn rewrite(template: &NativeRecord, note: &Note) -> Result<NativeReco
         .ok_or(Error::NativeWriteUnsupported)?;
     let python = native.mode == PYTHON_SCRIPT;
     let spice = native.mode == SPICE_COMMAND;
+    let parameters = native.mode == GLOBAL_PARAMETERS
+        && note.text_format.is_plain()
+        && crate::global_parameters::is_native_parameter_text(&note.text);
     if note.kind != NoteKind::Text
         || note.marker.is_some()
         || (python && (!note.is_python_script() || !note.text_format.is_plain()))
         || (spice && !note.is_spice_command_text())
-        || (!python && !spice && !note.purpose.is_plain())
+        || (parameters && !note.is_parameter_text())
+        || (!python && !spice && !parameters && !note.purpose.is_plain())
         || note.appearance.is_some()
         || native.sub_grid != original.native.sub_grid
         || native.symbol_font != original.native.symbol_font
@@ -245,6 +250,10 @@ pub(super) fn rewrite(template: &NativeRecord, note: &Note) -> Result<NativeReco
     }
     let editable = (matches!(original.native.mode, 0 | 3) && matches!(native.mode, 0 | 3))
         || (python && original.native.mode == PYTHON_SCRIPT)
+        || (parameters
+            && original.native.mode == GLOBAL_PARAMETERS
+            && original.text_format.is_plain()
+            && crate::global_parameters::is_native_parameter_text(&original.text))
         || (spice
             && original.native.mode == SPICE_COMMAND
             && original.text_format.is_plain()
@@ -511,6 +520,14 @@ pub fn create(
 ) -> Result<(NativeRecord, NativeText), Error> {
     let native = default_text(text)?;
     create_record(at, text, format, native)
+}
+
+pub fn parameter_note(at: Point, text: &str) -> Result<(NativeRecord, NativeText), Error> {
+    let mut native = default_text(text)?;
+    native.mode = GLOBAL_PARAMETERS;
+    native.font_family = "Tahoma".into();
+    native.font_color = 0x0080_8000;
+    create_record(at, text, TextFormat::Plain, native)
 }
 
 pub fn spice_note(at: Point, text: &str) -> Result<(NativeRecord, NativeText), Error> {

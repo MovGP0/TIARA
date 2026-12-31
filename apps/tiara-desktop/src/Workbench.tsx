@@ -168,7 +168,7 @@ import type { AnalysisOptionsAction, AnalysisOptionsInfo } from "./analysis-opti
 import { GlobalParametersDialog } from "./global-parameters/GlobalParametersDialog";
 import { TextDialog } from "./insert-text/TextDialog";
 import type { TextInsertionAction, TextInsertionInfo } from "./insert-text/types";
-import { editableAnnotationText } from "./annotationText";
+import { annotationTextLines, editableAnnotationText } from "./annotationText";
 import type { GlobalParameterAction, GlobalParameterInfo } from "./global-parameters/types";
 import { ComponentExplorerWindow } from "./component-explorer/ComponentExplorerWindow";
 import type { ExplorerAction, ExplorerInfo, ExplorerReply } from "./component-explorer/types";
@@ -1325,6 +1325,20 @@ export function Workbench()
       return null;
     });
   }
+  async function openParameters(attached?: number)
+  {
+    if (globalParameters) { return; }
+    const owner = document.interactiveOwner;
+    // A double-click can arrive while the first click's selection is still pending.
+    const info = attached === undefined ? await rulesOperation(() => bridge.openGlobalParameters())
+      : await bridge.openGlobalParameters(attached);
+    if (placementOwner.current !== owner)
+    {
+      await bridge.changeGlobalParameters(info.session, { type: "cancel" });
+      return;
+    }
+    setGlobalParameters(info);
+  }
   async function globalParameterAction(session: string, action: GlobalParameterAction)
   {
     return rulesOperation(async () =>
@@ -2070,9 +2084,11 @@ export function Workbench()
     ? selectedAnnotation : undefined;
   const markerEditable = editable && !!componentOwner && document.selected.length === 1 &&
     !!selectedMarker && canSetMarkerLabel(selectedMarker);
+  const selectedParameters = selectedAnnotation && "text" in selectedAnnotation && selectedAnnotation.kind === "Text" &&
+    selectedAnnotation.purpose === "GlobalParameters" ? selectedAnnotation : undefined;
   const textPropertiesEditable = editable && !textInsertion && document.selected.length === 1 &&
     !!selectedAnnotation && "text" in selectedAnnotation &&
-    (selectedAnnotation.purpose === "PythonScript" || editableAnnotationText(selectedAnnotation, document.format === "tsc"));
+    (!!selectedParameters || selectedAnnotation.purpose === "PythonScript" || editableAnnotationText(selectedAnnotation, document.format === "tsc"));
   function openSerialMonitor()
   {
     const owner = document.interactiveOwner;
@@ -2106,7 +2122,13 @@ export function Workbench()
   }
   function openTextProperties(id: number)
   {
-    if (document.notes.some(note => note.id === id && note.purpose === "PythonScript"))
+    const note = document.notes.find(item => item.id === id);
+    if (note?.kind === "Text" && note.purpose === "GlobalParameters")
+    {
+      void openParameters(id).catch(reason => setError(String(reason)));
+      return;
+    }
+    if (note?.purpose === "PythonScript")
     {
       openPythonShell(id);
       return;
@@ -2449,7 +2471,7 @@ export function Workbench()
     mnStartInteractive: { disabled: !interactiveCanStart, run: startInteractive },
     mnSetGlobalParameters: { disabled: !available || globalParameters !== null, run: () =>
     {
-      void rulesOperation(async () => setGlobalParameters(await bridge.openGlobalParameters())).catch((reason) => setError(String(reason)));
+      void openParameters().catch((reason) => setError(String(reason)));
     } },
     mnSpiceCommands: { disabled: !(tsmEditable || nativeEditable) || !document.interactiveOwner || spiceCommands !== null, run: () =>
     {
@@ -3374,13 +3396,14 @@ export function Workbench()
             <dl><dt>Position</dt><dd>{selectedPicture.x}, {selectedPicture.y}</dd></dl>
             <button disabled={!picturePropertiesEditable} onClick={() => { void openPictureProperties(selectedPicture.id); }}>Edit picture properties</button>
           </div> : selectedAnnotation ? <div className="annotation-properties">
-            <strong>{"purpose" in selectedAnnotation && selectedAnnotation.purpose === "PythonScript" ? "Python script" : selectedAnnotation.kind}</strong>
+            <strong>{selectedParameters ? "Global parameters" : "purpose" in selectedAnnotation && selectedAnnotation.purpose === "PythonScript" ? "Python script" : selectedAnnotation.kind}</strong>
             <dl><dt>Position</dt><dd>{"at" in selectedAnnotation ? `${selectedAnnotation.at.x}, ${selectedAnnotation.at.y}` : `${selectedAnnotation.from.x}, ${selectedAnnotation.from.y} → ${selectedAnnotation.to.x}, ${selectedAnnotation.to.y}`}</dd></dl>
-            {"text" in selectedAnnotation && (selectedAnnotation.purpose === "PythonScript"
+            {selectedParameters ? <p style={{ whiteSpace: "pre-wrap" }}>{annotationTextLines(selectedParameters).join("\n") || "No parameters shown."}</p>
+              : "text" in selectedAnnotation && (selectedAnnotation.purpose === "PythonScript"
               ? <SourceCode tabIndex={0} aria-label="Script on schematic" language="python">{selectedAnnotation.text}</SourceCode>
               : <p>{selectedAnnotation.text}</p>)}
             {textPropertiesEditable && <button onClick={() => openTextProperties(selectedAnnotation.id)}>
-              {selectedAnnotation.purpose === "PythonScript" ? "Edit Python" : "Edit text"}
+              {selectedParameters ? "Edit parameters" : selectedAnnotation.purpose === "PythonScript" ? "Edit Python" : "Edit text"}
             </button>}
             {selectedMarker && (canSetMarkerLabel(selectedMarker)
               ? <button disabled={!markerEditable} onClick={() => openTextProperties(selectedMarker.id)}>Set Label</button>

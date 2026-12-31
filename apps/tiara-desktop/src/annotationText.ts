@@ -27,7 +27,15 @@ export function annotationTextLines(note: SheetNote): string[]
   {
     return lines;
   }
-  const begin = lines.indexOf("@ Configuration begin");
-  const end = begin < 0 ? -1 : lines.indexOf(".@ Configuration end", begin + 1);
+  const startMarker = "@ Configuration begin";
+  const endMarker = ".@ Configuration end";
+  // Native notes store hidden names together in one trailing paragraph.
+  const last = lines.at(-1);
+  if (last?.startsWith(startMarker) && last.endsWith(endMarker))
+  {
+    return lines.slice(0, -1);
+  }
+  const begin = lines.indexOf(startMarker);
+  const end = begin < 0 ? -1 : lines.indexOf(endMarker, begin + 1);
   return end < 0 ? lines : [...lines.slice(0, begin), ...lines.slice(end + 1)];
 }

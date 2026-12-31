@@ -21,6 +21,17 @@ test("ordinary notes and malformed configuration blocks keep their literal text"
   assert.deepEqual(annotationTextLines(note("Supply=12\n@ Configuration begin\nBias")), ["Supply=12", "@ Configuration begin", "Bias"]);
 });
 
+test("native visibility metadata is hidden only on a complete, trailing parameter paragraph", () =>
+{
+  const compact = "@ Configuration beginAlpha,Beta,.@ Configuration end";
+  assert.deepEqual(annotationTextLines(note(`Load=3\r\n${compact}\r\n`)), ["Load=3"]);
+  assert.deepEqual(annotationTextLines(note(compact)), []);
+  assert.deepEqual(annotationTextLines(note(compact, null)), [compact]);
+  assert.deepEqual(annotationTextLines(note(compact, "SpiceCommands")), [compact]);
+  assert.deepEqual(annotationTextLines(note(`${compact}\nLoad=3`)), [compact, "Load=3"]);
+  assert.deepEqual(annotationTextLines(note("@ Configuration beginAlpha,")), ["@ Configuration beginAlpha,"]);
+});
+
 test("SPICE command text keeps every line literal, including parameter configuration markers", () =>
 {
   const text = ".TRAN 1n 1u\n@ Configuration begin\nBias\n.@ Configuration end\n.AC dec 10 1 1k";

@@ -396,7 +396,7 @@ fn native_global_parameter_editor_preserves_the_loaded_divider_assignments() -> 
     editor.open(&path)?;
     let initial = editor.open_global_parameters();
     assert!(initial.can_apply);
-    assert!(!initial.can_place);
+    assert!(initial.can_place);
     assert_eq!(initial.rows.len(), 12);
     assert_eq!(initial.rows[9].name, "Output");
     assert_eq!(initial.rows[9].value, "Supply*Parallel/(Series+Parallel)");
@@ -622,4 +622,126 @@ fn replacing_the_current_document_discards_its_parameter_session() {
     );
     assert!(editor.sheet.document().global_parameters().is_empty());
     assert!(!editor.sheet.can_undo());
+}
+
+fn parameter_sheet() -> Result<Editor, String> {
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("notes/parameters.tsc");
+    let mut editor = Editor::default();
+    editor.open(&path)?;
+    Ok(editor)
+}
+
+fn place_native(editor: &mut Editor, x: i32, index: usize) -> Result<u32, String> {
+    let info = editor.open_global_parameters();
+    let mut rows = info.rows;
+    for (number, row) in rows.iter_mut().enumerate() {
+        row.visible = number == index;
+    }
+    let at = Point::new(x, -6);
+    let reply = editor
+        .change_global_parameters(&info.session, GlobalParameterAction::Place { rows, at })?;
+    let snapshot = reply.document.ok_or("Missing schematic")?;
+    let note = snapshot
+        .notes
+        .iter()
+        .find(|note| note.at == at && note.is_parameter_text())
+        .ok_or("Missing annotation")?;
+    let style = note.native_text.as_ref().ok_or("Missing native style")?;
+    assert_eq!(style.mode, 2);
+    assert_eq!(style.font_family, "Tahoma");
+    assert_eq!(style.font_size, 8);
+    assert_eq!(style.font_color, 0x0080_8000);
+    assert_eq!(style.line_attributes, [0, 0]);
+    Ok(note.id.number())
+}
+
+#[test]
+fn native_annotations_keep_independent_visibility_through_edits_undo_and_save() -> Result<(), String>
+{
+    use tiara_circuit::global_parameters::parameter_display_lines;
+    let mut editor = parameter_sheet()?;
+    let supply = place_native(&mut editor, -12, 0)?;
+    let output = place_native(&mut editor, 40, 9)?;
+    let info = editor.open_parameter_annotation(supply)?;
+    assert_eq!(info.attached, Some(supply));
+    assert!(info.can_apply && !info.can_place);
+    assert!(info.rows[0].visible && !info.rows[9].visible);
+    let mut rows = info.rows;
+    rows[0].value = "15".into();
+    rows[1].visible = true;
+    editor.change_global_parameters(&info.session, GlobalParameterAction::Accept { rows })?;
+    let info = editor.open_global_parameters();
+    assert!(info.rows.iter().all(|row| row.visible));
+    let mut rows = info.rows;
+    rows[9].value = "Supply/2".into();
+    editor.change_global_parameters(&info.session, GlobalParameterAction::Accept { rows })?;
+    editor.edit(Edit::Undo {})?;
+    let before = editor.open_parameter_annotation(output)?;
+    assert_ne!(before.rows[9].value, "Supply/2");
+    editor.edit(Edit::Redo {})?;
+    let destination = super::super::editor_tests::test_file("native-parameter-annotations.tsc")
+        .map_err(|why| why.to_string())?;
+    editor.save(&destination)?;
+    let mut reopened = Editor::default();
+    let snapshot = reopened.open(&destination);
+    std::fs::remove_file(destination).map_err(|why| why.to_string())?;
+    let snapshot = snapshot?;
+    let notes = snapshot
+        .notes
+        .iter()
+        .filter(|note| note.is_parameter_text())
+        .collect::<Vec<_>>();
+    assert_eq!(notes.len(), 2);
+    let first = notes.iter().find(|note| note.at.x == -12).unwrap();
+    let second = notes.iter().find(|note| note.at.x == 40).unwrap();
+    let lines = parameter_display_lines(&first.text);
+    assert_eq!(lines.len(), 2);
+    assert_eq!(lines[0], "Supply=15");
+    assert!(lines[1].starts_with("Upper="));
+    assert_eq!(parameter_display_lines(&second.text), ["Output=Supply/2"]);
+    let info = reopened.open_parameter_annotation(second.id.number())?;
+    assert_eq!(info.rows[0].value, "15");
+    assert!(!info.rows[0].visible && info.rows[9].visible);
+    let unchanged = reopened.change_global_parameters(
+        &info.session,
+        GlobalParameterAction::Accept { rows: info.rows },
+    )?;
+    assert!(!unchanged.changed && !reopened.snapshot().modified);
+    Ok(())
+}
+
+#[test]
+fn native_annotation_refuses_invalid_anchor_stale_target_and_nested_placement() -> Result<(), String>
+{
+    let mut editor = parameter_sheet()?;
+    let info = editor.open_global_parameters();
+    assert!(
+        editor
+            .change_global_parameters(
+                &info.session,
+                GlobalParameterAction::Place {
+                    rows: info.rows,
+                    at: Point::new(i32::MAX, 0)
+                }
+            )
+            .is_err()
+    );
+    assert!(!editor.snapshot().modified);
+    let id = place_native(&mut editor, 4, 3)?;
+    let attached = editor.open_parameter_annotation(id)?;
+    assert!(
+        editor
+            .change_global_parameters(
+                &attached.session,
+                GlobalParameterAction::Place {
+                    rows: attached.rows,
+                    at: Point::new(1, 1)
+                }
+            )
+            .is_err()
+    );
+    editor.edit(Edit::Undo {})?;
+    assert!(editor.open_parameter_annotation(id).is_err());
+    assert!(!editor.snapshot().modified);
+    Ok(())
 }

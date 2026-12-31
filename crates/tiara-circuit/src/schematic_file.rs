@@ -1432,10 +1432,16 @@ fn validate_export(document: &Document) -> Result<(), Error> {
     }
     if !document.global_parameters().objects.is_empty()
         || (document.native_source().is_none() && !document.global_parameters().rows.is_empty())
-        || document
-            .notes()
-            .iter()
-            .any(crate::schematic_document::Note::is_parameter_text)
+        || document.notes().iter().any(|note| {
+            note.is_parameter_text()
+                && (document.native_source().is_none()
+                    || (document.global_parameters().rows.is_empty()
+                        && document.native_paste_record(note.id).is_some())
+                    || note
+                        .native_text
+                        .as_ref()
+                        .is_none_or(|native| native.mode != texts::GLOBAL_PARAMETERS))
+        })
     {
         return Err(Error::NativeGlobalParametersUnsupported);
     }
@@ -1459,7 +1465,16 @@ fn map_with_ids(document: &Document) -> Result<(NativeContainer, Vec<u32>), Erro
         return Err(Error::NativeWriteUnsupported);
     }
     if document.native_source().is_some() {
-        header::update(&mut container.records, &document.global_parameters().rows)?;
+        // An embedded circuit may already display parameters without local
+        // definitions. Preserve it, but never orphan a note by clearing its header.
+        let rows = &document.global_parameters().rows;
+        if rows.is_empty()
+            && document.notes().iter().any(Note::is_parameter_text)
+            && header::parameter_rows(&container.records).is_some_and(|old| !old.is_empty())
+        {
+            return Err(Error::NativeGlobalParametersUnsupported);
+        }
+        header::update(&mut container.records, rows)?;
     }
     curves::update(&mut container.records, &document.saved_curves)?;
     let mut new_records = Vec::new();

@@ -8,7 +8,7 @@ use tiara_circuit::global_parameters::{
     Evaluator, GlobalParameterRow, RuntimeParameterObject, evaluate_parameter_expressions,
     validate_global_parameter_rows,
 };
-use tiara_circuit::schematic_document::{ParameterTextAction, Point};
+use tiara_circuit::schematic_document::{Id, ParameterTextAction, Point};
 
 use super::{Editor, Snapshot, Workspace, context::DocumentContext};
 
@@ -37,6 +37,8 @@ pub struct GlobalParameterInfo {
     pub locked_names: Vec<String>,
     pub can_apply: bool,
     pub can_place: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub attached: Option<u32>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -72,6 +74,7 @@ pub struct GlobalParameterReply {
 #[derive(Debug)]
 pub(super) struct Session {
     token: String,
+    attached: Option<Id>,
     context: DocumentContext,
     objects: Vec<RuntimeParameterObject>,
     locked_rows: BTreeMap<String, String>,
@@ -109,6 +112,30 @@ impl Editor {
     /// Opens the global menu route. `FUN_01ca3b60` passes a null attachment to
     /// `FUN_0143a6e0`; selection does not turn this into a text-object editor.
     pub fn open_global_parameters(&mut self) -> GlobalParameterInfo {
+        self.parameter_session(None, &BTreeSet::new())
+    }
+
+    /// Edit visibility on one annotation, keeping the global menu independent.
+    ///
+    /// # Errors
+    /// Rejects missing or unrelated notes in the active circuit.
+    pub fn open_parameter_annotation(&mut self, id: u32) -> Result<GlobalParameterInfo, String> {
+        let note = self
+            .sheet
+            .document()
+            .notes()
+            .iter()
+            .find(|note| note.id.number() == id && note.is_parameter_text())
+            .ok_or("Select a global parameter annotation on the active sheet.")?;
+        let hidden = tiara_circuit::global_parameters::hidden_parameter_names(&note.text);
+        Ok(self.parameter_session(Some(note.id), &hidden))
+    }
+
+    fn parameter_session(
+        &mut self,
+        attached: Option<Id>,
+        hidden: &BTreeSet<String>,
+    ) -> GlobalParameterInfo {
         let document = self.sheet.document();
         let definitions = document.global_parameters();
         let locked_names = definitions
@@ -124,7 +151,7 @@ impl Editor {
                 id: format!("row-{index}"),
                 name: row.name.clone(),
                 value: row.value.clone(),
-                visible: true,
+                visible: !hidden.contains(&row.name.trim().to_ascii_uppercase()),
             })
             .collect::<Vec<_>>();
         if rows.is_empty() {
@@ -150,17 +177,20 @@ impl Editor {
         );
         self.global_parameters = Some(Session {
             token: token.clone(),
+            attached,
             context: DocumentContext::capture(self),
             objects: definitions.objects.clone(),
             locked_rows,
         });
+        let can_apply = !self.native_file
+            || tiara_circuit::schematic_file::can_edit_global_parameters(document);
         GlobalParameterInfo {
             session: token,
             rows,
             locked_names,
-            can_apply: !self.native_file
-                || tiara_circuit::schematic_file::can_edit_global_parameters(document),
-            can_place: !self.native_file,
+            can_apply,
+            can_place: can_apply && attached.is_none(),
+            attached: attached.map(Id::number),
         }
     }
 
@@ -197,11 +227,14 @@ impl Editor {
             GlobalParameterAction::Accept { rows } => (
                 rows,
                 Some(ParameterTextAction::Accept {
-                    attached: None,
+                    attached: session.attached,
                     minimum_aggregate_mode: false,
                 }),
             ),
             GlobalParameterAction::Place { rows, at } => {
+                if session.attached.is_some() {
+                    return Err("Use the global parameter menu to place a new annotation.".into());
+                }
                 (rows, Some(ParameterTextAction::Place { at }))
             }
             GlobalParameterAction::Cancel => unreachable!(),
@@ -225,10 +258,7 @@ impl Editor {
             });
         };
         if self.native_file
-            && (matches!(edit, ParameterTextAction::Place { .. })
-                || !tiara_circuit::schematic_file::can_edit_global_parameters(
-                    self.sheet.document(),
-                ))
+            && !tiara_circuit::schematic_file::can_edit_global_parameters(self.sheet.document())
         {
             return Err(
                 tiara_circuit::schematic_file::Error::NativeGlobalParametersUnsupported.to_string(),

@@ -301,4 +301,13 @@ On 2026-12-31 TIARA added IEC 60617 04-03-10 views to the three
 ferrite bead symbols. Their Standard graphics and two passive
 terminals are unchanged. Check the Coilcraft 0805AF stock entries
 against the inductor data before using the ferrite bead catalogue.
+On 2026-12-31 TIARA added IEC 60617 alternatives for ten common-mode
+and coupled inductor layouts. Standard horizontal layouts gained field
+clearance and unobstructed phase dots where present. Both styles use the
+same passive pins. Check order-specific phase and footprint assignments
+separately, especially WE-TDC 74489440047 and WE-SLM 744242471.
+On 2026-12-31 TIARA added IEC 60617 alternatives for two dotted
+inductor layouts and a switching noise suppressor. Both styles use the
+same two passive pins. The mark identifies terminal 1. Check winding
+direction against the drawing of the selected order.
 See ../README.md for the source revision and attribution.

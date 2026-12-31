@@ -88,7 +88,8 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
         (
             include_str!("../iec-magnetics.tsv"),
             &[
-                "BCA", "CBA", "KFB", "R", "RAB", "RBB", "RFB", "TAA", "UAA", "UA", "UQB", "W",
+                "BAA", "BCA", "CBA", "KFB", "R", "RAB", "RBB", "RFB", "TAA", "UAA", "UA", "UQB",
+                "W",
             ][..],
         ),
         (
@@ -529,6 +530,7 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
             | "IND_SCHAFFNER_RB (1Phase)"
             | "IND_SCHAFFNER_RB (1Phase)-"
             | "XFMR_LAIRD_CMX1211Z321B-10" => ("L", "RBB"),
+            "XFMR_CME_17129" => ("TR", "BAA"),
             "XFMR_CERN_HCR6BFW"
             | "XFMR_CERN_HCRAASF002"
             | "XFMR_CERN_HCRAJJU001"
@@ -589,7 +591,7 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 214);
+    assert_eq!(count, 228);
     // The CERN symbol says current sensing, the order says gate drive.
     let uncertain = super::cern::find(&items, "XFMR_CERN_HCRAJFX")?;
     let Asset::Symbol(symbol) = &uncertain.asset else {

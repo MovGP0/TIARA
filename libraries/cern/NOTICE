@@ -347,4 +347,9 @@ symbols use schematic leads in TIARA only. No lead is assigned to
 a mounting hole or unverified coil former pad. FIELDTR Standard
 now exposes both windings and completes the B2 lead. Check production
 drawings before using provisional winding and screen assignments.
+On 2026-12-31 TIARA added IEC alternatives to thirteen Coto reed
+relays, corrected contact and coil roles and recorded documented
+shield bonds. The 2341 symbol represents the shielded -05-010
+order. It requires a matching pad 6, absent in the original CERN
+footprint. Check the two 2377 screen terminals before wiring.
 See ../README.md for the source revision and attribution.

@@ -6023,6 +6023,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_COTO_2341"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -6031,7 +6032,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "RL"
-			(at 5.08 3.81 0)
+			(at 5.08 5.715 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -6066,7 +6067,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "SPDT Reed Relay"
+		(property "Description" "Coto 2341-05-010 SPDT (1 Form C) reed relay, electrostatic shield 6, coil +3 and −1"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6076,6 +6077,44 @@
 			)
 		)
 		(symbol "REL_COTO_2341_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_COTO_2341_1_1"
 			(polyline
 				(pts
 					(xy 6.35 1.27) (xy 3.81 -1.27)
@@ -6100,17 +6139,65 @@
 					(type none)
 				)
 			)
+			(text "−"
+				(at 4.5 1.35 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "+"
+				(at 5.66 -1.35 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+		)
+		(symbol "REL_COTO_2341_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "−"
+				(at 4.5 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "+"
+				(at 5.66 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+		)
+		(symbol "REL_COTO_2341_2_0"
 			(pin passive line
 				(at 0 0 0)
-				(length 3.81)
-				(name "COIL"
+				(length 4.445)
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6119,16 +6206,52 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "COIL"
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "3"
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -5.08 0)
+				(length 3.81)
+				(name "SH"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6137,7 +6260,7 @@
 				)
 			)
 		)
-		(symbol "REL_COTO_2341_2_0"
+		(symbol "REL_COTO_2341_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -6183,64 +6306,239 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.81) (xy 11.43 3.81)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 2.54 180)
-				(length 4.445)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 -5.08) (xy 11.43 -5.08)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -2.54 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 3.81 3.81) (xy 3.81 0.42)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -0.42) (xy 3.81 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.43 3.81) (xy 11.43 2.96)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.43 2.12) (xy 11.43 -2.12)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.43 -2.96) (xy 11.43 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 3.81 -5.08)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "REL_COTO_2341_2_2"
+			(polyline
+				(pts
+					(xy 3.81 3.81) (xy 11.43 3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -5.08) (xy 11.43 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 3.81) (xy 3.81 0.42)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -0.42) (xy 3.81 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.43 3.81) (xy 11.43 2.96)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.43 2.12) (xy 11.43 -2.12)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.43 -2.96) (xy 11.43 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 3.81 -5.08)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 10.16 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_COTO_2377-05-020"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -6284,7 +6582,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "0.5A/200VDC, DPST (2 Form A) Reed Relay, Coaxial Shield, 2370 Series"
+		(property "Description" "Coto 2377-05-020 DPST-NO (2 Form A) reed relay with coaxial shield"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6294,6 +6592,44 @@
 			)
 		)
 		(symbol "REL_COTO_2377-05-020_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_COTO_2377-05-020_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -6318,138 +6654,22 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_COTO_2377-05-020_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(symbol "REL_COTO_2377-05-020_2_0"
-			(circle
-				(center 0 1.27)
-				(radius 0.254)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type color)
-					(color 255 255 255 0.5)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -1.27) (xy 1.905 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -3.81) (xy 0 2.54) (xy 10.16 2.54) (xy 10.16 -3.81) (xy 0 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type dash)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 -1.27)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.112 0.508) (xy 3.048 -1.016)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 7.62 -1.27)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 8.255 -1.27) (xy 10.16 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 10.16 2.54)
-				(end 0 -3.81)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
 			(pin passive line
 				(at -5.08 1.27 0)
 				(length 5.08)
@@ -6468,7 +6688,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -1.27 0)
 				(length 5.08)
 				(name "C"
@@ -6486,7 +6706,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -1.27 180)
 				(length 5.08)
 				(name "NO"
@@ -6505,7 +6725,7 @@
 				)
 			)
 		)
-		(symbol "REL_COTO_2377-05-020_3_0"
+		(symbol "REL_COTO_2377-05-020_2_1"
 			(circle
 				(center 0 1.27)
 				(radius 0.254)
@@ -6600,6 +6820,117 @@
 					(type background)
 				)
 			)
+		)
+		(symbol "REL_COTO_2377-05-020_2_2"
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 0 -0.85)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.69) (xy 0 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 2.54) (xy 10.16 -0.85)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -1.69) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 1.27)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 2.54 -1.27) (xy 7.62 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.985 -1.27) (xy 10.16 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_COTO_2377-05-020_3_0"
 			(pin passive line
 				(at -5.08 1.27 0)
 				(length 5.08)
@@ -6618,7 +6949,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -1.27 0)
 				(length 5.08)
 				(name "C"
@@ -6636,7 +6967,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -1.27 180)
 				(length 5.08)
 				(name "NO"
@@ -6655,9 +6986,215 @@
 				)
 			)
 		)
+		(symbol "REL_COTO_2377-05-020_3_1"
+			(circle
+				(center 0 1.27)
+				(radius 0.254)
+				(stroke
+					(width 0.508)
+					(type solid)
+				)
+				(fill
+					(type color)
+					(color 255 255 255 0.5)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 1.905 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -3.81) (xy 0 2.54) (xy 10.16 2.54) (xy 10.16 -3.81) (xy 0 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 -1.27)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.112 0.508) (xy 3.048 -1.016)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 7.62 -1.27)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.255 -1.27) (xy 10.16 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 10.16 2.54)
+				(end 0 -3.81)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "REL_COTO_2377-05-020_3_2"
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 0 -0.85)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.69) (xy 0 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 2.54) (xy 10.16 -0.85)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -1.69) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 1.27)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 2.54 -1.27) (xy 7.62 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.985 -1.27) (xy 10.16 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_COTO_9092-XX-11"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -6701,7 +7238,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "SPDT (2 Form A (NO)) Reed Relay, For Stacking On 0.2Inches Pitch, 107 Serie"
+		(property "Description" "Coto 9092 DPST-NO (2 Form A) reed relay with flyback diode, coil +3 and −4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6711,6 +7248,44 @@
 			)
 		)
 		(symbol "REL_COTO_9092-XX-11_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_COTO_9092-XX-11_1_1"
 			(polyline
 				(pts
 					(xy 2.54 0) (xy 3.81 0)
@@ -6852,49 +7427,14 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "COIL+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 2.54)
-				(name "COIL-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
 		)
-		(symbol "REL_COTO_9092-XX-11_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
+		(symbol "REL_COTO_9092-XX-11_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -6903,10 +7443,86 @@
 			)
 			(polyline
 				(pts
-					(xy 9.906 2.286) (xy 5.588 0.254)
+					(xy 2.54 0) (xy 3.81 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 0) (xy 7.62 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 4.5 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "−"
+				(at 5.66 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.05 0) (xy 3.05 -3.81) (xy 4.445 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.11 0) (xy 7.11 -3.81) (xy 5.715 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.445 -3.048) (xy 4.445 -4.572)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.715 -3.048) (xy 4.445 -3.81) (xy 5.715 -4.572) (xy 5.715 -3.048)
+				)
+				(stroke
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -6914,17 +7530,30 @@
 				)
 			)
 			(circle
-				(center 10.16 0)
-				(radius 0.635)
+				(center 3.05 0)
+				(radius 0.19)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
-			(pin bidirectional line
+			(circle
+				(center 7.11 0)
+				(radius 0.19)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "REL_COTO_9092-XX-11_2_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -6942,7 +7571,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"
@@ -6961,7 +7590,7 @@
 				)
 			)
 		)
-		(symbol "REL_COTO_9092-XX-11_3_0"
+		(symbol "REL_COTO_9092-XX-11_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -6996,7 +7625,35 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_COTO_9092-XX-11_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_COTO_9092-XX-11_3_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -7014,7 +7671,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"
@@ -7033,9 +7690,72 @@
 				)
 			)
 		)
+		(symbol "REL_COTO_9092-XX-11_3_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.906 2.286) (xy 5.588 0.254)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_COTO_9092-XX-11_3_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_COTO_9105"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -7079,7 +7799,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "4 Leads, SPST Hi Voltage Reed Relay"
+		(property "Description" "Coto 9105-05-00 SPST-NO (1 Form A) high-voltage reed relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7089,6 +7809,44 @@
 			)
 		)
 		(symbol "REL_COTO_9105_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_COTO_9105_1_1"
 			(polyline
 				(pts
 					(xy 6.35 1.27) (xy 3.81 -1.27)
@@ -7113,17 +7871,33 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "REL_COTO_9105_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_COTO_9105_2_0"
 			(pin passive line
 				(at 0 0 0)
-				(length 3.81)
-				(name "COIL"
+				(length 4.445)
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7132,16 +7906,16 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "COIL"
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "2"
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7150,7 +7924,7 @@
 				)
 			)
 		)
-		(symbol "REL_COTO_9105_2_0"
+		(symbol "REL_COTO_9105_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -7185,46 +7959,37 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_COTO_9105_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 4.445)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_COTO_9117-XX-10"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -7268,7 +8033,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "SPDT (1 Form A (NO)) Reed Relay, 9117 Serie"
+		(property "Description" "Coto 9117 SPST-NO (1 Form A) reed relay without flyback diode"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7278,6 +8043,44 @@
 			)
 		)
 		(symbol "REL_COTO_9117-XX-10_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_COTO_9117-XX-10_1_1"
 			(polyline
 				(pts
 					(xy 2.54 0) (xy 3.81 0)
@@ -7338,17 +8141,57 @@
 					(type background)
 				)
 			)
+		)
+		(symbol "REL_COTO_9117-XX-10_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 3.81 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 0) (xy 7.62 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_COTO_9117-XX-10_2_0"
 			(pin passive line
 				(at 0 0 0)
-				(length 2.54)
-				(name "COIL+"
+				(length 4.445)
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7357,16 +8200,16 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0 180)
-				(length 2.54)
-				(name "COIL-"
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "2"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7375,7 +8218,7 @@
 				)
 			)
 		)
-		(symbol "REL_COTO_9117-XX-10_2_0"
+		(symbol "REL_COTO_9117-XX-10_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -7410,46 +8253,37 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_COTO_9117-XX-10_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_COTO_9117-XX-11"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -7503,6 +8337,44 @@
 			)
 		)
 		(symbol "REL_COTO_9117-XX-11_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_COTO_9117-XX-11_1_1"
 			(polyline
 				(pts
 					(xy 2.54 0) (xy 3.81 0)
@@ -7635,49 +8507,14 @@
 					(type background)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "COIL+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 2.54)
-				(name "COIL-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
 		)
-		(symbol "REL_COTO_9117-XX-11_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
+		(symbol "REL_COTO_9117-XX-11_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -7686,10 +8523,86 @@
 			)
 			(polyline
 				(pts
-					(xy 9.906 2.286) (xy 5.588 0.254)
+					(xy 2.54 0) (xy 3.81 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 0) (xy 7.62 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 4.5 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "−"
+				(at 5.66 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.05 0) (xy 3.05 -3.81) (xy 4.445 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.11 0) (xy 7.11 -3.81) (xy 5.715 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.445 -3.048) (xy 4.445 -4.572)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.715 -3.048) (xy 4.445 -3.81) (xy 5.715 -4.572) (xy 5.715 -3.048)
+				)
+				(stroke
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -7697,16 +8610,29 @@
 				)
 			)
 			(circle
-				(center 10.16 0)
-				(radius 0.635)
+				(center 3.05 0)
+				(radius 0.19)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
-					(type none)
+					(type outline)
 				)
 			)
+			(circle
+				(center 7.11 0)
+				(radius 0.19)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "REL_COTO_9117-XX-11_2_0"
 			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
@@ -7744,9 +8670,72 @@
 				)
 			)
 		)
+		(symbol "REL_COTO_9117-XX-11_2_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.906 2.286) (xy 5.588 0.254)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_COTO_9117-XX-11_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_COTO_9270-05-00"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -7790,7 +8779,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "0.5A/200VDC, SPST (1 Form A) Surface Mount Reed Relay, 50 Ohm Coaxial Shield, 2370 Series"
+		(property "Description" "Coto 9270 SPST-NO (1 Form A) reed relay with 50 ohm coaxial shield, gull wing"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "3,4"
 			(at 0 0 0)
 			(effects
 				(font
@@ -7800,6 +8798,44 @@
 			)
 		)
 		(symbol "REL_COTO_9270-05-00_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_COTO_9270-05-00_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -7824,17 +8860,33 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "REL_COTO_9270-05-00_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_COTO_9270-05-00_2_0"
 			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "1"
+				(at -5.08 1.27 0)
+				(length 5.08)
+				(name "SH"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7843,16 +8895,52 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "2"
+				(at -5.08 -1.27 0)
+				(length 5.08)
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "2"
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 1.27 180)
+				(length 5.08)
+				(name "SH"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -1.27 180)
+				(length 5.08)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7861,7 +8949,7 @@
 				)
 			)
 		)
-		(symbol "REL_COTO_9270-05-00_2_0"
+		(symbol "REL_COTO_9270-05-00_2_1"
 			(circle
 				(center 0 1.27)
 				(radius 0.254)
@@ -7968,82 +9056,131 @@
 					(color 255 255 255 0.5)
 				)
 			)
-			(pin passive line
-				(at -5.08 1.27 0)
-				(length 5.08)
-				(name "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_COTO_9270-05-00_2_2"
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 10.16 2.54)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at -5.08 -1.27 0)
-				(length 5.08)
-				(name "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 10.16 -5.08)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 15.24 1.27 180)
-				(length 5.08)
-				(name "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 0 -0.85)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -1.27 180)
-				(length 5.08)
-				(name "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 -1.69) (xy 0 -5.08)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 2.54) (xy 10.16 -0.85)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -1.69) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 1.27)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 10.16 1.27)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 2.54 -1.27) (xy 7.62 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.985 -1.27) (xy 10.16 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_COTO_9814-03-20"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -8087,7 +9224,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "SMD SPST Reed Relay  (J-Lead Version)"
+		(property "Description" "Coto 9814 SPST-NO (1 Form A) reed relay with coaxial shield, 3.3 V coil, J-lead"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "3,4,7,8"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8097,6 +9243,44 @@
 			)
 		)
 		(symbol "REL_COTO_9814-03-20_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_COTO_9814-03-20_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -8121,17 +9305,33 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "REL_COTO_9814-03-20_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_COTO_9814-03-20_2_0"
 			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "1"
+				(at -5.08 1.27 0)
+				(length 5.08)
+				(name "SH"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8140,16 +9340,88 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "2"
+				(at -5.08 -1.27 0)
+				(length 5.08)
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "2"
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -3.81 0)
+				(length 5.08)
+				(name "SH"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 1.27 180)
+				(length 5.08)
+				(name "SH"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -1.27 180)
+				(length 5.08)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -3.81 180)
+				(length 5.08)
+				(name "SH"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8158,7 +9430,7 @@
 				)
 			)
 		)
-		(symbol "REL_COTO_9814-03-20_2_0"
+		(symbol "REL_COTO_9814-03-20_2_1"
 			(circle
 				(center 0 1.27)
 				(radius 0.254)
@@ -8289,118 +9561,153 @@
 					(color 255 255 255 0.5)
 				)
 			)
-			(pin passive line
-				(at -5.08 1.27 0)
-				(length 5.08)
-				(name "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_COTO_9814-03-20_2_2"
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 10.16 2.54)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at -5.08 -1.27 0)
-				(length 5.08)
-				(name "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 10.16 -5.08)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -3.81 0)
-				(length 5.08)
-				(name "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 0 -0.85)
 				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 15.24 1.27 180)
-				(length 5.08)
-				(name "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 -1.69) (xy 0 -5.08)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -1.27 180)
-				(length 5.08)
-				(name "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.16 2.54) (xy 10.16 -0.85)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 15.24 -3.81 180)
-				(length 5.08)
-				(name "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.16 -1.69) (xy 10.16 -5.08)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 1.27)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 10.16 1.27)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 0 -3.81)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 10.16 -3.81)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 2.54 -1.27) (xy 7.62 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.985 -1.27) (xy 10.16 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_COTO_9814-05-00"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -8444,7 +9751,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Surface Mount SPST Reed Relay, Gull Wing Lead Style, 9814 Series"
+		(property "Description" "Coto 9814 SPST-NO (1 Form A) reed relay with coaxial shield, 5 V coil, gull wing"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "3,4,7,8"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8454,6 +9770,44 @@
 			)
 		)
 		(symbol "REL_COTO_9814-05-00_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_COTO_9814-05-00_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -8478,17 +9832,33 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "REL_COTO_9814-05-00_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_COTO_9814-05-00_2_0"
 			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "1"
+				(at -5.08 1.27 0)
+				(length 5.08)
+				(name "SH"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8497,16 +9867,88 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "2"
+				(at -5.08 -1.27 0)
+				(length 5.08)
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "2"
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -3.81 0)
+				(length 5.08)
+				(name "SH"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 1.27 180)
+				(length 5.08)
+				(name "SH"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -1.27 180)
+				(length 5.08)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -3.81 180)
+				(length 5.08)
+				(name "SH"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8515,7 +9957,7 @@
 				)
 			)
 		)
-		(symbol "REL_COTO_9814-05-00_2_0"
+		(symbol "REL_COTO_9814-05-00_2_1"
 			(circle
 				(center 0 1.27)
 				(radius 0.254)
@@ -8646,118 +10088,153 @@
 					(color 255 255 255 0.5)
 				)
 			)
-			(pin passive line
-				(at -5.08 1.27 0)
-				(length 5.08)
-				(name "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_COTO_9814-05-00_2_2"
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 10.16 2.54)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at -5.08 -1.27 0)
-				(length 5.08)
-				(name "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 10.16 -5.08)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -3.81 0)
-				(length 5.08)
-				(name "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 0 -0.85)
 				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 15.24 1.27 180)
-				(length 5.08)
-				(name "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 -1.69) (xy 0 -5.08)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -1.27 180)
-				(length 5.08)
-				(name "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.16 2.54) (xy 10.16 -0.85)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 15.24 -3.81 180)
-				(length 5.08)
-				(name "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.16 -1.69) (xy 10.16 -5.08)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 1.27)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 10.16 1.27)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 0 -3.81)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 10.16 -3.81)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 2.54 -1.27) (xy 7.62 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.985 -1.27) (xy 10.16 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_COTO_9852-05-00"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -8801,7 +10278,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Surface Mount SPDT Reed Relay, Gull Wing Lead Style, 9852 Series"
+		(property "Description" "Coto 9852 SPDT (1 Form C) reed relay with coaxial shield, gull wing"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "4,7,8"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8811,6 +10297,44 @@
 			)
 		)
 		(symbol "REL_COTO_9852-05-00_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_COTO_9852-05-00_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -8835,17 +10359,33 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "REL_COTO_9852-05-00_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_COTO_9852-05-00_2_0"
 			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "1"
+				(at -5.08 1.27 0)
+				(length 5.08)
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8854,16 +10394,88 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "2"
+				(at -5.08 -3.81 0)
+				(length 5.08)
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "2"
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -6.35 0)
+				(length 5.08)
+				(name "SH"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 1.27 180)
+				(length 5.08)
+				(name "SH"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -1.27 180)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -6.35 180)
+				(length 5.08)
+				(name "SH"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8872,7 +10484,7 @@
 				)
 			)
 		)
-		(symbol "REL_COTO_9852-05-00_2_0"
+		(symbol "REL_COTO_9852-05-00_2_1"
 			(polyline
 				(pts
 					(xy 0 1.27) (xy 1.905 1.27)
@@ -9014,118 +10626,166 @@
 					(color 255 255 255 0.5)
 				)
 			)
-			(pin passive line
-				(at -5.08 1.27 0)
-				(length 5.08)
-				(name "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_COTO_9852-05-00_2_2"
+			(polyline
+				(pts
+					(xy 10.16 2.54) (xy 0 2.54)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at -5.08 -3.81 0)
-				(length 5.08)
-				(name "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.16 -7.62) (xy 0 -7.62)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -6.35 0)
-				(length 5.08)
-				(name "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.16 2.54) (xy 10.16 -0.85)
 				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 15.24 1.27 180)
-				(length 5.08)
-				(name "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.16 -1.69) (xy 10.16 -7.62)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -1.27 180)
-				(length 5.08)
-				(name "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 0 1.69)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 15.24 -6.35 180)
-				(length 5.08)
-				(name "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0.85) (xy 0 -3.39)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -4.23) (xy 0 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 1.27)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 0 -6.35)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 10.16 -6.35)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -1.27) (xy 7.62 -1.27) (xy 2.54 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.27) (xy 0 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -3.81) (xy 0 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_COTO_9852-05-20"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -9169,7 +10829,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "SMD SPDT Reed Relay  (J-Lead Version)"
+		(property "Description" "Coto 9852 SPDT (1 Form C) reed relay with coaxial shield, J-lead"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "4,7,8"
 			(at 0 0 0)
 			(effects
 				(font
@@ -9179,6 +10848,44 @@
 			)
 		)
 		(symbol "REL_COTO_9852-05-20_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_COTO_9852-05-20_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -9203,17 +10910,33 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "REL_COTO_9852-05-20_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_COTO_9852-05-20_2_0"
 			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "1"
+				(at -5.08 0 0)
+				(length 5.08)
+				(name "SH"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -9222,16 +10945,88 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "2"
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "2"
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SH"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -7.62 180)
+				(length 5.08)
+				(name "SH"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -9240,7 +11035,7 @@
 				)
 			)
 		)
-		(symbol "REL_COTO_9852-05-20_2_0"
+		(symbol "REL_COTO_9852-05-20_2_1"
 			(circle
 				(center 0 0)
 				(radius 0.254)
@@ -9249,7 +11044,7 @@
 					(type solid)
 				)
 				(fill
-					(type background)
+					(type outline)
 				)
 			)
 			(polyline
@@ -9381,118 +11176,166 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 0 0)
-				(length 5.08)
-				(name "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_COTO_9852-05-20_2_2"
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 10.16 1.27)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 -8.89) (xy 10.16 -8.89)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 0 -2.12)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 5.08)
-				(name "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 -2.96) (xy 0 -8.89)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -5.08 180)
-				(length 5.08)
-				(name "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.16 1.27) (xy 10.16 0.42)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 15.24 -7.62 180)
-				(length 5.08)
-				(name "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.16 -0.42) (xy 10.16 -4.66)
 				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -5.5) (xy 10.16 -8.89)
+				)
+				(stroke
+					(width 0.16)
+					(type dash)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 0 0)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 0 -7.62)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 10.16 -7.62)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 2.54 -2.54) (xy 7.62 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -5.08) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_COTO_9901-05-20"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -9536,7 +11379,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "SMD SPST Reed Relay  (J-Lead Version)"
+		(property "Description" "Coto 9901 SPST-NO (1 Form A) reed relay, J-lead"
 			(at 0 0 0)
 			(effects
 				(font
@@ -9546,6 +11389,44 @@
 			)
 		)
 		(symbol "REL_COTO_9901-05-20_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_COTO_9901-05-20_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -9570,17 +11451,33 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "REL_COTO_9901-05-20_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_COTO_9901-05-20_2_0"
 			(pin passive line
 				(at 0 0 0)
-				(length 3.81)
-				(name "1"
+				(length 4.445)
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -9589,16 +11486,16 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "2"
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "2"
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -9607,7 +11504,7 @@
 				)
 			)
 		)
-		(symbol "REL_COTO_9901-05-20_2_0"
+		(symbol "REL_COTO_9901-05-20_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -9642,46 +11539,37 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_COTO_9901-05-20_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 4.445)
-				(name "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_COTO_9913"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -9725,7 +11613,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "SMD 4 Leads, SPST Reed Relay  (J-Lead Version)"
+		(property "Description" "Coto 9913 SPST-NO (1 Form A) reed relay, J-lead"
 			(at 0 0 0)
 			(effects
 				(font
@@ -9735,6 +11623,44 @@
 			)
 		)
 		(symbol "REL_COTO_9913_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_COTO_9913_1_1"
 			(polyline
 				(pts
 					(xy 6.35 1.27) (xy 3.81 -1.27)
@@ -9759,17 +11685,33 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "REL_COTO_9913_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_COTO_9913_2_0"
 			(pin passive line
 				(at 0 0 0)
-				(length 3.81)
-				(name "COIL"
+				(length 4.445)
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -9778,16 +11720,16 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "COIL"
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "2"
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -9796,7 +11738,7 @@
 				)
 			)
 		)
-		(symbol "REL_COTO_9913_2_0"
+		(symbol "REL_COTO_9913_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -9831,40 +11773,30 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_COTO_9913_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 4.445)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)

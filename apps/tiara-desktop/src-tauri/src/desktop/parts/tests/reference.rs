@@ -503,9 +503,12 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         let (base, code) = match name {
             "FIL_MURATA_LFL21_TC" | "FIL_MURATA_NFA21SL" => ("FL", "RFB"),
             "IND_WURTH_WE-SL_74420 4 windings" => ("TR", "RFB"),
-            "IND_MINI-CIRCUITS_TCCH-80+" | "IND_MINI-CIRCUITS_ADCH-80" | "Inductor 1Dot+2NC" => {
-                ("L", "RFB")
-            }
+            "Ferrite Bead"
+            | "Ferrite Bead Type2"
+            | "Ferrite Bead [alt]"
+            | "IND_MINI-CIRCUITS_TCCH-80+"
+            | "IND_MINI-CIRCUITS_ADCH-80"
+            | "Inductor 1Dot+2NC" => ("L", "RFB"),
             "Core" | "Core_ETD54" | "Core_RM6" | "Core_RM7" => ("CORE", "W"),
             "Core_Clamp" | "Core_Clamp_RM6" => ("CL", "UQB"),
             "Core_Yoke_ETD54" => ("YOKE", "UQB"),
@@ -554,6 +557,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 152);
+    assert_eq!(count, 155);
     Ok(())
 }

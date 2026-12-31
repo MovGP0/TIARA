@@ -61,6 +61,10 @@ pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
         }
         "L" | "L?"
             if name.starts_with("IND_")
+                || matches!(
+                    name,
+                    "Ferrite Bead" | "Ferrite Bead Type2" | "Ferrite Bead [alt]"
+                )
                 || matches!(name, "Inductor 1Dot+2NC" | "XFMR_LAIRD_CMX1211Z321B-10") =>
         {
             MAGNETICS.get(name).copied()

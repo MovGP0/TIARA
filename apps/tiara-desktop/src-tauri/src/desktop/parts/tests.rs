@@ -13,6 +13,7 @@ mod cern;
 mod cern_arrays;
 mod cern_bias;
 mod cern_bonding;
+mod cern_coil_formers;
 mod cern_coilcraft;
 mod cern_connectors;
 mod cern_contacts;

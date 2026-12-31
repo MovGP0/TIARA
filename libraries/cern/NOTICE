@@ -289,4 +289,8 @@ Vicor, Laird and Sumida layouts. Leave EI54 contacts 8 and 14 and
 Hammond 101D contacts 4 and 5 open. Route any winding jumpers in
 the schematic. Check EE20 lead population and CLS62 land spacing
 before board use.
+On 2026-12-31 TIARA added IEC 60617 views for nine unwound coil
+formers. Windings and links must be added separately. Leave the
+070-6915 mounting tabs unconnected. Review the RM7 hole pattern
+and any optional grounding clamps before board use.
 See ../README.md for the source revision and attribution.

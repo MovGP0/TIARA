@@ -85,7 +85,10 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
                 "QAC",
             ][..],
         ),
-        (include_str!("../iec-relays.tsv"), &["BED"][..]),
+        (
+            include_str!("../iec-relays.tsv"),
+            &["BED", "KFA", "QAA"][..],
+        ),
         (
             include_str!("../iec-magnetics.tsv"),
             &[
@@ -603,7 +606,7 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
 }
 
 #[test]
-fn reed_relay_references_follow_the_selected_style_on_every_unit() -> Result<(), String> {
+fn relay_references_follow_the_selected_style_on_every_unit() -> Result<(), String> {
     let items = super::cern::library("Relays")?;
     for line in include_str!("../iec-relays.tsv").lines() {
         let (_, name) = line.split_once('\t').ok_or("missing relay")?;
@@ -612,7 +615,16 @@ fn reed_relay_references_follow_the_selected_style_on_every_unit() -> Result<(),
             return Err(name.to_owned());
         };
         assert_eq!(symbol.field("Reference"), "RL");
-        assert_eq!(iec_prefix(symbol), Some("BED"));
+        let expected = match name {
+            "REL_MALUSKA_FRS1" | "REL_KEMET_EC2_NU" | "REL_TELEDYNE_172D"
+            | "REL_TELEDYNE_712TN" | "REL_TELEDYNE_732" => "KFA",
+            "REL_HONGFA_HF115F-2Z4"
+            | "REL_HONGFA_HF118F-1H5"
+            | "REL_ZETTLER_AZ2150-1A"
+            | "REL_ZETTLER_AZ733W-2AE" => "QAA",
+            _ => "BED",
+        };
+        assert_eq!(iec_prefix(symbol), Some(expected), "{name}");
         for unit in 1..=symbol
             .pins
             .iter()
@@ -623,9 +635,9 @@ fn reed_relay_references_follow_the_selected_style_on_every_unit() -> Result<(),
             let mut editor = crate::Editor::default();
             for (x, style, reference) in [
                 (0, 1, "RL1"),
-                (60, 2, "BED1"),
+                (60, 2, &format!("{expected}1")),
                 (120, 1, "RL2"),
-                (180, 2, "BED2"),
+                (180, 2, &format!("{expected}2")),
             ] {
                 let placed =
                     editor.place_model(&placement(item, unit, style)?, Point::new(x, 10))?;

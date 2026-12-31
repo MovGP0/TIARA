@@ -34415,6 +34415,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "Ferrite Bead"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -34426,7 +34427,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "L"
-			(at 3.81 1.778 0)
+			(at 3.81 2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -34434,7 +34435,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -34459,7 +34460,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Ferrite bead for interference suppression, two passive terminals, parallel bars or IEC 60617 04-03-10"
 			(at 0 0 0)
 			(effects
 				(font
@@ -34469,40 +34470,6 @@
 			)
 		)
 		(symbol "Ferrite Bead_1_0"
-			(polyline
-				(pts
-					(xy 1.27 0) (xy 6.35 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 5.334 0.889)
-				(end 2.286 0.635)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 5.334 -0.635)
-				(end 2.286 -0.889)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 1.27)
@@ -34540,9 +34507,72 @@
 				)
 			)
 		)
+		(symbol "Ferrite Bead_1_1"
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 6.35 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 5.334 0.889)
+				(end 2.286 0.635)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(rectangle
+				(start 5.334 -0.635)
+				(end 2.286 -0.889)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "Ferrite Bead_1_2"
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 6.35 0)
+				)
+				(stroke
+					(width 0.127)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -0.635) (xy 2.54 0.635) (xy 5.08 0.635) (xy 5.08 -0.635)
+				)
+				(stroke
+					(width 0.127)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "Ferrite Bead [alt]"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -34554,7 +34584,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "L"
-			(at 3.81 1.778 0)
+			(at 3.81 2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -34562,7 +34592,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -1.778 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -34587,7 +34617,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Ferrite bead for interference suppression, two passive terminals, rectangular body or IEC 60617 04-03-10"
 			(at 0 0 0)
 			(effects
 				(font
@@ -34597,6 +34627,44 @@
 			)
 		)
 		(symbol "Ferrite Bead [alt]_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 1.524)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 1.524)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Ferrite Bead [alt]_1_1"
 			(polyline
 				(pts
 					(xy 1.524 0.762) (xy 1.524 -0.762)
@@ -34656,46 +34724,37 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 1.524)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "Ferrite Bead [alt]_1_2"
+			(polyline
+				(pts
+					(xy 1.524 0) (xy 6.096 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.127)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 1.524)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 2.54 -0.635) (xy 2.54 0.635) (xy 5.08 0.635) (xy 5.08 -0.635)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.127)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "Ferrite Bead Type2"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -34707,7 +34766,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "L"
-			(at 3.81 2.032 0)
+			(at 3.81 2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -34715,7 +34774,7 @@
 			)
 		)
 		(property "Value" "${VALUE}"
-			(at 3.81 -2.032 0)
+			(at 3.81 -2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -34740,7 +34799,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ferrite Bead"
+		(property "Description" "Ferrite bead for interference suppression, two passive terminals, sleeve or IEC 60617 04-03-10"
 			(at 0 0 0)
 			(effects
 				(font
@@ -34750,6 +34809,44 @@
 			)
 		)
 		(symbol "Ferrite Bead Type2_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 1.27)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 1.27)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Ferrite Bead Type2_1_1"
 			(bezier
 				(pts
 					(xy 2.413 0) (xy 2.413 -0.5611) (xy 2.6972 -1.016) (xy 3.048 -1.016)
@@ -34930,40 +35027,30 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 1.27)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "Ferrite Bead Type2_1_2"
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 6.35 0)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.127)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 1.27)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 2.54 -0.635) (xy 2.54 0.635) (xy 5.08 0.635) (xy 5.08 -0.635)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.127)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)

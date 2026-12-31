@@ -297,4 +297,8 @@ On 2026-12-31 TIARA added IEC 60617 views for eight magnetic core
 and accessory layouts. Only the RM6 grounding clip has a terminal.
 Check the conflicting ETD54 stock key and the historical Philips
 order number before procurement.
+On 2026-12-31 TIARA added IEC 60617 04-03-10 views to the three
+ferrite bead symbols. Their Standard graphics and two passive
+terminals are unchanged. Check the Coilcraft 0805AF stock entries
+against the inductor data before using the ferrite bead catalogue.
 See ../README.md for the source revision and attribution.

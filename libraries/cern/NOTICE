@@ -402,4 +402,10 @@ support the male pins of Winslow adapters. No electrical pad
 was added or moved.
 Check the PLCCS84_a footprint assignment before use. The original CERN
 order points to a padless accessory.
+On 2026-12-31 TIARA added IEC views, passive pins and stock numbers
+to 17 test socket and CompactFlash entries. Seven [alt] layouts had
+the CompactFlash pin table in error. Review wiring before updating
+IDI_220056-000, QFN8/32/56/88, QFP208 and TSOP44 alternates. Missing
+contacts were added and invalid ones removed. The TSOP44 source
+footprint has no electrical lands.
 See ../README.md for the source revision and attribution.

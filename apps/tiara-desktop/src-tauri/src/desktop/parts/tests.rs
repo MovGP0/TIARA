@@ -67,6 +67,7 @@ mod cern_single_inductors;
 mod cern_sockets;
 mod cern_special_windings;
 mod cern_specialty_relays;
+mod cern_test_sockets;
 mod cern_timing;
 mod cern_transformer_layouts;
 mod cern_triad;

@@ -15,14 +15,24 @@ pub(super) fn winding(
     name: &str,
     sites: &[Site<'_>],
 ) -> Result<(Drawing, Drawing), String> {
+    winding_unit(items, file, name, 1, sites)
+}
+
+pub(super) fn winding_unit(
+    items: &[Item],
+    file: &Path,
+    name: &str,
+    unit: u16,
+    sites: &[Site<'_>],
+) -> Result<(Drawing, Drawing), String> {
     let item = find(items, name)?;
     let Asset::Symbol(symbol) = &item.asset else {
         return Err(name.to_owned());
     };
     assert!(symbol.bonds.is_empty() && symbol.package_bonds.is_empty());
     assert_eq!(symbol.body_styles, ["Standard", "IEC 60617"]);
-    let (a, standard) = probe_groups(item, 1, 1, &[], file, &[])?;
-    let (b, iec) = probe_groups(item, 1, 2, &[], file, &[])?;
+    let (a, standard) = probe_groups(item, unit, 1, &[], file, &[])?;
+    let (b, iec) = probe_groups(item, unit, 2, &[], file, &[])?;
     assert_eq!(a, b, "{name}");
     assert_eq!(standard.pins, iec.pins, "{name}");
     assert_eq!(iec.pins.len(), sites.len(), "{name}");

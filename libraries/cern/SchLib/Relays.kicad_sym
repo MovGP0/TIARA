@@ -4699,6 +4699,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_ABB_B7-30-10-P-80"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -4742,7 +4743,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Mini Contactor 3 Poles NO 600V/12A, with 1 Auxiliary NO Contact"
+		(property "Description" "ABB B7-30-10-P-80 mini contactor, 3 main NO and 1 auxiliary NO, 220–240 V AC coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -4752,30 +4753,6 @@
 			)
 		)
 		(symbol "REL_ABB_B7-30-10-P-80_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
@@ -4813,22 +4790,10 @@
 				)
 			)
 		)
-		(symbol "REL_ABB_B7-30-10-P-80_2_0"
+		(symbol "REL_ABB_B7-30-10-P-80_1_1"
 			(polyline
 				(pts
-					(xy 10.16 2.54) (xy 5.08 0)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 10.795 0.635) (xy 10.4442 0.635) (xy 10.16 0.3507) (xy 10.16 0)
+					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
 				)
 				(stroke
 					(width 0)
@@ -4838,9 +4803,9 @@
 					(type none)
 				)
 			)
-			(bezier
+			(polyline
 				(pts
-					(xy 11.43 0) (xy 11.43 0.3507) (xy 11.1457 0.635) (xy 10.795 0.635)
+					(xy 6.35 1.27) (xy 3.81 -1.27)
 				)
 				(stroke
 					(width 0)
@@ -4850,10 +4815,42 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(text "AC"
+				(at 5.08 1.36 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+		)
+		(symbol "REL_ABB_B7-30-10-P-80_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "AC"
+				(at 5.08 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+		)
+		(symbol "REL_ABB_B7-30-10-P-80_2_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 5.08)
-				(name "C"
+				(name "T1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4868,10 +4865,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 5.08)
-				(name "NO"
+				(name "L1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4887,7 +4884,7 @@
 				)
 			)
 		)
-		(symbol "REL_ABB_B7-30-10-P-80_3_0"
+		(symbol "REL_ABB_B7-30-10-P-80_2_1"
 			(polyline
 				(pts
 					(xy 10.16 2.54) (xy 5.08 0)
@@ -4924,10 +4921,38 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_ABB_B7-30-10-P-80_2_2"
+			(polyline
+				(pts
+					(xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 10.16 0)
+				(mid 10.795 0.635)
+				(end 11.43 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ABB_B7-30-10-P-80_3_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 5.08)
-				(name "C"
+				(name "T2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4942,10 +4967,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 5.08)
-				(name "NO"
+				(name "L2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4961,7 +4986,7 @@
 				)
 			)
 		)
-		(symbol "REL_ABB_B7-30-10-P-80_4_0"
+		(symbol "REL_ABB_B7-30-10-P-80_3_1"
 			(polyline
 				(pts
 					(xy 10.16 2.54) (xy 5.08 0)
@@ -4998,10 +5023,38 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_ABB_B7-30-10-P-80_3_2"
+			(polyline
+				(pts
+					(xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 10.16 0)
+				(mid 10.795 0.635)
+				(end 11.43 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ABB_B7-30-10-P-80_4_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 5.08)
-				(name "C"
+				(name "T3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -5016,10 +5069,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 5.08)
-				(name "NO"
+				(name "L3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -5035,7 +5088,109 @@
 				)
 			)
 		)
+		(symbol "REL_ABB_B7-30-10-P-80_4_1"
+			(polyline
+				(pts
+					(xy 10.16 2.54) (xy 5.08 0)
+				)
+				(stroke
+					(width 0.508)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(bezier
+				(pts
+					(xy 10.795 0.635) (xy 10.4442 0.635) (xy 10.16 0.3507) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(bezier
+				(pts
+					(xy 11.43 0) (xy 11.43 0.3507) (xy 11.1457 0.635) (xy 10.795 0.635)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ABB_B7-30-10-P-80_4_2"
+			(polyline
+				(pts
+					(xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 10.16 0)
+				(mid 10.795 0.635)
+				(end 11.43 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "REL_ABB_B7-30-10-P-80_5_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C_AUX"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO_AUX"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_ABB_B7-30-10-P-80_5_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -5070,46 +5225,37 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C_AUX"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_ABB_B7-30-10-P-80_5_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
 				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 4.445)
-				(name "NO_AUX"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
 				)
-				(number "13"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_ABB_BC6-30-10-P"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -5153,7 +5299,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Mini Contactor 3 Poles NO 300V/12A, with 1 Auxiliary NO Contact"
+		(property "Description" "ABB BC6-30-10-P-01 mini contactor, 3 main NO and 1 auxiliary NO, 24 V DC coil, verify footprint orientation"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5163,30 +5309,6 @@
 			)
 		)
 		(symbol "REL_ABB_BC6-30-10-P_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
@@ -5224,22 +5346,10 @@
 				)
 			)
 		)
-		(symbol "REL_ABB_BC6-30-10-P_2_0"
+		(symbol "REL_ABB_BC6-30-10-P_1_1"
 			(polyline
 				(pts
-					(xy 10.16 2.54) (xy 5.08 0)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 10.795 0.635) (xy 10.4442 0.635) (xy 10.16 0.3507) (xy 10.16 0)
+					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
 				)
 				(stroke
 					(width 0)
@@ -5249,9 +5359,9 @@
 					(type none)
 				)
 			)
-			(bezier
+			(polyline
 				(pts
-					(xy 11.43 0) (xy 11.43 0.3507) (xy 11.1457 0.635) (xy 10.795 0.635)
+					(xy 6.35 1.27) (xy 3.81 -1.27)
 				)
 				(stroke
 					(width 0)
@@ -5261,10 +5371,42 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(text "DC"
+				(at 5.08 1.36 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+		)
+		(symbol "REL_ABB_BC6-30-10-P_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "DC"
+				(at 5.08 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+		)
+		(symbol "REL_ABB_BC6-30-10-P_2_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 5.08)
-				(name "C"
+				(name "T1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -5279,10 +5421,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 5.08)
-				(name "NO"
+				(name "L1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -5298,7 +5440,7 @@
 				)
 			)
 		)
-		(symbol "REL_ABB_BC6-30-10-P_3_0"
+		(symbol "REL_ABB_BC6-30-10-P_2_1"
 			(polyline
 				(pts
 					(xy 10.16 2.54) (xy 5.08 0)
@@ -5335,10 +5477,38 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_ABB_BC6-30-10-P_2_2"
+			(polyline
+				(pts
+					(xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 10.16 0)
+				(mid 10.795 0.635)
+				(end 11.43 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ABB_BC6-30-10-P_3_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 5.08)
-				(name "C"
+				(name "T2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -5353,10 +5523,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 5.08)
-				(name "NO"
+				(name "L2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -5372,7 +5542,7 @@
 				)
 			)
 		)
-		(symbol "REL_ABB_BC6-30-10-P_4_0"
+		(symbol "REL_ABB_BC6-30-10-P_3_1"
 			(polyline
 				(pts
 					(xy 10.16 2.54) (xy 5.08 0)
@@ -5409,10 +5579,38 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_ABB_BC6-30-10-P_3_2"
+			(polyline
+				(pts
+					(xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 10.16 0)
+				(mid 10.795 0.635)
+				(end 11.43 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ABB_BC6-30-10-P_4_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 5.08)
-				(name "C"
+				(name "T3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -5427,10 +5625,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 5.08)
-				(name "NO"
+				(name "L3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -5446,7 +5644,109 @@
 				)
 			)
 		)
+		(symbol "REL_ABB_BC6-30-10-P_4_1"
+			(polyline
+				(pts
+					(xy 10.16 2.54) (xy 5.08 0)
+				)
+				(stroke
+					(width 0.508)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(bezier
+				(pts
+					(xy 10.795 0.635) (xy 10.4442 0.635) (xy 10.16 0.3507) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(bezier
+				(pts
+					(xy 11.43 0) (xy 11.43 0.3507) (xy 11.1457 0.635) (xy 10.795 0.635)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_ABB_BC6-30-10-P_4_2"
+			(polyline
+				(pts
+					(xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 10.16 0)
+				(mid 10.795 0.635)
+				(end 11.43 0)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "REL_ABB_BC6-30-10-P_5_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C_AUX"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO_AUX"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_ABB_BC6-30-10-P_5_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -5481,40 +5781,30 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C_AUX"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_ABB_BC6-30-10-P_5_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
 				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 4.445)
-				(name "NO_AUX"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
 				)
-				(number "13"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -14427,6 +14717,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_FCL_FTR-F1C"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -14470,7 +14761,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "DPDT (2 Form C) THD Power Relay, FTR-F1 Series"
+		(property "Description" "FCL FTR-F1CA012V DPDT power relay, 12 V DC coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -14480,6 +14771,44 @@
 			)
 		)
 		(symbol "REL_FCL_FTR-F1C_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_FCL_FTR-F1C_1_1"
 			(polyline
 				(pts
 					(xy 2.54 0) (xy 3.81 0)
@@ -14528,71 +14857,14 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 2.54)
-				(name "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
 		)
-		(symbol "REL_FCL_FTR-F1C_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
+		(symbol "REL_FCL_FTR-F1C_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
 				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -14601,17 +14873,31 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 2.54 0) (xy 3.81 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(polyline
+				(pts
+					(xy 6.35 0) (xy 7.62 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_FCL_FTR-F1C_2_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -14629,7 +14915,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -14647,7 +14933,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -14666,7 +14952,7 @@
 				)
 			)
 		)
-		(symbol "REL_FCL_FTR-F1C_3_0"
+		(symbol "REL_FCL_FTR-F1C_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -14702,7 +14988,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -14712,7 +14998,47 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_FCL_FTR-F1C_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_FCL_FTR-F1C_3_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -14730,7 +15056,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -14748,7 +15074,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -14764,6 +15090,91 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "REL_FCL_FTR-F1C_3_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.592 2.256) (xy 5.648 0.284)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_FCL_FTR-F1C_3_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -30497,6 +30908,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_IMO_SRM-1C"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -30540,7 +30952,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10A SPDT PCB Relay, SMR Serie"
+		(property "Description" "IMO SRM-1C-SL-12VDC SPDT power relay, 12 V DC coil, verify footprint orientation"
 			(at 0 0 0)
 			(effects
 				(font
@@ -30550,6 +30962,44 @@
 			)
 		)
 		(symbol "REL_IMO_SRM-1C_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_IMO_SRM-1C_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -30574,17 +31024,33 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "REL_IMO_SRM-1C_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_IMO_SRM-1C_2_0"
 			(pin passive line
 				(at 0 0 0)
-				(length 3.81)
-				(name "COIL"
+				(length 4.445)
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -30593,16 +31059,34 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "COIL"
+				(at 15.24 2.54 180)
+				(length 4.445)
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "2"
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -30611,7 +31095,7 @@
 				)
 			)
 		)
-		(symbol "REL_IMO_SRM-1C_2_0"
+		(symbol "REL_IMO_SRM-1C_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -30647,7 +31131,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -30657,58 +31141,42 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_IMO_SRM-1C_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 2.54 180)
-				(length 4.445)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -2.54 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -38524,6 +38992,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_NTE_R24-5D10-24"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -38567,7 +39036,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10A SPDT PCB Relay, R24 Serie"
+		(property "Description" "NTE R24-5D10-24V SPDT power relay, upright D15a, 24 V DC coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -38577,6 +39046,44 @@
 			)
 		)
 		(symbol "REL_NTE_R24-5D10-24_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_NTE_R24-5D10-24_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -38601,90 +39108,23 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_NTE_R24-5D10-24_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(symbol "REL_NTE_R24-5D10-24_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -38702,7 +39142,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -38720,7 +39160,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -38739,9 +39179,95 @@
 				)
 			)
 		)
+		(symbol "REL_NTE_R24-5D10-24_2_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.592 2.256) (xy 5.648 0.284)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_NTE_R24-5D10-24_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_NTE_R25-11D10-24"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -38785,7 +39311,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10A DPDT PCB Relay, R25 Serie"
+		(property "Description" "NTE R25-11D10-24 DPDT power relay, original D39a only, 24 V DC coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -38795,6 +39321,44 @@
 			)
 		)
 		(symbol "REL_NTE_R25-11D10-24_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_NTE_R25-11D10-24_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -38819,90 +39383,23 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_NTE_R25-11D10-24_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "22"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(symbol "REL_NTE_R25-11D10-24_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -38920,7 +39417,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -38938,7 +39435,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -38957,7 +39454,7 @@
 				)
 			)
 		)
-		(symbol "REL_NTE_R25-11D10-24_3_0"
+		(symbol "REL_NTE_R25-11D10-24_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -38993,7 +39490,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -39003,7 +39500,47 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_NTE_R25-11D10-24_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_NTE_R25-11D10-24_3_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -39021,7 +39558,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -39039,7 +39576,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -39055,6 +39592,91 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "REL_NTE_R25-11D10-24_3_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.592 2.256) (xy 5.648 0.284)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_NTE_R25-11D10-24_3_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -74597,6 +75219,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_PHOENIX_REL-MR"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -74640,7 +75263,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "DPDT Power Relay, REL-MR Series"
+		(property "Description" "Phoenix Contact REL-MR-24DC/21-21 DPDT power relay, 24 V DC coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -74650,6 +75273,44 @@
 			)
 		)
 		(symbol "REL_PHOENIX_REL-MR_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_PHOENIX_REL-MR_1_1"
 			(polyline
 				(pts
 					(xy 2.54 0) (xy 3.81 0)
@@ -74698,71 +75359,14 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 2.54)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 2.54)
-				(name "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
 		)
-		(symbol "REL_PHOENIX_REL-MR_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
+		(symbol "REL_PHOENIX_REL-MR_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
 				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -74771,17 +75375,31 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 2.54 0) (xy 3.81 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(polyline
+				(pts
+					(xy 6.35 0) (xy 7.62 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_PHOENIX_REL-MR_2_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -74799,7 +75417,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -74817,7 +75435,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -74836,7 +75454,7 @@
 				)
 			)
 		)
-		(symbol "REL_PHOENIX_REL-MR_3_0"
+		(symbol "REL_PHOENIX_REL-MR_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -74872,7 +75490,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -74882,7 +75500,47 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_PHOENIX_REL-MR_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_PHOENIX_REL-MR_3_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -74900,7 +75558,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -74918,7 +75576,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -74934,6 +75592,91 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "REL_PHOENIX_REL-MR_3_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.592 2.256) (xy 5.648 0.284)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_PHOENIX_REL-MR_3_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -82663,6 +83406,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_RELPOL_RM84-xx12"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -82706,7 +83450,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "8A/250VDC DPDT (2 Form C (CO)) Miniature PCB Relay, RM84 Series"
+		(property "Description" "Relpol RM84 DPDT power relay, 8 A at 250 V AC (AC-1), 12 V DC coil"
 			(at 0 0 0)
 			(effects
 				(font
@@ -82716,6 +83460,44 @@
 			)
 		)
 		(symbol "REL_RELPOL_RM84-xx12_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_RELPOL_RM84-xx12_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -82740,90 +83522,23 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_RELPOL_RM84-xx12_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
 				)
-				(number "A1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "A2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(symbol "REL_RELPOL_RM84-xx12_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 -2.54)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -82841,7 +83556,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -82859,7 +83574,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -82878,7 +83593,7 @@
 				)
 			)
 		)
-		(symbol "REL_RELPOL_RM84-xx12_3_0"
+		(symbol "REL_RELPOL_RM84-xx12_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -82914,7 +83629,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.668 2.032) (xy 5.588 0.254)
+					(xy 9.592 2.256) (xy 5.648 0.284)
 				)
 				(stroke
 					(width 0)
@@ -82924,7 +83639,47 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_RELPOL_RM84-xx12_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_RELPOL_RM84-xx12_3_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -82942,7 +83697,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 2.54 180)
 				(length 4.445)
 				(name "NC"
@@ -82960,7 +83715,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 4.445)
 				(name "NO"
@@ -82976,6 +83731,91 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "REL_RELPOL_RM84-xx12_3_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 -2.54)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.592 2.256) (xy 5.648 0.284)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_RELPOL_RM84-xx12_3_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 2.54) (xy 9.525 2.54) (xy 9.525 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 -2.54) (xy 9.525 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)

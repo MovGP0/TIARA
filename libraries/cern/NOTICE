@@ -368,4 +368,7 @@ On 2026-12-31 TIARA added IEC alternatives to eleven reed, signal and
 power relays. The HE721C and FRS1 commons are bonded in TIARA. Both
 DIP families expose unused sites. The 172D includes a clamping diode.
 The AZ2150 Form A has four leads and the AZ733W has two make contacts.
+On 2026-12-31 TIARA added IEC views for six industrial relays and
+two ABB contactors. Verify the IMO SRM and ABB BC6 footprint viewing
+sides before layout. The NTE R25 drawing matches the D39a package.
 See ../README.md for the source revision and attribution.

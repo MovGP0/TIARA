@@ -869,11 +869,20 @@ fn memory_and_carrier_modules_keep_ic_only_on_standard_placements() -> Result<()
 }
 
 #[test]
-fn wireless_iec_references_distinguish_controllers_from_communication_modules() -> Result<(), String>
+fn module_iec_references_distinguish_controllers_from_communication_modules() -> Result<(), String>
 {
     let items = super::cern::library("PCB Modules")?;
     for (name, prefix) in [
         ("PCBM_ADAFRUIT_ESP32-S2_FEATHER", "KEB"),
+        ("PCBM_ARDUINO DUE", "KEB"),
+        ("PCBM_ARDUINO MEGA", "KEB"),
+        ("PCBM_ARDUINO NANO", "KEB"),
+        ("PCBM_ARDUINO NANO RP2040", "KEB"),
+        ("PCBM_ARDUINO NANO_a", "KEB"),
+        ("PCBM_ARDUINO PORTENTA H7", "KEB"),
+        ("PCBM_ARDUINO PRO MINI", "KEB"),
+        ("PCBM_ARDUINO UNO R3", "KEB"),
+        ("PCBM_ARDUINO YUN V2", "KEB"),
         ("PCBM_AI-THINKER_ESP-01", "KEC"),
         ("PCBM_ESP-WROOM-02", "KEC"),
         ("PCBM_ESP32-WROOM-32E-NxR2", "KEC"),
@@ -896,7 +905,7 @@ fn wireless_iec_references_distinguish_controllers_from_communication_modules() 
         ] {
             let placed = editor.place_model(&placement(item, 1, style)?, Point::new(x, 10))?;
             assert_eq!(
-                placed.parts.last().ok_or("missing wireless module")?.label,
+                placed.parts.last().ok_or("missing PCB module")?.label,
                 expected,
                 "{name}"
             );

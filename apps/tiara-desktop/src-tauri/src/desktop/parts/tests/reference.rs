@@ -511,6 +511,11 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
             | "IND_SCHAFFNER_RB (1Phase)"
             | "IND_SCHAFFNER_RB (1Phase)-" => ("L", "RBB"),
             "XFMR_COILCRAFT_CS2106L"
+            | "XFMR_PULSE_PA1005"
+            | "XFMR_PULSE_PE-51688"
+            | "XFMR_TALEMA_AC"
+            | "XFMR_TALEMA_AQ"
+            | "XFMR_TALEMA_AX"
             | "XFMR_TRIAD_CSE185L"
             | "XFMR_TRIAD_CSE186L"
             | "XFMR_TRIAD_CST-1005"
@@ -541,6 +546,6 @@ fn filter_and_coil_references_follow_the_selected_function() -> Result<(), Strin
         }
         count += 1;
     }
-    assert_eq!(count, 105);
+    assert_eq!(count, 115);
     Ok(())
 }

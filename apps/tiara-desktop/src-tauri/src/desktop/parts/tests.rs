@@ -48,6 +48,7 @@ mod cern_passives;
 mod cern_pickering;
 mod cern_power;
 mod cern_pulse_and_delay;
+mod cern_reed_relays;
 mod cern_rf;
 mod cern_rf_baluns;
 mod cern_rf_transformers;

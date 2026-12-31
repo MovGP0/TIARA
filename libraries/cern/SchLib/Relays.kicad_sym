@@ -5521,6 +5521,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_BRIGHT_TOWARD_SIW-1A"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -5564,7 +5565,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "2A, Wet Reed Relay, SIW Serie"
+		(property "Description" "Bright Toward SIW mercury-wetted SPST-NO reed relay, verify D1 option and coil polarity"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5574,6 +5575,44 @@
 			)
 		)
 		(symbol "REL_BRIGHT_TOWARD_SIW-1A_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_BRIGHT_TOWARD_SIW-1A_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -5607,17 +5646,49 @@
 					(justify left bottom)
 				)
 			)
+		)
+		(symbol "REL_BRIGHT_TOWARD_SIW-1A_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 4.5 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "−"
+				(at 5.66 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+		)
+		(symbol "REL_BRIGHT_TOWARD_SIW-1A_2_0"
 			(pin passive line
 				(at 0 0 0)
-				(length 3.81)
-				(name "3"
+				(length 4.445)
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "3"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -5626,16 +5697,16 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "5"
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "5"
+				(number "7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -5644,7 +5715,7 @@
 				)
 			)
 		)
-		(symbol "REL_BRIGHT_TOWARD_SIW-1A_2_0"
+		(symbol "REL_BRIGHT_TOWARD_SIW-1A_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -5679,46 +5750,37 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_BRIGHT_TOWARD_SIW-1A_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 4.445)
-				(name "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
 				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_CELDUC_D31Ax100"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -5762,7 +5824,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual In-Line Reed SPST Form A Relays"
+		(property "Description" "Celduc D31A5100 DIP SPST-NO reed relay, 12 V coil without diode or screen"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "1,14;7,8"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5772,6 +5843,44 @@
 			)
 		)
 		(symbol "REL_CELDUC_D31Ax100_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_CELDUC_D31Ax100_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -5805,44 +5914,148 @@
 					(justify left bottom)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_CELDUC_D31Ax100_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 4.5 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
 					)
 				)
 			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "−"
+				(at 5.66 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
 					)
 				)
 			)
 		)
 		(symbol "REL_CELDUC_D31Ax100_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "C"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -2.54 0)
+				(length 2.54)
+				(name "C"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 2.54)
+				(name "NO"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 -2.54 180)
+				(length 2.54)
+				(name "NO"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -5.08 0)
+				(length 2.54)
+				(name "NC"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 15.24 -5.08 180)
+				(length 2.54)
+				(name "NC"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.85 0.85)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_CELDUC_D31Ax100_2_1"
 			(circle
 				(center 2.54 -1.27)
 				(radius 0.254)
@@ -5947,75 +6160,107 @@
 					(type outline)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 2.54)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "NC"
+				(at 3.81 -5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
 					)
 				)
 			)
-			(pin bidirectional line
-				(at 0 -2.54 0)
-				(length 2.54)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "NC"
+				(at 11.43 -5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
 					)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 2.54)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_CELDUC_D31Ax100_2_2"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 2.54 -2.54)
 				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 0) (xy 12.7 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 -1.27)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 12.7 -1.27)
+				(radius 0.254)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -1.27) (xy 5.08 -1.27) (xy 10.16 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.525 -1.27) (xy 12.7 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "NC"
+				(at 3.81 -5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
 					)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 -2.54 180)
-				(length 2.54)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "NC"
+				(at 11.43 -5.08 0)
+				(effects
+					(font
+						(size 0.88 0.88)
 					)
 				)
 			)
@@ -11803,6 +12048,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_CYNERGY3_DAT7xxxx"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -11818,7 +12064,7 @@
 				)
 			)
 		)
-		(property "Value" "${VALUE}"
+		(property "Value" "*"
 			(at 2.286 -3.048 0)
 			(effects
 				(font
@@ -11846,7 +12092,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50W NO High Voltage Reed Relays"
+		(property "Description" "Cynergy3 DAT high-voltage SPST-NO tungsten reed relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -11856,6 +12102,44 @@
 			)
 		)
 		(symbol "REL_CYNERGY3_DAT7xxxx_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_CYNERGY3_DAT7xxxx_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -11880,17 +12164,33 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "REL_CYNERGY3_DAT7xxxx_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_CYNERGY3_DAT7xxxx_2_0"
 			(pin passive line
 				(at 0 0 0)
-				(length 3.81)
-				(name "3"
+				(length 4.445)
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "3"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11899,16 +12199,16 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "4"
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "4"
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11917,7 +12217,7 @@
 				)
 			)
 		)
-		(symbol "REL_CYNERGY3_DAT7xxxx_2_0"
+		(symbol "REL_CYNERGY3_DAT7xxxx_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -11952,46 +12252,37 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_CYNERGY3_DAT7xxxx_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 4.445)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_CYNERGY3_DBT7xxxx"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -12007,7 +12298,7 @@
 				)
 			)
 		)
-		(property "Value" "${VALUE}"
+		(property "Value" "*"
 			(at 2.286 -3.048 0)
 			(effects
 				(font
@@ -12035,7 +12326,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50W NC High Voltage Reed Relays"
+		(property "Description" "Cynergy3 DBT high-voltage SPST-NC tungsten reed relay, coil +4 and −3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -12045,6 +12336,44 @@
 			)
 		)
 		(symbol "REL_CYNERGY3_DBT7xxxx_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_CYNERGY3_DBT7xxxx_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -12078,17 +12407,73 @@
 					(justify left bottom)
 				)
 			)
+		)
+		(symbol "REL_CYNERGY3_DBT7xxxx_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 4.5 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "−"
+				(at 5.66 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 3.81 -3.81) (xy 6.35 -3.81) (xy 6.35 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -3.81) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 -3.81) (xy 5.715 -3.81) (xy 5.715 -3.175) (xy 4.445 -3.175) (xy 4.445 -3.81) (xy 3.81 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "REL_CYNERGY3_DBT7xxxx_2_0"
 			(pin passive line
 				(at 0 0 0)
-				(length 3.81)
-				(name "4"
+				(length 4.445)
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "4"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12097,16 +12482,16 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "3"
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "3"
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12115,7 +12500,7 @@
 				)
 			)
 		)
-		(symbol "REL_CYNERGY3_DBT7xxxx_2_0"
+		(symbol "REL_CYNERGY3_DBT7xxxx_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -12140,7 +12525,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.414 0.762) (xy 5.588 0.254)
+					(xy 10.16 0.635) (xy 5.588 0.254)
 				)
 				(stroke
 					(width 0)
@@ -12150,40 +12535,30 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_CYNERGY3_DBT7xxxx_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 4.445)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 0) (xy 9.525 0) (xy 9.525 2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -28589,6 +28964,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_GUENTHER_3390.1270.126"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -28632,7 +29008,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "3A High Voltage Reed Relays, 1 Contact Normally Open, Serie 33"
+		(property "Description" "Guenther 3390.1270 high-voltage SPST-NO reed relay"
 			(at 0 0 0)
 			(effects
 				(font
@@ -28642,6 +29018,44 @@
 			)
 		)
 		(symbol "REL_GUENTHER_3390.1270.126_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.1270.126_1_1"
 			(polyline
 				(pts
 					(xy 6.35 1.27) (xy 3.81 -1.27)
@@ -28666,533 +29080,23 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_GUENTHER_3390.1270.126_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(symbol "REL_GUENTHER_3390.1270.126_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 9.906 2.286) (xy 5.588 0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "COM"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(embedded_fonts no)
-	)
-	(symbol "REL_GUENTHER_3390.1272.126"
-		(pin_names
-			(offset 1.27)
-			(hide yes)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "RL"
-			(at 5.08 3.81 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "*"
-			(at 2.286 -3.048 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "3A High Voltage Reed Relays, 2 Contact Normally Open, Serie 33"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "REL_GUENTHER_3390.1272.126_1_0"
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -2.54) (xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(symbol "REL_GUENTHER_3390.1272.126_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 9.906 2.286) (xy 5.588 0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "COM"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 4.445)
-				(name "NO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(symbol "REL_GUENTHER_3390.1272.126_3_0"
-			(polyline
-				(pts
-					(xy 4.318 0) (xy 0 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 9.906 2.286) (xy 5.588 0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 15.24 0) (xy 10.922 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "5"
-				(at 1.27 1.27 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "6"
-				(at 13.97 1.27 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-		)
-		(embedded_fonts no)
-	)
-	(symbol "REL_GUENTHER_3390.4270.126"
-		(pin_names
-			(offset 1.27)
-			(hide yes)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "RL"
-			(at 5.08 3.81 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "*"
-			(at 2.286 -3.048 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "3A High Voltage Reed Relays, 1 Contact Normally Closed, Serie 33"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "REL_GUENTHER_3390.4270.126_1_0"
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -2.54) (xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(symbol "REL_GUENTHER_3390.4270.126_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.414 0.762) (xy 5.588 0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin bidirectional line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -29210,7 +29114,640 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.1270.126_2_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.906 2.286) (xy 5.588 0.254)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.1270.126_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "REL_GUENTHER_3390.1272.126"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "RL"
+			(at 5.08 3.81 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Value" "*"
+			(at 2.286 -3.048 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Guenther 3390.1272 high-voltage DPST-NO reed relay, second pole on top leads 5 and 6"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_ExternalPins" "5,6"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.1272.126_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.1272.126_1_1"
+			(polyline
+				(pts
+					(xy 6.35 1.27) (xy 3.81 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -2.54) (xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.1272.126_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.1272.126_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.1272.126_2_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.906 2.286) (xy 5.588 0.254)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.1272.126_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.1272.126_3_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.1272.126_3_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.906 2.286) (xy 5.588 0.254)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.1272.126_3_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "REL_GUENTHER_3390.4270.126"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "RL"
+			(at 5.08 3.81 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Value" "*"
+			(at 2.286 -3.048 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Guenther 3390.4270 high-voltage SPST-NC reed relay, coil +1 and −2"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.4270.126_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.4270.126_1_1"
+			(polyline
+				(pts
+					(xy 6.35 1.27) (xy 3.81 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -2.54) (xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 4.5 1.35 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "−"
+				(at 5.66 -1.35 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.4270.126_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 4.5 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "−"
+				(at 5.66 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 3.81 -3.81) (xy 6.35 -3.81) (xy 6.35 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -3.81) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 -3.81) (xy 5.715 -3.81) (xy 5.715 -3.175) (xy 4.445 -3.175) (xy 4.445 -3.81) (xy 3.81 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.4270.126_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NC"
@@ -29226,6 +29763,68 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.4270.126_2_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0.635) (xy 5.588 0.254)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_GUENTHER_3390.4270.126_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.795 0) (xy 9.525 0) (xy 9.525 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -31183,6 +31782,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "REL_MEDER_BE05-1B85-BV539"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -31226,7 +31826,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "1 Form B (SPST Normaly Close) Reed Relay"
+		(property "Description" "Meder BE05-1B85-BV539 SPST-NC reed relay, verify winding polarity"
 			(at 0 0 0)
 			(effects
 				(font
@@ -31236,39 +31836,6 @@
 			)
 		)
 		(symbol "REL_MEDER_BE05-1B85-BV539_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "+"
-				(at 2.286 0.254 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
@@ -31306,7 +31873,110 @@
 				)
 			)
 		)
+		(symbol "REL_MEDER_BE05-1B85-BV539_1_1"
+			(polyline
+				(pts
+					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 1.27) (xy 3.81 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 2.286 0.254 0)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+					(justify left bottom)
+				)
+			)
+		)
+		(symbol "REL_MEDER_BE05-1B85-BV539_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 4.5 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "−"
+				(at 5.66 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+		)
 		(symbol "REL_MEDER_BE05-1B85-BV539_2_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 4.445)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 4.445)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_MEDER_BE05-1B85-BV539_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -31331,7 +32001,7 @@
 			)
 			(polyline
 				(pts
-					(xy 10.414 0.762) (xy 5.588 0.254)
+					(xy 10.16 0.635) (xy 5.588 0.254)
 				)
 				(stroke
 					(width 0)
@@ -31341,46 +32011,37 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 0 0 0)
-				(length 4.445)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_MEDER_BE05-1B85-BV539_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 1.9)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 15.24 0 180)
-				(length 4.445)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.795 0) (xy 9.525 0) (xy 9.525 2.54)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_MEDER_BE05-2A85-P"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -31424,7 +32085,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "1 Form B (SPST Normaly Close) Reed Relay"
+		(property "Description" "Meder BE05-2A85-P DPST-NO (2 Form A) reed relay, one winding"
 			(at 0 0 0)
 			(effects
 				(font
@@ -31434,6 +32095,44 @@
 			)
 		)
 		(symbol "REL_MEDER_BE05-2A85-P_1_0"
+			(pin passive line
+				(at 0 0 0)
+				(length 3.81)
+				(name "COIL1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "COIL2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "REL_MEDER_BE05-2A85-P_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -31458,79 +32157,23 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at 0 0 0)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "REL_MEDER_BE05-2A85-P_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.16)
+					(type solid)
 				)
-			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 3.81)
-				(name "COIL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "13"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
 		)
 		(symbol "REL_MEDER_BE05-2A85-P_2_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 9.652 1.524) (xy 5.588 0.254)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 10.16 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin bidirectional line
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -31548,10 +32191,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
-				(name "NC"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -31567,7 +32210,7 @@
 				)
 			)
 		)
-		(symbol "REL_MEDER_BE05-2A85-P_3_0"
+		(symbol "REL_MEDER_BE05-2A85-P_2_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -31602,7 +32245,35 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+		)
+		(symbol "REL_MEDER_BE05-2A85-P_2_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_MEDER_BE05-2A85-P_3_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -31620,10 +32291,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
-				(name "NC"
+				(name "NO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -31639,9 +32310,72 @@
 				)
 			)
 		)
+		(symbol "REL_MEDER_BE05-2A85-P_3_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.652 1.524) (xy 5.588 0.254)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "REL_MEDER_BE05-2A85-P_3_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "REL_MEDER_BE05-2E85-M"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -31685,7 +32419,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual Polarized Coil, DPST (Normaly Open) Form AA Reed Relay, BE Series Custom Model"
+		(property "Description" "Meder BE05-2E85-M bistable two-pole reed relay, dual polarized windings, open state shown"
 			(at 0 0 0)
 			(effects
 				(font
@@ -31695,43 +32429,10 @@
 			)
 		)
 		(symbol "REL_MEDER_BE05-2E85-M_1_0"
-			(polyline
-				(pts
-					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 1.27) (xy 3.81 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "+"
-				(at 2.286 0.254 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
-				(name "Coil+"
+				(name "COIL1+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -31749,7 +32450,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "Coil-"
+				(name "COIL1-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -31765,7 +32466,7 @@
 				)
 			)
 		)
-		(symbol "REL_MEDER_BE05-2E85-M_2_0"
+		(symbol "REL_MEDER_BE05-2E85-M_1_1"
 			(polyline
 				(pts
 					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
@@ -31799,10 +32500,82 @@
 					(justify left bottom)
 				)
 			)
+			(text "BISTABLE"
+				(at 5.08 -3.81 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+		)
+		(symbol "REL_MEDER_BE05-2E85-M_1_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 4.5 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "−"
+				(at 5.66 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 3.81 -3.81) (xy 6.35 -3.81) (xy 6.35 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -3.81) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 -3.81) (xy 5.715 -3.81) (xy 5.715 -3.175) (xy 4.445 -3.175) (xy 4.445 -3.81) (xy 3.81 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "BISTABLE"
+				(at 5.08 -5.715 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+		)
+		(symbol "REL_MEDER_BE05-2E85-M_2_0"
 			(pin passive line
 				(at 0 0 0)
 				(length 3.81)
-				(name "Coil+"
+				(name "COIL2+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -31820,7 +32593,7 @@
 			(pin passive line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "Coil-"
+				(name "COIL2-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -31836,21 +32609,10 @@
 				)
 			)
 		)
-		(symbol "REL_MEDER_BE05-2E85-M_3_0"
-			(circle
-				(center 5.08 0)
-				(radius 0.635)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
+		(symbol "REL_MEDER_BE05-2E85-M_2_1"
 			(polyline
 				(pts
-					(xy 9.906 2.286) (xy 5.588 0.254)
+					(xy 6.35 2.54) (xy 3.81 2.54) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 2.54)
 				)
 				(stroke
 					(width 0)
@@ -31860,18 +32622,100 @@
 					(type none)
 				)
 			)
-			(circle
-				(center 10.16 0)
-				(radius 0.635)
+			(polyline
+				(pts
+					(xy 6.35 1.27) (xy 3.81 -1.27)
+				)
 				(stroke
-					(width 0.0254)
+					(width 0)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(text "+"
+				(at 2.286 0.254 0)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+					(justify left bottom)
+				)
+			)
+			(text "BISTABLE"
+				(at 5.08 -3.81 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+		)
+		(symbol "REL_MEDER_BE05-2E85-M_2_2"
+			(polyline
+				(pts
+					(xy 3.81 2.54) (xy 6.35 2.54) (xy 6.35 -2.54) (xy 3.81 -2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+"
+				(at 4.5 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "−"
+				(at 5.66 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -2.54) (xy 3.81 -3.81) (xy 6.35 -3.81) (xy 6.35 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 -3.81) (xy 3.81 -2.54) (xy 6.35 -2.54) (xy 6.35 -3.81) (xy 5.715 -3.81) (xy 5.715 -3.175) (xy 4.445 -3.175) (xy 4.445 -3.81) (xy 3.81 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "BISTABLE"
+				(at 5.08 -5.715 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+		)
+		(symbol "REL_MEDER_BE05-2E85-M_3_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -31889,7 +32733,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"
@@ -31908,7 +32752,7 @@
 				)
 			)
 		)
-		(symbol "REL_MEDER_BE05-2E85-M_4_0"
+		(symbol "REL_MEDER_BE05-2E85-M_3_1"
 			(circle
 				(center 5.08 0)
 				(radius 0.635)
@@ -31943,7 +32787,51 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(text "BISTABLE"
+				(at 7.62 -1.78 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+		)
+		(symbol "REL_MEDER_BE05-2E85-M_3_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "BISTABLE"
+				(at 7.62 -1.78 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+		)
+		(symbol "REL_MEDER_BE05-2E85-M_4_0"
+			(pin passive line
 				(at 0 0 0)
 				(length 4.445)
 				(name "C"
@@ -31961,7 +32849,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 0 180)
 				(length 4.445)
 				(name "NO"
@@ -31976,6 +32864,84 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+		)
+		(symbol "REL_MEDER_BE05-2E85-M_4_1"
+			(circle
+				(center 5.08 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.906 2.286) (xy 5.588 0.254)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 10.16 0)
+				(radius 0.635)
+				(stroke
+					(width 0.0254)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "BISTABLE"
+				(at 7.62 -1.78 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+		)
+		(symbol "REL_MEDER_BE05-2E85-M_4_2"
+			(polyline
+				(pts
+					(xy 4.445 0) (xy 5.08 0) (xy 10.16 2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.525 0) (xy 10.795 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "BISTABLE"
+				(at 7.62 -1.78 0)
+				(effects
+					(font
+						(size 1.02 1.02)
 					)
 				)
 			)

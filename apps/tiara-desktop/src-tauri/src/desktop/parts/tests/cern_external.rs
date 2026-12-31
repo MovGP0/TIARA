@@ -420,3 +420,29 @@ fn winding_leads_are_not_bobbin_or_mounting_sites() -> Result<(), String> {
     }
     Ok(())
 }
+
+#[test]
+fn guenther_top_contacts_have_wires_but_no_board_lands() -> Result<(), String> {
+    let items = library("Relays")?;
+    let item = find(&items, "REL_GUENTHER_3390.1272.126")?;
+    let result = compare(item, &["1", "2", "3", "4"])?;
+    assert_eq!(result.external_pins, ["5", "6"]);
+    assert_eq!(result.mapping.ok_or("missing board contacts")?.len(), 4);
+    assert_eq!(compare(item, &["1", "2", "3"])?.missing, ["4"]);
+    for extra in ["5", "6"] {
+        assert!(
+            compare(item, &["1", "2", "3", "4", extra])?
+                .mapping
+                .is_none()
+        );
+    }
+    let celduc = find(&items, "REL_CELDUC_D31Ax100")?;
+    assert_eq!(
+        compare(celduc, &["1", "2", "6", "7", "8", "9", "13", "14"])?
+            .mapping
+            .ok_or("missing DIP sites")?
+            .len(),
+        8
+    );
+    Ok(())
+}

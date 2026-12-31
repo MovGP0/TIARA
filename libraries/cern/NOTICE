@@ -355,4 +355,8 @@ footprint. Check the two 2377 screen terminals before wiring.
 On 2026-12-31 TIARA added IEC alternatives to twelve Pickering
 reed relays. The 219 Form B contact is normally closed. Verify
 200RF lands against the supplier drawing before fabrication.
+On 2026-12-31 TIARA added IEC alternatives to ten more reed relays.
+Guenther 1272 terminals 5 and 6 are top leads in TIARA only. Celduc
+D31A5100 exposes two bonded lead pairs and two unused sites. Verify
+the SIW D1 option and the BE05 BV539 and 2E windings before use.
 See ../README.md for the source revision and attribution.

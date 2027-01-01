@@ -3794,3 +3794,12 @@ Choose **Alternate** for the DIN EN 60617 drawings. TIARA assigns KE on new IEC 
 - On both priority encoders the highest numbered low input wins. When disabled or idle, [74148](https://www.ti.com/lit/ds/symlink/sn74ls148.pdf#page=3) drives the address high and [74348](https://www.ti.com/lit/ds/symlink/sn74ls348.pdf) releases the address bus. GS and EO remain driven.
 - The [7447](https://www.ti.com/lit/ds/symlink/sn74ls47.pdf#page=3) sinks segment current. Its shared blanking and ripple output overrides lamp test. On [744511](https://assets.nexperia.com/documents/data-sheet/74HC_HCT4511.pdf#page=5), lamp test overrides blanking and pin 4 is input only.
 - Pin 5 low makes 744511 transparent. On [4543](https://assets.nexperia.com/documents/data-sheet/HEF4543B.pdf#page=4), **pin 1 high** passes data through. Low holds the digit. The IEC control follows the function table. High PH reverses segment polarity, including the blank state.
+
+## CERN decoders and demultiplexers
+
+Standard Logic keeps the original keys, connection points and IC references. New IEC placements use KE. The IEC drawing follows DIN EN 60617-12 examples 12-32-01 and 12-33-03. The address numbers are bit indices, with 0 for the least significant bit. The output number is the selected address. Circles are native inverted pin styles.
+
+- On 4555, 4556, 74139 and 74139_a, pins 1 and 15 enable their respective halves when low. Only 4555 selects a high output. Place unit A for the shared hidden VCC and GND pins. On 4555 and 4556 these correspond to VDD and VSS. Check those net names on designs with separate supply domains.
+- On the 138 and 238 families, pins 4 and 5 must be low and 6 high. The 238 selects a high output. The 138 selects a low output. On 74138 and 74138ARSV, CERN names pins 1 through 6 A, B, C, /G2A, /G2B and G1. The [TI SN74LVC138A pin table](https://www.ti.com/lit/ds/symlink/sn74lvc138a.pdf#page=3) names them A0, A1, A2, /G0, /G1 and G2. Use the pad number when comparing enable names. RSV has no center pad.
+- Choose `74138_a_Schmitt` for [74AHC138PW](https://assets.nexperia.com/documents/data-sheet/74AHC_AHCT138.pdf) and [74LVC138APW](https://assets.nexperia.com/documents/data-sheet/74LVC138A.pdf). Both specify hysteresis on all six inputs. The shared HC drawing omits that claim. The stock database is separate and still uses the original keys until the proposed remap is applied.
+- Both enables on 74154 must be low. Pins 23 through 20 carry the address from least to most significant bit. The sixteen active-low outputs skip ground on pin 12.

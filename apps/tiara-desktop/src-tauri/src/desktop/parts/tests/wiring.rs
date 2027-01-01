@@ -57,14 +57,15 @@ pub(super) fn probe_groups(
     let Asset::Symbol(symbol) = &item.asset else {
         return Err(name.to_owned());
     };
-    let mut source: Vec<_> = symbol
+    // Implicit supply nets have no endpoints. Hidden stack members still do.
+    let (supplies, mut source): (Vec<_>, Vec<_>) = symbol
         .pins
         .iter()
         .filter(|pin| pin.unit == 0 || pin.unit == unit)
         .filter(|pin| pin.style == 0 || pin.style == style)
         .filter(|pin| !(pin.hidden && pin.electrical == "no_connect"))
         .cloned()
-        .collect();
+        .partition(|pin| pin.hidden && pin.electrical == "power_in");
     for (number, function) in functions {
         tiara_parts::select_function(&mut source, number, *function)?;
     }
@@ -105,6 +106,7 @@ pub(super) fn probe_groups(
     let body = library_symbol::embedded(&doc.parts()[0]).ok_or("lost drawing")?;
     assert_eq!(body.style, style);
     assert_eq!(body.pins, source, "{name}");
+    assert_eq!(body.supplies, supplies, "{name}");
     let nets = netlist::nets(&doc);
     for (pad, at) in &probes {
         let net = nets

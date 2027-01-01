@@ -591,3 +591,9 @@ On 2027-01-01 TIARA added IEC alternatives to 4585, 74682, 74684,
 Changes include cascade and enable names, descriptions, bus and
 segment output types, and the 744511 blanking input. Pin numbers and
 external connection points are unchanged.
+
+On 2027-01-01 TIARA added IEC alternatives to 4555, 4556, 74138,
+74138ARSV, 74138_a, 74138_b, 74139, 74139_a, 74154 and 74238 in
+Standard Logic. TIARA clarified descriptions, marked active-low outputs
+on 74138ARSV and 74139_a and derived 74138_a_Schmitt from 74138_a.
+All variants preserve original pin numbers and external anchors.

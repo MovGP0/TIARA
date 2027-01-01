@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Dial } from "./controls/Dial";
-import { Indicator, PanelKey } from "./controls/PanelControls";
+import { Rsx } from "./Rsx";
 import { benchPanel, useVoltagePorts, type PanelProps } from "./BenchPanel";
 import { useBench } from "./useBench";
 import { downloadCsv } from "./csv";
-import { XYPlot } from "./XYPlot";
-import { XYGuide } from "./XYGuide";
-import { crossings, cursorAxis, type Crossing, type CursorAxis } from "./xyCursors";
+import { graph } from "./XYPlot";
+import { guideModel, legend, type FrequencyRatio } from "./XYGuide";
+import { cursorAxis, type Crossing, type CursorAxis } from "./xyCursors";
 import type { XYSettings } from "./xyTypes";
 import "./receiver.css";
 
@@ -66,50 +66,41 @@ function Recorder({ sheet, prefs }: PanelProps<"xy">)
       disabled={!panel} value={values[i]} coarse={scale / 4} fine={scale / 40} min={min} max={max}
       onChange={v => change({ cursors: { ...cursors, [key]: move(i, v, axis === "signal" && linked[key]) } })} />;
   }
-  return <>
-    <div className="bench-keys vi-summary">
-      <Indicator state={!ready ? "disconnected" : recording ? "live" : "stopped"} detail={points.length + " points"} />
-      <PanelKey disabled={!ready && !recording} onPress={() => send({ pause: recording })}>
-        {recording ? "Pause" : "Record"}
-      </PanelKey>
-      <PanelKey disabled={!points.length} onPress={fit}>Fit</PanelKey>
-      {time && <PanelKey disabled={!panel} pressed={follow} onPress={() =>
-      {
-        if (follow) { void change({ xOffset }); }
-        setFollow(!follow);
-      }}>Follow</PanelKey>}
-      <PanelKey disabled={!panel} pressed={cursors.enabled}
-        onPress={() => change({ cursors: { ...cursors, enabled: !cursors.enabled } })}>Cursors</PanelKey>
-      {axis === "signal" && <PanelKey pressed={guide} onPress={() => setGuide(!guide)}>Lissajous</PanelKey>}
-      <PanelKey disabled={!panel} onPress={() => send("clear")}>Clear</PanelKey>
-      <PanelKey disabled={!points.length} onPress={save}>Export CSV</PanelKey>
-    </div>
-    {error && <span role="alert">{error}</span>}
-    {view.state === "error" && <PanelKey onPress={retry}>Retry</PanelKey>}
-    <div className="receiver">
-      <XYPlot points={points} settings={displayed} polar={polar} />
-      <fieldset className="receiver-bank" disabled={!panel}>
-        <div className="bench-pair">
-          <label>Horizontal<select value={axis} onChange={event =>
-          {
-            const timed = event.target.value === "time";
-            const scale = timed ? 64 / settings.sampleRateHz : 1;
-            void change({ axis: timed ? "time" : "signal", xOffset: timed ? -4 * scale : 0, xPerDiv: scale });
-          }}>
-            <option value="signal">X signal</option><option value="time">Time</option>
-          </select></label>
-          <label>Mode<select value={mode} onChange={event => change({ mode: event.target.value as XYSettings["mode"] })}>
-            <option value="momentary">Momentary</option><option value="average">Average</option><option value="rms">RMS</option>
-          </select></label>
-        </div>
-        {mode !== "momentary" && <label>Window (samples)<input type="number" key={count} min={1} max={1024}
-          defaultValue={count} onKeyDown={event => { if (event.key === "Enter") { event.currentTarget.blur(); } }}
-          onBlur={event =>
-          {
-            const n = event.target.valueAsNumber;
-            if (event.target.validity.valid && Number.isInteger(n)) { void change({ window: n }); }
-            else { event.target.value = String(count); }
-          }} /></label>}
+  const [ratio, setRatio] = useState<FrequencyRatio>("1:1");
+  const examples = useMemo(() => guide ? legend(ratio) : [], [guide, ratio]);
+  type RecorderCommand = "Record" | "Fit" | "Follow" | "Cursors" | "Guide" | "Clear" | "Export" | "Retry"
+    | { Axis: XYSettings["axis"] } | { Mode: XYSettings["mode"] } | { Window: number } | { Link: CursorAxis }
+    | { Polar: Crossing } | { Ratio: FrequencyRatio };
+  function control(action: RecorderCommand) {
+    switch (action) {
+      case "Record": return send({ pause: recording });
+      case "Fit": return fit();
+      case "Follow": if (follow) { void change({ xOffset }); } return setFollow(!follow);
+      case "Cursors": return change({ cursors: { ...cursors, enabled: !cursors.enabled } });
+      case "Guide": setRatio("1:1"); return setGuide(!guide);
+      case "Clear": return send("clear");
+      case "Export": return save();
+      case "Retry": return retry();
+    }
+    if ("Ratio" in action) { return setRatio(action.Ratio); }
+    if ("Mode" in action) { return change({ mode: action.Mode }); }
+    if ("Window" in action) { return change({ window: action.Window }); }
+    if ("Link" in action) { return setLinked({ ...linked, [action.Link]: !linked[action.Link] }); }
+    if ("Polar" in action) {
+      const name = action.Polar;
+      return setPolar(polar.includes(name) ? polar.filter(p => p !== name) : [...polar, name]);
+    }
+    const timed = action.Axis === "time";
+    const scale = timed ? 64 / settings.sampleRateHz : 1;
+    return change({ axis: action.Axis, xOffset: timed ? -4 * scale : 0, xPerDiv: scale });
+  }
+  return <Rsx view="XyRecorder" send={control} snapshot={{
+    ready, recording, active: !!panel, count: points.length, follow, time, axis, mode, window: count,
+    guide: guide && axis === "signal" ? guideModel(displayed, ratio, examples) : null,
+    linked: [linked.xDiv, linked.yDiv], polar, error: error || null, retry: view.state === "error",
+    graph: graph(displayed, points, polar),
+  }} slots={{
+    scales: <>
         <Dial label="Sample rate" unit="Hz" min={1} max={5e8} coarse={2} fine={1.01}
           logarithmic value={settings.sampleRateHz} onChange={sampleRateHz => change({ sampleRateHz })} />
         <Dial label="X scale/div" unit={xUnit} min={1e-18} max={1e12} coarse={2} fine={1.01}
@@ -120,33 +111,10 @@ function Recorder({ sheet, prefs }: PanelProps<"xy">)
           logarithmic value={yPerDiv} onChange={yPerDiv => change({ yPerDiv })} />
         <Dial label="Y offset" unit="V" min={-1e12} max={1e12} coarse={yPerDiv} fine={yPerDiv / 20}
           value={yOffset} onChange={yOffset => change({ yOffset })} />
-      </fieldset>
-    </div>
-    {cursors.enabled && <>
-      {axis === "signal" && <div className="bench-keys">
-        <div className="bench-keys" role="group" aria-label="Link cursors">
-          Link
-          {(["xDiv", "yDiv"] as const).map(key =>
-            <PanelKey key={key} disabled={!panel} pressed={linked[key]}
-              onPress={() => setLinked({ ...linked, [key]: !linked[key] })}>
-              {key === "xDiv" ? "ABX" : "ABY"}
-            </PanelKey>)}
-        </div>
-        <div className="bench-keys" role="group" aria-label="Polar crossings">
-          Polar
-          {crossings.map(name => <PanelKey key={name} disabled={!panel} pressed={polar.includes(name)}
-            onPress={() => setPolar(polar.includes(name) ? polar.filter(p => p !== name) : [...polar, name])}>
-            {name}
-          </PanelKey>)}
-        </div>
-      </div>}
-      <div className="bench-fields">
-        {cursor("xDiv", 0)}{cursor("yDiv", 0)}{cursor("xDiv", 1)}{cursor("yDiv", 1)}
-      </div>
-    </>}
-    {guide && axis === "signal" && <XYGuide settings={displayed} />}
-    <div className="bench-fields">{!time && port(0, "X input")}{port(1, "Y input")}</div>
-  </>;
+    </>,
+    cursors: <>{cursor("xDiv", 0)}{cursor("yDiv", 0)}{cursor("xDiv", 1)}{cursor("yDiv", 1)}</>,
+    leads: <>{!time && port(0, "X input")}{port(1, "Y input")}</>,
+  }} />;
 }
 
 export const XYPanel = benchPanel("xy", "XY recorder", "2 axes", Recorder);

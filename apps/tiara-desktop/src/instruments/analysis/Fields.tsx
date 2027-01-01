@@ -1,3 +1,4 @@
+import { Rsx } from "../Rsx";
 import { useState } from "react";
 import { parseQuantity, quantity, readingText } from "../controls/units";
 import type { Signal } from "./measurements";
@@ -15,10 +16,9 @@ export function Source({ label, value, set, traces }: {
   label: string; value: number; set: (value: number) => void; traces?: (Signal | undefined)[];
 })
 {
-  return <label>{label}<select value={value} onChange={event => set(Number(event.target.value))}>
-    {Array.from({ length: traces ? 8 : 4 }, (_, i) =>
-      <option key={i} value={i} disabled={i >= 4 && !traces?.[i]}>{name(i)}</option>)}
-  </select></label>;
+  const options = Array.from({ length: traces ? 8 : 4 }, (_, i) => [name(i), i >= 4 && !traces?.[i]]);
+  return <Rsx view="AnalysisSource" snapshot={{ label, value, options }}
+    send={({ source }: { type: "SourceCommand"; source: number }) => set(source)} />;
 }
 
 export function Entry({ label, value, unit = "", set, accept }: {
@@ -37,17 +37,16 @@ export function Entry({ label, value, unit = "", set, accept }: {
     warn(false);
     if (next !== value) { set(next); }
   }
-  return <label>{label}{unit === "%" && " (%)"}
-    <input value={draft ?? quantity(value, suffix)} aria-invalid={invalid} onBlur={commit}
-      onFocus={event => event.target.select()} onChange={event => { edit(event.target.value); warn(false); }}
-      onKeyDown={event =>
-      {
-        if (event.key === "Escape") { edit(undefined); warn(false); }
-        else if (event.key === "Enter") { commit(); }
-        else { return; }
-        event.preventDefault();
-        event.stopPropagation();
-      }} />
-    {invalid && <small role="alert">Invalid value. Esc restores it.</small>}
-  </label>;
+  type EntryCommand = { type: "EditCommand"; value: string } | { type: "CommitCommand" | "CancelCommand" };
+  function send(command: EntryCommand)
+  {
+    switch (command.type)
+    {
+      case "EditCommand": edit(command.value); warn(false); break;
+      case "CancelCommand": edit(undefined); warn(false); break;
+      case "CommitCommand": commit(); break;
+    }
+  }
+  return <Rsx view="AnalysisEntry" snapshot={{ label: label + (unit === "%" ? " (%)" : ""),
+    value: draft ?? quantity(value, suffix), invalid }} send={send} />;
 }

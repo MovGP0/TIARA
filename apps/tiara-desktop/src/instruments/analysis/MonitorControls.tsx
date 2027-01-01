@@ -1,4 +1,4 @@
-import { PanelKey } from "../controls/PanelControls";
+import { Rsx } from "../Rsx";
 import { quantity } from "../controls/units";
 import type { Scope } from "../scopeTypes";
 import { gateSeconds, voltage, type Dvm, type Counter } from "./monitor";
@@ -15,48 +15,33 @@ export function Monitor({ model, batch }: { model: Session; batch: Scope["monito
       !gate.period ? "Waiting for full periods" : counter.mode === "frequency" ?
         quantity(1 / gate.period, "Hz", counter.digits) : quantity(gate.period, "s", counter.digits);
 
-  return <>
-    <small>Samples the raw voltage inputs independently, even while the sweep is stopped.</small>
-    <div className="sa-grid">
-      <PanelKey pressed={useDvm} onPress={() => update(() => { model.useDvm = !useDvm; })}>DVM</PanelKey>
-      <PanelKey pressed={useCounter} onPress={() => update(() => { model.useCounter = !useCounter; gate.reset(batch); })}>Counter</PanelKey>
-    </div>
-    {useDvm && <div className="sa-result">
-      <div className="sa-grid">
-        <Source label="DVM source" value={dvm.source} set={v => update(() => { dvm.source = v; })} />
-        <label>Voltage<select value={dvm.mode} onChange={event => update(() => { dvm.mode = event.target.value as Dvm["mode"]; })}>
-          <option value="mean">DC</option><option value="ac">AC RMS</option><option value="rms">AC+DC RMS</option>
-        </select></label>
-        <label>Alert when<select value={dvm.limits} onChange={event => update(() => { dvm.limits = event.target.value as Dvm["limits"]; })}>
-          <option value="off">Off</option><option value="inside">Inside limits</option><option value="outside">Outside limits</option>
-        </select></label>
-        {dvm.limits !== "off" && <>
-          <Entry label="Lower limit" value={dvm.low} unit="V" accept={n => n < dvm.high} set={n => update(() => { dvm.low = n; })} />
-          <Entry label="Upper limit" value={dvm.high} unit="V" accept={n => n > dvm.low} set={n => update(() => { dvm.high = n; })} />
-        </>}
-      </div>
-      <output data-alert={reading?.alert}>{reading ? formatted(reading.value, "V") : "Waiting for samples"}
-        {reading?.alert && " · Limit alert"}</output>
-      {dvm.limits !== "off" && <small>Inside includes both boundaries.</small>}
-    </div>}
-    {useCounter && <div className="sa-result">
-      <div className="sa-grid">
-        <Source label="Counter source" value={counter.source} set={source => set({ source })} />
-        <label>Count<select value={counter.mode} onChange={event => set({ mode: event.target.value as Counter["mode"] })}>
-          <option value="frequency">Frequency</option><option value="period">Period</option><option value="total">Totalize</option>
-        </select></label>
-        <Entry label="Edge level" value={counter.level} unit="V" set={level => set({ level })} />
-        <label>Count edge<select value={counter.edge} onChange={event => set({ edge: event.target.value as Counter["edge"] })}>
-          <option value="rising">Rising</option><option value="falling">Falling</option>
-        </select></label>
-        {counter.mode !== "total" && <label>Resolution<select value={counter.digits}
-          onChange={event => set({ digits: Number(event.target.value) })}>
-          {[3, 4, 5, 6].map(n => <option value={n} key={n}>{n} digits</option>)}
-        </select></label>}
-        <PanelKey onPress={() => update(() => gate.reset(batch))}>Clear count</PanelKey>
-      </div>
-      <output>{result}</output>
-      {counter.mode !== "total" && <small>Simulation gate {formatted(gateSeconds(counter.digits), "s")} · {gate.count} edges total</small>}
-    </div>}
-  </>;
+  type MonitorCommand = { type: "DvmCommand" | "CounterCommand" | "ClearCommand" }
+    | { type: "VoltageCommand"; mode: Dvm["mode"] } | { type: "LimitCommand"; limits: Dvm["limits"] }
+    | { type: "CountCommand"; mode: Counter["mode"] } | { type: "EdgeCommand"; edge: Counter["edge"] }
+    | { type: "ResolutionCommand"; digits: number };
+  function send(command: MonitorCommand)
+  {
+    switch (command.type)
+    {
+      case "DvmCommand": update(() => { model.useDvm = !useDvm; }); break;
+      case "CounterCommand": update(() => { model.useCounter = !useCounter; gate.reset(batch); }); break;
+      case "ClearCommand": update(() => gate.reset(batch)); break;
+      case "VoltageCommand": update(() => { dvm.mode = command.mode; }); break;
+      case "LimitCommand": update(() => { dvm.limits = command.limits; }); break;
+      case "CountCommand": set({ mode: command.mode }); break;
+      case "EdgeCommand": set({ edge: command.edge }); break;
+      case "ResolutionCommand": set({ digits: command.digits }); break;
+    }
+  }
+  return <Rsx view="AnalysisMonitor" send={send} snapshot={{
+    useDvm, useCounter, voltage: dvm.mode, limits: dvm.limits, mode: counter.mode, edge: counter.edge, digits: counter.digits,
+    reading: reading ? formatted(reading.value, "V") : "Waiting for samples", alert: !!reading?.alert,
+    result, duration: formatted(gateSeconds(counter.digits), "s"), count: gate.count,
+  }} slots={{
+    dvm: <Source label="DVM source" value={dvm.source} set={v => update(() => { dvm.source = v; })} />,
+    low: <Entry label="Lower limit" value={dvm.low} unit="V" accept={n => n < dvm.high} set={n => update(() => { dvm.low = n; })} />,
+    high: <Entry label="Upper limit" value={dvm.high} unit="V" accept={n => n > dvm.low} set={n => update(() => { dvm.high = n; })} />,
+    counter: <Source label="Counter source" value={counter.source} set={source => set({ source })} />,
+    level: <Entry label="Edge level" value={counter.level} unit="V" set={level => set({ level })} />,
+  }} />;
 }

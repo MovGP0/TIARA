@@ -1,3 +1,4 @@
+import { Rsx } from "../Rsx";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { ScopeControl, ScopeSettings, Vertical } from "../scopeTypes";
 import { useScopeSession } from "../scopeSession";
@@ -84,18 +85,17 @@ export function ScopeAnalysis(props: Props)
   }, [stamp, replay, model, model.items.length, model.window, model.histogram, model.mask, region,
     JSON.stringify(model.levels)]);
 
-  return <section className="scope-analysis" aria-label="Waveform analysis">
-    <label>Analysis tool<select value={model.tool} onChange={event => model.update(() => { model.tool = event.target.value as Tool; })}>
-      {tools.map(tool => <option key={tool}>{tool}</option>)}
-    </select></label>
-    {model.tool === "Measurements" && <Measurements model={model} traces={traces} rows={rows} zoom={!!zoom} stamp={stamp} />}
-    {model.tool === "Track cursors" && <Tracking model={model} traces={traces} />}
-    {model.tool === "DVM & counter" && <Monitor model={model} batch={monitor} />}
-    {model.tool === "Histogram" && <Distribution model={model} traces={traces} stamp={stamp} />}
-    {model.tool === "Mask test" && <MaskTest model={model} traces={traces} stamp={stamp} />}
-    {model.tool === "Search" && <SearchControls model={model} traces={traces} change={props.change}
-      stopped={scope?.mode === "stop"} settings={props.settings} replay={replay} />}
-  </section>;
+  const panels: Record<Tool, React.ReactNode> = {
+    Measurements: <Measurements model={model} traces={traces} rows={rows} zoom={!!zoom} stamp={stamp} />,
+    "Track cursors": <Tracking model={model} traces={traces} />,
+    "DVM & counter": <Monitor model={model} batch={monitor} />,
+    Histogram: <Distribution model={model} traces={traces} stamp={stamp} />,
+    "Mask test": <MaskTest model={model} traces={traces} stamp={stamp} />,
+    Search: <SearchControls model={model} traces={traces} change={props.change}
+      stopped={scope?.mode === "stop"} settings={props.settings} replay={replay} />,
+  };
+  return <Rsx view="ScopeAnalysis" snapshot={{ tools, tool: model.tool }} slots={{ panel: panels[model.tool] }}
+    send={({ tool }: { type: "ToolCommand"; tool: Tool }) => model.update(() => { model.tool = tool; })} />;
 }
 
 interface Overlay extends Input
@@ -104,9 +104,10 @@ interface Overlay extends Input
   row: (value: number, channel: Vertical) => number;
 }
 
-export function AnalysisOverlay(props: Overlay)
+export function useAnalysisOverlay(props: Overlay)
 {
   const model = useAnalysis();
+  if (!props.scope?.capture) { return; }
   const { x, row, settings, mathVerticals } = props;
   const roll = props.scope?.capture?.timesSeconds;
   const screenX = (index: number) => roll ? x(Math.floor(index)) +
@@ -123,37 +124,25 @@ export function AnalysisOverlay(props: Overlay)
   const hits = model.tool === "Search" && props.scope?.mode === "stop" ? find(traces[model.search.source], model.search) : [];
   const selected = hits[Math.min(model.hit, hits.length - 1)];
   const curve = (data: number[], channel: Vertical) => path(data.length, x, i => row(data[i], channel));
-  return <g className="sa-overlay" pointerEvents="none">
-    {selected && <g className="sa-hits">
-      <path d={hits.map(hit => "M" + screenX(hit.index) + " 0l-7 12h14Z").join("")} fill="#b8d5ea" />
-      {selected.start !== undefined && <rect x={screenX(selected.start)} width={screenX(selected.index) - screenX(selected.start)}
-        y={0} height={800} fill="#ffb751" fillOpacity=".15" />}
-      <path d={"M" + screenX(selected.index) + " 0l-12 24h24ZM" + screenX(selected.index) + " 0v800"}
-        stroke="#ffb751" fill="#ffb751" strokeWidth="1.5" />
-    </g>}
-    {mask && scale && traces[mask.source]?.values.length === mask.reference.values.length &&
-      <g fill="none" stroke="#f6bd60" strokeDasharray="5 4">
-        <path d={curve(mask.band.low, scale)} />
-        <path d={curve(mask.band.high, scale)} />
-        {model.showFailure && mask.failure && <path d={curve(mask.failure.values, scale)}
-          stroke="#ff6680" strokeDasharray="none" strokeWidth="2" />}
-      </g>}
-    {area && trace && axis && model.tool === "Histogram" && <rect
-      x={boundary(area.left)} y={row(area.high, axis)}
-      width={Math.abs(boundary(area.right) - boundary(area.left))}
-      height={Math.abs(row(area.low, axis) - row(area.high, axis))}
-      stroke="#64dbca" fill="#64dbca" fillOpacity=".08" />}
-    {tracking.cursors.map((cursor, i) =>
-    {
+  return {
+    search: selected && {
+      hits: hits.map(hit => screenX(hit.index)), at: screenX(selected.index),
+      start: selected.start !== undefined ? screenX(selected.start) : undefined,
+    },
+    mask: mask && scale && traces[mask.source]?.values.length === mask.reference.values.length ? {
+      low: curve(mask.band.low, scale), high: curve(mask.band.high, scale),
+      failure: model.showFailure && mask.failure ? curve(mask.failure.values, scale) : undefined,
+    } : undefined,
+    histogram: area && trace && axis && model.tool === "Histogram" ? {
+      x: boundary(area.left), y: row(area.high, axis),
+      width: Math.abs(boundary(area.right) - boundary(area.left)),
+      height: Math.abs(row(area.low, axis) - row(area.high, axis)),
+    } : undefined,
+    cursors: tracking.cursors.flatMap((cursor, i) => {
       const hit = track(traces[cursor.source], tracking.axis, cursor);
       const channel = vertical(cursor.source);
-      if (!hit || !channel) { return null; }
-      const col = screenX(hit.index), y = row(hit.value, channel), color = i ? "#ff95c6" : "#b9edff";
-      return <g key={i} fill={color}>
-        <path d={"M" + col + " 0v800M0 " + y + "h1000"} stroke={color} strokeDasharray="5 4" />
-        <circle cx={col} cy={y} r={8} />
-        <text x={col + 10} y={y - 10} fontSize={28}>{i ? "B" : "A"}</text>
-      </g>;
-    })}
-  </g>;
+      if (!hit || !channel) { return []; }
+      return [{ index: i, x: screenX(hit.index), y: row(hit.value, channel) }];
+    }),
+  };
 }

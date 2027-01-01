@@ -17,6 +17,8 @@ mod multimeter;
 #[cfg(target_arch = "wasm32")]
 mod network_analyzer;
 #[cfg(target_arch = "wasm32")]
+mod oscilloscope;
+#[cfg(target_arch = "wasm32")]
 mod pattern_generator;
 #[cfg(target_arch = "wasm32")]
 mod power_supply;

@@ -3,7 +3,7 @@ import type { Snapshot, Part } from "../types";
 import { instrumentDevice, benchPalette } from "../instrumentSymbols";
 import { Oscilloscope } from "./Oscilloscope";
 import { FunctionGenerator } from "./FunctionGenerator";
-import { Multimeters } from "./Multimeters";
+import { Multimeters } from "./multimeter/Multimeters";
 import { PowerPanel } from "./PowerPanel";
 import { DigitalPanel } from "./DigitalPanel";
 import { RFPanel } from "./RFPanel";

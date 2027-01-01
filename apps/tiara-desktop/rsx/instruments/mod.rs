@@ -13,6 +13,8 @@ mod lcr_meter;
 #[cfg(target_arch = "wasm32")]
 mod logic_analyzer;
 #[cfg(target_arch = "wasm32")]
+mod multimeter;
+#[cfg(target_arch = "wasm32")]
 mod pattern_generator;
 #[cfg(target_arch = "wasm32")]
 mod power_supply;

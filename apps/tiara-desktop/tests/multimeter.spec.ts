@@ -345,6 +345,8 @@ test("trace diode and transistor families with signed port bias, temperature ove
   const before = await cursor.getAttribute("aria-valuetext");
   await cursor.press("ArrowRight");
   await expect(cursor).not.toHaveAttribute("aria-valuetext", before!);
+  await plot.getByRole("img").hover({ position: { x: 1, y: 1 } });
+  await expect(cursor).toHaveValue("0");
   await plot.getByLabel("Log |I|").check();
   await button("NPN").click();
   await expect(plot).toHaveCount(0);

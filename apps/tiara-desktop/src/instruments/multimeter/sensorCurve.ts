@@ -1,4 +1,4 @@
-import type { MultimeterSettings } from "./preferenceTypes";
+import type { MultimeterSettings } from "../preferenceTypes";
 
 export interface SensorCurve {
   name: string;

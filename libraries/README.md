@@ -3719,3 +3719,16 @@ Older 74112 drawings could imply a rising edge or omit the clock wedge. Check pi
 The [4043 and 4044](https://www.ti.com/lit/ds/symlink/cd4043b.pdf) have different pinouts. On the 4043, output A is pin 2 and pin 13 is unused. On the 4044, output A is pin 13 and pin 2 is unused. The 4043 sets and resets high. The 4044 sets and resets low. All four sections show the same enable pin 5. Low disconnects the outputs while the latches can still change state. The downward marker inside the Alternate view identifies a three-state output. VDD and VSS are implicit.
 
 The separate `4043_under test` entry duplicates CERN's 4043 pinout and has no assigned stock. For the [74279](https://www.ti.com/lit/ds/symlink/sn74ls279a.pdf), either active-low set input can set section A or C. Sections B and D each have one set input. Outputs have no enable. VCC and GND are implicit. TIARA uses CF for new placements of each IEC alternative.
+
+## CERN one-shots
+
+Choose **Alternate** for the DIN EN 60617 diagram. TIARA assigns GFB to new IEC placements and IC to Standard. The internal wedge marks a rising transition at the combined trigger gate. The analog timing terminals use KiCad's non-logic pin style. A 1 beside the pulse means that a second trigger cannot restart an active pulse.
+
+| Symbol | Retriggerable | What can start a pulse |
+| --- | --- | --- |
+| [74121](https://www.ti.com/lit/ds/symlink/sn74121.pdf) | No | Either A input falling while the other is high and B is high, or B rising while at least one A input is low. B has hysteresis. |
+| [74123](https://www.ti.com/lit/ds/symlink/sn74ls123.pdf#page=2), [74123_a](https://assets.nexperia.com/documents/data-sheet/74HC_HCT123.pdf#page=5) | Yes | A falling with B high, B rising with A low, or clear released with A low and B high. |
+| [74221](https://www.ti.com/lit/ds/symlink/sn74ls221.pdf#page=2), [74221_a](https://assets.nexperia.com/documents/data-sheet/74HCT221.pdf#page=5) | No | As on the 123, with part-specific conditions on release of reset. Check the function table for the required input sequence during reset. |
+| [74423](https://www.ti.com/lit/ds/symlink/sn74ls423.pdf) | Yes | A falling with B high or B rising with A low. Releasing clear alone cannot start a pulse. |
+
+On the dual parts, clear low overrides the triggers and terminates the pulse. The Schmitt markings show the input characteristics common to the assigned parts. Check the exact manufacturer part for additional hysteresis. The 74121 has explicit supply pins and four unused leads. The dual parts retain shared, implicit VCC and GND.

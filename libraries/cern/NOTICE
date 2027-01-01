@@ -546,3 +546,8 @@ On 2027-01-01 TIARA added IEC alternatives to 4043, 4043_under test,
 4044 and 74279. The CMOS 4043 and 4044 layouts now record the unused
 package lead and classify Q as three-state. All existing signal anchors,
 shared enable assignments and implicit supplies are retained.
+
+On 2027-01-01 TIARA added IEC alternatives to 74121, 74123, 74123_a,
+74221, 74221_a and 74423. The revisions distinguish retriggering and
+clear-release paths and record the four unused 74121 leads. Signal
+anchors, timing connections and supply visibility remain unchanged.

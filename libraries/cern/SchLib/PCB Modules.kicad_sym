@@ -81498,6 +81498,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_EDA-04670-V1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -81505,19 +81506,19 @@
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 38.1 1.27 0)
+			(at 43.815 2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 38.1 -102.87 0)
+		(property "Value" "PCBM_EDA-04670-V1-0"
+			(at 43.815 -57.15 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -81542,7 +81543,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "\"CIBF SFP\" Printed Circuit Board Module"
+		(property "Description" "\"CIBF SFP\" Printed Circuit Board Module. Obsolete order PCBM_EDA-04670-V1-0."
 			(at 0 0 0)
 			(effects
 				(font
@@ -81551,1582 +81552,14 @@
 				(hide yes)
 			)
 		)
-		(symbol "PCBM_EDA-04670-V1_1_0"
-			(bezier
-				(pts
-					(xy -2.54 -8.382) (xy -1.8385 -8.382) (xy -1.27 -8.0408) (xy -1.27 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -10.922) (xy -1.8385 -10.922) (xy -1.27 -10.5808) (xy -1.27 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -13.462) (xy -1.8385 -13.462) (xy -1.27 -13.1208) (xy -1.27 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -16.002) (xy -1.8385 -16.002) (xy -1.27 -15.6608) (xy -1.27 -15.24)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -18.542) (xy -1.8385 -18.542) (xy -1.27 -18.2008) (xy -1.27 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -21.082) (xy -1.8385 -21.082) (xy -1.27 -20.7408) (xy -1.27 -20.32)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -23.622) (xy -1.8385 -23.622) (xy -1.27 -23.2808) (xy -1.27 -22.86)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -26.162) (xy -1.8385 -26.162) (xy -1.27 -25.8208) (xy -1.27 -25.4)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -28.702) (xy -1.8385 -28.702) (xy -1.27 -28.3608) (xy -1.27 -27.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -31.242) (xy -1.8385 -31.242) (xy -1.27 -30.9008) (xy -1.27 -30.48)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -33.782) (xy -1.8385 -33.782) (xy -1.27 -33.4408) (xy -1.27 -33.02)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -36.322) (xy -1.8385 -36.322) (xy -1.27 -35.9808) (xy -1.27 -35.56)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -38.862) (xy -1.8385 -38.862) (xy -1.27 -38.5208) (xy -1.27 -38.1)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -41.402) (xy -1.8385 -41.402) (xy -1.27 -41.0608) (xy -1.27 -40.64)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -43.942) (xy -1.8385 -43.942) (xy -1.27 -43.6008) (xy -1.27 -43.18)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -46.482) (xy -1.8385 -46.482) (xy -1.27 -46.1408) (xy -1.27 -45.72)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -56.642) (xy -1.8385 -56.642) (xy -1.27 -56.3008) (xy -1.27 -55.88)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -59.182) (xy -1.8385 -59.182) (xy -1.27 -58.8408) (xy -1.27 -58.42)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -61.722) (xy -1.8385 -61.722) (xy -1.27 -61.3808) (xy -1.27 -60.96)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -64.262) (xy -1.8385 -64.262) (xy -1.27 -63.9208) (xy -1.27 -63.5)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -66.802) (xy -1.8385 -66.802) (xy -1.27 -66.4608) (xy -1.27 -66.04)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -69.342) (xy -1.8385 -69.342) (xy -1.27 -69.0008) (xy -1.27 -68.58)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -71.882) (xy -1.8385 -71.882) (xy -1.27 -71.5408) (xy -1.27 -71.12)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -74.422) (xy -1.8385 -74.422) (xy -1.27 -74.0808) (xy -1.27 -73.66)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -76.962) (xy -1.8385 -76.962) (xy -1.27 -76.6208) (xy -1.27 -76.2)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -79.502) (xy -1.8385 -79.502) (xy -1.27 -79.1608) (xy -1.27 -78.74)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -82.042) (xy -1.8385 -82.042) (xy -1.27 -81.7008) (xy -1.27 -81.28)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -84.582) (xy -1.8385 -84.582) (xy -1.27 -84.2408) (xy -1.27 -83.82)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -87.122) (xy -1.8385 -87.122) (xy -1.27 -86.7808) (xy -1.27 -86.36)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -89.662) (xy -1.8385 -89.662) (xy -1.27 -89.3208) (xy -1.27 -88.9)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -92.202) (xy -1.8385 -92.202) (xy -1.27 -91.8608) (xy -1.27 -91.44)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -94.742) (xy -1.8385 -94.742) (xy -1.27 -94.4008) (xy -1.27 -93.98)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -7.62) (xy -1.27 -7.1991) (xy -1.8385 -6.858) (xy -2.54 -6.858)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -10.16) (xy -1.27 -9.7391) (xy -1.8385 -9.398) (xy -2.54 -9.398)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -12.7) (xy -1.27 -12.2791) (xy -1.8385 -11.938) (xy -2.54 -11.938)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -15.24) (xy -1.27 -14.8191) (xy -1.8385 -14.478) (xy -2.54 -14.478)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -17.78) (xy -1.27 -17.3591) (xy -1.8385 -17.018) (xy -2.54 -17.018)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -20.32) (xy -1.27 -19.8991) (xy -1.8385 -19.558) (xy -2.54 -19.558)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -22.86) (xy -1.27 -22.4391) (xy -1.8385 -22.098) (xy -2.54 -22.098)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -25.4) (xy -1.27 -24.9791) (xy -1.8385 -24.638) (xy -2.54 -24.638)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -27.94) (xy -1.27 -27.5191) (xy -1.8385 -27.178) (xy -2.54 -27.178)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -30.48) (xy -1.27 -30.0591) (xy -1.8385 -29.718) (xy -2.54 -29.718)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -33.02) (xy -1.27 -32.5991) (xy -1.8385 -32.258) (xy -2.54 -32.258)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -35.56) (xy -1.27 -35.1391) (xy -1.8385 -34.798) (xy -2.54 -34.798)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -38.1) (xy -1.27 -37.6791) (xy -1.8385 -37.338) (xy -2.54 -37.338)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -40.64) (xy -1.27 -40.2191) (xy -1.8385 -39.878) (xy -2.54 -39.878)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -43.18) (xy -1.27 -42.7591) (xy -1.8385 -42.418) (xy -2.54 -42.418)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -45.72) (xy -1.27 -45.2991) (xy -1.8385 -44.958) (xy -2.54 -44.958)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -55.88) (xy -1.27 -55.4591) (xy -1.8385 -55.118) (xy -2.54 -55.118)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -58.42) (xy -1.27 -57.9991) (xy -1.8385 -57.658) (xy -2.54 -57.658)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -60.96) (xy -1.27 -60.5391) (xy -1.8385 -60.198) (xy -2.54 -60.198)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -63.5) (xy -1.27 -63.0791) (xy -1.8385 -62.738) (xy -2.54 -62.738)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -66.04) (xy -1.27 -65.6191) (xy -1.8385 -65.278) (xy -2.54 -65.278)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -68.58) (xy -1.27 -68.1591) (xy -1.8385 -67.818) (xy -2.54 -67.818)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -71.12) (xy -1.27 -70.6991) (xy -1.8385 -70.358) (xy -2.54 -70.358)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -73.66) (xy -1.27 -73.2391) (xy -1.8385 -72.898) (xy -2.54 -72.898)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -76.2) (xy -1.27 -75.7791) (xy -1.8385 -75.438) (xy -2.54 -75.438)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -78.74) (xy -1.27 -78.3191) (xy -1.8385 -77.978) (xy -2.54 -77.978)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -81.28) (xy -1.27 -80.8591) (xy -1.8385 -80.518) (xy -2.54 -80.518)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -83.82) (xy -1.27 -83.3991) (xy -1.8385 -83.058) (xy -2.54 -83.058)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -86.36) (xy -1.27 -85.9391) (xy -1.8385 -85.598) (xy -2.54 -85.598)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -88.9) (xy -1.27 -88.4791) (xy -1.8385 -88.138) (xy -2.54 -88.138)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -91.44) (xy -1.27 -91.0191) (xy -1.8385 -90.678) (xy -2.54 -90.678)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -93.98) (xy -1.27 -93.5591) (xy -1.8385 -93.218) (xy -2.54 -93.218)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 0 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 76.2 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 0 -5.08) (xy 30.48 -5.08) (xy 30.48 -48.26) (xy 0 -48.26) (xy 0 -53.34) (xy 30.48 -53.34)
-					(xy 30.48 -96.52) (xy 0 -96.52) (xy 0 -101.6) (xy 76.2 -101.6) (xy 76.2 -96.52) (xy 45.72 -96.52)
-					(xy 45.72 -53.34) (xy 76.2 -53.34) (xy 76.2 -11.43) (xy 76.2 0) (xy 0 0)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -53.34) (xy 0 -48.26)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -96.52) (xy 0 -101.6)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -101.6) (xy 76.2 -101.6)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -7.62) (xy -1.27 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -10.16) (xy -1.27 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -12.7) (xy -1.27 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -15.24) (xy -1.27 -15.24)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -17.78) (xy -1.27 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -20.32) (xy -1.27 -20.32)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -22.86) (xy -1.27 -22.86)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -25.4) (xy -1.27 -25.4)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -27.94) (xy -1.27 -27.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -30.48) (xy -1.27 -30.48)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -33.02) (xy -1.27 -33.02)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -35.56) (xy -1.27 -35.56)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -38.1) (xy -1.27 -38.1)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -40.64) (xy -1.27 -40.64)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -43.18) (xy -1.27 -43.18)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -45.72) (xy -1.27 -45.72)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -55.88) (xy -1.27 -55.88)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -58.42) (xy -1.27 -58.42)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -60.96) (xy -1.27 -60.96)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -63.5) (xy -1.27 -63.5)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -66.04) (xy -1.27 -66.04)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -68.58) (xy -1.27 -68.58)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -71.12) (xy -1.27 -71.12)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -73.66) (xy -1.27 -73.66)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -76.2) (xy -1.27 -76.2)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -78.74) (xy -1.27 -78.74)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -81.28) (xy -1.27 -81.28)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -83.82) (xy -1.27 -83.82)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -86.36) (xy -1.27 -86.36)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -88.9) (xy -1.27 -88.9)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -91.44) (xy -1.27 -91.44)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -93.98) (xy -1.27 -93.98)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -5.08) (xy 0 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -5.08) (xy 30.48 -48.26) (xy -5.08 -48.26) (xy -5.08 -5.08) (xy 30.48 -5.08)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -48.26) (xy 0 -48.26)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -48.26) (xy 30.48 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -53.34) (xy 0 -53.34)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -53.34) (xy 30.48 -96.52) (xy -5.08 -96.52) (xy -5.08 -53.34) (xy 30.48 -53.34)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -96.52) (xy 0 -96.52)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -96.52) (xy 30.48 -53.34)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 45.72 -53.34) (xy 76.2 -53.34)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 45.72 -53.34) (xy 45.72 -96.52) (xy 81.28 -96.52) (xy 81.28 -53.34) (xy 45.72 -53.34)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 45.72 -96.52) (xy 45.72 -53.34)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -55.88) (xy 77.47 -55.88)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -58.42) (xy 77.47 -58.42)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -60.96) (xy 77.47 -60.96)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -63.5) (xy 77.47 -63.5)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -66.04) (xy 77.47 -66.04)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -68.58) (xy 77.47 -68.58)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -71.12) (xy 77.47 -71.12)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -73.66) (xy 77.47 -73.66)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -76.2) (xy 77.47 -76.2)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -78.74) (xy 77.47 -78.74)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -81.28) (xy 77.47 -81.28)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -83.82) (xy 77.47 -83.82)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -86.36) (xy 77.47 -86.36)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -88.9) (xy 77.47 -88.9)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -91.44) (xy 77.47 -91.44)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -93.98) (xy 77.47 -93.98)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
+		(symbol "PCBM_EDA-04670-V1_1_1"
 			(polyline
 				(pts
-					(xy 76.2 0) (xy 76.2 -53.34)
+					(xy 1.27 0) (xy 86.36 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
-					(color 128 0 0 1)
 				)
 				(fill
 					(type none)
@@ -83134,408 +81567,99 @@
 			)
 			(polyline
 				(pts
-					(xy 76.2 -96.52) (xy 45.72 -96.52)
+					(xy 1.27 -54.61) (xy 86.36 -54.61)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
-					(color 128 0 0 1)
 				)
 				(fill
 					(type none)
 				)
 			)
 			(polyline
-				(pts
-					(xy 76.2 -96.52) (xy 76.2 -101.6)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -55.88) (xy 77.47 -56.3008) (xy 78.0385 -56.642) (xy 78.74 -56.642)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -58.42) (xy 77.47 -58.8408) (xy 78.0385 -59.182) (xy 78.74 -59.182)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -60.96) (xy 77.47 -61.3808) (xy 78.0385 -61.722) (xy 78.74 -61.722)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -63.5) (xy 77.47 -63.9208) (xy 78.0385 -64.262) (xy 78.74 -64.262)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -66.04) (xy 77.47 -66.4608) (xy 78.0385 -66.802) (xy 78.74 -66.802)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -68.58) (xy 77.47 -69.0008) (xy 78.0385 -69.342) (xy 78.74 -69.342)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -71.12) (xy 77.47 -71.5408) (xy 78.0385 -71.882) (xy 78.74 -71.882)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -73.66) (xy 77.47 -74.0808) (xy 78.0385 -74.422) (xy 78.74 -74.422)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -76.2) (xy 77.47 -76.6208) (xy 78.0385 -76.962) (xy 78.74 -76.962)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -78.74) (xy 77.47 -79.1608) (xy 78.0385 -79.502) (xy 78.74 -79.502)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -81.28) (xy 77.47 -81.7008) (xy 78.0385 -82.042) (xy 78.74 -82.042)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -83.82) (xy 77.47 -84.2408) (xy 78.0385 -84.582) (xy 78.74 -84.582)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -86.36) (xy 77.47 -86.7808) (xy 78.0385 -87.122) (xy 78.74 -87.122)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -88.9) (xy 77.47 -89.3208) (xy 78.0385 -89.662) (xy 78.74 -89.662)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -91.44) (xy 77.47 -91.8608) (xy 78.0385 -92.202) (xy 78.74 -92.202)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -93.98) (xy 77.47 -94.4008) (xy 78.0385 -94.742) (xy 78.74 -94.742)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -55.118) (xy 78.0385 -55.118) (xy 77.47 -55.4591) (xy 77.47 -55.88)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -57.658) (xy 78.0385 -57.658) (xy 77.47 -57.9991) (xy 77.47 -58.42)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -60.198) (xy 78.0385 -60.198) (xy 77.47 -60.5391) (xy 77.47 -60.96)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -62.738) (xy 78.0385 -62.738) (xy 77.47 -63.0791) (xy 77.47 -63.5)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -65.278) (xy 78.0385 -65.278) (xy 77.47 -65.6191) (xy 77.47 -66.04)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -67.818) (xy 78.0385 -67.818) (xy 77.47 -68.1591) (xy 77.47 -68.58)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -70.358) (xy 78.0385 -70.358) (xy 77.47 -70.6991) (xy 77.47 -71.12)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -72.898) (xy 78.0385 -72.898) (xy 77.47 -73.2391) (xy 77.47 -73.66)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
 				(pts
-					(xy 78.74 -75.438) (xy 78.0385 -75.438) (xy 77.47 -75.7791) (xy 77.47 -76.2)
+					(xy 0 -1.27) (xy 0 -53.34)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(bezier
+			(polyline
 				(pts
-					(xy 78.74 -77.978) (xy 78.0385 -77.978) (xy 77.47 -78.3191) (xy 77.47 -78.74)
+					(xy 87.63 -1.27) (xy 87.63 -53.34)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(bezier
-				(pts
-					(xy 78.74 -80.518) (xy 78.0385 -80.518) (xy 77.47 -80.8591) (xy 77.47 -81.28)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(arc (start 0 -1.27) (mid 0.371974 -0.371974) (end 1.27 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 0 -53.34) (mid 0.371974 -54.238) (end 1.27 -54.61) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 87.63 -1.27) (mid 87.258 -0.371974) (end 86.36 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 87.63 -53.34) (mid 87.258 -54.238) (end 86.36 -54.61) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "CIBF  /  SFP     V1"
+				(at 43.815 -2.54 0)
+				(effects
+					(font
+						(size 1.56 1.56)
+					)
 				)
 			)
-			(bezier
+			(polyline
 				(pts
-					(xy 78.74 -83.058) (xy 78.0385 -83.058) (xy 77.47 -83.3991) (xy 77.47 -83.82)
+					(xy 0 -5.08) (xy 87.63 -5.08)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(bezier
+			(polyline
 				(pts
-					(xy 78.74 -85.598) (xy 78.0385 -85.598) (xy 77.47 -85.9391) (xy 77.47 -86.36)
+					(xy 0 -11.43) (xy 87.63 -11.43)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(bezier
-				(pts
-					(xy 78.74 -88.138) (xy 78.0385 -88.138) (xy 77.47 -88.4791) (xy 77.47 -88.9)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "J4"
+				(at 2.6 -8.25 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
 				)
 			)
-			(bezier
-				(pts
-					(xy 78.74 -90.678) (xy 78.0385 -90.678) (xy 77.47 -91.0191) (xy 77.47 -91.44)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "User Permit A"
+				(at 6.6 -8.25 0)
+				(effects
+					(font
+						(size 1.32 1.32)
+					)
+					(justify left)
 				)
 			)
-			(bezier
+			(polyline
 				(pts
-					(xy 78.74 -93.218) (xy 78.0385 -93.218) (xy 77.47 -93.5591) (xy 77.47 -93.98)
+					(xy 5.25 -5.08) (xy 5.25 -54.61)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -83543,890 +81667,1870 @@
 				)
 			)
 			(text "16"
-				(at 0 -6.35 0)
+				(at 2.6 -13.97 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "15"
-				(at 0 -8.89 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "14"
-				(at 0 -11.43 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "13"
-				(at 0 -13.97 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "12"
-				(at 0 -16.51 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "11"
-				(at 0 -19.05 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "10"
-				(at 0 -21.59 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "9"
-				(at 0 -24.13 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "8"
-				(at 0 -26.67 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "7"
-				(at 0 -29.21 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "6"
-				(at 0 -31.75 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "5"
-				(at 0 -34.29 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "4"
-				(at 0 -36.83 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "3"
-				(at 0 -39.37 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "2"
-				(at 0 -41.91 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "1"
-				(at 0 -44.45 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "16"
-				(at 0 -54.61 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "15"
-				(at 0 -57.15 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "14"
-				(at 0 -59.69 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "13"
-				(at 0 -62.23 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "12"
-				(at 0 -64.77 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "11"
-				(at 0 -67.31 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "10"
-				(at 0 -69.85 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "9"
-				(at 0 -72.39 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "8"
-				(at 0 -74.93 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "7"
-				(at 0 -77.47 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "6"
-				(at 0 -80.01 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "5"
-				(at 0 -82.55 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "4"
-				(at 0 -85.09 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "3"
-				(at 0 -87.63 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "2"
-				(at 0 -90.17 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "1"
-				(at 0 -92.71 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
 				)
 			)
 			(text "TD UP A P"
-				(at 2.54 -7.62 0)
+				(at 6.6 -13.97 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "15"
+				(at 2.6 -16.51 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "TD UP A N"
-				(at 2.54 -10.16 0)
+				(at 6.6 -16.51 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "14"
+				(at 2.6 -19.05 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "RD UP A P"
-				(at 2.54 -12.7 0)
+				(at 6.6 -19.05 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "13"
+				(at 2.6 -21.59 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "LOS UP A"
-				(at 2.54 -15.24 0)
+				(at 6.6 -21.59 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "12"
+				(at 2.6 -24.13 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "RD UP A N"
-				(at 2.54 -17.78 0)
+				(at 6.6 -24.13 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "11"
+				(at 2.6 -26.67 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "MOD PRESENCE UP A"
-				(at 2.54 -20.32 0)
+				(at 6.6 -26.67 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "10"
+				(at 2.6 -29.21 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "SCL UP A"
-				(at 2.54 -22.86 0)
+				(at 6.6 -29.21 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "9"
+				(at 2.6 -31.75 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "SDA UP A"
-				(at 2.54 -25.4 0)
+				(at 6.6 -31.75 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "8"
+				(at 2.6 -34.29 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "TX LED UP A"
-				(at 2.54 -27.94 0)
+				(at 6.6 -34.29 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "7"
+				(at 2.6 -36.83 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "TX DISABLE UP A"
-				(at 2.54 -30.48 0)
+				(at 6.6 -36.83 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "6"
+				(at 2.6 -39.37 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "FLT LED UP A"
-				(at 2.54 -33.02 0)
+				(at 6.6 -39.37 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "5"
+				(at 2.6 -41.91 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "FAULT UP A"
-				(at 2.54 -35.56 0)
+				(at 6.6 -41.91 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "4"
+				(at 2.6 -44.45 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "VCC3_3V"
-				(at 2.54 -38.1 0)
+				(at 6.6 -44.45 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "3"
+				(at 2.6 -46.99 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "GND"
-				(at 2.54 -40.64 0)
+				(at 6.6 -46.99 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "2"
+				(at 2.6 -49.53 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "VCC3_3V"
-				(at 2.54 -43.18 0)
+				(at 6.6 -49.53 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "1"
+				(at 2.6 -52.07 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "GND"
-				(at 2.54 -45.72 0)
+				(at 6.6 -52.07 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
 				)
 			)
-			(text "TD UP B P"
-				(at 2.54 -55.88 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
+			(polyline
+				(pts
+					(xy 29.21 -5.08) (xy 29.21 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "TD UP B N"
-				(at 2.54 -58.42 0)
+			(text "J5"
+				(at 31.81 -8.25 0)
 				(effects
 					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "RD UP B P"
-				(at 2.54 -60.96 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "LOS UP B"
-				(at 2.54 -63.5 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "RD UP B N"
-				(at 2.54 -66.04 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "MOD PRESENCE UP B"
-				(at 2.54 -68.58 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "SCL UP B"
-				(at 2.54 -71.12 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "SDA UP B"
-				(at 2.54 -73.66 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "TX LED UP B"
-				(at 2.54 -76.2 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "TX DISABLE UP B"
-				(at 2.54 -78.74 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "FLT LED UP B"
-				(at 2.54 -81.28 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "FAULT UP B"
-				(at 2.54 -83.82 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "VCC3_3V"
-				(at 2.54 -86.36 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "GND"
-				(at 2.54 -88.9 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "VCC3_3V"
-				(at 2.54 -91.44 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "GND"
-				(at 2.54 -93.98 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "User Permit A"
-				(at 23.368 -8.89 0)
-				(effects
-					(font
-						(size 1.524 1.524)
+						(size 1.25 1.25)
 					)
 				)
 			)
 			(text "User Permit B"
-				(at 23.368 -57.15 0)
+				(at 35.81 -8.25 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.32 1.32)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 34.46 -5.08) (xy 34.46 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "16"
+				(at 31.81 -13.97 0)
+				(effects
+					(font
+						(size 1.14 1.14)
 					)
 				)
 			)
-			(text "J4"
-				(at 28.448 -6.35 0)
+			(text "TD UP B P"
+				(at 35.81 -13.97 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "15"
+				(at 31.81 -16.51 0)
+				(effects
+					(font
+						(size 1.14 1.14)
 					)
 				)
 			)
-			(text "J5"
-				(at 28.448 -54.61 0)
+			(text "TD UP B N"
+				(at 35.81 -16.51 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "14"
+				(at 31.81 -19.05 0)
+				(effects
+					(font
+						(size 1.14 1.14)
 					)
 				)
 			)
-			(text "CIBF SFP"
-				(at 35.56 -50.8 900)
+			(text "RD UP B P"
+				(at 35.81 -19.05 0)
 				(effects
 					(font
-						(size 1.8288 1.8288)
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "13"
+				(at 31.81 -21.59 0)
+				(effects
+					(font
+						(size 1.14 1.14)
 					)
 				)
 			)
-			(text "PCB Module"
-				(at 40.64 -50.8 900)
+			(text "LOS UP B"
+				(at 35.81 -21.59 0)
 				(effects
 					(font
-						(size 1.8288 1.8288)
+						(size 1.08 1.08)
 					)
+					(justify left)
+				)
+			)
+			(text "12"
+				(at 31.81 -24.13 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "RD UP B N"
+				(at 35.81 -24.13 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "11"
+				(at 31.81 -26.67 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "MOD PRESENCE UP B"
+				(at 35.81 -26.67 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "10"
+				(at 31.81 -29.21 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SCL UP B"
+				(at 35.81 -29.21 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "9"
+				(at 31.81 -31.75 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SDA UP B"
+				(at 35.81 -31.75 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "8"
+				(at 31.81 -34.29 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TX LED UP B"
+				(at 35.81 -34.29 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "7"
+				(at 31.81 -36.83 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TX DISABLE UP B"
+				(at 35.81 -36.83 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "6"
+				(at 31.81 -39.37 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "FLT LED UP B"
+				(at 35.81 -39.37 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "5"
+				(at 31.81 -41.91 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "FAULT UP B"
+				(at 35.81 -41.91 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "4"
+				(at 31.81 -44.45 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 35.81 -44.45 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "3"
+				(at 31.81 -46.99 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 35.81 -46.99 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "2"
+				(at 31.81 -49.53 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 35.81 -49.53 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "1"
+				(at 31.81 -52.07 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 35.81 -52.07 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 58.42 -5.08) (xy 58.42 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(text "J6"
-				(at 49.53 -53.34 0)
+				(at 61.02 -8.25 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.25 1.25)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "Test/Monitor"
-				(at 53.34 -57.15 0)
+				(at 65.02 -8.25 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.32 1.32)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 63.67 -5.08) (xy 63.67 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "16"
+				(at 61.02 -13.97 0)
+				(effects
+					(font
+						(size 1.14 1.14)
 					)
 				)
 			)
 			(text "TD MON P"
-				(at 73.66 -55.88 0)
+				(at 65.02 -13.97 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify right bottom)
-				)
-			)
-			(text "TD MON N"
-				(at 73.66 -58.42 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "RD TST P"
-				(at 73.66 -60.96 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "LOS MON"
-				(at 73.66 -63.5 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "RD TST N"
-				(at 73.66 -66.04 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "MOD PRESENCE MON"
-				(at 73.66 -68.58 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "SCL MON"
-				(at 73.66 -71.12 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "SDA MON"
-				(at 73.66 -73.66 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "COM LED"
-				(at 73.66 -76.2 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "TX DISABLE MON"
-				(at 73.66 -78.74 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "COM LED FAULT"
-				(at 73.66 -81.28 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "FAULT MON"
-				(at 73.66 -83.82 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "VCC3_3V"
-				(at 73.66 -86.36 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "GND"
-				(at 73.66 -88.9 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "VCC3_3V"
-				(at 73.66 -91.44 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "GND"
-				(at 73.66 -93.98 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "16"
-				(at 76.2 -54.61 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
+					(justify left)
 				)
 			)
 			(text "15"
-				(at 76.2 -57.15 0)
+				(at 61.02 -16.51 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "TD MON N"
+				(at 65.02 -16.51 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "14"
-				(at 76.2 -59.69 0)
+				(at 61.02 -19.05 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "RD TST P"
+				(at 65.02 -19.05 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "13"
-				(at 76.2 -62.23 0)
+				(at 61.02 -21.59 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "LOS MON"
+				(at 65.02 -21.59 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "12"
-				(at 76.2 -64.77 0)
+				(at 61.02 -24.13 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "RD TST N"
+				(at 65.02 -24.13 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "11"
-				(at 76.2 -67.31 0)
+				(at 61.02 -26.67 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "MOD PRESENCE MON"
+				(at 65.02 -26.67 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "10"
-				(at 76.2 -69.85 0)
+				(at 61.02 -29.21 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "SCL MON"
+				(at 65.02 -29.21 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "9"
-				(at 76.2 -72.39 0)
+				(at 61.02 -31.75 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "SDA MON"
+				(at 65.02 -31.75 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "8"
-				(at 76.2 -74.93 0)
+				(at 61.02 -34.29 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "COM LED"
+				(at 65.02 -34.29 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "7"
-				(at 76.2 -77.47 0)
+				(at 61.02 -36.83 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "TX DISABLE MON"
+				(at 65.02 -36.83 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "6"
-				(at 76.2 -80.01 0)
+				(at 61.02 -39.37 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "COM LED FAULT"
+				(at 65.02 -39.37 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "5"
-				(at 76.2 -82.55 0)
+				(at 61.02 -41.91 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "FAULT MON"
+				(at 65.02 -41.91 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "4"
-				(at 76.2 -85.09 0)
+				(at 61.02 -44.45 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 65.02 -44.45 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "3"
-				(at 76.2 -87.63 0)
+				(at 61.02 -46.99 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "GND"
+				(at 65.02 -46.99 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "2"
-				(at 76.2 -90.17 0)
+				(at 61.02 -49.53 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
 				)
 			)
-			(text "1"
-				(at 76.2 -92.71 0)
+			(text "VCC3_3V"
+				(at 65.02 -49.53 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.08 1.08)
 					)
+					(justify left)
+				)
+			)
+			(text "1"
+				(at 61.02 -52.07 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 65.02 -52.07 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+		)
+		(symbol "PCBM_EDA-04670-V1_1_2"
+			(rectangle (start 0 0) (end 87.63 -54.61) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "CIBF  /  SFP     V1"
+				(at 43.815 -2.54 0)
+				(effects
+					(font
+						(size 1.56 1.56)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 87.63 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -11.43) (xy 87.63 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "J4"
+				(at 2.6 -8.25 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "User Permit A"
+				(at 6.6 -8.25 0)
+				(effects
+					(font
+						(size 1.32 1.32)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.25 -5.08) (xy 5.25 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "16"
+				(at 2.6 -13.97 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TD UP A P"
+				(at 6.6 -13.97 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "15"
+				(at 2.6 -16.51 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TD UP A N"
+				(at 6.6 -16.51 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "14"
+				(at 2.6 -19.05 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "RD UP A P"
+				(at 6.6 -19.05 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "13"
+				(at 2.6 -21.59 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "LOS UP A"
+				(at 6.6 -21.59 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "12"
+				(at 2.6 -24.13 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "RD UP A N"
+				(at 6.6 -24.13 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "11"
+				(at 2.6 -26.67 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "MOD PRESENCE UP A"
+				(at 6.6 -26.67 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "10"
+				(at 2.6 -29.21 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SCL UP A"
+				(at 6.6 -29.21 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "9"
+				(at 2.6 -31.75 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SDA UP A"
+				(at 6.6 -31.75 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "8"
+				(at 2.6 -34.29 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TX LED UP A"
+				(at 6.6 -34.29 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "7"
+				(at 2.6 -36.83 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TX DISABLE UP A"
+				(at 6.6 -36.83 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "6"
+				(at 2.6 -39.37 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "FLT LED UP A"
+				(at 6.6 -39.37 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "5"
+				(at 2.6 -41.91 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "FAULT UP A"
+				(at 6.6 -41.91 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "4"
+				(at 2.6 -44.45 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 6.6 -44.45 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "3"
+				(at 2.6 -46.99 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 6.6 -46.99 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "2"
+				(at 2.6 -49.53 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 6.6 -49.53 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "1"
+				(at 2.6 -52.07 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 6.6 -52.07 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 29.21 -5.08) (xy 29.21 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "J5"
+				(at 31.81 -8.25 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "User Permit B"
+				(at 35.81 -8.25 0)
+				(effects
+					(font
+						(size 1.32 1.32)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 34.46 -5.08) (xy 34.46 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "16"
+				(at 31.81 -13.97 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TD UP B P"
+				(at 35.81 -13.97 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "15"
+				(at 31.81 -16.51 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TD UP B N"
+				(at 35.81 -16.51 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "14"
+				(at 31.81 -19.05 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "RD UP B P"
+				(at 35.81 -19.05 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "13"
+				(at 31.81 -21.59 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "LOS UP B"
+				(at 35.81 -21.59 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "12"
+				(at 31.81 -24.13 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "RD UP B N"
+				(at 35.81 -24.13 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "11"
+				(at 31.81 -26.67 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "MOD PRESENCE UP B"
+				(at 35.81 -26.67 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "10"
+				(at 31.81 -29.21 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SCL UP B"
+				(at 35.81 -29.21 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "9"
+				(at 31.81 -31.75 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SDA UP B"
+				(at 35.81 -31.75 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "8"
+				(at 31.81 -34.29 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TX LED UP B"
+				(at 35.81 -34.29 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "7"
+				(at 31.81 -36.83 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TX DISABLE UP B"
+				(at 35.81 -36.83 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "6"
+				(at 31.81 -39.37 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "FLT LED UP B"
+				(at 35.81 -39.37 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "5"
+				(at 31.81 -41.91 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "FAULT UP B"
+				(at 35.81 -41.91 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "4"
+				(at 31.81 -44.45 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 35.81 -44.45 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "3"
+				(at 31.81 -46.99 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 35.81 -46.99 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "2"
+				(at 31.81 -49.53 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 35.81 -49.53 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "1"
+				(at 31.81 -52.07 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 35.81 -52.07 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 58.42 -5.08) (xy 58.42 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "J6"
+				(at 61.02 -8.25 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "Test/Monitor"
+				(at 65.02 -8.25 0)
+				(effects
+					(font
+						(size 1.32 1.32)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 63.67 -5.08) (xy 63.67 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "16"
+				(at 61.02 -13.97 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TD MON P"
+				(at 65.02 -13.97 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "15"
+				(at 61.02 -16.51 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TD MON N"
+				(at 65.02 -16.51 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "14"
+				(at 61.02 -19.05 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "RD TST P"
+				(at 65.02 -19.05 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "13"
+				(at 61.02 -21.59 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "LOS MON"
+				(at 65.02 -21.59 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "12"
+				(at 61.02 -24.13 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "RD TST N"
+				(at 65.02 -24.13 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "11"
+				(at 61.02 -26.67 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "MOD PRESENCE MON"
+				(at 65.02 -26.67 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "10"
+				(at 61.02 -29.21 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SCL MON"
+				(at 65.02 -29.21 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "9"
+				(at 61.02 -31.75 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SDA MON"
+				(at 65.02 -31.75 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "8"
+				(at 61.02 -34.29 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "COM LED"
+				(at 65.02 -34.29 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "7"
+				(at 61.02 -36.83 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TX DISABLE MON"
+				(at 65.02 -36.83 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "6"
+				(at 61.02 -39.37 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "COM LED FAULT"
+				(at 65.02 -39.37 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "5"
+				(at 61.02 -41.91 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "FAULT MON"
+				(at 65.02 -41.91 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "4"
+				(at 61.02 -44.45 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 65.02 -44.45 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "3"
+				(at 61.02 -46.99 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 65.02 -46.99 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "2"
+				(at 61.02 -49.53 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 65.02 -49.53 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "1"
+				(at 61.02 -52.07 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 65.02 -52.07 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_EDA-04670-V2"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -84434,19 +83538,19 @@
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 38.1 1.27 0)
+			(at 43.815 2.54 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 38.1 -102.87 0)
+		(property "Value" "PCBM_EDA-04670-V2-0"
+			(at 43.815 -57.15 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -84480,1582 +83584,14 @@
 				(hide yes)
 			)
 		)
-		(symbol "PCBM_EDA-04670-V2_1_0"
-			(bezier
-				(pts
-					(xy -2.54 -8.382) (xy -1.8385 -8.382) (xy -1.27 -8.0408) (xy -1.27 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -10.922) (xy -1.8385 -10.922) (xy -1.27 -10.5808) (xy -1.27 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -13.462) (xy -1.8385 -13.462) (xy -1.27 -13.1208) (xy -1.27 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -16.002) (xy -1.8385 -16.002) (xy -1.27 -15.6608) (xy -1.27 -15.24)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -18.542) (xy -1.8385 -18.542) (xy -1.27 -18.2008) (xy -1.27 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -21.082) (xy -1.8385 -21.082) (xy -1.27 -20.7408) (xy -1.27 -20.32)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -23.622) (xy -1.8385 -23.622) (xy -1.27 -23.2808) (xy -1.27 -22.86)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -26.162) (xy -1.8385 -26.162) (xy -1.27 -25.8208) (xy -1.27 -25.4)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -28.702) (xy -1.8385 -28.702) (xy -1.27 -28.3608) (xy -1.27 -27.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -31.242) (xy -1.8385 -31.242) (xy -1.27 -30.9008) (xy -1.27 -30.48)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -33.782) (xy -1.8385 -33.782) (xy -1.27 -33.4408) (xy -1.27 -33.02)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -36.322) (xy -1.8385 -36.322) (xy -1.27 -35.9808) (xy -1.27 -35.56)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -38.862) (xy -1.8385 -38.862) (xy -1.27 -38.5208) (xy -1.27 -38.1)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -41.402) (xy -1.8385 -41.402) (xy -1.27 -41.0608) (xy -1.27 -40.64)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -43.942) (xy -1.8385 -43.942) (xy -1.27 -43.6008) (xy -1.27 -43.18)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -46.482) (xy -1.8385 -46.482) (xy -1.27 -46.1408) (xy -1.27 -45.72)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -56.642) (xy -1.8385 -56.642) (xy -1.27 -56.3008) (xy -1.27 -55.88)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -59.182) (xy -1.8385 -59.182) (xy -1.27 -58.8408) (xy -1.27 -58.42)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -61.722) (xy -1.8385 -61.722) (xy -1.27 -61.3808) (xy -1.27 -60.96)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -64.262) (xy -1.8385 -64.262) (xy -1.27 -63.9208) (xy -1.27 -63.5)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -66.802) (xy -1.8385 -66.802) (xy -1.27 -66.4608) (xy -1.27 -66.04)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -69.342) (xy -1.8385 -69.342) (xy -1.27 -69.0008) (xy -1.27 -68.58)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -71.882) (xy -1.8385 -71.882) (xy -1.27 -71.5408) (xy -1.27 -71.12)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -74.422) (xy -1.8385 -74.422) (xy -1.27 -74.0808) (xy -1.27 -73.66)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -76.962) (xy -1.8385 -76.962) (xy -1.27 -76.6208) (xy -1.27 -76.2)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -79.502) (xy -1.8385 -79.502) (xy -1.27 -79.1608) (xy -1.27 -78.74)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -82.042) (xy -1.8385 -82.042) (xy -1.27 -81.7008) (xy -1.27 -81.28)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -84.582) (xy -1.8385 -84.582) (xy -1.27 -84.2408) (xy -1.27 -83.82)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -87.122) (xy -1.8385 -87.122) (xy -1.27 -86.7808) (xy -1.27 -86.36)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -89.662) (xy -1.8385 -89.662) (xy -1.27 -89.3208) (xy -1.27 -88.9)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -92.202) (xy -1.8385 -92.202) (xy -1.27 -91.8608) (xy -1.27 -91.44)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -2.54 -94.742) (xy -1.8385 -94.742) (xy -1.27 -94.4008) (xy -1.27 -93.98)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -7.62) (xy -1.27 -7.1991) (xy -1.8385 -6.858) (xy -2.54 -6.858)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -10.16) (xy -1.27 -9.7391) (xy -1.8385 -9.398) (xy -2.54 -9.398)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -12.7) (xy -1.27 -12.2791) (xy -1.8385 -11.938) (xy -2.54 -11.938)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -15.24) (xy -1.27 -14.8191) (xy -1.8385 -14.478) (xy -2.54 -14.478)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -17.78) (xy -1.27 -17.3591) (xy -1.8385 -17.018) (xy -2.54 -17.018)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -20.32) (xy -1.27 -19.8991) (xy -1.8385 -19.558) (xy -2.54 -19.558)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -22.86) (xy -1.27 -22.4391) (xy -1.8385 -22.098) (xy -2.54 -22.098)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -25.4) (xy -1.27 -24.9791) (xy -1.8385 -24.638) (xy -2.54 -24.638)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -27.94) (xy -1.27 -27.5191) (xy -1.8385 -27.178) (xy -2.54 -27.178)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -30.48) (xy -1.27 -30.0591) (xy -1.8385 -29.718) (xy -2.54 -29.718)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -33.02) (xy -1.27 -32.5991) (xy -1.8385 -32.258) (xy -2.54 -32.258)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -35.56) (xy -1.27 -35.1391) (xy -1.8385 -34.798) (xy -2.54 -34.798)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -38.1) (xy -1.27 -37.6791) (xy -1.8385 -37.338) (xy -2.54 -37.338)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -40.64) (xy -1.27 -40.2191) (xy -1.8385 -39.878) (xy -2.54 -39.878)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -43.18) (xy -1.27 -42.7591) (xy -1.8385 -42.418) (xy -2.54 -42.418)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -45.72) (xy -1.27 -45.2991) (xy -1.8385 -44.958) (xy -2.54 -44.958)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -55.88) (xy -1.27 -55.4591) (xy -1.8385 -55.118) (xy -2.54 -55.118)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -58.42) (xy -1.27 -57.9991) (xy -1.8385 -57.658) (xy -2.54 -57.658)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -60.96) (xy -1.27 -60.5391) (xy -1.8385 -60.198) (xy -2.54 -60.198)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -63.5) (xy -1.27 -63.0791) (xy -1.8385 -62.738) (xy -2.54 -62.738)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -66.04) (xy -1.27 -65.6191) (xy -1.8385 -65.278) (xy -2.54 -65.278)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -68.58) (xy -1.27 -68.1591) (xy -1.8385 -67.818) (xy -2.54 -67.818)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -71.12) (xy -1.27 -70.6991) (xy -1.8385 -70.358) (xy -2.54 -70.358)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -73.66) (xy -1.27 -73.2391) (xy -1.8385 -72.898) (xy -2.54 -72.898)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -76.2) (xy -1.27 -75.7791) (xy -1.8385 -75.438) (xy -2.54 -75.438)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -78.74) (xy -1.27 -78.3191) (xy -1.8385 -77.978) (xy -2.54 -77.978)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -81.28) (xy -1.27 -80.8591) (xy -1.8385 -80.518) (xy -2.54 -80.518)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -83.82) (xy -1.27 -83.3991) (xy -1.8385 -83.058) (xy -2.54 -83.058)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -86.36) (xy -1.27 -85.9391) (xy -1.8385 -85.598) (xy -2.54 -85.598)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -88.9) (xy -1.27 -88.4791) (xy -1.8385 -88.138) (xy -2.54 -88.138)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -91.44) (xy -1.27 -91.0191) (xy -1.8385 -90.678) (xy -2.54 -90.678)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy -1.27 -93.98) (xy -1.27 -93.5591) (xy -1.8385 -93.218) (xy -2.54 -93.218)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 0 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 76.2 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 0 -5.08) (xy 30.48 -5.08) (xy 30.48 -48.26) (xy 0 -48.26) (xy 0 -53.34) (xy 30.48 -53.34)
-					(xy 30.48 -96.52) (xy 0 -96.52) (xy 0 -101.6) (xy 76.2 -101.6) (xy 76.2 -96.52) (xy 45.72 -96.52)
-					(xy 45.72 -53.34) (xy 76.2 -53.34) (xy 76.2 -11.43) (xy 76.2 0) (xy 0 0)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -53.34) (xy 0 -48.26)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -96.52) (xy 0 -101.6)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -101.6) (xy 76.2 -101.6)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -7.62) (xy -1.27 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -10.16) (xy -1.27 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -12.7) (xy -1.27 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -15.24) (xy -1.27 -15.24)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -17.78) (xy -1.27 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -20.32) (xy -1.27 -20.32)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -22.86) (xy -1.27 -22.86)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -25.4) (xy -1.27 -25.4)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -27.94) (xy -1.27 -27.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -30.48) (xy -1.27 -30.48)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -33.02) (xy -1.27 -33.02)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -35.56) (xy -1.27 -35.56)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -38.1) (xy -1.27 -38.1)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -40.64) (xy -1.27 -40.64)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -43.18) (xy -1.27 -43.18)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -45.72) (xy -1.27 -45.72)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -55.88) (xy -1.27 -55.88)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -58.42) (xy -1.27 -58.42)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -60.96) (xy -1.27 -60.96)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -63.5) (xy -1.27 -63.5)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -66.04) (xy -1.27 -66.04)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -68.58) (xy -1.27 -68.58)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -71.12) (xy -1.27 -71.12)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -73.66) (xy -1.27 -73.66)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -76.2) (xy -1.27 -76.2)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -78.74) (xy -1.27 -78.74)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -81.28) (xy -1.27 -81.28)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -83.82) (xy -1.27 -83.82)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -86.36) (xy -1.27 -86.36)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -88.9) (xy -1.27 -88.9)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -91.44) (xy -1.27 -91.44)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -93.98) (xy -1.27 -93.98)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -5.08) (xy 0 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -5.08) (xy 30.48 -48.26) (xy -5.08 -48.26) (xy -5.08 -5.08) (xy 30.48 -5.08)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -48.26) (xy 0 -48.26)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -48.26) (xy 30.48 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -53.34) (xy 0 -53.34)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -53.34) (xy 30.48 -96.52) (xy -5.08 -96.52) (xy -5.08 -53.34) (xy 30.48 -53.34)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -96.52) (xy 0 -96.52)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -96.52) (xy 30.48 -53.34)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 45.72 -53.34) (xy 76.2 -53.34)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 45.72 -53.34) (xy 45.72 -96.52) (xy 81.28 -96.52) (xy 81.28 -53.34) (xy 45.72 -53.34)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 45.72 -96.52) (xy 45.72 -53.34)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -55.88) (xy 77.47 -55.88)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -58.42) (xy 77.47 -58.42)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -60.96) (xy 77.47 -60.96)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -63.5) (xy 77.47 -63.5)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -66.04) (xy 77.47 -66.04)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -68.58) (xy 77.47 -68.58)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -71.12) (xy 77.47 -71.12)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -73.66) (xy 77.47 -73.66)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -76.2) (xy 77.47 -76.2)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -78.74) (xy 77.47 -78.74)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -81.28) (xy 77.47 -81.28)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -83.82) (xy 77.47 -83.82)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -86.36) (xy 77.47 -86.36)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -88.9) (xy 77.47 -88.9)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -91.44) (xy 77.47 -91.44)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 74.93 -93.98) (xy 77.47 -93.98)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
+		(symbol "PCBM_EDA-04670-V2_1_1"
 			(polyline
 				(pts
-					(xy 76.2 0) (xy 76.2 -53.34)
+					(xy 1.27 0) (xy 86.36 0)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
-					(color 128 0 0 1)
 				)
 				(fill
 					(type none)
@@ -86063,408 +83599,99 @@
 			)
 			(polyline
 				(pts
-					(xy 76.2 -96.52) (xy 45.72 -96.52)
+					(xy 1.27 -54.61) (xy 86.36 -54.61)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
-					(color 128 0 0 1)
 				)
 				(fill
 					(type none)
 				)
 			)
 			(polyline
-				(pts
-					(xy 76.2 -96.52) (xy 76.2 -101.6)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -55.88) (xy 77.47 -56.3008) (xy 78.0385 -56.642) (xy 78.74 -56.642)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -58.42) (xy 77.47 -58.8408) (xy 78.0385 -59.182) (xy 78.74 -59.182)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -60.96) (xy 77.47 -61.3808) (xy 78.0385 -61.722) (xy 78.74 -61.722)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -63.5) (xy 77.47 -63.9208) (xy 78.0385 -64.262) (xy 78.74 -64.262)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -66.04) (xy 77.47 -66.4608) (xy 78.0385 -66.802) (xy 78.74 -66.802)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -68.58) (xy 77.47 -69.0008) (xy 78.0385 -69.342) (xy 78.74 -69.342)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -71.12) (xy 77.47 -71.5408) (xy 78.0385 -71.882) (xy 78.74 -71.882)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -73.66) (xy 77.47 -74.0808) (xy 78.0385 -74.422) (xy 78.74 -74.422)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -76.2) (xy 77.47 -76.6208) (xy 78.0385 -76.962) (xy 78.74 -76.962)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -78.74) (xy 77.47 -79.1608) (xy 78.0385 -79.502) (xy 78.74 -79.502)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -81.28) (xy 77.47 -81.7008) (xy 78.0385 -82.042) (xy 78.74 -82.042)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -83.82) (xy 77.47 -84.2408) (xy 78.0385 -84.582) (xy 78.74 -84.582)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -86.36) (xy 77.47 -86.7808) (xy 78.0385 -87.122) (xy 78.74 -87.122)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -88.9) (xy 77.47 -89.3208) (xy 78.0385 -89.662) (xy 78.74 -89.662)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -91.44) (xy 77.47 -91.8608) (xy 78.0385 -92.202) (xy 78.74 -92.202)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 77.47 -93.98) (xy 77.47 -94.4008) (xy 78.0385 -94.742) (xy 78.74 -94.742)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -55.118) (xy 78.0385 -55.118) (xy 77.47 -55.4591) (xy 77.47 -55.88)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -57.658) (xy 78.0385 -57.658) (xy 77.47 -57.9991) (xy 77.47 -58.42)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -60.198) (xy 78.0385 -60.198) (xy 77.47 -60.5391) (xy 77.47 -60.96)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -62.738) (xy 78.0385 -62.738) (xy 77.47 -63.0791) (xy 77.47 -63.5)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -65.278) (xy 78.0385 -65.278) (xy 77.47 -65.6191) (xy 77.47 -66.04)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -67.818) (xy 78.0385 -67.818) (xy 77.47 -68.1591) (xy 77.47 -68.58)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -70.358) (xy 78.0385 -70.358) (xy 77.47 -70.6991) (xy 77.47 -71.12)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
-				(pts
-					(xy 78.74 -72.898) (xy 78.0385 -72.898) (xy 77.47 -73.2391) (xy 77.47 -73.66)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(bezier
 				(pts
-					(xy 78.74 -75.438) (xy 78.0385 -75.438) (xy 77.47 -75.7791) (xy 77.47 -76.2)
+					(xy 0 -1.27) (xy 0 -53.34)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(bezier
+			(polyline
 				(pts
-					(xy 78.74 -77.978) (xy 78.0385 -77.978) (xy 77.47 -78.3191) (xy 77.47 -78.74)
+					(xy 87.63 -1.27) (xy 87.63 -53.34)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(bezier
-				(pts
-					(xy 78.74 -80.518) (xy 78.0385 -80.518) (xy 77.47 -80.8591) (xy 77.47 -81.28)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(arc (start 0 -1.27) (mid 0.371974 -0.371974) (end 1.27 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 0 -53.34) (mid 0.371974 -54.238) (end 1.27 -54.61) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 87.63 -1.27) (mid 87.258 -0.371974) (end 86.36 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 87.63 -53.34) (mid 87.258 -54.238) (end 86.36 -54.61) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "CIBF  /  SFP     V2"
+				(at 43.815 -2.54 0)
+				(effects
+					(font
+						(size 1.56 1.56)
+					)
 				)
 			)
-			(bezier
+			(polyline
 				(pts
-					(xy 78.74 -83.058) (xy 78.0385 -83.058) (xy 77.47 -83.3991) (xy 77.47 -83.82)
+					(xy 0 -5.08) (xy 87.63 -5.08)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(bezier
+			(polyline
 				(pts
-					(xy 78.74 -85.598) (xy 78.0385 -85.598) (xy 77.47 -85.9391) (xy 77.47 -86.36)
+					(xy 0 -11.43) (xy 87.63 -11.43)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(bezier
-				(pts
-					(xy 78.74 -88.138) (xy 78.0385 -88.138) (xy 77.47 -88.4791) (xy 77.47 -88.9)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "J4"
+				(at 2.6 -8.25 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
 				)
 			)
-			(bezier
-				(pts
-					(xy 78.74 -90.678) (xy 78.0385 -90.678) (xy 77.47 -91.0191) (xy 77.47 -91.44)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
+			(text "User Permit A"
+				(at 6.6 -8.25 0)
+				(effects
+					(font
+						(size 1.32 1.32)
+					)
+					(justify left)
 				)
 			)
-			(bezier
+			(polyline
 				(pts
-					(xy 78.74 -93.218) (xy 78.0385 -93.218) (xy 77.47 -93.5591) (xy 77.47 -93.98)
+					(xy 5.25 -5.08) (xy 5.25 -54.61)
 				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -86472,884 +83699,1863 @@
 				)
 			)
 			(text "16"
-				(at 0 -6.35 0)
+				(at 2.6 -13.97 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "15"
-				(at 0 -8.89 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "14"
-				(at 0 -11.43 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "13"
-				(at 0 -13.97 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "12"
-				(at 0 -16.51 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "11"
-				(at 0 -19.05 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "10"
-				(at 0 -21.59 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "9"
-				(at 0 -24.13 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "8"
-				(at 0 -26.67 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "7"
-				(at 0 -29.21 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "6"
-				(at 0 -31.75 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "5"
-				(at 0 -34.29 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "4"
-				(at 0 -36.83 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "3"
-				(at 0 -39.37 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "2"
-				(at 0 -41.91 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "1"
-				(at 0 -44.45 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "16"
-				(at 0 -54.61 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "15"
-				(at 0 -57.15 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "14"
-				(at 0 -59.69 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "13"
-				(at 0 -62.23 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "12"
-				(at 0 -64.77 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "11"
-				(at 0 -67.31 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "10"
-				(at 0 -69.85 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "9"
-				(at 0 -72.39 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "8"
-				(at 0 -74.93 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "7"
-				(at 0 -77.47 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "6"
-				(at 0 -80.01 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "5"
-				(at 0 -82.55 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "4"
-				(at 0 -85.09 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "3"
-				(at 0 -87.63 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "2"
-				(at 0 -90.17 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "1"
-				(at 0 -92.71 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
 				)
 			)
 			(text "TD UP A P"
-				(at 2.54 -7.62 0)
+				(at 6.6 -13.97 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "15"
+				(at 2.6 -16.51 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "TD UP A N"
-				(at 2.54 -10.16 0)
+				(at 6.6 -16.51 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "14"
+				(at 2.6 -19.05 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "RD UP A P"
-				(at 2.54 -12.7 0)
+				(at 6.6 -19.05 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "13"
+				(at 2.6 -21.59 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "LOS UP A"
-				(at 2.54 -15.24 0)
+				(at 6.6 -21.59 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "12"
+				(at 2.6 -24.13 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "RD UP A N"
-				(at 2.54 -17.78 0)
+				(at 6.6 -24.13 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "11"
+				(at 2.6 -26.67 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "MOD PRESENCE UP A"
-				(at 2.54 -20.32 0)
+				(at 6.6 -26.67 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "10"
+				(at 2.6 -29.21 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "SCL UP A"
-				(at 2.54 -22.86 0)
+				(at 6.6 -29.21 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "9"
+				(at 2.6 -31.75 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "SDA UP A"
-				(at 2.54 -25.4 0)
+				(at 6.6 -31.75 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "8"
+				(at 2.6 -34.29 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "TX LED UP A"
-				(at 2.54 -27.94 0)
+				(at 6.6 -34.29 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "7"
+				(at 2.6 -36.83 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "TX DISABLE UP A"
-				(at 2.54 -30.48 0)
+				(at 6.6 -36.83 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "6"
+				(at 2.6 -39.37 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "FLT LED UP A"
-				(at 2.54 -33.02 0)
+				(at 6.6 -39.37 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "5"
+				(at 2.6 -41.91 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "FAULT UP A"
-				(at 2.54 -35.56 0)
+				(at 6.6 -41.91 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "4"
+				(at 2.6 -44.45 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "VCC3_3V"
-				(at 2.54 -38.1 0)
+				(at 6.6 -44.45 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "3"
+				(at 2.6 -46.99 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "GND"
-				(at 2.54 -40.64 0)
+				(at 6.6 -46.99 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "2"
+				(at 2.6 -49.53 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "VCC3_3V"
-				(at 2.54 -43.18 0)
+				(at 6.6 -49.53 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
+				)
+			)
+			(text "1"
+				(at 2.6 -52.07 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
 				)
 			)
 			(text "GND"
-				(at 2.54 -45.72 0)
+				(at 6.6 -52.07 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify left bottom)
+					(justify left)
 				)
 			)
-			(text "TD UP B P"
-				(at 2.54 -55.88 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
+			(polyline
+				(pts
+					(xy 29.21 -5.08) (xy 29.21 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "TD UP B N"
-				(at 2.54 -58.42 0)
+			(text "J5"
+				(at 31.81 -8.25 0)
 				(effects
 					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "RD UP B P"
-				(at 2.54 -60.96 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "LOS UP B"
-				(at 2.54 -63.5 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "RD UP B N"
-				(at 2.54 -66.04 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "MOD PRESENCE UP B"
-				(at 2.54 -68.58 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "SCL UP B"
-				(at 2.54 -71.12 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "SDA UP B"
-				(at 2.54 -73.66 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "TX LED UP B"
-				(at 2.54 -76.2 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "TX DISABLE UP B"
-				(at 2.54 -78.74 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "FLT LED UP B"
-				(at 2.54 -81.28 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "FAULT UP B"
-				(at 2.54 -83.82 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "VCC3_3V"
-				(at 2.54 -86.36 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "GND"
-				(at 2.54 -88.9 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "VCC3_3V"
-				(at 2.54 -91.44 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "GND"
-				(at 2.54 -93.98 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "User Permit A"
-				(at 23.368 -8.89 0)
-				(effects
-					(font
-						(size 1.524 1.524)
+						(size 1.25 1.25)
 					)
 				)
 			)
 			(text "User Permit B"
-				(at 23.368 -57.15 0)
+				(at 35.81 -8.25 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.32 1.32)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 34.46 -5.08) (xy 34.46 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "16"
+				(at 31.81 -13.97 0)
+				(effects
+					(font
+						(size 1.14 1.14)
 					)
 				)
 			)
-			(text "J4"
-				(at 28.448 -6.35 0)
+			(text "TD UP B P"
+				(at 35.81 -13.97 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "15"
+				(at 31.81 -16.51 0)
+				(effects
+					(font
+						(size 1.14 1.14)
 					)
 				)
 			)
-			(text "J5"
-				(at 28.448 -54.61 0)
+			(text "TD UP B N"
+				(at 35.81 -16.51 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "14"
+				(at 31.81 -19.05 0)
+				(effects
+					(font
+						(size 1.14 1.14)
 					)
 				)
 			)
-			(text "CIBF SFP"
-				(at 35.56 -50.8 900)
+			(text "RD UP B P"
+				(at 35.81 -19.05 0)
 				(effects
 					(font
-						(size 1.8288 1.8288)
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "13"
+				(at 31.81 -21.59 0)
+				(effects
+					(font
+						(size 1.14 1.14)
 					)
 				)
 			)
-			(text "PCB Module"
-				(at 40.64 -50.8 900)
+			(text "LOS UP B"
+				(at 35.81 -21.59 0)
 				(effects
 					(font
-						(size 1.8288 1.8288)
+						(size 1.08 1.08)
 					)
+					(justify left)
+				)
+			)
+			(text "12"
+				(at 31.81 -24.13 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "RD UP B N"
+				(at 35.81 -24.13 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "11"
+				(at 31.81 -26.67 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "MOD PRESENCE UP B"
+				(at 35.81 -26.67 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "10"
+				(at 31.81 -29.21 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SCL UP B"
+				(at 35.81 -29.21 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "9"
+				(at 31.81 -31.75 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SDA UP B"
+				(at 35.81 -31.75 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "8"
+				(at 31.81 -34.29 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TX LED UP B"
+				(at 35.81 -34.29 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "7"
+				(at 31.81 -36.83 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TX DISABLE UP B"
+				(at 35.81 -36.83 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "6"
+				(at 31.81 -39.37 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "FLT LED UP B"
+				(at 35.81 -39.37 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "5"
+				(at 31.81 -41.91 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "FAULT UP B"
+				(at 35.81 -41.91 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "4"
+				(at 31.81 -44.45 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 35.81 -44.45 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "3"
+				(at 31.81 -46.99 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 35.81 -46.99 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "2"
+				(at 31.81 -49.53 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 35.81 -49.53 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "1"
+				(at 31.81 -52.07 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 35.81 -52.07 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 58.42 -5.08) (xy 58.42 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(text "J6"
-				(at 49.53 -53.34 0)
+				(at 61.02 -8.25 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.25 1.25)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "Test/Monitor"
-				(at 53.34 -57.15 0)
+				(at 65.02 -8.25 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.32 1.32)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 63.67 -5.08) (xy 63.67 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "16"
+				(at 61.02 -13.97 0)
+				(effects
+					(font
+						(size 1.14 1.14)
 					)
 				)
 			)
 			(text "TD MON P"
-				(at 73.66 -55.88 0)
+				(at 65.02 -13.97 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.08 1.08)
 					)
-					(justify right bottom)
-				)
-			)
-			(text "TD MON N"
-				(at 73.66 -58.42 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "RD TST P"
-				(at 73.66 -60.96 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "LOS MON"
-				(at 73.66 -63.5 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "RD TST N"
-				(at 73.66 -66.04 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "MOD PRESENCE MON"
-				(at 73.66 -68.58 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "SCL MON"
-				(at 73.66 -71.12 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "SDA MON"
-				(at 73.66 -73.66 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "COM LED"
-				(at 73.66 -76.2 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "TX DISABLE MON"
-				(at 73.66 -78.74 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "COM LED FAULT"
-				(at 73.66 -81.28 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "FAULT MON"
-				(at 73.66 -83.82 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "VCC3_3V"
-				(at 73.66 -86.36 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "GND"
-				(at 73.66 -88.9 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "VCC3_3V"
-				(at 73.66 -91.44 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "GND"
-				(at 73.66 -93.98 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "16"
-				(at 76.2 -54.61 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
+					(justify left)
 				)
 			)
 			(text "15"
-				(at 76.2 -57.15 0)
+				(at 61.02 -16.51 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "TD MON N"
+				(at 65.02 -16.51 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "14"
-				(at 76.2 -59.69 0)
+				(at 61.02 -19.05 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "RD TST P"
+				(at 65.02 -19.05 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "13"
-				(at 76.2 -62.23 0)
+				(at 61.02 -21.59 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "LOS MON"
+				(at 65.02 -21.59 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "12"
-				(at 76.2 -64.77 0)
+				(at 61.02 -24.13 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "RD TST N"
+				(at 65.02 -24.13 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "11"
-				(at 76.2 -67.31 0)
+				(at 61.02 -26.67 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "MOD PRESENCE MON"
+				(at 65.02 -26.67 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "10"
-				(at 76.2 -69.85 0)
+				(at 61.02 -29.21 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "SCL MON"
+				(at 65.02 -29.21 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "9"
-				(at 76.2 -72.39 0)
+				(at 61.02 -31.75 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "SDA MON"
+				(at 65.02 -31.75 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "8"
-				(at 76.2 -74.93 0)
+				(at 61.02 -34.29 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "COM LED"
+				(at 65.02 -34.29 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "7"
-				(at 76.2 -77.47 0)
+				(at 61.02 -36.83 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "TX DISABLE MON"
+				(at 65.02 -36.83 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "6"
-				(at 76.2 -80.01 0)
+				(at 61.02 -39.37 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "COM LED FAULT"
+				(at 65.02 -39.37 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "5"
-				(at 76.2 -82.55 0)
+				(at 61.02 -41.91 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "FAULT MON"
+				(at 65.02 -41.91 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "4"
-				(at 76.2 -85.09 0)
+				(at 61.02 -44.45 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 65.02 -44.45 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "3"
-				(at 76.2 -87.63 0)
+				(at 61.02 -46.99 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
+				)
+			)
+			(text "GND"
+				(at 65.02 -46.99 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 			(text "2"
-				(at 76.2 -90.17 0)
+				(at 61.02 -49.53 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.14 1.14)
 					)
 				)
 			)
-			(text "1"
-				(at 76.2 -92.71 0)
+			(text "VCC3_3V"
+				(at 65.02 -49.53 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.08 1.08)
 					)
+					(justify left)
+				)
+			)
+			(text "1"
+				(at 61.02 -52.07 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 65.02 -52.07 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+		)
+		(symbol "PCBM_EDA-04670-V2_1_2"
+			(rectangle (start 0 0) (end 87.63 -54.61) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "CIBF  /  SFP     V2"
+				(at 43.815 -2.54 0)
+				(effects
+					(font
+						(size 1.56 1.56)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 87.63 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -11.43) (xy 87.63 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "J4"
+				(at 2.6 -8.25 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "User Permit A"
+				(at 6.6 -8.25 0)
+				(effects
+					(font
+						(size 1.32 1.32)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.25 -5.08) (xy 5.25 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "16"
+				(at 2.6 -13.97 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TD UP A P"
+				(at 6.6 -13.97 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "15"
+				(at 2.6 -16.51 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TD UP A N"
+				(at 6.6 -16.51 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "14"
+				(at 2.6 -19.05 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "RD UP A P"
+				(at 6.6 -19.05 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "13"
+				(at 2.6 -21.59 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "LOS UP A"
+				(at 6.6 -21.59 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "12"
+				(at 2.6 -24.13 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "RD UP A N"
+				(at 6.6 -24.13 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "11"
+				(at 2.6 -26.67 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "MOD PRESENCE UP A"
+				(at 6.6 -26.67 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "10"
+				(at 2.6 -29.21 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SCL UP A"
+				(at 6.6 -29.21 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "9"
+				(at 2.6 -31.75 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SDA UP A"
+				(at 6.6 -31.75 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "8"
+				(at 2.6 -34.29 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TX LED UP A"
+				(at 6.6 -34.29 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "7"
+				(at 2.6 -36.83 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TX DISABLE UP A"
+				(at 6.6 -36.83 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "6"
+				(at 2.6 -39.37 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "FLT LED UP A"
+				(at 6.6 -39.37 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "5"
+				(at 2.6 -41.91 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "FAULT UP A"
+				(at 6.6 -41.91 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "4"
+				(at 2.6 -44.45 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 6.6 -44.45 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "3"
+				(at 2.6 -46.99 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 6.6 -46.99 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "2"
+				(at 2.6 -49.53 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 6.6 -49.53 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "1"
+				(at 2.6 -52.07 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 6.6 -52.07 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 29.21 -5.08) (xy 29.21 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "J5"
+				(at 31.81 -8.25 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "User Permit B"
+				(at 35.81 -8.25 0)
+				(effects
+					(font
+						(size 1.32 1.32)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 34.46 -5.08) (xy 34.46 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "16"
+				(at 31.81 -13.97 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TD UP B P"
+				(at 35.81 -13.97 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "15"
+				(at 31.81 -16.51 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TD UP B N"
+				(at 35.81 -16.51 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "14"
+				(at 31.81 -19.05 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "RD UP B P"
+				(at 35.81 -19.05 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "13"
+				(at 31.81 -21.59 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "LOS UP B"
+				(at 35.81 -21.59 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "12"
+				(at 31.81 -24.13 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "RD UP B N"
+				(at 35.81 -24.13 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "11"
+				(at 31.81 -26.67 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "MOD PRESENCE UP B"
+				(at 35.81 -26.67 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "10"
+				(at 31.81 -29.21 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SCL UP B"
+				(at 35.81 -29.21 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "9"
+				(at 31.81 -31.75 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SDA UP B"
+				(at 35.81 -31.75 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "8"
+				(at 31.81 -34.29 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TX LED UP B"
+				(at 35.81 -34.29 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "7"
+				(at 31.81 -36.83 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TX DISABLE UP B"
+				(at 35.81 -36.83 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "6"
+				(at 31.81 -39.37 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "FLT LED UP B"
+				(at 35.81 -39.37 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "5"
+				(at 31.81 -41.91 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "FAULT UP B"
+				(at 35.81 -41.91 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "4"
+				(at 31.81 -44.45 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 35.81 -44.45 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "3"
+				(at 31.81 -46.99 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 35.81 -46.99 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "2"
+				(at 31.81 -49.53 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 35.81 -49.53 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "1"
+				(at 31.81 -52.07 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 35.81 -52.07 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 58.42 -5.08) (xy 58.42 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "J6"
+				(at 61.02 -8.25 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "Test/Monitor"
+				(at 65.02 -8.25 0)
+				(effects
+					(font
+						(size 1.32 1.32)
+					)
+					(justify left)
+				)
+			)
+			(polyline
+				(pts
+					(xy 63.67 -5.08) (xy 63.67 -54.61)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "16"
+				(at 61.02 -13.97 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TD MON P"
+				(at 65.02 -13.97 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "15"
+				(at 61.02 -16.51 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TD MON N"
+				(at 65.02 -16.51 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "14"
+				(at 61.02 -19.05 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "RD TST P"
+				(at 65.02 -19.05 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "13"
+				(at 61.02 -21.59 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "LOS MON"
+				(at 65.02 -21.59 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "12"
+				(at 61.02 -24.13 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "RD TST N"
+				(at 65.02 -24.13 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "11"
+				(at 61.02 -26.67 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "MOD PRESENCE MON"
+				(at 65.02 -26.67 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "10"
+				(at 61.02 -29.21 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SCL MON"
+				(at 65.02 -29.21 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "9"
+				(at 61.02 -31.75 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "SDA MON"
+				(at 65.02 -31.75 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "8"
+				(at 61.02 -34.29 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "COM LED"
+				(at 65.02 -34.29 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "7"
+				(at 61.02 -36.83 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "TX DISABLE MON"
+				(at 65.02 -36.83 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "6"
+				(at 61.02 -39.37 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "COM LED FAULT"
+				(at 65.02 -39.37 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "5"
+				(at 61.02 -41.91 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "FAULT MON"
+				(at 65.02 -41.91 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "4"
+				(at 61.02 -44.45 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 65.02 -44.45 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "3"
+				(at 61.02 -46.99 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 65.02 -46.99 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "2"
+				(at 61.02 -49.53 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "VCC3_3V"
+				(at 65.02 -49.53 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
+				)
+			)
+			(text "1"
+				(at 61.02 -52.07 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "GND"
+				(at 65.02 -52.07 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+					(justify left)
 				)
 			)
 		)

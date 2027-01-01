@@ -938,6 +938,8 @@ fn module_iec_references_distinguish_controllers_from_communication_modules() ->
         ("PCBM_EDA-02878-V2", "TAB"),
         ("PCBM_EDA-02878-V3", "TAB"),
         ("PCBM_EDA-03781-V1-0", "TAB"),
+        ("PCBM_EDA-04670-V1", "KEC"),
+        ("PCBM_EDA-04670-V2", "KEC"),
         ("PCBM_FLEX_BMR450", "TAB"),
         ("PCBM_GY-302", "BRA"),
         ("PCBM_HC-05", "KEC"),

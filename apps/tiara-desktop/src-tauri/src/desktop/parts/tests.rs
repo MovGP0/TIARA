@@ -20,6 +20,7 @@ mod cern_bonding;
 mod cern_bpol_connectors;
 mod cern_bpol_modules;
 mod cern_cib;
+mod cern_cibf;
 mod cern_coil_formers;
 mod cern_coilcraft;
 mod cern_common_mode;

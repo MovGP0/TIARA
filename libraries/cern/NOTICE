@@ -609,3 +609,9 @@ On 2027-01-01 TIARA added IEC alternatives to 4051, 4051_a, 4051_b,
 2G66 and 743384 in Standard Logic, including all four existing [alt]
 layouts. TIARA clarified descriptions and retained pad names, terminal
 types, shared supplies and external connection points.
+
+On 2027-01-02 TIARA added IEC alternatives to Standard Logic 7416210,
+7416233, 7416233_a, 74126, 74126_a, 744T125, 749125, 74827, 74827_a,
+74828, 74828_a, 74854 and 74854_a, and derived 74126_Schmitt from
+74126. TIARA revised descriptions, pin names, polarity and electrical
+types while retaining pad numbers and connection points.

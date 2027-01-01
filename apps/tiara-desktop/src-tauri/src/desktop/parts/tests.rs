@@ -21,6 +21,7 @@ mod cern_bias;
 mod cern_bonding;
 mod cern_bpol_connectors;
 mod cern_bpol_modules;
+mod cern_bus_buffers;
 mod cern_cib;
 mod cern_cibf;
 mod cern_cmos_timing;

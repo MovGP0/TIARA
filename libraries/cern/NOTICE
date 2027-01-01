@@ -445,4 +445,11 @@ On 2026-12-31 TIARA added IEC views to seven sensors, radio
 and power modules. Verify the carrier variant for generic modules.
 Both Silvertel outputs are sources. Check the board configuration
 before accepting an ERC conflict in a parallel installation.
+On 2026-12-31 TIARA added IEC views to five CERN bPOL modules.
+The tables describe mating contacts. Wire the connectors separately.
+Check the EDA-04584 carrier placement before fabrication. Sharing
+an origin with the FTSH header can bridge ground and output pads.
+The corresponding six connector drawings retain 206 contacts.
+Two bPOL SFM-106 sockets lose unlanded EP 13. Check existing wires
+on that pin before updating. Keep the dedicated bPOL FTSH numbering.
 See ../README.md for the source revision and attribution.

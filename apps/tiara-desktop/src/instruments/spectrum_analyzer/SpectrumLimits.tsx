@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { PanelKey } from "./controls/PanelControls";
-import type { Boundary, SpectrumMask } from "./spectrumTypes";
+import { Rsx } from "../Rsx";
+import type { Boundary, SpectrumMask } from "../spectrumTypes";
 
 const draft = (line: Boundary) => ({ enabled: line.enabled, text: line.points.map(p => p.join(" ")).join("\n") });
 
@@ -31,21 +31,13 @@ export function SpectrumLimits({ mask, unit, apply, clear }: {
     }
     catch (why) { report(String(why)); }
   }
-  return <>
-    <small>Enter Hz and {unit} separated by a space, one point per line. Levels interpolate linearly in dB and stay constant beyond the endpoints. Missing levels fail the test.</small>
-    {(["upper", "lower"] as const).map(side =>
-    {
-      const label = side === "upper" ? "Upper limit" : "Lower limit";
-      const line = lines[side];
-      return <div key={side}>
-        <label><input type="checkbox" checked={line.enabled}
-          onChange={event => edit({ ...lines, [side]: { ...line, enabled: event.target.checked } })} />{label}</label>
-        <textarea rows={3} aria-label={label + " points"} placeholder={"1000 -10\n10000 -15"} value={line.text}
-          onChange={event => edit({ ...lines, [side]: { ...line, text: event.target.value } })} />
-      </div>;
-    })}
-    {error && <span role="alert">{error}</span>}
-    <PanelKey onPress={save}>Apply limits</PanelKey>
-    <PanelKey onPress={clear}>Clear statistics</PanelKey>
-  </>;
+  type LimitCommand = {type: "apply"} | {type: "clear"}
+    | {type: "enable"; side: keyof typeof lines; value: boolean}
+    | {type: "edit"; side: keyof typeof lines; value: string};
+  return <Rsx view="SpectrumLimits" snapshot={{...lines, unit, error}} send={(cmd: LimitCommand) => {
+    if (cmd.type === "apply") { return save(); }
+    if (cmd.type === "clear") { return clear(); }
+    const patch = cmd.type === "enable" ? {enabled: cmd.value} : {text: cmd.value};
+    edit({...lines, [cmd.side]: {...lines[cmd.side], ...patch}});
+  }} />;
 }

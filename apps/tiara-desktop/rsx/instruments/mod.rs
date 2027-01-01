@@ -23,6 +23,8 @@ mod rf_generator;
 #[cfg(target_arch = "wasm32")]
 mod signal_analyzer;
 #[cfg(target_arch = "wasm32")]
+mod spectrum_analyzer;
+#[cfg(target_arch = "wasm32")]
 mod voltmeter;
 #[cfg(target_arch = "wasm32")]
 mod waveform_generator;

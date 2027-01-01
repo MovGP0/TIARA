@@ -580,3 +580,8 @@ On 2027-01-01 TIARA added IEC alternatives to 74164, 74165, 74165_a,
 The Standard Logic library now includes 74LV165APW, SN74HCS164D, SN74HCS165DYY
 and SN74LV165ARGY variants. Changes include bus output types, passive
 thermal pads and the internal TPIC6595 power ground connection.
+
+On 2027-01-01 TIARA added IEC alternatives to 74174, 74175, 74273,
+74373, 74373_a, 74374, 74374_a, 74573, 74573_a and 74573_b.
+In both styles of 74573_b, pad 21 is now a passive exposed pad.
+All external pin locations remain unchanged.

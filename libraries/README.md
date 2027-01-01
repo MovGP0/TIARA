@@ -3776,3 +3776,11 @@ Select **Alternate** for the DIN EN 60617 drawing. TIARA assigns KE to new IEC p
 - The [4094](https://www.ti.com/lit/ds/symlink/cd74hc4094.pdf#page=10) strobe opens a transparent latch. QS1 changes on the rising edge and QS2 on the following falling edge. Only the eight parallel outputs have a high-impedance state.
 - On the [74LVC594](https://assets.nexperia.com/documents/data-sheet/74LVC594A.pdf), pin 13 clears the output register. On the [74LVC595](https://assets.nexperia.com/documents/data-sheet/74LVC595A.pdf) it enables the parallel outputs. Check the package instructions for exposed pads. Pad 17 on 74595_a and SN74LV165ARGY is a separate passive contact.
 - On the [TPIC6595](https://www.ti.com/lit/ds/symlink/tpic6595.pdf), wire **all four** PGND pins. TIARA records the internal connection between 1, 10, 11 and 20. LGND on pin 19 stays separate. With outputs enabled, a stored one makes the corresponding drain sink current.
+
+## CERN parallel registers and latches
+
+The Standard Logic entries below offer a DIN EN 60617 drawing under **Alternate**. TIARA assigns CF on new IEC placements and IC on Standard.
+
+- On 74174, 74175 and 74273, pin 1 clears all stages immediately when low. The clock captures each D input on the rising edge. Each [74175](https://www.ti.com/lit/ds/symlink/sn74hc175.pdf) stage has both a true and an inverted output.
+- On 74373, 74374, 74573 and their variants, low pin 1 enables the bus outputs. The [373 and 374](https://www.ti.com/lit/ds/symlink/sn74ls373.pdf) share a pinout. Pin 11 opens the 373 latch while high and clocks the 374 on a rising edge. The 573 also uses a transparent latch, with the data pins grouped on one side of the package.
+- On 74573_b the [RKS thermal pad](https://www.ti.com/lit/ds/symlink/sn74ac573-q1.pdf#page=3) is a separate passive contact. Pin 10 is ground. Pad 21 may connect to ground or float. Keep it off other nets.

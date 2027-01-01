@@ -103,6 +103,7 @@ mod cern_synchronous;
 mod cern_test_sockets;
 mod cern_timing;
 mod cern_transformer_layouts;
+mod cern_translators;
 mod cern_trenz;
 mod cern_triad;
 mod cern_windings;

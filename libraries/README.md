@@ -3839,3 +3839,11 @@ IEC placements use KFC for the line drivers and TFC for the two voltage translat
 - [742245A and 742245ABQ](https://assets.nexperia.com/documents/data-sheet/74LVC2245A.pdf) have Schmitt inputs and 30 ohm series termination. BQ pad 21 can float or connect to ground. On the [74245_c RGY package](https://www.ti.com/lit/an/scba017d/scba017d.pdf#page=12), solder the exposed pad to a thermal land. The exposed pad does not replace pin 10.
 - Pad 23 is NC on [743245](https://www.ti.com/lit/ds/symlink/sn74lvcc3245a.pdf#page=3) and VCCB on [744245](https://www.ti.com/lit/ds/symlink/sn74lvc4245a.pdf#page=3). Check both port voltages. The controls reference VCCA on each device.
 - The 25 ohm rating of 7425245 describes the transmission line it can drive. The [ABTH](https://www.ti.com/lit/ds/symlink/sn74abth25245.pdf) assignment includes bus hold. Check floating input behavior before substituting the [BCT](https://www.ti.com/lit/ds/symlink/sn74bct25245.pdf) version.
+
+## CERN dual-supply transceivers
+
+IEC placements use TFC. The X/Y marking indicates level translation. High DIR sends A to B. The bar over a direction index on the A side selects the reverse path. High OE disables both directions of the corresponding bank.
+
+- [742T45](https://www.ti.com/lit/ds/symlink/sn74avc2t45.pdf) has one direction control and no independent output disable. [742T245](https://www.ti.com/lit/ds/symlink/sn74avc2t245.pdf) has separate direction controls and a common enable. The two 744T245 layouts each control two pairs. The 16-bit and 20-bit devices control two banks of eight and ten respectively.
+- On [74AXC8T245](https://www.ti.com/lit/ds/symlink/sn74axc8t245-q1.pdf#page=22), DIR1 controls bits 1–4. A high DIR2 reverses bits 5–8 relative to DIR1. Pad 11 is DIR2 on this part and ground on 748T245. A low DIR2 selects the same direction for all eight bits.
+- Use 748T245_Schmitt for the [SN74LXCH8T245](https://www.ti.com/lit/ds/symlink/sn74lxch8t245.pdf#page=20). DIR and OE have Schmitt inputs with weak pull-downs. Data bus hold and power isolation differ between device families. Consult the specific order code before substituting a part.

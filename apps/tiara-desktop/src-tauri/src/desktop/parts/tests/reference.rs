@@ -311,11 +311,14 @@ fn iec_reference_uses_the_same_defaults_across_logic_libraries() -> Result<(), S
 }
 
 #[test]
-fn bpol_carrier_references_distinguish_iec_and_standard() -> Result<(), String> {
+fn cern_converter_carrier_references_distinguish_iec_and_standard() -> Result<(), String> {
     let items = super::cern::library("Connectors")?;
     for name in [
         "JAE_SM3ZS067U215AB",
         "JAE_SM3ZS067U215AB_bPOL48toXX_V2.0",
+        "SAMTEC_FTS-111-04-L-D_FEASTMP_CLP",
+        "SAMTEC_FTS-111-04-L-D_FEASTMP_CLP [alt]",
+        "SAMTEC_SFM-106-01-L-D-A_FEASTMP",
         "SAMTEC_FTSH-111-04-F-DV_bPOL12V_CPL",
         "SAMTEC_FTSH-111-04-F-DV_bPOL12V_CPL [alt]",
         "SAMTEC_SFM-106-01-L-D-A_bPOL12V_MP",
@@ -900,6 +903,9 @@ fn module_iec_references_distinguish_controllers_from_communication_modules() ->
     let items = super::cern::library("PCB Modules")?;
     for (name, prefix) in [
         ("PCBM_ADAFRUIT_ESP32-S2_FEATHER", "KEB"),
+        ("PCBM_CERN_FEASTMP_CLP_V1", "TAB"),
+        ("PCBM_CERN_FEASTMP_V3_KIT", "TAB"),
+        ("PCBM_CERN_FPix_DC-DC_2xftc_REV4", "TAB"),
         ("PCBM_CERN_bPOL12V_CPL", "TAB"),
         ("PCBM_CERN_bPOL12V_MP", "TAB"),
         ("PCBM_CERN_bPOL2V5", "TAB"),

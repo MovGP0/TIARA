@@ -76,7 +76,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
     for (table, codes) in [
         (
             include_str!("../iec-standard-logic.tsv"),
-            &["CF", "GFB", "KE"][..],
+            &["CF", "GFB", "KE", "KFA"][..],
         ),
         (
             include_str!("../iec-modules.tsv"),

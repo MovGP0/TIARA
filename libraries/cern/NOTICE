@@ -597,3 +597,9 @@ On 2027-01-01 TIARA added IEC alternatives to 4555, 4556, 74138,
 Standard Logic. TIARA clarified descriptions, marked active-low outputs
 on 74138ARSV and 74139_a and derived 74138_a_Schmitt from 74138_a.
 All variants preserve original pin numbers and external anchors.
+
+On 2027-01-01 TIARA added IEC alternatives to 744514, 744514_a,
+74151, 74153, 74157, 74157_a, 74158, 74251, 74253, 74257, 7411257
+and 743257 in Standard Logic. TIARA clarified descriptions, corrected
+eight reversed 74253 data inputs and marked three-state outputs on
+74251, 74253, 74257 and 7411257. Pad numbers and anchors are unchanged.

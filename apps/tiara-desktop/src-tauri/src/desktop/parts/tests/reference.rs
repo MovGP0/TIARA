@@ -967,6 +967,8 @@ const MODULE_REFERENCES: &[(&str, &str)] = &[
     ("PCBM_SPARKFUN_TEENSY 4.1 [alt]", "KE"),
     ("PCBM_OLIMEX_STM32-E407", "KE"),
     ("PCBM_OLIMEX_STM32-E407 [alt]", "KE"),
+    ("PCBM_TEXAS_LAUNCHXL-F28379D", "KE"),
+    ("PCBM_TEXAS_LAUNCHXL-F28379D [alt]", "KE"),
     ("PCBM_FLEX_BMR450", "TAB"),
     ("PCBM_GY-302", "BRA"),
     ("PCBM_HC-05", "KEC"),

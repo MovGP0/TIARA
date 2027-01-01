@@ -3664,3 +3664,10 @@ Both symbols retain one GND terminal, MEC1, shared by four plated mounting holes
 * The full guide follows [Olimex Rev F](https://github.com/OLIMEX/STM32F4/blob/47e87bc826042b833a0f38d230af9ac55e701d73/HARDWARE/STM32-E407/STM32-E407_Rev_F.pdf). Positions 19 and 20 of each expansion header are +5 V and GND. An asterisk marks a series resistor absent on the published schematic. Check R36 for PD pin 5 and R43–R46 for PG pins 13, 14, 16 and 17 before using those signals.
 * CON4 pin 7 is AGND, connected to GND through the normally closed AGND_E bridge. JTAG pin 15 is RST and pin 3 is TRST. The R-T bridge is normally open. The guide uses the schematic where it differs from the [2021 manual](https://www.olimex.com/Products/ARM/ST/STM32-E407/resources/STM32-E407.pdf#page=14).
 * CON1–CON4 each offer two alternative rows. The RJ45 guide uses cable-side numbering. TERM marks the termination network. Check the board revision and jumper settings before using the guide for another assembly.
+
+## TI LAUNCHXL-F28379D assembly guides
+
+Both symbols use the shared MEC1 ground terminal for the four plated carrier mounts. Place the mating headers separately to wire signals. Check the actual board and mounting hardware before using screws as a ground path.
+
+* The full drawing follows [TI SPRUI77C, tables 5–8](https://www.ti.com/lit/ug/sprui77c/sprui77c.pdf#page=8) for revision 2.0. The centre of each pair shows local positions 1–10. The outer numbers are BoosterPack positions 1–80. The square marks local pin 1, which is at the bottom on the right. Smaller labels show possible alternate functions.
+* The routing table distinguishes the six fitted BoosterPack links from the unpopulated J9 alternatives. GPIO32 connects directly to J1 pin 2 and J9 pin 59. Check [section 5.5](https://www.ti.com/lit/ug/sprui77c/sprui77c.pdf#page=7) for other revisions. DAC1 through DAC4 use filtered PWM. DACOUTA and DACOUTB identify different functions on the analog inputs.

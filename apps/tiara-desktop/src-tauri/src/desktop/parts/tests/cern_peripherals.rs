@@ -1127,3 +1127,189 @@ const OLIMEX_MICRO_SD: [&str; 8] = [
     "PC10/DAT2", "PC11/DAT3", "PD2/CMD", "VDD",
     "PC12/CLK", "VSS", "PC8/DAT0", "PC9/DAT1",
 ];
+
+// TI SPRUI77C Tables 5–8, ordered by global BoosterPack position 1–80.
+// Alternate mux functions are labels, never extra electrical terminals.
+#[rustfmt::skip]
+const LAUNCHPAD_SIGNALS: [(&str, &str); 80] = [
+    // J1
+    ("3.3V", ""),
+    ("GPIO32", ""),
+    ("GPIO19", "SCIRXDB"),
+    ("GPIO18", "SCITXDB"),
+    ("GPIO67", ""),
+    ("GPIO111", ""),
+    ("GPIO60", "SPICLKA"),
+    ("GPIO22", ""),
+    ("GPIO105", "SCLA"),
+    ("GPIO104", "SDAA"),
+    // J2
+    ("GPIO29", "OUTPUTXBAR6"),
+    ("GPIO125", "SD1_C2"),
+    ("GPIO124", "SD1_D2"),
+    ("GPIO59", "SPISOMIA"),
+    ("GPIO58", "SPISIMOA"),
+    ("RST", ""),
+    ("GPIO122", "SD1_D1"),
+    ("GPIO123", "SD1_C1"),
+    ("GPIO61", ""),
+    ("GND", ""),
+    // J3
+    ("5V", ""),
+    ("GND", ""),
+    ("ADCIN14", "CMPIN4P"),
+    ("ADCINC3", "CMPIN6N"),
+    ("ADCINB3", "CMPIN3N"),
+    ("ADCINA3", "CMPIN1N"),
+    ("ADCINC2", "CMPIN6P"),
+    ("ADCINB2", "CMPIN3P"),
+    ("ADCINA2", "CMPIN1P"),
+    ("ADCINA0", "DACOUTA"),
+    // J4
+    ("DAC2", ""),
+    ("DAC1", ""),
+    ("GPIO16", "OUTPUTXBAR7"),
+    ("GPIO24", "OUTPUTXBAR1"),
+    ("GPIO5", "EPWM3B"),
+    ("GPIO4", "EPWM3A"),
+    ("GPIO3", "EPWM2B"),
+    ("GPIO2", "EPWM2A"),
+    ("GPIO1", "EPWM1B"),
+    ("GPIO0", "EPWM1A"),
+    // J5
+    ("3.3V", ""),
+    ("GPIO95", ""),
+    ("GPIO139", "SCIRXDC"),
+    ("GPIO56", "SCITXDC"),
+    ("GPIO97", ""),
+    ("GPIO94", ""),
+    ("GPIO65", "SPICLKB"),
+    ("GPIO52", ""),
+    ("GPIO41", "SCLB"),
+    ("GPIO40", "SDAB"),
+    // J6
+    ("GPIO25", "OUTPUTXBAR2"),
+    ("GPIO27", "SD2_C2"),
+    ("GPIO26", "SD2_D2"),
+    ("GPIO64", "SPISOMIB"),
+    ("GPIO63", "SPISIMOB"),
+    ("RST", ""),
+    ("GPIO130", "SD2_D1"),
+    ("GPIO131", "SD2_C1"),
+    ("GPIO66", ""),
+    ("GND", ""),
+    // J7
+    ("5V", ""),
+    ("GND", ""),
+    ("ADCIN15", "CMPIN4N"),
+    ("ADCINC5", "CMPIN5N"),
+    ("ADCINB5", ""),
+    ("ADCINA5", "CMPIN2N"),
+    ("ADCINC4", "CMPIN5P"),
+    ("ADCINB4", ""),
+    ("ADCINA4", "CMPIN2P"),
+    ("ADCINA1", "DACOUTB"),
+    // J8
+    ("DAC4", ""),
+    ("DAC3", ""),
+    ("GPIO15", "OUTPUTXBAR4"),
+    ("GPIO14", "OUTPUTXBAR3"),
+    ("GPIO11", "EPWM6B"),
+    ("GPIO10", "EPWM6A"),
+    ("GPIO9", "EPWM5B"),
+    ("GPIO8", "EPWM5A"),
+    ("GPIO7", "EPWM4B"),
+    ("GPIO6", "EPWM4A"),
+];
+
+#[test]
+fn launchpad_rev_2_keeps_header_and_bank_numbers_distinct() -> Result<(), String> {
+    let items = library("PCB Modules")?;
+    for body in drawings(find(&items, "PCBM_TEXAS_LAUNCHXL-F28379D")?)? {
+        assert_eq!(labels(&body).len(), 309);
+        assert_legend(&body, 23_000, -3000, "Mini USB-B");
+        assert_legend(&body, 103_000, -3000, "Rev 2.0");
+        // Figure 7 pairs J1/J3 and J5/J7 top-down. Right-side strips run bottom-up.
+        for (index, (signal, alias)) in (0_i32..).zip(LAUNCHPAD_SIGNALS) {
+            let header = index / 10 + 1;
+            let local = index % 10 + 1;
+            let right = header % 2 == 0;
+            let center = if right { 90_000 } else { 30_000 };
+            let side = if matches!(header, 1 | 4 | 5 | 8) {
+                -1
+            } else {
+                1
+            };
+            let title = if header <= 4 { -8650 } else { -62_650 };
+            let row = if right { 10 - local } else { local - 1 };
+            let y = title - 4900 - row * 4560;
+            let x = center + side * 19_000;
+            assert_legend(&body, center + side * 18_000, title, &format!("J{header}"));
+            assert_legend(&body, center, y, &local.to_string());
+            assert_legend(&body, center + side * 8150, y, &(index + 1).to_string());
+            if alias.is_empty() {
+                assert_legend(&body, x, y, signal);
+            } else {
+                assert_legend(&body, x, y + 870, signal);
+                assert_legend(&body, x, y - 1000, alias);
+            }
+            if local == 1 {
+                let u = (center + side * 3350) * 1000;
+                let v = y * 1000;
+                assert!(
+                    body.artwork.graphics.iter().any(|g| matches!(
+                        &g.geometry, Geometry::Rectangle{start,end}
+                        if *start==[u-540_000,v+540_000] && *end==[u+540_000,v-540_000]
+                    )),
+                    "J{header} pin one"
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn launchpad_routing_and_mounts_match_the_assembly() -> Result<(), String> {
+    let items = library("PCB Modules")?;
+    for (name, y) in [
+        ("PCBM_TEXAS_LAUNCHXL-F28379D", -152_400_000),
+        ("PCBM_TEXAS_LAUNCHXL-F28379D [alt]", -7_620_000),
+    ] {
+        for body in drawings(find(&items, name)?)? {
+            assert_eq!(body.pins.len(), 1);
+            check(&body, "MEC1", "GND", "power_in")?;
+            assert_eq!(
+                body.terminal("MEC1").ok_or("MEC1")?.position_nm,
+                [-5_080_000, y]
+            );
+            if name.ends_with("[alt]") {
+                assert_legend(&body, 18_500, -7620, "Mounts");
+                continue;
+            }
+            assert_legend(&body, 17_000, -117_500, "JP4    J5 3.3 V");
+            assert_legend(&body, 49_000, -117_500, "JP5    J7 5 V");
+            assert_legend(&body, 92_000, -117_500, "DAC1-4    Filtered PWM");
+            assert_legend(&body, 60_000, -124_250, "Fitted");
+            assert_legend(&body, 107_000, -124_250, "Not fitted");
+            // Table 4 and Figure 10. GPIO32 has no selector resistor.
+            for (row, columns) in (0_i32..).zip([
+                ["GPIO29", "11", "R75", "58", "R76"],
+                ["GPIO40", "50", "R67", "6", "R68"],
+                ["GPIO41", "49", "R69", "7", "R70"],
+                ["GPIO52", "48", "R77", "20", "R78"],
+                ["GPIO104", "10", "R71", "55", "R72"],
+                ["GPIO105", "9", "R73", "54", "R74"],
+            ]) {
+                for (x, value) in [12_000, 37_000, 60_000, 83_000, 107_000]
+                    .into_iter()
+                    .zip(columns)
+                {
+                    assert_legend(&body, x, -129_300 - row * 3240, value);
+                }
+            }
+            assert_legend(&body, 73_000, -152_400, "GPIO32    J1 pin 2 and J9 pin 59");
+        }
+    }
+    Ok(())
+}

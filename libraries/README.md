@@ -3830,3 +3830,12 @@ New IEC placements use KFA for the switched paths, KFC for line drivers and TFC 
 - Select 74126_Schmitt for the [74LVC126A](https://assets.nexperia.com/documents/data-sheet/74LVC126A.pdf) and [74HCS126](https://www.ti.com/lit/ds/symlink/sn74hcs126.pdf). The split 74126_a keeps hidden VCC and GND pins in unit A. Use the single-body view with explicit supplies on multi-rail designs.
 - On the [74VHC9125](https://toshiba.semicon-storage.com/info/74VHC9125FT_datasheet_en_20201229.pdf?did=15468&prodName=74VHC9125FT), low CONT inverts channels 1 through 4 and high G disables them. Channel 5 always drives the inverse of A5.
 - Both enables must be low on the 827, 828 and [ACT8541](https://www.ti.com/lit/ds/symlink/sn74act8541.pdf). The 828 inverts all ten channels. The ACT8541 has eight channels. Its RKS thermal pad can be grounded or left open.
+
+## CERN octal transceivers
+
+IEC placements use KFC for the line drivers and TFC for the two voltage translators. The standard view retains IC. Low OE or G asserts EN1. DIR drives EN2. The A port carries the complemented 2 in its dependency label, so it drives when DIR is low. B drives when DIR is high. A high OE or G disables both drivers.
+
+- Each path on [74640 and 74642](https://www.ti.com/lit/ds/symlink/sn74ls640.pdf) crosses exactly one inversion bubble, on the shared B pin. The 640 has three-state outputs. The 642 has open-collector outputs that need pull-ups.
+- [742245A and 742245ABQ](https://assets.nexperia.com/documents/data-sheet/74LVC2245A.pdf) have Schmitt inputs and 30 ohm series termination. BQ pad 21 can float or connect to ground. On the [74245_c RGY package](https://www.ti.com/lit/an/scba017d/scba017d.pdf#page=12), solder the exposed pad to a thermal land. The exposed pad does not replace pin 10.
+- Pad 23 is NC on [743245](https://www.ti.com/lit/ds/symlink/sn74lvcc3245a.pdf#page=3) and VCCB on [744245](https://www.ti.com/lit/ds/symlink/sn74lvc4245a.pdf#page=3). Check both port voltages. The controls reference VCCA on each device.
+- The 25 ohm rating of 7425245 describes the transmission line it can drive. The [ABTH](https://www.ti.com/lit/ds/symlink/sn74abth25245.pdf) assignment includes bus hold. Check floating input behavior before substituting the [BCT](https://www.ti.com/lit/ds/symlink/sn74bct25245.pdf) version.

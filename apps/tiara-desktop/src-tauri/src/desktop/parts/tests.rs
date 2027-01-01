@@ -69,6 +69,7 @@ mod cern_monostables;
 mod cern_multiplexers;
 mod cern_myrra_talema;
 mod cern_network_magnetics;
+mod cern_octal_transceivers;
 mod cern_omron;
 mod cern_optical;
 mod cern_oscillators;

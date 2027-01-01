@@ -615,3 +615,9 @@ On 2027-01-02 TIARA added IEC alternatives to Standard Logic 7416210,
 74828, 74828_a, 74854 and 74854_a, and derived 74126_Schmitt from
 74126. TIARA revised descriptions, pin names, polarity and electrical
 types while retaining pad numbers and connection points.
+
+On 2027-01-02 TIARA added IEC alternatives to Standard Logic 74245,
+74245_a, 74245_b, 74245_c, 74640, 74642, 742245A, 742245ABQ, 743245,
+744245 and 7425245. TIARA clarified descriptions, marked both exposed
+pads passive and designated 743245 pad 23 as NC. Original terminal
+numbers, names and locations are retained.

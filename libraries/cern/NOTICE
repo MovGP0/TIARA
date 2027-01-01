@@ -603,3 +603,9 @@ On 2027-01-01 TIARA added IEC alternatives to 744514, 744514_a,
 and 743257 in Standard Logic. TIARA clarified descriptions, corrected
 eight reversed 74253 data inputs and marked three-state outputs on
 74251, 74253, 74257 and 7411257. Pad numbers and anchors are unchanged.
+
+On 2027-01-01 TIARA added IEC alternatives to 4051, 4051_a, 4051_b,
+4067, 4067_a, 4067_b, MC14052B, 744052, 744053, 744053_a, 2G3157,
+2G66 and 743384 in Standard Logic, including all four existing [alt]
+layouts. TIARA clarified descriptions and retained pad names, terminal
+types, shared supplies and external connection points.

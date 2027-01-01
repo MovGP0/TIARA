@@ -907,6 +907,11 @@ fn module_iec_references_distinguish_controllers_from_communication_modules() ->
     let items = super::cern::library("PCB Modules")?;
     for (name, prefix) in [
         ("PCBM_ADAFRUIT_ESP32-S2_FEATHER", "KEB"),
+        ("PCBM_CERN_CIBIR 1V2", "KEC"),
+        ("PCBM_CERN_CIBOB 0V3", "TFD"),
+        ("PCBM_EDA-03463-V2-0", "KEC"),
+        ("PCBM_EDA-03758-V1-0", "TFD"),
+        ("PCBM_EDA-03759-V1-0", "KEC"),
         ("PCBM_CERN_FEASTMP_CLP_V1", "TAB"),
         ("PCBM_CERN_FEASTMP_V3_KIT", "TAB"),
         ("PCBM_CERN_FPix_DC-DC_2xftc_REV4", "TAB"),

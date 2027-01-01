@@ -1313,3 +1313,116 @@ fn launchpad_routing_and_mounts_match_the_assembly() -> Result<(), String> {
     }
     Ok(())
 }
+
+fn check_st_footer(body: &Drawing, last_row: i32) {
+    // The full-width divider must clear the last pair of contacts.
+    let divider = (last_row - 2000) * 1000;
+    assert!(body.artwork.graphics.iter().any(|g| matches!(
+        &g.geometry, Geometry::Polyline { points }
+        if points.as_slice() == [[0, divider], [92_000_000, divider]]
+    )));
+    assert_legend(body, 14_000, last_row - 5500, "Top view");
+    assert_legend(body, 58_000, last_row - 5500, "Separate mating headers");
+}
+
+// ST UM1974 Table 21, UM2407 Table 22 and MB997 schematic sheet TOP.
+// Each column lists contacts in numerical order, including unassigned positions.
+#[test]
+fn st_board_header_legends_match_the_vendor_pinouts() -> Result<(), String> {
+    let items = library("PCB Modules")?;
+    for (name, board, probe, headers, columns) in [
+        (
+            "PCBM_ST_NUCLEO-F207ZG",
+            "MB1137",
+            "ST-LINK/V2-1",
+            ["CN11", "CN12"],
+            [
+                "PC10 PC11 PC12 PD2 VDD E5V BOOT0 GND PF6 - \
+             PF7 IOREF PA13 RESET PA14 +3.3V PA15 +5V GND GND \
+             PB7 GND PC13 VIN PC14 - PC15 PA0 PH0 PA1 \
+             PH1 PA4 VBAT PB0 PC2 PC1 PC3 PC0 PD4 PD3 \
+             PD5 PG2 PD6 PG3 PD7 PE2 PE3 PE4 GND PE5 \
+             PF1 PF2 PF0 PF8 PD1 PF9 PD0 PG1 PG0 GND \
+             PE1 PE6 PG9 PG15 PG12 PG10 - PG13 PD9 PG11",
+                "PC9 PC8 PB8 PC6 PB9 PC5 AVDD U5V GND PD8 \
+             PA5 PA12 PA6 PA11 PA7 PB12 PB6 PB11 PC7 GND \
+             PA9 PB2 PA8 PB1 PB10 PB15 PB4 PB14 PB5 PB13 \
+             PB3 AGND PA10 PC4 PA2 PF5 PA3 PF4 GND PE8 \
+             PD13 PF10 PD12 PE7 PD11 PD14 PE10 PD15 PE12 PF14 \
+             PE14 PE9 PE15 GND PE13 PE11 PF13 PF3 PF12 PF15 \
+             PG14 PF11 GND PE0 PD10 PG8 PG7 PG5 PG4 PG6",
+            ],
+        ),
+        (
+            "PCBM_ST_NUCLEO-H723ZG",
+            "MB1364",
+            "STLINK-V3E",
+            ["CN11", "CN12"],
+            [
+                "PC10 PC11 PC12 PD2 3V3_VDD 5V_EXT BOOT0 GND PF6 NC \
+             PF7 IOREF PA13 NRST PA14 3V3 PA15 5V GND GND \
+             PB7 GND PC13 VIN PC14 NC PC15 PA0 PH0 PA1 \
+             PH1 PA4 VBAT PB0 PC2 PC1 PC3 PC0 PD4 PD3 \
+             PD5 PG2 PD6 PG3 PD7 PE2 PE3 PE4 GND PE5 \
+             PF1 PF2 PF0 PF8 PD1 PF9 PD0 PG1 PG0 GND \
+             PE1 PE6 PG9 PG15 PG12 PG10 NC PG13 PD9 PG11",
+                "PC9 PC8 PB8 PC6 PB9 PC5 VREFP 5V_USB_STLK GND PD8 \
+             PA5 PA12 PA6 PA11 PA7 PB12 PB6 PB11 PC7 GND \
+             PA9 PB2 PA8 PB1 PB10 PB15 PB4 PB14 PB5 PB13 \
+             PB3 AGND PA10 PC4 PA2 PF5 PA3 PF4 GND PE8 \
+             PD13 PF10 PD12 PE7 PD11 PD14 PE10 PD15 PE12 PF14 \
+             PE14 PE9 PE15 GND PE13 PE11 PF13 PF3 PF12 PF15 \
+             PG14 PF11 GND PE0 PD10 PG8 PG7 PG5 PG4 PG6",
+            ],
+        ),
+        (
+            "PCBM_ST_STM32F407-DISC1",
+            "MB997",
+            "ST-LINK",
+            ["P1", "P2"],
+            [
+                "GND GND VDD VDD GND NRST PC1 PC0 PC3 PC2 \
+             PA1 PA0 PA3 PA2 PA5 PA4 PA7 PA6 PC5 PC4 \
+             PB1 PB0 GND PB2 PE7 PE8 PE9 PE10 PE11 PE12 \
+             PE13 PE14 PE15 PB10 PB11 PB12 PB13 PB14 PB15 PD8 \
+             PD9 PD10 PD11 PD12 PD13 PD14 PD15 NC GND GND",
+                "GND GND 5V 5V 3V 3V PH0 PH1 PC14 PC15 \
+             PE6 PC13 PE4 PE5 PE2 PE3 PE0 PE1 PB8 PB9 \
+             BOOT0 VDD PB6 PB7 PB4 PB5 PD7 PB3 PD5 PD6 \
+             PD3 PD4 PD1 PD2 PC12 PD0 PC10 PC11 PA14 PA15 \
+             PA10 PA13 PA8 PA9 PC8 PC9 PC6 PC7 GND GND",
+            ],
+        ),
+    ] {
+        for body in drawings(find(&items, name)?)? {
+            assert!(body.pins.is_empty(), "{name}");
+            let rows = if board == "MB997" { 25 } else { 35 };
+            assert_eq!(labels(&body).len(), 8 * rows + 7);
+            assert_legend(&body, 12_000, -3300, board);
+            assert_legend(
+                &body,
+                46_000,
+                -3300,
+                if rows == 25 { "Discovery" } else { "Morpho" },
+            );
+            assert_legend(&body, 78_000, -3300, probe);
+            check_st_footer(&body, if rows == 25 { -100_000 } else { -136_000 });
+            for ((x, header), column) in [23_000, 69_000].into_iter().zip(headers).zip(columns) {
+                assert_legend(&body, x, -9600, header);
+                assert_eq!(column.split_ascii_whitespace().count(), 2 * rows);
+                for (idx, signal) in (0_i32..).zip(column.split_ascii_whitespace()) {
+                    let sign = if idx % 2 == 0 { -1 } else { 1 };
+                    let y = -13_600 - 3600 * (idx / 2);
+                    assert_legend(&body, x + 5000 * sign, y, &(idx + 1).to_string());
+                    assert_legend(&body, x + 14_500 * sign, y, signal);
+                }
+                let center = (x - 1650) * 1000;
+                assert!(body.artwork.graphics.iter().any(|g| matches!(
+                    &g.geometry, Geometry::Rectangle{start,end}
+                    if *start==[center-580_000,-13_020_000] && *end==[center+580_000,-14_180_000]
+                )), "{name} {header} pin one");
+            }
+        }
+    }
+    Ok(())
+}

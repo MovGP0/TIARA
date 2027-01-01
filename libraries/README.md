@@ -3671,3 +3671,11 @@ Both symbols use the shared MEC1 ground terminal for the four plated carrier mou
 
 * The full drawing follows [TI SPRUI77C, tables 5–8](https://www.ti.com/lit/ug/sprui77c/sprui77c.pdf#page=8) for revision 2.0. The centre of each pair shows local positions 1–10. The outer numbers are BoosterPack positions 1–80. The square marks local pin 1, which is at the bottom on the right. Smaller labels show possible alternate functions.
 * The routing table distinguishes the six fitted BoosterPack links from the unpopulated J9 alternatives. GPIO32 connects directly to J1 pin 2 and J9 pin 59. Check [section 5.5](https://www.ti.com/lit/ug/sprui77c/sprui77c.pdf#page=7) for other revisions. DAC1 through DAC4 use filtered PWM. DACOUTA and DACOUTB identify different functions on the analog inputs.
+
+## ST Nucleo and Discovery assembly guides
+
+Read these pin maps from the top of the board with the debug USB connector at the top. Each square marks pin 1. Odd and even numbers occupy adjacent columns. Place separate mating headers to connect signals. The carrier footprints have no electrical pads. Check which headers are fitted on the actual board.
+
+* [NUCLEO-F207ZG, UM1974 Table 21](https://www.st.com/resource/en/user_manual/dm00244518-stm32-nucleo144-boards-mb1137-stmicroelectronics.pdf#page=70) uses a dash for unassigned Morpho positions. Both CN11 and CN12 end at 70.
+* [NUCLEO-H723ZG, UM2407 Table 22](https://www.st.com/resource/en/user_manual/dm00499160-stm32h7-nucleo-144-boards-mb1364-stmicroelectronics.pdf#page=43) identifies the MB1364 connections. CN12 pin 55 is PE13 and pin 57 is PF13 on both Nucleo boards. Check the power names before swapping boards.
+* [STM32F407G-DISC1, UM1472 Figure 3](https://www.st.com/resource/en/user_manual/um1472-discovery-kit-for-stm32f407-mcus-stmicroelectronics.pdf#page=13) shows the two 50-position headers. The library key retains CERN's STM32F407-DISC1 spelling for compatibility.

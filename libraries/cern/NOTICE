@@ -522,4 +522,7 @@ Both assembly guides retain MEC1 as their sole terminal.
 On 2027-01-01 TIARA added two views for both TI LAUNCHXL-F28379D
 assembly guides, corrected the duplicated J6 and J8 legends and
 distinguished header-local numbers from BoosterPack positions.
+On 2027-01-01 TIARA added Standard and IEC assembly guides for
+NUCLEO-F207ZG, NUCLEO-H723ZG and STM32F407G-DISC1, correcting
+Morpho pin assignments and the displayed board identifiers.
 See ../README.md for the source revision and attribution.

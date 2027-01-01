@@ -551,3 +551,9 @@ On 2027-01-01 TIARA added IEC alternatives to 74121, 74123, 74123_a,
 74221, 74221_a and 74423. The revisions distinguish retriggering and
 clear-release paths and record the four unused 74121 leads. Signal
 anchors, timing connections and supply visibility remain unchanged.
+
+On 2027-01-01 TIARA added IEC alternatives to 4047, 4098, 4528, 4538,
+4538_a, 4538_b, 744538 and 744538_a in Standard Logic. The revisions
+clarify trigger gating, shared supply legends and analog timing pins.
+TIARA also models the CD4098B internal VSS connection to pins 1 and 15.
+All original signal and supply positions are retained.

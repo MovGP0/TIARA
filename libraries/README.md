@@ -3732,3 +3732,13 @@ Choose **Alternate** for the DIN EN 60617 diagram. TIARA assigns GFB to new IEC 
 | [74423](https://www.ti.com/lit/ds/symlink/sn74ls423.pdf) | Yes | A falling with B high or B rising with A low. Releasing clear alone cannot start a pulse. |
 
 On the dual parts, clear low overrides the triggers and terminates the pulse. The Schmitt markings show the input characteristics common to the assigned parts. Check the exact manufacturer part for additional hysteresis. The 74121 has explicit supply pins and four unused leads. The dual parts retain shared, implicit VCC and GND.
+
+## CERN CMOS timing devices
+
+Choose **Alternate** for the DIN EN 60617 drawing. TIARA assigns GFB to new IEC placements. Standard keeps IC.
+
+On the [HEF4047B](https://assets.nexperia.com/documents/data-sheet/HEF4047B.pdf#page=4), pin 5 high or pin 4 low enables astable operation. Pin 13 runs at twice the frequency of pins 10 and 11 in that mode. In one-shot mode, a rising edge on 8 with 6 low or a falling edge on 6 with 8 high can trigger the pulse. For retriggering, drive 12 and 8 together with the same positive pulse. Master reset 9 is active high. The resistor goes between 2 and 3, the capacitor between 1 and 3.
+
+The dual CMOS timers have the opposite trigger gating to the 74LS123. On the [HEF4528B](https://assets.nexperia.com/documents/data-sheet/HEF4528B.pdf#page=3) and [HEF4538B](https://assets.nexperia.com/documents/data-sheet/HEF4538B.pdf#page=3), pin 4 rising requires 5 high, and pin 5 falling requires 4 low. The corresponding pins on the second half are 12 and 11. Reset 3 or 13 is active low. Connect capacitor returns 1 and 15 to ground as specified. On 4528 the timing pins are passive and VDD/VSS stay implicit.
+
+[CD4098B Figure 4](https://www.ti.com/lit/ds/symlink/cd4098b.pdf#page=2) identifies an internal connection among 1, 8 and 15. TIARA joins the selected half's return to VSS using `TIARA_Bonds`. The timing node on 2 or 14 stays independent. The unassigned 744538 is a generic symbol. Check the stock record when choosing among the five 4538 drawings.

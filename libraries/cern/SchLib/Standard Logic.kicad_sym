@@ -36573,12 +36573,13 @@
 	(symbol "4047"
 		(pin_names
 			(offset 1.27)
+			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 8.89 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -36586,7 +36587,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -41.91 0)
+			(at 8.89 -42.99 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -36611,7 +36612,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Monostable/Astable Multivibrator"
+		(property "Description" "Gated astable or monostable multivibrator with retrigger input and active-high master reset"
 			(at 0 0 0)
 			(effects
 				(font
@@ -36620,17 +36621,14 @@
 				(hide yes)
 			)
 		)
-		(symbol "4047_1_0"
-			(rectangle
-				(start 17.78 0)
-				(end 0 -40.64)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
+		(symbol "4047_1_1"
+			(rectangle (start 0 0) (end 17.78 -40.64) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "ASTBL"
+				(at 4.25 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
 				)
 			)
 			(pin input line
@@ -36648,6 +36646,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{ASTBL}"
+				(at 4.25 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -36669,6 +36675,14 @@
 					)
 				)
 			)
+			(text "+TRIG"
+				(at 4.25 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
@@ -36684,6 +36698,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "-TRIG"
+				(at 4.25 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -36705,6 +36727,14 @@
 					)
 				)
 			)
+			(text "RTC"
+				(at 4.25 -17.78 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin passive line
 				(at -5.08 -17.78 0)
 				(length 5.08)
@@ -36720,6 +36750,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "RCTC"
+				(at 4.25 -25.4 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -36741,6 +36779,14 @@
 					)
 				)
 			)
+			(text "CTC"
+				(at 4.25 -33.02 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin passive line
 				(at -5.08 -33.02 0)
 				(length 5.08)
@@ -36756,6 +36802,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "VDD"
+				(at 4.25 -38.1 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -36777,6 +36831,14 @@
 					)
 				)
 			)
+			(text "O"
+				(at 13.1 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
 			(pin output line
 				(at 22.86 -2.54 180)
 				(length 5.08)
@@ -36792,6 +36854,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{O}"
+				(at 13.1 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -36813,6 +36883,14 @@
 					)
 				)
 			)
+			(text "OSC_OUT"
+				(at 13.1 -20.32 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin output line
 				(at 22.86 -20.32 180)
 				(length 5.08)
@@ -36828,6 +36906,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "RETRIG"
+				(at 13.1 -30.48 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -36849,6 +36935,14 @@
 					)
 				)
 			)
+			(text "MR"
+				(at 13.1 -33.02 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin input line
 				(at 22.86 -33.02 180)
 				(length 5.08)
@@ -36864,6 +36958,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "VSS"
+				(at 13.1 -38.1 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -36886,7 +36988,433 @@
 				)
 			)
 		)
-		(embedded_fonts no)
+		(symbol "4047_1_2"
+			(rectangle (start 0 0) (end 17.78 -40.64) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "&"
+				(at 6.42 -11.43 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(polyline (pts (xy 8.24 -10.71) (xy 9.62 -11.43) (xy 8.24 -12.15)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -15.24) (xy 8.24 -15.24) (xy 8.24 -7.62)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 8.24 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "≥1"
+				(at 6.42 -3.81 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.24 0) (xy 8.24 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "G"
+				(at 11.92 -2.62 0)
+				(effects
+					(font
+						(size 1.35 1.35)
+					)
+				)
+			)
+			(polyline (pts (xy 9.34 -5.54) (xy 10.16 -5.54) (xy 10.16 -4.18) (xy 11.54 -4.18) (xy 11.54 -5.54) (xy 12.92 -5.54) (xy 12.92 -4.18) (xy 14.3 -4.18) (xy 14.3 -5.54) (xy 15.12 -5.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "1"
+				(at 10.35 -12.7 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(polyline (pts (xy 11.45 -13.38) (xy 12.27 -13.38) (xy 12.27 -12.02) (xy 13.87 -12.02) (xy 13.87 -13.38) (xy 14.69 -13.38)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "AST"
+				(at 2.15 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "ASTBL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "AST"
+				(at 2.15 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "~{ASTBL}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "TR"
+				(at 2.15 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "+TRIG"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "TR"
+				(at 2.15 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "-TRIG"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "RTC"
+				(at 4.25 -17.78 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "RTC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "RCTC"
+				(at 4.25 -25.4 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "RCTC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "CTC"
+				(at 4.25 -33.02 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "CTC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "VDD"
+				(at 4.25 -38.1 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "O"
+				(at 15.96 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "O"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "O"
+				(at 15.96 -10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output inverted
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "~{O}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "OSC"
+				(at 13.1 -20.32 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin output line
+				(at 22.86 -20.32 180)
+				(length 5.08)
+				(name "OSC_OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "RETRIG"
+				(at 13.1 -30.48 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input line
+				(at 22.86 -30.48 180)
+				(length 5.08)
+				(name "RETRIG"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "MR"
+				(at 13.1 -33.02 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input line
+				(at 22.86 -33.02 180)
+				(length 5.08)
+				(name "MR"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "VSS"
+				(at 13.1 -38.1 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -38.1 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 	)
 	(symbol "4048"
 		(pin_names
@@ -52983,12 +53511,13 @@
 	(symbol "4098"
 		(pin_names
 			(offset 1.27)
+			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -52996,7 +53525,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+			(at 7.62 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -53021,7 +53550,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "CMOS Dual Monostable Multivibrator"
+		(property "Description" "Dual retriggerable monostable with active-low reset and external RC timing"
 			(at 0 0 0)
 			(effects
 				(font
@@ -53029,6 +53558,10 @@
 				)
 				(hide yes)
 			)
+		)
+		(property "TIARA_Bonds" "8,1,15"
+			(at 0 0 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(symbol "4098_0_0"
 			(pin power_in line
@@ -53069,16 +53602,49 @@
 			)
 		)
 		(symbol "4098_1_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+			(pin passive non_logic
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "Cx"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
-				(fill
-					(type background)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4098_1_1"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VDD"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "VSS"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "-TR"
+				(at 3.84 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
 				)
 			)
 			(pin input line
@@ -53096,6 +53662,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "+TR"
+				(at 3.84 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -53117,6 +53691,14 @@
 					)
 				)
 			)
+			(text "~{RESET}"
+				(at 3.84 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
@@ -53135,21 +53717,19 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -12.7 0)
-				(length 5.08)
-				(name "Cx"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "Cx"
+				(at 3.84 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			)
+			(text "RxCx"
+				(at 3.84 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -53171,6 +53751,14 @@
 					)
 				)
 			)
+			(text "Q"
+				(at 12.68 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
 			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
@@ -53186,6 +53774,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{Q}"
+				(at 12.68 -7.62 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -53208,17 +53804,244 @@
 				)
 			)
 		)
-		(symbol "4098_2_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4098_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "≥1"
+				(at 6.42 -3.81 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(polyline (pts (xy 8.24 -3.09) (xy 9.62 -3.81) (xy 8.24 -4.53)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -7.62) (xy 8.24 -7.62) (xy 8.24 0)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 10.12 -5.76) (xy 10.94 -5.76) (xy 10.94 -4.4) (xy 12.54 -4.4) (xy 12.54 -5.76) (xy 13.36 -5.76)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VDD"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "VSS"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "TR"
+				(at 1.53 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "-TR"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "TR"
+				(at 1.53 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "+TR"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 1.48 -10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{RESET}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Cx"
+				(at 4.34 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(text "RxCx"
+				(at 4.34 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RxCx"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4098_2_0"
+			(pin passive non_logic
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "Cx"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4098_2_1"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VDD"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "VSS"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "-TR"
+				(at 3.84 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
 				)
 			)
 			(pin input line
@@ -53236,6 +54059,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "+TR"
+				(at 3.84 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -53257,6 +54088,14 @@
 					)
 				)
 			)
+			(text "~{RESET}"
+				(at 3.84 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
@@ -53275,21 +54114,19 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -12.7 0)
-				(length 5.08)
-				(name "Cx"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "Cx"
+				(at 3.84 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
-				(number "15"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			)
+			(text "RxCx"
+				(at 3.84 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -53311,6 +54148,14 @@
 					)
 				)
 			)
+			(text "Q"
+				(at 12.68 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
 			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
@@ -53326,6 +54171,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{Q}"
+				(at 12.68 -7.62 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -53348,7 +54201,200 @@
 				)
 			)
 		)
-		(embedded_fonts no)
+		(symbol "4098_2_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "≥1"
+				(at 6.42 -3.81 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(polyline (pts (xy 8.24 -3.09) (xy 9.62 -3.81) (xy 8.24 -4.53)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -7.62) (xy 8.24 -7.62) (xy 8.24 0)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 10.12 -5.76) (xy 10.94 -5.76) (xy 10.94 -4.4) (xy 12.54 -4.4) (xy 12.54 -5.76) (xy 13.36 -5.76)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VDD"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "VSS"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "TR"
+				(at 1.53 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "-TR"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "TR"
+				(at 1.53 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "+TR"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 1.48 -10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{RESET}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Cx"
+				(at 4.34 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(text "RxCx"
+				(at 4.34 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RxCx"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 	)
 	(symbol "4490"
 		(pin_names
@@ -55141,12 +56187,13 @@
 	(symbol "4528"
 		(pin_names
 			(offset 1.27)
+			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -55154,7 +56201,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -21.59 0)
+			(at 7.62 -22.67 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -55179,7 +56226,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual Monostable Multivibrator"
+		(property "Description" "Dual retriggerable monostable with active-low reset and external RC timing"
 			(at 0 0 0)
 			(effects
 				(font
@@ -55228,17 +56275,14 @@
 				)
 			)
 		)
-		(symbol "4528_1_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -20.32)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
+		(symbol "4528_1_1"
+			(rectangle (start 0 0) (end 15.24 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "~{CD}"
+				(at 3.84 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
 				)
 			)
 			(pin input line
@@ -55256,6 +56300,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "B"
+				(at 3.84 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
 					)
 				)
 			)
@@ -55277,6 +56329,14 @@
 					)
 				)
 			)
+			(text "~{A}"
+				(at 3.84 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
@@ -55295,7 +56355,15 @@
 					)
 				)
 			)
-			(pin input line
+			(text "Rx/Cx"
+				(at 3.84 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "Rx/Cx"
@@ -55313,7 +56381,15 @@
 					)
 				)
 			)
-			(pin input line
+			(text "Cx"
+				(at 3.84 -17.78 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "Cx"
@@ -55328,6 +56404,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "Q"
+				(at 12.68 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
 					)
 				)
 			)
@@ -55346,6 +56430,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{Q}"
+				(at 12.68 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -55368,17 +56460,222 @@
 				)
 			)
 		)
-		(symbol "4528_2_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -20.32)
+		(symbol "4528_1_2"
+			(rectangle (start 0 0) (end 15.24 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "≥1"
+				(at 6.42 -8.89 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(polyline (pts (xy 8.24 -8.17) (xy 9.62 -8.89) (xy 8.24 -9.61)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -12.7) (xy 8.24 -12.7) (xy 8.24 -5.08)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 8.24 -5.08)
+				)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
-					(color 128 0 0 1)
 				)
 				(fill
-					(type background)
+					(type none)
+				)
+			)
+			(polyline (pts (xy 10.12 -10.84) (xy 10.94 -10.84) (xy 10.94 -9.48) (xy 12.54 -9.48) (xy 12.54 -10.84) (xy 13.36 -10.84)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "R"
+				(at 1.48 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "~{CD}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "B"
+				(at 1.53 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "A"
+				(at 1.53 -10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{A}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Rx/Cx"
+				(at 4.34 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "Rx/Cx"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Cx"
+				(at 4.34 -17.78 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "Cx"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -12.7 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4528_2_1"
+			(rectangle (start 0 0) (end 15.24 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "~{CD}"
+				(at 3.84 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
 				)
 			)
 			(pin input line
@@ -55396,6 +56693,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "B"
+				(at 3.84 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
 					)
 				)
 			)
@@ -55417,6 +56722,14 @@
 					)
 				)
 			)
+			(text "~{A}"
+				(at 3.84 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
@@ -55435,7 +56748,15 @@
 					)
 				)
 			)
-			(pin input line
+			(text "Rx/Cx"
+				(at 3.84 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "Rx/Cx"
@@ -55453,7 +56774,15 @@
 					)
 				)
 			)
-			(pin input line
+			(text "Cx"
+				(at 3.84 -17.78 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "Cx"
@@ -55468,6 +56797,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "Q"
+				(at 12.68 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
 					)
 				)
 			)
@@ -55486,6 +56823,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{Q}"
+				(at 12.68 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -55508,7 +56853,214 @@
 				)
 			)
 		)
-		(embedded_fonts no)
+		(symbol "4528_2_2"
+			(rectangle (start 0 0) (end 15.24 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "≥1"
+				(at 6.42 -8.89 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(polyline (pts (xy 8.24 -8.17) (xy 9.62 -8.89) (xy 8.24 -9.61)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -12.7) (xy 8.24 -12.7) (xy 8.24 -5.08)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 8.24 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 10.12 -10.84) (xy 10.94 -10.84) (xy 10.94 -9.48) (xy 12.54 -9.48) (xy 12.54 -10.84) (xy 13.36 -10.84)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "R"
+				(at 1.48 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "~{CD}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "B"
+				(at 1.53 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "A"
+				(at 1.53 -10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{A}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Rx/Cx"
+				(at 4.34 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "Rx/Cx"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Cx"
+				(at 4.34 -17.78 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "Cx"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -12.7 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 	)
 	(symbol "4536"
 		(pin_names
@@ -55875,12 +57427,13 @@
 	(symbol "4538"
 		(pin_names
 			(offset 1.27)
+			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -55888,7 +57441,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+			(at 7.62 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -55913,7 +57466,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual Precision Retriggerable-Resettable Monostable"
+		(property "Description" "Dual precision retriggerable monostable with active-low reset and external RC timing"
 			(at 0 0 0)
 			(effects
 				(font
@@ -55960,17 +57513,30 @@
 				)
 			)
 		)
-		(symbol "4538_1_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4538_1_1"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VDD"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(text "GND"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "~{I}0"
+				(at 3.84 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
 				)
 			)
 			(pin input line
@@ -55988,6 +57554,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "I1"
+				(at 3.84 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56009,6 +57583,14 @@
 					)
 				)
 			)
+			(text "~{C}D"
+				(at 3.84 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
@@ -56024,6 +57606,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "CTC"
+				(at 3.84 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56045,6 +57635,14 @@
 					)
 				)
 			)
+			(text "RCTC"
+				(at 3.84 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
@@ -56063,6 +57661,14 @@
 					)
 				)
 			)
+			(text "O"
+				(at 12.68 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
 			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
@@ -56078,6 +57684,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{O}"
+				(at 12.68 -7.62 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56100,17 +57714,246 @@
 				)
 			)
 		)
-		(symbol "4538_2_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4538_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "≥1"
+				(at 6.42 -3.81 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(polyline (pts (xy 8.24 -3.09) (xy 9.62 -3.81) (xy 8.24 -4.53)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -7.62) (xy 8.24 -7.62) (xy 8.24 0)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -3.08) (xy 3.98 -3.08) (xy 3.98 -2) (xy 4.86 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -3.08) (xy 3.54 -2) (xy 3.98 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -5.62) (xy 3.98 -5.62) (xy 3.98 -4.54) (xy 4.86 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -5.62) (xy 3.54 -4.54) (xy 3.98 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 10.12 -5.76) (xy 10.94 -5.76) (xy 10.94 -4.4) (xy 12.54 -4.4) (xy 12.54 -5.76) (xy 13.36 -5.76)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VDD"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "GND"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "I0"
+				(at 1.53 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "~{I}0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "I1"
+				(at 1.53 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "I1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 1.48 -10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{C}D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "CTC"
+				(at 4.34 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "CTC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "RCTC"
+				(at 4.34 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RCTC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "O"
+				(at 13.28 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "O"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "O"
+				(at 13.28 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{O}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4538_2_1"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VDD"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "GND"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "~{I}0"
+				(at 3.84 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
 				)
 			)
 			(pin input line
@@ -56128,6 +57971,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "I1"
+				(at 3.84 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56149,6 +58000,14 @@
 					)
 				)
 			)
+			(text "~{C}D"
+				(at 3.84 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
@@ -56164,6 +58023,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "CTC"
+				(at 3.84 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56185,6 +58052,14 @@
 					)
 				)
 			)
+			(text "RCTC"
+				(at 3.84 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
@@ -56203,6 +58078,14 @@
 					)
 				)
 			)
+			(text "O"
+				(at 12.68 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
 			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
@@ -56218,6 +58101,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{O}"
+				(at 12.68 -7.62 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56240,17 +58131,233 @@
 				)
 			)
 		)
-		(embedded_fonts no)
+		(symbol "4538_2_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "≥1"
+				(at 6.42 -3.81 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(polyline (pts (xy 8.24 -3.09) (xy 9.62 -3.81) (xy 8.24 -4.53)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -7.62) (xy 8.24 -7.62) (xy 8.24 0)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -3.08) (xy 3.98 -3.08) (xy 3.98 -2) (xy 4.86 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -3.08) (xy 3.54 -2) (xy 3.98 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -5.62) (xy 3.98 -5.62) (xy 3.98 -4.54) (xy 4.86 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -5.62) (xy 3.54 -4.54) (xy 3.98 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 10.12 -5.76) (xy 10.94 -5.76) (xy 10.94 -4.4) (xy 12.54 -4.4) (xy 12.54 -5.76) (xy 13.36 -5.76)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VDD"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "GND"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "I0"
+				(at 1.53 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "~{I}0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "I1"
+				(at 1.53 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "I1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 1.48 -10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{C}D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "CTC"
+				(at 4.34 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "CTC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "RCTC"
+				(at 4.34 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RCTC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "O"
+				(at 13.28 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "O"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "O"
+				(at 13.28 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{O}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 	)
 	(symbol "4538_a"
 		(pin_names
 			(offset 1.27)
+			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -56258,7 +58365,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+			(at 7.62 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -56283,7 +58390,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual Precision Retriggerable-Resettable Monostable"
+		(property "Description" "Dual precision retriggerable monostable with active-low reset and external RC timing"
 			(at 0 0 0)
 			(effects
 				(font
@@ -56330,17 +58437,30 @@
 				)
 			)
 		)
-		(symbol "4538_a_1_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4538_a_1_1"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VCC"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(text "GND"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "~{B}"
+				(at 3.84 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
 				)
 			)
 			(pin input line
@@ -56358,6 +58478,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "A"
+				(at 3.84 -5.08 0)
+				(effects
+					(font
+						(size 1.16 1.16)
 					)
 				)
 			)
@@ -56379,6 +58507,14 @@
 					)
 				)
 			)
+			(text "~{CD}"
+				(at 3.84 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
@@ -56394,6 +58530,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "T1"
+				(at 3.84 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56415,6 +58559,14 @@
 					)
 				)
 			)
+			(text "T2"
+				(at 3.84 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
@@ -56433,6 +58585,14 @@
 					)
 				)
 			)
+			(text "Q"
+				(at 12.68 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
 			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
@@ -56448,6 +58608,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{Q}"
+				(at 12.68 -7.62 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56470,17 +58638,246 @@
 				)
 			)
 		)
-		(symbol "4538_a_2_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4538_a_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "≥1"
+				(at 6.42 -3.81 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(polyline (pts (xy 8.24 -3.09) (xy 9.62 -3.81) (xy 8.24 -4.53)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -7.62) (xy 8.24 -7.62) (xy 8.24 0)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -3.08) (xy 3.98 -3.08) (xy 3.98 -2) (xy 4.86 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -3.08) (xy 3.54 -2) (xy 3.98 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -5.62) (xy 3.98 -5.62) (xy 3.98 -4.54) (xy 4.86 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -5.62) (xy 3.54 -4.54) (xy 3.98 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 10.12 -5.76) (xy 10.94 -5.76) (xy 10.94 -4.4) (xy 12.54 -4.4) (xy 12.54 -5.76) (xy 13.36 -5.76)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VCC"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "GND"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "B"
+				(at 1.53 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "~{B}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "A"
+				(at 1.53 -5.08 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 1.48 -10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{CD}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "T1"
+				(at 4.34 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "T1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "T2"
+				(at 4.34 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "T2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4538_a_2_1"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VCC"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "GND"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "~{B}"
+				(at 3.84 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
 				)
 			)
 			(pin input line
@@ -56498,6 +58895,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "A"
+				(at 3.84 -5.08 0)
+				(effects
+					(font
+						(size 1.16 1.16)
 					)
 				)
 			)
@@ -56519,6 +58924,14 @@
 					)
 				)
 			)
+			(text "~{CD}"
+				(at 3.84 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
@@ -56534,6 +58947,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "T1"
+				(at 3.84 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56555,6 +58976,14 @@
 					)
 				)
 			)
+			(text "T2"
+				(at 3.84 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
@@ -56573,6 +59002,14 @@
 					)
 				)
 			)
+			(text "Q"
+				(at 12.68 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
 			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
@@ -56588,6 +59025,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{Q}"
+				(at 12.68 -7.62 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56610,17 +59055,233 @@
 				)
 			)
 		)
-		(embedded_fonts no)
+		(symbol "4538_a_2_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "≥1"
+				(at 6.42 -3.81 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(polyline (pts (xy 8.24 -3.09) (xy 9.62 -3.81) (xy 8.24 -4.53)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -7.62) (xy 8.24 -7.62) (xy 8.24 0)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -3.08) (xy 3.98 -3.08) (xy 3.98 -2) (xy 4.86 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -3.08) (xy 3.54 -2) (xy 3.98 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -5.62) (xy 3.98 -5.62) (xy 3.98 -4.54) (xy 4.86 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -5.62) (xy 3.54 -4.54) (xy 3.98 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 10.12 -5.76) (xy 10.94 -5.76) (xy 10.94 -4.4) (xy 12.54 -4.4) (xy 12.54 -5.76) (xy 13.36 -5.76)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VCC"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "GND"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "B"
+				(at 1.53 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "~{B}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "A"
+				(at 1.53 -5.08 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 1.48 -10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{CD}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "T1"
+				(at 4.34 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "T1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "T2"
+				(at 4.34 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "T2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 	)
 	(symbol "4538_b"
 		(pin_names
 			(offset 1.27)
+			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -56628,7 +59289,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+			(at 7.62 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -56653,7 +59314,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual Precision Monostable Multivibrator"
+		(property "Description" "Dual precision retriggerable monostable with active-low reset and external RC timing"
 			(at 0 0 0)
 			(effects
 				(font
@@ -56700,17 +59361,30 @@
 				)
 			)
 		)
-		(symbol "4538_b_1_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4538_b_1_1"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VDD"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(text "VSS"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "-TR"
+				(at 3.84 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
 				)
 			)
 			(pin input line
@@ -56728,6 +59402,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "+TR"
+				(at 3.84 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56749,6 +59431,14 @@
 					)
 				)
 			)
+			(text "~{RESET}"
+				(at 3.84 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
@@ -56764,6 +59454,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "Cx"
+				(at 3.84 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56785,6 +59483,14 @@
 					)
 				)
 			)
+			(text "RxCx"
+				(at 3.84 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
@@ -56803,6 +59509,14 @@
 					)
 				)
 			)
+			(text "Q"
+				(at 12.68 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
 			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
@@ -56818,6 +59532,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{Q}"
+				(at 12.68 -7.62 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56840,17 +59562,246 @@
 				)
 			)
 		)
-		(symbol "4538_b_2_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4538_b_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "≥1"
+				(at 6.42 -3.81 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(polyline (pts (xy 8.24 -3.09) (xy 9.62 -3.81) (xy 8.24 -4.53)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -7.62) (xy 8.24 -7.62) (xy 8.24 0)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -3.08) (xy 3.98 -3.08) (xy 3.98 -2) (xy 4.86 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -3.08) (xy 3.54 -2) (xy 3.98 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -5.62) (xy 3.98 -5.62) (xy 3.98 -4.54) (xy 4.86 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -5.62) (xy 3.54 -4.54) (xy 3.98 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 10.12 -5.76) (xy 10.94 -5.76) (xy 10.94 -4.4) (xy 12.54 -4.4) (xy 12.54 -5.76) (xy 13.36 -5.76)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VDD"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "VSS"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "TR"
+				(at 1.53 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "-TR"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "TR"
+				(at 1.53 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "+TR"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 1.48 -10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{RESET}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Cx"
+				(at 4.34 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "Cx"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "RxCx"
+				(at 4.34 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RxCx"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4538_b_2_1"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VDD"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "VSS"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "-TR"
+				(at 3.84 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
 				)
 			)
 			(pin input line
@@ -56868,6 +59819,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "+TR"
+				(at 3.84 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56889,6 +59848,14 @@
 					)
 				)
 			)
+			(text "~{RESET}"
+				(at 3.84 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
@@ -56904,6 +59871,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "Cx"
+				(at 3.84 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56925,6 +59900,14 @@
 					)
 				)
 			)
+			(text "RxCx"
+				(at 3.84 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
@@ -56943,6 +59926,14 @@
 					)
 				)
 			)
+			(text "Q"
+				(at 12.68 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
 			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
@@ -56958,6 +59949,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{Q}"
+				(at 12.68 -7.62 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -56980,7 +59979,222 @@
 				)
 			)
 		)
-		(embedded_fonts no)
+		(symbol "4538_b_2_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "≥1"
+				(at 6.42 -3.81 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(polyline (pts (xy 8.24 -3.09) (xy 9.62 -3.81) (xy 8.24 -4.53)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -7.62) (xy 8.24 -7.62) (xy 8.24 0)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -3.08) (xy 3.98 -3.08) (xy 3.98 -2) (xy 4.86 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -3.08) (xy 3.54 -2) (xy 3.98 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -5.62) (xy 3.98 -5.62) (xy 3.98 -4.54) (xy 4.86 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -5.62) (xy 3.54 -4.54) (xy 3.98 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 10.12 -5.76) (xy 10.94 -5.76) (xy 10.94 -4.4) (xy 12.54 -4.4) (xy 12.54 -5.76) (xy 13.36 -5.76)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VDD"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "VSS"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "TR"
+				(at 1.53 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "-TR"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "TR"
+				(at 1.53 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "+TR"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 1.48 -10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{RESET}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Cx"
+				(at 4.34 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "Cx"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "RxCx"
+				(at 4.34 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RxCx"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 	)
 	(symbol "4543"
 		(pin_names
@@ -168362,12 +171576,13 @@
 	(symbol "744538"
 		(pin_names
 			(offset 1.27)
+			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -168375,7 +171590,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+			(at 7.62 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -168400,7 +171615,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual Retriggerable Precision Monostable Multivibrator"
+		(property "Description" "Dual precision retriggerable monostable with active-low reset and external RC timing"
 			(at 0 0 0)
 			(effects
 				(font
@@ -168447,17 +171662,30 @@
 				)
 			)
 		)
-		(symbol "744538_1_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "744538_1_1"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VCC"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(text "GND"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "~{A}0"
+				(at 3.84 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
 				)
 			)
 			(pin input line
@@ -168475,6 +171703,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "A1"
+				(at 3.84 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -168496,6 +171732,14 @@
 					)
 				)
 			)
+			(text "~{R}D"
+				(at 3.84 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
@@ -168511,6 +171755,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "CTC"
+				(at 3.84 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -168532,6 +171784,14 @@
 					)
 				)
 			)
+			(text "RCTC"
+				(at 3.84 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
@@ -168550,6 +171810,14 @@
 					)
 				)
 			)
+			(text "Q"
+				(at 12.68 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
 			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
@@ -168565,6 +171833,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{Q}"
+				(at 12.68 -7.62 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -168587,17 +171863,246 @@
 				)
 			)
 		)
-		(symbol "744538_2_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "744538_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "≥1"
+				(at 6.42 -3.81 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(polyline (pts (xy 8.24 -3.09) (xy 9.62 -3.81) (xy 8.24 -4.53)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -7.62) (xy 8.24 -7.62) (xy 8.24 0)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -3.08) (xy 3.98 -3.08) (xy 3.98 -2) (xy 4.86 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -3.08) (xy 3.54 -2) (xy 3.98 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -5.62) (xy 3.98 -5.62) (xy 3.98 -4.54) (xy 4.86 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -5.62) (xy 3.54 -4.54) (xy 3.98 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 10.12 -5.76) (xy 10.94 -5.76) (xy 10.94 -4.4) (xy 12.54 -4.4) (xy 12.54 -5.76) (xy 13.36 -5.76)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VCC"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "GND"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "A0"
+				(at 1.53 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "~{A}0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "A1"
+				(at 1.53 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 1.48 -10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{R}D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "CTC"
+				(at 4.34 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "CTC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "RCTC"
+				(at 4.34 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RCTC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "744538_2_1"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VCC"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "GND"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "~{A}0"
+				(at 3.84 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
 				)
 			)
 			(pin input line
@@ -168615,6 +172120,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "A1"
+				(at 3.84 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -168636,6 +172149,14 @@
 					)
 				)
 			)
+			(text "~{R}D"
+				(at 3.84 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
@@ -168651,6 +172172,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "CTC"
+				(at 3.84 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -168672,6 +172201,14 @@
 					)
 				)
 			)
+			(text "RCTC"
+				(at 3.84 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
@@ -168690,6 +172227,14 @@
 					)
 				)
 			)
+			(text "Q"
+				(at 12.68 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
 			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
@@ -168705,6 +172250,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{Q}"
+				(at 12.68 -7.62 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -168727,17 +172280,233 @@
 				)
 			)
 		)
-		(embedded_fonts no)
+		(symbol "744538_2_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "≥1"
+				(at 6.42 -3.81 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(polyline (pts (xy 8.24 -3.09) (xy 9.62 -3.81) (xy 8.24 -4.53)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -7.62) (xy 8.24 -7.62) (xy 8.24 0)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -3.08) (xy 3.98 -3.08) (xy 3.98 -2) (xy 4.86 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -3.08) (xy 3.54 -2) (xy 3.98 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -5.62) (xy 3.98 -5.62) (xy 3.98 -4.54) (xy 4.86 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -5.62) (xy 3.54 -4.54) (xy 3.98 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 10.12 -5.76) (xy 10.94 -5.76) (xy 10.94 -4.4) (xy 12.54 -4.4) (xy 12.54 -5.76) (xy 13.36 -5.76)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VCC"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "GND"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "A0"
+				(at 1.53 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "~{A}0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "A1"
+				(at 1.53 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 1.48 -10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{R}D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "CTC"
+				(at 4.34 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "CTC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "RCTC"
+				(at 4.34 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RCTC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 	)
 	(symbol "744538_a"
 		(pin_names
 			(offset 1.27)
+			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -168745,7 +172514,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+			(at 7.62 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -168770,7 +172539,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual Retriggerable Precision Monostable Multivibrator"
+		(property "Description" "Dual precision retriggerable monostable with active-low reset and external RC timing"
 			(at 0 0 0)
 			(effects
 				(font
@@ -168817,32 +172586,29 @@
 				)
 			)
 		)
-		(symbol "744538_a_1_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "744538_a_1_1"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(text "VCC"
-				(at 11.684 -12.7 0)
+				(at 12.42 -12.7 0)
 				(effects
 					(font
-						(size 1.3716 1.3716)
+						(size 1.06 1.06)
 					)
 				)
 			)
 			(text "GND"
-				(at 11.684 -15.24 0)
+				(at 12.42 -15.24 0)
 				(effects
 					(font
-						(size 1.3716 1.3716)
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "~{A}"
+				(at 3.84 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -168864,6 +172630,14 @@
 					)
 				)
 			)
+			(text "B"
+				(at 3.84 -5.08 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
@@ -168879,6 +172653,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{CD}"
+				(at 3.84 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -168900,6 +172682,14 @@
 					)
 				)
 			)
+			(text "Cext"
+				(at 3.84 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin passive line
 				(at -5.08 -12.7 0)
 				(length 5.08)
@@ -168915,6 +172705,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "R/Cext"
+				(at 3.84 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -168936,6 +172734,14 @@
 					)
 				)
 			)
+			(text "Q"
+				(at 12.68 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
 			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
@@ -168951,6 +172757,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{Q}"
+				(at 12.68 -7.62 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -168973,17 +172787,246 @@
 				)
 			)
 		)
-		(symbol "744538_a_2_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "744538_a_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "≥1"
+				(at 6.42 -3.81 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(polyline (pts (xy 8.24 -3.09) (xy 9.62 -3.81) (xy 8.24 -4.53)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -7.62) (xy 8.24 -7.62) (xy 8.24 0)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -3.08) (xy 3.98 -3.08) (xy 3.98 -2) (xy 4.86 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -3.08) (xy 3.54 -2) (xy 3.98 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -5.62) (xy 3.98 -5.62) (xy 3.98 -4.54) (xy 4.86 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -5.62) (xy 3.54 -4.54) (xy 3.98 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 10.12 -5.76) (xy 10.94 -5.76) (xy 10.94 -4.4) (xy 12.54 -4.4) (xy 12.54 -5.76) (xy 13.36 -5.76)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VCC"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "GND"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "A"
+				(at 1.53 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "~{A}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "B"
+				(at 1.53 -5.08 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 1.48 -10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{CD}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Cext"
+				(at 4.34 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "Cext"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R/Cext"
+				(at 4.34 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "R/Cext"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "744538_a_2_1"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VCC"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "GND"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "~{A}"
+				(at 3.84 -2.54 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
 				)
 			)
 			(pin input line
@@ -169001,6 +173044,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "B"
+				(at 3.84 -5.08 0)
+				(effects
+					(font
+						(size 1.16 1.16)
 					)
 				)
 			)
@@ -169022,6 +173073,14 @@
 					)
 				)
 			)
+			(text "~{CD}"
+				(at 3.84 -10.16 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
@@ -169037,6 +173096,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "Cext"
+				(at 3.84 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -169058,6 +173125,14 @@
 					)
 				)
 			)
+			(text "R/Cext"
+				(at 3.84 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
 			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
@@ -169076,6 +173151,14 @@
 					)
 				)
 			)
+			(text "Q"
+				(at 12.68 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
 			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
@@ -169091,6 +173174,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{Q}"
+				(at 12.68 -7.62 0)
+				(effects
+					(font
+						(size 1.05 1.05)
 					)
 				)
 			)
@@ -169113,7 +173204,222 @@
 				)
 			)
 		)
-		(embedded_fonts no)
+		(symbol "744538_a_2_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "≥1"
+				(at 6.42 -3.81 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(polyline (pts (xy 8.24 -3.09) (xy 9.62 -3.81) (xy 8.24 -4.53)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 0 -7.62) (xy 8.24 -7.62) (xy 8.24 0)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -3.08) (xy 3.98 -3.08) (xy 3.98 -2) (xy 4.86 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -3.08) (xy 3.54 -2) (xy 3.98 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 2.66 -5.62) (xy 3.98 -5.62) (xy 3.98 -4.54) (xy 4.86 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 3.54 -5.62) (xy 3.54 -4.54) (xy 3.98 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 10.12 -5.76) (xy 10.94 -5.76) (xy 10.94 -4.4) (xy 12.54 -4.4) (xy 12.54 -5.76) (xy 13.36 -5.76)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "VCC"
+				(at 12.42 -12.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "GND"
+				(at 12.42 -15.24 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "A"
+				(at 1.53 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "~{A}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "B"
+				(at 1.53 -5.08 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 1.48 -10.16 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{CD}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Cext"
+				(at 4.34 -12.7 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "Cext"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R/Cext"
+				(at 4.34 -15.24 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(pin passive non_logic
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "R/Cext"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -2.54 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13.28 -7.62 0)
+				(effects
+					(font
+						(size 1.16 1.16)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 	)
 	(symbol "7447"
 		(pin_names

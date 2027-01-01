@@ -531,4 +531,7 @@ identified P2 and the P8 boot signals.
 On 2027-01-01 TIARA updated the five Kria K26C units with
 Standard and IEC views, current DS987 labels, the historical
 commercial order code and a carrier mounting diagram.
+On 2027-01-01 TIARA reconciled all ten Jetson AGX Xavier units
+against the NVIDIA 699-position pin list, identified reserved
+contacts and added Standard and IEC assembly guides.
 See ../README.md for the source revision and attribution.

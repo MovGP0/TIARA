@@ -974,6 +974,7 @@ const MODULE_REFERENCES: &[(&str, &str)] = &[
     ("PCBM_ST_STM32F407-DISC1", "KE"),
     ("PCBM_BEAGLEBONE_REVA6.0.0", "KE"),
     ("PCBM_XILINX_SM-K26-XCL2G", "KE"),
+    ("PCBM_NVIDIA_JETSON AGX XAVIER", "KE"),
     ("PCBM_FLEX_BMR450", "TAB"),
     ("PCBM_GY-302", "BRA"),
     ("PCBM_HC-05", "KEC"),
@@ -1021,13 +1022,18 @@ fn module_iec_references_distinguish_controllers_from_communication_modules() ->
         let Asset::Symbol(symbol) = &item.asset else {
             return Err(name.to_owned());
         };
-        assert_eq!(symbol.field("Reference"), "PCBM");
+        let standard = if name == "PCBM_NVIDIA_JETSON AGX XAVIER" {
+            "IC"
+        } else {
+            "PCBM"
+        };
+        assert_eq!(symbol.field("Reference"), standard);
         assert_eq!(iec_prefix(symbol), Some(prefix));
         let mut editor = crate::Editor::default();
         for (x, style, expected) in [
-            (0, 1, "PCBM1".to_owned()),
+            (0, 1, format!("{standard}1")),
             (160, 2, format!("{prefix}1")),
-            (320, 1, "PCBM2".to_owned()),
+            (320, 1, format!("{standard}2")),
             (480, 2, format!("{prefix}2")),
         ] {
             let placed = editor.place_model(&placement(item, 1, style)?, Point::new(x, 10))?;

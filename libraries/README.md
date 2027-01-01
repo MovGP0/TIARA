@@ -3693,3 +3693,9 @@ The CERN lookup key remains PCBM_XILINX_SM-K26-XCL2G. The catalogue description 
 Units 1 and 2 cover [SOM240_1](https://docs.amd.com/r/en-US/ds987-k26-som/SOM240_1-Connector-Pinout). Units 3 and 4 cover [SOM240_2](https://docs.amd.com/r/en-US/ds987-k26-som/SOM240_2-Connector-Pinout). Within each connector the first unit shows columns A and B, the second C and D. The number ranges run down the page. B28 and C32 of SOM240_1 have optional PMU functions. The current names do not assume watchdog or shutdown configuration.
 
 Unit 5 shows the four unnumbered holes in the CERN carrier footprint and the [removable module standoff option](https://docs.amd.com/r/en-US/ug1091-carrier-card-design/Board-to-Board-Assembly-Guidelines-K26-SOM). Use separate mating connectors for wiring. All five units are assembly guides with no electrical terminals.
+
+## Jetson AGX Xavier carrier guide
+
+The ten units retain CERN's original grouping. Read each column downwards. The contact numbers identify the mating connector. Use a separate 699-contact connector for wiring. The carrier marker has four mounting locations and no electrical terminals. TIARA preserves the IC reference for Standard placement and uses KE for a new IEC placement.
+
+The guide follows [NVIDIA DS-09654-002 v1.6, section 3.3](https://openzeka.com/en/wp-content/uploads/2022/08/Jetson-AGX-Xavier-Series-Datasheet_DS09654002v1.6.pdf#page=43). RSVD marks reserved contacts. [L48](https://openzeka.com/en/wp-content/uploads/2022/08/Jetson-AGX-Xavier-Series-Datasheet_DS09654002v1.6.pdf#page=65) requires a 10 kΩ pull-down. [G59](https://openzeka.com/en/wp-content/uploads/2022/08/Jetson-AGX-Xavier-Series-Datasheet_DS09654002v1.6.pdf#page=57) carries the temperature sensor's open-drain output despite the NC_03 name. The ground ranges preserve the original section order. Each ground contact retains its own address.

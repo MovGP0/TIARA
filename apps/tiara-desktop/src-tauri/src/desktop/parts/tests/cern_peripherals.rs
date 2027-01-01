@@ -1426,3 +1426,91 @@ fn st_board_header_legends_match_the_vendor_pinouts() -> Result<(), String> {
     }
     Ok(())
 }
+
+// BeagleBone Rev A6, Tables 8 and 11, Figure 26 and Rev C2 IPC-356A.
+#[test]
+fn beaglebone_headers_match_the_original_a6_board() -> Result<(), String> {
+    let items = library("PCB Modules")?;
+    for body in drawings(find(&items, "PCBM_BEAGLEBONE_REVA6.0.0")?)? {
+        assert!(body.pins.is_empty());
+        assert_eq!(labels(&body).len(), 237);
+        for (center, top, title, signals) in [
+            (
+                28000,
+                -10000,
+                "P9    Expansion A",
+                "DGND DGND VDD_3V3EXP VDD_3V3EXP VDD_5V VDD_5V SYS_5V SYS_5V \
+             PWR_BUT SYS_RESETN UART4_RXD GPIO1_28 UART4_TXD EHRPWM1A GPIO1_16 EHRPWM1B \
+             I2C1_SCL I2C1_SDA I2C2_SCL I2C2_SDA UART2_TXD UART2_RXD GPIO1_17 UART1_TXD \
+             GPIO3_21 UART1_RXD GPIO3_19 SPI1_CS0 SPI1_D0 SPI1_D1 SPI1_SCLK VDD_ADC \
+             AIN4 GNDA_ADC AIN6 AIN5 AIN2 AIN3 AIN0 AIN1 \
+             CLKOUT2 GPIO0_7 DGND DGND DGND DGND",
+            ),
+            (
+                90000,
+                -10000,
+                "P8    Expansion B",
+                "DGND DGND GPIO1_6 GPIO1_7 GPIO1_2 GPIO1_3 TIMER4 TIMER7 \
+             TIMER5 TIMER6 GPIO1_13 GPIO1_12 EHRPWM2B GPIO0_26 GPIO1_15 GPIO1_14 \
+             GPIO0_27 GPIO2_1 EHRPWM2A GPIO1_31 GPIO1_30 GPIO1_5 GPIO1_4 GPIO1_1 \
+             GPIO1_0 GPIO1_29 GPIO2_22 GPIO2_24 GPIO2_23 GPIO2_25 UART5_CTSN UART5_RTSN \
+             UART4_RTSN UART3_RTSN UART4_CTSN UART3_CTSN UART5_TXD UART5_RXD GPIO2_12 GPIO2_13 \
+             GPIO2_10 GPIO2_11 GPIO2_8 GPIO2_9 GPIO2_6 GPIO2_7",
+            ),
+            (
+                28000,
+                -99000,
+                "P6    PMIC",
+                "BAT BAT BAT_SENSE BAT_TEMP BL_ISET2 BL_ISET1 BL_OUT BL_IN \
+             BL_SINK1 BL_SINK2",
+            ),
+        ] {
+            assert_legend(&body, center, top, title);
+            let count = if title.starts_with("P6") { 10 } else { 46 };
+            assert_eq!(signals.split_ascii_whitespace().count(), count);
+            for (idx, signal) in (0_i32..).zip(signals.split_ascii_whitespace()) {
+                let sign = if idx % 2 == 0 { -1 } else { 1 };
+                let y = top - 3800 - 3550 * (idx / 2);
+                assert_legend(&body, center + 5000 * sign, y, &(idx + 1).to_string());
+                assert_legend(&body, center + 15_300 * sign, y, signal);
+            }
+            let x = (center - 1650) * 1000;
+            let y = (top - 3800) * 1000;
+            assert!(
+                body.artwork.graphics.iter().any(|g| matches!(
+                    &g.geometry, Geometry::Rectangle{start,end}
+                    if *start==[x-580_000,y+580_000] && *end==[x+580_000,y-580_000]
+                )),
+                "{title} pin one"
+            );
+        }
+        // SYS_BOOT0 to SYS_BOOT15 in Figure 31. P8.34 and P8.36 are not sequential.
+        let positions = [
+            45, 46, 43, 44, 41, 42, 39, 40, 37, 38, 36, 34, 35, 33, 31, 32,
+        ];
+        for (bit, pin) in positions.into_iter().enumerate() {
+            let x = if pin % 2 == 1 { 62_500 } else { 117_500 };
+            let y = -13_800 - 3550 * ((pin - 1) / 2);
+            assert_legend(&body, x, y, &format!("BOOT{bit}"));
+        }
+        for (x, y, text) in [
+            (19_000, -3300, "BeagleBone"),
+            (62_000, -3300, "Rev A6"),
+            (105_000, -3300, "AM3359"),
+            (73_000, -100_000, "P5    DC input"),
+            (107_000, -100_000, "P10    Ethernet"),
+            (73_000, -105_000, "P3    Mini-B client"),
+            (107_000, -105_000, "P2    USB-A host"),
+            (73_000, -110_000, "P4    microSD"),
+            (107_000, -110_000, "P7    JTAG (DNI)"),
+            (73_000, -116_000, "Green    Link / activity"),
+            (107_000, -116_000, "Yellow    100 Mb/s"),
+            (16_000, -124_500, "Ethernet at top"),
+            (57_000, -124_500, "P9.32    1.8 V ADC"),
+            (99_000, -124_500, "BOOT    Sampled at reset"),
+        ] {
+            assert_legend(&body, x, y, text);
+        }
+    }
+    Ok(())
+}

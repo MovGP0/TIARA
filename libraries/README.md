@@ -3679,3 +3679,9 @@ Read these pin maps from the top of the board with the debug USB connector at th
 * [NUCLEO-F207ZG, UM1974 Table 21](https://www.st.com/resource/en/user_manual/dm00244518-stm32-nucleo144-boards-mb1137-stmicroelectronics.pdf#page=70) uses a dash for unassigned Morpho positions. Both CN11 and CN12 end at 70.
 * [NUCLEO-H723ZG, UM2407 Table 22](https://www.st.com/resource/en/user_manual/dm00499160-stm32h7-nucleo-144-boards-mb1364-stmicroelectronics.pdf#page=43) identifies the MB1364 connections. CN12 pin 55 is PE13 and pin 57 is PF13 on both Nucleo boards. Check the power names before swapping boards.
 * [STM32F407G-DISC1, UM1472 Figure 3](https://www.st.com/resource/en/user_manual/um1472-discovery-kit-for-stm32f407-mcus-stmicroelectronics.pdf#page=13) shows the two 50-position headers. The library key retains CERN's STM32F407-DISC1 spelling for compatibility.
+
+## Original BeagleBone Rev A6 assembly guide
+
+With Ethernet at the top, read P9 on the left and P8 on the right. Squares mark pin 1. The ten P6 contacts appear separately below P9. The BOOT labels identify the P8 signals sampled for boot configuration. Check the [Rev A6 manual, sections 6.13 and 7.2](https://old.beagleboard.org/static/Docs/Hardware/BONE_SRM.pdf#page=54) before assigning pin functions. The drawing follows the [C2 production nets](https://old.beagleboard.org/static/Docs/Hardware/BONE_MFG.zip) and [A6 BOM](https://old.beagleboard.org/static/Docs/Hardware/BONE_BOM.xls). P7 is unpopulated.
+
+Place separate mating connectors for wiring. The CERN assembly marker has no electrical pins. Its four plated carrier mounts remain unassigned. On the module itself, the mounting holes share GND_EARTH with the shields. R138 links that net to DGND. Verify the mounting hardware before relying on electrical contact.

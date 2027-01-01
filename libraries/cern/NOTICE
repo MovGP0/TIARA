@@ -525,4 +525,7 @@ distinguished header-local numbers from BoosterPack positions.
 On 2027-01-01 TIARA added Standard and IEC assembly guides for
 NUCLEO-F207ZG, NUCLEO-H723ZG and STM32F407G-DISC1, correcting
 Morpho pin assignments and the displayed board identifiers.
+On 2027-01-01 TIARA added Standard and IEC assembly guides for
+the original BeagleBone Rev A6, corrected P6 to ten positions and
+identified P2 and the P8 boot signals.
 See ../README.md for the source revision and attribution.

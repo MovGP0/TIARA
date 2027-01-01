@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { LcrControl, LcrPanel } from "./lcrTypes";
-import { PanelKey } from "./controls/PanelControls";
+import { Rsx } from "./Rsx";
 
 export function LcrLimits({ panel, apply, cancel }: {
   panel: LcrPanel; apply: (command: LcrControl) => void; cancel: () => void;
@@ -27,23 +27,11 @@ export function LcrLimits({ panel, apply, cancel }: {
     const timer = setTimeout(() => confirm.current(), 3000);
     return () => clearTimeout(timer);
   }, [slot, low, high, valid]);
-  return <div className="lcr-options">
-    <label>Limit set<select value={slot} onChange={event => { choose(+event.target.value); edit(null); }}>
-      {["Factory", "User"].map((bank, index) => <optgroup key={bank} label={bank}>
-        {panel.factory.map((_, i) => <option key={i} value={index * 16 + i + 1}>{bank} {i + 1}</option>)}
-      </optgroup>)}
-    </select></label>
-    <div className="lcr-row">
-      <label>Low<input inputMode="numeric" readOnly={slot <= 16} value={low}
-        onChange={event => edit({ low: event.target.value, high })} /></label>
-      <label>High<input inputMode="numeric" readOnly={slot <= 16} value={high}
-        onChange={event => edit({ low, high: event.target.value })} /></label>
-    </div>
-    {valid ? <small>Hold confirms now. Sorting starts after 3 seconds of inactivity.</small> :
-      <small role="alert">Use ordered counts from 0 to 19999.</small>}
-    <div className="lcr-row">
-      <PanelKey disabled={!valid} onPress={() => confirm.current()}>Hold</PanelKey>
-      <PanelKey onPress={cancel}>Cancel</PanelKey>
-    </div>
-  </div>;
+  type LimitsCommand = { Select: string } | { Low: string } | { High: string } | "Confirm" | "Cancel";
+  return <Rsx view="LcrLimits" snapshot={{ slot, low, high, valid }} send={(command: LimitsCommand) => {
+    if (command === "Confirm") { confirm.current(); }
+    else if (command === "Cancel") { cancel(); }
+    else if ("Select" in command) { choose(Number(command.Select)); edit(null); }
+    else { edit("Low" in command ? { low: command.Low, high } : { low, high: command.High }); }
+  }} />;
 }

@@ -7,6 +7,8 @@ mod digital;
 #[cfg(target_arch = "wasm32")]
 mod impedance_meter;
 #[cfg(target_arch = "wasm32")]
+mod lcr_meter;
+#[cfg(target_arch = "wasm32")]
 mod pattern_generator;
 #[cfg(any(test, target_arch = "wasm32"))]
 mod quick_meter;

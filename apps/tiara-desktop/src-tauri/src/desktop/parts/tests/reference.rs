@@ -77,8 +77,8 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
         (
             include_str!("../iec-modules.tsv"),
             &[
-                "BKA", "BRA", "BUA", "CFA", "G", "KE", "KEB", "KEC", "KF", "KFA", "PHA", "TAB",
-                "TFC", "TFD", "XGC",
+                "BKA", "BRA", "BUA", "CFA", "G", "GFB", "KE", "KEB", "KEC", "KF", "KFA", "KFC",
+                "PHA", "TAB", "TFC", "TFD", "XGC",
             ][..],
         ),
         (
@@ -951,6 +951,9 @@ const MODULE_REFERENCES: &[(&str, &str)] = &[
     ("PCBM_MIKROE_AD-SWIO_2_CLICK", "TFC"),
     ("PCBM_NUMATO_RL80001", "KFA"),
     ("PCBM_U-BLOX_RCB-F9T-1", "BKA"),
+    ("PCBM_EDA-05188-V1-0", "GFB"),
+    ("PCBM_EDA-05188-V1-0_a", "GFB"),
+    ("PCBM_MICROCHIP_2ASC-12A1HP-DC", "KFC"),
     ("PCBM_FLEX_BMR450", "TAB"),
     ("PCBM_GY-302", "BRA"),
     ("PCBM_HC-05", "KEC"),

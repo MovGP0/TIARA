@@ -497,4 +497,8 @@ On 2027-01-01 TIARA added IEC views for the M.2, AD-SWIO 2 Click,
 Numato RL80001 and RCB-F9T-1 boards. Corrected the relay and SSD
 descriptions. Only the four existing relay board ground terminals
 connect to nets. Header and contact diagrams are annotations.
+On 2027-01-01 TIARA imported both FGC4 reference orders
+and the Microchip 2ASC-12A1HP-DC from CERN 4fd4d5fe. Added IEC
+views and corrected the gate driver description. Only the fitted
+FGC4 has electrical pins.
 See ../README.md for the source revision and attribution.

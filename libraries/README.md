@@ -3619,3 +3619,11 @@ All 432 [Isolator](kicad/Isolator.kicad_sym) symbols now offer Standard and IEC 
 When updating a schematic, check wiring near the 68 exposed NC terminals and eight restored pad 4 contacts. The [single-channel SO-8 parts](https://www.vishay.com/docs/84607/vo0600_vo0601_vo0611.pdf#page=1) have unused pads 1 and 4. Leave them separate from the output return on 5. EN is active high. Open-collector and open-drain outputs need pull-ups.
 
 Check the ordered package before routing. The [TIARA footprints](kicad/TIARA.pretty) distinguish Broadcom and Vishay narrow SO-8 lands, Lite-On 6N135S-L and 6N136S-L gull-wing leads, and the longer HCNW wide DIP. [VOA300](https://www.vishay.com/docs/80180/voa300.pdf#page=6) uses the 8 mm clearance SMDIP footprint. NSL-32 uses formed leads. Verify the board's manufacturing and insulation requirements separately.
+
+## FGC4 reference and Microchip gate driver
+
+[Three additional PCB Modules from CERN](https://gitlab.com/ohwr/cern-kicad-libs/-/tree/4fd4d5fefcf9755c4177e229bacf3c075b883a66) have Standard and IEC 60617 views.
+
+Choose `PCBM_EDA-05188-V1-0_a` to wire the 22 contacts of the FGC4 voltage reference. Its inset shows the two rows from the top, with pad 1 at the upper left. The base order `PCBM_EDA-05188-V1-0` is a placement guide without pads. Both share the same device value. Check the symbol name before placing one.
+
+`PCBM_MICROCHIP_2ASC-12A1HP-DC` is a gate driver assembly guide. Wire the mating connectors separately. J1 uses positions 1–14. For J2 add 14 to each local number and for J3 add 22 to read the [Microchip pin table](https://ww1.microchip.com/downloads/aemDocuments/documents/DGD/ProductDocuments/DataSheets/2ASC-12A1HP_spec_V07.pdf#page=7). J3 serves channel 1 and J2 serves channel 2. Read J1 from 1 to 14 and both outputs from 8 to 1 from top to bottom, as marked on the front silkscreen.

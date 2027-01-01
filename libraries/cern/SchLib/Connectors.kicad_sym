@@ -4015921,6 +4015921,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "SFP+x1_(CERN VTRX V2.1 Multi-Mode)"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -4015928,15 +4015929,15 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "J"
-			(at 12.7 -17.78 0)
+			(at 12.7 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${FAMILY}"
-			(at 12.7 -20.32 0)
+		(property "Value" "VTRX V2.1 MM"
+			(at 12.7 -77.28 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -4015961,7 +4015962,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "20 Position SFP+ Connector (Small Form-factor Pluggable) CERN VTRX Multi-Mode (Versatile Transmitter Module) Pinout"
+		(property "Description" "20-position SFP receptacle, 0.8 mm pitch, wired for the CERN VTRX V2.1 multi-mode Versatile Transceiver plug-in, TD+ on 18 and TD- on 19, pin roles as seen from the plug-in"
 			(at 0 0 0)
 			(effects
 				(font
@@ -4015971,34 +4015972,6 @@
 			)
 		)
 		(symbol "SFP+x1_(CERN VTRX V2.1 Multi-Mode)_1_0"
-			(rectangle
-				(start 25.4 0)
-				(end 0 -48.26)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(text "CERN VTRX V2.1"
-				(at 12.7 -22.86 0)
-				(effects
-					(font
-						(size 1.6764 1.6764)
-					)
-				)
-			)
-			(text "Multi-Mode (MM)"
-				(at 12.7 -25.4 0)
-				(effects
-					(font
-						(size 1.6764 1.6764)
-					)
-				)
-			)
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -4016215,7 +4016188,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -27.94 180)
 				(length 5.08)
 				(name "NC"
@@ -4016287,7 +4016260,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 30.48 -38.1 180)
 				(length 5.08)
 				(name "MOD_ABS"
@@ -4016305,7 +4016278,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin no_connect line
 				(at 30.48 -40.64 180)
 				(length 5.08)
 				(name "NC"
@@ -4016323,7 +4016296,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin no_connect line
 				(at 30.48 -43.18 180)
 				(length 5.08)
 				(name "NC"
@@ -4016341,7 +4016314,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at 30.48 -45.72 180)
 				(length 5.08)
 				(name "RSSI"
@@ -4016360,9 +4016333,810 @@
 				)
 			)
 		)
+		(symbol "SFP+x1_(CERN VTRX V2.1 Multi-Mode)_1_1"
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 24.13 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -74.93) (xy 24.13 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 0 -73.66)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.4 -1.27) (xy 25.4 -73.66)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0 -1.27) (mid 0.371974 -0.371974) (end 1.27 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 0 -73.66) (mid 0.371974 -74.558) (end 1.27 -74.93) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 25.4 -1.27) (mid 25.028 -0.371974) (end 24.13 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 25.4 -73.66) (mid 25.028 -74.558) (end 24.13 -74.93) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "SFP"
+				(at 12.7 -20.4 0)
+				(effects
+					(font
+						(size 1.52 1.52)
+					)
+				)
+			)
+			(text "TX / RX   MM"
+				(at 12.7 -23.8 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -48.26) (xy 25.4 -48.26)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PCB TOP  /  0 deg"
+				(at 12.7 -50.8 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(circle (center 12.7 -54.3895) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 12.7 -72.6295) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(rectangle (start 3.01 -56.5745) (end 6.81 -57.5245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "1"
+				(at 8.4 -57.0495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -58.0945) (end 6.81 -59.0445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "2"
+				(at 8.4 -58.5695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -59.6145) (end 6.81 -60.5645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "3"
+				(at 8.4 -60.0895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -61.1345) (end 6.81 -62.0845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "4"
+				(at 8.4 -61.6095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -62.6545) (end 6.81 -63.6045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "5"
+				(at 8.4 -63.1295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -64.1745) (end 6.81 -65.1245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "6"
+				(at 8.4 -64.6495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -65.6945) (end 6.81 -66.6445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "7"
+				(at 8.4 -66.1695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -67.2145) (end 6.81 -68.1645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "8"
+				(at 8.4 -67.6895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -68.7345) (end 6.81 -69.6845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "9"
+				(at 8.4 -69.2095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -70.2545) (end 6.81 -71.2045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "10"
+				(at 8.4 -70.7295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -69.4945) (end 22.39 -70.4445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "11"
+				(at 17 -69.9695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -67.9745) (end 22.39 -68.9245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "12"
+				(at 17 -68.4495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -66.4545) (end 22.39 -67.4045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "13"
+				(at 17 -66.9295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -64.9345) (end 22.39 -65.8845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "14"
+				(at 17 -65.4095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -63.4145) (end 22.39 -64.3645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "15"
+				(at 17 -63.8895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -61.8945) (end 22.39 -62.8445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "16"
+				(at 17 -62.3695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -60.3745) (end 22.39 -61.3245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "17"
+				(at 17 -60.8495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -58.8545) (end 22.39 -59.8045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "18"
+				(at 17 -59.3295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -57.3345) (end 22.39 -58.2845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "19"
+				(at 17 -57.8095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -55.8145) (end 22.39 -56.7645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "20"
+				(at 17 -56.2895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+		)
+		(symbol "SFP+x1_(CERN VTRX V2.1 Multi-Mode)_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 25.4 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -74.93) (xy 25.4 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -1.92)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -1.97) (mid 0 -2.54) (end 0.57 -3.11) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -3.16) (xy 0 -9.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -9.59) (mid 0 -10.16) (end 0.57 -10.73) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -10.78) (xy 0 -12.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -12.13) (mid 0 -12.7) (end 0.57 -13.27) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -13.32) (xy 0 -14.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -14.67) (mid 0 -15.24) (end 0.57 -15.81) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -15.86) (xy 0 -27.32)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -27.37) (mid 0 -27.94) (end 0.57 -28.51) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -28.56) (xy 0 -32.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -32.45) (mid 0 -33.02) (end 0.57 -33.59) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -33.64) (xy 0 -34.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -34.99) (mid 0 -35.56) (end 0.57 -36.13) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -36.18) (xy 0 -37.48)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -37.53) (mid 0 -38.1) (end 0.57 -38.67) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -38.72) (xy 0 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.4 0) (xy 25.4 -1.92)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -1.97) (mid 25.4 -2.54) (end 24.83 -3.11) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -3.16) (xy 25.4 -7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -7.05) (mid 25.4 -7.62) (end 24.83 -8.19) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -8.24) (xy 25.4 -14.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -14.67) (mid 25.4 -15.24) (end 24.83 -15.81) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -15.86) (xy 25.4 -19.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -19.75) (mid 25.4 -20.32) (end 24.83 -20.89) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -20.94) (xy 25.4 -27.32)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -27.37) (mid 25.4 -27.94) (end 24.83 -28.51) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -28.56) (xy 25.4 -29.86)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -29.91) (mid 25.4 -30.48) (end 24.83 -31.05) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -31.1) (xy 25.4 -32.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -32.45) (mid 25.4 -33.02) (end 24.83 -33.59) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -33.64) (xy 25.4 -34.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -34.99) (mid 25.4 -35.56) (end 24.83 -36.13) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -36.18) (xy 25.4 -37.48)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -37.53) (mid 25.4 -38.1) (end 24.83 -38.67) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -38.72) (xy 25.4 -40.02)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -40.07) (mid 25.4 -40.64) (end 24.83 -41.21) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -41.26) (xy 25.4 -42.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -42.61) (mid 25.4 -43.18) (end 24.83 -43.75) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -43.8) (xy 25.4 -45.1)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -45.15) (mid 25.4 -45.72) (end 24.83 -46.29) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -46.34) (xy 25.4 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SFP"
+				(at 12.7 -20.4 0)
+				(effects
+					(font
+						(size 1.52 1.52)
+					)
+				)
+			)
+			(text "TX / RX   MM"
+				(at 12.7 -23.8 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -48.26) (xy 25.4 -48.26)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PCB TOP  /  0 deg"
+				(at 12.7 -50.8 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(circle (center 12.7 -54.3895) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 12.7 -72.6295) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(rectangle (start 3.01 -56.5745) (end 6.81 -57.5245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "1"
+				(at 8.4 -57.0495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -58.0945) (end 6.81 -59.0445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "2"
+				(at 8.4 -58.5695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -59.6145) (end 6.81 -60.5645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "3"
+				(at 8.4 -60.0895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -61.1345) (end 6.81 -62.0845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "4"
+				(at 8.4 -61.6095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -62.6545) (end 6.81 -63.6045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "5"
+				(at 8.4 -63.1295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -64.1745) (end 6.81 -65.1245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "6"
+				(at 8.4 -64.6495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -65.6945) (end 6.81 -66.6445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "7"
+				(at 8.4 -66.1695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -67.2145) (end 6.81 -68.1645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "8"
+				(at 8.4 -67.6895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -68.7345) (end 6.81 -69.6845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "9"
+				(at 8.4 -69.2095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -70.2545) (end 6.81 -71.2045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "10"
+				(at 8.4 -70.7295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -69.4945) (end 22.39 -70.4445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "11"
+				(at 17 -69.9695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -67.9745) (end 22.39 -68.9245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "12"
+				(at 17 -68.4495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -66.4545) (end 22.39 -67.4045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "13"
+				(at 17 -66.9295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -64.9345) (end 22.39 -65.8845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "14"
+				(at 17 -65.4095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -63.4145) (end 22.39 -64.3645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "15"
+				(at 17 -63.8895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -61.8945) (end 22.39 -62.8445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "16"
+				(at 17 -62.3695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -60.3745) (end 22.39 -61.3245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "17"
+				(at 17 -60.8495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -58.8545) (end 22.39 -59.8045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "18"
+				(at 17 -59.3295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -57.3345) (end 22.39 -58.2845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "19"
+				(at 17 -57.8095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -55.8145) (end 22.39 -56.7645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "20"
+				(at 17 -56.2895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "SFP+x1_(CERN VTRX V2.1 Single-Mode)"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -4016370,15 +4017144,15 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "J"
-			(at 12.7 -17.78 0)
+			(at 12.7 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${FAMILY}"
-			(at 12.7 -20.32 0)
+		(property "Value" "VTRX V2.1 SM"
+			(at 12.7 -77.28 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -4016403,7 +4017177,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "20 Position SFP+ Connector (Small Form-factor Pluggable) CERN VTRX Single-Mode (Versatile Transmitter Module) Pinout"
+		(property "Description" "20-position SFP receptacle, 0.8 mm pitch, wired for the CERN VTRX V2.1 single-mode Versatile Transceiver plug-in, TD- on 18 and TD+ on 19, pin roles as seen from the plug-in"
 			(at 0 0 0)
 			(effects
 				(font
@@ -4016413,34 +4017187,6 @@
 			)
 		)
 		(symbol "SFP+x1_(CERN VTRX V2.1 Single-Mode)_1_0"
-			(rectangle
-				(start 25.4 0)
-				(end 0 -48.26)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(text "CERN VTRX V2.1"
-				(at 12.7 -22.86 0)
-				(effects
-					(font
-						(size 1.6764 1.6764)
-					)
-				)
-			)
-			(text "Single-Mode (SM)"
-				(at 12.7 -25.4 0)
-				(effects
-					(font
-						(size 1.6764 1.6764)
-					)
-				)
-			)
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -4016657,7 +4017403,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -27.94 180)
 				(length 5.08)
 				(name "NC"
@@ -4016729,7 +4017475,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 30.48 -38.1 180)
 				(length 5.08)
 				(name "MOD_ABS"
@@ -4016747,7 +4017493,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin no_connect line
 				(at 30.48 -40.64 180)
 				(length 5.08)
 				(name "NC"
@@ -4016765,7 +4017511,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin no_connect line
 				(at 30.48 -43.18 180)
 				(length 5.08)
 				(name "NC"
@@ -4016783,7 +4017529,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at 30.48 -45.72 180)
 				(length 5.08)
 				(name "RSSI"
@@ -4016802,9 +4017548,810 @@
 				)
 			)
 		)
+		(symbol "SFP+x1_(CERN VTRX V2.1 Single-Mode)_1_1"
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 24.13 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -74.93) (xy 24.13 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 0 -73.66)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.4 -1.27) (xy 25.4 -73.66)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0 -1.27) (mid 0.371974 -0.371974) (end 1.27 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 0 -73.66) (mid 0.371974 -74.558) (end 1.27 -74.93) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 25.4 -1.27) (mid 25.028 -0.371974) (end 24.13 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 25.4 -73.66) (mid 25.028 -74.558) (end 24.13 -74.93) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "SFP"
+				(at 12.7 -20.4 0)
+				(effects
+					(font
+						(size 1.52 1.52)
+					)
+				)
+			)
+			(text "TX / RX   SM"
+				(at 12.7 -23.8 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -48.26) (xy 25.4 -48.26)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PCB TOP  /  0 deg"
+				(at 12.7 -50.8 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(circle (center 12.7 -54.3895) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 12.7 -72.6295) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(rectangle (start 3.01 -56.5745) (end 6.81 -57.5245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "1"
+				(at 8.4 -57.0495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -58.0945) (end 6.81 -59.0445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "2"
+				(at 8.4 -58.5695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -59.6145) (end 6.81 -60.5645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "3"
+				(at 8.4 -60.0895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -61.1345) (end 6.81 -62.0845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "4"
+				(at 8.4 -61.6095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -62.6545) (end 6.81 -63.6045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "5"
+				(at 8.4 -63.1295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -64.1745) (end 6.81 -65.1245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "6"
+				(at 8.4 -64.6495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -65.6945) (end 6.81 -66.6445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "7"
+				(at 8.4 -66.1695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -67.2145) (end 6.81 -68.1645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "8"
+				(at 8.4 -67.6895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -68.7345) (end 6.81 -69.6845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "9"
+				(at 8.4 -69.2095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -70.2545) (end 6.81 -71.2045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "10"
+				(at 8.4 -70.7295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -69.4945) (end 22.39 -70.4445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "11"
+				(at 17 -69.9695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -67.9745) (end 22.39 -68.9245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "12"
+				(at 17 -68.4495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -66.4545) (end 22.39 -67.4045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "13"
+				(at 17 -66.9295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -64.9345) (end 22.39 -65.8845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "14"
+				(at 17 -65.4095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -63.4145) (end 22.39 -64.3645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "15"
+				(at 17 -63.8895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -61.8945) (end 22.39 -62.8445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "16"
+				(at 17 -62.3695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -60.3745) (end 22.39 -61.3245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "17"
+				(at 17 -60.8495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -58.8545) (end 22.39 -59.8045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "18"
+				(at 17 -59.3295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -57.3345) (end 22.39 -58.2845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "19"
+				(at 17 -57.8095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -55.8145) (end 22.39 -56.7645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "20"
+				(at 17 -56.2895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+		)
+		(symbol "SFP+x1_(CERN VTRX V2.1 Single-Mode)_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 25.4 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -74.93) (xy 25.4 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -1.92)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -1.97) (mid 0 -2.54) (end 0.57 -3.11) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -3.16) (xy 0 -9.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -9.59) (mid 0 -10.16) (end 0.57 -10.73) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -10.78) (xy 0 -12.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -12.13) (mid 0 -12.7) (end 0.57 -13.27) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -13.32) (xy 0 -14.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -14.67) (mid 0 -15.24) (end 0.57 -15.81) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -15.86) (xy 0 -27.32)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -27.37) (mid 0 -27.94) (end 0.57 -28.51) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -28.56) (xy 0 -32.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -32.45) (mid 0 -33.02) (end 0.57 -33.59) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -33.64) (xy 0 -34.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -34.99) (mid 0 -35.56) (end 0.57 -36.13) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -36.18) (xy 0 -37.48)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -37.53) (mid 0 -38.1) (end 0.57 -38.67) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -38.72) (xy 0 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.4 0) (xy 25.4 -1.92)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -1.97) (mid 25.4 -2.54) (end 24.83 -3.11) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -3.16) (xy 25.4 -7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -7.05) (mid 25.4 -7.62) (end 24.83 -8.19) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -8.24) (xy 25.4 -14.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -14.67) (mid 25.4 -15.24) (end 24.83 -15.81) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -15.86) (xy 25.4 -19.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -19.75) (mid 25.4 -20.32) (end 24.83 -20.89) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -20.94) (xy 25.4 -27.32)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -27.37) (mid 25.4 -27.94) (end 24.83 -28.51) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -28.56) (xy 25.4 -29.86)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -29.91) (mid 25.4 -30.48) (end 24.83 -31.05) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -31.1) (xy 25.4 -32.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -32.45) (mid 25.4 -33.02) (end 24.83 -33.59) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -33.64) (xy 25.4 -34.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -34.99) (mid 25.4 -35.56) (end 24.83 -36.13) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -36.18) (xy 25.4 -37.48)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -37.53) (mid 25.4 -38.1) (end 24.83 -38.67) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -38.72) (xy 25.4 -40.02)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -40.07) (mid 25.4 -40.64) (end 24.83 -41.21) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -41.26) (xy 25.4 -42.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -42.61) (mid 25.4 -43.18) (end 24.83 -43.75) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -43.8) (xy 25.4 -45.1)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -45.15) (mid 25.4 -45.72) (end 24.83 -46.29) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -46.34) (xy 25.4 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SFP"
+				(at 12.7 -20.4 0)
+				(effects
+					(font
+						(size 1.52 1.52)
+					)
+				)
+			)
+			(text "TX / RX   SM"
+				(at 12.7 -23.8 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -48.26) (xy 25.4 -48.26)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PCB TOP  /  0 deg"
+				(at 12.7 -50.8 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(circle (center 12.7 -54.3895) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 12.7 -72.6295) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(rectangle (start 3.01 -56.5745) (end 6.81 -57.5245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "1"
+				(at 8.4 -57.0495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -58.0945) (end 6.81 -59.0445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "2"
+				(at 8.4 -58.5695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -59.6145) (end 6.81 -60.5645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "3"
+				(at 8.4 -60.0895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -61.1345) (end 6.81 -62.0845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "4"
+				(at 8.4 -61.6095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -62.6545) (end 6.81 -63.6045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "5"
+				(at 8.4 -63.1295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -64.1745) (end 6.81 -65.1245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "6"
+				(at 8.4 -64.6495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -65.6945) (end 6.81 -66.6445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "7"
+				(at 8.4 -66.1695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -67.2145) (end 6.81 -68.1645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "8"
+				(at 8.4 -67.6895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -68.7345) (end 6.81 -69.6845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "9"
+				(at 8.4 -69.2095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -70.2545) (end 6.81 -71.2045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "10"
+				(at 8.4 -70.7295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -69.4945) (end 22.39 -70.4445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "11"
+				(at 17 -69.9695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -67.9745) (end 22.39 -68.9245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "12"
+				(at 17 -68.4495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -66.4545) (end 22.39 -67.4045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "13"
+				(at 17 -66.9295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -64.9345) (end 22.39 -65.8845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "14"
+				(at 17 -65.4095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -63.4145) (end 22.39 -64.3645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "15"
+				(at 17 -63.8895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -61.8945) (end 22.39 -62.8445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "16"
+				(at 17 -62.3695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -60.3745) (end 22.39 -61.3245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "17"
+				(at 17 -60.8495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -58.8545) (end 22.39 -59.8045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "18"
+				(at 17 -59.3295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -57.3345) (end 22.39 -58.2845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "19"
+				(at 17 -57.8095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -55.8145) (end 22.39 -56.7645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "20"
+				(at 17 -56.2895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "SFP+x1_(CERN VTTX V2.1)"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -4016812,15 +4018359,15 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "J"
-			(at 12.7 -19.05 0)
+			(at 12.7 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${FAMILY}"
-			(at 12.7 -21.59 0)
+		(property "Value" "VTTX V2.1"
+			(at 12.7 -77.28 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -4016845,7 +4018392,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "20 Position SFP+ Connector (Small Form-factor Pluggable) VTTX (Versatile Twin Transmitter) Pinout"
+		(property "Description" "20-position SFP receptacle, 0.8 mm pitch, wired for the CERN VTTX V2.1 Versatile Twin Transmitter plug-in, two transmit inputs, VEET, VCCT and VCCT2 supply names, pin roles as seen from the plug-in"
 			(at 0 0 0)
 			(effects
 				(font
@@ -4016855,26 +4018402,6 @@
 			)
 		)
 		(symbol "SFP+x1_(CERN VTTX V2.1)_1_0"
-			(rectangle
-				(start 25.4 0)
-				(end 0 -48.26)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(text "CERN VTTX V2.1"
-				(at 12.7 -24.13 0)
-				(effects
-					(font
-						(size 1.6764 1.6764)
-					)
-				)
-			)
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -4017019,7 +4018546,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at 30.48 -2.54 180)
 				(length 5.08)
 				(name "TD2+"
@@ -4017037,7 +4018564,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at 30.48 -7.62 180)
 				(length 5.08)
 				(name "TD2-"
@@ -4017091,7 +4018618,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -27.94 180)
 				(length 5.08)
 				(name "NC"
@@ -4017163,7 +4018690,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 30.48 -38.1 180)
 				(length 5.08)
 				(name "MOD_ABS"
@@ -4017217,7 +4018744,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -45.72 180)
 				(length 5.08)
 				(name "NC"
@@ -4017236,9 +4018763,810 @@
 				)
 			)
 		)
+		(symbol "SFP+x1_(CERN VTTX V2.1)_1_1"
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 24.13 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -74.93) (xy 24.13 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 0 -73.66)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.4 -1.27) (xy 25.4 -73.66)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0 -1.27) (mid 0.371974 -0.371974) (end 1.27 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 0 -73.66) (mid 0.371974 -74.558) (end 1.27 -74.93) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 25.4 -1.27) (mid 25.028 -0.371974) (end 24.13 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 25.4 -73.66) (mid 25.028 -74.558) (end 24.13 -74.93) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "SFP"
+				(at 12.7 -20.4 0)
+				(effects
+					(font
+						(size 1.52 1.52)
+					)
+				)
+			)
+			(text "TWIN TX"
+				(at 12.7 -23.8 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -48.26) (xy 25.4 -48.26)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PCB TOP  /  0 deg"
+				(at 12.7 -50.8 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(circle (center 12.7 -54.3895) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 12.7 -72.6295) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(rectangle (start 3.01 -56.5745) (end 6.81 -57.5245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "1"
+				(at 8.4 -57.0495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -58.0945) (end 6.81 -59.0445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "2"
+				(at 8.4 -58.5695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -59.6145) (end 6.81 -60.5645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "3"
+				(at 8.4 -60.0895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -61.1345) (end 6.81 -62.0845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "4"
+				(at 8.4 -61.6095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -62.6545) (end 6.81 -63.6045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "5"
+				(at 8.4 -63.1295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -64.1745) (end 6.81 -65.1245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "6"
+				(at 8.4 -64.6495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -65.6945) (end 6.81 -66.6445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "7"
+				(at 8.4 -66.1695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -67.2145) (end 6.81 -68.1645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "8"
+				(at 8.4 -67.6895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -68.7345) (end 6.81 -69.6845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "9"
+				(at 8.4 -69.2095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -70.2545) (end 6.81 -71.2045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "10"
+				(at 8.4 -70.7295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -69.4945) (end 22.39 -70.4445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "11"
+				(at 17 -69.9695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -67.9745) (end 22.39 -68.9245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "12"
+				(at 17 -68.4495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -66.4545) (end 22.39 -67.4045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "13"
+				(at 17 -66.9295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -64.9345) (end 22.39 -65.8845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "14"
+				(at 17 -65.4095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -63.4145) (end 22.39 -64.3645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "15"
+				(at 17 -63.8895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -61.8945) (end 22.39 -62.8445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "16"
+				(at 17 -62.3695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -60.3745) (end 22.39 -61.3245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "17"
+				(at 17 -60.8495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -58.8545) (end 22.39 -59.8045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "18"
+				(at 17 -59.3295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -57.3345) (end 22.39 -58.2845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "19"
+				(at 17 -57.8095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -55.8145) (end 22.39 -56.7645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "20"
+				(at 17 -56.2895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+		)
+		(symbol "SFP+x1_(CERN VTTX V2.1)_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 25.4 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -74.93) (xy 25.4 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -1.92)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -1.97) (mid 0 -2.54) (end 0.57 -3.11) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -3.16) (xy 0 -9.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -9.59) (mid 0 -10.16) (end 0.57 -10.73) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -10.78) (xy 0 -12.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -12.13) (mid 0 -12.7) (end 0.57 -13.27) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -13.32) (xy 0 -14.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -14.67) (mid 0 -15.24) (end 0.57 -15.81) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -15.86) (xy 0 -27.32)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -27.37) (mid 0 -27.94) (end 0.57 -28.51) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -28.56) (xy 0 -32.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -32.45) (mid 0 -33.02) (end 0.57 -33.59) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -33.64) (xy 0 -34.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -34.99) (mid 0 -35.56) (end 0.57 -36.13) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -36.18) (xy 0 -37.48)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -37.53) (mid 0 -38.1) (end 0.57 -38.67) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -38.72) (xy 0 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.4 0) (xy 25.4 -1.92)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -1.97) (mid 25.4 -2.54) (end 24.83 -3.11) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -3.16) (xy 25.4 -7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -7.05) (mid 25.4 -7.62) (end 24.83 -8.19) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -8.24) (xy 25.4 -14.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -14.67) (mid 25.4 -15.24) (end 24.83 -15.81) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -15.86) (xy 25.4 -19.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -19.75) (mid 25.4 -20.32) (end 24.83 -20.89) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -20.94) (xy 25.4 -27.32)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -27.37) (mid 25.4 -27.94) (end 24.83 -28.51) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -28.56) (xy 25.4 -29.86)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -29.91) (mid 25.4 -30.48) (end 24.83 -31.05) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -31.1) (xy 25.4 -32.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -32.45) (mid 25.4 -33.02) (end 24.83 -33.59) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -33.64) (xy 25.4 -34.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -34.99) (mid 25.4 -35.56) (end 24.83 -36.13) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -36.18) (xy 25.4 -37.48)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -37.53) (mid 25.4 -38.1) (end 24.83 -38.67) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -38.72) (xy 25.4 -40.02)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -40.07) (mid 25.4 -40.64) (end 24.83 -41.21) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -41.26) (xy 25.4 -42.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -42.61) (mid 25.4 -43.18) (end 24.83 -43.75) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -43.8) (xy 25.4 -45.1)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -45.15) (mid 25.4 -45.72) (end 24.83 -46.29) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -46.34) (xy 25.4 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SFP"
+				(at 12.7 -20.4 0)
+				(effects
+					(font
+						(size 1.52 1.52)
+					)
+				)
+			)
+			(text "TWIN TX"
+				(at 12.7 -23.8 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -48.26) (xy 25.4 -48.26)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PCB TOP  /  0 deg"
+				(at 12.7 -50.8 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(circle (center 12.7 -54.3895) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 12.7 -72.6295) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(rectangle (start 3.01 -56.5745) (end 6.81 -57.5245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "1"
+				(at 8.4 -57.0495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -58.0945) (end 6.81 -59.0445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "2"
+				(at 8.4 -58.5695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -59.6145) (end 6.81 -60.5645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "3"
+				(at 8.4 -60.0895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -61.1345) (end 6.81 -62.0845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "4"
+				(at 8.4 -61.6095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -62.6545) (end 6.81 -63.6045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "5"
+				(at 8.4 -63.1295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -64.1745) (end 6.81 -65.1245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "6"
+				(at 8.4 -64.6495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -65.6945) (end 6.81 -66.6445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "7"
+				(at 8.4 -66.1695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -67.2145) (end 6.81 -68.1645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "8"
+				(at 8.4 -67.6895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -68.7345) (end 6.81 -69.6845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "9"
+				(at 8.4 -69.2095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01 -70.2545) (end 6.81 -71.2045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "10"
+				(at 8.4 -70.7295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -69.4945) (end 22.39 -70.4445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "11"
+				(at 17 -69.9695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -67.9745) (end 22.39 -68.9245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "12"
+				(at 17 -68.4495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -66.4545) (end 22.39 -67.4045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "13"
+				(at 17 -66.9295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -64.9345) (end 22.39 -65.8845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "14"
+				(at 17 -65.4095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -63.4145) (end 22.39 -64.3645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "15"
+				(at 17 -63.8895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -61.8945) (end 22.39 -62.8445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "16"
+				(at 17 -62.3695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -60.3745) (end 22.39 -61.3245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "17"
+				(at 17 -60.8495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -58.8545) (end 22.39 -59.8045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "18"
+				(at 17 -59.3295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -57.3345) (end 22.39 -58.2845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "19"
+				(at 17 -57.8095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.59 -55.8145) (end 22.39 -56.7645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "20"
+				(at 17 -56.2895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "SFP+x1_(VTTX)"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -4017246,15 +4019574,15 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "J"
-			(at 12.7 -17.78 0)
+			(at 12.7 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${FAMILY}"
-			(at 12.7 -20.32 0)
+		(property "Value" "VTTX SFP+"
+			(at 12.7 -77.28 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -4017279,7 +4019607,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "20 Position SFP+ Connector (Small Form-factor Pluggable) VTTX (Versatile Twin Transmitter) Pinout"
+		(property "Description" "20-position SFP+ receptacle, 0.8 mm pitch, wired for the CERN VTTX Versatile Twin Transmitter plug-in, two transmit inputs, separate VCCT1/VEET1 and VCCT2/VEET2 supply names, pin roles as seen from the plug-in"
 			(at 0 0 0)
 			(effects
 				(font
@@ -4017289,26 +4019617,6 @@
 			)
 		)
 		(symbol "SFP+x1_(VTTX)_1_0"
-			(rectangle
-				(start 25.4 0)
-				(end 0 -48.26)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(text "CERN VTTX"
-				(at 12.7 -22.86 0)
-				(effects
-					(font
-						(size 1.6764 1.6764)
-					)
-				)
-			)
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -4017525,7 +4019833,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -27.94 180)
 				(length 5.08)
 				(name "NC"
@@ -4017597,7 +4019905,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 30.48 -38.1 180)
 				(length 5.08)
 				(name "MOD_ABS"
@@ -4017651,7 +4019959,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -45.72 180)
 				(length 5.08)
 				(name "NC"
@@ -4017666,6 +4019974,806 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+		)
+		(symbol "SFP+x1_(VTTX)_1_1"
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 24.13 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -74.93) (xy 24.13 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 0 -73.66)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.4 -1.27) (xy 25.4 -73.66)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0 -1.27) (mid 0.371974 -0.371974) (end 1.27 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 0 -73.66) (mid 0.371974 -74.558) (end 1.27 -74.93) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 25.4 -1.27) (mid 25.028 -0.371974) (end 24.13 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 25.4 -73.66) (mid 25.028 -74.558) (end 24.13 -74.93) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "SFP+"
+				(at 12.7 -20.4 0)
+				(effects
+					(font
+						(size 1.52 1.52)
+					)
+				)
+			)
+			(text "TWIN TX"
+				(at 12.7 -23.8 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -48.26) (xy 25.4 -48.26)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PCB TOP  /  0 deg"
+				(at 12.7 -50.8 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(circle (center 12.7001 -54.3895) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 12.7001 -72.6295) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(rectangle (start 3.01008 -56.5745) (end 6.81008 -57.5245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "1"
+				(at 8.4 -57.0495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -58.0945) (end 6.81008 -59.0445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "2"
+				(at 8.4 -58.5695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -59.6145) (end 6.81008 -60.5645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "3"
+				(at 8.4 -60.0895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -61.1345) (end 6.81008 -62.0845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "4"
+				(at 8.4 -61.6095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -62.6545) (end 6.81008 -63.6045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "5"
+				(at 8.4 -63.1295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -64.1745) (end 6.81008 -65.1245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "6"
+				(at 8.4 -64.6495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -65.6945) (end 6.81008 -66.6445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "7"
+				(at 8.4 -66.1695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -67.2145) (end 6.81008 -68.1645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "8"
+				(at 8.4 -67.6895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -68.7345) (end 6.81008 -69.6845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "9"
+				(at 8.4 -69.2095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -70.2545) (end 6.81008 -71.2045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "10"
+				(at 8.4 -70.7295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -69.4945) (end 22.3901 -70.4445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "11"
+				(at 17 -69.9695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -67.9745) (end 22.3901 -68.9245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "12"
+				(at 17 -68.4495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -66.4545) (end 22.3901 -67.4045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "13"
+				(at 17 -66.9295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -64.9345) (end 22.3901 -65.8845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "14"
+				(at 17 -65.4095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -63.4145) (end 22.3901 -64.3645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "15"
+				(at 17 -63.8895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -61.8945) (end 22.3901 -62.8445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "16"
+				(at 17 -62.3695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -60.3745) (end 22.3901 -61.3245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "17"
+				(at 17 -60.8495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -58.8545) (end 22.3901 -59.8045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "18"
+				(at 17 -59.3295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -57.3345) (end 22.3901 -58.2845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "19"
+				(at 17 -57.8095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -55.8145) (end 22.3901 -56.7645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "20"
+				(at 17 -56.2895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+		)
+		(symbol "SFP+x1_(VTTX)_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 25.4 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -74.93) (xy 25.4 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -1.92)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -1.97) (mid 0 -2.54) (end 0.57 -3.11) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -3.16) (xy 0 -9.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -9.59) (mid 0 -10.16) (end 0.57 -10.73) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -10.78) (xy 0 -12.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -12.13) (mid 0 -12.7) (end 0.57 -13.27) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -13.32) (xy 0 -14.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -14.67) (mid 0 -15.24) (end 0.57 -15.81) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -15.86) (xy 0 -27.32)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -27.37) (mid 0 -27.94) (end 0.57 -28.51) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -28.56) (xy 0 -32.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -32.45) (mid 0 -33.02) (end 0.57 -33.59) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -33.64) (xy 0 -34.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -34.99) (mid 0 -35.56) (end 0.57 -36.13) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -36.18) (xy 0 -37.48)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0.57 -37.53) (mid 0 -38.1) (end 0.57 -38.67) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -38.72) (xy 0 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.4 0) (xy 25.4 -1.92)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -1.97) (mid 25.4 -2.54) (end 24.83 -3.11) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -3.16) (xy 25.4 -7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -7.05) (mid 25.4 -7.62) (end 24.83 -8.19) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -8.24) (xy 25.4 -14.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -14.67) (mid 25.4 -15.24) (end 24.83 -15.81) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -15.86) (xy 25.4 -19.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -19.75) (mid 25.4 -20.32) (end 24.83 -20.89) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -20.94) (xy 25.4 -27.32)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -27.37) (mid 25.4 -27.94) (end 24.83 -28.51) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -28.56) (xy 25.4 -29.86)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -29.91) (mid 25.4 -30.48) (end 24.83 -31.05) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -31.1) (xy 25.4 -32.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -32.45) (mid 25.4 -33.02) (end 24.83 -33.59) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -33.64) (xy 25.4 -34.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -34.99) (mid 25.4 -35.56) (end 24.83 -36.13) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -36.18) (xy 25.4 -37.48)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -37.53) (mid 25.4 -38.1) (end 24.83 -38.67) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -38.72) (xy 25.4 -40.02)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -40.07) (mid 25.4 -40.64) (end 24.83 -41.21) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -41.26) (xy 25.4 -42.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -42.61) (mid 25.4 -43.18) (end 24.83 -43.75) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -43.8) (xy 25.4 -45.1)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24.83 -45.15) (mid 25.4 -45.72) (end 24.83 -46.29) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 25.4 -46.34) (xy 25.4 -74.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SFP+"
+				(at 12.7 -20.4 0)
+				(effects
+					(font
+						(size 1.52 1.52)
+					)
+				)
+			)
+			(text "TWIN TX"
+				(at 12.7 -23.8 0)
+				(effects
+					(font
+						(size 1.22 1.22)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -48.26) (xy 25.4 -48.26)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PCB TOP  /  0 deg"
+				(at 12.7 -50.8 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(circle (center 12.7001 -54.3895) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 12.7001 -72.6295) (radius 1.4725) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(rectangle (start 3.01008 -56.5745) (end 6.81008 -57.5245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "1"
+				(at 8.4 -57.0495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -58.0945) (end 6.81008 -59.0445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "2"
+				(at 8.4 -58.5695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -59.6145) (end 6.81008 -60.5645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "3"
+				(at 8.4 -60.0895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -61.1345) (end 6.81008 -62.0845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "4"
+				(at 8.4 -61.6095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -62.6545) (end 6.81008 -63.6045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "5"
+				(at 8.4 -63.1295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -64.1745) (end 6.81008 -65.1245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "6"
+				(at 8.4 -64.6495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -65.6945) (end 6.81008 -66.6445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "7"
+				(at 8.4 -66.1695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -67.2145) (end 6.81008 -68.1645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "8"
+				(at 8.4 -67.6895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -68.7345) (end 6.81008 -69.6845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "9"
+				(at 8.4 -69.2095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 3.01008 -70.2545) (end 6.81008 -71.2045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "10"
+				(at 8.4 -70.7295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -69.4945) (end 22.3901 -70.4445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "11"
+				(at 17 -69.9695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -67.9745) (end 22.3901 -68.9245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "12"
+				(at 17 -68.4495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -66.4545) (end 22.3901 -67.4045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "13"
+				(at 17 -66.9295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -64.9345) (end 22.3901 -65.8845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "14"
+				(at 17 -65.4095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -63.4145) (end 22.3901 -64.3645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "15"
+				(at 17 -63.8895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -61.8945) (end 22.3901 -62.8445) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "16"
+				(at 17 -62.3695 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -60.3745) (end 22.3901 -61.3245) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "17"
+				(at 17 -60.8495 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -58.8545) (end 22.3901 -59.8045) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "18"
+				(at 17 -59.3295 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -57.3345) (end 22.3901 -58.2845) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "19"
+				(at 17 -57.8095 0)
+				(effects
+					(font
+						(size 0.89 0.89)
+					)
+				)
+			)
+			(rectangle (start 18.5901 -55.8145) (end 22.3901 -56.7645) (stroke (width 0.1) (type solid)) (fill (type outline)))
+			(text "20"
+				(at 17 -56.2895 0)
+				(effects
+					(font
+						(size 0.89 0.89)
 					)
 				)
 			)

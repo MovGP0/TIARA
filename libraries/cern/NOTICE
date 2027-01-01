@@ -464,4 +464,11 @@ functions. Wire only the original FE and GND lands. The B40 brick
 and the copper connector board are distinct. Confirm the board's
 order code before procurement. The B40 brick is excluded from
 simulation so its graphic-only host unit can be placed.
+On 2027-01-01 TIARA added IEC views for fourteen CERN Versatile Link
+module drawings and four SFP carrier pinouts. Place the host connector
+separately. The modules have no electrical terminals and are excluded
+from simulation. Keep the revision-specific differential polarities.
+The carriers mark NC with no-connect pins. The VTTX V2.1 second data
+pair is an input to the transmitter. MOD_ABS is a passive presence
+contact and VTRX RSSI a monitor output. Check existing ERC results.
 See ../README.md for the source revision and attribution.

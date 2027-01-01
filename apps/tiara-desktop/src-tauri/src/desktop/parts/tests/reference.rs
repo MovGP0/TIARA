@@ -76,7 +76,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
     for (table, codes) in [
         (
             include_str!("../iec-modules.tsv"),
-            &["BRA", "BUA", "CFA", "KE", "KEB", "KEC", "TAB", "XGC"][..],
+            &["BRA", "BUA", "CFA", "KE", "KEB", "KEC", "TAB", "TFD", "XGC"][..],
         ),
         (
             include_str!("../iec-sockets.tsv"),
@@ -311,9 +311,13 @@ fn iec_reference_uses_the_same_defaults_across_logic_libraries() -> Result<(), S
 }
 
 #[test]
-fn cern_converter_carrier_references_distinguish_iec_and_standard() -> Result<(), String> {
+fn cern_carrier_references_distinguish_iec_and_standard() -> Result<(), String> {
     let items = super::cern::library("Connectors")?;
     for name in [
+        "SFP+x1_(CERN VTRX V2.1 Multi-Mode)",
+        "SFP+x1_(CERN VTRX V2.1 Single-Mode)",
+        "SFP+x1_(CERN VTTX V2.1)",
+        "SFP+x1_(VTTX)",
         "JAE_SM3ZS067U215AB",
         "JAE_SM3ZS067U215AB_bPOL48toXX_V2.0",
         "SAMTEC_FTS-111-04-L-D_FEASTMP_CLP",
@@ -911,6 +915,20 @@ fn module_iec_references_distinguish_controllers_from_communication_modules() ->
         ("PCBM_CERN_bPOL2V5", "TAB"),
         ("PCBM_CERN_bPOL48V", "TAB"),
         ("PCBM_CERN_bPOL48toXX_V2.0", "TAB"),
+        ("PCBM_CERN_CWDM_VTRX V2.1 (SM)", "TFD"),
+        ("PCBM_CERN_CWDM_VTRX V2.1 (SM)_a", "TFD"),
+        ("PCBM_CERN_VTRX V2.1 (MM)", "TFD"),
+        ("PCBM_CERN_VTRX V2.1 (MM)_a", "TFD"),
+        ("PCBM_CERN_VTRX V2.1 (SM)", "TFD"),
+        ("PCBM_CERN_VTRX V2.1 (SM)_a", "TFD"),
+        ("PCBM_CERN_VTRX+ V10", "TFD"),
+        ("PCBM_CERN_VTRX+ V10 [alt]", "TFD"),
+        ("PCBM_CERN_VTRX-V1.0", "TFD"),
+        ("PCBM_CERN_VTRX-V2.0", "TFD"),
+        ("PCBM_CERN_VTTX V2.1", "TFD"),
+        ("PCBM_CERN_VTTX V2.1_a", "TFD"),
+        ("PCBM_CERN_VTTx-V1.0", "TFD"),
+        ("PCBM_CERN_VTTx-V2.0", "TFD"),
         ("PCBM_DHT11", "BUA"),
         ("PCBM_FLEX_BMR450", "TAB"),
         ("PCBM_GY-302", "BRA"),

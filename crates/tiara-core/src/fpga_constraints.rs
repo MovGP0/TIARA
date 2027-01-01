@@ -424,11 +424,10 @@ fn run_export(
     }
 
     let proposed = host.proposed_name();
-    let seeded = std::path::Path::new(&proposed).file_name().map_or_else(
-        || proposed.clone(),
-        |name| name.to_string_lossy().into_owned(),
-    );
-    host.seed_dialog_name(&seeded);
+    let seeded = crate::imported_path::file_name(std::path::Path::new(&proposed))
+        .and_then(std::ffi::OsStr::to_str)
+        .unwrap_or(&proposed);
+    host.seed_dialog_name(seeded);
 
     let Some(chosen) = host.ask_for_path(target.dialog_filter()) else {
         return Err(ExportRefusal::Cancelled);

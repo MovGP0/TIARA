@@ -1035,6 +1035,7 @@ pub fn standard_installations() -> Vec<Installation> {
     let mut host = StandardInstallationScanHost::default();
     let current = PathBuf::from(host.current_install_location());
     let mut installations = discover_installations(&mut host);
+    #[cfg(windows)]
     for installation in host.detected_installations() {
         if !installations.iter().any(|candidate| {
             same_folder(
@@ -1059,9 +1060,9 @@ pub fn standard_installations() -> Vec<Installation> {
     installations
 }
 
-#[cfg(windows)]
 #[derive(Debug, Default)]
 struct StandardInstallationScanHost {
+    #[cfg(windows)]
     setup_by_program: std::collections::HashMap<String, SetupDetails>,
 }
 
@@ -1149,17 +1150,6 @@ impl InstallationScanHost for StandardInstallationScanHost {
                 _ => None,
             }
         })
-    }
-}
-
-#[cfg(not(windows))]
-#[derive(Debug, Default)]
-struct StandardInstallationScanHost;
-
-#[cfg(not(windows))]
-impl StandardInstallationScanHost {
-    fn detected_installations(&mut self) -> Vec<Installation> {
-        Vec::new()
     }
 }
 

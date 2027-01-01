@@ -300,7 +300,7 @@ pub(super) fn display_color(value: u32) -> Option<String> {
     Some(format!("#{r:02x}{g:02x}{b:02x}"))
 }
 
-pub(super) fn colorref(value: u32) -> Option<u32> {
+pub(super) const fn colorref(value: u32) -> Option<u32> {
     if value <= 0x00ff_ffff {
         return Some(value);
     }

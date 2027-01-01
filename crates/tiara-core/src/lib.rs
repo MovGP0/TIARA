@@ -57,6 +57,7 @@ pub mod hterm;
 pub mod ic_wizard;
 pub mod icon_strip;
 pub mod import_from_picture;
+mod imported_path;
 pub mod integer_text;
 pub mod interactive_options;
 pub use tiara_simulation::interpreter;

@@ -345,8 +345,8 @@ impl ImportFromPictureWorkflow {
 
         self.conversion_sequence = self.conversion_sequence.saturating_add(1);
         let source_name = referenced_circuit_path
-            .and_then(Path::file_stem)
-            .or_else(|| self.current_circuit_path.file_stem())
+            .and_then(crate::imported_path::file_stem)
+            .or_else(|| crate::imported_path::file_stem(&self.current_circuit_path))
             .and_then(|name| name.to_str())
             .unwrap_or("temp");
         let base = referenced_circuit_path
@@ -523,8 +523,7 @@ pub fn build_session_temp_path(
     current_circuit_path: &Path,
     template: &str,
 ) -> PathBuf {
-    let stem = current_circuit_path
-        .file_stem()
+    let stem = crate::imported_path::file_stem(current_circuit_path)
         .and_then(|stem| stem.to_str())
         .unwrap_or_default();
     session_root
@@ -554,8 +553,7 @@ pub fn export_training_symbols(
 }
 
 fn display_name(path: &Path) -> String {
-    path.file_name()
-        .map_or_default(|name| name.to_string_lossy().into_owned())
+    crate::imported_path::file_name(path).map_or_default(|name| name.to_string_lossy().into_owned())
 }
 
 /// Ports Ghidra `FUN_01480530` at `0x01480530`.

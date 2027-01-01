@@ -17,7 +17,12 @@ fn call(window: &WebviewWindow<MockRuntime>, command: &str, body: Value) -> Resu
         cmd: command.into(),
         callback: CallbackFn(0),
         error: CallbackFn(1),
-        url: url::Url::parse("http://tauri.localhost").map_err(|why| why.to_string())?,
+        url: url::Url::parse(if cfg!(any(windows, target_os = "android")) {
+            "http://tauri.localhost"
+        } else {
+            "tauri://localhost"
+        })
+        .map_err(|why| why.to_string())?,
         body: InvokeBody::Json(body),
         headers: tauri::http::HeaderMap::new(),
         invoke_key: test::INVOKE_KEY.to_owned(),
@@ -329,5 +334,45 @@ fn gerber_window_rejects_replaced_session_at_readiness_and_keeps_new_preview() -
         &WindowEvent::Destroyed
     ));
     store.check_dock_session(&next)?;
+    Ok(())
+}
+
+#[test]
+fn instrument_windows_route_only_their_own_messages() -> Checked<()> {
+    let app = test::mock_builder()
+        .manage(InstrumentWindows::default())
+        .manage(Mutex::new(Workspace::default()))
+        .manage(ExitPending::default())
+        .invoke_handler(|invoke| {
+            dispatch(
+                invoke,
+                tauri::generate_handler![
+                    super::dock_open,
+                    super::instrument_message,
+                    super::dock_done,
+                    super::dock_snapshot
+                ],
+            )
+        })
+        .build(test::mock_context(test::noop_assets()))?;
+    let main = WebviewWindowBuilder::new(&app, MAIN, WebviewUrl::default()).build()?;
+    let id = "instrument-0123456789abcdef0123456789abcdef";
+    let other = "instrument-1123456789abcdef0123456789abcdef";
+    for key in [id, other] {
+        call(&main, "dock_open", json!({"id": key}))?;
+    }
+    let child = app
+        .get_webview_window(&format!("dock-{id}"))
+        .ok_or("missing meter")?;
+    let query = |key| json!({"id": key, "message": {"type": "InstrumentSnapshotQuery"}});
+    let reply = json!({"id": id, "message": {"type": "InstrumentSnapshotResponse", "view": {}}});
+    call(&child, "instrument_message", query(id))?;
+    call(&main, "instrument_message", reply.clone())?;
+    assert!(call(&child, "instrument_message", query(other)).is_err());
+    assert!(call(&child, "instrument_message", reply.clone()).is_err());
+    assert!(call(&main, "instrument_message", query(id)).is_err());
+    assert!(call(&child, "dock_snapshot", json!({"id": id})).is_err());
+    call(&main, "dock_done", json!({"id": id}))?;
+    assert!(call(&main, "instrument_message", reply).is_err());
     Ok(())
 }

@@ -350,8 +350,10 @@ test("multiple LCR panels have independent memory and close when the owner chang
   await other.getByLabel("Readout").selectOption("polar");
   await other.getByLabel("Angle").selectOption("rad");
   await expect(other.locator("output")).toContainText("∠ -1.570796 rad");
-  await expect(panel.getByLabel("Angle")).toHaveValue("deg");
+
   await expect(other.getByRole("button", { name: "DCR" })).toBeDisabled();
+  await page.getByRole("tab", { name: /LCR meter.*ZM1/ }).click();
+  await expect(panel.getByLabel("Angle")).toHaveValue("deg");
   await expect(panel).toContainText("held");
   await page.getByRole("tab", { name: "Other" }).click();
   await expect(panel).toHaveCount(0);
@@ -480,6 +482,7 @@ test("a second LCR meter has its own function memory and acquisition status", as
   await expect(second.locator(".lcr-pending")).toHaveCount(0);
   await second.getByText("Function memory").click();
   await expect(second.locator(".lcr-memory > div").nth(1)).toHaveText("LseriesQ");
+  await page.getByRole("tab", { name: /LCR meter.*ZM1/ }).click();
   await expect(panel.locator(".lcr-screen")).toContainText("L parallel");
   await expect(panel.locator(".lcr-pending")).toBeVisible();
 });

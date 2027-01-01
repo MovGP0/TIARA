@@ -70,6 +70,7 @@ unwrap_used = "warn"
 expect_used = "warn"
 
 [workspace.dependencies]
+t2_bus = { git = "https://github.com/MovGP0/t2_bus.git", branch = "codex/windows-memory-transport" }
 base64 = "0.22.1"
 murmur3 = "0.5.2"
 sha2 = "0.10.9"

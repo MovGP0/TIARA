@@ -1,3 +1,4 @@
+import { DockTab } from "./DockTab";
 import { useEffect, useRef } from "react";
 import type { PointerEvent, ReactNode, RefObject } from "react";
 import { Icon } from "../Icon";
@@ -74,8 +75,8 @@ export function TabStrip({ tabs, selected, primary, disabled, onSelect, closePyt
       onPointerMove={e => drag(e, false)} onPointerUp={e => drag(e, true)}
       onLostPointerCapture={() => { if (started.current) { started.current = null; preview(); } }}>
       {tabs.map(({ id, name, modified, icon, onClose, busy }) => <div key={id} className="dock-tab" data-dock-tab={id}>
-        <button type="button" className={"editor-tab" + (selected === id ? " active" : "") + (id === "python" ? " py-tab" : "")}
-          role="tab" title={name} aria-selected={selected === id} aria-haspopup="menu" disabled={disabled}
+        <DockTab kind="document" className={"editor-tab" + (selected === id ? " active" : "") + (id === "python" ? " py-tab" : "")}
+          title={name} aria-selected={selected === id} aria-haspopup="menu" disabled={disabled}
           aria-controls={id === "python" ? "python-editor" : onClose ? id + "-editor" : undefined}
           onClick={event => {
             if (event.detail === 0 || !ignoreClick.current) { onSelect(id); }
@@ -87,24 +88,16 @@ export function TabStrip({ tabs, selected, primary, disabled, onSelect, closePyt
             started.current = { id, x: event.clientX, y: event.clientY, pointer: event.pointerId, moved: false };
             event.currentTarget.setPointerCapture(event.pointerId);
           }}
-          onContextMenu={event => {
-            event.preventDefault();
-            menu({ id, x: event.clientX, y: event.clientY });
-          }}
-          onKeyDown={event => {
-            if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
-              const box = event.currentTarget.getBoundingClientRect();
-              event.preventDefault(); event.stopPropagation(); menu({ id, x: box.left, y: box.bottom }); return;
+          onKeyDown={e => {
+            if (desktop && e.shiftKey && e.key === "F4") {
+              e.preventDefault(); e.stopPropagation();
+              drop({ id, outside: true, x: 0, y: 0 });
             }
-            const n = tabs.findIndex(t => t.id === id);
-            const next = ({ Home: 0, End: tabs.length - 1, ArrowLeft: n - 1, ArrowRight: n + 1 } as Record<string, number>)[event.key];
-            if (next === undefined) { return; }
-            event.preventDefault(); event.stopPropagation();
-            strip.current?.querySelectorAll<HTMLButtonElement>(".editor-tab")[(next + tabs.length) % tabs.length]?.focus();
-          }}>
+          }}
+          menu={(x,y) => menu({ id, x, y })}>
           {icon ?? (id === "python" ? <b aria-hidden="true">&lt;/&gt;</b> : <Icon name="circuit" />)}
           <span>{name}</span>{modified && <span className="dirty-dot" aria-label="Unsaved changes" />}
-        </button>
+        </DockTab>
         {id === "python" && <button className="py-close" type="button" aria-label="Close Python Shell"
           title="Close Python Shell (Ctrl+W)" onClick={closePython}>×</button>}
         {onClose && <button className="dock-close" type="button" aria-label={"Close " + name}

@@ -17,7 +17,10 @@ solver in JavaScript.
 ## Workbench and settings
 
 Open **View → Tool Windows** to show Components, Templates, Properties or
-Results. Drag a side tab to a rail or the center to dock or float it.
+Results. These panels and instruments share the same tool tabs. Drag a tab
+to the left, right, top or bottom edge, or drop it in the center to float it.
+Use the tab menu to move it to another edge or desktop tool window.
+Shift+F4 opens a focused detachable tab in a new window.
 Right-click a circuit or Python tab to split the editor, rejoin groups
 or move the tab into a desktop window. See the [docking guide](https://github.com/MovGP0/TIARA/wiki/Editor-docking).
 
@@ -568,6 +571,19 @@ in the Signal Editor. You can also keep editing the raw value. Native `.tsc`
 generators retain their own signal controls.
 
 ### Placing and recording instruments
+
+Each instrument opens in its own tab below the schematic. Select a voltmeter
+or ammeter on the sheet to open it even when Properties is hidden. Switching
+instrument tabs keeps the other devices running on the same circuit.
+
+On desktop, choose **Detach** to open the selected instrument in a new window.
+Use **Move tab…** to send it to another tool window, or **Dock back**
+to return it to the main workspace. Closing a window returns all its tabs.
+Switching circuits pauses instruments on the inactive circuit.
+
+The desktop host routes commands through an in-memory t2_bus server and
+uses Tauri IPC for window delivery. No network listener is started. Cargo
+pins the Windows-compatible fork pending [upstream PR #7](https://github.com/felixwatts/t2_bus/pull/7).
 
 The [virtual instrument guides](https://github.com/MovGP0/TIARA/wiki/Virtual-instruments)
 show how to [place and wire a device](https://github.com/MovGP0/TIARA/wiki/Virtual-instruments#place-an-instrument)

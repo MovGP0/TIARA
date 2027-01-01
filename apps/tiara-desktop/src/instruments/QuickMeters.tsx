@@ -1,7 +1,7 @@
 import { LcrMeter } from "./LcrMeter";
 import { UnitProvider } from "./DeviceContext";
 import { FixedLeads, InstrumentPanel } from "./controls/InstrumentPanel";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { QuickMultimeter } from "./QuickMultimeter";
 import type { Snapshot } from "../types";
 import { useInstrument } from "./InstrumentProvider";
@@ -12,8 +12,8 @@ import type { ImpedanceSettings } from "./preferenceTypes";
 import type { Reading, SchematicMeter } from "./types";
 import "./quick-meters.css";
 
-type Device = "impedance" | "lcr" | "voltmeter" | "ammeter";
-type Session = { id: number; slot: number; device: Device };
+export type QuickDevice = "impedance" | "lcr" | "voltmeter" | "ammeter";
+type Session = { id: number; slot: number; device: QuickDevice };
 type ImpedanceReading = Extract<Reading, { type: "finite" | "open" | "short" }>;
 type Controls = Extract<ReturnType<typeof useInstrumentPreferences<"impedance">>, { settings: ImpedanceSettings }>;
 const devices = {
@@ -23,7 +23,7 @@ const devices = {
   ammeter: { title: "Ammeter", model: "A", open: "ammeter" },
 };
 
-export function selectedMeter(sheet: Snapshot): { id: number; device: Device } | undefined
+export function selectedMeter(sheet: Snapshot): { id: number; device: QuickDevice } | undefined
 {
   if (sheet.selected.length !== 1) { return undefined; }
   const id = sheet.selected[0];
@@ -34,81 +34,48 @@ export function selectedMeter(sheet: Snapshot): { id: number; device: Device } |
   return device && { id, device };
 }
 
-// Keep the most recent view first. Its new object signals a deliberate focus
-// request, while the React key and preference slot keep its controls intact.
-function reveal(list: Session[], id: number, device: Device)
-{
-  const existing = list.find(item => item.id === id && item.device === device);
-  let slot = existing?.slot ?? 1;
-  if (!existing)
-  {
-    while (list.some(item => item.device === device && item.slot === slot)) { slot++; }
-  }
-  return [{ id, device, slot }, ...list.filter(item => item !== existing)];
-}
-
-export function QuickMeters({ sheet, request, available, onDismiss, dismissOnEscape }: {
-  sheet: Snapshot; request?: ReturnType<typeof selectedMeter>; available: boolean; onDismiss: () => void; dismissOnEscape: boolean;
+export function MeterLauncher({ sheet, available, open, tabs }: {
+  sheet: Snapshot; available: boolean; open: (meter: NonNullable<ReturnType<typeof selectedMeter>>) => void;
+  tabs: readonly { device: string; id?: number }[];
 })
 {
-  const [open, setOpen] = useState<Session[]>([]);
-  useLayoutEffect(() =>
-  {
-    if (!request) { return; }
-    setOpen(list => reveal(list, request.id, list.find(panel => panel.id === request.id)?.device ?? request.device));
-  }, [request]);
-  useEffect(() =>
-  {
-    setOpen(list =>
-    {
-      const remaining = list.filter(item => item.device === "impedance" || item.device === "lcr"
-        ? sheet.impedanceMeters?.some(m => m.id === item.id)
-        : sheet.quickMeters?.some(m => m.id === item.id && m.device === item.device));
-      return remaining.length === list.length ? list : remaining;
-    });
-  }, [sheet.impedanceMeters, sheet.quickMeters]);
   const picked = selectedMeter(sheet);
-  if (!picked && !open.length) { return null; }
-  const impedance = picked?.device === "impedance" || picked?.device === "lcr";
-  const choices: Device[] = !picked ? [] : impedance ? ["impedance", "lcr"] : [picked.device];
-  const both = impedance && open.filter(panel => panel.id === picked.id).length === 2;
-  return <section className="quick-meters" aria-label="Quick measurements" onFocus={event =>
-  {
-    if (event.target.matches(".vi-panel")) { event.currentTarget.closest("aside")?.scrollTo(0, 0); }
-  }}>
-    {picked && choices.map(device =>
-    {
-      const existing = open.find(panel => panel.id === picked.id && panel.device === device);
-      if (existing && existing === open[0]) { return null; }
-      return <button key={device} className="quick-open" disabled={!available}
-        onClick={() => setOpen(list => reveal(list, picked.id, device))}>
-        {existing ? "Show" : "Open"} {devices[device].open}
-      </button>;
-    })}
-    {both && <small>Use the same frequency and mode in both views, or stop one meter before changing the other.</small>}
-    {open.map(panel =>
-    {
-      const { id, slot, device } = panel;
-      const part = sheet.parts.find(part => part.id === id);
-      const name = part?.label || "Meter " + slot;
-      const info = devices[device];
-      const meter = sheet.impedanceMeters?.find(item => item.id === id);
-      const quick = sheet.quickMeters?.find(item => item.id === id && item.device === device);
-      if (!meter && !quick) { return null; }
-      const body = <InstrumentPanel key={device + id} label={info.title + " " + name} focusRequest={panel}
-        name={name} model={info.model + " · " + slot} closeLabel={(device === "lcr" ? "Close LCR meter " : "Close meter ") + name}
-        dismissOnEscape={dismissOnEscape} onClose={() => { setOpen(list => list.filter(item => item !== panel)); onDismiss(); }}>
-        {quick && <QuickMultimeter slot={slot} meter={quick} />}
-        {meter && <>
-          {device === "lcr" ? <LcrMeter slot={slot} meter={meter} /> : <Preferences slot={slot} meter={meter} />}
-          <FixedLeads connected={meter.connected} />
-        </>}
-      </InstrumentPanel>;
-      return part ? <UnitProvider key={device + id} sheet={sheet} part={part} device={device} slot={slot}>
-        {body}
-      </UnitProvider> : body;
-    })}
+  if (!picked) { return null; }
+  const impedance = picked.device === "impedance" || picked.device === "lcr";
+  const choices: QuickDevice[] = impedance ? ["impedance", "lcr"] : [picked.device];
+  return <section className="quick-meters" aria-label="Quick measurements">
+    {choices.map(device => <button key={device} className="quick-open" disabled={!available}
+      onClick={() => open({ id: picked.id, device })}>
+      {tabs.some(tab => tab.id === picked.id && tab.device === device) ? "Show" : "Open"} {devices[device].open}
+    </button>)}
+    {impedance && tabs.filter(tab => tab.id === picked.id).length > 1 &&
+      <small>Use the same frequency and mode in both views, or stop one meter before changing the other.</small>}
   </section>;
+}
+
+export function QuickMeterPanel({ sheet, panel, onDismiss, dismissOnEscape }: {
+  sheet: Snapshot; panel: Session; onDismiss: () => void; dismissOnEscape: boolean;
+})
+{
+  const { id, slot, device } = panel;
+  const part = sheet.parts.find(part => part.id === id);
+  const name = part?.label || "Meter " + slot;
+  const info = devices[device];
+  const meter = sheet.impedanceMeters?.find(item => item.id === id);
+  const quick = sheet.quickMeters?.find(item => item.id === id && item.device === device);
+  if (!meter && !quick) { return null; }
+  const body = <InstrumentPanel key={device + id} label={info.title + " " + name} focusRequest={panel}
+    name={name} model={info.model + " · " + slot} closeLabel={(device === "lcr" ? "Close LCR meter " : "Close meter ") + name}
+    dismissOnEscape={dismissOnEscape} onClose={onDismiss}>
+    {quick && <QuickMultimeter slot={slot} meter={quick} />}
+    {meter && <>
+      {device === "lcr" ? <LcrMeter slot={slot} meter={meter} /> : <Preferences slot={slot} meter={meter} />}
+      <FixedLeads connected={meter.connected} />
+    </>}
+  </InstrumentPanel>;
+  return part ? <UnitProvider key={device + id} sheet={sheet} part={part} device={device} slot={slot}>
+    {body}
+  </UnitProvider> : body;
 }
 
 function Preferences({ slot, meter }: { slot: number; meter: SchematicMeter })

@@ -29,18 +29,16 @@ function passive(mode: Mode)
   return mode === "diode" || mode === "resistance" || mode === "kelvin" || mode === "continuity" || mode === "capacitance";
 }
 
-export function Multimeters({ sheet, focusRequest, onClose }: {
-  sheet: Snapshot; focusRequest: object; onClose: () => void;
+export function Multimeters({ sheet, focusRequest, onClose, slot, add }: {
+  sheet: Snapshot; focusRequest: object; onClose: () => void; slot: number; add?: () => void;
 })
 {
-  const [slots, open] = useState([1]);
-  const unit = useUnit();
   return <div className="dmm-bench">
-    {slots.map(slot => <InstrumentPanel key={slot} name={"Multimeter " + slot} label={"Simulated multimeter " + slot}
+    <InstrumentPanel name={"Multimeter " + slot} label={"Simulated multimeter " + slot}
       model="Simulated" focusRequest={focusRequest} closeLabel={"Close multimeter " + slot} dismissOnEscape collapsible
-      onClose={() => slots.length === 1 ? onClose() : open(slots.filter(id => id !== slot))}>
-      <Multimeter slot={slot} sheet={sheet} add={!unit && slots.length === 1 ? () => open([slot, slot === 1 ? 2 : 1]) : undefined} />
-    </InstrumentPanel>)}
+      onClose={onClose}>
+      <Multimeter slot={slot} sheet={sheet} add={add} />
+    </InstrumentPanel>
   </div>;
 }
 

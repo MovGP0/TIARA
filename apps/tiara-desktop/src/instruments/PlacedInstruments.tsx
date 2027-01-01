@@ -58,13 +58,13 @@ export function InstrumentRack({ sheet, open }: {
   </section>;
 }
 
-export function PlacedInstrument({ sheet, request, close }: {
-  sheet: Snapshot; request: Request; close: () => void;
+export function BenchInstrument({ sheet, request, close, add }: {
+  sheet: Snapshot; request: { device: NonNullable<ReturnType<typeof probeDevice>>; id?: number; slot: number };
+  close: () => void; add?: () => void;
 })
 {
-  const part = sheet.parts.find(p => p.id === request.id && p.kind === request.kind);
-  const device = probeDevice(part);
-  if (!part || !device || request.owner !== sheet.interactiveOwner) { return null; }
+  const part = sheet.parts.find(p => p.id === request.id);
+  const { device } = request;
   const props = { sheet, focusRequest: request, onClose: close };
   function render()
   {
@@ -72,7 +72,7 @@ export function PlacedInstrument({ sheet, request, close }: {
     {
       case "oscilloscope": return <Oscilloscope {...props} />;
       case "generator": return <FunctionGenerator {...props} />;
-      case "multimeter": return <Multimeters {...props} />;
+      case "multimeter": return <Multimeters {...props} slot={request.slot} add={add} />;
       case "supply": case "load": return <PowerPanel {...props} device={device} />;
       case "pattern": case "analyzer": return <DigitalPanel {...props} device={device} />;
       case "rf": return <RFPanel {...props} />;
@@ -82,5 +82,5 @@ export function PlacedInstrument({ sheet, request, close }: {
       case "network": return <NetworkPanel {...props} />;
     }
   }
-  return <UnitProvider key={part.id} sheet={sheet} part={part} device={device}>{render()}</UnitProvider>;
+  return !part ? render() : <UnitProvider key={part.id} sheet={sheet} part={part} device={device}>{render()}</UnitProvider>;
 }

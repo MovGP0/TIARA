@@ -3407,6 +3407,7 @@ pub fn run() -> tauri::Result<()> {
         .manage(flowchart::Store::default())
         .manage(gerber::Store::default())
         .manage(docking::PanelWindows::default())
+        .manage(docking::InstrumentWindows::default())
         .manage(msjs::Store::default())
         .manage(proteus::Store::default())
         .manage(ExitPending::default())
@@ -3425,6 +3426,7 @@ pub fn run() -> tauri::Result<()> {
 
 const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::generate_handler![
     docking::dock_open,
+    docking::instrument_message,
     docking::dock_snapshot,
     docking::dock_edit,
     docking::preview_schematic_route,

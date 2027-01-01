@@ -16,6 +16,8 @@ const MAIN: &str = "main";
 const PYTHON: &str = "python";
 const WRONG_PANE: &str = "This editor window belongs to a different tab.";
 
+mod instruments;
+pub(super) use instruments::*;
 mod panels;
 pub(super) use panels::PanelWindows;
 
@@ -30,15 +32,19 @@ pub(super) fn dispatch<R: Runtime>(
 ) -> bool {
     if let Some(id) = invoke.message.webview_ref().label().strip_prefix(PREFIX)
         && invoke.message.command() != "dock_done"
-        && (panels::is_panel(id)
-            || !matches!(
-                invoke.message.command(),
-                "dock_snapshot"
-                    | "dock_edit"
-                    | "dock_save"
-                    | "preview_schematic_route"
-                    | "auto_wire"
-            ))
+        && (if instruments::is_instrument(id) {
+            invoke.message.command() != "instrument_message"
+        } else {
+            panels::is_panel(id)
+                || !matches!(
+                    invoke.message.command(),
+                    "dock_snapshot"
+                        | "dock_edit"
+                        | "dock_save"
+                        | "preview_schematic_route"
+                        | "auto_wire"
+                )
+        })
     {
         invoke.resolver.reject(WRONG_PANE);
         return true;
@@ -79,6 +85,9 @@ pub(super) fn child_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) -
         }
     }
     if matches!(event, WindowEvent::Destroyed) {
+        if instruments::is_instrument(id) {
+            window.state::<InstrumentWindows>().remove(id);
+        }
         // Both the title-bar close and Dock back return the same tab once.
         let _ = window.emit_to(MAIN, "tiara:dock-return", id);
     }
@@ -117,7 +126,9 @@ pub(super) fn dock_open<R: Runtime>(
     }
     let title = || -> Result<String, String> {
         check_exit(&exiting)?;
-        if panel {
+        if instruments::is_instrument(&id) {
+            Ok("Instrument".to_owned())
+        } else if panel {
             panels::check_owner(&window, &id, panel_session.as_deref())
         } else if id == PYTHON {
             window.state::<python_shell::Store>().check_open()?;
@@ -148,6 +159,9 @@ pub(super) fn dock_open<R: Runtime>(
             .state::<PanelWindows>()
             .reserve(&id, channel, panel_session.as_deref())?;
     }
+    if instruments::is_instrument(&id) {
+        window.state::<InstrumentWindows>().register(&id)?;
+    }
     let view = WebviewWindowBuilder::new(window.app_handle(), label, url)
         .title(format!("{name} · TIARA"))
         .inner_size(1080.0, 740.0)
@@ -155,6 +169,9 @@ pub(super) fn dock_open<R: Runtime>(
         .disable_drag_drop_handler()
         .build()
         .map_err(|why| {
+            if instruments::is_instrument(&id) {
+                window.state::<InstrumentWindows>().remove(&id);
+            }
             if panel {
                 window.state::<PanelWindows>().remove(&id);
             }
@@ -298,6 +315,9 @@ pub(super) fn dock_done<R: Runtime>(
         return Err(WRONG_PANE.into());
     }
     if let Some(view) = window.get_webview_window(&format!("{PREFIX}{id}")) {
+        if instruments::is_instrument(&id) {
+            window.state::<InstrumentWindows>().remove(&id);
+        }
         view.destroy().map_err(|why| why.to_string())?;
     }
     Ok(())

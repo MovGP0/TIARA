@@ -1,70 +1,113 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { DockTab } from "./DockTab";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Icon } from "../Icon";
 import type { WorkbenchLayout } from "../workbenchLayout";
+import { desktop } from "./ipc";
+import { WindowHost } from "./ToolWindowHost";
 import "./tools.css";
 
-type Tool = "library" | "properties" | "templates" | "groups";
-type Side = "left" | "right";
-type Position = { side: Side | "floating"; x: number; y: number };
-type Arrangement = Record<Tool, Position> & { order: Tool[] };
-const names = { library: "Components", properties: "Properties", templates: "Templates", groups: "Groups" };
-const all: Tool[] = ["library", "templates", "groups", "properties"];
-const defaults: Arrangement = {
+type Tool = string;
+type Position = { side: "left" | "right" | "top" | "bottom" | "floating"; x: number; y: number };
+const edges = ["left", "right", "top", "bottom", "floating"] as const;
+const builtins = ["library", "templates", "groups", "properties", "results"] as const;
+const names: Record<string, string> = { library: "Components", properties: "Properties", templates: "Templates", groups: "Groups", results: "Results" };
+const defaults: Record<string, Position> = {
   library: { side: "left", x: 60, y: 90 }, properties: { side: "right", x: 650, y: 90 },
-  templates: { side: "left", x: 350, y: 95 }, groups: { side: "left", x: 390, y: 120 }, order: all,
+  templates: { side: "left", x: 350, y: 95 }, groups: { side: "left", x: 390, y: 120 },
+  results: { side: "bottom", x: 240, y: 320 },
 };
 const key = "tiara.tool-windows.v1";
-function read(): Arrangement {
+function read() {
+  const positions = { ...defaults };
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? "null");
-    if (Array.isArray(saved?.order) && !saved.order.includes("groups")) {
-      saved.order.push("groups");
-      saved.groups = defaults.groups;
+    for (const id of builtins) {
+      const p = saved?.[id];
+      if (p && edges.includes(p.side) && Number.isFinite(p.x) && Number.isFinite(p.y)) { positions[id] = p; }
     }
-    if (Array.isArray(saved?.order) && saved.order.length === all.length && all.every(t => saved.order.includes(t)) &&
-      all.map(t => saved[t]).every(p =>
-      p && ["left", "right", "floating"].includes(p.side) && Number.isFinite(p.x) && Number.isFinite(p.y))) {
-      return saved;
-    }
-  } catch { /* Optional preference storage. */ }
-  return defaults;
+    const order = builtins.filter(id => saved?.order?.includes(id)).sort((a,b) => saved.order.indexOf(a) - saved.order.indexOf(b));
+    return { positions, order: [...new Set<string>([...order, ...builtins])] };
+  } catch { return { positions, order: [...builtins] as string[] }; }
 }
 
-export function useToolWindows(layout: WorkbenchLayout, change: (change: Partial<WorkbenchLayout>) => void, exam: boolean) {
-  const [positions, setPositions] = useState(read);
-  useEffect(() => {
-    try { localStorage.setItem(key, JSON.stringify(positions)); } catch { /* Keep this layout for the session. */ }
-  }, [positions]);
-  // The exam manager reserves the right column temporarily.
+export type ToolRegistration = { id: string; label: string; active: boolean; close: () => void };
+export function useToolWindows(layout: WorkbenchLayout, change: (change: Partial<WorkbenchLayout>) => void,
+  exam: boolean, extra: ToolRegistration[], focus: object | undefined, report: (reason: string) => void) {
+  const [{ positions, order }, update] = useState(read);
+  const [windows, setWindows] = useState<Record<string, string>>({});
+  const returned = useCallback((id: string) => setWindows(prev =>
+    Object.fromEntries(Object.entries(prev).filter(([, target]) => target !== id))), []);
+  const entries: ToolRegistration[] = builtins.filter(id => layout[id] && !(exam && id === "properties"))
+    .map(id => ({ id, label: names[id], active: true, close: () => change({ [id]: false }) }));
+  entries.push(...extra);
+  const ids = entries.map(t => t.id);
+  const labels: Record<string, string> = { ...names, ...Object.fromEntries(entries.map(t => [t.id, t.label])) };
   const actual = exam ? defaults : positions;
-  function show(tool: Tool) { setPositions(previous => ({ ...previous, order: [tool, ...previous.order.filter(t => t !== tool)] })); }
-  function tool(id: Tool) {
-    const position = actual[id];
-    const tabs = all.filter(t => layout[t] && (!exam || t !== "properties") &&
-      (t === id || (position.side !== "floating" && actual[t].side === position.side)));
-    const visible = positions.order.find(t => tabs.includes(t)) === id;
+  function location(id: string) { return actual[id] ?? defaults.results; }
+  function show(id: string) {
+    update(prev => prev.order[0] === id ? prev : { ...prev, order: [id, ...prev.order.filter(t => t !== id)] });
+  }
+  useLayoutEffect(() => {
+    const latest = extra.filter(t => t.active).at(-1);
+    if (latest) { show(latest.id); }
+  }, [focus]);
+  useLayoutEffect(() => {
+    const live = new Set([...ids, ...builtins]);
+    update(prev => prev.order.every(id => live.has(id)) ? prev : {
+      positions: Object.fromEntries(Object.entries(prev.positions).filter(([id]) => live.has(id))),
+      order: prev.order.filter(id => live.has(id)),
+    });
+    setWindows(prev => Object.keys(prev).every(id => ids.includes(id)) ? prev :
+      Object.fromEntries(Object.entries(prev).filter(([id]) => ids.includes(id))));
+  }, [JSON.stringify(ids)]);
+  useEffect(() => {
+    const saved = Object.fromEntries(builtins.map(id => [id, positions[id]]));
+    try { localStorage.setItem(key, JSON.stringify({ ...saved, order: order.filter(id => names[id]) })); } catch { /* session only */ }
+  }, [positions, order]);
+  const roster = [...new Set(Object.values(windows))].map((id, i) => ({ id, label: "Window " + (i + 1) }));
+  function transfer(id: string, destination: string) {
+    const target = destination === "new" ? "instrument-" + crypto.randomUUID().replaceAll("-", "") : destination;
+    setWindows(prev => {
+      const next = { ...prev };
+      if (target === "main") { delete next[id]; } else { next[id] = target; }
+      return next;
+    });
+    show(id);
+  }
+  function tool(id: string) {
+    const position = location(id);
+    const tabs = entries.filter(t => t.active && !windows[t.id] &&
+      (t.id === id || (position.side !== "floating" && location(t.id).side === position.side))).map(t => t.id);
+    const visible = (order.find(t => tabs.includes(t)) ?? tabs[0]) === id;
     return {
-      id, position, visible, tabs, grouped: tabs.length > 1, show, exam,
-      close: () => change({ [id]: false }),
-      reset: () => { setPositions(defaults); change({ library: true, templates: false, groups: false, properties: true }); },
+      id, position, visible, tabs, grouped: tabs.length > 1, show, exam, labels, roster, transfer,
+      close: () => entries.find(t => t.id === id)?.close(),
+      reset: () => { update({ positions: defaults, order: [...builtins] }); setWindows({}); change({ library: true, templates: false, groups: false, properties: true }); },
       move: (which: Tool, destination: Position) => {
-        if (!exam) { show(which); setPositions(previous => ({ ...previous, [which]: destination })); }
+        if (!exam) { show(which); update(prev => ({ ...prev, positions: { ...prev.positions, [which]: destination } })); }
       },
     };
   }
-  const library = tool("library");
-  const properties = tool("properties");
-  const templates = tool("templates");
-  const groups = tool("groups");
-  const occupied = (side: Side) => [library, properties, templates, groups].some(t => t.visible && t.position.side === side);
-  return { library, properties, templates, groups, show, left: occupied("left"), right: occupied("right") || exam };
+  const occupied = (side: Position["side"]) => entries.some(t => t.active && !windows[t.id] && location(t.id).side === side);
+  const hosts = roster.map(({id}) => {
+    const members = entries.filter(t => windows[t.id] === id);
+    const selected = order.map(key => members.find(t => t.id === key)).find(Boolean) ?? members[0];
+    if (!selected) { return null; }
+    const tabs = members.map(t => ({ session: t.id, label: t.label }));
+    return <WindowHost key={id} id={id} layout={{ session: selected.id, tabs, windows: roster }}
+      current={selected.active} move={transfer} select={show} returned={returned} report={report} />;
+  });
+  return { tool, hosts, library: tool("library"), properties: tool("properties"), templates: tool("templates"),
+    groups: tool("groups"), results: tool("results"), show, left: occupied("left"), right: occupied("right") || exam,
+    top: occupied("top"), bottom: occupied("bottom") };
 }
 export type ToolDock = ReturnType<typeof useToolWindows>["library"];
 
 function clamp(value: number, limit: number) { return Math.max(0, Math.min(value, limit)); }
 
 export function ToolPanel({ dock, children, actions }: { dock: ToolDock; children: ReactNode; actions?: ReactNode }) {
-  const { id, position, visible, grouped, exam } = dock;
+  const { id, position, visible, exam, labels: names } = dock;
+  const instrument = !builtins.some(key => key === id);
   const panel = useRef<HTMLElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; tool: Tool }>();
@@ -107,17 +150,18 @@ export function ToolPanel({ dock, children, actions }: { dock: ToolDock; childre
     const rect = panel.current!.closest(".panel-grid")!.getBoundingClientRect();
     const x = e.clientX;
     const edge = Math.min(205, rect.width * 0.21);
-    const placement: Position = { side: x < rect.left + edge ? "left" : x > rect.right - edge ? "right" : "floating",
+    const placement: Position = { side: x < rect.left + edge ? "left" : x > rect.right - edge ? "right" :
+      e.clientY < rect.top + rect.height * .2 ? "top" : e.clientY > rect.bottom - rect.height * .2 ? "bottom" : "floating",
       x: clamp(x - 80, window.innerWidth - 260), y: clamp(e.clientY - 18, window.innerHeight - 300) };
     if (finish) { setHint(undefined); dock.move(start.id, placement); }
     else { setHint(placement); }
   }
   const tabs = dock.tabs;
-  return <aside ref={panel} className={id + " island tool-panel"} hidden={!visible} data-side={position.side}
+  return <aside ref={panel} className={(instrument ? "instrument-tabs" : id) + " island tool-panel"} hidden={!visible} data-side={position.side}
     aria-label={id === "library" ? "Component library panel" : names[id] + " panel"}>
     <div className="panel-heading tool-heading">
-      <div role="tablist" aria-label="Tool tabs">
-        {tabs.map(tool => <button key={tool} type="button" role="tab" aria-selected={tool === id} title={names[tool]} aria-label={names[tool]}
+      <div role="tablist" aria-label={instrument ? "Measurement devices" : "Tool tabs"}>
+        {tabs.map(tool => <DockTab kind="tool" key={tool} id={visible ? "tab-" + tool : undefined} aria-selected={tool === id} title={names[tool]} aria-label={names[tool]}
           onClick={e => { if (!e.detail || !origin.current?.moved) { dock.show(tool); } }}
           onPointerDown={e => {
             if (exam || e.button !== 0 || !e.isPrimary) { return; }
@@ -125,22 +169,12 @@ export function ToolPanel({ dock, children, actions }: { dock: ToolDock; childre
             e.currentTarget.setPointerCapture(e.pointerId);
           }}
           onPointerMove={e => drop(e, false)} onPointerUp={e => drop(e, true)} onLostPointerCapture={() => setHint(undefined)}
-          onContextMenu={e => { e.preventDefault(); if (!exam) { setMenu({ x: e.clientX, y: e.clientY, tool }); } }}
-          onKeyDown={e => {
-            if (!exam && (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10"))) {
-              e.preventDefault(); e.stopPropagation();
-              const r = e.currentTarget.getBoundingClientRect();
-              setMenu({ tool, x: r.left, y: r.bottom });
-            }
-            if (grouped && ["ArrowRight", "ArrowLeft"].includes(e.key)) {
-              e.preventDefault(); e.stopPropagation();
-              const other = tabs[(tabs.indexOf(tool) + tabs.length + (e.key === "ArrowRight" ? 1 : -1)) % tabs.length];
-              dock.show(other);
-              requestAnimationFrame(() => document.querySelector<HTMLElement>("." + other + " .tool-heading [aria-selected=true]")?.focus());
-            }
-          }}>{tool === id ? <span>{names[tool]}</span> : <Icon name={tool} />}</button>)}
+          onKeyDown={e => { if (desktop && !exam && e.shiftKey && e.key === "F4") { e.preventDefault(); dock.transfer(tool, "new"); } }}
+          menu={exam ? undefined : (x,y) => setMenu({x,y,tool})}>{tool === id || !builtins.some(key => key === tool) ? <span>{names[tool]}</span> : <Icon name={tool as typeof builtins[number]} />}</DockTab>)}
       </div>
       {actions}
+      {desktop && !exam && <button type="button" aria-label={instrument ? "Detach" : "Detach " + names[id]}
+        title="Move to new window" onClick={() => dock.transfer(id, "new")}>↗</button>}
       {!exam && <button type="button" aria-label={"Move " + names[id]} aria-haspopup="menu" title={"Move " + names[id]}
         onClick={e => {
           const r = e.currentTarget.getBoundingClientRect();
@@ -149,7 +183,7 @@ export function ToolPanel({ dock, children, actions }: { dock: ToolDock; childre
       <button type="button" title={"Hide " + names[id]} aria-label={"Hide " + names[id].toLowerCase()}
         onClick={dock.close}><Icon name="close" /></button>
     </div>
-    {children}
+    <div className="tool-content" id={"tool-" + id}>{children}</div>
     {menu && <div ref={popup} className="dock-menu" role="menu" aria-label={"Move " + names[menu.tool]}
       onKeyDown={e => {
         e.stopPropagation();
@@ -160,11 +194,13 @@ export function ToolPanel({ dock, children, actions }: { dock: ToolDock; childre
           items[(items.indexOf(e.target as HTMLButtonElement) + items.length + (e.key === "ArrowDown" ? 1 : -1)) % items.length].focus();
         }
       }}>
-      {(["left", "right", "floating"] as const).map(side =>
+      {edges.map(side =>
         <button key={side} role="menuitem" type="button" onClick={() => {
           setMenu(undefined);
           dock.move(menu.tool, { ...position, side });
         }}>{side === "floating" ? "Float in workbench" : "Dock " + side}</button>)}
+      {desktop && [{ id: "new", label: "new window" }, ...dock.roster].map(target =>
+        <button key={target.id} role="menuitem" onClick={() => { setMenu(undefined); dock.transfer(menu.tool, target.id); }}>Move to {target.label}</button>)}
       <button role="menuitem" type="button" onClick={() => { setMenu(undefined); dock.reset(); }}>Reset tool layout</button>
     </div>}
     {hint && <div className="tool-hint" data-target={hint.side} style={hint.side === "floating" ? { left: hint.x, top: hint.y } : undefined} />}

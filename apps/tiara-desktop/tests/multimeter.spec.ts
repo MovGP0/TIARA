@@ -204,20 +204,28 @@ test("independent leads, automatic SI prefixes and Hold on two bench meters", as
   await expect(reading(2)).toHaveText("-750 mV");
   update(1200);
   await expect(reading(2)).toHaveText("-1.2 kV");
+  await page.getByRole("tab", { name: "Multimeter 1" }).click();
   await expect(reading()).toHaveText("750 mV");
   await expect(panel(1).getByLabel("Range")).toHaveCount(0);
-  await page.locator(".dmm-bench").screenshot({ path: info.outputPath("meters.png") });
+  await page.locator(".dmm-bench:visible").screenshot({ path: info.outputPath("meters.png") });
   await button("Minimize multimeter 1").press("Space");
+  await page.getByRole("tab", { name: "Multimeter 2" }).click();
   await button("Minimize multimeter 2", 2).press("Enter");
   update(9.25);
+  await page.getByRole("tab", { name: "Multimeter 1" }).click();
   await expect(reading()).toHaveText("750 mV");
+  await page.getByRole("tab", { name: "Multimeter 2" }).click();
   await expect(reading(2)).toHaveText("-9.25 V");
   await expect(panel(2).getByLabel("HI", { exact: true })).not.toBeVisible();
+  await page.getByRole("tab", { name: "Multimeter 1" }).click();
   await button("Restore multimeter 1").press("Enter");
+  await page.getByRole("tab", { name: "Multimeter 2" }).click();
   await button("Restore multimeter 2", 2).press("Space");
   update(1200);
+  await page.getByRole("tab", { name: "Multimeter 1" }).click();
   await button("Hold").press("Space");
   await expect(reading()).toHaveText("1.2 kV");
+  await page.getByRole("tab", { name: "Multimeter 2" }).click();
   await button("Close multimeter 2", 2).click();
   await expect.poll(() => calls.some(a => a.type === "remove")).toBe(true);
   await button("Stop").click();
@@ -237,6 +245,7 @@ test("bench voltage loading is independent per meter and only offered in voltage
   await expect.poll(() => calls.some(a => a.type === "meter" && a.settings.mode === "acVolts" && a.settings.ideal)).toBe(true);
   await button("+ Meter").click();
   await expect(panel(2).getByLabel("Input model")).toHaveValue("realistic");
+  await page.getByRole("tab", { name: "Multimeter 1" }).click();
   await button("DCI").click();
   await expect(first).toHaveCount(0);
   await button("DCV").click();
@@ -370,6 +379,7 @@ test("trace diode and transistor families with signed port bias, temperature ove
   await button("+ Meter").click();
   await button("Device characteristics", 2).click();
   await expect(panel(2).getByRole("region", { name: "Measured characteristic curves" })).toHaveCount(0);
+  await page.getByRole("tab", { name: "Multimeter 1" }).click();
   await button("Device characteristics").click();
   await expect(plot).toBeVisible();
   await page.setViewportSize({ width: 390, height: 760 });
@@ -415,6 +425,7 @@ test("REL captures two-wire lead loss, keeps signed differences and clears on mo
   await button("Capture").click();
   await button("+ Meter").click();
   await expect(panel(2).getByRole("combobox", { name: "Math", exact: true })).toHaveValue("off");
+  await page.getByRole("tab", { name: "Multimeter 1" }).click();
   await expect(result).toHaveText("REL 0 V");
 });
 
@@ -600,7 +611,9 @@ test("continuity is inclusive, per meter and retained when reopened", async ({ p
   await button("Cont", 2).click();
   await connect(2);
   await expect(result(2)).toHaveText("No continuity · 11 mV at 1 mA");
+  await page.getByRole("tab", { name: "Multimeter 1" }).click();
   await expect(result()).toHaveText("Continuity · 11 mV at 1 mA");
+  await page.getByRole("tab", { name: "Multimeter 2" }).click();
   await button("Close multimeter 2", 2).click();
   await button("Close multimeter 1").click();
   await launch();
@@ -628,6 +641,7 @@ test("Reading Hold captures independently and release restores the DC input", as
   await connect(2);
   update(0.5);
   await expect(reading(2)).toHaveText("500 mV");
+  await page.getByRole("tab", { name: "Multimeter 1" }).click();
   await expect(reading()).toHaveText("750 mV");
   await button("Hold").click();
   await expect(button("Reading Hold")).toHaveAttribute("aria-pressed", "false");
@@ -678,7 +692,9 @@ test("capacitance shows SI units, holds locally and releases the active test", a
   await button("Ω", 2).click();
   await connect(2);
   await expect(reading(2)).toHaveText("3 kΩ");
+  await page.getByRole("tab", { name: "Multimeter 1" }).click();
   await expect(reading()).toHaveText("47 nF");
+  await page.getByRole("tab", { name: "Multimeter 2" }).click();
   await button("Close multimeter 2", 2).click();
   await button("Hold").click();
   await button("DCV").click();
@@ -738,6 +754,7 @@ test("secondary mode uses the existing pair and DC filtering is local to each me
   await expect(reading()).toContainText("750 mV");
   await button("+ Meter").click();
   await expect(button("AC filter",2)).toHaveAttribute("aria-pressed","false");
+  await page.getByRole("tab", { name: "Multimeter 1" }).click();
   await button("DCI").click();
   await expect(secondary.locator("option")).toHaveText(["Off","DCV","DCI · raw","ACV","ACI"]);
   await secondary.selectOption("acVolts");

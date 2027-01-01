@@ -7,18 +7,9 @@ import wordmark from "./brand/tiara.svg";
 import appIcon from "./brand/icon.svg";
 import { InstrumentProvider } from "./instruments/InstrumentProvider";
 import { DeviceProvider } from "./instruments/DeviceContext";
-import { InstrumentRack, PlacedInstrument, probeDevice, type Request as PlacedRequest } from "./instruments/PlacedInstruments";
-import { Oscilloscope } from "./instruments/Oscilloscope";
-import { FunctionGenerator } from "./instruments/FunctionGenerator";
-import { Multimeters } from "./instruments/Multimeters";
-import { PowerPanel } from "./instruments/PowerPanel";
-import { DigitalPanel } from "./instruments/DigitalPanel";
-import { RFPanel } from "./instruments/RFPanel";
-import { XYPanel } from "./instruments/XYPanel";
-import { SignalPanel } from "./instruments/SignalPanel";
-import { NetworkPanel } from "./instruments/NetworkPanel";
-import { SpectrumPanel } from "./instruments/SpectrumPanel";
-import { QuickMeters, selectedMeter } from "./instruments/QuickMeters";
+import { InstrumentRack, probeDevice } from "./instruments/PlacedInstruments";
+import { MeterLauncher, selectedMeter } from "./instruments/QuickMeters";
+import { InstrumentTabs, useInstrumentTabs } from "./instruments/InstrumentTabs";
 import { ComponentBrowser } from "./ComponentBrowser";
 import { ComponentPropertiesDialog } from "./component-properties/ComponentPropertiesDialog";
 import { ConnectionEditor, LabelInspector, NetLabelDialog } from "./virtual-connections/ConnectionEditor";
@@ -209,49 +200,12 @@ type ClipboardPlacement =
 export function Workbench()
 {
   const [document, setDocument] = useState<Snapshot>(emptySnapshot);
-  const [meterRequest, setMeterRequest] = useState<ReturnType<typeof selectedMeter>>();
-  const [scopeRequest, setScopeRequest] = useState<{ owner: string }>();
-  const [placedRequest, setPlacedRequest] = useState<PlacedRequest>();
-  useEffect(() =>
-  {
-    if (placedRequest && (placedRequest.owner !== document.interactiveOwner ||
-      !document.parts.some(p => p.id === placedRequest.id && p.kind === placedRequest.kind)))
-    {
-      setPlacedRequest(undefined);
-    }
-  }, [placedRequest, document]);
-  const [generatorRequest, setGeneratorRequest] = useState<{ owner: string }>();
+  const instruments = useInstrumentTabs(document);
   const [measurementOwner, setMeasurementOwner] = useState<string>();
   useEffect(() =>
   {
     if (measurementOwner && measurementOwner !== document.interactiveOwner) { setMeasurementOwner(undefined); }
   }, [measurementOwner, document.interactiveOwner]);
-  const [multimeterRequest, setMultimeterRequest] = useState<{ owner: string }>();
-  const [supplyRequest, setSupplyRequest] = useState<{ owner: string }>();
-  const [loadRequest, setLoadRequest] = useState<{ owner: string }>();
-  const [patternRequest, setPatternRequest] = useState<{ owner: string }>();
-  const [analyzerRequest, setAnalyzerRequest] = useState<{ owner: string }>();
-  const [rfRequest, setRfRequest] = useState<{ owner: string }>();
-  const [xyRequest, setXyRequest] = useState<{ owner: string }>();
-  const [signalRequest, setSignalRequest] = useState<{ owner: string }>();
-  const [networkRequest, setNetworkRequest] = useState<{ owner: string }>();
-  const [spectrumRequest, setSpectrumRequest] = useState<{ owner: string }>();
-  useEffect(() =>
-  {
-    if (scopeRequest && scopeRequest.owner !== document.interactiveOwner) { setScopeRequest(undefined); }
-    if (generatorRequest && generatorRequest.owner !== document.interactiveOwner) { setGeneratorRequest(undefined); }
-    if (multimeterRequest && multimeterRequest.owner !== document.interactiveOwner) { setMultimeterRequest(undefined); }
-    if (supplyRequest && supplyRequest.owner !== document.interactiveOwner) { setSupplyRequest(undefined); }
-    if (loadRequest && loadRequest.owner !== document.interactiveOwner) { setLoadRequest(undefined); }
-    if (patternRequest && patternRequest.owner !== document.interactiveOwner) { setPatternRequest(undefined); }
-    if (analyzerRequest && analyzerRequest.owner !== document.interactiveOwner) { setAnalyzerRequest(undefined); }
-    if (rfRequest && rfRequest.owner !== document.interactiveOwner) { setRfRequest(undefined); }
-    if (spectrumRequest && spectrumRequest.owner !== document.interactiveOwner) { setSpectrumRequest(undefined); }
-    if (networkRequest && networkRequest.owner !== document.interactiveOwner) { setNetworkRequest(undefined); }
-    if (signalRequest && signalRequest.owner !== document.interactiveOwner) { setSignalRequest(undefined); }
-    if (xyRequest && xyRequest.owner !== document.interactiveOwner) { setXyRequest(undefined); }
-  }, [scopeRequest, generatorRequest, multimeterRequest, supplyRequest, loadRequest, patternRequest, analyzerRequest, rfRequest, spectrumRequest, networkRequest, signalRequest, xyRequest, document.interactiveOwner]);
-  useEffect(() => { if (meterRequest) { setMeterRequest(undefined); } }, [meterRequest]);
   const [tool, setTool] = useState<Tool>("select");
   const exam = document.examManager;
   const examTool = tool === "insertFault" ? "insert" : tool === "revertFault" ? "revert" : null;
@@ -347,13 +301,15 @@ export function Workbench()
   const plotBackground = useBlackCanvas("results");
   const [layout, setLayout] = useState(readWorkbenchLayout);
   const { showToolbar, sizes: { left: leftWidth, right: rightWidth, bottom: bottomHeight } } = layout;
-  const tools = useToolWindows(layout, changeLayout, !!exam);
+  const [results, setResults] = useState(layout.results);
+  const tools = useToolWindows({ ...layout, results }, change => change.results === false ? changeResultsVisibility(false) : changeLayout(change),
+    !!exam, instruments.tools, instruments.tabs.at(-1), setError);
   const library = tools.library.visible;
   const properties = tools.properties.visible;
   const [examWidth, setExamWidth] = useState(312);
   const inspectorWidth = exam ? examWidth : tools.right ? rightWidth : 0;
   // A new run can reveal the results panel without changing its saved visibility.
-  const [results, setResults] = useState(layout.results);
+
   useEffect(() => saveWorkbenchLayout(layout), [layout]);
   const [reloadedLibrary, setReloadedLibrary] = useState<LibrarySnapshot | null>(null);
   const [libraryMessage, setLibraryMessage] = useState("");
@@ -886,7 +842,7 @@ export function Workbench()
       setRulesReveal([]);
       if (warnings.length)
       {
-        setOutput(warnings.join("\n")); setOutputTab("Output"); setResults(true);
+        setOutput(warnings.join("\n")); setOutputTab("Output"); changeResultsVisibility(true);
       }
     });
   }
@@ -926,7 +882,7 @@ export function Workbench()
       {
         setOutput(`Exported TINA circuit to ${path}`);
         setOutputTab("Output");
-        setResults(true);
+        changeResultsVisibility(true);
       }
     }
     catch (why) { setTinaExport({ error: String(why) }); }
@@ -941,7 +897,7 @@ export function Workbench()
       {
         setOutput(`Exported schematic XML to ${path}`);
         setOutputTab("Output");
-        setResults(true);
+        changeResultsVisibility(true);
       }
     });
   }
@@ -955,7 +911,7 @@ export function Workbench()
       {
         setOutput(`Exported Altium schematic to ${path}\nThe electrical sheet uses generic symbols and pin names as designators. Graphics and simulation settings are omitted.`);
         setOutputTab("Output");
-        setResults(true);
+        changeResultsVisibility(true);
       }
     });
   }
@@ -969,7 +925,7 @@ export function Workbench()
       {
         setOutput(`PCB export complete\n${paths.join("\n")}`);
         setOutputTab("Output");
-        setResults(true);
+        changeResultsVisibility(true);
       }
     });
   }
@@ -984,7 +940,7 @@ export function Workbench()
       const path = await bridge.exportSchematicPicture(document.pictureSource, image);
       if (path)
       {
-        setOutput(`Exported picture: ${path}`); setOutputTab("Output"); setResults(true);
+        setOutput(`Exported picture: ${path}`); setOutputTab("Output"); changeResultsVisibility(true);
       }
     });
   }
@@ -995,7 +951,7 @@ export function Workbench()
       const path = await bridge.exportMacro();
       if (path)
       {
-        setOutput(`Exported macro: ${path}`); setOutputTab("Output"); setResults(true);
+        setOutput(`Exported macro: ${path}`); setOutputTab("Output"); changeResultsVisibility(true);
       }
     });
   }
@@ -1145,7 +1101,7 @@ export function Workbench()
   function showAnalysisCurves(status: AnalysisStatus)
   {
     interactiveController.setPaused(true);
-    acceptAnalysisStatus(status); setResults(true); setResultsWindow(true); setOutputTab("Curves");
+    acceptAnalysisStatus(status); changeResultsVisibility(true); setResultsWindow(true); setOutputTab("Curves");
     if (status.result) { setOutput(runText(status.result)); }
     interactiveController.setPaused(false);
   }
@@ -1260,7 +1216,7 @@ export function Workbench()
     }
     if (next && ((firstVisible && next.id === status.page) || singleShot))
     {
-      setResults(true);
+      changeResultsVisibility(true);
       setOutputTab(next.table.rows.length > 1 || next.plots ? "Curves" : "Table");
     }
   }
@@ -1397,11 +1353,11 @@ export function Workbench()
         if (status) { acceptAnalysisStatus(status); }
         if (issues.length)
         {
-          setOutput(issues.join("\n")); setOutputTab("Output"); setResults(true);
+          setOutput(issues.join("\n")); setOutputTab("Output"); changeResultsVisibility(true);
         }
         else if (published && status?.result)
         {
-          setOutput(runText(status.result)); setOutputTab("Curves"); setResults(true);
+          setOutput(runText(status.result)); setOutputTab("Curves"); changeResultsVisibility(true);
         }
         return;
       }
@@ -1536,7 +1492,7 @@ export function Workbench()
       {
         setDocument(reply.document);
         if (reply.changed) { setNetlist(""); }
-        setOutput(reply.message); setOutputTab("Output"); setResults(true);
+        setOutput(reply.message); setOutputTab("Output"); changeResultsVisibility(true);
       }
     });
   }
@@ -1694,7 +1650,7 @@ export function Workbench()
       }
       setOutput(runText(result));
       setOutputTab(result.nodalTable ? "Table" : result.phasorDiagram ? "Curves" : result.plots?.length === 0 ? "Table" : result.table.rows.length > 1 || result.plots ? "Curves" : "Output");
-      setResults(true);
+      changeResultsVisibility(true);
       if (result.phasorDiagram) { setResultsWindow(true); }
       return null;
     }
@@ -1756,11 +1712,11 @@ export function Workbench()
         if (issues.length)
         {
           setOutput(issues.map(({ analysis: kind, message }) => `${batchAnalyses[kind]} — ${message}`).join("\n"));
-          setOutputTab("Output"); setResults(true);
+          setOutputTab("Output"); changeResultsVisibility(true);
         }
         else if (result && result.id !== analysis.result?.id)
         {
-          setOutput(runText(result)); setOutputTab(result.plots?.length === 0 ? "Table" : "Curves"); setResults(true);
+          setOutput(runText(result)); setOutputTab(result.plots?.length === 0 ? "Table" : "Curves"); changeResultsVisibility(true);
         }
       }
       catch (reason) { setError(String(reason)); }
@@ -1774,7 +1730,7 @@ export function Workbench()
     acceptAnalysisStatus(status);
     if (result && result.id !== analysis.result?.id)
     {
-      setOutput(runText(result)); setOutputTab("Curves"); setResults(true); setResultsWindow(true);
+      setOutput(runText(result)); setOutputTab("Curves"); changeResultsVisibility(true); setResultsWindow(true);
     }
   }
   async function acceptNoise(session: string, settings: NoiseSettings)
@@ -1807,7 +1763,7 @@ export function Workbench()
       {
         if (destination === "Netlist") { setNetlist(result); }
         else { setOutput(result); }
-        setOutputTab(destination ?? "Output"); setResults(true);
+        setOutputTab(destination ?? "Output"); changeResultsVisibility(true);
       }
       else
       {
@@ -1878,8 +1834,8 @@ export function Workbench()
       }
       if (meter && (action.type !== "select" || action.id === meter.id))
       {
-        changeLayout({ properties: true });
-        setMeterRequest(meter);
+        const recent = [...instruments.tabs].reverse().find(tab => tab.id === meter.id);
+        instruments.open(recent ?? meter, snapshot);
       }
     }
     if (action.type === "placePicture" && clipboardPlacement?.type === "pastePicture" &&
@@ -2314,7 +2270,7 @@ export function Workbench()
         {
           throw new Error("The active circuit changed. Reopen AC Optimization.");
         }
-        setOutput(report.text); setOutputTab("Output"); setResults(true);
+        setOutput(report.text); setOutputTab("Output"); changeResultsVisibility(true);
         setAcOptimization(null); schematic.current?.focus();
       });
       return null;
@@ -2420,31 +2376,31 @@ export function Workbench()
   const actions: MenuActions = {
     mnXYRecVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
-      if (document.interactiveOwner) { setTool("select"); setXyRequest({ owner: document.interactiveOwner }); }
+      if (document.interactiveOwner) { setTool("select"); instruments.open({ device: "xy" }); }
     } },
     mnSAVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
-      if (document.interactiveOwner) { setTool("select"); setSignalRequest({ owner: document.interactiveOwner }); }
+      if (document.interactiveOwner) { setTool("select"); instruments.open({ device: "signal" }); }
     } },
     Virtual1: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
-      if (document.interactiveOwner) { setTool("select"); setNetworkRequest({ owner: document.interactiveOwner }); }
+      if (document.interactiveOwner) { setTool("select"); instruments.open({ device: "network" }); }
     } },
     mnSPAVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
-      if (document.interactiveOwner) { setTool("select"); setSpectrumRequest({ owner: document.interactiveOwner }); }
+      if (document.interactiveOwner) { setTool("select"); instruments.open({ device: "spectrum" }); }
     } },
     mnDSGVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
-      if (document.interactiveOwner) { setTool("select"); setPatternRequest({ owner: document.interactiveOwner }); }
+      if (document.interactiveOwner) { setTool("select"); instruments.open({ device: "pattern" }); }
     } },
     mnLAVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
-      if (document.interactiveOwner) { setTool("select"); setAnalyzerRequest({ owner: document.interactiveOwner }); }
+      if (document.interactiveOwner) { setTool("select"); instruments.open({ device: "analyzer" }); }
     } },
     mnDMMVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
-      if (document.interactiveOwner) { setTool("select"); setMultimeterRequest({ owner: document.interactiveOwner }); }
+      if (document.interactiveOwner) { setTool("select"); instruments.open({ device: "multimeter" }); }
     } },
     ...realTimeMenuActions,
     mnExportToISE: fpgaExport("mnExportToISE"),
@@ -2456,11 +2412,11 @@ export function Workbench()
       run: () => setMeasurementOwner(document.interactiveOwner) },
     mnFGVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
-      if (document.interactiveOwner) { setTool("select"); setGeneratorRequest({ owner: document.interactiveOwner }); }
+      if (document.interactiveOwner) { setTool("select"); instruments.open({ device: "generator" }); }
     } },
     mnSCPVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
-      if (document.interactiveOwner) { setTool("select"); setScopeRequest({ owner: document.interactiveOwner }); }
+      if (document.interactiveOwner) { setTool("select"); instruments.open({ device: "oscilloscope" }); }
     } },
     mnComponent: { disabled: !editable || !document.parts.length || !document.interactiveOwner, run: () =>
     {
@@ -2893,11 +2849,11 @@ export function Workbench()
     ],
     mnTM: [
       { id: "draft-supply", label: "DC power supply (simulated)", disabled: !available || !document.interactiveOwner || !document.parts.length,
-        run: () => { if (document.interactiveOwner) { setTool("select"); setSupplyRequest({ owner: document.interactiveOwner }); } } },
+        run: () => { if (document.interactiveOwner) { setTool("select"); instruments.open({ device: "supply" }); } } },
       { id: "draft-load", label: "Electronic load (simulated)", disabled: !available || !document.interactiveOwner || !document.parts.length,
-        run: () => { if (document.interactiveOwner) { setTool("select"); setLoadRequest({ owner: document.interactiveOwner }); } } },
+        run: () => { if (document.interactiveOwner) { setTool("select"); instruments.open({ device: "load" }); } } },
       { id: "draft-rf", label: "RF signal generator (simulated)", disabled: !available || !document.interactiveOwner || !document.parts.length,
-        run: () => { if (document.interactiveOwner) { setTool("select"); setRfRequest({ owner: document.interactiveOwner }); } } },
+        run: () => { if (document.interactiveOwner) { setTool("select"); instruments.open({ device: "rf" }); } } },
     ],
     mnFile: [
       { id: "recover-autosave", label: "Recover autosave…", disabled: !available || !!pcb || !!recovery || !componentOwner,
@@ -2972,6 +2928,7 @@ export function Workbench()
   }
   function changeResultsVisibility(visible: boolean)
   {
+    if (visible) { tools.show("results"); }
     setResults(visible);
     changeLayout({ results: visible });
   }
@@ -2987,7 +2944,7 @@ export function Workbench()
     const target = start.currentTarget;
     const move = (event: globalThis.PointerEvent) =>
     {
-      const delta = side === "bottom" ? start.clientY - event.clientY : (event.clientX - start.clientX) * (side === "left" ? 1 : -1);
+      const delta = side === "top" ? event.clientY - start.clientY : side === "bottom" ? start.clientY - event.clientY : (event.clientX - start.clientX) * (side === "left" ? 1 : -1);
       resizePanel(side, initial + delta);
     };
     const end = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); target.classList.remove("dragging"); };
@@ -2999,12 +2956,12 @@ export function Workbench()
     const current = side === "right" && exam ? examWidth : layout.sizes[side];
     const { min, max } = side === "right" && exam ? { min: 300, max: panelSizes.right.max } : panelSizes[side];
     return <div className={`resize ${side}`} role="separator" tabIndex={0} aria-label={`Resize ${side} panel`}
-      aria-orientation={side === "bottom" ? "horizontal" : "vertical"} aria-valuenow={current} aria-valuemin={min} aria-valuemax={max}
+      aria-orientation={side === "top" || side === "bottom" ? "horizontal" : "vertical"} aria-valuenow={current} aria-valuemin={min} aria-valuemax={max}
       onPointerDown={(event) => { event.preventDefault(); resize(side, event); }} onKeyDown={(event) =>
       {
         const delta = ["ArrowRight", "ArrowUp"].includes(event.key) ? 10 : ["ArrowLeft", "ArrowDown"].includes(event.key) ? -10 : 0;
         if (!delta) { return; }
-        event.preventDefault(); resizePanel(side, current + delta);
+        event.preventDefault(); resizePanel(side, current + (side === "top" ? -delta : delta));
       }} />;
   }
   function openBoard(view: PcbView, owner?: string)
@@ -3183,7 +3140,7 @@ export function Workbench()
       <div className="title-actions"><button aria-label="Toggle theme" title="Toggle theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><Icon name="sun" /></button></div>
     </header>
     {!bridge.native && <div className="preview-banner">Layout preview · Start the Tauri desktop to edit, open, save, and solve circuits.</div>}
-    <div className="work-area" style={{ "--left-width": `${tools.left ? leftWidth : 0}px`, "--right-width": `${inspectorWidth}px`, "--right-limit": exam ? "max(300px, 40vw)" : "23vw", "--bottom-height": `${results ? bottomHeight : 0}px` } as CSSProperties}>
+    <div className="work-area" style={{ "--left-width": `${tools.left ? leftWidth : 0}px`, "--right-width": `${inspectorWidth}px`, "--right-limit": exam ? "max(300px, 40vw)" : "23vw", "--top-height": layout.sizes.top + "px", "--bottom-height": `${tools.bottom ? bottomHeight : 0}px` } as CSSProperties}>
       <nav className="activity-rail" aria-label="Tool windows">
         <button aria-label="Component library" title="Component library" aria-pressed={library} onClick={() => changeLayout({ library: !library })}><Icon name="library" /></button>
         <button aria-label="Templates" title="Templates" aria-pressed={tools.templates.visible} onClick={() => changeLayout({ templates: !tools.templates.visible })}><Icon name="templates" /></button>
@@ -3191,7 +3148,7 @@ export function Workbench()
         <button aria-label="Results panel" title="Results panel" aria-pressed={results} onClick={() => changeResultsVisibility(!results)}><Icon name="results" /></button>
         <span className="rail-spacer" /><img src={appIcon} width="24" height="24" alt="" />
       </nav>
-      <div className="panel-grid" data-library={tools.left} data-properties={tools.right} data-results={results}>
+      <div className="panel-grid" data-library={tools.left} data-properties={tools.right} data-results={tools.bottom} data-top={tools.top}>
         <ComponentBrowser editable={editable} tool={tool} onChoose={choose} dock={tools.library} nativeDocument={document.format === "tsc"}
           imported={{ available, canPlace: tsmEditable, managerOpen: !!partsDialog || pcbComponentWizard, onManage: manageParts,
             onPlace: ({ id, unit, style, footprint }, name) => chooseLibraryPart(id, unit, style, name, [], undefined, undefined, footprint) }}
@@ -3233,6 +3190,7 @@ export function Workbench()
             });
           }} />
         {tools.left && separator("left")}
+        {tools.top && separator("top")}
         <main className="editor island" inert={!pythonActive && !!netlistEditor && netlistDocked} data-locked={schematicLocked ?? true}>
           <DockSpace sheet={document} busy={!available} pythonActive={pythonActive} cameras={cameras.current} onError={setError}
             panels={panels} activePanel={activePanel} onActivate={activateEditor}
@@ -3330,6 +3288,9 @@ export function Workbench()
             onEdit={(action) => editable || action.type === "select" || action.type === "selectMany" || action.type === "selectNet" ? edit(action) : Promise.resolve()} onCursor={setCursor} onEscape={() => examTool ? armExam(null) : setTool("select")} />
           </DockSpace>
         </main>
+        {tools.hosts}
+        <InstrumentTabs model={instruments} sheet={document} dock={tools.tool}
+            dismissOnEscape={tool === "select"} onDismiss={() => schematic.current?.focus()} />
         {netlistEditor && <NetlistEditorWindow key={netlistEditor.getSnapshot().info.session} controller={netlistEditor}
           docked={netlistDocked} onToggleDock={toggleNetlistDock}
           onOptions={() => openAnalysisOptions("netlist")}
@@ -3349,12 +3310,13 @@ export function Workbench()
             tool={examTool} arm={armExam} target={examTarget} clearTarget={() => setExamTarget(null)} />
         </aside>}
         {layout.properties && !exam && <ToolPanel dock={tools.properties}>
-          {document.interactiveOwner && <QuickMeters key={document.interactiveOwner} sheet={document}
-            request={meterRequest} available={available} dismissOnEscape={tool === "select"} onDismiss={() => schematic.current?.focus()} />}
+          {document.interactiveOwner && <MeterLauncher sheet={document} available={available}
+            open={instruments.open} tabs={instruments.tabs} />}
           <InstrumentRack sheet={document} open={request =>
           {
             setTool("select");
-            setPlacedRequest(request);
+            const device = probeDevice(document.parts.find(part => part.id === request.id));
+            if (device) { instruments.open({ device, id: request.id }); }
           }} />
           {selectedGroup ? <section className="annotation-properties" aria-label="Selected group">
             <strong>{selectedGroup.name}</strong>
@@ -3448,17 +3410,17 @@ export function Workbench()
             <p className="property-help">Arrow keys move the selection one grid step.</p>
           </div> : <div className="empty-properties"><Icon name="properties" /><strong>Select a component</strong><p>Its values and position will appear here.</p><span className="section-label">DOCUMENT</span><dl><dt>Components</dt><dd>{document.parts.length}</dd><dt>Wires</dt><dd>{document.wires.length}</dd><dt>Shapes</dt><dd>{document.shapes.length}</dd><dt>Notes</dt><dd>{document.notes.length}</dd></dl></div>}
         </ToolPanel>}
-        {results && separator("bottom")}
-        {results && <section className="results island" aria-label="Results">
+        {tools.bottom && separator("bottom")}
+        {results && <ToolPanel dock={tools.results}><section className="results island" aria-label="Results">
           <div className="results-tabs" role="tablist" aria-label="Results views">
             {["Output", "Netlist", ...(analysis.result?.nodalTable ? ["Table"] : analysis.result ? ["Curves", "Table"] : [])].map((tab) => <button key={tab} role="tab" aria-selected={outputTab === tab} onClick={() => { setOutputTab(tab); if (tab === "Netlist" && tsmEditable) { void perform(bridge.readNetlist, "Netlist"); } }}>{tab === "Output" && <span className="status-dot" />}{tab}</button>)}
-            <span className="toolbar-spacer" /><span className="results-engine">{analysis.result?.engine ?? "Built-in solver"}</span><button disabled={analysisResultsAction.disabled} title="Open Analysis results" aria-label="Open Analysis results" onClick={analysisResultsAction.run}>↗</button><button title="Hide results" aria-label="Hide results" onClick={() => changeResultsVisibility(false)}><Icon name="close" /></button>
+            <span className="toolbar-spacer" /><span className="results-engine">{analysis.result?.engine ?? "Built-in solver"}</span><button disabled={analysisResultsAction.disabled} title="Open Analysis results" aria-label="Open Analysis results" onClick={analysisResultsAction.run}>↗</button>
           </div>
           {analysis.result && (outputTab === "Curves" || outputTab === "Table") ? <RunResults key={analysis.result.id} run={analysis.result}
             location={currentTable && { ...located, onLocate: available && (tool === "select" || probePage) ? locateReading : undefined }}
             session={presentationSession(analysis.result)} mode={outputTab} phasorTools={{ helpAvailable: analysis.helpAvailable }} />
             : <pre role="tabpanel" aria-label={outputTab}>{outputTab === "Netlist" ? (netlist || "Run SPICE netlist from Analysis to inspect the current circuit.") : output}</pre>}
-        </section>}
+        </section></ToolPanel>}
       </div>
       {serial && serial.owner === document.interactiveOwner && <SerialMonitor key={serial.session} info={serial}
         onProjectChange={() => refreshProject(serial.owner)}
@@ -3470,10 +3432,6 @@ export function Workbench()
         onClose={() => { setComponentExplorer(null); schematic.current?.focus(); }} />}
       <nav className="right-rail" aria-label="Inspector windows"><button title="Properties" aria-label="Properties" aria-pressed={properties && !exam} onClick={toggleProperties}><Icon name="properties" /></button></nav>
     </div>
-    {placedRequest && <PlacedInstrument sheet={document} request={placedRequest}
-      close={() => { setPlacedRequest(undefined); schematic.current?.focus(); }} />}
-    {scopeRequest && scopeRequest.owner === document.interactiveOwner && <Oscilloscope sheet={document}
-      focusRequest={scopeRequest} onClose={() => { setScopeRequest(undefined); schematic.current?.focus(); }} />}
     {fpgaProject && <FpgaProjectDialog key={fpgaProject.session} info={fpgaProject}
       onAction={action => rulesOperation(() => bridge.fpgaProject(action))}
       onClose={(files, why) =>
@@ -3498,28 +3456,6 @@ export function Workbench()
           setMeasurementOwner(undefined);
           schematic.current?.focus();
         }} />}
-    {generatorRequest && generatorRequest.owner === document.interactiveOwner && <FunctionGenerator sheet={document}
-      focusRequest={generatorRequest} onClose={() => { setGeneratorRequest(undefined); schematic.current?.focus(); }} />}
-    {multimeterRequest && multimeterRequest.owner === document.interactiveOwner && <Multimeters sheet={document}
-      focusRequest={multimeterRequest} onClose={() => { setMultimeterRequest(undefined); schematic.current?.focus(); }} />}
-    {supplyRequest && supplyRequest.owner === document.interactiveOwner && <PowerPanel sheet={document} device="supply"
-      focusRequest={supplyRequest} onClose={() => { setSupplyRequest(undefined); schematic.current?.focus(); }} />}
-    {loadRequest && loadRequest.owner === document.interactiveOwner && <PowerPanel sheet={document} device="load"
-      focusRequest={loadRequest} onClose={() => { setLoadRequest(undefined); schematic.current?.focus(); }} />}
-    {patternRequest && patternRequest.owner === document.interactiveOwner && <DigitalPanel sheet={document} device="pattern"
-      focusRequest={patternRequest} onClose={() => { setPatternRequest(undefined); schematic.current?.focus(); }} />}
-    {analyzerRequest && analyzerRequest.owner === document.interactiveOwner && <DigitalPanel sheet={document} device="analyzer"
-      focusRequest={analyzerRequest} onClose={() => { setAnalyzerRequest(undefined); schematic.current?.focus(); }} />}
-    {rfRequest && rfRequest.owner === document.interactiveOwner && <RFPanel sheet={document}
-      focusRequest={rfRequest} onClose={() => { setRfRequest(undefined); schematic.current?.focus(); }} />}
-    {xyRequest && xyRequest.owner === document.interactiveOwner && <XYPanel sheet={document}
-      focusRequest={xyRequest} onClose={() => { setXyRequest(undefined); schematic.current?.focus(); }} />}
-    {signalRequest && signalRequest.owner === document.interactiveOwner && <SignalPanel sheet={document}
-      focusRequest={signalRequest} onClose={() => { setSignalRequest(undefined); schematic.current?.focus(); }} />}
-    {networkRequest && networkRequest.owner === document.interactiveOwner && <NetworkPanel sheet={document}
-      focusRequest={networkRequest} onClose={() => { setNetworkRequest(undefined); schematic.current?.focus(); }} />}
-    {spectrumRequest && spectrumRequest.owner === document.interactiveOwner && <SpectrumPanel sheet={document}
-      focusRequest={spectrumRequest} onClose={() => { setSpectrumRequest(undefined); schematic.current?.focus(); }} />}
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
     {recovery && !pcb && document.interactiveOwner && <RecoveryDialog entries={recovery} onClose={() => setRecovery(null)}
       onRecover={entry => rulesOperation(async () =>
@@ -3748,7 +3684,7 @@ export function Workbench()
       onClose={(report) =>
       {
         if (schematic.current?.documentId !== temperatureOptimization.documentId) { return; }
-        if (report) { setOutput(report); setOutputTab("Output"); setResults(true); }
+        if (report) { setOutput(report); setOutputTab("Output"); changeResultsVisibility(true); }
         setTemperatureOptimization(null);
         schematic.current?.focus();
       }} />}

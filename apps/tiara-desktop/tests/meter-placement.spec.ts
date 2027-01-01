@@ -71,7 +71,8 @@ for (const kind of ["Voltmeter", "Ammeter", "Ohmmeter", "ImpedanceMeter"])
     await expect(sheet.locator("[data-symbol-body] circle")).toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(panel).toBeFocused();
-    await hide.click();
+    await expect(hide).toHaveCount(0);
+    await expect(page.getByRole("tab", { name: new RegExp(title) })).toHaveAttribute("aria-selected", "true");
     await sheet.focus();
     await page.keyboard.press("Tab");
     const symbol = page.getByRole("button", { name: "Open meter " + kind + "1" });

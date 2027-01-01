@@ -523,8 +523,10 @@ test("two aligned reference traces keep X and Z through label edits and rearming
   await panel.getByLabel("Signal preset").selectOption("CLK");
   await expect(lanes.first()).toContainText("CLK");
   await expect(first).toContainText("R1 · D0");
+  await page.getByRole("tab", { name: "Digital generator", exact: true }).click();
   await data.fill("1111");
   await data.press("Enter");
+  await page.getByRole("tab", { name: "Logic analyzer", exact: true }).click();
   await single.click();
   await expect(paths).toHaveCount(3);
   expect(await snapshot(0)).not.toEqual(original);

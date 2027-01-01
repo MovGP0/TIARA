@@ -15,6 +15,7 @@ desktop = [
     "dep:tauri",
     "dep:surrealdb",
     "dep:tokio",
+    "dep:t2_bus",
     "dep:tauri-build",
     "dep:rfd",
     "dep:tauri-plugin-clipboard-manager",
@@ -78,6 +79,7 @@ custom-protocol = ["tauri?/custom-protocol"]
 encoding_rs = { workspace = true, optional = true }
 surrealdb = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true }
+t2_bus = { workspace = true, optional = true }
 tiara-parts = { workspace = true, optional = true }
 tiara-format-ddb = { workspace = true, optional = true }
 tiara-format-tld = { workspace = true, optional = true }

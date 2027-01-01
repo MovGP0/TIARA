@@ -170,3 +170,16 @@ test("a detached circuit uses only its own editor, save and return commands", as
   expect(calls.map((call: { name: string }) => call.name)).toEqual(["dock_snapshot", "dock_edit", "dock_save", "dock_done"]);
   expect(calls.every((call: { args: { id: string } }) => call.args.id === "document-2")).toBe(true);
 });
+
+test("tools share all four edges while document tabs stay in the center", async ({page}) => {
+  await setup(page);
+  await page.goto("/");
+  const properties = page.getByLabel("Properties panel", { exact: true });
+  for (const edge of ["top", "bottom", "left", "right"]) {
+    await properties.getByRole("tab", { name: "Properties" }).press("Shift+F10");
+    await item(page, "Dock " + edge).click();
+    await expect(properties).toHaveAttribute("data-side", edge);
+    await expect(properties).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Divider" })).toHaveAttribute("data-tab-kind", "document");
+  }
+});

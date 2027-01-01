@@ -1,0 +1,22 @@
+.instrument-tabs:not([hidden]) { display: flex; flex-direction: column; }
+.instrument-view { flex: 1; min-height: 0; overflow: auto; padding: 6px; color-scheme: dark; }
+.instrument-view > :is(.scope-window,.gen-window,.digital-window,.power-window,.bench-window,.dmm-bench) {
+  position: static; width: auto; max-width: none; max-height: none; box-shadow: none; overflow: visible;
+}
+.instrument-view > .vi-panel { max-width: 550px; margin: auto; }
+.instrument-view > .dmm-bench { justify-content: center; }
+.workbench.detached-instrument { display: flex; flex-direction: column; padding: 8px; height: 100vh; }
+.detached-instrument > header { display: flex; align-items: center; justify-content: space-between; padding: 8px; }
+.instrument-view > .scope-window > .vi-panel { max-height: 100%; overflow: auto; }
+.instrument-view > .scope-window:has(> .vi-panel) { height: 100%; }
+@media (max-width: 760px) {
+  .instrument-tabs[data-side=bottom]:not([hidden]) { position: fixed; inset: auto 0 0; height: 55vh !important; z-index: 31; }
+}
+.detached-instrument > header { gap: 8px; }
+.detached-instrument [role="tablist"] { display: flex; flex: 1; min-width: 0; overflow-x: auto; }
+.detached-instrument [role="tab"] { padding: 8px 12px; white-space: nowrap; border-bottom: 2px solid transparent; }
+.detached-instrument [aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.detached-instrument > strong { padding: 4px 10px; color: var(--muted); font-weight: 500; }
+.panel-grid > .instrument-tabs.tool-panel { min-height: 0; }
+.instrument-tabs.tool-panel .tool-heading [role=tab] { flex: none; }
+.instrument-tabs.tool-panel .tool-heading [role=tablist] { flex: 1; }

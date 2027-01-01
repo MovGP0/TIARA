@@ -212,6 +212,7 @@ test("CC, CV, CR, CP, dynamic controls, disconnect and owner switching", async (
   await button("CC").click();
   await expect(button("Dynamic")).toBeDisabled();
   await button("Input").click();
+  await expect(button("Dynamic")).toBeEnabled();
   await button("Dynamic").press("Enter");
   await edit("High current", "4 A");
   await edit("High time", "2 ms");
@@ -254,7 +255,9 @@ test("DC meter follows a subsequently added supply and returns to a waveform ses
   await launch();
   await connect();
   await button("Out 1").click();
+  await page.getByRole("tab", { name: "Multimeter 1", exact: true }).click();
   await expect(meter.locator("output")).toHaveText("5 V");
+  await page.getByRole("tab", { name: "Power supply", exact: true }).click();
   await button("Close DC power supply").click();
   await expect(meter.locator("output")).toHaveText("0 V");
   expect(calls.filter(a => a.type === "start").map(a => a.mode.type)).toEqual(["dc", "waveform", "dc", "waveform"]);

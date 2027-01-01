@@ -3,6 +3,7 @@ export const WORKBENCH_LAYOUT_KEY = "tiara.workbench-layout.v1";
 export const panelSizes = {
   left: { min: 180, max: 360, initial: 224 },
   right: { min: 180, max: 360, initial: 236 },
+  top: { min: 100, max: 400, initial: 170 },
   bottom: { min: 100, max: 400, initial: 170 },
 };
 
@@ -21,7 +22,7 @@ export interface WorkbenchLayout
 
 const defaultLayout: WorkbenchLayout = {
   library: true, templates: false, groups: false, properties: true, results: true, showToolbar: true,
-  sizes: { left: panelSizes.left.initial, right: panelSizes.right.initial, bottom: panelSizes.bottom.initial },
+  sizes: { top: panelSizes.top.initial, left: panelSizes.left.initial, right: panelSizes.right.initial, bottom: panelSizes.bottom.initial },
 };
 
 export function boundPanelSize(side: PanelSide, value: number): number
@@ -51,7 +52,7 @@ export function readWorkbenchLayout(): WorkbenchLayout
       properties: typeof fields.properties === "boolean" ? fields.properties : defaultLayout.properties,
       results: typeof fields.results === "boolean" ? fields.results : defaultLayout.results,
       showToolbar: typeof fields.showToolbar === "boolean" ? fields.showToolbar : defaultLayout.showToolbar,
-      sizes: { left: size("left"), right: size("right"), bottom: size("bottom") },
+      sizes: { top: size("top"), left: size("left"), right: size("right"), bottom: size("bottom") },
     };
   }
   catch { return defaultLayout; }

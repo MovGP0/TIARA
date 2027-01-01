@@ -154,9 +154,9 @@ async function open(page: Page, disconnected = false)
   await launch.press("Enter");
   return {
     calls, devices, readings, profiles, invalidate, launch,
-    volts: page.getByRole("region", { name: "Voltmeter VM1" }),
-    amps: page.getByRole("region", { name: "Ammeter AM2" }),
-    other: page.getByRole("region", { name: "Ammeter AM3" }),
+    volts: page.locator('.vi-panel[aria-label="Voltmeter VM1"]'),
+    amps: page.locator('.vi-panel[aria-label="Ammeter AM2"]'),
+    other: page.locator('.vi-panel[aria-label="Ammeter AM3"]'),
     select: (id: number) => page.locator('[data-part-id="' + id + '"] .part-label').click(),
     fail: (message: string) => { failure = message; },
     waitForRead: async () => { delay = true; await expect.poll(() => !!release).toBe(true); },
@@ -200,6 +200,7 @@ test("quick AC counters retain the voltage input model and the ammeter has separ
   readings.set(2, { type: "value", amperes: 4 });
   await expect(amps.locator("output")).toHaveText("4 A");
   await expect(amps).toContainText("AC RMS");
+  await page.getByRole("tab", { name: /VM1/ }).click();
   await key(volts, "Hz").click();
   readings.set(1, { type: "value", volts: 0.25 });
   await expect(volts.locator("output")).toHaveText("250 mV");
@@ -213,6 +214,7 @@ test("quick recording starts on MAX, cycles through readings and pauses independ
   await select(2);
   for (const [panel, unit] of [[volts, "V"], [amps, "A"]] as const)
   {
+    await page.getByRole("tab", { name: unit === "V" ? /VM1/ : /AM2/ }).click();
     const cycle = key(panel, "MIN MAX");
     await cycle.click();
     await expect(panel).toContainText("MAX · 4 readings");
@@ -228,9 +230,11 @@ test("quick recording starts on MAX, cycles through readings and pauses independ
     await cycle.click();
     await expect(panel.locator("output")).toHaveText(unit === "V" ? "-375 mV" : "-250 mA");
   }
+  await page.getByRole("tab", { name: /VM1/ }).click();
   await key(volts, "Hold").click();
   await key(volts, "Clear").click();
   await expect(volts).not.toContainText("readings");
+  await page.getByRole("tab", { name: /AM2/ }).click();
   await expect(amps).toContainText("Present · 4 readings · Paused");
   await key(amps, "AC").click();
   await expect(amps).not.toContainText("readings");
@@ -298,8 +302,10 @@ test("quick selection keeps two branches and a voltage probe independent across 
   await expect(amps.locator("output")).toHaveText("-250 mA");
   await expect(amps).toContainText("Branch AM2 · A → COM");
   await expect(other.locator("output")).toHaveText("8 A");
+  await page.getByRole("tab", { name: /AM2/ }).click();
   await amps.getByRole("button", { name: "Hold" }).press("Space");
   await expect(amps).toContainText("held");
+  await page.getByRole("tab", { name: /AM3/ }).click();
   await other.getByRole("button", { name: "AC", exact: true }).press("Enter");
   await expect.poll(() => profiles.get("ammeter/2")?.profile.settings).toEqual({ mode: "acRms" });
   await expect(amps.getByLabel("Range")).toHaveCount(0);
@@ -308,9 +314,11 @@ test("quick selection keeps two branches and a voltage probe independent across 
   readings.set(3, { type: "value", amperes: 7.5 });
   await expect(other.locator("output")).toHaveText("7.5 A");
   await expect(amps.locator("output")).toHaveText("-250 mA");
+  await page.getByRole("tab", { name: /AM2/ }).click();
   await amps.screenshot({ path: info.outputPath("ammeter.png") });
   for (const panel of [volts, amps, other])
   {
+    await page.getByRole("tab", { name: panel === volts ? /VM1/ : panel === amps ? /AM2/ : /AM3/ }).click();
     expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
   expect(calls.filter(action => action.type === "start")).toHaveLength(1);
@@ -320,7 +328,7 @@ test("quick selection keeps two branches and a voltage probe independent across 
   await expect(other).toContainText("AC RMS");
   expect(calls.filter(action => action.type === "start")).toHaveLength(2);
   await page.getByRole("tab", { name: "Other" }).click();
-  for (const panel of [volts, amps, other]) { await expect(panel).toHaveCount(0); }
+  for (const panel of [volts, amps, other]) { await expect(panel).toBeHidden(); }
   await expect.poll(() => calls.at(-1)?.type).toBe("stop");
 });
 
@@ -379,4 +387,75 @@ test("automatic voltage and current scale with the signed sample and retain the 
   await expect(amps.locator("output")).toHaveText("-9.5 nA");
   await hold.click();
   await expect(amps.locator("output")).toHaveText("1.2 kA");
+});
+
+test("detached meter controls and readings share the tab session and redock without restarting", async ({ page }) =>
+{
+  const { calls, volts, readings, select } = await open(page);
+  await expect(volts.locator("output")).toHaveText("-375 mV");
+  const child = await page.context().newPage();
+  const deliver = (target: Page, payload: unknown) => target.evaluate(data => {
+    const tauri = (window as unknown as { __TAURI_INTERNALS__: { invoke: (cmd: string, args: unknown) => Promise<void> } }).__TAURI_INTERNALS__;
+    return tauri.invoke("plugin:event|emit", { event: "tiara:instrument", payload: data });
+  }, payload);
+  const second = await page.context().newPage();
+  const windows = new Map<string, Page>();
+  for (const target of [child, second]) {
+    await target.exposeFunction("toHost", (payload: unknown) => deliver(page, payload));
+    await mockTauri(target, () => {
+      Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: async (cmd: string, args: { id: string; message: unknown }) => {
+        if (cmd === "instrument_message") {
+          await (window as unknown as { toHost: (data: unknown) => Promise<void> }).toHost([args.id, args.message]);
+        }
+      } } });
+    });
+  }
+  let closed = false;
+  await page.exposeFunction("windowPort", async (command: string, id: string, message: unknown) => {
+    if (command === "dock_open") {
+      const target = windows.size ? second : child;
+      windows.set(id, target);
+      await target.goto("/?detached=" + id);
+    }
+    if (command === "instrument_message") { await deliver(windows.get(id)!, [id, message]); }
+    if (command === "dock_done") { closed = true; }
+  });
+  await page.evaluate(() => {
+    type Invoke = (command: string, args: Record<string, unknown>) => Promise<unknown>;
+    const host = window as unknown as { __TAURI_INTERNALS__: { invoke: Invoke }; windowPort: (...args: unknown[]) => Promise<void> };
+    const previous = host.__TAURI_INTERNALS__.invoke;
+    host.__TAURI_INTERNALS__.invoke = (command, args) =>
+      ["dock_open", "dock_done", "instrument_message"].includes(command)
+        ? host.windowPort(command, args.id, args.message) : previous(command, args);
+  });
+  await page.getByRole("button", { name: "Detach", exact: true }).click();
+  const meter = child.getByRole("region", { name: "Voltmeter VM1" });
+  await expect(meter.locator("output")).toHaveText("-375 mV");
+  await meter.getByRole("button", { name: "Hold" }).click();
+  await expect(meter).toContainText("held");
+  readings.set(1, { type: "value", volts: 10 });
+  await select(2);
+  await expect(page.getByRole("tab", { name: /AM2/ })).toHaveAttribute("aria-selected", "true");
+  await expect(meter.locator("output")).toHaveText("-375 mV");
+  await page.getByRole("button", { name: "Detach", exact: true }).click();
+  await expect(second.getByRole("region", { name: "Ammeter AM2" })).toContainText("-250 mA");
+  await child.getByLabel("Move tab to window").selectOption({ label: "Window 2" });
+  await expect(second.getByRole("tab")).toHaveCount(2);
+  await expect(second.getByRole("region", { name: "Voltmeter VM1" })).toContainText("held");
+  await second.getByRole("tab", { name: /AM2/ }).click();
+  await expect(second.getByRole("region", { name: "Ammeter AM2" })).toContainText("-250 mA");
+  await second.getByRole("tab", { name: /VM1/ }).click();
+  await expect(second.getByRole("region", { name: "Voltmeter VM1" })).toContainText("held");
+  await second.getByRole("button", { name: "Dock back" }).click();
+  await expect.poll(() => closed).toBe(true);
+  await page.getByRole("tab", { name: /VM1/ }).click();
+  await expect(volts).toContainText("held");
+  await volts.getByRole("button", { name: "Hold" }).click();
+  await expect(volts.locator("output")).toHaveText("10 V");
+  expect(calls.filter(action => action.type === "start")).toHaveLength(1);
+  await page.getByRole("button", { name: "Move Properties", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Move to Window 1", exact: true }).click();
+  await expect(second.getByRole("tab", { name: "Properties" })).toHaveAttribute("aria-selected", "true");
+  await second.getByRole("button", { name: "Dock back" }).click();
+  await expect(page.getByRole("tab", { name: "Properties", exact: true })).toBeVisible();
 });

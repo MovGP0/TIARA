@@ -31,3 +31,19 @@
 .tool-hint[data-target=left] { left: 44px; }
 .tool-hint[data-target=right] { right: 44px; }
 .tool-hint[data-target=floating] { width: 260px; height: 300px; }
+.tool-content { display: contents; }
+.panel-grid > .tool-panel[data-side=bottom] { grid-area: results; }
+.panel-grid > .tool-panel[data-side=top] { grid-area: upper; }
+.panel-grid[data-top=true] {
+  grid-template-rows: min(var(--top-height), 35vh) 7px minmax(100px, 1fr) var(--bottom-gap) min(var(--bottom-height), 40vh);
+  grid-template-areas: "library left upper right properties" "library left top right properties" "library left editor right properties"
+    "library left bottom bottom bottom" "library left results results results";
+}
+.tool-hint:is([data-target=top],[data-target=bottom]) { left: 22%; width: 56%; height: 20vh; }
+.tool-hint[data-target=bottom] { top: auto; }
+.tool-panel .tool-heading { flex: none; }
+.tool-panel .tool-heading [role=tablist] { overflow: auto; }
+.tool-panel .tool-content > .results { flex: 1; }
+
+.resize.top { grid-area: top; cursor: row-resize; }
+.resize.top::after { inset: 2px 20%; }

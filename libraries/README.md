@@ -3649,3 +3649,10 @@ The Edison and MAX 10 symbols place the assembly on the board. Wire the mating c
 
 * Read Edison from above through the PCB, as in [Intel Figure 25](https://dl.btc.pl/kamami_wa/edisonmodule_hg_331189004.pdf#page=42). The square at lower right marks contact 1. Contacts 8 and 10 supply 3.3 V. Contact 12 supplies 1.8 V. A trailing # marks active low.
 * [Altera's MAX 10 kit](https://community.altera.com/t5/s/jgyke29768/attachments/jgyke29768/fpga-device/53918/2/EK-10M08E144%20data%20sheet.pdf#page=19) uses J3 and J5 for digital I/O. J4 pairs each Arduino input with its ADC channel. The [board schematic](https://unagidojyou.com/document/2024/10/Altera_10M08S_E144_eval_schematic_REV_1_0.pdf#page=4) leaves J2 positions 1 and 8 unconnected. The tables for unfitted J8 and J9 follow sheets 6 and 7. In `60/B16P`, 60 is the FPGA package pin and B16P is the differential signal. VCC_IO names indicate bank supplies.
+
+## Teensy 4.1 assembly guides
+
+Both CERN entries place the same board with a padless footprint. Use separate connector symbols for wiring. **When updating an existing alternate symbol, check any wire that ended at MEC1.** That ground pin had no matching footprint pad. Connect the wire to an actual ground on the mating connector before updating the PCB.
+
+* Read the [PJRC pinout](https://www.pjrc.com/teensy/card11a_rev4_web.pdf) with USB at the top. Each strip has its own positions 1–24. The first number in a signal label is the digital pin. Pin 16 supports A2, RX4 and SCL1. Pin 17 supports A3, TX4 and SDA1. The pulse marks PWM capability.
+* The lower panel follows [PJRC's additional pin groups](https://www.pjrc.com/teensy/card11b_rev4_web.pdf). The QSPI sites share clock and data lines. Their chip selects are 48 and 51. Check which [board variant](https://www.pjrc.com/store/teensy41.html) is fitted before using Ethernet. The compact alternate is a placement marker.

@@ -773,3 +773,131 @@ const MAX10_J9: [&str; 40] = [
     "123/VREFB8N0", "80/VREFB5N0",
     "GND", "GND",
 ];
+
+// PJRC card 11A, revision 4, rotated so the USB connector points up.
+// Row numbers are local to each strip. They are not GPIO numbers.
+#[rustfmt::skip]
+const TEENSY_EDGES: [(&str, &str); 24] = [
+    ("GND", "VIN"),
+    ("0/RX1/CS1/CRX2", "GND"),
+    ("1/TX1/MISO1/CTX2", "3.3V"),
+    ("2/OUT2", "23/A9/CRX1/MCLK1"),
+    ("3/LRCLK2", "22/A8/CTX1"),
+    ("4/BCLK2", "21/A7/RX5/BCLK1"),
+    ("5/IN2", "20/A6/TX5/LRCLK1"),
+    ("6/OUT1D", "19/A5/SCL"),
+    ("7/RX2/OUT1A", "18/A4/SDA"),
+    ("8/TX2/IN1", "17/A3/TX4/SDA1"),
+    ("9/OUT1C", "16/A2/RX4/SCL1"),
+    ("10/CS/MQSR", "15/A1/RX3/S/PDIF IN"),
+    ("11/MOSI/CTX1", "14/A0/TX3/S/PDIF OUT"),
+    ("12/MISO/MQSL", "13/SCK/LED"),
+    ("3.3V", "GND"),
+    ("24/A10/TX6/SCL2", "41/A17"),
+    ("25/A11/RX6/SDA2", "40/A16"),
+    ("26/A12/MOSI1", "39/A15/MISO1/OUT1A"),
+    ("27/A13/SCK1", "38/A14/CS1/IN1"),
+    ("28/RX7", "37/CS"),
+    ("29/TX7", "36/CS"),
+    ("30/CRX3", "35/TX8"),
+    ("31/CTX3", "34/RX8"),
+    ("32/OUT1B", "33/MCLK2"),
+];
+
+fn teensy_signal(body: &Drawing, x: i32, y: i32, name: &str, pulse_x: i32) {
+    assert_legend(body, x, y, name);
+    let gpio = name.split('/').next().and_then(|n| n.parse::<u8>().ok());
+    let pwm = matches!(
+        gpio,
+        Some(0..=15 | 18 | 19 | 22..=25 | 28 | 29 | 33 | 36 | 37 | 42..=47 | 51 | 54)
+    );
+    let first = [(pulse_x - 1050) * 1000, (y - 430) * 1000];
+    assert_eq!(body.artwork.graphics.iter().any(|g| matches!(
+        &g.geometry, Geometry::Polyline { points } if points.len() == 6 && points.first() == Some(&first)
+    )),pwm,"PWM for {name}");
+}
+
+#[test]
+fn teensy_edges_keep_ethernet_polarity_and_serial_aliases() -> Result<(), String> {
+    let items = library("PCB Modules")?;
+    for body in drawings(find(&items, "PCBM_SPARKFUN_TEENSY 4.1")?)? {
+        assert!(body.pins.is_empty());
+        assert_eq!(labels(&body).len(), 152);
+        for (row, (left, right)) in (0_i32..).zip(TEENSY_EDGES) {
+            let y = -10_100 - 2540 * row;
+            for side in [-1, 1] {
+                assert_legend(&body, side * 14_000, y, &(row + 1).to_string());
+            }
+            teensy_signal(&body, -29_000, y, left, -43_300);
+            teensy_signal(&body, 29_000, y, right, 43_300);
+        }
+        for (x, a, b) in [
+            (-5950, "TX-", "TX+"),
+            (0, "LED", "GND"),
+            (5950, "RX+", "RX-"),
+        ] {
+            assert_legend(&body, x, -18_450, a);
+            assert_legend(&body, x, -24_890, b);
+        }
+        for (x, s) in [
+            (-5080, "VBAT"),
+            (-2540, "3.3V"),
+            (0, "GND"),
+            (2540, "Program"),
+            (5080, "On/Off"),
+        ] {
+            assert_legend(&body, x, -53_400, s);
+        }
+        assert_legend(&body, 0, -11_650, "Micro USB");
+        assert_legend(&body, 0, -67_000, "microSD");
+    }
+    Ok(())
+}
+
+#[test]
+fn teensy_back_card_preserves_shared_memory_and_usb_signals() -> Result<(), String> {
+    let items = library("PCB Modules")?;
+    for body in drawings(find(&items, "PCBM_SPARKFUN_TEENSY 4.1")?)? {
+        for (x, signal) in [
+            (-37_500, "+5V"),
+            (-27_500, "D-"),
+            (-17_500, "D+"),
+            (-7500, "GND"),
+            (2500, "GND"),
+            (18_500, "VUSB"),
+            (28_500, "D-"),
+            (38_500, "D+"),
+        ] {
+            assert_legend(&body, x, -81_000, signal);
+        }
+        // Two memory sites share data and clock signals but have different chip selects.
+        for (i, (sd, left, right)) in (0_i32..).zip([
+            ("47/DAT2/TX5", "48/CS0/RX8", "3.3V"),
+            ("46/DAT3/RX5", "49/D1/SCK2", "54/D3/MISO2"),
+            ("45/CMD/SCK2/SCL1", "50/D2/MOSI2", "53/CLK/TX1"),
+            ("3.3V", "GND", "52/D0/RX1"),
+            ("44/CLK/CS2/SDA1", "51/CS1/SCL1", "3.3V"),
+            ("GND", "49/D1/SCK2", "54/D3/MISO2"),
+            ("43/DAT0/MOSI2", "50/D2/MOSI2", "53/CLK/TX1"),
+            ("42/DAT1/MISO2", "GND", "52/D0/RX1"),
+        ]) {
+            let y = -89_500 - 2650 * i;
+            teensy_signal(&body, -29_000, y, sd, -43_300);
+            teensy_signal(&body, 500, y, left, -9500);
+            teensy_signal(&body, 33_500, y, right, 43_300);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn teensy_compact_assembly_does_not_invent_a_ground_pad() -> Result<(), String> {
+    let items = library("PCB Modules")?;
+    for body in drawings(find(&items, "PCBM_SPARKFUN_TEENSY 4.1 [alt]")?)? {
+        assert!(body.pins.is_empty());
+        assert_eq!(labels(&body).len(), 2);
+        assert_legend(&body, 12_700, -2600, "Teensy 4.1");
+        assert_legend(&body, 6000, -8800, "PCB");
+    }
+    Ok(())
+}

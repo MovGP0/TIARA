@@ -513,4 +513,7 @@ symbols for wiring and check carrier antenna clearance.
 On 2027-01-01 TIARA added Intel Edison and MAX 10 kit IEC views,
 corrected the Edison 1.8 V contact and completed the MAX 10 Arduino
 legends. Only mounting pads appear as electrical pins.
+On 2027-01-01 TIARA corrected Teensy 4.1 contact aliases and added
+IEC views of both placement guides. The alternate no longer presents
+MEC1 as a ground pin. Both stock rows use the same padless footprint.
 See ../README.md for the source revision and attribution.

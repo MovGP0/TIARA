@@ -501,4 +501,9 @@ On 2027-01-01 TIARA imported both FGC4 reference orders
 and the Microchip 2ASC-12A1HP-DC from CERN 4fd4d5fe. Added IEC
 views and corrected the gate driver description. Only the fitted
 FGC4 has electrical pins.
+On 2027-01-01 TIARA added IEC views for TE0712, both TE0714 layouts,
+TE0741 and TE0807. The TE0714 alternate comes from CERN 4fd4d5fe.
+Corrected the JM3 title, JM2 differential pair and JB annotations.
+The electrical mounting pins remain passive. Contact guides are
+graphical and do not replace the mating connector symbols.
 See ../README.md for the source revision and attribution.

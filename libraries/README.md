@@ -3627,3 +3627,11 @@ Check the ordered package before routing. The [TIARA footprints](kicad/TIARA.pre
 Choose `PCBM_EDA-05188-V1-0_a` to wire the 22 contacts of the FGC4 voltage reference. Its inset shows the two rows from the top, with pad 1 at the upper left. The base order `PCBM_EDA-05188-V1-0` is a placement guide without pads. Both share the same device value. Check the symbol name before placing one.
 
 `PCBM_MICROCHIP_2ASC-12A1HP-DC` is a gate driver assembly guide. Wire the mating connectors separately. J1 uses positions 1–14. For J2 add 14 to each local number and for J3 add 22 to read the [Microchip pin table](https://ww1.microchip.com/downloads/aemDocuments/documents/DGD/ProductDocuments/DataSheets/2ASC-12A1HP_spec_V07.pdf#page=7). J3 serves channel 1 and J2 serves channel 2. Read J1 from 1 to 14 and both outputs from 8 to 1 from top to bottom, as marked on the front silkscreen.
+
+## Trenz modules and mating connectors
+
+Use a separate connector symbol for the board wiring. The contact numbers and dashed shield outlines are guides. Only the original MEC terminals on TE0712 and TE0714 connect to nets. The generic TE0807 has four unplated mounting holes.
+
+* TE0712 unit 3 is JM3. The original drawing repeated JM2.
+* Both TE0714 views use JM2 pin 13 for B15_L1_N and 15 for B15_L1_P. The [revision 04 schematic](https://www.trenz-electronic.de/trenzdownloads/Trenz_Electronic/Modules_and_Module_Carriers/3x4/TE0714/REV04/Documents/SCH-TE0714-04-52I-7-B.PDF#page=4) names the flash IO0 signal SPI-DQO. The [alternate CERN layout](https://gitlab.com/ohwr/cern-kicad-libs/-/tree/4fd4d5fefcf9755c4177e229bacf3c075b883a66) puts even numbers on the left. The contact assignments are identical.
+* TE0741 uses carrier-side JB numbering. Each adjacent odd/even pair swaps when looking up the corresponding module-side JM contacts. For example, JB1 position 27 mates with JM1 position 28 (EN1). Select the FPGA by the exact order. The 04-D2C module uses XC7K325T and 05-A2C uses XC7K70T.

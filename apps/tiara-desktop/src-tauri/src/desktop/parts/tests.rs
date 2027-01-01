@@ -88,6 +88,7 @@ mod cern_specialty_relays;
 mod cern_test_sockets;
 mod cern_timing;
 mod cern_transformer_layouts;
+mod cern_trenz;
 mod cern_triad;
 mod cern_windings;
 mod cern_wireless_modules;

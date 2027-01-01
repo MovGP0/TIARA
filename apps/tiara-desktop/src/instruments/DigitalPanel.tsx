@@ -4,7 +4,7 @@ import type { Preferences } from "./useBench";
 import { InstrumentPanel } from "./controls/InstrumentPanel";
 import { Indicator, PanelKey } from "./controls/PanelControls";
 import { PatternGenerator } from "./pattern_generator/PatternGenerator";
-import { LogicAnalyzer } from "./LogicAnalyzer";
+import { LogicAnalyzer } from "./logic_analyzer/LogicAnalyzer";
 import "./digital-panel.css";
 
 export function DigitalPanel({ sheet, focusRequest, onClose, device }: {

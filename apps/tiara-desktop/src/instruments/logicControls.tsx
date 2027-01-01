@@ -50,27 +50,3 @@ export function useLogicProbes(sheet: Snapshot, voltage = false, clocks = false)
   }
   return { channels, input };
 }
-
-export function LogicWord({ label, bits, length, wildcard, allowEmpty, change }: {
-  label: string; bits: string; length: number; wildcard?: boolean; allowEmpty?: boolean; change: (bits: string) => void;
-})
-{
-  const [draft, setDraft] = useState<string>();
-  const text = draft ?? bits;
-  const allWild = wildcard && !allowEmpty && /^-+$/.test(text);
-  const valid = !allWild && text.length === length && (wildcard ? /^[01XZ-]+$/ : /^[01XZ]+$/).test(text);
-  function commit()
-  {
-    if (valid && draft !== undefined) { setDraft(undefined); change(text); }
-  }
-  return <label className="logic-word">{label}
-    <input value={text} spellCheck={false} aria-invalid={!valid} onBlur={commit}
-      onChange={event => setDraft(event.target.value.toUpperCase())} onKeyDown={event =>
-      {
-        if (event.key === "Escape") { setDraft(undefined); }
-        if (event.key === "Enter") { commit(); }
-      }} />
-    {allWild ? <span role="alert">Set at least one lane to 0, 1, X or Z.</span> :
-      !valid && <span role="alert">Enter {length} symbols from 0, 1, X, Z{wildcard && " or -"}.</span>}
-  </label>;
-}

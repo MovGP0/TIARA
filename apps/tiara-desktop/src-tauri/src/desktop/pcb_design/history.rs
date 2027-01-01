@@ -79,7 +79,7 @@ impl Design {
             .is_none_or(|s| s.frame != Frame::capture(&self.layout))
     }
 
-    pub(super) fn can_undo(&self) -> bool {
+    pub(super) const fn can_undo(&self) -> bool {
         !self.undo.is_empty()
     }
     pub(super) const fn can_redo(&self) -> bool {

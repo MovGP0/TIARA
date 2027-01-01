@@ -77,7 +77,7 @@ impl Drive<'_> {
             })
     }
 
-    fn internal_lines(&self) -> bool {
+    const fn internal_lines(&self) -> bool {
         !self.dispersion.is_empty() || !self.diffusion.is_empty()
     }
 

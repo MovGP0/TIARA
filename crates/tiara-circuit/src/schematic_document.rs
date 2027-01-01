@@ -1607,7 +1607,7 @@ impl Document {
 
     /// Whether anything is selected.
     #[must_use]
-    pub fn has_selection(&self) -> bool {
+    pub const fn has_selection(&self) -> bool {
         !self.selection.is_empty()
     }
 

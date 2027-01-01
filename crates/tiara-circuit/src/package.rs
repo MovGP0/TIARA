@@ -119,7 +119,7 @@ impl Package {
 
     /// Number of connected logical terminals, regardless of pads per terminal.
     #[must_use]
-    pub fn terminal_count(&self) -> usize {
+    pub const fn terminal_count(&self) -> usize {
         self.pads.len()
     }
 

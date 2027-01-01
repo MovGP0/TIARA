@@ -92,7 +92,7 @@ fn package(path: &Path, alias: &str, budget: &mut usize) -> Result<Item, String>
 pub(super) enum Input {
     Session(Vec<Item>),
     Local(SymbolInput),
-    Native(String),
+    Native(super::LibraryFormat),
 }
 
 pub(super) enum SymbolInput {
@@ -110,8 +110,11 @@ pub(super) fn input(path: &Path, source: Option<(&str, Kind)>) -> Result<Input, 
     let ext = extension(path);
     let expected = source.map(|(_, kind)| kind);
     if !path.is_dir() {
-        if matches!(ext.as_str(), "ddb" | "tld" | "schlib" | "intlib") && source.is_none() {
-            return Ok(Input::Native(ext));
+        if source.is_none()
+            && let Ok(format) = super::LibraryFormat::parse(&ext)
+            && format != super::LibraryFormat::KiCad
+        {
+            return Ok(Input::Native(format));
         }
         if matches!(ext.as_str(), "kicad_sym" | "lib" | "dcm") && expected != Some(Kind::Footprint)
         {

@@ -63,16 +63,30 @@ fn altium_import_placement_native_backup_and_kicad_round_trip() -> Result<(), St
     fs::write(&source, LIBRARY).map_err(io)?;
     let revision = store.import(&source, None)?;
     let db = store.symbols()?;
-    let report = db.preview("Source", revision, "schlib")?;
+    let report = db.preview(
+        "Source",
+        revision,
+        crate::desktop::parts::LibraryFormat::SchLib,
+    )?;
     assert_eq!(report.count, 2);
     assert!(!report.warnings.is_empty());
     let schlib = root.join("Schematic.SchLib");
     assert!(
-        db.export_as("Source", revision, &schlib, Some(("schlib", false)))
-            .is_err()
+        db.export_as(
+            "Source",
+            revision,
+            &schlib,
+            Some((crate::desktop::parts::LibraryFormat::SchLib, false))
+        )
+        .is_err()
     );
     assert!(!schlib.exists());
-    db.export_as("Source", revision, &schlib, Some(("schlib", true)))?;
+    db.export_as(
+        "Source",
+        revision,
+        &schlib,
+        Some((crate::desktop::parts::LibraryFormat::SchLib, true)),
+    )?;
     integrated(
         &root.join("Integrated.IntLib"),
         &fs::read(&schlib).map_err(io)?,
@@ -86,15 +100,24 @@ fn altium_import_placement_native_backup_and_kicad_round_trip() -> Result<(), St
         let bytes = fs::read(&file).map_err(io)?;
         let first = store.import(&file, None)?;
         fs::remove_file(file).map_err(io)?;
-        assert_eq!(db.format(name, first)?, ext);
+        assert_eq!(db.format(name, first)?.extension(), ext);
         check(&store, name)?;
         assert_eq!(store.find("ZPair", 0, false, true, Some(name))?.total, 1);
         let backup = root.join(format!("backup.{ext}"));
         db.export(name, first, &backup)?;
         assert_eq!(bytes, fs::read(backup).map_err(io)?);
         let target = root.join(format!("{copy}.kicad_sym"));
-        assert_eq!(db.preview(name, first, "kicad_sym")?.count, 2);
-        db.export_as(name, first, &target, Some(("kicad_sym", true)))?;
+        assert_eq!(
+            db.preview(name, first, crate::desktop::parts::LibraryFormat::KiCad)?
+                .count,
+            2
+        );
+        db.export_as(
+            name,
+            first,
+            &target,
+            Some((crate::desktop::parts::LibraryFormat::KiCad, true)),
+        )?;
         store.import(&target, None)?;
         check(&store, copy)?;
     }

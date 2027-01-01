@@ -1,5 +1,5 @@
 use super::Decoded;
-use tiara_simulation::instrument::can::Receiver;
+use tiara_simulation::instrument::can::{DecodeError, Receiver};
 
 #[derive(Debug, Clone, Default)]
 pub(super) struct Can {
@@ -54,7 +54,7 @@ impl Can {
         match self.receiver.push(high) {
             Ok(None) => return None,
             Err(error) => {
-                out.error = Some(error);
+                out.error = Some(error.label());
                 *self = Self::default();
             }
             Ok(Some(frame)) => {
@@ -62,7 +62,7 @@ impl Can {
                 out.id = Some(frame.id);
                 out.extended = frame.extended;
                 out.ack = Some(frame.ack);
-                out.error = frame.error;
+                out.error = frame.error.map(DecodeError::label);
                 out.value = frame.data();
                 out.bytes = frame.bytes;
                 *self = Self {

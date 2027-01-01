@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { calls, openBoard, setup } from "./fixtures/pcb";
-import { mockTauri } from "./fixtures/tauri";
+import { editorWindows, moveSelectedTab } from "./fixtures/editorWindows";
 
 // Two complete workbench pages may load concurrently in the development server.
 test.setTimeout(40_000);
@@ -37,35 +37,23 @@ async function move(page: Page, id: Panel, reject = false)
   await tab(page, id).click({ button: "right" });
   await page.getByRole("menuitem", { name: "Move to new window" }).click();
   await expect.poll(() => events(page)).toContainEqual({ name: "dock_open", args: expect.objectContaining({
-    id, panelDockId: expect.stringMatching(/^[a-f0-9]{32}$/), panelSession: id === "pcb" ? "board-4" : "sensor-fab",
+    id: expect.stringMatching(/^editor-[a-f0-9]{32}$/),
   }) });
 }
 
 async function detach(page: Page, id: Panel)
 {
+  const { children, windows } = await editorWindows(page);
   await move(page, id);
-  const panelDockId = (await events(page)).find(call => call.name === "dock_open")!.args.panelDockId;
-  const child = await page.context().newPage();
-  await mockTauri(child, id => {
-    const history: Call[] = [];
-    Object.assign(window, { isTauri: true, panelEvents: history, __TAURI_INTERNALS__: {
-      metadata: { currentWindow: { label: "dock-" + id } },
-      invoke: async (name: string, args: Record<string, unknown>) => {
-        history.push({ name, args });
-        if (name !== "dock_done") { throw new Error("Unexpected native command in child window " + name); }
-      },
-    } });
-  }, id);
-  await child.goto(`/index.html?detached=${id}&panelDockId=${panelDockId}`);
-  const ready = { name: "dock_done", args: { id, panelDockId, ready: true } };
-  await expect.poll(() => events(child), { timeout: 10_000 }).toEqual([ready]);
+  await expect.poll(() => children.length).toBe(1);
+  const child = children[0];
+  await expect(child.getByRole("tablist", { name: "Document tabs" })).toBeVisible();
   await expect(tab(page, id)).toHaveCount(0);
 
   async function destroy()
   {
-    await expect.poll(() => events(child)).toEqual([ready, { name: "dock_done", args: { id, panelDockId } }]);
+    await expect.poll(() => windows.size).toBe(0);
     await child.close();
-    await emit(page, "tiara:dock-return", id);
     await expect(tab(page, id)).toHaveAttribute("aria-selected", "true");
   }
   return { child, destroy };
@@ -84,7 +72,7 @@ test("PCB edits in a detached window use the original session, revision and undo
   await expect(detached.locator("[data-track]")).toHaveCount(5);
   await button(child, "Redo").click();
   await expect(detached.locator("[data-track]")).toHaveCount(0);
-  await button(child, "Dock back").click();
+  await moveSelectedTab(child);
   await destroy();
   await expect(tab(page, "pcb").getByLabel("Unsaved changes")).toBeVisible();
   await expect(main.locator(".pcb-svg")).toHaveAttribute("viewBox", camera!);
@@ -97,12 +85,9 @@ test("PCB edits in a detached window use the original session, revision and undo
 test("application exit returns the dirty PCB before asking whether to save it", async ({ page }) => {
   const { button: edit } = await openBoard(page, "tracks");
   await edit("Clear tracks").click();
-  const { child, destroy } = await detach(page, "pcb");
+  const { destroy } = await detach(page, "pcb");
   const confirm = page.getByRole("dialog", { name: "Save PCB changes?" });
   await emit(page, "tiara:pcb-close-before-exit", "pcb");
-  await expect.poll(async () => (await events(page)).at(-1)).toMatchObject({ name: "dock_done", args: { id: "pcb" } });
-  await expect(confirm).toHaveCount(0);
-  await emit(child, "tiara:dock-close", "pcb");
   await destroy();
   await expect(confirm).toBeVisible();
   expect((await calls(page)).map(action => action.kind)).toEqual(["open", "start", "edit"]);
@@ -164,12 +149,12 @@ test("Gerber layer selection, camera and export return to the session that opene
   await expect(detached.getByRole("status", { name: "Export result" })).toContainText("Sensor-copy.gbr");
   await button(child, "Zoom in").click();
   await button(child, "Show all").click();
-  await button(child, "Dock back").click();
+  await moveSelectedTab(child);
   await destroy();
   await expect(main.getByLabel("Zoom", { exact: true })).toHaveText("156%");
   await expect(main.getByLabel("Sensor-Edge_Cuts.gbr", { exact: true })).toBeChecked();
   await expect(main.getByRole("status", { name: "Export result" })).toContainText("Sensor-copy.gbr");
-  expect((await events(page)).slice(1)).toEqual([{ name: "export_gerber_layer", args: { session: "sensor-fab", index: 1 } }]);
+  expect((await events(page)).filter(e => e.name === "export_gerber_layer")).toEqual([{ name: "export_gerber_layer", args: { session: "sensor-fab", index: 1 } }]);
   await main.getByRole("button", { name: "Close", exact: true }).click();
   await expect.poll(async () => (await events(page)).at(-1)).toEqual({ name: "close_gerber_layers", args: { session: "sensor-fab" } });
 });
@@ -197,7 +182,7 @@ test("a detached viewer opens source in the main window and follows valid change
   const source = page.getByRole("textbox", { name: "Source of Sensor-F_Cu.gbr" });
   await source.fill("G04 modified*");
   await expect(viewer(child).getByLabel("Artwork extent")).toContainText("80.000");
-  await button(child, "Dock back").click();
+  await moveSelectedTab(child);
   await destroy();
   await expect(viewer(page).getByLabel("Artwork extent")).toContainText("80.000");
   await page.locator('[data-dock-tab="gerber-source-0"]').getByRole("tab").click();

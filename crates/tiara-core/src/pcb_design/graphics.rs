@@ -1,5 +1,6 @@
 //! Silk and fabrication artwork has its own budget, independent of copper.
 use super::{EPS, LIMIT, Package, Point, geometry, location};
+use tiara_parts::DrawingKind;
 use tiara_parts::{FootprintDrawing, FootprintGraphic};
 
 #[cfg(test)]
@@ -63,20 +64,24 @@ fn validate(graphic: &FootprintGraphic) -> Result<(), &'static str> {
     {
         return Err("Use a stroke between one nanometre and 100 mm, or zero with a fill.");
     }
-    let kind = drawing.kind.as_str();
-    if drawing.fill && !matches!(kind, "rect" | "circle" | "poly") {
+    let kind = drawing.kind;
+    if drawing.fill
+        && !matches!(
+            kind,
+            DrawingKind::Rect | DrawingKind::Circle | DrawingKind::Poly
+        )
+    {
         return Err("Only rectangles, circles and polygons can have a fill.");
     }
-    if kind != "poly" && !drawing.arcs.is_empty() {
+    if kind != DrawingKind::Poly && !drawing.arcs.is_empty() {
         return Err("Only polygons can have embedded arcs.");
     }
     let count = drawing.points.len();
     let expected = match kind {
-        "line" | "rect" | "circle" => 2..=2,
-        "arc" => 3..=3,
-        "curve" => 4..=4,
-        "poly" => 3..=MAX_VERTICES,
-        _ => return Err("Unsupported footprint drawing type."),
+        DrawingKind::Line | DrawingKind::Rect | DrawingKind::Circle => 2..=2,
+        DrawingKind::Arc => 3..=3,
+        DrawingKind::Curve => 4..=4,
+        DrawingKind::Poly => 3..=MAX_VERTICES,
     };
     if !expected.contains(&count) || drawing.arcs.len() > count / 3 {
         return Err("Invalid drawing point or arc count. A polygon allows up to 16384 points.");
@@ -127,16 +132,16 @@ fn check_shape(
     };
     let first = points[0];
     let second = points[1];
-    let valid = match drawing.kind.as_str() {
-        "line" => geometry::length(first, second) > EPS,
-        "rect" => (0..2).all(|axis| (first[axis] - second[axis]).abs() > EPS),
-        "circle" => {
+    let valid = match drawing.kind {
+        DrawingKind::Line => geometry::length(first, second) > EPS,
+        DrawingKind::Rect => (0..2).all(|axis| (first[axis] - second[axis]).abs() > EPS),
+        DrawingKind::Circle => {
             let radius = geometry::length(first, second);
             radius > EPS && fits(first, radius)
         }
-        "arc" => arc(0),
-        "curve" => points.iter().any(|&p| geometry::length(first, p) > EPS),
-        "poly" => {
+        DrawingKind::Arc => arc(0),
+        DrawingKind::Curve => points.iter().any(|&p| geometry::length(first, p) > EPS),
+        DrawingKind::Poly => {
             let mut next = 0;
             for &i in &drawing.arcs {
                 if i < next || i > points.len() - 3 || !arc(i) {
@@ -152,7 +157,6 @@ fn check_shape(
                 .find(|&&p| geometry::length(first, p) > EPS)
                 .is_some_and(|&other| points.iter().any(|&p| area(first, other, p) != 0.0))
         }
-        _ => false,
     };
     if !valid {
         return Err("Degenerate geometry or an out-of-range circle or arc.");

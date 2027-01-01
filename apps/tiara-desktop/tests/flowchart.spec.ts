@@ -1,3 +1,4 @@
+import { editorWindows, moveSelectedTab } from "./fixtures/editorWindows";
 import { expect, test, type Page } from "@playwright/test";
 import { emptyAnalysis } from "../src/analysis";
 import { emptySnapshot, type Snapshot } from "../src/types";
@@ -314,7 +315,7 @@ test("splitting a chart preserves pending fields and only offers supported tab a
   await tab.click({ button: "right" });
   const actions = page.getByRole("menu", { name: "Tab actions" });
   await expect(actions).toBeVisible();
-  await expect(actions.getByRole("menuitem", { name: "Move to new window" })).toHaveCount(0);
+  await expect(actions.getByRole("menuitem", { name: "Move to new window" })).toBeEnabled();
   await actions.getByRole("menuitem", { name: "Split right" }).click();
   await expect(page.getByRole("separator", { name: "Resize editor groups" })).toBeVisible();
   await expect(panel.getByLabel("Duration")).toHaveValue("32");
@@ -418,4 +419,19 @@ test("revision 111 keeps graph topology and geometry fixed while allowing proper
   await button("Apply").click();
   await expect(button("Wait · #1")).toHaveAttribute("aria-pressed", "true");
   expect((await requests(page)).map(r => r.action.type)).toEqual(["openMcu", "update", "label"]);
+});
+
+test("a detached flowchart preserves the inspector draft in both directions", async ({page}) => {
+  const { panel, button, tab } = await start(page);
+  const { children } = await editorWindows(page);
+  await button("Delay 10 ms · #1").click();
+  await panel.getByLabel("Duration").fill("32");
+  await tab.press("Shift+F4");
+  await expect.poll(() => children.length).toBe(1);
+  const child = children[0];
+  await expect(child.getByLabel("Duration")).toHaveValue("32");
+  await child.getByLabel("Duration").fill("47");
+  await moveSelectedTab(child);
+  await tab.click();
+  await expect(panel.getByLabel("Duration")).toHaveValue("47");
 });

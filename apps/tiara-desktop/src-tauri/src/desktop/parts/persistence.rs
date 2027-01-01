@@ -1,7 +1,7 @@
 //! Persistent local symbol libraries. Keep only the library directory in RAM.
 //! Each batch writes an index record and a separate, opaque symbol body. A
 //! replacement becomes visible in one transaction after the last callback.
-use super::{Item, Kind, Page, Row};
+use super::{Item, Kind, LibraryFormat, Page, Row};
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -38,7 +38,7 @@ pub struct Library {
     pub count: usize,
     pub revision: usize,
     pub edited: bool,
-    pub format: String,
+    pub format: LibraryFormat,
 }
 
 #[derive(Debug, Clone, SurrealValue)]
@@ -53,6 +53,12 @@ struct Collection {
     format_version: u32,
     source_kind: String,
     source_size: usize,
+}
+
+impl Collection {
+    fn format(&self) -> Result<LibraryFormat> {
+        LibraryFormat::parse(&self.source_kind)
+    }
 }
 
 pub(super) struct SymbolStore {
@@ -135,14 +141,16 @@ impl SymbolStore {
         let mut libraries = self
             .read()?
             .values()
-            .map(|g| Library {
-                name: g.library.clone(),
-                count: g.entries,
-                revision: g.first_slot,
-                edited: g.edited,
-                format: g.source_kind.clone(),
+            .map(|g| {
+                Ok(Library {
+                    name: g.library.clone(),
+                    count: g.entries,
+                    revision: g.first_slot,
+                    edited: g.edited,
+                    format: g.format()?,
+                })
             })
-            .collect::<Vec<_>>();
+            .collect::<Result<Vec<_>>>()?;
         libraries.sort_by(|a, b| a.name.cmp(&b.name));
         Ok(libraries)
     }

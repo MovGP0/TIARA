@@ -2,6 +2,7 @@
 //! index and on-demand component model serve both native and `KiCad` sources.
 use super::{Asset, Component, persistence::SymbolStore};
 use crate::desktop::library_files::read;
+use crate::desktop::parts::LibraryFormat;
 use std::path::Path;
 use tiara_format_altium_schematic::{integrated, library};
 
@@ -15,10 +16,13 @@ pub(super) mod write_ddb;
 pub(super) fn import(
     db: &SymbolStore,
     path: &Path,
-    format: &str,
+    format: LibraryFormat,
     validate: &mut dyn FnMut(&str, &Component) -> Result<(), String>,
 ) -> Result<usize, String> {
-    let source = read(path, (if format == "tld" { 16 } else { 64 }) * 1024 * 1024)?;
+    let source = read(
+        path,
+        (if format == LibraryFormat::Tld { 16 } else { 64 }) * 1024 * 1024,
+    )?;
     let name = path
         .file_name()
         .and_then(|s| s.to_str())
@@ -27,7 +31,7 @@ pub(super) fn import(
     let symbols = db
         .libraries()?
         .into_iter()
-        .filter(|g| g.format == "ddb")
+        .filter(|g| g.format == LibraryFormat::Ddb)
         .collect::<Vec<_>>();
     let mut resolve = |library: &str, symbol: &str| {
         let mut candidates = symbols.iter().filter(|g| {
@@ -56,11 +60,13 @@ pub(super) fn import(
             emit(part, "", 0)
         };
         match format {
-            "ddb" => ddb::visit(&source, &mut send),
-            "tld" => tld::visit(&source, &mut resolve, &mut send),
-            "schlib" => library::visit(&source, &mut send),
-            "intlib" => integrated::visit(&source, |member| library::visit(member, &mut send)),
-            _ => Err("Unknown native library format.".into()),
+            LibraryFormat::Ddb => ddb::visit(&source, &mut send),
+            LibraryFormat::Tld => tld::visit(&source, &mut resolve, &mut send),
+            LibraryFormat::SchLib => library::visit(&source, &mut send),
+            LibraryFormat::IntLib => {
+                integrated::visit(&source, |member| library::visit(member, &mut send))
+            }
+            LibraryFormat::KiCad => Err("Unknown native library format.".into()),
         }
     })
 }

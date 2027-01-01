@@ -203,7 +203,7 @@ impl Store {
             files::Input::Native(format) => {
                 let _guard = self.writer()?;
                 let db = self.symbols()?;
-                return super::native::import(&db, path, &format, &mut |name, part| {
+                return super::native::import(&db, path, format, &mut |name, part| {
                     self.validate_symbol(name, part)
                 });
             }

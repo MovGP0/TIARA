@@ -1,7 +1,8 @@
 use super::{Alignment, Event, Protocol, Transition, binary, edge, level};
+use super::{SerialError, SerialEventKind};
 use std::collections::BTreeSet;
 
-fn word(data: &[Transition], ticks: &[u64], lsb: bool) -> Result<i64, &'static str> {
+fn word(data: &[Transition], ticks: &[u64], lsb: bool) -> Result<i64, SerialError> {
     let mut value = 0;
     for (i, &tick) in ticks.iter().enumerate() {
         let bit = i64::from(binary(level(data, tick))?);
@@ -34,7 +35,11 @@ pub(super) fn i2c(clock: &[Transition], data: &[Transition], limit: u64, out: &m
         let prior = binary(level(data, at - 1));
         if let Err(reason) = scl.and(sda) {
             if active {
-                let mut event = Event::new("I²C", samples.first().copied().unwrap_or(at), at);
+                let mut event = Event::new(
+                    SerialEventKind::I2c,
+                    samples.first().copied().unwrap_or(at),
+                    at,
+                );
                 event.fail(reason);
                 out.push(event);
                 active = false;
@@ -45,18 +50,26 @@ pub(super) fn i2c(clock: &[Transition], data: &[Transition], limit: u64, out: &m
         if before == Ok(true) && scl == Ok(true) && prior.is_ok() && prior != sda {
             // The SCL rise preceding a repeated START or STOP isn't a data bit.
             if samples.len() > 1 {
-                let mut event = Event::new("I²C", samples[0], at);
-                event.fail("Partial byte");
+                let mut event = Event::new(SerialEventKind::I2c, samples[0], at);
+                event.fail(SerialError::PartialByte);
                 out.push(event);
             }
             samples.clear();
             if sda == Ok(false) {
-                out.push(Event::new(if active { "Restart" } else { "Start" }, at, at));
+                out.push(Event::new(
+                    if active {
+                        SerialEventKind::Restart
+                    } else {
+                        SerialEventKind::Start
+                    },
+                    at,
+                    at,
+                ));
                 active = true;
                 address = true;
                 start = at;
             } else if active {
-                out.push(Event::new("Stop", at, at));
+                out.push(Event::new(SerialEventKind::Stop, at, at));
                 active = false;
             }
         } else if active && before == Ok(false) && scl == Ok(true) {
@@ -64,11 +77,15 @@ pub(super) fn i2c(clock: &[Transition], data: &[Transition], limit: u64, out: &m
                 samples.push(at);
                 continue;
             }
-            let mut event = Event::new("Data", samples[0], at);
+            let mut event = Event::new(SerialEventKind::Data, samples[0], at);
             event.ack = Some(sda == Ok(false));
             match word(data, &samples, false) {
                 Ok(v) if address => {
-                    event.kind = if v & 1 == 0 { "Write" } else { "Read" };
+                    event.kind = if v & 1 == 0 {
+                        SerialEventKind::Write
+                    } else {
+                        SerialEventKind::Read
+                    };
                     event.id = u32::try_from(v >> 1).ok();
                 }
                 Ok(v) => event.value = Some(v),
@@ -80,8 +97,8 @@ pub(super) fn i2c(clock: &[Transition], data: &[Transition], limit: u64, out: &m
         }
     }
     if active {
-        let mut event = Event::new("I²C", start, limit);
-        event.fail("No stop observed");
+        let mut event = Event::new(SerialEventKind::I2c, start, limit);
+        event.fail(SerialError::NoStop);
         out.push(event);
     }
 }
@@ -91,7 +108,7 @@ pub(super) fn spi(
     clock: &[Transition],
     data: &[Transition],
     select: Option<&[Transition]>,
-    name: &'static str,
+    name: SerialEventKind,
     limit: u64,
     out: &mut Vec<Event>,
 ) {
@@ -119,7 +136,12 @@ pub(super) fn spi(
         if let Some(cs) = select {
             let state = binary(level(cs, at));
             if state != Ok(!active_low) {
-                partial(&mut samples, at, state.err().unwrap_or("Partial word"), out);
+                partial(
+                    &mut samples,
+                    at,
+                    state.err().unwrap_or(SerialError::PartialWord),
+                    out,
+                );
                 continue;
             }
         }
@@ -134,7 +156,12 @@ pub(super) fn spi(
             && let Some(&last) = samples.last()
             && at - last >= timeout_ps
         {
-            partial(&mut samples, last + timeout_ps, "Partial word", out);
+            partial(
+                &mut samples,
+                last + timeout_ps,
+                SerialError::PartialWord,
+                out,
+            );
         }
         samples.push(at);
         if samples.len() == usize::from(width) {
@@ -151,9 +178,14 @@ pub(super) fn spi(
         && let Some(&last) = samples.last()
         && last + timeout_ps <= limit
     {
-        partial(&mut samples, last + timeout_ps, "Partial word", out);
+        partial(
+            &mut samples,
+            last + timeout_ps,
+            SerialError::PartialWord,
+            out,
+        );
     }
-    partial(&mut samples, limit, "Truncated", out);
+    partial(&mut samples, limit, SerialError::Truncated, out);
 }
 
 pub(super) fn audio(
@@ -184,7 +216,7 @@ pub(super) fn audio(
         let at = transition.at_ps;
         let next = ws.get(i + 1);
         let end = next.map_or(limit, |e| e.at_ps);
-        let mut event = Event::new("I²S", at, end);
+        let mut event = Event::new(SerialEventKind::I2s, at, end);
         let Ok(right) = binary(transition.level) else {
             event.end_ps = at;
             event.error = binary(transition.level).err();
@@ -194,7 +226,11 @@ pub(super) fn audio(
         if binary(ws[i - 1].level) != Ok(!right) {
             continue;
         }
-        event.kind = if right { "Right" } else { "Left" };
+        event.kind = if right {
+            SerialEventKind::Right
+        } else {
+            SerialEventKind::Left
+        };
         let first = samples.partition_point(|&t| t < at) + delay;
         let after = next.map_or(samples.len(), |_| {
             (samples.partition_point(|&t| t < end) + delay).min(samples.len())
@@ -216,9 +252,9 @@ pub(super) fn audio(
             event.fail(reason);
         } else if first + width > after || (alignment == Alignment::Right && next.is_none()) {
             event.fail(if next.is_some() {
-                "Missing clock"
+                SerialError::MissingClock
             } else {
-                "Truncated"
+                SerialError::Truncated
             });
         } else {
             let bits = &samples[index..index + width];

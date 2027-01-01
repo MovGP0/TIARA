@@ -43,7 +43,7 @@ fn command_registers_an_independent_shape_and_preserves_every_terminal() -> Test
         .invoke_handler(tauri::generate_handler![super::save_pcb_component])
         .build(test::mock_context(test::noop_assets()))?;
     let window = WebviewWindowBuilder::new(&app, "main", tauri::WebviewUrl::default()).build()?;
-    let url = url::Url::parse("http://tauri.localhost")?;
+    let url = url::Url::parse(crate::desktop::TEST_WEBVIEW_ORIGIN)?;
     let invoke = |request: &Value, paths: Vec<Option<PathBuf>>| -> Result<Value, String> {
         *app.state::<Picker>().0.lock().map_err(|e| e.to_string())? =
             paths.into_iter().rev().collect();

@@ -59,7 +59,7 @@ fn original_tina_files_survive_restart_and_export_without_sources() -> Result<()
         drop(store);
         let store = Store::new(location);
         let db = store.symbols()?;
-        assert_eq!(db.format(name, first)?, format);
+        assert_eq!(db.format(name, first)?.extension(), format);
         assert!(db.definition(first).is_err());
         let page = store.find("Example", 0, false, true, Some(name))?;
         assert_eq!(page.total, 1);
@@ -163,10 +163,14 @@ fn conversion_round_trip_preserves_terminal_identities_and_requires_approval() -
         ("Pair.ddb", "kicad_sym", "Copy.kicad_sym"),
         ("Copy", "ddb", "back.ddb"),
     ] {
+        let target = crate::desktop::parts::LibraryFormat::parse(target)?;
         let report = db.preview(name, revision, target)?;
         assert_eq!(report.count, 1);
         assert!(!report.warnings.is_empty());
-        assert!(db.preview(name, revision, "tld").is_err());
+        assert!(
+            db.preview(name, revision, crate::desktop::parts::LibraryFormat::Tld)
+                .is_err()
+        );
         assert!(db.preview(name, revision + 1, target).is_err());
         let dest = root.join(filename);
         assert!(

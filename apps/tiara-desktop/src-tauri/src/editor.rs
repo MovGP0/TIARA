@@ -210,6 +210,20 @@ pub struct NetLabel {
     offset: Point,
 }
 
+// Keep legacy menu IDs at the desktop boundary.
+#[derive(Deserialize)]
+#[serde(remote = "Arrange")]
+enum ArrangeCommand {
+    #[serde(rename = "mnBringToFront")]
+    ToFront,
+    #[serde(rename = "mnSendToBack")]
+    ToBack,
+    #[serde(rename = "mnBringForward")]
+    Forward,
+    #[serde(rename = "mnSendBackward")]
+    Backward,
+}
+
 /// Small command boundary. The webview cannot supply file paths or native bytes.
 #[derive(Debug, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
@@ -345,7 +359,8 @@ pub enum Edit {
     ClearLocks {},
     Renumber {},
     Arrange {
-        command: String,
+        #[serde(with = "ArrangeCommand")]
+        command: Arrange,
     },
 }
 
@@ -1312,16 +1327,7 @@ impl Editor {
             Edit::Lock { locked } => sheet.set_selection_locked(locked),
             Edit::ClearLocks {} => sheet.clear_locks(),
             Edit::Renumber {} => sheet.renumber()?,
-            Edit::Arrange { command } => {
-                let how = match command.as_str() {
-                    "mnBringToFront" => Arrange::ToFront,
-                    "mnSendToBack" => Arrange::ToBack,
-                    "mnBringForward" => Arrange::Forward,
-                    "mnSendBackward" => Arrange::Backward,
-                    _ => return Err(format!("Unknown arrangement command: {command}")),
-                };
-                sheet.arrange(how);
-            }
+            Edit::Arrange { command } => sheet.arrange(command),
         }
         Ok(())
     }

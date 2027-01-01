@@ -1,4 +1,5 @@
 use super::{Node, Point, Result, Serialize, angle, invalid, numeric, words, xy};
+use tiara_parts::DrawingKind;
 
 pub(super) use tiara_parts::{FootprintDrawing as Drawing, FootprintGraphic as Graphic};
 
@@ -50,13 +51,18 @@ pub(super) fn shape(node: &Node) -> Result<Drawing> {
         .strip_prefix("fp_")
         .or_else(|| token.strip_prefix("gr_"))
         .unwrap_or(token);
+    let kind = kind
+        .parse::<DrawingKind>()
+        .map_err(|_| invalid(format!("Unsupported footprint primitive {token}")))?;
     let at = |name| xy(node.need(name)?);
     let mut arcs = Vec::new();
     let points = match kind {
-        "line" | "rect" => vec![at("start")?, at("end")?],
-        "circle" => vec![at("center")?, at("end")?],
-        "arc" if node.child("mid").is_some() => vec![at("start")?, at("mid")?, at("end")?],
-        "arc" => {
+        DrawingKind::Line | DrawingKind::Rect => vec![at("start")?, at("end")?],
+        DrawingKind::Circle => vec![at("center")?, at("end")?],
+        DrawingKind::Arc if node.child("mid").is_some() => {
+            vec![at("start")?, at("mid")?, at("end")?]
+        }
+        DrawingKind::Arc => {
             // Earlier .kicad_mod files stored a centre, start and signed sweep.
             let [x, y] = at("start")?;
             let start = at("end")?;
@@ -71,24 +77,25 @@ pub(super) fn shape(node: &Node) -> Result<Drawing> {
             let sweep = node.need("angle")?.number(1)?.to_radians();
             vec![start, turn(sweep / 2.0), turn(sweep)]
         }
-        "poly" | "curve" => {
+        DrawingKind::Poly | DrawingKind::Curve => {
             let (path, indices) = points(node)?;
             arcs = indices;
-            if path.len() < 3 || (kind == "curve" && (path.len() != 4 || !arcs.is_empty())) {
+            if path.len() < 3
+                || (kind == DrawingKind::Curve && (path.len() != 4 || !arcs.is_empty()))
+            {
                 return Err(invalid(format!("Invalid {token} point count")));
             }
             path
         }
-        _ => return Err(invalid(format!("Unsupported footprint primitive {token}"))),
     };
     let stroke = node.child("stroke").unwrap_or(node);
     let fill = match node.value("fill") {
         Some("yes" | "solid") => true,
         Some(_) => false,
-        None => kind == "poly",
+        None => kind == DrawingKind::Poly,
     };
     Ok(Drawing {
-        kind: kind.into(),
+        kind,
         points,
         arcs,
         width: numeric(stroke, "width")?.unwrap_or_default(),

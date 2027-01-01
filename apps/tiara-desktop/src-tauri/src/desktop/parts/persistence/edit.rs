@@ -4,6 +4,7 @@
 use super::super::Edit;
 use super::search::owner;
 use super::{Collection, Component, Path, Result, SymbolStore, error};
+use crate::desktop::parts::LibraryFormat;
 use std::io::{BufWriter, Write};
 use tempfile::NamedTempFile;
 use tiara_format_kicad_symbol::Symbols;
@@ -19,28 +20,29 @@ impl Collection {
     }
 
     fn replacement(&self, edit: &Edit) -> Result<Change> {
-        let slot = if edit.action == "add" {
-            self.end()
-        } else {
-            edit.id
-                .filter(|id| (self.first_slot..self.end()).contains(id))
-                .ok_or("Select a current symbol in this library.")?
-        };
-        let replacement = match edit.action.as_str() {
-            "delete" if self.entries == 1 => {
+        let (slot, replacement) = match edit {
+            Edit::Replace { id, .. } | Edit::Delete { id }
+                if !(self.first_slot..self.end()).contains(id) =>
+            {
+                return Err("Select a current symbol in this library.".into());
+            }
+            Edit::Delete { .. } if self.entries == 1 => {
                 return Err("Use Remove to delete the last symbol and its library.".into());
             }
-            "delete" => None,
-            "add" | "replace" => {
-                let text = edit.text.as_deref().ok_or("Missing KiCad definition.")?;
+            Edit::Delete { id } => (*id, None),
+            Edit::Replace { id, text, fields } => {
                 let _ = Symbols::definition_name(text)?;
-                Some(if let Some(fields) = &edit.fields {
-                    Symbols::edit_definition(text, fields)?
-                } else {
-                    text.to_owned()
-                })
+                let definition = match fields {
+                    Some(fields) => Symbols::edit_definition(text, fields)?,
+                    None => text.clone(),
+                };
+                (*id, Some(definition))
             }
-            _ => return Err("Unknown symbol edit.".into()),
+            Edit::Add { text } => {
+                let _ = Symbols::definition_name(text)?;
+                (self.end(), Some(text.clone()))
+            }
+            Edit::Rename { .. } => return Err("A rename does not replace a symbol.".into()),
         };
         Ok(Change { slot, replacement })
     }
@@ -55,13 +57,13 @@ impl SymbolStore {
             .ok_or_else(|| "Library changed. Refresh and retry.".into())
     }
 
-    pub(in super::super) fn format(&self, library: &str, revision: usize) -> Result<String> {
-        Ok(self.current(library, revision)?.source_kind)
+    pub(in super::super) fn format(&self, library: &str, revision: usize) -> Result<LibraryFormat> {
+        self.current(library, revision)?.format()
     }
 
     pub(in super::super) fn definition(&self, id: usize) -> Result<String> {
         let directory = self.read()?;
-        if owner(&directory, id)?.source_kind != "kicad_sym" {
+        if owner(&directory, id)?.format()? != LibraryFormat::KiCad {
             return Err("Only KiCad libraries have editable symbol definitions.".into());
         }
         self.raw(id)
@@ -140,16 +142,16 @@ impl SymbolStore {
         library: &str,
         revision: usize,
         destination: &Path,
-        conversion: Option<(&str, bool)>,
+        conversion: Option<(LibraryFormat, bool)>,
     ) -> Result<()> {
         let _guard = self.writer.lock().map_err(error)?;
         let group = self.current(library, revision)?;
-        let format = conversion.map_or(group.source_kind.as_str(), |(target, _)| target);
+        let format = conversion.map_or(group.format()?, |(target, _)| target);
         if !destination
             .extension()
-            .is_some_and(|ext| ext.eq_ignore_ascii_case(format))
+            .is_some_and(|ext| ext.eq_ignore_ascii_case(format.extension()))
         {
-            return Err(format!("Choose a .{format} file."));
+            return Err(format!("Choose a .{} file.", format.extension()));
         }
         if destination.exists() || destination == Path::new(&group.source_path) {
             return Err("Choose a new file to keep the original library intact.".into());
@@ -162,7 +164,7 @@ impl SymbolStore {
             if !accepted && !preview.warnings.is_empty() {
                 return Err("Review and accept the conversion warnings before exporting.".into());
             }
-        } else if group.source_kind == "kicad_sym" {
+        } else if group.format()? == LibraryFormat::KiCad {
             self.write_to(&group, None, &mut file)?;
         } else {
             self.export_archive(&group, &mut file)?;
@@ -181,11 +183,11 @@ impl SymbolStore {
     ) -> Result<(String, usize)> {
         let mut next = self.writer.lock().map_err(error)?;
         let mut group = self.current(library, revision)?;
-        if group.source_kind != "kicad_sym" {
+        if group.format()? != LibraryFormat::KiCad {
             return Err("Convert this library to KiCad and import the copy before editing.".into());
         }
-        let update = if edit.action == "rename" {
-            let name = edit.name.as_deref().unwrap_or_default().trim();
+        let update = if let Edit::Rename { name } = edit {
+            let name = name.trim();
             if name.is_empty()
                 || name.len() > 255
                 || name.contains([':', '/', '\\'])

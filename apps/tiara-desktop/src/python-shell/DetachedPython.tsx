@@ -1,3 +1,4 @@
+import { mainWindow, WindowMenu } from "../docking/WindowMenu";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -71,7 +72,7 @@ export function usePythonDock(detached: boolean, state: ShellView, dispatch: (ac
   }, [detached, state]);
 }
 
-export function DetachedPython({ onRedock }: { onRedock: () => void })
+export function DetachedPython({ onRedock, token }: { token?: string; onRedock: () => void })
 {
   const [state, setState] = useState<ShellView>();
   const [menu, setMenu] = useState<HTMLSpanElement | null>(null);
@@ -84,7 +85,7 @@ export function DetachedPython({ onRedock }: { onRedock: () => void })
   const dock = useEffectEvent(onRedock);
 
   useEffect(() => {
-    const host = new URLSearchParams(location.search).get("pythonDockId");
+    const host = token ?? new URLSearchParams(location.search).get("pythonDockId");
     if (typeof BroadcastChannel === "undefined" || !host) { setWaiting(true); return; }
     const channel = new BroadcastChannel(channelName + host);
     connection.current = channel;
@@ -117,7 +118,7 @@ export function DetachedPython({ onRedock }: { onRedock: () => void })
       connection.current = null;
       channel.close();
     };
-  }, [client]);
+  }, [client, token]);
 
   // Let the owner apply the last edit before destroying this webview.
   function requestDock()
@@ -129,6 +130,10 @@ export function DetachedPython({ onRedock }: { onRedock: () => void })
   }
   const nativeClose = useEffectEvent(requestDock);
   useEffect(() => {
+    if (token) {
+      window.addEventListener("tiara:flush-editor", nativeClose);
+      return () => window.removeEventListener("tiara:flush-editor", nativeClose);
+    }
     const subscription = getCurrentWindow().onCloseRequested(event => {
       event.preventDefault();
       nativeClose();
@@ -157,7 +162,7 @@ export function DetachedPython({ onRedock }: { onRedock: () => void })
     <div className="py-controls py-files">
       <span className="py-slot" ref={setMenu} />
       <span className="toolbar-spacer" />
-      <button type="button" disabled={returning} onClick={requestDock}>Dock in main window</button>
+      {!token && <WindowMenu disabled={returning} targets={mainWindow} move={requestDock} />}
     </div>
     {state ? <PythonView active focused={!returning} floating menu={menu} state={state} send={send} onClose={requestDock} />
       : <p role="status">{waiting ? "Python Shell is unavailable. Dock in the main window to continue." : "Connecting to Python Shell…"}</p>}

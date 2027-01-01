@@ -7,14 +7,25 @@ use tauri::{Emitter, Manager, Runtime, WebviewWindow};
 
 #[derive(Default)]
 pub(in crate::desktop) struct InstrumentWindows(
-    std::sync::Mutex<std::collections::HashSet<String>>,
+    std::sync::Mutex<std::collections::HashMap<String, String>>,
     tokio::sync::OnceCell<Client>,
 );
 
 impl InstrumentWindows {
     pub(super) fn register(&self, id: &str) -> Result<(), String> {
-        self.0.lock().map_err(|_| WRONG_PANE)?.insert(id.to_owned());
+        self.0
+            .lock()
+            .map_err(|_| WRONG_PANE)?
+            .insert(id.to_owned(), String::new());
         Ok(())
+    }
+
+    pub(super) fn owns(&self, group: &str, document: &str) -> bool {
+        document.starts_with("document-")
+            && self
+                .0
+                .lock()
+                .is_ok_and(|windows| windows.get(group).is_some_and(|id| id == document))
     }
 
     pub(super) fn remove(&self, id: &str) {
@@ -24,18 +35,38 @@ impl InstrumentWindows {
     }
 }
 
-pub(super) fn is_instrument(id: &str) -> bool {
-    id.strip_prefix("instrument-").is_some_and(|key| {
-        key.len() == 32
-            && key
-                .bytes()
-                .all(|b| b.is_ascii_digit() || matches!(b, b'a'..=b'f'))
-    })
+pub(super) fn is_bus_window(id: &str) -> bool {
+    id.strip_prefix("instrument-")
+        .or_else(|| id.strip_prefix("editor-"))
+        .is_some_and(|key| {
+            key.len() == 32
+                && key
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || matches!(b, b'a'..=b'f'))
+        })
+}
+
+use destination::WindowDestination;
+
+// Serde generates empty field-name enums for the two variants that reject all fields.
+#[allow(clippy::empty_enums)]
+mod destination {
+    use serde::{Deserialize, Serialize};
+    #[derive(Clone, Deserialize, Serialize)]
+    #[serde(tag = "kind", rename_all = "lowercase", deny_unknown_fields)]
+    pub(in crate::desktop) enum WindowDestination {
+        Main {},
+        New {},
+        Window { id: String },
+    }
 }
 
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(tag = "type")]
 pub(in crate::desktop) enum InstrumentMessage {
+    DocumentUpdatedEvent {
+        view: serde_json::Value,
+    },
     InstrumentSnapshotQuery,
     InstrumentSnapshotResponse {
         view: serde_json::Value,
@@ -52,7 +83,7 @@ pub(in crate::desktop) enum InstrumentMessage {
     },
     MoveWindowTabCommand {
         session: String,
-        destination: String,
+        destination: WindowDestination,
     },
 }
 
@@ -60,7 +91,9 @@ impl InstrumentMessage {
     const fn is_host_message(&self) -> bool {
         matches!(
             self,
-            Self::InstrumentSnapshotResponse { .. } | Self::InstrumentUpdatedEvent { .. }
+            Self::DocumentUpdatedEvent { .. }
+                | Self::InstrumentSnapshotResponse { .. }
+                | Self::InstrumentUpdatedEvent { .. }
         )
     }
 }
@@ -104,7 +137,7 @@ async fn start_bus<R: Runtime>(app: tauri::AppHandle<R>) -> Result<Client, Strin
                 .state::<InstrumentWindows>()
                 .0
                 .lock()
-                .is_ok_and(|set| set.contains(&command.id))
+                .is_ok_and(|set| set.contains_key(&command.id))
             {
                 app.emit_to(target, "tiara:instrument", (command.id, command.message))
                     .map_err(|why| why.to_string())
@@ -131,19 +164,32 @@ pub(in crate::desktop) async fn instrument_message<R: Runtime>(
     } else {
         child.as_str()
     };
-    if !is_instrument(&id)
+    if !is_bus_window(&id)
         || window.label() != sender
         || !window
             .state::<InstrumentWindows>()
             .0
             .lock()
             .map_err(|_| WRONG_PANE)?
-            .contains(&id)
+            .contains_key(&id)
         || window.get_webview_window(&child).is_none()
     {
         return Err(WRONG_PANE.into());
     }
     let state = window.state::<InstrumentWindows>();
+    if let InstrumentMessage::DocumentUpdatedEvent { view } = &message {
+        let session = view["session"].as_str().ok_or(WRONG_PANE)?;
+        if !id.starts_with("editor-") {
+            return Err(WRONG_PANE.into());
+        }
+        let mut windows = state.0.lock().map_err(|_| WRONG_PANE)?;
+        for active in windows.values_mut() {
+            if active == session {
+                active.clear();
+            }
+        }
+        session.clone_into(windows.get_mut(&id).ok_or(WRONG_PANE)?);
+    }
     let client = state
         .1
         .get_or_try_init(|| start_bus(window.app_handle().clone()))
@@ -159,12 +205,37 @@ mod tests {
     use super::*;
 
     #[test]
+    fn move_destinations() -> Result<(), serde_json::Error> {
+        use serde_json::{from_value, json, to_value};
+        for destination in [
+            json!({"kind":"main"}),
+            json!({"kind":"new"}),
+            json!({"kind":"window","id":"editor-0123456789abcdef0123456789abcdef"}),
+        ] {
+            let message =
+                json!({"type":"MoveWindowTabCommand","session":"pcb","destination":destination});
+            assert_eq!(
+                to_value(from_value::<InstrumentMessage>(message.clone())?)?,
+                message
+            );
+        }
+        for invalid in [
+            json!({"kind":"window"}),
+            json!({"kind":"main","id":"x"}),
+            json!("new"),
+        ] {
+            assert!(from_value::<WindowDestination>(invalid).is_err());
+        }
+        Ok(())
+    }
+
+    #[test]
     fn instrument_identity_and_wire_names() -> Result<(), serde_json::Error> {
-        assert!(is_instrument("instrument-0123456789abcdef0123456789abcdef"));
-        assert!(!is_instrument(
+        assert!(is_bus_window("instrument-0123456789abcdef0123456789abcdef"));
+        assert!(!is_bus_window(
             "instrument-0123456789abcdef0123456789abcde&"
         ));
-        assert!(!is_instrument("document-1"));
+        assert!(!is_bus_window("document-1"));
         for (name, host) in [
             ("InstrumentSnapshotQuery", false),
             ("InstrumentUpdatedEvent", true),

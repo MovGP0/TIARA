@@ -1,3 +1,4 @@
+import { editorWindows, moveSelectedTab } from "./fixtures/editorWindows";
 import { expect, test, type Page } from "@playwright/test";
 import { mockTauri } from "./fixtures/tauri";
 import { emptySnapshot } from "../src/types";
@@ -103,9 +104,10 @@ test("desktop window transfer, title bar return and rejected creation preserve t
   await expect(divider).toHaveCount(0);
   await expect(tab(page, "Noname")).toBeVisible();
   await expect.poll(() => page.evaluate(() => Reflect.get(window, "dockCalls"))).toContainEqual({
-    name: "dock_open", args: { id: "document-1", pythonDockId: undefined },
+    name: "dock_open", args: { id: expect.stringMatching(/^editor-[a-f0-9]{32}$/), pythonDockId: undefined },
   });
-  await returned(page, "document-1");
+  const group = await page.evaluate(() => Reflect.get(window, "dockCalls").find((c: { name: string }) => c.name === "dock_open").args.id);
+  await returned(page, group);
   await expect(divider).toHaveAttribute("aria-selected", "true");
   await page.evaluate(() => Reflect.set(window, "rejectWindow", true));
   await divider.click({ button: "right" });
@@ -165,7 +167,7 @@ test("a detached circuit uses only its own editor, save and return commands", as
   await expect(page.getByLabel("Unsaved changes")).toBeVisible();
   await page.getByRole("button", { name: "Save circuit" }).click();
   await expect(page.getByLabel("Unsaved changes")).toHaveCount(0);
-  await page.getByText("Move to main window").click();
+  await moveSelectedTab(page);
   const calls = await page.evaluate(() => Reflect.get(window, "dockCalls"));
   expect(calls.map((call: { name: string }) => call.name)).toEqual(["dock_snapshot", "dock_edit", "dock_save", "dock_done"]);
   expect(calls.every((call: { args: { id: string } }) => call.args.id === "document-2")).toBe(true);
@@ -182,4 +184,41 @@ test("tools share all four edges while document tabs stay in the center", async 
     await expect(properties).toBeVisible();
     await expect(page.getByRole("tab", { name: "Divider" })).toHaveAttribute("data-tab-kind", "document");
   }
+});
+
+test("editor windows move individual tabs, keep the selected circuit and return only their members", async ({page}) => {
+  await setup(page);
+  await page.goto("/");
+  const { children, windows } = await editorWindows(page, setup);
+  async function moveTab(name: string, where: string) {
+    await tab(page, name).click();
+    await expect(tab(page, name)).toHaveAttribute("aria-selected", "true");
+    await moveSelectedTab(page, where);
+  }
+  await moveTab("Oscillator", "new window");
+  await expect.poll(() => children.length).toBe(1);
+  const first = children[0];
+  await expect(tab(first, "Oscillator")).toBeVisible();
+  await moveTab("Power", "Editor 1");
+  await expect(tab(first, "Power")).toHaveAttribute("aria-selected", "true");
+  await first.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => first.evaluate(() => Reflect.get(window, "dockCalls").at(-1).args.id)).toBe("document-3");
+  await expect(first.getByRole("button", { name: "Dock back" })).toHaveCount(0);
+  await moveSelectedTab(first, "new window");
+  await expect.poll(() => children.length).toBe(2);
+  const second = children[1];
+  await expect(tab(second, "Power")).toBeVisible();
+  await expect(tab(first, "Oscillator")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(first, "Power")).toHaveCount(0);
+  await expect(second.getByRole("tab")).toHaveCount(1);
+  await second.getByRole("button", { name: "Tab actions" }).click();
+  await expect(item(second, "Move to Editor 2")).toHaveCount(0);
+  await expect(item(second, "Move to main window")).toBeVisible();
+  await item(second, "Move to Editor 1").click();
+  await expect(tab(first, "Power")).toHaveAttribute("aria-selected", "true");
+  await moveSelectedTab(first);
+  await expect(tab(page, "Power")).toBeVisible();
+  await expect(tab(first, "Oscillator")).toBeVisible();
+  await returned(page, [...windows.keys()][0]);
+  await expect(tab(page, "Oscillator")).toBeVisible();
 });

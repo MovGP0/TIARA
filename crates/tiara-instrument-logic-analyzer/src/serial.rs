@@ -126,31 +126,113 @@ pub struct Serial {
     pub compare: Compare,
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub enum SerialEventKind {
+    #[serde(rename = "RX")]
+    Rx,
+    #[serde(rename = "TX")]
+    Tx,
+    #[serde(rename = "MOSI")]
+    Mosi,
+    #[serde(rename = "MISO")]
+    Miso,
+    Start,
+    Restart,
+    Stop,
+    Sync,
+    #[serde(rename = "CAN")]
+    Can,
+    Remote,
+    #[serde(rename = "CAN extended")]
+    CanExtended,
+    #[serde(rename = "Remote extended")]
+    RemoteExtended,
+    #[serde(rename = "LIN")]
+    Lin,
+    #[serde(rename = "FlexRay A")]
+    FlexRayA,
+    #[serde(rename = "FlexRay B")]
+    FlexRayB,
+    #[serde(rename = "CAS/MTS")]
+    CasMts,
+    Left,
+    Right,
+    #[serde(rename = "I²C")]
+    I2c,
+    #[serde(rename = "I²S")]
+    I2s,
+    Data,
+    Write,
+    Read,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub enum SerialError {
+    Truncated,
+    #[serde(rename = "No stop observed")]
+    NoStop,
+    Parity,
+    Framing,
+    #[serde(rename = "Unknown (X)")]
+    Unknown,
+    #[serde(rename = "High impedance (Z)")]
+    HighImpedance,
+    #[serde(rename = "Partial byte")]
+    PartialByte,
+    #[serde(rename = "Partial word")]
+    PartialWord,
+    #[serde(rename = "Missing clock")]
+    MissingClock,
+    #[serde(rename = "Missing sync")]
+    MissingSync,
+    #[serde(rename = "Identifier parity")]
+    IdentifierParity,
+    Checksum,
+    #[serde(rename = "Clock / byte start")]
+    ByteStart,
+    #[serde(rename = "Clock / frame start")]
+    FrameStart,
+    Header,
+    #[serde(rename = "Frame end")]
+    FrameEnd,
+    #[serde(rename = "CRC")]
+    Crc,
+    #[serde(rename = "Clock / start sequence")]
+    StartSequence,
+    Stuff,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Event {
     pub start_ps: u64,
     pub end_ps: u64,
-    pub kind: &'static str,
+    pub kind: SerialEventKind,
     pub id: Option<u32>,
     pub value: Option<i64>,
     pub bytes: Vec<u8>,
     pub ack: Option<bool>,
     pub checksum: Option<u8>,
     pub cycle: Option<u8>,
-    pub error: Option<&'static str>,
+    pub error: Option<SerialError>,
 }
 
 impl Event {
-    fn new(kind: &'static str, start_ps: u64, end_ps: u64) -> Self {
+    const fn new(kind: SerialEventKind, start_ps: u64, end_ps: u64) -> Self {
         Self {
             start_ps,
             end_ps,
             kind,
-            ..Self::default()
+            id: None,
+            value: None,
+            bytes: Vec::new(),
+            ack: None,
+            checksum: None,
+            cycle: None,
+            error: None,
         }
     }
-    const fn fail(&mut self, reason: &'static str) {
+    const fn fail(&mut self, reason: SerialError) {
         if self.error.is_none() {
             self.error = Some(reason);
         }
@@ -295,9 +377,9 @@ impl Serial {
     fn matches(self, e: &Event) -> bool {
         if let Some(error) = e.error {
             return match self.on {
-                Condition::Error => error != "Truncated" && error != "No stop observed",
-                Condition::Parity => error == "Parity",
-                Condition::Framing => error == "Framing",
+                Condition::Error => error != SerialError::Truncated && error != SerialError::NoStop,
+                Condition::Parity => error == SerialError::Parity,
+                Condition::Framing => error == SerialError::Framing,
                 _ => false,
             };
         }
@@ -305,33 +387,33 @@ impl Serial {
         match self.on {
             Condition::Observe | Condition::Error | Condition::Parity | Condition::Framing => false,
             Condition::Data => data,
-            Condition::Rx => e.kind == "RX" && data,
-            Condition::Tx => e.kind == "TX" && data,
-            Condition::Mosi => e.kind == "MOSI" && data,
-            Condition::Miso => e.kind == "MISO" && data,
+            Condition::Rx => e.kind == SerialEventKind::Rx && data,
+            Condition::Tx => e.kind == SerialEventKind::Tx && data,
+            Condition::Mosi => e.kind == SerialEventKind::Mosi && data,
+            Condition::Miso => e.kind == SerialEventKind::Miso && data,
             Condition::Address | Condition::Identifier => e.id.map(i64::from) == Some(self.value),
-            Condition::Start => e.kind == "Start",
-            Condition::Restart => e.kind == "Restart",
-            Condition::Stop => e.kind == "Stop",
+            Condition::Start => e.kind == SerialEventKind::Start,
+            Condition::Restart => e.kind == SerialEventKind::Restart,
+            Condition::Stop => e.kind == SerialEventKind::Stop,
             Condition::MissingAck => e.ack == Some(false),
-            Condition::Sync => e.kind == "Sync",
+            Condition::Sync => e.kind == SerialEventKind::Sync,
             Condition::Frame => matches!(
                 e.kind,
-                "CAN"
-                    | "Remote"
-                    | "CAN extended"
-                    | "Remote extended"
-                    | "LIN"
-                    | "FlexRay A"
-                    | "FlexRay B"
+                SerialEventKind::Can
+                    | SerialEventKind::Remote
+                    | SerialEventKind::CanExtended
+                    | SerialEventKind::RemoteExtended
+                    | SerialEventKind::Lin
+                    | SerialEventKind::FlexRayA
+                    | SerialEventKind::FlexRayB
             ),
-            Condition::Symbol => e.kind == "CAS/MTS",
+            Condition::Symbol => e.kind == SerialEventKind::CasMts,
             Condition::Left | Condition::Right => {
                 e.kind
                     == if self.on == Condition::Left {
-                        "Left"
+                        SerialEventKind::Left
                     } else {
-                        "Right"
+                        SerialEventKind::Right
                     }
                     && e.value.is_some_and(|v| match self.compare {
                         Compare::Equal => v == self.value,
@@ -359,7 +441,7 @@ impl Serial {
         let mut events = Vec::new();
         match self.bus {
             Protocol::Uart { rx, tx, .. } => {
-                for (name, lane) in [("RX", rx), ("TX", tx)] {
+                for (name, lane) in [(SerialEventKind::Rx, rx), (SerialEventKind::Tx, tx)] {
                     if let Some(i) = lane {
                         timed::uart(self.bus, lanes[i], name, limit, &mut events);
                     }
@@ -375,7 +457,7 @@ impl Serial {
                 select,
                 ..
             } => {
-                for (name, lane) in [("MOSI", mosi), ("MISO", miso)] {
+                for (name, lane) in [(SerialEventKind::Mosi, mosi), (SerialEventKind::Miso, miso)] {
                     if let Some(i) = lane {
                         clocked::spi(
                             self.bus,
@@ -421,12 +503,12 @@ impl Serial {
     }
 }
 
-const fn binary(value: PulseLevel) -> Result<bool, &'static str> {
+const fn binary(value: PulseLevel) -> Result<bool, SerialError> {
     match value {
         PulseLevel::High => Ok(true),
         PulseLevel::Low => Ok(false),
-        PulseLevel::DontCare => Err("Unknown (X)"),
-        PulseLevel::HighImpedance => Err("High impedance (Z)"),
+        PulseLevel::DontCare => Err(SerialError::Unknown),
+        PulseLevel::HighImpedance => Err(SerialError::HighImpedance),
     }
 }
 

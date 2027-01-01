@@ -177,31 +177,19 @@ fn edits_preserve_aliases_and_export_reopens_without_the_input() -> Result<()> {
     };
     let first = import(&db)?;
     let change =
-        |db: &SymbolStore, name: &str, rev, action: &str, id: Option<usize>, text: Option<&str>| {
-            db.change(
-                name,
-                rev,
-                &Edit {
-                    action: action.into(),
-                    id,
-                    text: text.map(str::to_owned),
-                    fields: None,
-                    name: Some("Copy".into()),
-                },
-                &mut |_, _| Ok(()),
-            )
-        };
-    assert!(change(&db, "Original", first, "delete", Some(first + 1), None).is_err());
+        |db: &SymbolStore, rev, edit: Edit| db.change("Original", rev, &edit, &mut |_, _| Ok(()));
+    assert!(change(&db, first, Edit::Delete { id: first + 1 }).is_err());
     assert_eq!(db.definition(first)?, alias);
     assert_eq!(db.definition(first + 1)?, base);
     let revised = base.replace("original", "updated");
     let (_, selected) = change(
         &db,
-        "Original",
         first,
-        "replace",
-        Some(first + 1),
-        Some(&revised),
+        Edit::Replace {
+            id: first + 1,
+            text: revised,
+            fields: None,
+        },
     )?;
     let revision = selected - 1;
     assert!(db.definition(first).is_err());
@@ -216,15 +204,20 @@ fn edits_preserve_aliases_and_export_reopens_without_the_input() -> Result<()> {
     assert!(db.export("Original", revision, &source).is_err());
     let (_, added) = change(
         &db,
-        "Original",
         revision,
-        "add",
-        None,
-        Some(r#"(symbol "Spare")"#),
+        Edit::Add {
+            text: r#"(symbol "Spare")"#.into(),
+        },
     )?;
     assert_eq!(db.lookup("Original", "Spare")?, Some(added));
-    let (_, old) = change(&db, "Original", added - 2, "delete", Some(added), None)?;
-    let (name, rev) = change(&db, "Original", old, "rename", None, None)?;
+    let (_, old) = change(&db, added - 2, Edit::Delete { id: added })?;
+    let (name, rev) = change(
+        &db,
+        old,
+        Edit::Rename {
+            name: "Copy".into(),
+        },
+    )?;
     assert_eq!(name, "Copy");
     assert_eq!(db.lookup("Original", "Base")?, None);
     db.export("Copy", rev, &dest)?;
@@ -268,12 +261,10 @@ fn kicad_can_render_an_edited_database_export() -> Result<()> {
         name: "TIARA test".into(),
         value: "1 kΩ \"local\"".into(),
     });
-    let edit = super::super::Edit {
-        action: "replace".into(),
-        id: Some(id),
-        text: Some(text),
+    let edit = super::super::Edit::Replace {
+        id,
+        text,
         fields: Some(fields),
-        name: None,
     };
     db.change("Device", revision, &edit, &mut |_, _| Ok(()))?;
     let dest = temp.path().join("Edited.kicad_sym");

@@ -588,12 +588,51 @@ pub async fn symbol_libraries(
 }
 
 #[derive(serde::Deserialize)]
-pub(super) struct Edit {
-    pub(super) action: String,
-    pub(super) id: Option<usize>,
-    pub(super) text: Option<String>,
-    pub(super) fields: Option<Vec<tiara_parts::Field>>,
-    pub(super) name: Option<String>,
+#[serde(tag = "action", rename_all = "lowercase", deny_unknown_fields)]
+pub(super) enum Edit {
+    Replace {
+        id: usize,
+        text: String,
+        fields: Option<Vec<tiara_parts::Field>>,
+    },
+    Add {
+        text: String,
+    },
+    Delete {
+        id: usize,
+    },
+    Rename {
+        name: String,
+    },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(super) enum LibraryFormat {
+    #[serde(rename = "kicad_sym")]
+    KiCad,
+    SchLib,
+    IntLib,
+    Ddb,
+    Tld,
+}
+
+impl LibraryFormat {
+    fn parse(value: &str) -> Result<Self, String> {
+        use serde::de::value::{Error, StrDeserializer};
+        serde::Deserialize::deserialize(StrDeserializer::<Error>::new(value))
+            .map_err(|_| format!("Unsupported library format: {value}"))
+    }
+
+    const fn extension(self) -> &'static str {
+        match self {
+            Self::KiCad => "kicad_sym",
+            Self::SchLib => "schlib",
+            Self::IntLib => "intlib",
+            Self::Ddb => "ddb",
+            Self::Tld => "tld",
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -635,10 +674,10 @@ pub(super) async fn preview_library_conversion(
     store: tauri::State<'_, Store>,
     library: String,
     revision: usize,
-    format: String,
+    format: LibraryFormat,
 ) -> Result<persistence::ConversionPreview, String> {
     store
-        .blocking(move |catalogue| catalogue.symbols()?.preview(&library, revision, &format))
+        .blocking(move |catalogue| catalogue.symbols()?.preview(&library, revision, format))
         .await
 }
 
@@ -647,32 +686,31 @@ pub(super) async fn export_symbol_library(
     store: tauri::State<'_, Store>,
     library: String,
     revision: usize,
-    format: Option<String>,
+    format: Option<LibraryFormat>,
     accept_loss: Option<bool>,
 ) -> Result<Option<String>, String> {
     let selected = library.clone();
     let native = store
         .blocking(move |s| s.symbols()?.format(&selected, revision))
         .await?;
-    let format = format.unwrap_or_else(|| native.clone());
-    let description = match format.as_str() {
-        "schlib" => "Altium schematic library",
-        "intlib" => "Altium integrated library",
-        "ddb" => "TINA device library",
-        "tld" => "TINA model catalogue",
-        "kicad_sym" => "KiCad symbol library",
-        _ => return Err("Unsupported library format.".into()),
+    let format = format.unwrap_or(native);
+    let description = match format {
+        LibraryFormat::SchLib => "Altium schematic library",
+        LibraryFormat::IntLib => "Altium integrated library",
+        LibraryFormat::Ddb => "TINA device library",
+        LibraryFormat::Tld => "TINA model catalogue",
+        LibraryFormat::KiCad => "KiCad symbol library",
     };
     let Some(file) = rfd::AsyncFileDialog::new()
         .set_title(format!("Export a new {description}"))
-        .set_file_name(files::export_name(&library, &format))
-        .add_filter(description, &[format.as_str()])
+        .set_file_name(files::export_name(&library, format.extension()))
+        .add_filter(description, &[format.extension()])
         .save_file()
         .await
     else {
         return Ok(None);
     };
-    let destination = files::export_destination(file.path(), &format)?;
+    let destination = files::export_destination(file.path(), format.extension())?;
     store
         .blocking(move |catalogue| {
             let db = catalogue.symbols()?;
@@ -683,7 +721,7 @@ pub(super) async fn export_symbol_library(
                     &library,
                     revision,
                     &destination,
-                    Some((&format, accept_loss.unwrap_or(false))),
+                    Some((format, accept_loss.unwrap_or(false))),
                 )?;
             }
             Ok(Some(destination.display().to_string()))
@@ -1173,4 +1211,31 @@ pub async fn check_part_subcircuit(
     tauri::async_runtime::spawn_blocking(move || simulation::check(&component, &bytes).map(Some))
         .await
         .map_err(|why| why.to_string())?
+}
+
+#[cfg(test)]
+#[test]
+fn library_wire_variants() -> Result<(), serde_json::Error> {
+    use serde_json::{from_value, json, to_value};
+    for format in ["kicad_sym", "schlib", "intlib", "ddb", "tld"] {
+        let parsed = from_value::<LibraryFormat>(json!(format))?;
+        assert_eq!(to_value(parsed)?, format);
+        assert_eq!(parsed.extension(), format);
+    }
+    for edit in [
+        json!({"action":"add","text":"x"}),
+        json!({"action":"replace","text":"x","id":0}),
+        json!({"action":"delete","id":1}),
+        json!({"action":"rename","name":"y"}),
+    ] {
+        from_value::<Edit>(edit)?;
+    }
+    for invalid in [
+        json!({"action":"replace","text":"x"}),
+        json!({"action":"delete","id":1,"text":"x"}),
+        json!({"action":"rename"}),
+    ] {
+        assert!(from_value::<Edit>(invalid).is_err());
+    }
+    Ok(())
 }

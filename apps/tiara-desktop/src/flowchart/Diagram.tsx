@@ -84,7 +84,7 @@ export function Diagram({ view, selected, select, place, locked, movable, run }:
   function pointerDown(event: PointerEvent<SVGSVGElement>) {
     if (event.button !== 0 || drag.current || !event.isPrimary) { return; }
     const root = event.currentTarget;
-    root.focus();
+    if (event.isTrusted) { root.focus(); }
     if (place && !locked) {
       const bounds = root.getBoundingClientRect();
       run({ type: "add", block: place, x: snap((event.clientX - bounds.left - ox) / scale),
@@ -96,7 +96,8 @@ export function Diagram({ view, selected, select, place, locked, movable, run }:
     // Opening the inspector resizes the canvas. Wait until pointer-up
     // so the dragged block stays under the pointer for the whole gesture.
     drag.current = { pointer: event.pointerId, start: { x: event.clientX, y: event.clientY }, block, camera: current };
-    root.setPointerCapture(event.pointerId);
+    // A detached view captures its own pointer before forwarding the gesture.
+    if (event.isTrusted) { root.setPointerCapture(event.pointerId); }
   }
   function pointerMove(event: PointerEvent<SVGSVGElement>) {
     const op = drag.current;

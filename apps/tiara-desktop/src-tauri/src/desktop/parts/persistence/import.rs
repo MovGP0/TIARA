@@ -1,4 +1,5 @@
 use super::{Collection, Component, Path, Result, SurrealValue, SymbolStore, error};
+use crate::desktop::parts::LibraryFormat;
 use surrealdb::types::RecordId;
 use tiara_parts::{LibrarySymbol, SymbolSource};
 
@@ -77,7 +78,7 @@ impl SymbolStore {
         root: &Path,
         visit: impl FnOnce(&mut dyn FnMut(Component, &str, u32) -> Result<()>) -> Result<()>,
     ) -> Result<usize> {
-        self.import_records(library, source, root, "kicad_sym", &[], visit)
+        self.import_records(library, source, root, LibraryFormat::KiCad, &[], visit)
     }
 
     pub(in super::super) fn import_records(
@@ -85,7 +86,7 @@ impl SymbolStore {
         library: &str,
         source: &Path,
         root: &Path,
-        format: &str,
+        format: LibraryFormat,
         archive: &[u8],
         visit: impl FnOnce(&mut dyn FnMut(Component, &str, u32) -> Result<()>) -> Result<()>,
     ) -> Result<usize> {
@@ -93,27 +94,26 @@ impl SymbolStore {
             let mut ordinal = 0;
             visit(&mut |symbol, original, version| {
                 let source = match format {
-                    "kicad_sym" => SymbolSource::KiCad {
+                    LibraryFormat::KiCad => SymbolSource::KiCad {
                         version,
                         definition: original.to_owned(),
                     },
-                    "schlib" => SymbolSource::AltiumSchematic {
+                    LibraryFormat::SchLib => SymbolSource::AltiumSchematic {
                         archive,
                         slot: ordinal,
                     },
-                    "intlib" => SymbolSource::AltiumIntegrated {
+                    LibraryFormat::IntLib => SymbolSource::AltiumIntegrated {
                         archive,
                         slot: ordinal,
                     },
-                    "ddb" => SymbolSource::TinaDevice {
+                    LibraryFormat::Ddb => SymbolSource::TinaDevice {
                         archive,
                         slot: ordinal,
                     },
-                    "tld" => SymbolSource::TinaCatalogue {
+                    LibraryFormat::Tld => SymbolSource::TinaCatalogue {
                         archive,
                         slot: ordinal,
                     },
-                    _ => return Err("Unknown symbol format.".into()),
                 };
                 let row = LibrarySymbol {
                     component: symbol,
@@ -135,12 +135,19 @@ impl SymbolStore {
         files: &[impl AsRef<Path>],
         validate: &mut dyn FnMut(&Component) -> Result<()>,
     ) -> Result<usize> {
-        self.import_source(library, source, root, "kicad_sym", &[], |_, emit| {
-            tiara_format_kicad_symbol::Symbols::visit_library(files, &mut |row| {
-                validate(&row.component)?;
-                emit(row)
-            })
-        })
+        self.import_source(
+            library,
+            source,
+            root,
+            LibraryFormat::KiCad,
+            &[],
+            |_, emit| {
+                tiara_format_kicad_symbol::Symbols::visit_library(files, &mut |row| {
+                    validate(&row.component)?;
+                    emit(row)
+                })
+            },
+        )
     }
 
     fn import_source(
@@ -148,7 +155,7 @@ impl SymbolStore {
         library: &str,
         source: &Path,
         root: &Path,
-        format: &str,
+        format: LibraryFormat,
         archive: &[u8],
         visit: impl FnOnce(usize, &mut Emit<'_>) -> Result<()>,
     ) -> Result<usize> {
@@ -165,7 +172,7 @@ impl SymbolStore {
             published: false,
             format_version: 0,
             edited: false,
-            source_kind: format.into(),
+            source_kind: format.extension().into(),
             source_size: archive.len(),
         };
         let old = self

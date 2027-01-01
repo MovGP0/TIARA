@@ -12,7 +12,10 @@ impl SymbolStore {
         let SymbolSource::TinaDevice { archive, slot } = self.stored(id)?.source else {
             return Err("Choose a schematic shape from a TINA DDB library.".into());
         };
-        if archive != group.first_slot || id - archive != slot || group.source_kind != "ddb" {
+        if archive != group.first_slot
+            || id - archive != slot
+            || group.format()? != super::LibraryFormat::Ddb
+        {
             return Err("The selected DDB shape is stale.".into());
         }
         let mut file = tempfile::tempfile().map_err(error)?;

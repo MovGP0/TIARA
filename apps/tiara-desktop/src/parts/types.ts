@@ -1,7 +1,8 @@
 export type Row = { id: number; record?: number | null; unavailable?: boolean; kind: "symbol" | "footprint" | "source" | "database" | "http"; library: string; name: string };
 export type Page = { rows: Row[]; total: number };
 export type Field = { name: string; value: string };
-export type SavedLibrary = { name: string; count: number; revision: number; edited: boolean; format?: ConversionFormat | "tld" | "intlib" };
+export type LibraryFormat = ConversionFormat | "tld" | "intlib";
+export type SavedLibrary = { name: string; count: number; revision: number; edited: boolean; format?: LibraryFormat };
 export type LibraryChange = { name: string; id?: number };
 export type ConversionFormat = "kicad_sym" | "ddb" | "schlib";
 export type ConversionPreview = { count: number; warnings: string[] };

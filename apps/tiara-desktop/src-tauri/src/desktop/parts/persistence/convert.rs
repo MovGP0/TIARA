@@ -1,6 +1,7 @@
 //! Run the same streaming conversion for the preview and the final file.
 use super::super::native::{kicad, write_ddb};
 use super::{Collection, ConversionPreview, Result, SymbolStore, error};
+use crate::desktop::parts::LibraryFormat;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::Write;
@@ -13,11 +14,11 @@ impl SymbolStore {
         &self,
         library: &str,
         revision: usize,
-        format: &str,
+        format: LibraryFormat,
     ) -> Result<ConversionPreview> {
         let _guard = self.writer.lock().map_err(error)?;
         let group = self.current(library, revision)?;
-        if format == "schlib" {
+        if format == LibraryFormat::SchLib {
             self.schlib(&group, &mut tempfile::tempfile().map_err(error)?)
         } else {
             self.stream_conversion(&group, format, std::io::sink())
@@ -27,10 +28,10 @@ impl SymbolStore {
     pub(super) fn convert(
         &self,
         group: &Collection,
-        format: &str,
+        format: LibraryFormat,
         out: &mut File,
     ) -> Result<ConversionPreview> {
-        if format == "schlib" {
+        if format == LibraryFormat::SchLib {
             self.schlib(group, out)
         } else {
             self.stream_conversion(group, format, out)
@@ -38,7 +39,7 @@ impl SymbolStore {
     }
 
     fn schlib(&self, group: &Collection, out: &mut File) -> Result<ConversionPreview> {
-        if group.source_kind != "kicad_sym" {
+        if group.format()? != LibraryFormat::KiCad {
             return Err("Only KiCad sources can be converted to SchLib.".into());
         }
         let mut warnings=BTreeSet::from(["KiCad inheritance is flattened. Linked model files and PCB libraries are not embedded.".into()]);
@@ -81,18 +82,24 @@ impl SymbolStore {
     fn stream_conversion(
         &self,
         group: &Collection,
-        format: &str,
+        format: LibraryFormat,
         mut out: impl Write,
     ) -> Result<ConversionPreview> {
         let mut warnings = BTreeSet::new();
         let mut buf = Vec::new();
-        match (group.source_kind.as_str(), format) {
-            ("kicad_sym", "ddb") => {
+        match (group.format()?, format) {
+            (LibraryFormat::KiCad, LibraryFormat::Ddb) => {
                 warnings.insert("KiCad inheritance is flattened. DDB cannot carry the complete KiCad source and library metadata.".into());
                 buf.extend(MAGIC);
                 buf.extend(0_u32.to_le_bytes());
             }
-            ("ddb" | "tld" | "schlib" | "intlib", "kicad_sym") => {
+            (
+                LibraryFormat::Ddb
+                | LibraryFormat::Tld
+                | LibraryFormat::SchLib
+                | LibraryFormat::IntLib,
+                LibraryFormat::KiCad,
+            ) => {
                 warnings.insert("Only resolved symbols are converted. Native record data and library settings are omitted.".into());
                 buf.extend(b"(kicad_symbol_lib (version 20241209) (generator \"TIARA\")\n");
             }
@@ -101,12 +108,15 @@ impl SymbolStore {
         let mut remaining = 64_usize * 1024 * 1024;
         for slot in group.first_slot..group.end() {
             let part = converting(self.stored(slot)?, &mut warnings)?;
-            if format == "ddb" {
+            if format == LibraryFormat::Ddb {
                 write_ddb::encode(&part, &mut warnings)?
                     .append_to(&mut buf)
                     .map_err(error)?;
             } else {
-                let text = if matches!(group.source_kind.as_str(), "schlib" | "intlib") {
+                let text = if matches!(
+                    group.format()?,
+                    LibraryFormat::SchLib | LibraryFormat::IntLib
+                ) {
                     report_altium(&part, &mut warnings);
                     kicad::from_altium(part, &mut warnings)?
                 } else {
@@ -116,7 +126,7 @@ impl SymbolStore {
                 buf.push(b'\n');
             }
             if slot + 1 == group.end() {
-                if format == "ddb" {
+                if format == LibraryFormat::Ddb {
                     buf.extend(END_TAG.to_le_bytes());
                     buf.extend([0; 6]);
                 } else {

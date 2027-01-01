@@ -1,3 +1,4 @@
+import { editorWindows, moveSelectedTab } from "./fixtures/editorWindows";
 import { expect, test, type Page } from "@playwright/test";
 import { emptySnapshot, type SheetNote } from "../src/types";
 import type { RunReport, ScriptFont } from "../src/python-shell/types";
@@ -300,7 +301,7 @@ test("splitting the Python tab keeps a live circuit, script draft and resized te
   expect(await calls(page, "open_python_shell")).toHaveLength(1);
 });
 
-test("a second webview edits the original Python session and docks with its last keystroke", async ({ page, context }) => {
+test("a second webview edits the original Python session and docks with its last keystroke", async ({ page }) => {
   await setup(page);
   const shell = await open(page);
   const source = shell.getByLabel("Python source");
@@ -308,29 +309,13 @@ test("a second webview edits the original Python session and docks with its last
   await source.press("F5");
   await expect(shell.getByLabel("Terminal", { exact: true })).toHaveValue(/2.50 V/);
   const tab = page.getByRole("tab", { name: /noname.py/ });
+  const { children } = await editorWindows(page);
   await tab.click({ button: "right" });
   await page.getByRole("menuitem", { name: "Move to new window" }).click();
   await expect(tab).toHaveCount(0);
   await expect(page.getByRole("tablist", { name: "Open circuits" }).getByRole("tab")).toHaveAttribute("aria-selected", "true");
-  await expect.poll(() => calls(page, "dock_open")).toHaveLength(1);
-  const [{ pythonDockId }] = await calls(page, "dock_open");
-  expect(pythonDockId).toMatch(/^[a-f0-9]{32}$/);
-
-  // Only native window creation and destruction are mocked. These pages use
-  // separate React roots and communicate over the production channel.
-  const child = await context.newPage();
-  await child.exposeFunction("returnEditor", () => page.evaluate(() =>
-    Reflect.get(window, "__TAURI_INTERNALS__").invoke("plugin:event|emit", { event: "tiara:dock-return", payload: "python" })));
-  await mockTauri(child, () => {
-    Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: {
-      metadata: { currentWindow: { label: "dock-python" } },
-      invoke: async (name: string, args: { id: string }) => {
-        if (name === "dock_done" && args.id === "python") { return Reflect.get(window, "returnEditor")(); }
-        throw new Error("Unexpected detached command " + name);
-      },
-    } });
-  });
-  await child.goto(page.url() + "?detached=python&pythonDockId=" + pythonDockId);
+  await expect.poll(() => children.length).toBe(1);
+  const child = children[0];
   const floating = child.getByLabel("Python source");
   const output = child.getByLabel("Terminal", { exact: true });
   await expect(floating).toHaveValue("print('before')");
@@ -345,7 +330,7 @@ test("a second webview edits the original Python session and docks with its last
   await expect(output).toBeHidden();
   await floating.fill("");
   await floating.pressSequentially("print(42)");
-  await child.getByRole("button", { name: "Dock in main window" }).click();
+  await moveSelectedTab(child);
   await expect(source).toHaveValue("print(42)");
   await child.close();
   await expect(page.getByRole("tab", { name: /Divider.py/ })).toHaveAttribute("aria-selected", "true");

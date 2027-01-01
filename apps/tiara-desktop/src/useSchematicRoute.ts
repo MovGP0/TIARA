@@ -1,3 +1,4 @@
+import DockCommand from "./docking/commands.json";
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
 import { native, readAutoWire } from "./bridge";
@@ -37,14 +38,14 @@ export function useSchematicRoute(sheet: Snapshot, edit: RouteEdit | undefined, 
     {
       if (running.current >= 2) { frame = requestAnimationFrame(request); return; }
       running.current++;
-      void invoke<Route>("preview_schematic_route", { id, owner, edit }).then(route =>
+      void invoke<Route>(DockCommand.PreviewSchematicRoute, { id, owner, edit }).then(route =>
       {
         if (active && Array.isArray(route?.wires) && Array.isArray(route.moved)) { setReply({ sheet, edit, route }); }
       }).catch(why =>
       {
         // An older host can lack the preview command. Actual routing refusals
         // should be visible before the user releases the mouse.
-        if (active && typeof why === "string" && !why.includes("preview_schematic_route"))
+        if (active && typeof why === "string" && !why.includes(DockCommand.PreviewSchematicRoute))
         {
           setReply({ sheet, edit, warning: why });
         }

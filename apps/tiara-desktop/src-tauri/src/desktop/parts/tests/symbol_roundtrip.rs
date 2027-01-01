@@ -35,12 +35,10 @@ fn replace_description(store: &Store, library: &str, first: usize) -> Result<usi
         .ok_or("Missing description")?;
     assert_eq!(description.value, "Original");
     UPDATED.clone_into(&mut description.value);
-    let edit = Edit {
-        action: "replace".into(),
-        id: Some(first),
-        text: Some(definition.text),
+    let edit = Edit::Replace {
+        id: first,
+        text: definition.text,
         fields: Some(definition.fields),
-        name: None,
     };
     Ok(store.change(library, first, &edit)?.id)
 }
@@ -94,36 +92,21 @@ fn add_delete_and_rename_retain_root_extensions_after_restart() -> TestResult {
     let id = store.import(&file, None)?;
     fs::remove_file(&file)?;
     let revision = replace_description(&store, "Signals", id)?;
-    let add = Edit {
-        action: "add".into(),
-        id: None,
-        text: Some(SPARE.into()),
-        fields: None,
-        name: None,
-    };
+    let add = Edit::Add { text: SPARE.into() };
     let added = store.change("Signals", revision, &add)?;
     assert_eq!(store.definition(added.id)?.text, SPARE);
     let db = store.symbols()?;
-    let delete = Edit {
-        action: "delete".into(),
-        id: Some(
-            db.lookup("Signals", "Unused")?
-                .ok_or("Missing old symbol")?,
-        ),
-        text: None,
-        fields: None,
-        name: None,
+    let delete = Edit::Delete {
+        id: db
+            .lookup("Signals", "Unused")?
+            .ok_or("Missing old symbol")?,
     };
     let first = db
         .lookup("Signals", "Channel")?
         .ok_or("Missing first symbol")?;
     let deleted = store.change("Signals", first, &delete)?;
-    let rename = Edit {
-        action: "rename".into(),
-        id: None,
-        text: None,
-        fields: None,
-        name: Some("Renamed".into()),
+    let rename = Edit::Rename {
+        name: "Renamed".into(),
     };
     let renamed = store.change("Signals", deleted.id, &rename)?;
     drop(db);

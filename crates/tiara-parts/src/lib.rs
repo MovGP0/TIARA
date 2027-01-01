@@ -11,6 +11,39 @@ pub mod remote;
 pub use functions::{PinFunction, select_function};
 pub use pad_check::{PadCheck, PadGroup};
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum DrawingKind {
+    Line,
+    Rect,
+    Circle,
+    Poly,
+    Arc,
+    Curve,
+}
+
+impl DrawingKind {
+    #[must_use]
+    pub const fn token(self) -> &'static str {
+        match self {
+            Self::Line => "line",
+            Self::Rect => "rect",
+            Self::Circle => "circle",
+            Self::Poly => "poly",
+            Self::Arc => "arc",
+            Self::Curve => "curve",
+        }
+    }
+}
+
+impl std::str::FromStr for DrawingKind {
+    type Err = serde::de::value::Error;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        Self::deserialize(serde::de::value::StrDeserializer::new(name))
+    }
+}
+
 /// One layer of package-local artwork. Dimensions are in millimetres.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -22,7 +55,7 @@ pub struct FootprintGraphic {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FootprintDrawing {
-    pub kind: String,
+    pub kind: DrawingKind,
     pub points: Vec<[f64; 2]>,
     /// Start indices of arc triples in polygon vertex order.
     pub arcs: Vec<usize>,

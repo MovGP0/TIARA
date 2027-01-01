@@ -1,3 +1,4 @@
+import { mainWindow, WindowMenu } from "./WindowMenu";
 import { useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { GerberViewer } from "../gerber/GerberViewer";
@@ -6,20 +7,19 @@ import { PcbDesign } from "../pcb-design/PcbDesign";
 import type { PcbView } from "../pcb-design/types";
 import { dockDone } from "./ipc";
 import { PanelState, type ViewState } from "./panelState";
-import { panelChannel, type PanelRequest } from "./panelWindows";
+import { panelChannel, type DetachedChannel, type PanelRequest, type PanelResult } from "./panelWindows";
 
-const token = new URLSearchParams(location.search).get("panelDockId") ?? "";
-type Reply = { value?: unknown; error?: string };
+const nativeToken = new URLSearchParams(location.search).get("panelDockId") ?? "";
 
-export function DetachedPanel({ id }: { id: "pcb" | "gerber" }) {
+export function DetachedPanel({ id, token = nativeToken, onReturn }: { token?: string; onReturn?: () => void; id: "pcb" | "gerber" }) {
   const [view, setView] = useState<PcbView | GerberPreview>();
   const [error, setError] = useState("");
   const [returning, setReturning] = useState(false);
-  const channel = useRef<BroadcastChannel>(null);
+  const channel = useRef<DetachedChannel>(null);
   const busy = useRef(false);
   const closing = useRef(false);
   const sequence = useRef(0);
-  const [pending] = useState(() => new Map<number, (reply: Reply) => void>());
+  const [pending] = useState(() => new Map<number, (reply: PanelResult) => void>());
   const [state] = useState(() => {
     const values: ViewState = new Map();
     let scheduled = false;
@@ -41,7 +41,7 @@ export function DetachedPanel({ id }: { id: "pcb" | "gerber" }) {
   }
   useEffect(() => {
     if (!/^[a-f0-9]{32}$/.test(token)) { setError("Missing window identity."); return; }
-    const bus = panelChannel(id, token);
+    const bus = panelChannel(id, token, "panel");
     channel.current = bus;
     function failed(reason: unknown) {
       closing.current = false;
@@ -54,17 +54,23 @@ export function DetachedPanel({ id }: { id: "pcb" | "gerber" }) {
     let started = false;
     const timeout = setTimeout(() => { if (!started) { failed("The workbench did not respond. Close this window and retry."); } }, 10000);
     bus.onmessage = ({ data }) => {
-      if (data.kind === "initial" && !started) {
+      if (!data) { return; }
+      if (data.kind === "ReturnPanelCommand") { redock(); }
+      if (data.kind === "initial" && !started && data.values instanceof Map &&
+          typeof data.view?.session === "string" && (id === "gerber"
+            ? "layers" in data.view && Array.isArray(data.view.layers)
+            : "revision" in data.view && Number.isSafeInteger(data.view.revision))) {
         started = true;
         for (const [k, value] of data.values) { state.values.set(k, value); }
         setView(data.view);
-        void dockDone(id, token, true).catch(failed);
+        if (!onReturn) { void dockDone(id, token, true).catch(failed); }
       } else if (data.kind === "received" && closing.current) {
-        void dockDone(id, token).catch(failed);
-      } else if (data.kind === "reply") {
+        if (onReturn) { onReturn(); } else { void dockDone(id, token).catch(failed); }
+      } else if (data.kind === "reply" && data.result && typeof data.result === "object" &&
+          ("value" in data.result || ("error" in data.result && typeof data.result.error === "string"))) {
         pending.get(data.key)?.(data.result);
         pending.delete(data.key);
-      } else if (data.kind === "layer" && id === "gerber") {
+      } else if (data.kind === "layer" && id === "gerber" && Number.isSafeInteger(data.index) && data.layer?.geometry) {
         setView(old => old && "layers" in old ? { ...old,
           layers: old.layers.map((item, index) => data.index === index ? data.layer : item) } : old);
       }
@@ -74,20 +80,22 @@ export function DetachedPanel({ id }: { id: "pcb" | "gerber" }) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "w") { e.preventDefault(); redock(); }
     }
     window.addEventListener("keydown", close, true);
+    window.addEventListener("tiara:flush-editor", redock);
     return () => {
       window.removeEventListener("keydown", close, true);
+      window.removeEventListener("tiara:flush-editor", redock);
       clearTimeout(timeout);
       void subscribed.then(stop => stop()).catch(() => {});
       channel.current = null;
       bus.close();
     };
-  }, [id, pending, state]);
+  }, [id, pending, state, token]);
 
   function request<T>(request: PanelRequest) {
     return new Promise<T>((resolve, reject) => {
       if (closing.current || !channel.current) { reject(new Error("Panel is returning to the workbench.")); return; }
       const key = ++sequence.current;
-      pending.set(key, reply => reply.error ? reject(new Error(reply.error)) : resolve(reply.value as T));
+      pending.set(key, reply => "error" in reply ? reject(new Error(reply.error)) : resolve(reply.value as T));
       channel.current.postMessage({ kind: "request", key, request });
     });
   }
@@ -97,7 +105,7 @@ export function DetachedPanel({ id }: { id: "pcb" | "gerber" }) {
       <strong>{id === "pcb" ? "PCB Design" : "Gerber Viewer"}</strong>
       {view && "dirty" in view && view.dirty && <span aria-label="Unsaved changes" className="dirty-dot" />}
       <span className="toolbar-spacer" />
-      <button type="button" disabled={!view || returning} onClick={redock}>Dock back</button>
+      {!onReturn && <WindowMenu disabled={!view || returning} targets={mainWindow} move={redock} />}
     </header>
     {error && <div role="alert" className="dialog-error">{error}</div>}
     {view && ("layers" in view ?

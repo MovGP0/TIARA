@@ -19,6 +19,14 @@ mod design_tool;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod digital_archive_ipc;
 mod docking;
+
+#[cfg(all(test, feature = "ipc-tests"))]
+const TEST_WEBVIEW_ORIGIN: &str = if cfg!(any(windows, target_os = "android")) {
+    "http://tauri.localhost"
+} else {
+    "tauri://localhost"
+};
+
 mod editor_folders;
 mod equation_clipboard;
 mod equation_export;
@@ -3240,12 +3248,8 @@ async fn save_all_documents(
         with_workspace(&state, |workspace| {
             workspace.finish_save(&prepared, Some(&path))
         })?;
-        if window
-            .get_webview_window(&format!("dock-{}", prepared.document_id()))
-            .is_some()
-        {
-            docking::refresh(&window, prepared.document_id());
-        }
+        // A circuit may be in any editor group. Listeners filter by document.
+        docking::refresh(&window, prepared.document_id());
     }
     snapshot(state)
 }

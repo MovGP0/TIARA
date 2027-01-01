@@ -24,6 +24,42 @@ pub(super) use panels::PanelWindows;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod tests;
 
+/// Tauri supplies a string at the IPC boundary. Only recognized commands
+/// reach the exhaustive window policy below.
+#[derive(Debug, serde::Deserialize)]
+#[cfg_attr(test, derive(serde::Serialize))]
+#[serde(rename_all = "snake_case")]
+enum DockCommand {
+    DockOpen,
+    DockDone,
+    DockSnapshot,
+    DockEdit,
+    DockSave,
+    InstrumentMessage,
+    PreviewSchematicRoute,
+    AutoWire,
+}
+
+impl DockCommand {
+    fn parse(name: &str) -> Option<Self> {
+        use serde::de::value::{Error, StrDeserializer};
+        serde::Deserialize::deserialize(StrDeserializer::<Error>::new(name)).ok()
+    }
+
+    fn allowed_in_child(&self, id: &str) -> bool {
+        match self {
+            Self::DockOpen => false,
+            Self::DockDone => true,
+            Self::InstrumentMessage => instruments::is_bus_window(id),
+            Self::DockSnapshot
+            | Self::DockEdit
+            | Self::DockSave
+            | Self::PreviewSchematicRoute
+            | Self::AutoWire => !panels::is_panel(id) && !id.starts_with("instrument-"),
+        }
+    }
+}
+
 // Main-window commands usually operate on the active circuit. A detached
 // editor must never accidentally invoke one of them against a different tab.
 pub(super) fn dispatch<R: Runtime>(
@@ -31,20 +67,8 @@ pub(super) fn dispatch<R: Runtime>(
     next: impl FnOnce(Invoke<R>) -> bool,
 ) -> bool {
     if let Some(id) = invoke.message.webview_ref().label().strip_prefix(PREFIX)
-        && invoke.message.command() != "dock_done"
-        && (if instruments::is_instrument(id) {
-            invoke.message.command() != "instrument_message"
-        } else {
-            panels::is_panel(id)
-                || !matches!(
-                    invoke.message.command(),
-                    "dock_snapshot"
-                        | "dock_edit"
-                        | "dock_save"
-                        | "preview_schematic_route"
-                        | "auto_wire"
-                )
-        })
+        && !DockCommand::parse(invoke.message.command())
+            .is_some_and(|command| command.allowed_in_child(id))
     {
         invoke.resolver.reject(WRONG_PANE);
         return true;
@@ -58,6 +82,16 @@ fn check_target(label: &str, id: &str) -> Result<(), String> {
     } else {
         Err(WRONG_PANE.into())
     }
+}
+
+fn check_document<R: Runtime>(window: &WebviewWindow<R>, id: &str) -> Result<(), String> {
+    if let Some(group) = window.label().strip_prefix(PREFIX)
+        && group.starts_with("editor-")
+        && window.state::<InstrumentWindows>().owns(group, id)
+    {
+        return Ok(());
+    }
+    check_target(window.label(), id)
 }
 
 fn check_exit(exiting: &ExitPending) -> Result<(), String> {
@@ -85,7 +119,7 @@ pub(super) fn child_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) -
         }
     }
     if matches!(event, WindowEvent::Destroyed) {
-        if instruments::is_instrument(id) {
+        if instruments::is_bus_window(id) {
             window.state::<InstrumentWindows>().remove(id);
         }
         // Both the title-bar close and Dock back return the same tab once.
@@ -126,8 +160,13 @@ pub(super) fn dock_open<R: Runtime>(
     }
     let title = || -> Result<String, String> {
         check_exit(&exiting)?;
-        if instruments::is_instrument(&id) {
-            Ok("Instrument".to_owned())
+        if instruments::is_bus_window(&id) {
+            Ok(if id.starts_with("editor-") {
+                "Editor"
+            } else {
+                "Tool"
+            }
+            .to_owned())
         } else if panel {
             panels::check_owner(&window, &id, panel_session.as_deref())
         } else if id == PYTHON {
@@ -159,7 +198,7 @@ pub(super) fn dock_open<R: Runtime>(
             .state::<PanelWindows>()
             .reserve(&id, channel, panel_session.as_deref())?;
     }
-    if instruments::is_instrument(&id) {
+    if instruments::is_bus_window(&id) {
         window.state::<InstrumentWindows>().register(&id)?;
     }
     let view = WebviewWindowBuilder::new(window.app_handle(), label, url)
@@ -169,7 +208,7 @@ pub(super) fn dock_open<R: Runtime>(
         .disable_drag_drop_handler()
         .build()
         .map_err(|why| {
-            if instruments::is_instrument(&id) {
+            if instruments::is_bus_window(&id) {
                 window.state::<InstrumentWindows>().remove(&id);
             }
             if panel {
@@ -212,7 +251,7 @@ pub(super) fn dock_snapshot<R: Runtime>(
     id: String,
     owner: Option<String>,
 ) -> Result<Snapshot, String> {
-    check_target(window.label(), &id)?;
+    check_document(&window, &id)?;
     with_workspace(&state, |workspace| {
         workspace.pane_snapshot(&id, owner.as_deref())
     })
@@ -233,7 +272,7 @@ pub(super) fn preview_schematic_route<R: Runtime>(
     owner: String,
     edit: Edit,
 ) -> Result<crate::editor::RoutePreview, String> {
-    check_target(window.label(), &id)?;
+    check_document(&window, &id)?;
     let automatic = auto_wire(preferences)?;
     with_workspace(&state, |workspace| {
         workspace.preview_route(&id, &owner, &edit, automatic)
@@ -250,7 +289,7 @@ pub(super) fn dock_edit<R: Runtime>(
     owner: Option<String>,
     edit: Edit,
 ) -> Result<Snapshot, String> {
-    check_target(window.label(), &id)?;
+    check_document(&window, &id)?;
     let automatic = edit.routes_wires() && auto_wire(preferences)?;
     let snapshot = with_workspace(&state, |workspace| {
         check_exit(&exiting)?;
@@ -269,7 +308,7 @@ pub(super) async fn dock_save<R: Runtime>(
     owner: Option<String>,
     save_as: Option<bool>,
 ) -> Result<Snapshot, String> {
-    check_target(window.label(), &id)?;
+    check_document(&window, &id)?;
     let prepared = with_workspace(&state, |workspace| {
         check_exit(&exiting)?;
         workspace.prepare_pane_save(&id, owner.as_deref())
@@ -315,7 +354,7 @@ pub(super) fn dock_done<R: Runtime>(
         return Err(WRONG_PANE.into());
     }
     if let Some(view) = window.get_webview_window(&format!("{PREFIX}{id}")) {
-        if instruments::is_instrument(&id) {
+        if instruments::is_bus_window(&id) {
             window.state::<InstrumentWindows>().remove(&id);
         }
         view.destroy().map_err(|why| why.to_string())?;

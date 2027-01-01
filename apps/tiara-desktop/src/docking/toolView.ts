@@ -1,4 +1,4 @@
-// The host owns React state, acquisition and hardware. Project only the tool
+// The host owns React state, acquisition and hardware. Project only the selected
 // subtree. Stable node identities let the receiving view retain focus and scroll.
 type ElementView = {
   key: number; tag: string; svg: boolean; attrs: Record<string, string>; children: NodeView[];
@@ -6,9 +6,23 @@ type ElementView = {
 };
 type NodeView = string | ElementView;
 export type InstrumentView = { title: string; nodes: NodeView[]; paused: boolean };
+// Browser event names are also the wire values. Keep both sides in sync
+// and check the spellings against the DOM event map.
+const PointerAction = {
+  PointerDown: "pointerdown", PointerMove: "pointermove",
+  PointerUp: "pointerup", PointerCancel: "pointercancel",
+} as const satisfies Record<string, keyof HTMLElementEventMap>;
+const ControlAction = {
+  ...PointerAction, Click: "click", Input: "input", Change: "change",
+  FocusOut: "focusout", KeyDown: "keydown", Resize: "resize",
+} as const satisfies Record<string, keyof HTMLElementEventMap>;
+type ControlAction = typeof ControlAction[keyof typeof ControlAction];
+const pointerActions = new Set<ControlAction>(Object.values(PointerAction));
+const forwardedActions = Object.values(ControlAction).filter(action => action !== ControlAction.Resize);
+
 export type InstrumentControl = {
-  key: number; action: "click" | "input" | "change" | "focusout" | "pointerdown" | "keydown";
-  value?: string; code?: string;
+  key: number; action: ControlAction;
+  value?: string; code?: string; x?: number; y?: number;
 };
 
 function field(node: Element)
@@ -42,19 +56,26 @@ export function project(root: HTMLElement)
       return { title: root.querySelector(".vi-panel")?.getAttribute("aria-label") ?? root.parentElement?.querySelector("[role=tab][aria-selected=true]")?.getAttribute("aria-label") ?? "Tool",
         nodes: Array.from(root.childNodes, read), paused: false };
     },
-    control({ key, action, value, code }: InstrumentControl) {
+    control({ key, action, value, code, x, y }: InstrumentControl) {
+      if (action === ControlAction.Resize && root.dataset.projected && x && y) {
+        root.style.setProperty("--view-width", Math.min(16384, x) + "px");
+        root.style.setProperty("--view-height", Math.min(16384, y) + "px");
+        return;
+      }
       const target = targets.get(key);
       if (!target || !root.contains(target) || target.matches(":disabled")) { return; }
-      if (action === "click" && target instanceof HTMLElement) {
-        target.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
-      } else if (action === "pointerdown") {
-        target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, isPrimary: true }));
+      if (action === ControlAction.Click && target instanceof HTMLElement) {
+        target.dispatchEvent(new MouseEvent(ControlAction.Click, { bubbles: true, detail: 1 }));
+      } else if (pointerActions.has(action)) {
+        const bounds = root.getBoundingClientRect();
+        target.dispatchEvent(new PointerEvent(action, { bubbles: true, isPrimary: true,
+          clientX: bounds.left + (x ?? 0), clientY: bounds.top + (y ?? 0) }));
       } else if (field(target)) {
-        if (action === "keydown") {
-          target.dispatchEvent(new KeyboardEvent("keydown", { key: code, bubbles: true }));
-        } else if (action === "focusout") {
-          target.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
-        } else if ((action === "input" || action === "change") && typeof value === "string") {
+        if (action === ControlAction.KeyDown) {
+          target.dispatchEvent(new KeyboardEvent(ControlAction.KeyDown, { key: code, bubbles: true }));
+        } else if (action === ControlAction.FocusOut) {
+          target.dispatchEvent(new FocusEvent(ControlAction.FocusOut, { bubbles: true }));
+        } else if ((action === ControlAction.Input || action === ControlAction.Change) && typeof value === "string") {
           // React tracks controlled fields with an instance setter.
           Object.getOwnPropertyDescriptor(Object.getPrototypeOf(target), "value")?.set?.call(target, value);
           target.dispatchEvent(new Event(action, { bubbles: true }));
@@ -69,16 +90,34 @@ export function display(root: HTMLElement, send: (control: InstrumentControl) =>
   const elements = new Map<number, Element>();
   const keys = new WeakMap<Element, number>();
   const events = new AbortController();
-  for (const action of ["click", "pointerdown", "input", "change", "focusout", "keydown"] as const) {
+  const size = new ResizeObserver(() => {
+    if (root.classList.contains("document-view") && root.clientWidth && root.clientHeight) {
+      send({ key: 0, action: ControlAction.Resize, x: root.clientWidth, y: root.clientHeight });
+    }
+  });
+  size.observe(root);
+  for (const action of forwardedActions) {
     root.addEventListener(action, event => {
       if (!(event.target instanceof Element)) { return; }
+      if (event instanceof PointerEvent && pointerActions.has(action)) {
+        const canvas = event.target.closest(".fc-stage > svg");
+        if (canvas) {
+          if (action === ControlAction.PointerMove && !event.buttons) { return; }
+          if (action === ControlAction.PointerDown) { canvas.setPointerCapture(event.pointerId); }
+          const key = keys.get(event.target);
+          const rect = root.getBoundingClientRect();
+          if (key) { send({ key, action, x: event.clientX - rect.left, y: event.clientY - rect.top }); }
+          return;
+        }
+        if (action !== ControlAction.PointerDown) { return; }
+      }
       const target = event.target.closest("button,input,textarea,select,summary,[role=button]") ?? event.target;
       const key = keys.get(target);
       if (!key) { return; }
       const toggle = target.matches("input[type=checkbox],input[type=radio]");
-      if (action === "click" && field(target) && !toggle) { return; }
-      if ((action === "change" || action === "input") && (toggle || !field(target))) { return; }
-      if (action === "keydown" && event instanceof KeyboardEvent && event.key === "Enter" && field(target)) {
+      if (action === ControlAction.Click && field(target) && !toggle) { return; }
+      if ((action === ControlAction.Change || action === ControlAction.Input) && (toggle || !field(target))) { return; }
+      if (action === ControlAction.KeyDown && event instanceof KeyboardEvent && event.key === "Enter" && field(target)) {
         target.blur();
       }
       send({ key, action, value: field(target) ? target.value : undefined,
@@ -125,6 +164,6 @@ export function display(root: HTMLElement, send: (control: InstrumentControl) =>
       reconcile(root, view.nodes, live);
       for (const key of elements.keys()) { if (!live.has(key)) { elements.delete(key); } }
     },
-    stop: () => events.abort(),
+    stop: () => { size.disconnect(); events.abort(); },
   };
 }

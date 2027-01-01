@@ -81,7 +81,7 @@ fn pad_order_margin_precedence_and_custom_primitives() -> Result<()> {
     assert!(matches!(g.pads[1].delta, [0., 0.6]));
     assert!(matches!(g.pads[1].paste, [-0.02, -0.02]));
     assert_eq!(g.pads[2].anchor.as_deref(), Some("rect"));
-    assert_eq!(g.pads[2].primitives[0].kind, "poly");
+    assert_eq!(g.pads[2].primitives[0].kind, tiara_parts::DrawingKind::Poly);
     assert!(matches!(g.pads[2].primitives[1].points[1], [1., 1.]));
     Ok(())
 }

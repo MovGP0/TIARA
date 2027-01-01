@@ -18,18 +18,29 @@ export interface SerialSettings
   compare: "equal" | "greater" | "less";
 }
 
+export type SerialEventKind =
+  | "RX" | "TX" | "MOSI" | "MISO" | "Start" | "Restart"
+  | "Stop" | "Sync" | "CAN" | "Remote" | "CAN extended" | "Remote extended"
+  | "LIN" | "FlexRay A" | "FlexRay B" | "CAS/MTS" | "Left" | "Right"
+  | "I²C" | "I²S" | "Data" | "Write" | "Read";
+export type SerialError =
+  | "Truncated" | "No stop observed" | "Parity" | "Framing" | "Unknown (X)" | "High impedance (Z)"
+  | "Partial byte" | "Partial word" | "Missing clock" | "Missing sync" | "Identifier parity" | "Checksum"
+  | "Clock / byte start" | "Clock / frame start" | "Header" | "Frame end" | "CRC" | "Clock / start sequence"
+  | "Stuff";
+
 export interface SerialEvent
 {
   startPs: number;
   endPs: number;
-  kind: string;
+  kind: SerialEventKind;
   id: number | null;
   value: number | null;
   bytes: number[];
   ack: boolean | null;
   checksum: number | null;
   cycle: number | null;
-  error: string | null;
+  error: SerialError | null;
 }
 
 export const names = { uart: "RS232", i2c: "I²C", spi: "SPI", can: "CAN", lin: "LIN", flexRay: "FlexRay", i2s: "I²S" };

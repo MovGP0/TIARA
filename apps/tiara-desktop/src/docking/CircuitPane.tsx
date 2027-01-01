@@ -1,3 +1,4 @@
+import { mainWindow, WindowMenu } from "./WindowMenu";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Icon } from "../Icon";
@@ -13,6 +14,7 @@ import "./circuit-pane.css";
 interface Props {
   id: string;
   revision?: number;
+  grouped?: boolean;
   onActivate?: () => void;
   onRedock?: () => void;
   onChanged?: (snapshot: Snapshot) => void;
@@ -30,7 +32,7 @@ export function CircuitPane(props: Props)
   return <Sheet key={props.id} {...props} />;
 }
 
-function Sheet({ id, revision, onActivate, onRedock, onChanged, initialCamera, onCameraChange }: Props)
+function Sheet({ id, revision, grouped, onActivate, onRedock, onChanged, initialCamera, onCameraChange }: Props)
 {
   const schematic = useRef<SchematicHandle>(null);
   const [sheet, setSheet] = useState<Snapshot>();
@@ -41,7 +43,7 @@ function Sheet({ id, revision, onActivate, onRedock, onChanged, initialCamera, o
   const writing = useRef(false);
   const generation = useRef(0);
   const ready = !!sheet;
-  const detached = !!onRedock;
+  const detached = !!onRedock || !!grouped;
 
   const refresh = useCallback(async () => {
     if (writing.current) { return; }
@@ -140,7 +142,7 @@ function Sheet({ id, revision, onActivate, onRedock, onChanged, initialCamera, o
           {sheet?.modified && <span className="dirty-dot" aria-label="Unsaved changes" />}
         </button>
       </div>
-      <button type="button" className="circuit-return" disabled={busy} onClick={onRedock}>Move to main window</button>
+      <WindowMenu disabled={busy} targets={mainWindow} move={onRedock} />
     </div>}
     {sheet && <div role="group" className="editor-toolbar" aria-label="Circuit tools">
       <div className="circuit-tools">

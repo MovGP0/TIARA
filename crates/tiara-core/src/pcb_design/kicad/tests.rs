@@ -62,7 +62,7 @@ fn sample() -> Layout {
             graphics: vec![FootprintGraphic {
                 layer: "F.Fab".into(),
                 drawing: FootprintDrawing {
-                    kind: "poly".into(),
+                    kind: tiara_parts::DrawingKind::Poly,
                     points: vec![[-4., 0.], [-3., 0.], [-2., 1.], [-3., 2.], [-4., 2.]],
                     arcs: vec![1],
                     width: 0.1,

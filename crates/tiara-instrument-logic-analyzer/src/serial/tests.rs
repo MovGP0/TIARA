@@ -88,8 +88,14 @@ fn uart_both_directions_parity_partial_and_unknown() {
     let tx = "100000000001";
     let lanes = [(15, rx), (3, tx)];
     let events = decode(bus, &lanes, BIT);
-    assert_eq!((events[0].kind, events[0].value), ("RX", Some(0x61)));
-    assert_eq!((events[1].kind, events[1].value), ("TX", Some(0)));
+    assert_eq!(
+        (events[0].kind, events[0].value),
+        (SerialEventKind::Rx, Some(0x61))
+    );
+    assert_eq!(
+        (events[1].kind, events[1].value),
+        (SerialEventKind::Tx, Some(0))
+    );
     let found = capture(setup(bus, Condition::Rx, 0x61), &lanes, BIT).unwrap();
     assert_eq!(found.trigger_ps, Some(11 * BIT + BIT / 2));
     assert_eq!(found.events, events);
@@ -98,9 +104,9 @@ fn uart_both_directions_parity_partial_and_unknown() {
     assert!(capture(setup(bus, Condition::Parity, 0), &broken, BIT).is_some());
     assert!(capture(setup(bus, Condition::Rx, 0x61), &broken, BIT).is_none());
     for (bits, reason) in [
-        ("101000", "Truncated"),
-        ("10X000", "Unknown (X)"),
-        ("10Z000", "High impedance (Z)"),
+        ("101000", SerialError::Truncated),
+        ("10X000", SerialError::Unknown),
+        ("10Z000", SerialError::HighImpedance),
     ] {
         let e = decode(bus, &[(15, bits), (3, "1")], BIT);
         assert_eq!(e[0].error, Some(reason));
@@ -127,11 +133,18 @@ fn i2c_addresses_restart_direction_nack_and_release() {
     let e = decode(bus, &lanes, BIT);
     assert_eq!(
         e.iter().map(|e| e.kind).collect::<Vec<_>>(),
-        ["Start", "Write", "Restart", "Read", "Data", "I²C"]
+        [
+            SerialEventKind::Start,
+            SerialEventKind::Write,
+            SerialEventKind::Restart,
+            SerialEventKind::Read,
+            SerialEventKind::Data,
+            SerialEventKind::I2c
+        ]
     );
     assert_eq!((e[1].id, e[1].ack), (Some(0x50), Some(true)));
     assert_eq!((e[4].value, e[4].ack), (Some(0x43), Some(false)));
-    assert_eq!(e[5].error, Some("No stop observed"));
+    assert_eq!(e[5].error, Some(SerialError::NoStop));
     for (on, value, i) in [
         (Condition::Address, 0x50, 1),
         (Condition::Restart, 0, 2),
@@ -151,7 +164,7 @@ fn i2c_addresses_restart_direction_nack_and_release() {
     assert!(capture(setup(bus, Condition::Stop, 0), &lanes, BIT).is_some());
     assert_eq!(
         decode(bus, &[(0, "111"), (1, "10Z")], BIT)[1].error,
-        Some("High impedance (Z)")
+        Some(SerialError::HighImpedance)
     );
 }
 
@@ -178,7 +191,7 @@ fn spi_chip_select_timeout_edges_bit_order_partial() {
     let events = decode(bus, &lanes, BIT);
     assert_eq!(events[0].value, Some(0b1011));
     assert_eq!(events[1].value, Some(0b0101));
-    assert_eq!(events[2].error, Some("Partial word"));
+    assert_eq!(events[2].error, Some(SerialError::PartialWord));
     assert_eq!(
         capture(setup(bus, Condition::Miso, 5), &lanes, BIT)
             .unwrap()
@@ -196,9 +209,9 @@ fn spi_chip_select_timeout_edges_bit_order_partial() {
     );
     let idle = [(0, "010100000010101010"), (1, "1"), (2, "Z")];
     let e = decode(spi(None, false, false), &idle, BIT);
-    assert_eq!(e[0].error, Some("Partial word"));
+    assert_eq!(e[0].error, Some(SerialError::PartialWord));
     assert_eq!(e[2].value, Some(15));
-    assert_eq!(e[3].error, Some("High impedance (Z)"));
+    assert_eq!(e[3].error, Some(SerialError::HighImpedance));
 }
 
 #[test]
@@ -223,8 +236,8 @@ fn i2s_alignment_signed_limits_both_sides_and_missing_clock() {
         let lanes = [(0, clocks.as_str()), (1, select), (2, &samples)];
         let i2s = bus(alignment);
         let e = decode(i2s, &lanes, BIT);
-        assert_eq!((e[0].kind, e[0].value), ("Left", Some(-8)));
-        assert_eq!((e[1].kind, e[1].value), ("Right", Some(7)));
+        assert_eq!((e[0].kind, e[0].value), (SerialEventKind::Left, Some(-8)));
+        assert_eq!((e[1].kind, e[1].value), (SerialEventKind::Right, Some(7)));
         for (on, compare) in [
             (Condition::Left, Compare::Less),
             (Condition::Right, Compare::Greater),
@@ -241,7 +254,7 @@ fn i2s_alignment_signed_limits_both_sides_and_missing_clock() {
         &[(0, "0"), (1, select), (2, "1")],
         BIT,
     );
-    assert_eq!(missing[0].error, Some("Missing clock"));
+    assert_eq!(missing[0].error, Some(SerialError::MissingClock));
 }
 
 // Independent polynomial long division, used only to construct synthetic traffic.
@@ -305,7 +318,10 @@ fn can_stuffed_frame_id_data_crc_and_stuff_error() {
         assert!(capture(setup(bus, on, value), &lanes, BIT).is_some());
         assert!(capture(setup(bus, on, value), &[(4, &bad)], BIT).is_none());
     }
-    for (signal, reason) in [(bad.as_str(), "CRC"), ("10000000", "Stuff")] {
+    for (signal, reason) in [
+        (bad.as_str(), SerialError::Crc),
+        ("10000000", SerialError::Stuff),
+    ] {
         let caught = capture(setup(bus, Condition::Error, 0), &[(4, signal)], BIT).unwrap();
         assert_eq!(caught.events[0].error, Some(reason));
     }
@@ -330,9 +346,9 @@ fn lin_sync_protected_id_checksum_and_missing_sync() {
     let bits = lin_signal(0x55, !0x23);
     let idle = format!("100000000000001{}", "1".repeat(45));
     let missing = capture(setup(bus, Condition::Error, 0), &[(5, &idle)], 50 * BIT).unwrap();
-    assert_eq!(missing.events[0].error, Some("Missing sync"));
+    assert_eq!(missing.events[0].error, Some(SerialError::MissingSync));
     let short = decode(bus, &[(5, "1000000000000011")], 50 * BIT);
-    assert_eq!(short[0].error, Some("Truncated"));
+    assert_eq!(short[0].error, Some(SerialError::Truncated));
     let lanes = [(5, bits.as_str())];
     let e = decode(bus, &lanes, 50 * BIT);
     assert_eq!(e[0].value, Some(0x55));
@@ -347,7 +363,10 @@ fn lin_sync_protected_id_checksum_and_missing_sync() {
             Some(e[i].end_ps)
         );
     }
-    for (sync, reason) in [(0x54, "Missing sync"), (0x55, "Checksum")] {
+    for (sync, reason) in [
+        (0x54, SerialError::MissingSync),
+        (0x55, SerialError::Checksum),
+    ] {
         let broken = lin_signal(sync, 0);
         let caught = capture(setup(bus, Condition::Error, 0), &[(5, &broken)], 50 * BIT).unwrap();
         assert_eq!(caught.events[0].error, Some(reason));
@@ -410,12 +429,12 @@ fn flexray_headers_channels_timing_and_symbols() {
         );
         assert_eq!(
             decode(bus(!channel_b, 10_000_000), &lanes, BIT / 10)[0].error,
-            Some("CRC")
+            Some(SerialError::Crc)
         );
         let malformed = flex_signal(channel_b, true);
         assert_eq!(
             decode(configured, &[(8, &malformed)], BIT / 10)[0].error,
-            Some("Header")
+            Some(SerialError::Header)
         );
         let symbol = format!("1{}1111", "0".repeat(36));
         assert!(

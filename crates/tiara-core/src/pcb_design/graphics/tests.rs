@@ -3,14 +3,15 @@ use super::{
     Point,
 };
 use crate::pcb_design::{Edit, Layout, tests::pair};
+use tiara_parts::DrawingKind;
 
 type Test = Result<(), Box<dyn std::error::Error>>;
 
-fn graphic(layer: &str, kind: &str, points: &[Point]) -> FootprintGraphic {
+fn graphic(layer: &str, kind: DrawingKind, points: &[Point]) -> FootprintGraphic {
     FootprintGraphic {
         layer: layer.to_owned(),
         drawing: FootprintDrawing {
-            kind: kind.to_owned(),
+            kind,
             points: points.to_owned(),
             arcs: Vec::new(),
             width: 0.125,
@@ -23,7 +24,7 @@ fn graphic(layer: &str, kind: &str, points: &[Point]) -> FootprintGraphic {
 fn polygon() -> FootprintGraphic {
     let mut poly = graphic(
         "B.Fab",
-        "poly",
+        DrawingKind::Poly,
         &[[0., 0.], [1., 0.], [2., 1.], [1., 2.], [0., 2.], [0., 0.]],
     );
     poly.drawing.arcs.push(1);
@@ -37,14 +38,18 @@ fn rotated_footprint_keeps_local_geometry_style_and_layer() -> Test {
     let legacy = serde_json::to_value(pair())?;
     assert!(legacy["parts"][0].get("graphics").is_none());
     let mut layout: Layout = serde_json::from_value(legacy)?;
-    let mut line = graphic("F.SilkS", "line", &[[0., 1.], [2., 1.]]);
+    let mut line = graphic("F.SilkS", DrawingKind::Line, &[[0., 1.], [2., 1.]]);
     line.drawing.dash = "dash_dot_dot".into();
     layout.parts[0].graphics = vec![
         line,
-        graphic("B.SilkS", "rect", &[[0., 0.], [2., 1.]]),
-        graphic("F.Fab", "circle", &[[1., 2.], [1., 3.]]),
-        graphic("F.Fab", "arc", &[[1., 0.], [2., 1.], [1., 2.]]),
-        graphic("B.Fab", "curve", &[[0., 0.], [1., 0.], [2., 1.], [2., 2.]]),
+        graphic("B.SilkS", DrawingKind::Rect, &[[0., 0.], [2., 1.]]),
+        graphic("F.Fab", DrawingKind::Circle, &[[1., 2.], [1., 3.]]),
+        graphic("F.Fab", DrawingKind::Arc, &[[1., 0.], [2., 1.], [1., 2.]]),
+        graphic(
+            "B.Fab",
+            DrawingKind::Curve,
+            &[[0., 0.], [1., 0.], [2., 1.], [2., 2.]],
+        ),
         polygon(),
     ];
     layout.apply(&Edit::Place {
@@ -82,10 +87,10 @@ fn rotated_footprint_keeps_local_geometry_style_and_layer() -> Test {
 #[test]
 fn unsafe_tokens_invalid_geometry_and_bad_arc_indexes_are_refused() {
     let mut layout = pair();
+    assert!("zone".parse::<DrawingKind>().is_err());
     for mutate in [
         (|g: &mut FootprintGraphic| g.layer = "F.Cu".into()) as fn(&mut FootprintGraphic),
         |g| g.layer = "F.Fab\"))".into(),
-        |g| g.drawing.kind = "zone".into(),
         |g| g.drawing.dash = "solid))".into(),
         |g| g.drawing.width = f64::NAN,
         |g| g.drawing.width = -1.,
@@ -107,18 +112,22 @@ fn unsafe_tokens_invalid_geometry_and_bad_arc_indexes_are_refused() {
         assert!(layout.validate().is_err());
         assert!(layout.kicad().is_err());
     }
-    let mut filled = graphic("F.Fab", "line", &[[0., 0.], [1., 0.]]);
+    let mut filled = graphic("F.Fab", DrawingKind::Line, &[[0., 0.], [1., 0.]]);
     filled.drawing.fill = true;
-    let mut indexed = graphic("F.Fab", "curve", &[[0., 0.], [1., 0.], [2., 0.], [3., 0.]]);
+    let mut indexed = graphic(
+        "F.Fab",
+        DrawingKind::Curve,
+        &[[0., 0.], [1., 0.], [2., 0.], [3., 0.]],
+    );
     indexed.drawing.arcs.push(0);
     for invalid in [
         filled,
         indexed,
-        graphic("F.Fab", "arc", &[[0., 0.], [1., 0.], [2., 0.]]),
-        graphic("F.Fab", "circle", &[[1., 1.]; 2]),
-        graphic("F.Fab", "rect", &[[1., 1.], [1., 2.]]),
-        graphic("F.Fab", "curve", &[[0., 0.]; 3]),
-        graphic("F.Fab", "poly", &[[0., 0.], [1., 1.], [2., 2.]]),
+        graphic("F.Fab", DrawingKind::Arc, &[[0., 0.], [1., 0.], [2., 0.]]),
+        graphic("F.Fab", DrawingKind::Circle, &[[1., 1.]; 2]),
+        graphic("F.Fab", DrawingKind::Rect, &[[1., 1.], [1., 2.]]),
+        graphic("F.Fab", DrawingKind::Curve, &[[0., 0.]; 3]),
+        graphic("F.Fab", DrawingKind::Poly, &[[0., 0.], [1., 1.], [2., 2.]]),
     ] {
         layout.parts[0].graphics = vec![invalid];
         assert!(layout.validate().is_err());
@@ -151,12 +160,16 @@ fn kicad_checks_world_bounds_and_rounded_geometry() -> Test {
     let mut layout = pair();
     layout.parts[0].graphics = vec![graphic(
         "F.Fab",
-        "arc",
+        DrawingKind::Arc,
         &[[0., 0.], [0.001, 0.000_000_4], [0.002, 0.]],
     )];
     layout.validate()?;
     assert!(layout.kicad().is_err());
-    layout.parts[0].graphics = vec![graphic("F.Fab", "circle", &[[0., -100.], [0., -150.]])];
+    layout.parts[0].graphics = vec![graphic(
+        "F.Fab",
+        DrawingKind::Circle,
+        &[[0., -100.], [0., -150.]],
+    )];
     layout.parts[0].rotation = 90;
     layout.parts[0].at = Some([2000., 0.]);
     layout.validate()?;

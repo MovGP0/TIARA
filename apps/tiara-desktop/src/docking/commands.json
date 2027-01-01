@@ -1,0 +1,10 @@
+{
+  "DockOpen": "dock_open",
+  "DockDone": "dock_done",
+  "DockSnapshot": "dock_snapshot",
+  "DockEdit": "dock_edit",
+  "DockSave": "dock_save",
+  "InstrumentMessage": "instrument_message",
+  "PreviewSchematicRoute": "preview_schematic_route",
+  "AutoWire": "auto_wire"
+}

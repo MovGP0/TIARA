@@ -1,3 +1,5 @@
+import type { WindowDestination } from "./toolBus";
+import { destinations, targetWindow } from "./WindowMenu";
 import { DockTab } from "./DockTab";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Icon } from "../Icon";
@@ -65,11 +67,11 @@ export function useToolWindows(layout: WorkbenchLayout, change: (change: Partial
     try { localStorage.setItem(key, JSON.stringify({ ...saved, order: order.filter(id => names[id]) })); } catch { /* session only */ }
   }, [positions, order]);
   const roster = [...new Set(Object.values(windows))].map((id, i) => ({ id, label: "Window " + (i + 1) }));
-  function transfer(id: string, destination: string) {
-    const target = destination === "new" ? "instrument-" + crypto.randomUUID().replaceAll("-", "") : destination;
+  function transfer(id: string, destination: WindowDestination) {
+    const target = targetWindow(destination, "instrument");
     setWindows(prev => {
       const next = { ...prev };
-      if (target === "main") { delete next[id]; } else { next[id] = target; }
+      if (target === undefined) { delete next[id]; } else { next[id] = target; }
       return next;
     });
     show(id);
@@ -169,12 +171,12 @@ export function ToolPanel({ dock, children, actions }: { dock: ToolDock; childre
             e.currentTarget.setPointerCapture(e.pointerId);
           }}
           onPointerMove={e => drop(e, false)} onPointerUp={e => drop(e, true)} onLostPointerCapture={() => setHint(undefined)}
-          onKeyDown={e => { if (desktop && !exam && e.shiftKey && e.key === "F4") { e.preventDefault(); dock.transfer(tool, "new"); } }}
+          onKeyDown={e => { if (desktop && !exam && e.shiftKey && e.key === "F4") { e.preventDefault(); dock.transfer(tool, { kind: "new" }); } }}
           menu={exam ? undefined : (x,y) => setMenu({x,y,tool})}>{tool === id || !builtins.some(key => key === tool) ? <span>{names[tool]}</span> : <Icon name={tool as typeof builtins[number]} />}</DockTab>)}
       </div>
       {actions}
       {desktop && !exam && <button type="button" aria-label={instrument ? "Detach" : "Detach " + names[id]}
-        title="Move to new window" onClick={() => dock.transfer(id, "new")}>↗</button>}
+        title="Move to new window" onClick={() => dock.transfer(id, { kind: "new" })}>↗</button>}
       {!exam && <button type="button" aria-label={"Move " + names[id]} aria-haspopup="menu" title={"Move " + names[id]}
         onClick={e => {
           const r = e.currentTarget.getBoundingClientRect();
@@ -199,8 +201,8 @@ export function ToolPanel({ dock, children, actions }: { dock: ToolDock; childre
           setMenu(undefined);
           dock.move(menu.tool, { ...position, side });
         }}>{side === "floating" ? "Float in workbench" : "Dock " + side}</button>)}
-      {desktop && [{ id: "new", label: "new window" }, ...dock.roster].map(target =>
-        <button key={target.id} role="menuitem" onClick={() => { setMenu(undefined); dock.transfer(menu.tool, target.id); }}>Move to {target.label}</button>)}
+      {desktop && destinations(dock.roster).map(target =>
+        <button key={target.id} role="menuitem" onClick={() => { setMenu(undefined); dock.transfer(menu.tool, target.destination); }}>Move to {target.label}</button>)}
       <button role="menuitem" type="button" onClick={() => { setMenu(undefined); dock.reset(); }}>Reset tool layout</button>
     </div>}
     {hint && <div className="tool-hint" data-target={hint.side} style={hint.side === "floating" ? { left: hint.x, top: hint.y } : undefined} />}

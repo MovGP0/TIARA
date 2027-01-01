@@ -52,7 +52,11 @@ fn embedded_files_survive_database_restart_export_and_inheritance() -> TestResul
     let export = dir.path().join("Export.kicad_sym");
     let revision = catalogue.libraries()?[0].revision;
     for format in ["schlib", "ddb"] {
-        let report = catalogue.preview("Demo", revision, format)?;
+        let report = catalogue.preview(
+            "Demo",
+            revision,
+            crate::desktop::parts::LibraryFormat::parse(format)?,
+        )?;
         assert!(
             report
                 .warnings

@@ -1,3 +1,4 @@
+import { moveSelectedTab } from "./fixtures/editorWindows";
 import { expect, test, type Page } from "@playwright/test";
 import { emptySnapshot } from "../src/types";
 import { emptyAnalysis } from "../src/analysis";
@@ -439,14 +440,14 @@ test("detached meter controls and readings share the tab session and redock with
   await expect(meter.locator("output")).toHaveText("-375 mV");
   await page.getByRole("button", { name: "Detach", exact: true }).click();
   await expect(second.getByRole("region", { name: "Ammeter AM2" })).toContainText("-250 mA");
-  await child.getByLabel("Move tab to window").selectOption({ label: "Window 2" });
+  await moveSelectedTab(child, "Window 2");
   await expect(second.getByRole("tab")).toHaveCount(2);
   await expect(second.getByRole("region", { name: "Voltmeter VM1" })).toContainText("held");
   await second.getByRole("tab", { name: /AM2/ }).click();
   await expect(second.getByRole("region", { name: "Ammeter AM2" })).toContainText("-250 mA");
   await second.getByRole("tab", { name: /VM1/ }).click();
   await expect(second.getByRole("region", { name: "Voltmeter VM1" })).toContainText("held");
-  await second.getByRole("button", { name: "Dock back" }).click();
+  await moveSelectedTab(second);
   await expect.poll(() => closed).toBe(true);
   await page.getByRole("tab", { name: /VM1/ }).click();
   await expect(volts).toContainText("held");
@@ -456,6 +457,6 @@ test("detached meter controls and readings share the tab session and redock with
   await page.getByRole("button", { name: "Move Properties", exact: true }).click();
   await page.getByRole("menuitem", { name: "Move to Window 1", exact: true }).click();
   await expect(second.getByRole("tab", { name: "Properties" })).toHaveAttribute("aria-selected", "true");
-  await second.getByRole("button", { name: "Dock back" }).click();
+  await moveSelectedTab(second);
   await expect(page.getByRole("tab", { name: "Properties", exact: true })).toBeVisible();
 });

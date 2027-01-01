@@ -358,18 +358,12 @@ fn migrated_arrangement_preserves_order_history_and_rejects_unknown_commands() -
         id: Some(id.number()),
     })?;
     let arranged = editor.edit(Edit::Arrange {
-        command: "mnBringToFront".into(),
+        command: Arrange::ToFront,
     })?;
     assert_eq!(arranged.parts.last().map(|part| part.id), Some(id));
     assert_eq!(editor.edit(Edit::Undo {})?.parts, original.parts);
     let before = serde_json::to_value(editor.snapshot()).unwrap();
-    assert!(
-        editor
-            .edit(Edit::Arrange {
-                command: "unknown".into()
-            })
-            .is_err()
-    );
+    assert!(serde_json::from_str::<Edit>(r#"{"type":"arrange","command":"unknown"}"#).is_err());
     assert_eq!(serde_json::to_value(editor.snapshot()).unwrap(), before);
     Ok(())
 }

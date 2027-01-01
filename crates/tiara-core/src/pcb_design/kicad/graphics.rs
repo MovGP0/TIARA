@@ -2,6 +2,7 @@
 use super::{BoardFile, position};
 use crate::pcb_design::Point;
 use std::fmt::{self, Write};
+use tiara_parts::DrawingKind;
 use tiara_parts::{FootprintDrawing, FootprintGraphic};
 
 impl BoardFile {
@@ -9,30 +10,32 @@ impl BoardFile {
     pub(super) fn graphic(&mut self, graphic: &FootprintGraphic) -> fmt::Result {
         let drawing = &graphic.drawing;
         let points = &drawing.points;
-        write!(self, "    (fp_{} ", drawing.kind)?;
-        match drawing.kind.as_str() {
-            "line" | "rect" => write!(
+        write!(self, "    (fp_{} ", drawing.kind.token())?;
+        match drawing.kind {
+            DrawingKind::Line | DrawingKind::Rect => write!(
                 self,
                 "(start {}) (end {})",
                 position(points[0]),
                 position(points[1])
             )?,
-            "circle" => write!(
+            DrawingKind::Circle => write!(
                 self,
                 "(center {}) (end {})",
                 position(points[0]),
                 position(points[1])
             )?,
-            "arc" => self.arc_points(points)?,
-            "curve" | "poly" => self.path(drawing)?,
-            _ => return Err(fmt::Error),
+            DrawingKind::Arc => self.arc_points(points)?,
+            DrawingKind::Curve | DrawingKind::Poly => self.path(drawing)?,
         }
         write!(
             self,
             " (stroke (width {:.6}) (type {}))",
             drawing.width, drawing.dash
         )?;
-        if matches!(drawing.kind.as_str(), "rect" | "circle" | "poly") {
+        if matches!(
+            drawing.kind,
+            DrawingKind::Rect | DrawingKind::Circle | DrawingKind::Poly
+        ) {
             self.write_str(if drawing.fill {
                 " (fill yes)"
             } else {

@@ -46,7 +46,7 @@ impl Request {
 
     fn destination(&self, db: &SymbolStore) -> Result<(), String> {
         if let Some(revision) = self.revision {
-            if db.format(&self.group, revision)? != "kicad_sym" {
+            if db.format(&self.group, revision)? != super::LibraryFormat::KiCad {
                 return Err("Select an editable component group.".into());
             }
             if db.lookup(&self.group, &self.name)?.is_some() {
@@ -115,13 +115,7 @@ impl Request {
         }
         let id = paths.publish(&self.group, &self.name, &bytes, || {
             if let Some(revision) = self.revision {
-                let edit = Edit {
-                    action: "add".into(),
-                    id: None,
-                    fields: None,
-                    name: None,
-                    text: Some(definition),
-                };
+                let edit = Edit::Add { text: definition };
                 let (_, id) = db.change(&self.group, revision, &edit, &mut |alias, part| {
                     store.validate_symbol(alias, part)
                 })?;

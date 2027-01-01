@@ -1,3 +1,4 @@
+import { editorWindows, moveSelectedTab } from "./fixtures/editorWindows";
 import { expect, test, type Page } from "@playwright/test";
 import { mockTauri } from "./fixtures/tauri";
 import { emptyAnalysis } from "../src/analysis";
@@ -142,4 +143,40 @@ test("unsaved layers block viewer close and app exit, discard restores original 
   expect(log.filter(c => c.command === "update_gerber_source").at(-1)?.args.text).toBe(artwork);
   expect(log.filter(c => c.command === "set_gerber_dirty").map(c => c.args.dirty)).toEqual([true, false]);
   expect(log.some(c => c.command === "close_gerber_layers")).toBe(false);
+});
+
+test("moving an unsaved source buffer preserves edits across windows", async ({page}) => {
+  await start(page);
+  const { children } = await editorWindows(page);
+  const tab = page.getByRole("tab", { name: /Top.gbr/ });
+  const draft = artwork.replaceAll("\r", "").replace("Sensor", "Draft");
+  await text(page).fill(draft);
+  await tab.press("Shift+F4");
+  await expect.poll(() => children.length).toBe(1);
+  const child = children[0];
+  await expect(text(child)).toHaveValue(draft);
+  const next = draft.replace("Draft", "Changed");
+  await text(child).fill(next);
+  await moveSelectedTab(child);
+  await tab.click();
+  await expect(text(page)).toHaveValue(next);
+});
+
+test("a viewer and its source share one editor window without losing the source draft", async ({page}) => {
+  await start(page);
+  const { children } = await editorWindows(page);
+  const draft = artwork.replaceAll("\r", "").replace("Sensor", "Unsaved");
+  await text(page).fill(draft);
+  await page.getByRole("tab", { name: /Top.gbr/ }).press("Shift+F4");
+  await expect.poll(() => children.length).toBe(1);
+  const child = children[0];
+  await expect(text(child)).toHaveValue(draft);
+  await page.locator('[data-dock-tab="gerber"]').getByRole("tab").click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Move to Editor 1" }).click();
+  await expect(child.getByRole("img", { name: /^Gerber artwork/ })).toBeVisible();
+  await child.getByRole("tab", { name: /Top.gbr/ }).click();
+  await expect(text(child)).toHaveValue(draft);
+  await child.getByRole("tab", { name: "Gerber Viewer" }).click();
+  await expect(child.getByRole("img", { name: /^Gerber artwork/ })).toBeVisible();
+  expect(children).toHaveLength(1);
 });

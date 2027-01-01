@@ -1,8 +1,12 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { WindowDestination } from "./toolBus";
+import { destinations, targetWindow } from "./WindowMenu";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Snapshot } from "../types";
 import type { Camera } from "../geometry";
+import { pythonDockId } from "../python-shell/dockId";
+import { WindowHost } from "./ToolWindowHost";
 import { CircuitPane } from "./CircuitPane";
-import { desktop, dockOpen, dockDone, watchDock } from "./ipc";
+import { desktop, watchDock } from "./ipc";
 import { geometry, groups, move, reconcile, resize, type Layout, type Target } from "./layout";
 import { PanelState } from "./panelState";
 import { usePanelWindows, type WindowPanel } from "./panelWindows";
@@ -38,8 +42,31 @@ export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python
   const serial = useRef(0);
   const [dimensions, measure] = useState({ width: 0, height: 0 });
   const [saved, setLayout] = useState<Layout>(initial);
-  const [floating, setFloating] = useState<string[]>([]);
-  const windows = usePanelWindows(panels, floating, onError);
+  // One entry per document. The most recently selected member leads each group.
+  const [{ owners, roster }, setGroups] = useState<{
+    owners: Record<string, string>; roster: { id: string; label: string }[];
+  }>({ owners: {}, roster: [] });
+  const floating = Object.keys(owners);
+  function updateGroups(change: (previous: typeof owners) => typeof owners) {
+    setGroups(previous => {
+      const owners = change(previous.owners);
+      const live = new Set(Object.values(owners));
+      const roster = previous.roster.filter(w => live.has(w.id));
+      for (const id of live) {
+        if (roster.some(w => w.id === id)) { continue; }
+        let number = 1;
+        while (roster.some(w => w.label === "Editor " + number)) { number++; }
+        roster.push({ id, label: "Editor " + number });
+      }
+      return { owners, roster };
+    });
+  }
+  const selected = (id: string) => floating.find(key => owners[key] === id);
+  const returnBoard = useEffectEvent(() => {
+    if (selected(owners.pcb) === "pcb") { windows.host("pcb")?.channel?.postMessage({ kind: "ReturnPanelCommand" }); }
+    else { transfer("pcb", { kind: "main" }); }
+  });
+  const windows = usePanelWindows(panels, floating, useCallback(() => returnBoard(), []), onError);
   const [opening, setOpening] = useState(false);
   const [drag, preview] = useState<Preview>();
   const [menu, showMenu] = useState<Popup>();
@@ -91,16 +118,30 @@ export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  const returned = useEffectEvent((id: string) => {
-    windows.host(id)?.stop();
-    setFloating(all => all.filter(key => key !== id));
-    if (byId.has(id) && !busy) { void onActivate(id); }
+  const refresh = useEffectEvent((id: string) => { if (floating.includes(id)) { onRefresh(); } });
+  useEffect(() => watchDock("refresh", refresh, onError), [onError]);
+  function transfer(id: string, destination: WindowDestination) {
+    if (destination.kind === "main") {
+      windows.host(id)?.stop();
+      if (id !== active && byId.has(id) && !busy) { void onActivate(id); }
+    }
+    const target = targetWindow(destination, "editor");
+    updateGroups(previous => {
+      const remaining = { ...previous };
+      delete remaining[id];
+      return target === undefined ? remaining : { [id]: target, ...remaining };
+    });
+  }
+  const restore = useEffectEvent((windowId: string, failed?: boolean) => {
+    const ids = Object.keys(owners).filter(key => owners[key] === windowId);
+    for (const id of ids) { windows.host(id)?.stop(); }
+    updateGroups(previous => Object.fromEntries(Object.entries(previous).filter(([, owner]) => owner !== windowId)));
+    if (failed) { return; }
+    if (ids.length && !busy && byId.has(ids[0])) { void onActivate(ids[0]); }
     onRefresh();
   });
-  const refresh = useEffectEvent((id: string) => { if (floating.includes(id)) { onRefresh(); } });
-  useEffect(() => watchDock("return", returned, onError), [onError]);
-  useEffect(() => watchDock("refresh", refresh, onError), [onError]);
-  function redock(id: string) { void dockDone(id).catch(why => onError(String(why))); }
+  const returnedGroup = useCallback((id: string, failed?: boolean) => restore(id, failed), []);
+  function redock(id: string) { transfer(id, { kind: "main" }); }
   // An external Open/Close action can select a floating circuit. Return its view to the main workspace.
   useEffect(() => {
     for (const id of floating) {
@@ -108,12 +149,9 @@ export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python
     }
   }, [floating, active, sheet.documents, !!python]);
 
-  // A local editor without a window adapter must keep its mounted draft.
-  function canDetach(id: string) {
-    return desktop && (!panelIds.has(id) || !!panels.find(p => p.id === id)?.window);
-  }
+  function canDetach(id: string) { return desktop && byId.has(id); }
 
-  async function detach(id: string) {
+  async function detach(id: string, destination: WindowDestination = { kind: "new" }) {
     if (!canDetach(id) || disabled || floating.includes(id) || byId.get(id)?.busy ||
         document.querySelector("dialog[open]")) { return; }
     setOpening(true);
@@ -124,13 +162,11 @@ export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python
           ?? docked.find(key => key !== id && key !== "python" && !panelIds.has(key));
         if (!await onActivate(next)) { return; }
       }
-      const panel = windows.host(id)?.start();
-      setFloating(all => [...all, id]);
-      await dockOpen(id, panel);
+      windows.host(id)?.start();
+      transfer(id, destination);
     }
     catch (why) {
       windows.host(id)?.stop();
-      setFloating(all => all.filter(key => key !== id));
       onError(String(why));
     }
     finally { setOpening(false); }
@@ -169,6 +205,15 @@ export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python
   const next = source && panes[(panes.indexOf(source) + 1) % panes.length];
   const body = (pane: typeof current) => pane && { ...pane.rect, top: pane.rect.top + 41, height: Math.max(0, pane.rect.height - 41) };
   return <div ref={space} className="dock-space" data-split={bars.length > 0 || undefined}>
+    {roster.map(({ id }) => {
+      const members = tabs.filter(t => owners[t.id] === id);
+      const session = selected(id);
+      if (!session) { return null; }
+      const items = members.map(t => ({ session: t.id, label: t.name + (t.modified ? " •" : "") }));
+      const channel = session === "python" ? pythonDockId : windows.host(session)?.token;
+      return <WindowHost key={id} id={id} layout={{ session, channel, tabs: items, windows: roster }} current
+        returned={returnedGroup} report={onError} select={key => transfer(key, { kind: "window", id })} move={transfer} />;
+    })}
     {panes.map(({ group, rect }) => <div key={group.id} className="dock-group" style={rect}
       data-dock-group={group.id} data-primary={group.selected === active}>
       <TabStrip tabs={group.tabs.map(id => byId.get(id)!)} primary={group.selected === active} selected={group.selected}
@@ -186,14 +231,14 @@ export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python
       {children}
     </div>
     {panels.map(panel => {
-      if (floating.includes(panel.id)) { return null; }
+      if (floating.includes(panel.id) && panel.window) { return null; }
       const pane = panes.find(p => p.group.selected === panel.id);
       const focused = active === panel.id;
       function activate() { if (pane && !focused && !disabled) { void onActivate(panel.id); } }
       return <div key={panel.id} id={panel.id + "-editor"} className="dock-content" data-dock-group={pane?.group.id}
-        style={body(pane)} hidden={!pane} onPointerDownCapture={activate} onFocusCapture={activate}>
+        style={body(pane)} data-projected={!!owners[panel.id] || undefined} aria-hidden={owners[panel.id] ? true : undefined} hidden={!pane && !owners[panel.id]} onPointerDownCapture={activate} onFocusCapture={activate}>
         <PanelState.Provider value={windows.state(panel.window)}>
-          {panel.render({ active: focused, visible: !!pane })}
+          {panel.render({ active: focused, visible: !!pane || !!owners[panel.id] })}
         </PanelState.Provider>
       </div>;
     })}
@@ -238,9 +283,8 @@ export function DockSpace({ sheet, busy, panels, activePanel, onActivate, python
       {option("Split down", () => place(menu.id, { group: source.group.id, zone: "bottom" }), source.group.tabs.length < 2)}
       {next && next !== source && option("Move to next group", () => place(menu.id, { group: next.group.id, zone: "center" }))}
       {panes.length > 1 && option("Unsplit all", () => setLayout({ id: "root", tabs: order, selected: active }))}
-      {canDetach(menu.id) && option("Move to new window", () => void detach(menu.id), byId.get(menu.id)?.busy)}
+      {canDetach(menu.id) && destinations(roster).map(w => option("Move to " + w.label, () => void detach(menu.id, w.destination), byId.get(menu.id)?.busy))}
       {panelIds.has(menu.id) && option("Close tab", () => byId.get(menu.id)?.onClose?.(), byId.get(menu.id)?.busy)}
-      {floating.map(id => <div key={id}>{option("Bring back " + (byId.get(id)?.name ?? id), () => redock(id))}</div>)}
     </div>}
   </div>;
 }

@@ -21,8 +21,12 @@ Results. These panels and instruments share the same tool tabs. Drag a tab
 to the left, right, top or bottom edge, or drop it in the center to float it.
 Use the tab menu to move it to another edge or desktop tool window.
 Shift+F4 opens a focused detachable tab in a new window.
-Right-click a circuit or Python tab to split the editor, rejoin groups
-or move the tab into a desktop window. See the [docking guide](https://github.com/MovGP0/TIARA/wiki/Editor-docking).
+Right-click a document tab to split the editor, rejoin groups or move
+the tab to a new or existing editor window. Circuits, Python scripts,
+flowcharts, PCB designs, Gerber viewers and source buffers can share
+an editor window. Use **⋯ → Move to** to send just the selected tab to a new
+window, another editor window or the main window. Closing an editor window returns all
+its tabs to the workbench. See the [docking guide](https://github.com/MovGP0/TIARA/wiki/Editor-docking).
 
 Select two or more parts and their wiring and choose **Save selection…**
 in **Templates**. Use **Place** on a sheet of the same format, then click
@@ -577,8 +581,8 @@ or ammeter on the sheet to open it even when Properties is hidden. Switching
 instrument tabs keeps the other devices running on the same circuit.
 
 On desktop, choose **Detach** to open the selected instrument in a new window.
-Use **Move tab…** to send it to another tool window, or **Dock back**
-to return it to the main workspace. Closing a window returns all its tabs.
+Use **⋯** to move the selected tab to another tool window or the main
+workspace. Closing a window returns all its tabs.
 Switching circuits pauses instruments on the inactive circuit.
 
 The desktop host routes commands through an in-memory t2_bus server and

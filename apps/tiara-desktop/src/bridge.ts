@@ -1,3 +1,4 @@
+import DockCommand from "./docking/commands.json";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { InstrumentPort } from "./instruments/types";
@@ -256,7 +257,7 @@ export async function toggleSchematicLock(): Promise<boolean> { return requireNa
 
 export async function readAutoWire(): Promise<boolean>
 {
-  return requireNative("auto_wire");
+  return requireNative(DockCommand.AutoWire);
 }
 export async function toggleAutoWire(): Promise<boolean>
 {

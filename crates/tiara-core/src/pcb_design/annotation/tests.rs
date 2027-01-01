@@ -118,7 +118,7 @@ fn retain_placed_compound_lands_and_artwork_across_value_and_net_edits() -> Resu
     part.graphics.push(tiara_parts::FootprintGraphic {
         layer: "F.Fab".into(),
         drawing: tiara_parts::FootprintDrawing {
-            kind: "line".into(),
+            kind: tiara_parts::DrawingKind::Line,
             points: vec![[0., 0.], [1., 1.]],
             arcs: vec![],
             width: 0.1,

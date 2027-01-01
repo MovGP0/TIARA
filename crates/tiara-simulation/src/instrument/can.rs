@@ -1,6 +1,24 @@
 //! Classical CAN de-stuffing and frame checks shared by digital and analog instruments.
 //! Feed one sampled bit at a time, including SOF and the final EOF bit.
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DecodeError {
+    Framing,
+    Stuff,
+    Crc,
+}
+
+impl DecodeError {
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Framing => "Framing",
+            Self::Stuff => "Stuff",
+            Self::Crc => "CRC",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Frame {
     pub id: u32,
@@ -8,7 +26,7 @@ pub struct Frame {
     pub remote: bool,
     pub bytes: Vec<u8>,
     pub ack: bool,
-    pub error: Option<&'static str>,
+    pub error: Option<DecodeError>,
 }
 
 impl Frame {
@@ -70,7 +88,7 @@ impl Receiver {
             extended: ext,
             remote,
             ack: self.ack,
-            error: (crc != self.number(data_end, 15)).then_some("CRC"),
+            error: (crc != self.number(data_end, 15)).then_some(DecodeError::Crc),
             bytes: (offset..data_end)
                 .step_by(8)
                 .map(|at| self.number(at, 8).to_le_bytes()[0])
@@ -82,13 +100,13 @@ impl Receiver {
     ///
     /// # Errors
     /// Invalid bit stuffing, header or delimiter.
-    pub fn push(&mut self, high: bool) -> Result<Option<Frame>, &'static str> {
+    pub fn push(&mut self, high: bool) -> Result<Option<Frame>, DecodeError> {
         if self.trailer >= 10 || (self.bits.is_empty() && high) {
-            return Err("Framing");
+            return Err(DecodeError::Framing);
         }
         if self.run == 5 {
             if self.prior == high {
-                return Err("Stuff");
+                return Err(DecodeError::Stuff);
             }
             self.prior = high;
             self.run = 1;
@@ -98,7 +116,7 @@ impl Receiver {
             if self.trailer == 1 {
                 self.ack = !high;
             } else if !high {
-                return Err("Framing");
+                return Err(DecodeError::Framing);
             }
             self.trailer += 1;
             return Ok((self.trailer == 10).then(|| self.done()));
@@ -116,7 +134,7 @@ impl Receiver {
                     || self.bits[offset - 5]
                     || (extended && (!self.bits[12] || self.bits[33]))
                 {
-                    return Err("Framing");
+                    return Err(DecodeError::Framing);
                 }
                 self.remaining = Some(15 + if remote { 0 } else { dlc as usize * 8 });
             }

@@ -3,9 +3,7 @@ import { useMemo, useRef, useState } from "react";
 import type { Snapshot } from "../../types";
 import { useControlledInstrument } from "../InstrumentProvider";
 import { useInstrumentPreferences } from "../useInstrumentPreferences";
-import { InstrumentPanel } from "../controls/InstrumentPanel";
-import { Indicator, PanelKey } from "../controls/PanelControls";
-import { readingText } from "../controls/units";
+import { InstrumentWindow } from "../controls/InstrumentPanel";
 import { ScopeDisplay, colors } from "./ScopeDisplay";
 import { ScopeControls } from "./ScopeControls";
 import type { ScopeControl, ScopeSettings } from "../scopeTypes";
@@ -20,7 +18,7 @@ import { useScopeSession } from "../scopeSession";
 import { ScopeAnalysis } from "../analysis/ScopeAnalysis";
 import { analysisInputs, evaluate, palette, type ScopeView } from "../scopeView";
 import { ScopeFiles } from "./ScopeFiles";
-import { ScreenTools, ExtraPanes } from "./ScopeScreen";
+import { ScreenTools } from "./ScopeScreen";
 import { zoomRange } from "../scopeProjection";
 import { ScopeMath } from "./ScopeMath";
 
@@ -30,16 +28,10 @@ export function Oscilloscope({ sheet, focusRequest, onClose }: {
   sheet: Snapshot; focusRequest: object; onClose: () => void;
 })
 {
-  const prefs = useInstrumentPreferences("oscilloscope", 1);
   const [left, dock] = useState(false);
-  return <div className="scope-window" data-left={left}>
-    <InstrumentPanel name="Oscilloscope" label="Simulated oscilloscope" model="4 CH · Simulated"
-      closeLabel="Close oscilloscope" onClose={onClose} dismissOnEscape focusRequest={focusRequest} collapsible>
-      {prefs.state === "loading" ? <Indicator state="connecting" /> : prefs.state === "error" ?
-        <><Indicator state="error" detail={prefs.message} /><PanelKey onPress={prefs.reload}>Reload</PanelKey></> :
-        <Panel sheet={sheet} prefs={prefs} left={left} move={() => dock(!left)} />}
-    </InstrumentPanel>
-  </div>;
+  return <InstrumentWindow frame="scope-window" device="oscilloscope" name="Oscilloscope" model="4 CH" left={left} focusRequest={focusRequest} onClose={onClose}>
+    {prefs => <Panel sheet={sheet} prefs={prefs} left={left} move={() => dock(!left)} />}
+  </InstrumentWindow>;
 }
 
 function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferences; left: boolean; move: () => void })
@@ -116,10 +108,8 @@ function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferenc
   }
   const capture = panel?.capture;
   const summary = display.channels.map((channel, i) => ({
-    label: channel.label || "CH" + (i + 1),
-    scale: readingText(channel.voltsPerDiv, channel.unit ?? "V"),
-    probe: !channel.enabled ? "Off" : nodes.has(probes[i].reference)
-      ? nodes.get(probes[i].positive)?.label || "Disconnected" : "Disconnected",
+    ...channel,
+    probe: nodes.has(probes[i].reference) ? nodes.get(probes[i].positive)?.label : undefined,
   }));
   return <Rsx view="Oscilloscope" send={dispatch} snapshot={{
     tool, left, connected, triggered, roll, segments, replay, auto: settings.trigger.auto,
@@ -128,8 +118,7 @@ function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferenc
     capture: capture && (capture.forced ? "Forced" : capture.triggerSeconds === null ? "Free" : "Triggered"),
   }} slots={{
     monitor: <div className="scope-monitor" ref={monitor}>
-      {viewOptions.screen.main && <ScopeDisplay view={activeView} results={results} selected={selected} settings={display} scope={panel} zoom={zoom} />}
-      <ExtraPanes view={activeView} results={results} scope={panel} settings={display} zoom={zoom} />
+      <ScopeDisplay view={activeView} results={results} selected={selected} settings={display} scope={panel} zoom={zoom} />
       {results.map((result, i) => result.spectrum &&
         <ScopeSpectrum key={i} curve={viewOptions.math[i]} result={result} color={palette[i]} />)}
       <Rsx view="ScopeChannels" snapshot={{ selected, channels: summary }} send={dispatch} />

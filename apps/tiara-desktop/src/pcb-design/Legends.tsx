@@ -1,7 +1,6 @@
-import { memo, useLayoutEffect, useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { Dialog } from "../shared/Dialog";
-import { xy } from "./geometry";
-import { LegendGraphic } from "./LegendGraphic";
+import { Rsx } from "../instruments/Rsx";
 import type { Layout, Legend, LegendLayer } from "./types";
 import "./legends.css";
 
@@ -26,60 +25,34 @@ interface EditProps
   onCancel: () => void;
 }
 
-export function LegendDialog({ layout, draft: { index, legend }, busy, error, onPlace, onSave, onCancel }: EditProps)
+interface EditorStatus { disabled: boolean; error: string; label: string }
+type EditorCommand = { status: EditorStatus } | { save: Legend } | { place: Legend };
+
+export function LegendDialog(props: EditProps)
 {
-  const [text, setText] = useState(legend.text);
-  const [layer, setLayer] = useState(legend.layer);
-  const [height, setHeight] = useState(String(legend.height));
-  const [angle, setAngle] = useState(String(legend.rotation));
-  const [mirrored, setMirrored] = useState(legend.mirrored);
-  const [exact, setExact] = useState(index !== null);
-  const [x, setX] = useState(String(legend.at[0]));
-  const [y, setY] = useState(String(legend.at[1]));
-  const [submitted, setSubmitted] = useState(false);
-  const rotation = Number(angle);
-  const edit: Legend = { text, layer, at: [Number(x), Number(y)], height: Number(height), rotation, mirrored };
-  const problem = [...text].length > 128 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(text) ? "Use a single line of up to 128 printable characters."
-    : !(edit.height >= 0.1 && edit.height <= 100) ? "Text height must be between 0.1 and 100 mm."
-      : !angle || !Number.isInteger(rotation) || rotation < 0 || rotation > 359 ? "Use a whole angle from 0 to 359 degrees."
-        : exact && (!x || !y || Number(x) < 0 || Number(y) < 0 || Number(x) > layout.width || Number(y) > layout.height)
-          ? "The center of the text must be on the board." : "";
-  function submit()
+  return <Editor key={JSON.stringify(props.draft)} {...props} />;
+}
+
+function Editor({ layout, draft, busy, error, onPlace, onSave, onCancel }: EditProps)
+{
+  const { index } = draft;
+  const [request, submit] = useState(0);
+  const [status, setStatus] = useState<EditorStatus>({ disabled: true, error: "", label: "OK" });
+  function dispatch(command: EditorCommand)
   {
-    if (exact) { setSubmitted(true); onSave({ index, legend: edit }); }
-    else { onPlace({ index, legend: edit }); }
+    if ("status" in command) { return setStatus(command.status); }
+    if (busy) { return; }
+    if ("save" in command) { onSave({ index, legend: command.save }); }
+    else { onPlace({ index, legend: command.place }); }
   }
   return <Dialog title={index === null ? "Add board text" : "Edit board text"} className="pcb-text-dialog" busy={busy}
-    onCancel={onCancel} error={problem || (submitted ? error : "")} initialFocus='[aria-label="Text"]'
-    onSubmit={submit} submitLabel={exact ? index === null ? "Add" : "Apply" : "Place on board"}
-    submitDisabled={!text.trim() || !!problem} showHelp={false} helpAvailable={false}
+    onCancel={onCancel} error={status.error} initialFocus='[aria-label="Text"]'
+    onSubmit={() => submit(value => value + 1)} submitLabel={status.label}
+    submitDisabled={status.disabled} showHelp={false} helpAvailable={false}
     onKeyDown={event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "p") { event.preventDefault(); } }}>
-    <label>Text<input aria-label="Text" value={text} placeholder="Board name, revision or label" spellCheck={false}
-      onChange={event => setText(event.target.value)} /></label>
-    <label>Layer<select value={layer} onChange={event =>
-    {
-      const next = event.target.value as LegendLayer;
-      if (next.startsWith("back") !== layer.startsWith("back")) { setMirrored(next.startsWith("back")); }
-      setLayer(next);
-    }}>
-      {textLayers.map(item => <option key={item} value={item}>{labels[item]}</option>)}
-    </select></label>
-    <div className="pcb-row">
-      <label>Height (mm)<input type="number" step="any" min="0.1" max="100" value={height} onChange={event => setHeight(event.target.value)} /></label>
-      <label>Rotation (°)<input type="number" min="0" max="359" value={angle} onChange={event => setAngle(event.target.value)} /></label>
-    </div>
-    <label className="pcb-text-check"><input type="checkbox" checked={mirrored} onChange={event => setMirrored(event.target.checked)} />Mirror text</label>
-    <fieldset>
-      <legend>Position</legend>
-      <div className="pcb-row">
-        <label className="pcb-text-check"><input type="radio" name="location" checked={!exact} onChange={() => setExact(false)} />Place with cursor</label>
-        <label className="pcb-text-check"><input type="radio" name="location" checked={exact} onChange={() => setExact(true)} />Enter coordinates</label>
-      </div>
-      {exact ? <div className="pcb-row">
-        <label>Center X (mm)<input type="number" min="0" max={layout.width} step="any" value={x} onChange={event => setX(event.target.value)} /></label>
-        <label>Center Y (mm)<input type="number" min="0" max={layout.height} step="any" value={y} onChange={event => setY(event.target.value)} /></label>
-      </div> : <small>Click the board to place the center on the grid. Esc cancels placement.</small>}
-    </fieldset>
+    <Rsx view="PcbLegendEditor" send={dispatch} snapshot={{
+      ...draft, width: layout.width, height: layout.height, labels, busy, error, request,
+    }} />
   </Dialog>;
 }
 
@@ -100,53 +73,40 @@ interface InspectorProps extends Controls
   move: (draft: TextDraft) => void;
 }
 
-export function LegendInspector({ legends, visible, current, select, edit, move, remove, show }: InspectorProps)
+type LegendCommand = { type: "select"; index: number | null } | { type: "edit" | "move" | "remove"; index: number }
+  | { type: "show"; layer: LegendLayer; checked: boolean } | { type: "scroll" };
+
+function controls({ legends, select, edit }: Controls & { legends: Legend[] }, command: LegendCommand)
 {
-  const legend = current === undefined ? undefined : legends[current];
-  const section = useRef<HTMLElement>(null);
-  useLayoutEffect(() =>
+  if (command.type === "select") { select(command.index ?? undefined); }
+  if (command.type === "edit") { edit({ index: command.index, legend: legends[command.index] }); }
+}
+
+export function LegendInspector(props: InspectorProps)
+{
+  const { legends, visible, current, move, remove, show } = props;
+  const host = useRef<HTMLDivElement>(null);
+  function dispatch(command: LegendCommand)
   {
-    if (legend) { section.current?.scrollIntoView({ block: "nearest" }); }
-  }, [legend]);
-  return <section className="pcb-text-inspector" ref={section}>
-    <h3>{legends.length ? <>Board text <span>{legends.length}</span></> : "Board layers"}</h3>
-    <div className="pcb-text-layers" role="group" aria-label="Visible text layers">
-      {textLayers.map(layer => <label key={layer}>
-        <input type="checkbox" checked={visible[layer]} onChange={event => show(layer, event.target.checked)} />
-        {labels[layer]}
-      </label>)}
-    </div>
-    {!!legends.length && <select aria-label="Select board text" value={current ?? ""}
-      onChange={event => select(event.target.value === "" ? undefined : Number(event.target.value))}>
-      <option value="">Select board text…</option>
-      {legends.map((item, index) => <option key={index} value={index}>{item.text} · {labels[item.layer]} · #{index + 1}</option>)}
-    </select>}
-    {current !== undefined && legend && <>
-      <small>{xy(legend.at)} · {legend.height} mm · {legend.rotation}°{legend.mirrored && " · Mirrored"}</small>
-      <div className="pcb-row">
-        <button onClick={() => edit({ index: current, legend })}>Edit text…</button>
-        <button onClick={() => move({ index: current, legend })}>Move text</button>
-        <button onClick={() => remove(current)}>Delete</button>
-      </div>
-    </>}
-  </section>;
+    switch (command.type) {
+      case "scroll": return host.current?.querySelector("section")?.scrollIntoView({ block: "nearest" });
+      case "show": return show(command.layer, command.checked);
+      case "remove": return remove(command.index);
+      case "move": return move({ index: command.index, legend: legends[command.index] });
+      default: return controls(props, command);
+    }
+  }
+  return <div ref={host} style={{ display: "contents" }}>
+    <Rsx view="PcbLegendInspector" snapshot={{ legends, visible, current, labels }} send={dispatch} />
+  </div>;
 }
 
 export function LegendPlacement({ draft, edit, cancel }: {
   draft: TextDraft; edit: (draft: TextDraft) => void; cancel: () => void;
 })
 {
-  const { legend } = draft;
-  return <section className="pcb-text-placement">
-    <h3>Place board text</h3>
-    <p>{legend.text}</p>
-    <small>{labels[legend.layer]} · {legend.height} mm · {legend.rotation}°{legend.mirrored && " · Mirrored"}</small>
-    <small>Move the pointer over the board, then click to place the center on the grid.</small>
-    <div className="pcb-row">
-      <button onClick={() => edit(draft)}>Edit text…</button>
-      <button onClick={cancel}>Cancel placement</button>
-    </div>
-  </section>;
+  return <Rsx view="PcbLegendPlacement" snapshot={{ legend: draft.legend, labels }}
+    send={(command: "edit" | "cancel") => command === "edit" ? edit(draft) : cancel()} />;
 }
 
 export interface CanvasText extends Controls
@@ -155,15 +115,9 @@ export interface CanvasText extends Controls
   enabled: boolean;
 }
 
-export const LegendObjects = memo(function LegendObjects({ legends, visible, current, enabled, placing, select, edit }: CanvasText)
+export const LegendObjects = memo(function LegendObjects(props: CanvasText)
 {
-  return <g className="pcb-legend-list" pointerEvents={enabled ? "auto" : "none"}>
-    {legends.map((legend, index) => visible[legend.layer] && placing?.index !== index &&
-      <g key={index} data-legend={index} data-text-layer={legend.layer} data-active={current === index}
-        onClick={event => { event.stopPropagation(); select(index); }}
-        onDoubleClick={event => { event.stopPropagation(); edit({ index, legend }); }}>
-        <title>{legend.text} · {labels[legend.layer]} · {xy(legend.at)}</title>
-        <LegendGraphic legend={legend} />
-      </g>)}
-  </g>;
+  const { legends, visible, current, enabled, placing } = props;
+  return <Rsx svg view="PcbLegendObjects" snapshot={{ legends, visible, current, enabled, placing: placing?.index, labels }}
+    send={(command: LegendCommand) => controls(props, command)} />;
 });

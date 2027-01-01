@@ -1,3 +1,4 @@
+import { WorkbenchMenus } from "./wasm.ts";
 import reference from "./reference/runtime-ui.json" with { type: "json" };
 import type { Menu, MenuItem } from "./MenuBar";
 
@@ -34,109 +35,44 @@ export function enabledMenuCommand(items: MenuItem[], id: string): (() => void) 
   return undefined;
 }
 
-function allEntries(entries: ReferenceEntry[]): ReferenceEntry[]
-{
-  return entries.flatMap((entry) => [entry, ...allEntries(entry.children)]);
-}
-const referenceIds = new Set(allEntries(reference.runtimeMenu).map((entry) => entry.id));
+const catalog = new WorkbenchMenus(JSON.stringify(reference.runtimeMenu));
 
-function isVisible(entry: ReferenceEntry, state: MenuState): boolean
-{
-  switch (entry.visibilityRule)
-  {
-    case "resource": return entry.visible;
-    case "always": return true;
-    case "never": return false;
-    case "insideMacro": return state.insideMacro;
-    case "interactiveRunning": return state.interactiveRunning;
-    case "notInteractiveRunning": return !state.interactiveRunning;
-    default: throw new Error(`Unsupported reference visibility rule: ${entry.visibilityRule}`);
-  }
+function query(state: MenuState, actions: MenuActions, extra?: string[]) {
+  const commands = Object.fromEntries(Object.entries(actions).map(([id, action]) => [id, {
+    run: typeof action.run === "function", disabled: !!action.disabled, hidden: !!action.hidden,
+    checked: action.checked == null ? undefined : !!action.checked, reason: action.reason,
+  }]));
+  return JSON.stringify({ state, actions: commands, extra });
 }
 
-/** Preserve all runtime identities while evaluating the main visibility rules. */
-export function referenceEntries(state: MenuState = initialState): ReferenceEntry[]
-{
-  function resolve(entries: ReferenceEntry[]): ReferenceEntry[]
-  {
-    return entries.map((entry) => ({ ...entry, visible: isVisible(entry, state), children: resolve(entry.children) }));
-  }
-  return resolve(reference.runtimeMenu);
+export function referenceEntries(state: MenuState = initialState): ReferenceEntry[] {
+  return JSON.parse(catalog.entries(JSON.stringify(state)));
 }
 
-/** Match visible reference shortcuts with exact modifier state. */
-export function referenceShortcut(event: { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean; shiftKey: boolean }, state: MenuState = initialState, actions: MenuActions = {}): string | undefined
-{
-  function find(entries: ReferenceEntry[]): string | undefined
-  {
-    for (const entry of entries.filter((item) => item.visible && !actions[item.id]?.hidden && !item.referenceUnavailable))
-    {
-      if (entry.shortcut)
-      {
-        const parts = entry.shortcut.toLowerCase().split("+");
-        const name = parts.at(-1)!;
-        const key = ({ del: "delete", ins: "insert", space: " " } as Record<string, string>)[name] ?? name;
-        if (key === event.key.toLowerCase() && parts.includes("ctrl") === (event.ctrlKey || event.metaKey)
-          && parts.includes("alt") === event.altKey && parts.includes("shift") === event.shiftKey) { return entry.id; }
-      }
-      const child = find(entry.children); if (child) { return child; }
-    }
-    return undefined;
-  }
-  return find(referenceEntries(state));
-}
-
-export function referenceMenus(actions: MenuActions, extra: Record<string, MenuItem[]> = {}, state: MenuState = initialState): Menu[]
-{
-  for (const id of Object.keys(actions))
-  {
-    if (!referenceIds.has(id)) { throw new Error(`Unknown reference menu command: ${id}`); }
-  }
-  function items(parent: ReferenceEntry, root = false): MenuItem[]
-  {
-    const result = parent.children.filter((entry) => entry.visible && !actions[entry.id]?.hidden).map<MenuItem>((entry) =>
-    {
-      if (entry.separator) { return { id: entry.id, label: "-", separator: true }; }
-      const action = actions[entry.id];
-      const children = items(entry);
-      return {
-        id: entry.id, label: entry.label, accelerator: entry.accelerator ?? undefined,
-        shortcut: entry.shortcut ?? undefined, children: children.length ? children : undefined,
-        disabled: entry.referenceUnavailable || (children.length ? !entry.enabled || action?.disabled : !action?.run || action.disabled),
-        reason: entry.referenceUnavailable ? "This command is not supported." : action?.reason ?? (children.length ? undefined : action ? undefined : "This feature is not available yet."),
-        checked: action?.checked, run: action?.run,
-      };
-    });
-    const additions = extra[parent.id];
-    if (parent.children.length && additions?.length)
-    {
-      if (root && result.length) { result.push({ id: `${parent.id}:draft-separator`, label: "-", separator: true }); }
-      result.push(...additions);
-    }
-    return result;
-  }
-  return referenceEntries(state).filter((entry) => entry.visible && !actions[entry.id]?.hidden).map((entry) => ({
-    id: entry.id, label: entry.label, accelerator: entry.accelerator ?? undefined,
-    items: items(entry, true),
+type Shortcut = Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey">;
+export function referenceShortcut(event: Shortcut, state: MenuState = initialState, actions: MenuActions = {}) {
+  return catalog.shortcut(JSON.stringify({
+    state, key: event.key.toLowerCase(), control: event.ctrlKey || event.metaKey,
+    alt: event.altKey, shift: event.shiftKey, hidden: Object.keys(actions).filter(id => actions[id].hidden),
   }));
 }
 
-/** Report presentation separately from functional command migration. */
-export function menuCoverage(actions: MenuActions, state: MenuState = initialState)
-{
-  const entries: { id: string; path: string[]; visible: boolean; state: "submenu" | "connected" | "pending" | "referenceUnavailable" }[] = [];
-  function visit(items: ReferenceEntry[], path: string[], visible: boolean)
-  {
-    for (const item of items)
-    {
-      if (item.separator) { continue; }
-      const current = [...path, item.label];
-      const shown = visible && item.visible && !actions[item.id]?.hidden;
-      entries.push({ id: item.id, path: current, visible: shown,
-        state: item.children.length ? "submenu" : item.referenceUnavailable ? "referenceUnavailable" : actions[item.id]?.run ? "connected" : "pending" });
-      visit(item.children, current, shown);
-    }
+export function referenceMenus(actions: MenuActions, extra: Record<string, MenuItem[]> = {}, state: MenuState = initialState): Menu[] {
+  const menus: Menu[] = JSON.parse(catalog.menus(query(state, actions, Object.keys(extra).filter(id => extra[id].length))));
+  function bind(items: (MenuItem | { append: string })[]): MenuItem[] {
+    return items.flatMap(item => {
+      if ("append" in item) return extra[item.append];
+      if (item.children) item.children = bind(item.children);
+      if (item.id && !item.separator) item.run = actions[item.id]?.run;
+      return item;
+    });
   }
-  visit(referenceEntries(state), [], true);
-  return entries;
+  for (const menu of menus) menu.items = bind(menu.items);
+  return menus;
+}
+
+export function menuCoverage(actions: MenuActions, state: MenuState = initialState): {
+  id: string; path: string[]; visible: boolean; state: "submenu" | "connected" | "pending" | "referenceUnavailable";
+}[] {
+  return JSON.parse(catalog.coverage(query(state, actions)));
 }

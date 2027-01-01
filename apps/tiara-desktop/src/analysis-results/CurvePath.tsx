@@ -1,6 +1,7 @@
+import { Rsx } from "../instruments/Rsx";
 import type { AxisPair } from "./axes";
 import { validPoint } from "./axes";
-import { CurveMarkers } from "./CurveMarkers";
+import { markerSnapshot } from "./CurveMarkers";
 import type { CurveStyle } from "./presentation";
 import { dashes } from "./presentation";
 
@@ -57,25 +58,19 @@ interface Props
 
 // Project once. Markers must follow the actual displayed line, including
 // the breaks at missing samples and the extrema retained by decimation.
-export function CurvePath({ points, axes, style, x, y, box, selected, activate, compact }: Props)
+export function curveSnapshot({ points, axes, style, x, y, box, selected, activate, compact }: Props)
 {
-  if (style.lineStyle === "clear" && !style.markers?.marker) { return null; }
   const lines = segments(points.map(point => validPoint(point, axes) ? point : null))
     .map(line => line.map(([px, py]): Point => [x(px), y(py)]));
-  const width = style.lineWidth || 1 / window.devicePixelRatio;
-  return <>
-    {style.lineStyle !== "clear" && lines.map((line, part) =>
-    {
-      if (line.length === 1) { return <circle key={part} cx={line[0][0]} cy={line[0][1]} r={compact ? 2 : selected ? 5 : 3} fill="currentColor" />; }
-      const path = line.join(" ");
-      const stroke = <polyline key={part} className="curve-line" style={{ strokeWidth: width }} strokeDasharray={dashes[style.lineStyle]}
-        vectorEffect={style.lineWidth === 0 ? "non-scaling-stroke" : undefined} points={path} />;
-      return compact ? stroke : <g key={part}>
-        {selected && <polyline className="result-selection" style={{ strokeWidth: width + 2 }} points={path} />}
-        {activate && <path className="curve-drawing-interactions" d={`M${path}`} fill="none" stroke="transparent" strokeWidth={Math.max(8, width)} />}
-        {stroke}
-      </g>;
-    })}
-    {style.markers?.marker ? <CurveMarkers segments={lines} style={style} box={box} /> : null}
-  </>;
+  return {
+    lines: style.lineStyle === "clear" ? [] : lines,
+    width: style.lineWidth, ratio: window.devicePixelRatio, dash: dashes[style.lineStyle],
+    markers: markerSnapshot({ segments: lines, style, box }), selected, activate, compact,
+  };
+}
+
+export function CurvePath(props: Props)
+{
+  if (props.style.lineStyle === "clear" && !props.style.markers?.marker) { return null; }
+  return <Rsx svg view="CurvePath" snapshot={curveSnapshot(props)} />;
 }

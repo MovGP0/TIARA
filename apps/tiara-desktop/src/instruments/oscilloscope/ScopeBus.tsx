@@ -1,32 +1,7 @@
 import { useState } from "react";
 import { Rsx } from "../Rsx";
-import { readingText } from "../controls/units";
 import type { Scope, ScopeSettings } from "../scopeTypes";
 import { newBus, type Input, type Bus, type Decoded, type BusMatch } from "../scopeTrigger.ts";
-
-function describe(e: Decoded, base: number)
-{
-  const show = (n: number) => n.toString(base).toUpperCase();
-  const data = e.bytes.length ? e.bytes.map(show).join(" ") : e.value == null ? "" : show(e.value);
-  const ack = e.ack == null ? "" : e.ack ? "ACK" : "NACK";
-  return [e.kind, e.id == null ? "" : (e.extended ? "Ext " : "ID ") + show(e.id), data, ack, e.error].filter(Boolean).join(" ");
-}
-
-export function decodedWords({ scope, x }: { scope: Scope; x: (sampleIndex: number) => number })
-{
-  const c = scope.capture;
-  if (!c?.decoded?.length) { return []; }
-  const pos = (t: number) => x((t - c.startSeconds) / c.stepSeconds);
-  let right = -Infinity;
-  return c.decoded.map(event => {
-    const left = pos(event.startSeconds);
-    const width = Math.max(2, pos(event.endSeconds) - left);
-    const text = describe(event, 16);
-    const label = left > right;
-    if (label) { right = left + text.length * 11 + 12; }
-    return { left, width, error: !!event.error, text, label };
-  });
-}
 
 function save(events: Decoded[])
 {
@@ -38,14 +13,6 @@ function save(events: Decoded[])
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href),30000);
 }
-
-const conditions = {
-  parallel: ["observe","data"],
-  uart: ["observe","start","frame","parity","data"],
-  i2c: ["observe","start","repeat","stop","missingAck","address","data"],
-  spi: ["observe","data"],
-  can: ["observe","start","stop","identifier","data","combined","overload","stuff"],
-};
 
 function matcher(event: string, width: number): BusMatch
 {
@@ -73,9 +40,7 @@ export function ScopeBus({ settings, bus: b, on, set, scope }: {
 
   const [offset, setOffset] = useState(0);
   const [radix, setRadix] = useState("hex");
-  const base = radix === "hex" ? 16 : radix === "binary" ? 2 : 10;
   const events = scope?.capture?.decoded ?? [];
-  const first = Math.min(offset, Math.max(0, events.length - 1));
   const width = "width" in b ? b.width : b.protocol === "parallel" ? 4 : b.protocol === "can" ? 32 : 8;
 
   function assign(line: Line, input: Input | null) {
@@ -94,8 +59,7 @@ export function ScopeBus({ settings, bus: b, on, set, scope }: {
   return <Rsx view="ScopeBus" snapshot={{
     channels: settings.channels.map((v, i) => "CH" + (i + 1) + (v.label ? " · " + v.label : "")),
     units: settings.channels.map(v => v.unit ?? "V"),
-    bus: b, on, events: conditions[b.protocol], radix, offset: first, count: events.length,
-    rows: events.slice(first, first + 8).map(e => [readingText(e.startSeconds, "s"), readingText(e.endSeconds, "s"), describe(e, base)]),
+    bus: b, on, radix, offset, decoded: events,
   }} send={(command: Command) => {
     switch (command.type) {
       case "ProtocolCommand": return set(newBus(command.protocol), { event: "observe" });

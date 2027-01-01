@@ -1,3 +1,5 @@
+import { Rsx } from "./instruments/Rsx";
+import { workbench_key } from "./wasm.ts";
 import { placementConflict, PlacementToast } from "./PlacementToast";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
@@ -43,7 +45,7 @@ import { TitleBlockDialog } from "./title-block/TitleBlock";
 import { ReconciliationDialog } from "./reconciliation/ReconciliationDialog";
 import { PicturePropertiesDialog } from "./picture-properties/PicturePropertiesDialog";
 import { drawingTools, toolName } from "./drawingTools";
-import { Icon } from "./Icon";
+import { Icon, paths } from "./Icon";
 import { MenuBar } from "./MenuBar";
 import { interactiveModeMenu } from "./interactive/modeMenu";
 import { currentLastComponent } from "./lastComponent";
@@ -173,7 +175,7 @@ import type { Camera } from "./geometry";
 import { InteractiveController, INTERACTIVE_INTERVAL_MS } from "./interactive/controller";
 import { canStartInteractive, canStopInteractive, interactiveModeState } from "./interactive/availability";
 import type { InteractiveOperation, InteractiveStatus } from "./interactive/types";
-import { boundPanelSize, panelSizes, readWorkbenchLayout, saveWorkbenchLayout } from "./workbenchLayout";
+import { readWorkbenchLayout, saveWorkbenchLayout } from "./workbenchLayout";
 import type { PanelSide, WorkbenchLayout } from "./workbenchLayout";
 import { setTheme, useBlackCanvas, useTheme } from "./workbenchTheme";
 import { restoreSheetPreferences, useMeasurementUnit } from "./editor-options/sheetPreferences";
@@ -2932,36 +2934,13 @@ export function Workbench()
     setResults(visible);
     changeLayout({ results: visible });
   }
-  function resizePanel(side: PanelSide, value: number)
-  {
-    const size = boundPanelSize(side, value);
-    if (side === "right" && exam) { setExamWidth(Math.max(300, size)); return; }
-    setLayout((current) => ({ ...current, sizes: { ...current.sizes, [side]: size } }));
-  }
-  function resize(side: PanelSide, start: { clientX: number; clientY: number; currentTarget: HTMLElement })
-  {
-    const initial = side === "right" && exam ? examWidth : layout.sizes[side];
-    const target = start.currentTarget;
-    const move = (event: globalThis.PointerEvent) =>
-    {
-      const delta = side === "top" ? event.clientY - start.clientY : side === "bottom" ? start.clientY - event.clientY : (event.clientX - start.clientX) * (side === "left" ? 1 : -1);
-      resizePanel(side, initial + delta);
-    };
-    const end = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); target.classList.remove("dragging"); };
-    target.classList.add("dragging");
-    window.addEventListener("pointermove", move); window.addEventListener("pointerup", end, { once: true });
-  }
-  function separator(side: PanelSide)
-  {
-    const current = side === "right" && exam ? examWidth : layout.sizes[side];
-    const { min, max } = side === "right" && exam ? { min: 300, max: panelSizes.right.max } : panelSizes[side];
-    return <div className={`resize ${side}`} role="separator" tabIndex={0} aria-label={`Resize ${side} panel`}
-      aria-orientation={side === "top" || side === "bottom" ? "horizontal" : "vertical"} aria-valuenow={current} aria-valuemin={min} aria-valuemax={max}
-      onPointerDown={(event) => { event.preventDefault(); resize(side, event); }} onKeyDown={(event) =>
-      {
-        const delta = ["ArrowRight", "ArrowUp"].includes(event.key) ? 10 : ["ArrowLeft", "ArrowDown"].includes(event.key) ? -10 : 0;
-        if (!delta) { return; }
-        event.preventDefault(); resizePanel(side, current + (side === "top" ? -delta : delta));
+  function separator(side: PanelSide) {
+    const inspecting = side === "right" && !!exam;
+    const current = inspecting ? examWidth : layout.sizes[side];
+    return <Rsx view="WorkbenchSeparator" snapshot={{ side, current, exam: inspecting }}
+      send={({ size }: { size: number }) => {
+        if (inspecting) setExamWidth(size);
+        else setLayout(old => ({ ...old, sizes: { ...old.sizes, [side]: size } }));
       }} />;
   }
   function openBoard(view: PcbView, owner?: string)
@@ -3035,83 +3014,29 @@ export function Workbench()
     });
     panels.push(...sources.panels);
   }
-  function keyDown(event: KeyboardEvent)
-  {
-    if (activeEditor) { return; }
-    if (lessonOwner || window.document.querySelector("dialog[open]"))
-    {
-      if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && ["n", "o", "s", "p"].includes(event.key.toLowerCase()))) { event.preventDefault(); }
-      return;
-    }
-    if (event.key === "F5") { event.preventDefault(); if (!busy) { actions.mnRedraw.run?.(); } return; }
-    if (event.defaultPrevented || event.isComposing) { return; }
-    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key === ",")
-    {
-      event.preventDefault();
-      if (!event.repeat && !actions.mnEditorOptions.disabled) { actions.mnEditorOptions.run?.(); }
-      return;
-    }
-    if (examTool && event.key === "Escape") { event.preventDefault(); armExam(null); return; }
-    if (event.key === " " && event.target instanceof Element && event.target.closest("button")) { return; }
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "c")
-    {
-      const selection = window.getSelection();
-      if (selection && !selection.isCollapsed && selection.anchorNode?.parentElement?.closest(".part-metadata")) { return; }
-    }
-    if (event.key !== "F1" && event.target instanceof Element &&
-      (event.target.matches("input, textarea, select") || event.target.closest(".analysis-table"))) { return; }
-    if (examTool && !event.ctrlKey && !event.metaKey) { return; }
-    const referenceCommand = referenceShortcut(event, menuState, actions);
-    if (referenceCommand)
-    {
-      event.preventDefault();
-      if (referenceCommand === "Contents" && event.repeat) { return; }
-      if (!busy && !actions[referenceCommand]?.disabled) { actions[referenceCommand]?.run?.(); }
-      return;
-    }
-    if (event.altKey) { return; }
-    if (!available) { return; }
-    const control = event.ctrlKey || event.metaKey;
-    if (control)
-    {
-      const key = event.key.toLowerCase();
-      // The unavailable AI Assistant shortcut must not fall through to Select All.
-      if (event.shiftKey && key === "a") { event.preventDefault(); return; }
-      const command = ({ n: "mnNew", o: "Open", s: event.shiftKey ? "SaveAs" : "Save", z: event.shiftKey ? "mnRedo" : "mnUndo", y: "mnRedo",
-        a: "mnSelectAll", c: "Copy", x: "Cut", v: "Paste" } as Record<string, string>)[key];
-      if (command)
-      {
-        event.preventDefault();
-        if (!actions[command].disabled) { actions[command].run?.(); }
-      }
-      return;
-    }
-    if (event.target instanceof Element && event.target.closest("[role=menubar]")) { return; }
-    if (event.key === "Escape") { setTool("select"); }
-    if (!editable) { return; }
-    if (event.key.toLowerCase() === "n" && tsmEditable && componentOwner)
-    {
-      event.preventDefault();
-      choose("netLabel");
-      return;
-    }
-    const toolKey: Record<string, Tool> = { r: "R", c: "C", l: "L", d: "D", v: "V", i: "I", g: "GND", w: "wire", h: "pan", s: "select" };
-    const next = toolKey[event.key.toLowerCase()];
-    if (next)
-    {
-      const why = draftPlacementReason(next, document.format === "tsc");
-      if (why)
-      {
-        setTool("select");
-        setError(why);
-      }
-      else
-      {
-        setTool(next);
+  type KeyCommand = { type: "menu"; id: string } | { type: "tool"; tool: Tool }
+    | { type: "disarm" | "select" | "label" | "delete" | "rotate" };
+  function keyDown(event: KeyboardEvent) {
+    if (activeEditor) return;
+    const selection = window.getSelection();
+    const command: KeyCommand | null = JSON.parse(workbench_key(event, JSON.stringify({
+      modal: !!lessonOwner || !!window.document.querySelector("dialog[open]"),
+      busy, exam: !!examTool, available, editable, transformable,
+      metadataSelection: !!selection && !selection.isCollapsed && !!selection.anchorNode?.parentElement?.closest(".part-metadata"),
+      reference: referenceShortcut(event, menuState, actions), canLabel: !!tsmEditable && !!componentOwner,
+    })));
+    switch (command?.type) {
+      case "menu": if (!actions[command.id]?.disabled) actions[command.id]?.run?.(); break;
+      case "disarm": armExam(null); break;
+      case "select": setTool("select"); break;
+      case "label": choose("netLabel"); break;
+      case "delete": case "rotate": edit({ type: command.type }); break;
+      case "tool": {
+        const why = draftPlacementReason(command.tool, document.format === "tsc");
+        setTool(why ? "select" : command.tool);
+        if (why) setError(why);
       }
     }
-    if (event.key === "Delete") { event.preventDefault(); edit({ type: "delete" }); }
-    if (event.key === " " && transformable) { event.preventDefault(); edit({ type: "rotate" }); }
   }
   useEffect(() =>
   {
@@ -3123,31 +3048,29 @@ export function Workbench()
     <div className="workbench" data-theme={theme} data-python={pythonActive || undefined} data-board={activePanel} data-black-sheet={sheetBackground.black || undefined}
       data-black-results={plotBackground.black || undefined}>
     {lessonOwner && <Lessons owner={lessonOwner} close={() => setLessonOwner(undefined)} />}
-    <header className="title-bar">
-      <img className="brand" src={wordmark} alt="TIARA" />
-      {pythonActive ? <span className="py-slot" ref={setPythonMenu} /> : activePanel ?
-        <nav className="board-nav" aria-label={activePanel === "flowchart" ? "Flowchart tools" : "Board tools"}>
-          <button onClick={() => setActiveEditor(undefined)}>Schematic</button>
-          {isSource(activePanel) && <button onClick={() => setActiveEditor("gerber")}>Gerber Viewer</button>}
-          {activePanel === "flowchart" ? null : activePanel === "pcb" ? <button disabled={gerberOpening} onClick={() => void openGerber()}>
-            {gerberPreview ? "Gerber Viewer" : "Open Gerber…"}</button>
-            : <button disabled={actions.mnPCBWizard.disabled} onClick={() => actions.mnPCBWizard.run?.()}>PCB Design</button>}
-        </nav> : <MenuBar menus={menus} />}
-      <span className="title-divider" /><span className="project-title">{pythonActive ? "Python Shell" :
-        activePanel === "flowchart" ? charts.panel?.name : activePanel === "pcb" ? pcb?.name : activePanel === "gerber" ? gerberPreview?.layers[0]?.name :
-          sources.panels.find(panel => panel.id === activePanel)?.name ?? "Circuit workbench"}</span>
-      {!activeEditor && <span className="draft-badge">DRAFT</span>}
-      <div className="title-actions"><button aria-label="Toggle theme" title="Toggle theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><Icon name="sun" /></button></div>
-    </header>
-    {!bridge.native && <div className="preview-banner">Layout preview · Start the Tauri desktop to edit, open, save, and solve circuits.</div>}
+    <Rsx view="WorkbenchTitle" snapshot={{
+      editor: isSource(activePanel) ? "source" : activeEditor ?? "schematic",
+      name: activePanel === "flowchart" ? charts.panel?.name : activePanel === "pcb" ? pcb?.name :
+        activePanel === "gerber" ? gerberPreview?.layers[0]?.name : sources.panels.find(panel => panel.id === activePanel)?.name,
+      wordmark, sun: paths.sun, opening: gerberOpening, preview: !!gerberPreview, disabled: !!actions.mnPCBWizard.disabled, native: bridge.native,
+    }} slots={{ menu: pythonActive ? <span className="py-slot" ref={setPythonMenu} /> : <MenuBar menus={menus} /> }}
+      send={(command: "schematic" | "gerber" | "openGerber" | "pcb" | "toggleTheme") => {
+        switch (command) {
+          case "schematic": setActiveEditor(undefined); break;
+          case "gerber": setActiveEditor("gerber"); break;
+          case "openGerber": void openGerber(); break;
+          case "pcb": actions.mnPCBWizard.run?.(); break;
+          case "toggleTheme": setTheme(theme === "dark" ? "light" : "dark");
+        }
+      }} />
     <div className="work-area" style={{ "--left-width": `${tools.left ? leftWidth : 0}px`, "--right-width": `${inspectorWidth}px`, "--right-limit": exam ? "max(300px, 40vw)" : "23vw", "--top-height": layout.sizes.top + "px", "--bottom-height": `${tools.bottom ? bottomHeight : 0}px` } as CSSProperties}>
-      <nav className="activity-rail" aria-label="Tool windows">
-        <button aria-label="Component library" title="Component library" aria-pressed={library} onClick={() => changeLayout({ library: !library })}><Icon name="library" /></button>
-        <button aria-label="Templates" title="Templates" aria-pressed={tools.templates.visible} onClick={() => changeLayout({ templates: !tools.templates.visible })}><Icon name="templates" /></button>
-        <button aria-label="Groups" title="Groups" aria-pressed={tools.groups.visible} onClick={() => changeLayout({ groups: !tools.groups.visible })}><Icon name="groups" /></button>
-        <button aria-label="Results panel" title="Results panel" aria-pressed={results} onClick={() => changeResultsVisibility(!results)}><Icon name="results" /></button>
-        <span className="rail-spacer" /><img src={appIcon} width="24" height="24" alt="" />
-      </nav>
+      <Rsx view="WorkbenchRail" snapshot={{
+        brand: appIcon, library: [library, paths.library], templates: [tools.templates.visible, paths.templates],
+        groups: [tools.groups.visible, paths.groups], results: [results, paths.results],
+      }} send={(panel: "library" | "groups" | "templates" | "results") => {
+        if (panel === "results") changeResultsVisibility(!results);
+        else changeLayout({ [panel]: panel === "library" ? !library : !tools[panel].visible });
+      }} />
       <div className="panel-grid" data-library={tools.left} data-properties={tools.right} data-results={tools.bottom} data-top={tools.top}>
         <ComponentBrowser editable={editable} tool={tool} onChoose={choose} dock={tools.library} nativeDocument={document.format === "tsc"}
           imported={{ available, canPlace: tsmEditable, managerOpen: !!partsDialog || pcbComponentWizard, onManage: manageParts,

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Rsx } from "../instruments/Rsx";
 import { Dialog } from "../shared/Dialog";
 import type { PlotBinding } from "./plotBindings";
 
@@ -20,42 +21,35 @@ export function gridReference(bindings: PlotBinding[]): Slot[] | null
   });
 }
 
+type GridCommand =
+  | { type: "clear" }
+  | { type: "apply"; slot: number; target?: number; visible: boolean };
+
 export function GridDialog({ bindings, slots, visible, helpAvailable, onHelp, onCancel, onSubmit }: {
   bindings: PlotBinding[]; slots: Slot[]; visible: boolean; helpAvailable: boolean;
   onHelp: () => void; onCancel: () => void; onSubmit: (slot: number, target: number | undefined, visible: boolean) => Promise<void>;
 })
 {
-  const [slot, setSlot] = useState(0);
-  const [target, setTarget] = useState(slots[0].index);
-  const [show, setShow] = useState(visible);
+  const [submit, setSubmit] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  async function apply()
+  async function dispatch(command: GridCommand)
   {
-    setBusy(true); setError("");
-    try { await onSubmit(slot, target, show); }
+    setError("");
+    if (command.type === "clear") { return; }
+    setBusy(true);
+    try { await onSubmit(command.slot, command.target, command.visible); }
     catch (reason) { setError(String(reason)); }
     finally { setBusy(false); }
   }
   return <Dialog title="Grid reference axes" busy={busy} error={error} helpAvailable={helpAvailable}
-    onHelp={onHelp} onCancel={onCancel} onSubmit={apply}>
-    <label className="dialog-check"><input type="checkbox" checked={show} onChange={event => setShow(event.target.checked)} />
-      Display grid on this page</label>
-    {slots.length > 1 && <label className="dialog-field">Grid slot<select value={slot} aria-label="Grid slot" onChange={event =>
-    {
-      const index = Number(event.target.value);
-      setSlot(index); setTarget(slots[index].index); setError("");
-    }}>
-      {slots.map(({ label }, index) => <option value={index} key={index}>{index + 1} · {label}</option>)}
-    </select></label>}
-    <fieldset className="dialog-options"><legend>Reference axes for this diagram</legend>
-      {slots[slot].index == null && <label><input type="radio" name="grid-reference" checked={target == null}
-        onChange={() => setTarget(undefined)} />{slots[slot].label}</label>}
-      {bindings.map(({ state, plot, index }) => <label key={index}>
-        <input type="radio" name="grid-reference" checked={target === index} onChange={() => { setTarget(index); setError(""); }} />
-        <span><strong>{state.axes.x.title || "X " + plot.xAxis} / {state.axes.y.title || "Y " + plot.yAxis}</strong>
-          <br />{plot.curves.map((curve, i) => state.styles[i]?.title ?? curve.name).join(", ")}</span></label>)}
-    </fieldset>
-    <p className="presentation-hint">Grid lines follow the selected tick marks. Each channel keeps its own axes and recorded samples.</p>
+    onHelp={onHelp} onCancel={onCancel} onSubmit={() => setSubmit(value => value + 1)}>
+    <Rsx view="GridDialog" send={dispatch} snapshot={{
+      slots, visible, submit,
+      bindings: bindings.map(({ state, plot, index }) => ({
+        index, x: plot.xAxis, y: plot.yAxis, horizontal: state.axes.x.title, vertical: state.axes.y.title,
+        curves: plot.curves.map((curve, i) => state.styles[i]?.title ?? curve.name),
+      })),
+    }} />
   </Dialog>;
 }

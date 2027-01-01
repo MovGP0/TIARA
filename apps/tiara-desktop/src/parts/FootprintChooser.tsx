@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { FootprintChoiceSession } from "../wasm.ts";
 import { partsLibrary } from "../bridge";
+import { Rsx } from "../instruments/Rsx";
 import { FootprintPicker, FootprintResult } from "./FootprintCheck";
 import { FootprintPreview } from "./FootprintPreview";
 import type { FootprintChoice } from "./symbolSelection";
@@ -9,123 +11,118 @@ type Preview = {
   id: number; footprint: Footprint; comparison: FootprintComparison;
   geometry: Detail["geometry"]; issue: Detail["geometryIssue"];
 };
-type Assignment = { choice?: FootprintChoice; preview?: Preview };
-type Request = { id: number; row?: Row };
+type SelectionResponse = {
+  availability: "Mechanical" | "Applicable" | "Inactive"; status: "Checking" | "Blocked" | "Ready";
+  caption: string; libraryDefault: string; issue: string | null; request: number | null;
+  choice: FootprintChoice | null; preview: number | null; problem: "Mismatch" | { Message: string } | null;
+  picking: boolean; filters: boolean;
+};
+type ChooserCommand = "ToggleEvent" | "DefaultEvent" | "UnassignedEvent";
+type SelectionEvent =
+  | { type: ChooserCommand | "DismissEvent" }
+  | { type: "SelectedEvent"; id: number; row: Row }
+  | { type: "MechanicalEvent"; mechanical: boolean }
+  | { type: "FilterEvent"; enabled: boolean }
+  | { type: "FailedEvent"; error: string }
+  | { type: "ComparedEvent"; comparison: FootprintComparison; part: {
+    library?: string; record?: number | null; boardFootprint?: boolean; kind: string; reason?: string;
+  } };
 
-// Pad matching covers the entire package, so changing only the unit or body
-// style keeps the same assignment. The enclosing preview is keyed by symbol ID.
+// The parent keys this session by symbol ID. Unit and body changes retain the package choice.
 export function useFootprintChoice(id: number, symbol: SymbolPart, detail: Detail, onCancel: () => void, mechanical: boolean)
 {
-  const applicable = !mechanical && !symbol.power && symbol.on_board !== false;
-  const field = symbol.fields.find(f => f.name.toLowerCase() === "footprint")?.value.trim();
-  const libraryDefault = field && field !== "~" ? field : "";
-  const defaultId = detail.footprint_id;
-  const [assignment, setAssignment] = useState<Assignment>({});
-  const [pending, setRequest] = useState<Request | undefined>(
-    applicable && defaultId != null ? { id: defaultId } : undefined);
-  const [problem, setProblem] = useState<string | FootprintComparison>();
-  // Omit the choice to retain the library field. No electrical comparison
-  // can validate physical fit for a pinless part.
-  const request = mechanical ? undefined : pending;
-  const { choice, preview }: Assignment = mechanical ? {} : assignment;
+  const session = useRef<FootprintChoiceSession | undefined>(undefined);
+  const [view, setView] = useState<SelectionResponse>();
+  const [preview, setPreview] = useState<Preview>();
+  const [mismatch, setMismatch] = useState<FootprintComparison>();
+  const [failure, setFailure] = useState("");
+  const [selection, setSelection] = useState<{ row?: Row }>({});
 
-  useEffect(() =>
-  {
-    if (!request) { return; }
+  function dispatch(event: SelectionEvent) {
+    if (!session.current) { return; }
+    const next: SelectionResponse = JSON.parse(session.current.dispatch(JSON.stringify(event)));
+    setView(next);
+    return next;
+  }
+  useEffect(() => {
+    try {
+      session.current = new FootprintChoiceSession(JSON.stringify({
+        mechanical, power: !!symbol.power, onBoard: symbol.on_board !== false,
+        defaultId: detail.footprint_id, issue: detail.footprint_issue,
+        field: symbol.fields.find(f => f.name.toLowerCase() === "footprint")?.value,
+      }));
+      setView(JSON.parse(session.current.dispatch("null")));
+    } catch (why) { setFailure(String(why)); }
+    return () => { session.current?.free(); session.current = undefined; };
+  }, [id, symbol, detail]);
+
+  const ready = !!view;
+  useEffect(() => { if (ready) { dispatch({ type: "MechanicalEvent", mechanical }); } }, [mechanical, ready]);
+  const candidate = view?.request;
+  useEffect(() => {
+    if (candidate == null || mechanical) { return; }
     let active = true;
-    const { id: candidate, row } = request;
-    const check = !row && detail.footprint_check ? detail.footprint_check : partsLibrary.compare(id, candidate);
-    void Promise.all([partsLibrary.detail(candidate), check]).then(([part, comparison]) =>
-    {
+    const check = !selection.row && detail.footprint_check ? detail.footprint_check : partsLibrary.compare(id, candidate);
+    void Promise.all([partsLibrary.detail(candidate), check]).then(([part, comparison]) => {
       if (!active) { return; }
-      const { library, name } = comparison;
-      const record = comparison.record ?? null;
-      if ((row && (row.library !== library || row.name !== name || (row.record ?? null) !== record)) ||
-        (part.library && part.library !== library) || (part.record ?? null) !== record)
-      {
-        throw new Error("The footprint changed. Search again to check its current pads.");
+      const result = dispatch({ type: "ComparedEvent", comparison, part: {
+        library: part.library, record: part.record, boardFootprint: part.boardFootprint, kind: part.asset.kind,
+        reason: part.asset.kind === "unavailableFootprint" ? part.asset.data.reason : undefined,
+      } });
+      if (result?.problem === "Mismatch") { setMismatch(comparison); }
+      if (result && !result.problem && part.asset.kind === "footprint") {
+        setPreview({ id: candidate, footprint: part.asset.data, comparison, geometry: part.geometry, issue: part.geometryIssue });
       }
-      if (part.boardFootprint) { throw new Error("Choose a standalone footprint. This one belongs to a board."); }
-      if (part.asset.kind === "unavailableFootprint") { throw new Error(part.asset.data.reason); }
-      if (part.asset.kind !== "footprint") { throw new Error("The selected footprint is unavailable."); }
-      if (!comparison.check.mapping?.length) { setProblem(comparison); return; }
-      if (row && comparison.check.external_pins?.length)
-      {
-        throw new Error("PCB transfer cannot map off-board contacts " + comparison.check.external_pins.join(", ") + ".");
-      }
-      setAssignment({
-        choice: row ? { kind: "selected", id: candidate, library, name } : undefined,
-        preview: { id: candidate, footprint: part.asset.data, comparison, geometry: part.geometry, issue: part.geometryIssue },
-      });
-    }).catch(why => { if (active) { setProblem(String(why)); } })
-      .finally(() => { if (active) { setRequest(undefined); } });
+    }).catch(why => { if (active) { dispatch({ type: "FailedEvent", error: String(why) }); } });
     return () => { active = false; };
-  }, [id, request, detail]);
+  }, [candidate, id, selection, detail, mechanical]);
 
-  function select(next?: Row | "unassigned")
-  {
+  function select(next?: Row | "unassigned") {
     onCancel();
-    setProblem(undefined);
-    if (next && next !== "unassigned") { setRequest({ id: next.id, row: next }); }
-    else if (!next && defaultId != null) { setRequest({ id: defaultId }); }
-    else
-    {
-      setRequest(undefined);
-      setAssignment(next ? { choice: { kind: "unassigned" } } : {});
+    if (next && next !== "unassigned") {
+      setSelection({ row: next });
+      dispatch({ type: "SelectedEvent", id: next.id, row: next });
+    } else {
+      setSelection({});
+      dispatch({ type: next ? "UnassignedEvent" : "DefaultEvent" });
     }
   }
-  const unresolved = (applicable || (mechanical && defaultId == null)) && !choice && !preview && libraryDefault;
-  const caption = mechanical && libraryDefault && defaultId != null ? libraryDefault
-    : preview ? preview.comparison.library + ":" + preview.comparison.name
-    : unresolved ? (request ? "Checking…" : "Unresolved · " + libraryDefault) : "Unassigned";
-  const blocked = !!request || (applicable && !choice && !preview && defaultId != null && !detail.footprint_issue);
-  return { id, applicable, mechanical, choice, preview, caption, libraryDefault, problem, select, blocked,
-    busy: !!request, fields: symbol.fields, issue: unresolved ? detail.footprint_issue : null };
+  return {
+    id, mechanical, applicable: view?.availability === "Applicable", fields: symbol.fields,
+    choice: mechanical ? undefined : view?.choice ?? undefined,
+    preview: mechanical || view?.preview == null ? undefined : preview,
+    caption: view?.caption ?? "Checking…", libraryDefault: view?.libraryDefault ?? "",
+    blocked: view?.status !== "Ready", busy: !view || view.status === "Checking", issue: view?.issue ?? null,
+    problem: view?.problem === "Mismatch" ? mismatch : view?.problem?.Message,
+    select, view, dispatch, failure,
+  };
 }
 
 export function FootprintChooser({ state, onCancel }: { state: ReturnType<typeof useFootprintChoice>; onCancel: () => void })
 {
-  const [picking, setPicking] = useState(false);
-  const [useFilters, setUseFilters] = useState(true);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const { id, applicable, choice, preview, caption, problem, busy, fields, libraryDefault } = state;
-  function dismiss()
-  {
-    setPicking(false);
-    trigger.current?.focus();
+  const host = useRef<HTMLDivElement>(null);
+  const { id, view, fields, preview, problem, dispatch } = state;
+  function focusTrigger() {
+    host.current?.querySelector<HTMLButtonElement>(".pad-actions button[aria-expanded]")?.focus();
   }
-  function choose(row?: Row | "unassigned")
-  {
-    dismiss();
+  function choose(row?: Row | "unassigned") {
+    focusTrigger();
     state.select(row);
   }
-  return <section aria-label="PCB footprint" className="sidebar-footprint">
-    <strong>PCB footprint</strong>
-    <div>{caption}</div>
-    {state.mechanical && libraryDefault && <>
-      <small>Placement keeps the library footprint. Physical fit is unverified.</small>
-      {state.issue && <p>{state.issue}</p>}
-    </>}
-    {applicable && <>
-      <div className="pad-actions">
-        <button ref={trigger} type="button" aria-expanded={picking} disabled={busy && !choice && !preview}
-          onClick={() => { onCancel(); setPicking(!picking); }}>
-          {picking ? "Cancel search" : "Choose footprint…"}
-        </button>
-        {(choice?.kind === "selected" || (!choice && libraryDefault)) &&
-          <button type="button" onClick={() => choose("unassigned")}>Unassign footprint</button>}
-        {choice && libraryDefault && <button type="button" onClick={() => choose()}>Use library default</button>}
-      </div>
-      {picking && <FootprintPicker id={id} fields={fields} choose={choose} useFilters={useFilters}
-        setUseFilters={setUseFilters} onDismiss={dismiss} />}
-      {busy && <small role="status">Checking footprint…</small>}
-      {problem && <div role="alert">{typeof problem === "string" ? problem : <FootprintResult result={problem} fields={fields} />}</div>}
-      {state.issue && <p>{state.issue}</p>}
-      {preview && <>
-        <FootprintPreview key={preview.id} footprint={preview.footprint} geometry={preview.geometry} defaultNumbers fitSmdNumbers />
-        {preview.issue && <p>{preview.issue}</p>}
-        <details><summary>Pin and pad mapping</summary><FootprintResult result={preview.comparison} fields={fields} /></details>
-      </>}
-    </>}
-  </section>;
+  function send(command: ChooserCommand) {
+    if (command === "ToggleEvent") { onCancel(); dispatch({ type: command }); }
+    else { choose(command === "UnassignedEvent" ? "unassigned" : undefined); }
+  }
+  if (!view) { return state.failure ? <p role="alert">{state.failure}</p> : null; }
+  return <div ref={host} style={{ display: "contents" }}>
+    <Rsx view="FootprintChooserView" send={send} snapshot={{ state: view, issue: preview?.issue }} slots={{
+      picker: <FootprintPicker id={id} fields={fields} choose={choose} useFilters={view.filters}
+        setUseFilters={enabled => dispatch({ type: "FilterEvent", enabled })}
+        onDismiss={() => { focusTrigger(); dispatch({ type: "DismissEvent" }); }} />,
+      problem: problem && typeof problem !== "string" && <FootprintResult result={problem} fields={fields} />,
+      preview: preview && <FootprintPreview key={preview.id} footprint={preview.footprint}
+        geometry={preview.geometry} defaultNumbers fitSmdNumbers />,
+      mapping: preview && <FootprintResult result={preview.comparison} fields={fields} />,
+    }} />
+  </div>;
 }

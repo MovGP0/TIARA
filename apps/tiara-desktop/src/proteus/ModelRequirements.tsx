@@ -1,3 +1,4 @@
+import { Rsx } from "../instruments/Rsx";
 import { ModelPicker, type Preview } from "./ModelPicker";
 import type { Report } from "./Proteus";
 
@@ -40,41 +41,10 @@ export function ModelRequirements({ report, net, trace, selections, onSelect }: 
 {
   const groups = report.requirements;
   if (!groups?.length) { return null; }
-  const confirmed = groups.filter((_, i) => selections[i]).length;
-  return <section className="proteus-logic proteus-models" aria-label="External models">
-    <strong>External models · {groups.length}</strong>
-    <p>{confirmed} of {groups.length} confirmed. Expand a model to trace pins or choose a library. Selections last until you close this dialog.</p>
-    {groups.map((group, i) => <details key={i}>
-      <summary>
-        <span>{group.name}</span>
-        <span>{group.source === "spice" ? "SPICE library · " + group.library : "Proteus type · " + group.kind}</span>
-        <span>{group.units.map(unit => report.devices[unit.device].reference || "—").join(", ")}</span>
-      </summary>
-      <ModelPicker session={report.session} group={group} index={i} selected={selections[i]}
-        onSelect={candidate => onSelect(i, candidate)} />
-      {group.units.map(unit =>
-      {
-        const part = report.devices[unit.device];
-        return <div key={unit.device} className="proteus-model-unit">
-          <div><strong>{part.reference || "—"} · {part.device}</strong> · {unit.package} · {unit.primitive}
-            <span>{unit.declaredOrder ? "SPICE pin order" : "Symbol pins · model order unknown"}</span>
-          </div>
-          <div className="proteus-drive">
-            {unit.pins.map(({ role, contact, shared }, index) =>
-            {
-              const pin = contact === null ? undefined : part.pins[contact];
-              const label = (role || "Unknown") + (pin?.number ? " (" + pin.number + ")" : "");
-              const target = pin?.net;
-              if (target == null) { return <span key={index} className="proteus-gap">{label} · {pin ? "Unconnected" : "Unresolved"}</span>; }
-              const name = "#" + (target + 1) + (report.nets[target] ? " " + report.nets[target] : "");
-              return <button key={index} type="button" onClick={() => trace(target)} aria-pressed={net === target}
-                aria-label={part.reference + " " + label + " on " + name + (shared ? " shared" : "")}>
-                {label} → {name}{shared && <small>Shared</small>}
-              </button>;
-            })}
-          </div>
-        </div>;
-      })}
-    </details>)}
-  </section>;
+  const slots = Object.fromEntries(groups.map((group, index) => [String(index),
+    <ModelPicker session={report.session} group={group} index={index} selected={selections[index]}
+      onSelect={candidate => onSelect(index, candidate)} />]));
+  return <Rsx<{ net: number }> view="ProteusModelRequirements"
+    snapshot={{ groups, devices: report.devices, nets: report.nets, net, selections }}
+    send={command => trace(command.net)} slots={slots} />;
 }

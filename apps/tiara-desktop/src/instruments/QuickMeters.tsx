@@ -8,7 +8,6 @@ import type { Snapshot } from "../types";
 import { useInstrument } from "./InstrumentProvider";
 import { useInstrumentPreferences } from "./useInstrumentPreferences";
 import { Indicator, PanelKey } from "./controls/PanelControls";
-import { parseQuantity, quantity, readingText } from "./controls/units";
 import type { ImpedanceSettings } from "./preferenceTypes";
 import type { Reading, SchematicMeter } from "./types";
 import "./quick-meters.css";
@@ -18,10 +17,10 @@ type Session = { id: number; slot: number; device: QuickDevice };
 type ImpedanceReading = Extract<Reading, { type: "finite" | "open" | "short" }>;
 type Controls = Extract<ReturnType<typeof useInstrumentPreferences<"impedance">>, { settings: ImpedanceSettings }>;
 const devices = {
-  impedance: { title: "Impedance meter", model: "Ω", open: "impedance meter" },
-  lcr: { title: "LCR meter", model: "LCR", open: "LCR meter" },
-  voltmeter: { title: "Voltmeter", model: "V", open: "voltmeter" },
-  ammeter: { title: "Ammeter", model: "A", open: "ammeter" },
+  impedance: { title: "Impedance meter", model: "Ω" },
+  lcr: { title: "LCR meter", model: "LCR" },
+  voltmeter: { title: "Voltmeter", model: "V" },
+  ammeter: { title: "Ammeter", model: "A" },
 };
 
 export function selectedMeter(sheet: Snapshot): { id: number; device: QuickDevice } | undefined
@@ -42,16 +41,10 @@ export function MeterLauncher({ sheet, available, open, tabs }: {
 {
   const picked = selectedMeter(sheet);
   if (!picked) { return null; }
-  const impedance = picked.device === "impedance" || picked.device === "lcr";
-  const choices: QuickDevice[] = impedance ? ["impedance", "lcr"] : [picked.device];
-  return <section className="quick-meters" aria-label="Quick measurements">
-    {choices.map(device => <button key={device} className="quick-open" disabled={!available}
-      onClick={() => open({ id: picked.id, device })}>
-      {tabs.some(tab => tab.id === picked.id && tab.device === device) ? "Show" : "Open"} {devices[device].open}
-    </button>)}
-    {impedance && tabs.filter(tab => tab.id === picked.id).length > 1 &&
-      <small>Use the same frequency and mode in both views, or stop one meter before changing the other.</small>}
-  </section>;
+  type MeterCommand = { Open: QuickDevice };
+  return <Rsx view="MeterLauncher" snapshot={{ device: picked.device, available,
+    tabs: tabs.filter(tab => tab.id === picked.id).map(tab => tab.device) }}
+    send={(c: MeterCommand) => open({ id: picked.id, device: c.Open })} />;
 }
 
 export function QuickMeterPanel({ sheet, panel, onDismiss, dismissOnEscape }: {
@@ -92,11 +85,6 @@ function Preferences({ slot, meter }: { slot: number; meter: SchematicMeter })
   return <Panel key={JSON.stringify(meter.settings)} prefs={prefs} meter={meter} original={meter.settings} />;
 }
 
-function describe(settings: ImpedanceSettings)
-{
-  return settings.mode === "resistance" ? "DC" : quantity(settings.frequencyHz, "Hz");
-}
-
 function Panel({ prefs, meter, original }: { prefs: Controls; meter: SchematicMeter; original: ImpedanceSettings })
 {
   const [settings, configure] = useState<ImpedanceSettings>(() =>
@@ -104,41 +92,14 @@ function Panel({ prefs, meter, original }: { prefs: Controls; meter: SchematicMe
   const [held, hold] = useState<ImpedanceReading | null>(null);
   const [stopped, stop] = useState(false);
   const [retry, refresh] = useState(0);
-  const dc = settings.mode === "resistance";
-  function change(next: ImpedanceSettings)
-  {
-    configure(next);
-    prefs.save(() => next);
-  }
-  const [draft, setDraft] = useState<string | null>(null);
-  const [invalid, report] = useState(false);
-  const hz = dc ? null : settings.frequencyHz;
-  type SettingsCommand = "Dc" | "Toggle" | "Reset" | "Restore" | "Frequency" | "Commit" | "Revert" | { Draft: string };
+  type SettingsCommand = "Toggle" | { Change: ImpedanceSettings } | { Reset: ImpedanceSettings };
   function send(command: SettingsCommand) {
-    report(false);
-    if (typeof command === "object") { setDraft(command.Draft); return; }
-    setDraft(null);
-    switch (command) {
-      case "Dc": return change(dc ? original.mode === "impedance" ? original :
-        { mode: "impedance", frequencyHz: 1000 } : { mode: "resistance" });
-      case "Toggle": hold(null); return stop(!stopped);
-      case "Reset": configure({ mode: "impedance", frequencyHz: 1000 }); return prefs.reset();
-      case "Restore": return change(original);
-      case "Frequency": return change({ mode: "impedance",
-        frequencyHz: [100, 120, 1000, 10000, 100000].find(value => value > (hz ?? 0)) ?? 100 });
-      case "Commit": {
-        if (draft === null) { return; }
-        const value = parseQuantity(draft, "Hz");
-        if (value === undefined || value <= 0) { setDraft(draft); report(true); return; }
-        if (value !== hz) { change({ mode: "impedance", frequencyHz: value }); }
-        return;
-      }
-      case "Revert": return;
-    }
+    if (command === "Toggle") { hold(null); stop(!stopped); }
+    else if ("Reset" in command) { configure(command.Reset); prefs.reset(); }
+    else { configure(command.Change); prefs.save(() => command.Change); }
   }
   return <Rsx view="ImpedanceMeter" send={send} snapshot={{
-    frequency: hz === null ? null : draft ?? quantity(hz, "Hz"), invalid, supportsDc: !!meter.supportsDc, dc,
-    held: !!held, stopped, original: describe(original), unchanged: describe(settings) === describe(original),
+    settings, original, supportsDc: !!meter.supportsDc, held: !!held, stopped,
     saving: prefs.state === "saving",
   }} slots={{ reading: stopped ? <Screen state="stopped" /> :
     <Live key={retry} id={meter.id} settings={settings} held={held} hold={hold} retry={() => refresh(retry + 1)} /> }} />;
@@ -207,10 +168,6 @@ function Screen({ state, reading, dc, onHold, waiting, error, onNext }: {
   onHold?: () => void; waiting?: boolean; error?: string; onNext?: () => void;
 })
 {
-  const z = reading?.type === "finite" ? reading.impedance : null;
-  const primary = z ? readingText(dc ? z.real : z.magnitude, "Ω") :
-    reading?.type === "open" ? "Open" : reading?.type === "short" ? "Short" : "—";
-  return <Rsx view="ImpedanceReading" snapshot={{ state, primary, dc: !!dc, waiting: !!waiting, error,
-    phase: z && !dc ? Number(z.phase.toFixed(3)) + "°" : null }}
+  return <Rsx view="ImpedanceReading" snapshot={{ state, reading, dc: !!dc, waiting: !!waiting, error }}
     send={(command: "Next" | "Hold") => command === "Next" ? onNext?.() : onHold?.()} />;
 }

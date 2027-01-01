@@ -21,18 +21,48 @@ mod oscilloscope;
 #[cfg(target_arch = "wasm32")]
 mod pattern_generator;
 #[cfg(target_arch = "wasm32")]
+mod power;
+#[cfg(target_arch = "wasm32")]
 mod power_supply;
 #[cfg(any(test, target_arch = "wasm32"))]
 mod quick_meter;
 #[cfg(target_arch = "wasm32")]
 mod rf_generator;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+#[path = "oscilloscope/decoded.rs"]
+mod scope_decoded;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+#[path = "oscilloscope/projection.rs"]
+mod scope_projection;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+#[path = "oscilloscope/spectrum.rs"]
+mod scope_spectrum;
 #[cfg(target_arch = "wasm32")]
 mod signal_analyzer;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+#[path = "signal_analyzer/plots.rs"]
+mod signal_plots;
 #[cfg(target_arch = "wasm32")]
 mod spectrum_analyzer;
+pub mod units;
 #[cfg(target_arch = "wasm32")]
 mod voltmeter;
 #[cfg(target_arch = "wasm32")]
 mod waveform_generator;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+#[path = "xy_recorder/projection.rs"]
+mod xy_projection;
 #[cfg(target_arch = "wasm32")]
 mod xy_recorder;
+
+#[cfg(target_arch = "wasm32")]
+mod measure_math;
+
+#[cfg(target_arch = "wasm32")]
+mod record_math;
+
+#[cfg(target_arch = "wasm32")]
+mod scope_math;
+
+#[cfg(target_arch = "wasm32")]
+mod stream_state;

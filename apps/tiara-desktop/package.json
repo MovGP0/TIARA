@@ -6,7 +6,14 @@
   "engines": {
     "node": ">=22.12.0"
   },
+  "imports": {
+    "#rsx-init": {
+      "browser": "./rsx/browser.ts",
+      "default": "./rsx/node.ts"
+    }
+  },
   "scripts": {
+    "pretest:domain": "npm run build:rsx",
     "build:rsx": "node rsx/build.mjs",
     "predev": "npm run build:rsx",
     "prebuild": "npm run build:rsx",

@@ -229,3 +229,26 @@ test("store and compare data while compensating one RF port without another acqu
   await panel.screenshot({ path: info.outputPath("memory.png") });
   expect(calls.filter(action => action.type === "acquire")).toHaveLength(1);
 });
+
+test("band edits stay local and reject overlapping ranges and excess points", async ({ page }) =>
+{
+  const { panel, button } = await setup(page);
+  await button("Bands").click();
+  const second = panel.getByRole("group", { name: "Segment 2" });
+  const edit = async (label: string, value: string) => {
+    const field = second.getByLabel(label);
+    await field.fill(value);
+    await field.press("Enter");
+  };
+  await edit("Start Hz", "2000000");
+  await expect(button("Apply bands")).toBeDisabled();
+  await expect(panel.getByRole("alert")).toContainText("separate bands");
+  await edit("Start Hz", "2000001");
+  await edit("Points", "1521");
+  await expect(button("Apply bands")).toBeDisabled();
+  await edit("Points", "1520");
+  await expect(button("Apply bands")).toBeEnabled();
+  await button("Stimulus").click();
+  await button("Bands").click();
+  await expect(second.getByLabel("Points")).toHaveValue("81");
+});

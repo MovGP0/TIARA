@@ -16,36 +16,12 @@ function Timeline({ memory, inspect }: { memory: SignalInspection; inspect: (com
   const first = power[power.length - 1].atPs - half;
   const end = power[0].atPs + half;
   const max = Math.max(...power.map(p => p.watts ?? 0));
-  const x = (ps: number) => 1000 * (ps - first) / (end - first);
-  const y = (watts: number) => 186 - 172 * (watts / (max || 1));
-  return <>
-    <div className="receiver-row"><b>Power vs time</b><span>Peak {readingText(max, "W")}</span><strong>Window {time(half * 2)}</strong></div>
-    <div className="receiver-grid sa-timeline">
-      <svg viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Average power by acquisition time"
-        onClick={event =>
-        {
-          const bounds = event.currentTarget.getBoundingClientRect();
-          const fraction = (event.clientX - bounds.left) / bounds.width;
-          inspect({ timePs: Math.round(first + (end - first) * fraction) });
-        }}>
-        <rect className="sa-window" x={x(row.atPs - half)} width={x(row.atPs + half) - x(row.atPs - half)} height={200} />
-        {power.map(({ atPs, watts }, i) =>
-        {
-          if (watts === null) { return null; }
-          const prior = power[i + 1];
-          return <g key={atPs}>
-            {prior?.watts != null && atPs - prior.atPs <= half * 2 &&
-              <path d={"M" + x(prior.atPs) + " " + y(prior.watts) + "L" + x(atPs) + " " + y(watts)} />}
-            <circle cx={x(atPs)} cy={y(watts)} r={i + 1 === selected ? 8 : 4} data-selected={i + 1 === selected}>
-              <title>{time(atPs)} · {readingText(watts, "W")}</title>
-            </circle>
-          </g>;
-        })}
-        <line x1={x(row.atPs)} x2={x(row.atPs)} y1={0} y2={200} />
-      </svg>
-    </div>
-    <div className="receiver-row"><span>{time(first)}</span><strong>Trace {selected} · {time(row.atPs)}</strong><span>{time(end)}</span></div>
-  </>;
+  return <Rsx view="SignalTimeline" snapshot={{
+    first, end, half, at: row.atPs, peak: max, selected, peak_label: readingText(max, "W"),
+    window: time(half * 2), start: time(first), time: time(row.atPs), stop: time(end),
+    samples: power.map(({atPs, watts}) => ({at: atPs, watts,
+      title: watts === null ? "" : time(atPs) + " · " + readingText(watts, "W")})),
+  }} send={inspect} />;
 }
 
 export function SignalPower({ panel, change, inspect }: {

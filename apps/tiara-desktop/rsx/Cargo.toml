@@ -18,11 +18,55 @@ serde_json.workspace = true
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 serde.workspace = true
-serde_json.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }
 dioxus.workspace = true
 dioxus-web.workspace = true
 wasm-bindgen.workspace = true
 wasm-bindgen-futures.workspace = true
-web-sys.workspace = true
+tiara-artwork.workspace = true
+web-sys = { workspace = true, features = [
+    "Window",
+    "SvgsvgElement",
+    "SvgAnimatedRect",
+    "SvgRect",
+    "SvgGraphicsElement",
+    "SvgTextContentElement",
+    "WheelEvent",
+    "ScrollIntoViewOptions",
+    "ScrollLogicalPosition",
+    "DomStringMap",
+    "Attr",
+    "CanvasWindingRule",
+    "CssStyleDeclaration",
+    "Document",
+    "Event",
+    "EventInit",
+    "FocusEvent",
+    "FocusEventInit",
+    "HtmlElement",
+    "HtmlImageElement",
+    "HtmlInputElement",
+    "HtmlSelectElement",
+    "HtmlTextAreaElement",
+    "KeyboardEvent",
+    "KeyboardEventInit",
+    "MouseEvent",
+    "MouseEventInit",
+    "NamedNodeMap",
+    "Node",
+    "NodeList",
+    "Path2d",
+    "PointerEvent",
+    "PointerEventInit",
+    "SvgElement",
+    "Text",
+    "WebGl2RenderingContext",
+    "WebGlBuffer",
+    "WebGlContextAttributes",
+    "WebGlProgram",
+    "WebGlShader",
+    "WebGlUniformLocation",
+    "WebGlVertexArrayObject",
+] }
 js-sys.workspace = true
 futures-util.workspace = true

@@ -1,3 +1,4 @@
+import { Rsx } from "./Rsx";
 import { PowerSupply } from "./power_supply/PowerSupply";
 import { useDigitalLeads } from "./power_supply/SupplyTrigger";
 import { useMemo, useRef, useState } from "react";
@@ -6,8 +7,8 @@ import { connections, InstrumentLeads, voltageChannels, useLeads } from "./Instr
 import { useControlledInstrument } from "./InstrumentProvider";
 import { useUnit } from "./DeviceContext";
 import { useInstrumentPreferences } from "./useInstrumentPreferences";
-import { InstrumentPanel } from "./controls/InstrumentPanel";
-import { Indicator, PanelKey } from "./controls/PanelControls";
+import { InstrumentWindow } from "./controls/InstrumentPanel";
+import { Indicator } from "./controls/PanelControls";
 import type { PowerControl, PowerDevice, PowerSettings } from "./powerTypes";
 import { advanceTicks, maxPs, tickPs, tickSeconds, type Tick } from "./powerClock";
 import { ElectronicLoad } from "./electronic_load/ElectronicLoad";
@@ -15,21 +16,14 @@ import "./power.css";
 
 type Preferences = Extract<ReturnType<typeof useInstrumentPreferences<PowerDevice>>, { settings: PowerSettings }>;
 
-
 export function PowerPanel({ sheet, focusRequest, onClose, device }: {
   sheet: Snapshot; focusRequest: object; onClose: () => void; device: PowerDevice;
 })
 {
-  const prefs = useInstrumentPreferences(device, 1);
   const name = device === "supply" ? "DC power supply" : "Electronic load";
-  return <div className="power-window" data-device={device}>
-    <InstrumentPanel name={name} label={"Simulated " + name} model="Simulated"
-      closeLabel={"Close " + name} onClose={onClose} dismissOnEscape focusRequest={focusRequest} collapsible>
-      {prefs.state === "loading" ? <Indicator state="connecting" /> : prefs.state === "error" ?
-        <><Indicator state="error" detail={prefs.message} /><PanelKey onPress={prefs.reload}>Reload</PanelKey></> :
-        <DevicePanel sheet={sheet} prefs={prefs} device={device} />}
-    </InstrumentPanel>
-  </div>;
+  return <InstrumentWindow frame="power-window" device={device} name={name} onClose={onClose} focusRequest={focusRequest}>
+    {prefs => <DevicePanel sheet={sheet} prefs={prefs} device={device} />}
+  </InstrumentWindow>;
 }
 
 function BenchClock({ last, paused, send }: {
@@ -47,31 +41,18 @@ function BenchClock({ last, paused, send }: {
     try { await send(action); }
     finally { setBusy(false); }
   }
-  return <section className="power-clock" aria-label="DC bench clock">
-    <div className="power-keys">
-      <span>Simulation time <b>{last == null ? "—" : tickSeconds(last) + " s"}</b></span>
-      {complete ? <b>Clock limit reached</b> :
-        <PanelKey disabled={busy} onPress={() => apply({ clockPaused: !paused })}>{paused ? "Resume clock" : "Pause clock"}</PanelKey>}
-    </div>
-    {paused && !complete && <>
-      <div className="power-keys">
-        <label>Advance by (s)<input type="text" inputMode="decimal" spellCheck={false} aria-invalid={delta === null}
-          value={seconds} onChange={event => edit(event.target.value)} onKeyDown={event =>
-          {
-            if (event.key === "Enter" && delta !== null)
-            {
-              event.preventDefault();
-              event.stopPropagation();
-              void apply({ advancePs: delta });
-            }
-          }} /></label>
-        <PanelKey disabled={busy || delta === null} onPress={() => delta !== null && apply({ advancePs: delta })}>Advance</PanelKey>
-      </div>
-      {delta === null ? <small role="alert">Enter 1 ps to 1000000 s in whole picoseconds, e.g. 0.000000000001 or 288000.</small> :
-        <small>All DC instruments share this clock. {last == null && "The first step samples at zero. "}
-          Each advance stops at the next scheduled event or dynamic sample if it occurs sooner.</small>}
-    </>}
-  </section>;
+  type ClockCommand = { type: "EditCommand"; value: string } | { type: "PauseCommand" | "AdvanceCommand" };
+  function dispatch(command: ClockCommand)
+  {
+    switch (command.type)
+    {
+      case "EditCommand": edit(command.value); break;
+      case "PauseCommand": void apply({ clockPaused: !paused }); break;
+      case "AdvanceCommand": if (delta !== null) { void apply({ advancePs: delta }); } break;
+    }
+  }
+  return <Rsx view="BenchClock" snapshot={{ busy, complete, seconds, paused: !!paused,
+    time: last == null ? null : tickSeconds(last), valid: delta !== null }} send={dispatch} />;
 }
 
 function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Preferences; device: PowerDevice })
@@ -116,9 +97,9 @@ function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Prefere
   const clock = panel && view.state === "live" && <BenchClock last={view.lastPs} paused={view.clockPaused} send={send} />;
   const leads = <InstrumentLeads nodes={nodes} probes={probes} selected={selected} label="Positive" reference="Negative"
     numbered={supply} change={next => { report(""); connect(next); }} />;
-  const alert = error && <span role="alert">{error}</span>;
-  const status = view.state === "error" ? <><span role="alert">{view.message}</span>
-    <PanelKey onPress={() => refresh(retry + 1)}>Retry</PanelKey></> :
+  const alert = error && <Rsx view="PowerNotice" snapshot={{ message: error, retry: false }} />;
+  const status = view.state === "error" ?
+    <Rsx view="PowerNotice" snapshot={{ message: view.message, retry: true }} send={() => refresh(retry + 1)} /> :
     !panel ? <Indicator state="connecting" /> : null;
   if ("channels" in settings) {
     return <>{status}<PowerSupply {...{ panel, settings, selected, select, send, digital, clock, leads }} error={alert}

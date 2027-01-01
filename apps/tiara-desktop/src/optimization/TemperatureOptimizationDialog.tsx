@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import * as bridge from "../bridge";
+import { Rsx } from "../instruments/Rsx";
 import { Dialog } from "../shared/Dialog";
-import type { TemperatureOptimizationInfo } from "./types";
+import type { TemperatureOptimizationDraft, TemperatureOptimizationInfo } from "./types";
 
 interface Props
 {
@@ -11,7 +12,7 @@ interface Props
 
 export function TemperatureOptimizationDialog({ initial, onClose }: Props)
 {
-  const [draft, setDraft] = useState(() => structuredClone(initial.draft));
+  const draft = useRef(initial.draft);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const stopping = useRef(false);
@@ -20,7 +21,7 @@ export function TemperatureOptimizationDialog({ initial, onClose }: Props)
     setBusy(true); setError("");
     try
     {
-      const result = await bridge.temperatureOptimization(initial.session, draft);
+      const result = await bridge.temperatureOptimization(initial.session, draft.current);
       if (!stopping.current) { onClose(result.text); }
     }
     catch (why) { if (!stopping.current) { setError(String(why)); setBusy(false); } }
@@ -35,16 +36,7 @@ export function TemperatureOptimizationDialog({ initial, onClose }: Props)
   return <Dialog title="Temperature Optimization" busy={busy} error={error} onCancel={() => { void cancel(); }}
     onSubmit={() => { void submit(); }} helpAvailable={false} showHelp={false} initialFocus="input" submitLabel="Calculate"
     actions={busy ? <button type="button" onClick={() => { void cancel(); }}>Stop search</button> : undefined}>
-    <p>Find a nominal resistance for <strong>{initial.control}</strong> that brings V({initial.node}) at {initial.target} to the voltage goal.</p>
-    {([
-      ["celsius", "Resistor temperature [°C]"], ["ppm", "Temperature coefficient TC1 [ppm/K]"],
-      ["volts", "Voltage goal [V]"], ["from", "Lower resistance [Ω]"], ["to", "Upper resistance [Ω]"],
-    ] as const).map(([field, label]) => <label key={field} className="dialog-field">{label}
-      <input value={draft[field]} required maxLength={128} onChange={(event) =>
-      {
-        setError(""); setDraft({ ...draft, [field]: event.target.value });
-      }} />
-    </label>)}
-    <p>The bounds refer to 27 °C. Only {initial.control} changes temperature. The result is a suggestion and leaves the schematic unchanged.</p>
+    <Rsx view="TemperatureOptimizationDialog" key={initial.session} snapshot={initial}
+      send={(next: TemperatureOptimizationDraft) => { draft.current = next; setError(""); }} />
   </Dialog>;
 }

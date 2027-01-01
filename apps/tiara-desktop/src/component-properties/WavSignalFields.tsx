@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { convertWavSignalPath, openWavSignal } from "../bridge";
+import { Rsx } from "../instruments/Rsx";
 import { WavAudioPlayer } from "./WavAudioPlayer";
 
 interface Props {
@@ -12,82 +13,38 @@ interface Props {
   setError: (message: string) => void;
 }
 
-export function WavSignalFields({ session, values, unit, channels, onChange, setBusy, setError }: Props)
-{
-  const [path, level, channel, absolute, repeat, embed] = values;
-  const stored = path === "<embedded>";
+type FileQuery = { absolute: boolean; values: string[] };
+type WaveCommand = { Choose: FileQuery } | { Convert: FileQuery } | { Change: string[] };
+
+export function WavSignalFields({ session, values, unit, channels, onChange, setBusy, setError }: Props) {
   const [selection, setSelection] = useState(0);
+  const [rollback, setRollback] = useState(0);
 
-  function change(index: number, value: string)
-  {
+  async function send(command: WaveCommand) {
     setError("");
-    onChange(values.map((field, at) => at === index ? value : field));
-  }
-
-  async function load()
-  {
+    if ("Change" in command) { onChange(command.Change); return; }
     setBusy(true);
-    setError("");
-    try
-    {
-      const file = await openWavSignal(session, absolute === "1");
-      if (file)
-      {
-        setSelection((previous) => previous + 1);
-        onChange([file.path, level, "0", Number(file.absolute).toString(), repeat, embed]);
+    try {
+      if ("Choose" in command) {
+        const { absolute, values: next } = command.Choose;
+        const file = await openWavSignal(session, absolute);
+        if (!file) { return; }
+        next[0] = file.path;
+        next[3] = String(Number(file.absolute));
+        setSelection(previous => previous + 1);
+        onChange(next);
+      } else {
+        const { absolute, values: next } = command.Convert;
+        next[0] = await convertWavSignalPath(session, next[0], absolute);
+        onChange(next);
       }
+    } catch (why) {
+      if ("Convert" in command) { setRollback(previous => previous + 1); }
+      setError(String(why));
     }
-    catch (why) { setError(String(why)); }
     finally { setBusy(false); }
   }
 
-  // FUN_01127b00 acts on user edits only. An empty field sets the next
-  // picker's preference. Embedded bytes have no file path to convert.
-  async function changePathType(checked: boolean)
-  {
-    if (stored || checked === (absolute === "1")) { return; }
-    if (!path) { change(3, checked ? "1" : "0"); return; }
-    setBusy(true);
-    setError("");
-    try
-    {
-      const next = await convertWavSignalPath(session, path, checked);
-      onChange([next, level, channel, checked ? "1" : "0", repeat, embed]);
-    }
-    catch (why) { setError(String(why)); }
-    finally { setBusy(false); }
-  }
-
-  return <div className="wav-fields">
-    <div className="pwl-file-actions" role="group" aria-label="WAV file">
-      <button type="button" onClick={() => { void load(); }}>Choose WAV…</button>
-      <span>{stored ? "Embedded WAV" : path}</span>
-    </div>
-    <WavAudioPlayer key={selection} session={session} path={path} absolute={absolute === "1"} setError={setError} />
-    <div className="signal-fields">
-      <label>Maximum level [{unit}]<input value={level} onChange={(event) => change(1, event.target.value)} /></label>
-      <label>Channel
-        <select value={channel} onChange={(event) => change(2, event.target.value)}>
-          <option value="0">Mono</option>
-          <option value="1" disabled={channels === 1}>Left</option>
-          <option value="2" disabled={channels === 1}>Right</option>
-        </select>
-      </label>
-    </div>
-    <label className="pwl-repeat">
-      <input type="checkbox" checked={absolute === "1"} disabled={stored}
-        onChange={(event) => { void changePathType(event.target.checked); }} />
-      Use absolute path
-    </label>
-    <label className="pwl-repeat">
-      <input type="checkbox" checked={embed === "1"} disabled={stored}
-        onChange={(event) => change(5, event.target.checked ? "1" : "0")} />
-      Embed WAV in circuit
-    </label>
-    <label className="pwl-repeat">
-      <input type="checkbox" checked={repeat === "1"}
-        onChange={(event) => change(4, event.target.checked ? "1" : "0")} />
-      Repeat waveform
-    </label>
-  </div>;
+  return <Rsx view="WavSignalFields" snapshot={{ values, unit, channels, rollback }} send={send}
+    slots={{ player: <WavAudioPlayer key={selection} session={session} path={values[0]} absolute={values[3] === "1"} setError={setError} /> }} />;
 }

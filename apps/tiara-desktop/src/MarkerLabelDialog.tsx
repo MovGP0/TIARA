@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Rsx } from "./instruments/Rsx";
 import { Dialog } from "./shared/Dialog";
 import type { SheetNote } from "./types";
 
@@ -20,13 +21,14 @@ interface Props
 
 export function MarkerLabelDialog({ previous, busy, helpAvailable, onSubmit, onCancel, onHelp }: Props)
 {
-  const [label, setLabel] = useState(previous.text);
+  const [sequence, submit] = useState(0);
   const [error, setError] = useState("");
+  function send(command: "Clear" | { Submit: string }) {
+    if (command === "Clear") setError("");
+    else void onSubmit(command.Submit).catch(reason => setError(String(reason)));
+  }
   return <Dialog title="Set Label" busy={busy} error={error} onCancel={onCancel} helpAvailable={helpAvailable} onHelp={onHelp}
-    onSubmit={() => { void onSubmit(label).catch((reason) => setError(String(reason))); }}>
-    <label className="dialog-field">Label<input value={label} onChange={(event) =>
-    {
-      setLabel(event.target.value); setError("");
-    }} /></label>
+    onSubmit={() => submit(value => value + 1)}>
+    <Rsx key={previous.id} view="MarkerLabelDialog" snapshot={{ text: previous.text, sequence }} send={send} />
   </Dialog>;
 }

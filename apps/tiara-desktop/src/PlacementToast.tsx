@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Rsx } from "./instruments/Rsx";
 import { Icon } from "./Icon";
 import "./placementToast.css";
 
@@ -18,9 +19,5 @@ export function PlacementToast({ message, dismiss }: { message: string; dismiss:
     const timer = window.setTimeout(() => close.current(), 5500);
     return () => window.clearTimeout(timer);
   }, [message]);
-  return <div className="placement-toast" role="alert">
-    <span aria-hidden="true" className="placement-toast-mark">!</span>
-    <span>{message}</span>
-    <button type="button" aria-label="Dismiss collision warning" onClick={dismiss}><Icon name="close" /></button>
-  </div>;
+  return <Rsx view="PlacementToast" snapshot={{ message }} send={dismiss} slots={{ close: <Icon name="close" /> }} />;
 }

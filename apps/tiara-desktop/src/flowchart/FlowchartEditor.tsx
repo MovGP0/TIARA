@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { Rsx } from "../instruments/Rsx";
 import { Dialog } from "../shared/Dialog";
 import { Icon } from "../Icon";
 import { flowchart, type BlockSpec, type FlowAction, type FlowView, type Leave } from "./bridge";
@@ -16,7 +17,12 @@ export function FlowchartIcon() {
   </svg>;
 }
 
-type Mode = "Flowchart" | "Split" | "Code";
+type EditorCommand =
+  | { type: "new" | "open" | "save" | "saveAs" | "undo" | "redo" | "dismiss" }
+  | { type: "target"; target: FlowView["target"] }
+  | { type: "place"; index: number | null };
+
+const blocks = palette.map(({ kind }) => ({ kind, name: names[kind] }));
 
 interface Props {
   view: FlowView;
@@ -33,7 +39,6 @@ interface Props {
 }
 
 export function FlowchartEditor({ view, active, visible, request, canApply, runCircuit, onChange, onBusy, onDraft, flushDraft, onClose }: Props) {
-  const [mode, setMode] = useState<Mode>("Flowchart");
   const [selectedId, select] = useState<number>();
   const [place, setPlace] = useState<BlockSpec | null>(null);
   const [draft, setDraft] = useState<Fields | null>(null);
@@ -145,92 +150,45 @@ export function FlowchartEditor({ view, active, visible, request, canApply, runC
     }
   });
   useEffect(() => {
+    // Nested RSX slots stop bubbling at their boundary. Capture shortcuts
+    // before the inspector, diagram or code pane isolates its DOM events.
     const listener = (e: KeyboardEvent) => keys(e);
-    window.addEventListener("keydown", listener);
-    return () => window.removeEventListener("keydown", listener);
+    window.addEventListener("keydown", listener, true);
+    return () => window.removeEventListener("keydown", listener, true);
   }, []);
 
-  return <section className="fc-editor" aria-label="Flowchart Editor" aria-busy={busy} data-mode={mode}>
-    <div className="fc-bar">
-      <button type="button" disabled={busy} onClick={() => leave("new")} title="New flowchart (Ctrl+N)">
-        <span className="fc-new">+</span>New</button>
-      <button type="button" disabled={busy} onClick={() => leave("open")} title="Open flowchart (Ctrl+O)">
-        <Icon name="open" />Open…</button>
-      <button type="button" disabled={busy || !canApply} onClick={() => void run({ type: "save" })}
-        title={reselect || (link ? "Update the MCU (Ctrl+S), then save the schematic to keep your changes." : "Save flowchart (Ctrl+S)")}>
-        <Icon name="save" />{saveLabel}</button>
-      <button type="button" disabled={busy} onClick={() => void run({ type: "saveAs" })}
-        title={link ? "Save a separate TFC file and keep editing this MCU (Ctrl+Shift+S)" : "Save a copy (Ctrl+Shift+S)"}>
-        {link ? "Save copy…" : "Save as…"}</button>
-      <span className="fc-divider" />
-      <button type="button" disabled={!view.canUndo || !!draft || busy} onClick={() => void run({ type: "undo" })}
-        aria-label="Undo" title="Undo (Ctrl+Z)"><Icon name="undo" /></button>
-      <button type="button" disabled={!view.canRedo || !!draft || busy} onClick={() => void run({ type: "redo" })}
-        aria-label="Redo" title="Redo (Ctrl+Y)"><Icon name="redo" /></button>
-      {propertiesOnly && <span role="note">TFC 111 · Only block properties and labels can be edited.</span>}
-      <span className="toolbar-spacer" />
-      <div className="fc-segment" role="group" aria-label="Editor view">
-        {(["Flowchart", "Split", "Code"] as const).map(item =>
-          <button type="button" key={item} aria-pressed={mode === item} disabled={item === "Code" && !!draft}
-            onClick={() => { setMode(item); setPlace(null); }}>{item}</button>)}
-      </div>
-    </div>
-    <div className="fc-body">
-      {mode !== "Code" && <div className="fc-chart">
-        <div className="fc-palette" role="group" aria-label="Place a block">
-          <strong>Blocks</strong>
-          {palette.map(spec => <button key={spec.kind} type="button" disabled={busy || !!draft || propertiesOnly}
-            aria-pressed={place?.kind === spec.kind} title={"Place " + names[spec.kind]}
-            aria-label={spec.kind === "code" ? "Assembly block" : undefined}
-            onClick={() => setPlace(place?.kind === spec.kind ? null : spec)}>
-            <svg viewBox="0 0 24 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-              <path d={icons[spec.kind]} />
-            </svg>{names[spec.kind]}</button>)}
-        </div>
-        <Diagram key={view.session} view={view} selected={selected} select={id => { select(id); setError(""); }}
-          place={propertiesOnly ? null : place} movable={!propertiesOnly} locked={busy || !!draft} run={run} />
-        {selected && <Inspector block={selected} view={view} draft={draft} edit={edit} busy={busy} propertiesOnly={propertiesOnly} run={run} />}
-      </div>}
-      {mode !== "Flowchart" && <GeneratedCode view={view} block={selected?.id} disabled={busy || !!draft}
-        onExport={format => void run({ type: "export", format })} />}
-    </div>
-    {error && <div role="alert" className="fc-error">{error}
-      <button type="button" aria-label="Dismiss error" onClick={() => setError("")}><Icon name="close" /></button></div>}
-    <footer>
-      <span>{view.blocks.length} blocks</span><span>{view.connections.length} connections</span>
-      <span role="status">{busy ? "Working…" : draft ? reselect || "Apply or revert the block changes." :
-        [view.notice, reselect].filter(Boolean).join(" ") || (mode === "Flowchart" && view.problem) ||
-        (link ? "Apply changes to " + component + ", then save the schematic." : mode !== "Code" && (propertiesOnly ? "Select a block to edit it." : "Select a block to edit it. Drag to move."))}</span>
-      <label className="fc-device" title={link ? "Target and clock come from the selected MCU." :
-        "Compiler target for this session only. TFC files do not store this setting."}>
-        <select aria-label="Target MCU" value={view.target} disabled={busy || !!draft || !!link}
-          onChange={event => void run({ type: "target", target: event.target.value as FlowView["target"] })}>
-          <option>PIC16F84A</option><option>PIC16F73</option>
-        </select> · {link ? link.frequencyHz / 1e6 : 4} MHz
-      </label>
-    </footer>
-    {prompt && <Dialog title="Save flowchart changes?" busy={busy} error="" showHelp={false}
+  function send(command: EditorCommand) {
+    switch (command.type) {
+      case "new": case "open": leave(command.type); break;
+      case "place": setPlace(command.index === null ? null : palette[command.index]); break;
+      case "dismiss": setError(""); break;
+      case "target": void run(command); break;
+      default: void run({ type: command.type });
+    }
+  }
+
+  return <Rsx<EditorCommand> view="FlowchartEditor" send={send}
+    snapshot={{ busy, canApply, draft: !!draft, propertiesOnly, saveLabel, reselect, component, link,
+      canUndo: view.canUndo, canRedo: view.canRedo, notice: view.notice, problem: view.problem,
+      blockCount: view.blocks.length, connectionCount: view.connections.length, target: view.target,
+      place: place?.kind, blocks, error }}
+    slots={{
+      open: <Icon name="open" />, save: <Icon name="save" />, undo: <Icon name="undo" />,
+      redo: <Icon name="redo" />, close: <Icon name="close" />,
+      diagram: <Diagram key={view.session} view={view} selected={selected} select={id => { select(id); setError(""); }}
+        place={propertiesOnly ? null : place} movable={!propertiesOnly} locked={busy || !!draft} run={run} />,
+      inspector: selected && <Inspector block={selected} view={view} draft={draft} edit={edit} busy={busy}
+        propertiesOnly={propertiesOnly} run={run} />,
+      code: <GeneratedCode view={view} block={selected?.id} disabled={busy || !!draft}
+        onExport={format => void run({ type: "export", format })} />,
+      prompt: prompt && <Dialog title="Save flowchart changes?" busy={busy} error="" showHelp={false}
       helpAvailable={false} submitLabel={saveLabel} submitDisabled={!canApply} onCancel={() => setPrompt(undefined)}
       onSubmit={() => void run({ ...prompt, discard: true }, true)}
       actions={<button type="button" onClick={() => void run({ ...prompt, discard: true })}>Discard</button>}>
       {reselect ? "Cancel to return to the chart and save a copy, or discard the changes to " + component + "." :
         <>{link ? "Apply changes to " + component : "Save changes to " + view.name} before {prompt.type === "open" ? "opening another file" :
         prompt.type === "openMcu" ? "opening the selected MCU chart" : prompt.type === "new" ? "creating a new chart" : "closing"}?
-        {link && " Save the schematic afterward to keep your changes."}</>}
-    </Dialog>}
-  </section>;
+          {link && " Save the schematic afterward to keep your changes."}</>}
+      </Dialog>,
+    }} />;
 }
-
-const icons = {
-  start: "M8 4h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 4Z M10 7l4 3-4 3Z",
-  stop: "M8 4h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 4Z M10 8h4v4h-4Z",
-  delay: "M3 3h10a7 7 0 0 1 0 14H3Z M11 6v5h4",
-  testBit: "M2 10l10-8 10 8-10 8Z",
-  assign: "M3 3h18v14H3Z M8 8h8M8 12h8",
-  copy: "M9 3h12v10H9Z M15 14v3H3V7h5",
-  add: "M3 3h18v14H3Z M8 10h8M12 6v8",
-  writeVariable: "M6 3h16l-4 14H2Z M9 7l2 6h1l4-6",
-  read: "M6 3h16l-4 14H2Z M8 10h8l-3-3m3 3-3 3",
-  write: "M6 3h16l-4 14H2Z M16 10H8l3-3m-3 3 3 3",
-  code: "M7 5l-5 5 5 5m10-10 5 5-5 5m-3-13-4 16",
-};

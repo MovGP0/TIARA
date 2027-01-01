@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { ltspiceImport } from "../bridge";
+import { Rsx } from "../instruments/Rsx";
 import { Dialog } from "../shared/Dialog";
 import type { LtspiceImportAction, LtspiceImportInfo, LtspiceImportReply } from "./types";
 
@@ -34,11 +35,10 @@ export function LtspiceImportDialog({ initial, onAction, onClose }: Props)
     initialFocus={`[id="${id}-file"]`}
     onSubmit={() => { void act({ type: "import", session: initial.session, fileName }); }}
     onCancel={() => { void act({ type: "cancel", session: initial.session }); }}>
-    <label className="dialog-field" htmlFor={`${id}-file`}>File name
-      <input id={`${id}-file`} value={fileName} onChange={(event) => { setFileName(event.target.value); setMessage(""); }} />
-    </label>
-    <button type="button" disabled={busy} onClick={() => { void act({ type: "browse", session: initial.session, fileName }); }}>Select file</button>
-    <fieldset className="dialog-options"><legend>Messages</legend><p role="status" aria-live="polite">{message || (busy ? "Working…" : "\u00a0")}</p></fieldset>
-    <p className="dialog-hint">Symbol and pin conversion is incomplete. Named nets and SPICE directives are not imported yet.</p>
+    <Rsx<{ edit: string } | "browse"> view="LtspiceImportFields"
+      snapshot={{ id, fileName, busy, message }} send={command => {
+        if (command === "browse") { void act({ type: "browse", session: initial.session, fileName }); }
+        else { setFileName(command.edit); setMessage(""); }
+      }} />
   </Dialog>;
 }

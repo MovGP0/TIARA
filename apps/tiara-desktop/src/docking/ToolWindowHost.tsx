@@ -40,7 +40,7 @@ export function WindowHost({ id, layout, current, returned, report, move, select
     host.current = project(root);
     const mutations = new MutationObserver(() => refresh.current?.());
     mutations.observe(root, { subtree: true, attributes: true, childList: true, characterData: true });
-    return () => { mutations.disconnect(); host.current = undefined; };
+    return () => { mutations.disconnect(); host.current?.stop(); host.current = undefined; };
   }, [layout.session]);
   useEffect(() => {
     let stopped = false;

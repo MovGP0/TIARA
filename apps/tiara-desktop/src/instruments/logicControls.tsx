@@ -1,3 +1,4 @@
+import { Rsx } from "./Rsx";
 import { useMemo, useState } from "react";
 import type { Snapshot } from "../types";
 import { connections } from "./InstrumentLeads";
@@ -30,23 +31,17 @@ export function useLogicProbes(sheet: Snapshot, voltage = false, clocks = false)
   });
   function input(index: number, targets?: { terminal: Terminal; name: string }[])
   {
-    const label = index < 16 ? "D" + index : "C" + (index - 16);
-    if (unit && index < unit.part.pins.length) { return <span className="vi-port">{label} · {leads[index] ? "Connected" : "Open"}</span>; }
+    const fixed = !!unit && index < unit.part.pins.length;
     const choices = targets ?? [...nodes.values()].filter(node => node.terminal.type !== "ground")
       .map(node => ({ terminal: node.terminal, name: node.label }));
-    const current = JSON.stringify(leads[index]) ?? "";
-    return <label>{label} {targets || clocks ? "output" : "probe"}
-      <select value={current} onChange={event =>
-      {
-        const terminal = choices.find(item => JSON.stringify(item.terminal) === event.target.value)?.terminal;
-        connect(patch.map((prior, i) => i === index ? terminal : prior));
-      }}>
-        <option value="">Disconnected</option>
-        {current && !choices.some(item => JSON.stringify(item.terminal) === current) &&
-          <option value={current} disabled>Unavailable</option>}
-        {choices.map(({ name, terminal }) => <option key={JSON.stringify(terminal)} value={JSON.stringify(terminal)}>{name}</option>)}
-      </select>
-    </label>;
+    type LogicCommand = { Connect: string };
+    return <Rsx view="LogicLead" snapshot={{ index, fixed, output: !!targets || clocks,
+      current: JSON.stringify(leads[index]) ?? "",
+      choices: fixed ? [] : choices.map(({ terminal, name }) => [JSON.stringify(terminal), name]) }}
+      send={(c: LogicCommand) => {
+        const terminal = choices.find(item => JSON.stringify(item.terminal) === c.Connect)?.terminal;
+        connect(previous => previous.map((prior, i) => i === index ? terminal : prior));
+      }} />;
   }
   return { channels, input };
 }

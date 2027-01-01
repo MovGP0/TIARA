@@ -1,3 +1,4 @@
+import type { FileCommand } from "../controls/file";
 import { useState, type RefObject } from "react";
 import { Rsx } from "../Rsx";
 import type { ViewProps } from "./ScopeMath";
@@ -59,32 +60,8 @@ export function ScopeFiles({ scope, settings, view, edit, panel, zoom, load }: V
     try { await action(); }
     catch (e) { fail(e instanceof Error ? e.message : String(e)); }
   };
-  const input = (reference: boolean) => <label>Load {reference ? "reference" : "setup"}
-    <input type="file" accept=".json" onChange={event => {
-      const file = event.target.files?.[0];
-      event.target.value = "";
-      if (!file) { return; }
-      void exec(async () => {
-        if (file.size > 4 * 1024 * 1024) { throw Error("Maximum file size is 4 MiB"); }
-        reading(true);
-        try
-        {
-          const text = await file.text();
-          if (reference) { store(readReference(text)); }
-          else
-          {
-            const setup = readSetup(text);
-            await load(setup.settings);
-            edit(setup.view);
-            name(setup.name);
-          }
-        }
-        finally { reading(false); }
-      });
-    }} />
-  </label>;
-
   type Command =
+    | { type: "LoadCommand"; reference: boolean; file: FileCommand }
     | { type: "NameCommand"; title: string }
     | { type: "SaveSetupCommand" | "PlotCommand" | "StoreCommand" | "ClearCommand" | "SaveRefCommand" | "CsvRefCommand" }
     | { type: "CsvCommand"; screen: boolean }
@@ -95,8 +72,20 @@ export function ScopeFiles({ scope, settings, view, edit, panel, zoom, load }: V
     locked: !!scope?.frames?.recording || scope?.frames?.selected != null,
     source, slot, references: view.references.map(r => r?.label), available: !!capture?.channels[source],
     current: current && { ...current, values: undefined },
-  }} slots={{ setup: input(false), reference: input(true) }} send={(command: Command) => {
+  }} send={(command: Command) => {
     switch (command.type) {
+      case "LoadCommand": {
+        const { file, reference } = command;
+        if (file.type === "reading") { fail(""); return reading(true); }
+        if (file.type === "failed") { reading(false); return fail(file.value); }
+        return exec(async () => {
+          if (reference) { store(readReference(file.value)); return; }
+          const setup = readSetup(file.value);
+          await load(setup.settings);
+          edit(setup.view);
+          name(setup.name);
+        }).finally(() => reading(false));
+      }
       case "NameCommand": return name(command.title);
       case "SaveSetupCommand": return download(stem + ".setup.json", "application/json", writeSetup(stem, settings, view));
       case "PlotCommand": return exec(() => download(stem + ".svg", "image/svg+xml", plotImage(panel.current)));

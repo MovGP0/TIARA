@@ -1,3 +1,4 @@
+import { Rsx } from "../instruments/Rsx";
 import { useState } from "react";
 import { previewProteusModel, setProteusModel } from "../bridge";
 import type { ModelGroup } from "./ModelRequirements";
@@ -52,30 +53,7 @@ export function ModelPicker({ session, group, index, selected, onSelect }: Props
     finally { setBusy(false); }
   }
 
-  return <div className="proteus-picker" aria-busy={busy}>
-    <div className="proteus-drive">
-      <button type="button" disabled={busy} onClick={() => void act("choose")}>Choose SPICE library…</button>
-      {selected && <>
-        <strong>Selected · {selected.file} · line {selected.line} · {selected.name}</strong>
-        <button type="button" disabled={busy} onClick={() => void act("remove")}>Remove selection</button>
-      </>}
-    </div>
-    {error && <p className="proteus-gap" role="alert">{error}</p>}
-    {pending && <div className="proteus-candidate">
-      <strong>{pending.file} · line {pending.line} · {pending.family} · {pending.name}</strong>
-      {pending.differentLibrary && group.source === "spice" &&
-        <p className="proteus-gap">The project names {group.library}. Check that this file supplies the intended model.</p>}
-      <p>{pending.positional ? "Numeric terminals give positions only. Verify each role against the library." :
-        "Check the SPICE terminal order before confirming."}</p>
-      <ol aria-label="Proposed SPICE terminal order">
-        {pending.terminals.map(([role, terminal], i) => <li key={i}>{role === terminal ? role : role + " → " + terminal}</li>)}
-      </ol>
-      {pending.family === "NPN" && pending.terminals.length === 3 &&
-        <p>This symbol has three pins. TIARA connects the transistor substrate to ground for simulation.</p>}
-      <div className="proteus-drive">
-        <button type="button" disabled={busy} onClick={() => void act("confirm")}>Confirm model and pin order</button>
-        <button type="button" disabled={busy} onClick={() => void act("discard")}>Discard preview</button>
-      </div>
-    </div>}
-  </div>;
+  return <Rsx<"choose" | "confirm" | "discard" | "remove"> view="ProteusModelPicker"
+    snapshot={{ selected, pending, busy, error, library: group.source === "spice" ? group.library : null }}
+    send={action => void act(action)} />;
 }

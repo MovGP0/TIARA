@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { FootprintEditorSession } from "../wasm.ts";
 import { partsLibrary } from "../bridge";
+import { Rsx } from "../instruments/Rsx";
 import { Dialog } from "../shared/Dialog";
 import { FootprintFields } from "./FootprintFields";
 import { FootprintPreview, type Geometry } from "./FootprintPreview";
@@ -7,276 +9,192 @@ import { ModelAlignment } from "./ModelAlignment";
 import { resize, type Distance } from "./ModelUnits";
 import { find, parse, put, quote } from "./footprintRecord";
 import { canAdd, caption, removable, template, titles } from "./footprintItems";
-import type { Footprint, FootprintChange, FootprintDefinition, FootprintDraft, FootprintRecord, Point } from "./types";
+import type { Footprint, FootprintChange, FootprintDraft, FootprintRecord, Point } from "./types";
 import "./footprint-editor.css";
 
 type Props = {
   id: number; footprint: Footprint; geometry?: Geometry | null;
   onCancel: () => void; onApply: (id: number) => void;
 };
-type Item = FootprintRecord & { original?: FootprintRecord; removed?: boolean; sourceMm?: number };
 type Attachment = NonNullable<Awaited<ReturnType<typeof partsLibrary.chooseFootprintModel>>>;
-const modelPath = (text: string) => find(parse(text),[1])?.value ?? "";
-type Preview = { changes: FootprintChange[]; origin?: Point; draft?: FootprintDraft; error?: string };
-const zero: Point = [0,0];
-const changed = (item: Item) => item.removed || item.original?.text !== item.text;
+type PreviewQuery = { revision: number; changes: FootprintChange[]; origin?: Point; attachments?: number[]; error: string | null };
+type PreviewResponse = { request: PreviewQuery; draft?: FootprintDraft; error?: string };
+type EditorResponse = {
+  version: number; request: PreviewQuery; available: FootprintRecord[]; release: number[]; close: boolean;
+  layout: { board: boolean; current: (FootprintRecord & { caption: string }) | null; summary: string };
+  model: { path: string; position: number; unit: Distance; bytes: number | null; sourceMm: number | null } | null;
+  confirm: "Discard" | "Remove" | null;
+};
+type EditorCommand =
+  | { type: "SelectCommand"; index: number } | { type: "ModeCommand"; source: boolean }
+  | { type: "QueryCommand"; query: string } | { type: "TagCommand" | "AddCommand"; tag: string }
+  | { type: "SourceCommand"; text: string } | { type: "AxisCommand"; axis: number; value: string }
+  | { type: "AttachCommand" | "RemoveCommand" | "RevertCommand" | "ResetCommand" };
+type HostEvent =
+  | { type: "EditEvent" | "AddedEvent"; record: ReturnType<typeof describe>; raw?: boolean; sourceMm?: number; file?: Attachment }
+  | { type: "MoveEvent"; point: Point } | { type: "UnitEvent"; unit: Distance }
+  | { type: "CancelEvent" | "ConfirmEvent" | "DismissEvent" };
 
-function usePreview(id: number, revision: number | undefined, changes: FootprintChange[], origin?: Point, attachments?: number[])
+const zero: Point = [0,0];
+
+function describe({ index, tag, text }: FootprintRecord)
 {
-  const [preview, setPreview] = useState<Preview>();
-  useEffect(() => {
-    if (revision == null || (!changes.length && !origin)) { setPreview(undefined); return; }
-    if (origin && !origin.every(n => Number.isFinite(n) && Number.isSafeInteger(Math.round(n*1e6)) && Math.round(n*1e6)/1e6 === n))
-    {
-      setPreview({ changes, origin, error: "Enter both origin coordinates in mm, with up to six decimal places." });
-      return;
-    }
-    let active = true;
-    const timer = setTimeout(() => {
-      if (changes.some(change => change.text !== "" && !change.text.trim()))
-      {
-        setPreview({ changes, origin, error: "Enter a record or use Remove item." });
-        return;
-      }
-      void partsLibrary.previewFootprint(id, revision, changes, origin, attachments).then(draft => {
-        if (active) { setPreview({ changes, origin, draft }); }
-      }).catch(why => { if (active) { setPreview({ changes, origin, error: String(why) }); } });
-    }, 250);
-    return () => { active = false; clearTimeout(timer); };
-  }, [id, revision, changes, origin, attachments]);
-  return preview?.changes === changes && preview.origin === origin ? preview : undefined;
+  const record = { index, tag, text };
+  return { ...record, caption: caption(record), removable: removable(record),
+    path: tag === "model" ? find(parse(text), [1])?.value ?? "" : undefined };
 }
 
-export function FootprintEditor({ id, footprint, geometry, onCancel, onApply }: Props)
+export function FootprintEditor(props: Props)
 {
-  const [definition, setDefinition] = useState<FootprintDefinition>();
-  const [items, setItems] = useState<Item[]>([]);
-  const [index, setIndex] = useState<number>();
-  const [source, setSource] = useState(false);
-  const [query, setQuery] = useState("");
-  const [tag, setTag] = useState("fp_line");
+  return <Editor key={props.id} {...props} />;
+}
+
+function Editor({ id, footprint, geometry, onCancel, onApply }: Props)
+{
+  const session = useRef<FootprintEditorSession | undefined>(undefined);
+  const [view, setView] = useState<EditorResponse>();
+  const [result, setResult] = useState<PreviewResponse>();
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [origin, setOrigin] = useState<Point>();
-  const [unit, setUnit] = useState<Distance>("mm");
-  const files = useRef(new Map<string,Attachment>());
-  const mounted = useRef(false);
-  const [confirm, setConfirm] = useState<"discard" | "remove">();
-  const next = useRef(-1);
+  const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
-    mounted.current = true;
-    void partsLibrary.footprintDefinition(id).then(result => {
+    void partsLibrary.footprintDefinition(id).then(definition => {
       if (!active) { return; }
-      setDefinition(result);
-      setItems(result.records.map(original => ({ ...original, original })));
-      const preferred = result.board ? "at" : "pad";
-      setIndex((result.records.find(record => record.tag === preferred) ?? result.records[0])?.index);
+      session.current = new FootprintEditorSession(JSON.stringify({
+        ...definition, records: definition.records.map(describe),
+      }));
+      setView(JSON.parse(session.current.dispatch("null")));
     }).catch(why => { if (active) { setError(String(why)); } });
-    const staged = files.current;
     return () => {
       active = false;
-      mounted.current = false;
-      const tokens = [...staged.values()].map(file => file.token);
-      staged.clear();
+      if (!session.current) { return; }
+      const tokens: number[] = JSON.parse(session.current.tokens());
+      session.current.free();
+      session.current = undefined;
       if (tokens.length) { void partsLibrary.releaseFootprintModels(tokens).catch(() => {}); }
     };
   }, [id]);
 
-  const changes = useMemo(() => items.filter(changed).map(item => ({
-    index: item.original?.index ?? null, text: item.removed ? "" : item.text || " ",
-  })), [items]);
-  const attachments = useMemo(() => {
-    const used = new Set<number>();
-    for (const item of items)
-    {
-      if (item.tag !== "model" || item.removed || !changed(item)) { continue; }
-      const file = files.current.get(modelPath(item.text));
-      if (file) { used.add(file.token); }
-    }
-    return used.size ? [...used] : undefined;
-  },[items]);
-  const preview = usePreview(id, definition?.revision, changes, origin, attachments);
-  const dirty = !!changes.length || !!origin;
-  const available = items.filter(item => !item.removed);
-  const current = items.find(item => item.index === index);
-  const editingModel = current?.tag === "model" && !current.removed && !definition?.board;
-  const path = editingModel ? modelPath(current.text) : "";
-  const addTags = Object.keys(titles).filter(key => canAdd(key, available));
-  const newTag = addTags.includes(tag) ? tag : "fp_line";
+  useEffect(() => {
+    const root = host.current;
+    if (!root) { return; }
+    const observer = new MutationObserver(() => {
+      const search = root.querySelector<HTMLInputElement>("input[type=search]");
+      if (!search) { return; }
+      observer.disconnect();
+      if (document.activeElement === root.closest("dialog")?.querySelector("header button")) { search.focus(); }
+    });
+    observer.observe(root, { subtree: true, childList: true });
+    return () => observer.disconnect();
+  }, []);
 
-  function moveOrigin(point: Point)
-  {
-    setOrigin(point.every(n => n === 0) ? undefined : point);
-    setError("");
-  }
+  // Selection, filtering and unit changes keep the same native preview request.
+  const request = useMemo(() => view?.request, [view?.version]);
+  const dirty = !!view?.layout.summary;
+  useEffect(() => {
+    if (!request || !dirty || request.error) { return; }
+    let active = true;
+    const timer = setTimeout(() => {
+      void partsLibrary.previewFootprint(id, request.revision, request.changes, request.origin, request.attachments)
+        .then(draft => { if (active) { setResult({ request, draft }); } })
+        .catch(why => { if (active) { setResult({ request, error: String(why) }); } });
+    }, 250);
+    return () => { active = false; clearTimeout(timer); };
+  }, [id, request, dirty]);
+  const preview = result?.request === request ? result : undefined;
+  const draft = preview?.draft;
+  const problem = request?.error || preview?.error;
+  const current = view?.layout.current;
+  const model = view?.model;
 
-  function select(index?: number)
+  function dispatch(event: EditorCommand | HostEvent)
   {
-    setIndex(index); setSource(false);
+    if (!session.current) { return; }
+    const next: EditorResponse = JSON.parse(session.current.dispatch(JSON.stringify(event)));
+    if (next.close) { onCancel(); return; }
+    if (next.version !== view?.version) { setError(""); }
+    if (next.release.length) { void partsLibrary.releaseFootprintModels(next.release).catch(why => setError(String(why))); }
+    setView(next);
   }
-  // Release discarded picker data promptly. Keep tokens while editing raw
-  // text, which can temporarily be incomplete or refer to another record.
-  function retire(item: Item)
+  function edit(text: string, raw = false, sourceMm?: number, file?: Attachment)
   {
-    if (item.tag !== "model") { return; }
-    const path = modelPath(item.text);
-    const file = files.current.get(path);
-    if (!file || items.some(other => other !== item && !other.removed && other.tag === "model" && modelPath(other.text) === path)) { return; }
-    files.current.delete(path);
-    void partsLibrary.releaseFootprintModels([file.token]).catch(why => setError(String(why)));
+    if (current) { dispatch({ type: "EditEvent", record: describe({ ...current, text }), raw, sourceMm, file }); }
   }
-  function update(patch: Partial<Item>)
+  function add(tag: string, file?: Attachment)
   {
-    setItems(rows => rows.map(row => row.index === index ? { ...row, ...patch } : row));
-    setError("");
+    if (!view) { return; }
+    const source = template(tag, view.available);
+    const text = file ? put(source, [1], quote(file.path)) : source;
+    dispatch({ type: "AddedEvent", record: describe({ index: 0, tag, text }), file });
   }
-  function add()
+  async function attach(replace = false)
   {
-    const index = next.current--;
-    setItems([...items, { index, tag: newTag, text: template(newTag, available) }]);
-    setQuery(""); select(index); setError("");
-  }
-  async function attach(replacing?: Item)
-  {
-    if (!definition || definition.board || saving) { return; }
+    if (!request || saving || view?.layout.board) { return; }
     setSaving(true); setError("");
-    try
-    {
-      const file = await partsLibrary.chooseFootprintModel(id,definition.revision);
+    try {
+      const file = await partsLibrary.chooseFootprintModel(id, request.revision);
       if (!file) { return; }
-      if (!mounted.current) { await partsLibrary.releaseFootprintModels([file.token]); return; }
-      files.current.set(file.path,file);
-      const text = put(replacing?.text ?? template("model",available),[1],quote(file.path));
-      if (replacing) { retire(replacing); update({ text, sourceMm: undefined }); }
-      else
-      {
-        const index = next.current--;
-        setItems([...items,{index,tag:"model",text}]);
-        setQuery(""); select(index);
-      }
+      if (!session.current) { await partsLibrary.releaseFootprintModels([file.token]); return; }
+      if (replace && current) { edit(put(current.text, [1], quote(file.path)), false, undefined, file); }
+      else { add("model", file); }
     }
     catch (why) { setError(String(why)); }
     finally { setSaving(false); }
   }
-  function remove()
+  function send(command: EditorCommand)
   {
-    if (current) { retire(current); }
-    if (current?.original) { update({ removed: true }); }
-    else
-    {
-      const remaining = items.filter(row => row.index !== index);
-      setItems(remaining); select(remaining.at(-1)?.index); setError("");
+    switch (command.type) {
+      case "SourceCommand": edit(command.text, true); break;
+      case "AddCommand": add(command.tag); break;
+      case "AttachCommand": void attach(); break;
+      default: dispatch(command);
     }
-    setConfirm(undefined);
   }
   async function apply()
   {
-    if (!definition || !preview?.draft || saving) { return; }
+    if (!request || !draft || saving) { return; }
     setSaving(true); setError("");
-    try { onApply(await partsLibrary.applyFootprint(id, definition.revision, changes, origin, attachments)); }
+    try { onApply(await partsLibrary.applyFootprint(id, request.revision, request.changes, request.origin, request.attachments)); }
     catch (why) { setError(String(why)); setSaving(false); }
   }
 
+  const discard = view?.confirm === "Discard";
   return <>
-    <Dialog title="Edit footprint" className="footprint-editor" busy={saving} error={error || preview?.error || ""}
-      helpAvailable={false} showHelp={false} submitDisabled={!preview?.draft} submitLabel="Apply changes"
-      onSubmit={() => void apply()} onCancel={() => dirty ? setConfirm("discard") : onCancel()}
+    <Dialog title="Edit footprint" className="footprint-editor" busy={saving} error={error || problem || ""}
+      helpAvailable={false} showHelp={false} submitDisabled={!draft} submitLabel="Apply changes"
+      onSubmit={() => void apply()} onCancel={() => view ? dispatch({ type: "CancelEvent" }) : onCancel()}
       onKeyDown={e => { if (e.key === "Enter" && e.target instanceof HTMLInputElement) { e.preventDefault(); } }}>
-      {!definition ? !error && <p>Loading footprint…</p> : <>
-        <div className="fe-heading"><strong>{definition.name}</strong>
-          <span>{definition.board ? "Board" : "Library"} · {footprint.layer} · mm / °</span>
-        </div>
-        <div className="fe-grid">
-          <div className="fe-index">
-            <input type="search" aria-label="Find footprint item" placeholder="Find item…" value={query} onChange={e => setQuery(e.target.value)} />
-            <nav aria-label="Footprint items">{items.map(row => {
-              const name = caption(row);
-              if (!(name + " " + row.tag).toLowerCase().includes(query.trim().toLowerCase())) { return null; }
-              return <button type="button" key={row.index} aria-pressed={row.index === index}
-                title={name} onClick={() => select(row.index)} className={row.removed ? "fe-removed" : undefined}>
-                <span>{name}</span>{changed(row) && <b aria-hidden="true">{row.removed ? "−" : row.original ? "•" : "+"}</b>}
-              </button>;
-            })}</nav>
-            {!definition.board && <button type="button" onClick={() => void attach()}
-              title="Embed a STEP, VRML, STL or SketchUp file in this footprint">Attach 3D model…</button>}
-            <div className="fe-row"><select aria-label="New item" value={newTag} onChange={e => setTag(e.target.value)}>
-              {addTags.map(key => <option value={key} key={key}>{titles[key]}</option>)}
-            </select><button type="button" onClick={add}>Add</button></div>
-          </div>
-          <section className="fe-form">
-            {current ? <>
-              <div className="fe-row">
-                <button type="button" aria-pressed={!source} onClick={() => setSource(false)}>Fields</button>
-                <button type="button" aria-pressed={source} onClick={() => setSource(true)}>KiCad source</button>
-                <span className="toolbar-spacer"/>
-                {current.original && <button type="button" disabled={!changed(current)}
-                  onClick={() => {
-                    retire(current);
-                    update({ removed: false, text: current.original!.text, sourceMm: undefined });
-                  }}>Revert item</button>}
-              </div>
-              <div className="fe-body" key={current.index}>
-                <h3>{caption(current)}</h3>
-                {current.removed ? <p>This item will be removed. Revert it to keep it.</p> : source ? <>
-                  <p>Edit one record. Keep pad numbers, nets and identifiers unchanged.</p>
-                  <textarea aria-label="KiCad record" spellCheck={false} value={current.text} onChange={e => update({ text: e.target.value, sourceMm: undefined })} />
-                </> : <FootprintFields item={current} board={definition.board}
-                  model={editingModel ? {
-                    unit, changeUnit:setUnit, sourceMm:current.sourceMm, bytes:files.current.get(path)?.bytes,
-                    convert:(text,sourceMm) => update({text,sourceMm}), replace:() => void attach(current),
-                  } : undefined}
-                  change={text => update({ text, sourceMm:editingModel && path === modelPath(text) ? current.sourceMm : undefined })} />}
-                {!current.removed && (!current.original || removable(current.original)) && <button className="fe-remove" type="button"
-                  onClick={() => setConfirm("remove")}>Remove item…</button>}
-              </div>
-            </> : <p>Add an item to start editing.</p>}
-          </section>
-          <div className={editingModel ? "fe-preview fe-model-active" : "fe-preview"}>
-            <div className="fe-heading"><strong>Preview</strong><span role="status">{!dirty ? "Original" :
-              !preview ? "Checking changes…" : preview.error ? "Showing original" :
-              [changes.length ? changes.length + (changes.length === 1 ? " item changed" : " items changed") : "",
-                origin ? "Origin moved" : ""].filter(Boolean).join(" · ")}</span></div>
-            {editingModel && path && <ModelAlignment key={current.index + ":" + path}
-              id={id} revision={definition.revision} changes={changes} origin={origin} attachments={attachments}
-              model={available.filter(item => item.tag === "model").indexOf(current)}
-              path={path} verified={dirty ? preview?.draft?.footprint : footprint} unit={unit}
-              scaleBy={factor => update({text:resize(current.text,factor)})} />}
-            <FootprintPreview footprint={preview?.draft?.footprint ?? footprint} geometry={preview?.draft?.geometry ?? geometry}
-              origin={definition.board ? undefined : {
-                point: origin?.every(Number.isFinite) ? origin : zero,
-                // The native preview is already rebased. Its (0,0) corresponds
-                // to the chosen point in the unchanged item coordinate system.
-                base: preview?.draft && origin ? origin : zero, move: moveOrigin, disabled: saving,
-              }} />
-            {!definition.board && <fieldset className="fe-origin">
-              <legend>Local origin · mm</legend>
-              <div className="fe-row">
-                {["X","Y"].map((axis,i) => <label key={axis}>Origin {axis}
-                  <input type="number" step="any" inputMode="decimal" value={origin ? Number.isFinite(origin[i]) ? origin[i] : "" : 0}
-                    onChange={event => {
-                      const next: Point = [...(origin ?? zero)];
-                      next[i] = event.currentTarget.valueAsNumber;
-                      moveOrigin(next);
-                    }} />
-                </label>)}
-                <button type="button" disabled={!origin} onClick={() => moveOrigin(zero)}>Reset origin</button>
-              </div>
-              <p>Drag the crosshair or enter its position. All fields use the original coordinates until you apply the changes.</p>
-            </fieldset>}
-            {definition.board && <p>Unlock a locked footprint before moving it. Tracks are not rerouted. Review connections in KiCad.</p>}
-            <p>Changes stay in this session. Use {definition.board ? "Export board" : "Export footprint"} in the Library manager to save a copy.</p>
-          </div>
-        </div>
-      </>}
+      <div ref={host} style={{ display: "contents" }}>
+        {view && request ? <Rsx view="FootprintEditorView" send={send} snapshot={{
+          layout: view.layout, layer: footprint.layer, model: !!model, preview: problem ? "Error" : draft ? "Ready" : "Waiting",
+          tags: Object.entries(titles).filter(([tag]) => canAdd(tag, view.available)),
+        }} slots={{
+          fields: current && <FootprintFields item={current} board={view.layout.board} change={text => edit(text)}
+            model={model ? {
+              unit: model.unit, changeUnit: unit => dispatch({ type: "UnitEvent", unit }),
+              sourceMm: model.sourceMm ?? undefined, bytes: model.bytes ?? undefined,
+              convert: (text, sourceMm) => edit(text, false, sourceMm), replace: () => void attach(true),
+            } : undefined} />,
+          alignment: current && model?.path && <ModelAlignment key={current.index + ":" + model.path} id={id}
+            revision={request.revision} changes={request.changes} origin={request.origin} attachments={request.attachments}
+            model={model.position} path={model.path} verified={dirty ? draft?.footprint : footprint} unit={model.unit}
+            scaleBy={factor => edit(resize(current.text, factor))} />,
+          preview: <FootprintPreview footprint={draft?.footprint ?? footprint} geometry={draft?.geometry ?? geometry}
+            origin={view.layout.board ? undefined : {
+              point: request.origin ?? zero, base: draft && request.origin ? request.origin : zero,
+              move: point => dispatch({ type: "MoveEvent", point }), disabled: saving,
+            }} />,
+        }} /> : !error && <p>Loading footprint…</p>}
+      </div>
     </Dialog>
-    {confirm && <Dialog title={confirm === "discard" ? "Discard footprint changes?" : "Remove footprint item?"}
+    {view?.confirm && <Dialog title={discard ? "Discard footprint changes?" : "Remove footprint item?"}
       busy={false} error="" helpAvailable={false} showHelp={false} cancelLabel="Keep editing"
-      submitLabel={confirm === "discard" ? "Discard" : "Remove"} onCancel={() => setConfirm(undefined)}
-      onSubmit={confirm === "discard" ? onCancel : remove}>
-      {confirm === "discard" ? "All unapplied changes to this footprint will be lost." :
-        "Remove " + (current ? caption(current) : "this item") + " from the footprint?"}
+      submitLabel={discard ? "Discard" : "Remove"} onCancel={() => dispatch({ type: "DismissEvent" })}
+      onSubmit={() => dispatch({ type: "ConfirmEvent" })}>
+      {discard ? "All unapplied changes to this footprint will be lost." :
+        "Remove " + (current?.caption ?? "this item") + " from the footprint?"}
     </Dialog>}
   </>;
 }

@@ -6,7 +6,7 @@ import type { ComponentProperties, GeneratorSignal, PulseDraft, StorageStartup }
 import { PulseSequence } from "./PulseSequence";
 import { SignalEditorDialog, signalShapes } from "./SignalEditorDialog";
 import { DraftSourceEditor } from "./DraftSourceEditor";
-import { draftSummary } from "./draftSource";
+import { Rsx } from "../instruments/Rsx";
 import { draftRail } from "../draftSymbols";
 import { RailValueField } from "./RailValueField";
 
@@ -187,7 +187,7 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
         <button className="signal-property" type="button" aria-label="Edit signal" onClick={() => setEditingSignal(true)}>{signalShapes[signal.kind].label}…</button>
       </div>}
       {draftUnit && <div className="dialog-field">Signal
-        <button className="signal-property" type="button" aria-label="Edit signal" onClick={() => setEditingDraft(true)}>{draftSummary(value)}…</button>
+        <button className="signal-property" type="button" aria-label="Edit signal" onClick={() => setEditingDraft(true)}><Rsx view="DraftSummary" snapshot={value} />…</button>
       </div>}
       {moduleName !== undefined && <>
         <label className="dialog-field">Module Name

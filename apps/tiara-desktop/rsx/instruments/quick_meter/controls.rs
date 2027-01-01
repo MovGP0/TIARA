@@ -1,4 +1,4 @@
-use super::{Mode, Statistics};
+use super::{Measurement, Mode, Statistics};
 use dioxus::prelude::*;
 use dioxus_web::WebEventExt;
 use serde::{Deserialize, Serialize};
@@ -21,16 +21,16 @@ pub enum MeterCommand {
 #[derive(Deserialize)]
 #[serde(tag = "state", rename_all = "camelCase")]
 enum Reading {
-    Error {
-        message: String,
-    },
-    Open,
-    Sample {
-        output: String,
-        present: bool,
-        held: bool,
-        statistics: Option<Statistics>,
-    },
+    Error { message: String },
+    Sample { meter: Option<Meter> },
+}
+
+#[derive(Deserialize)]
+struct Meter {
+    reading: Measurement,
+    #[serde(default)]
+    held: bool,
+    statistics: Option<Statistics>,
 }
 
 #[derive(Deserialize)]
@@ -43,27 +43,44 @@ pub struct Snapshot {
     error: String,
 }
 
-pub fn screen(view: &Snapshot, coupling: &str, command: Callback<MeterCommand>) -> Element {
-    let (output, present, held, statistics) = match &view.reading {
+pub fn screen(
+    view: &Snapshot,
+    coupling: &str,
+    unit: &str,
+    command: Callback<MeterCommand>,
+) -> Element {
+    let meter = match &view.reading {
         Reading::Error { message } => {
             return rsx! {
                 div { class: "vi-status", role: "status", "data-state": "error", strong { "error" } span { "{message}" } }
                 Key { label: "Retry", action: MeterCommand::Retry, command }
             };
         }
-        Reading::Open => {
+        Reading::Sample {
+            meter:
+                Some(Meter {
+                    reading: Measurement::Open,
+                    ..
+                }),
+        } => {
             return rsx! {
                 div { class: "vi-status", role: "status", "data-state": "disconnected",
                     strong { "disconnected" } span { "Open terminals." } }
             };
         }
-        Reading::Sample {
-            output,
-            present,
-            held,
-            statistics,
-        } => (output, *present, *held, statistics),
+        Reading::Sample { meter } => meter.as_ref(),
     };
+    let sample = meter.and_then(|m| m.reading.value());
+    let present = sample.is_some();
+    let held = meter.is_some_and(|m| m.held);
+    let statistics = meter.and_then(|m| m.statistics.as_ref());
+    let value = statistics.map_or(sample, |stats| stats.value(sample));
+    let unit = if view.mode == Mode::Frequency {
+        "Hz"
+    } else {
+        unit
+    };
+    let output = value.map_or_else(|| "—".into(), |n| super::super::units::reading(n, unit));
     let status = if held {
         "held"
     } else if present {

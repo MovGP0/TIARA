@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { partsLibrary } from "../bridge";
+import { Rsx } from "../instruments/Rsx";
 import type { Page, Row } from "../parts/types";
 
-const pageSize = 100;
+type SearchQuery = { type: "SearchQuery"; query: string; offset: number };
+type ChooseEvent = { type: "ChooseEvent"; index: number | null };
 
 export function PartPicker({ library, selection, onChoose }: {
   library?: string;
@@ -10,54 +12,32 @@ export function PartPicker({ library, selection, onChoose }: {
   onChoose: (row?: Row) => void;
 })
 {
-  const noun = library ? "shapes" : "footprints";
-  const [query, setQuery] = useState("");
-  const [offset, setOffset] = useState(0);
-  const [page, setPage] = useState<Page>();
-  const [error, setError] = useState("");
+  const [request, setRequest] = useState<SearchQuery>({ type: "SearchQuery", query: "", offset: 0 });
+  const [response, setResponse] = useState<{ page?: Page; error?: string }>({});
   useEffect(() =>
   {
     let current = true;
+    const { query, offset } = request;
     const timer = window.setTimeout(() =>
     {
       const search = library ? partsLibrary.symbols(query, offset, library)
         : partsLibrary.search(query, offset, true);
-      void search.then(result => { if (current) { setPage(result); } })
-        .catch(why => { if (current) { setError(String(why)); } });
+      void search.then(page => { if (current) { setResponse({ page }); } })
+        .catch(why => { if (current) { setResponse({ error: String(why) }); } });
     }, query ? 150 : 0);
     return () => { current = false; window.clearTimeout(timer); };
-  }, [library, query, offset]);
+  }, [library, request]);
 
-  function reset(next: number)
+  function send(message: SearchQuery | ChooseEvent)
   {
-    setOffset(next);
-    setPage(undefined);
-    setError("");
+    if (message.type === "ChooseEvent") {
+      onChoose(message.index === null ? undefined : response.page?.rows[message.index]);
+      return;
+    }
+    setResponse({});
+    setRequest(message);
     onChoose();
   }
 
-  return <div className="pcw-picker">
-    <input type="search" aria-label={"Search " + noun} placeholder={"Search " + noun} maxLength={200}
-      value={query} onChange={event => { setQuery(event.target.value); reset(0); }}
-      onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); } }} />
-    {error ? <p role="alert">{error}</p> : !page ? <p role="status">Searching…</p>
-      : !page.rows.length ? <p>No matching {noun}.</p>
-      : <select size={library ? 5 : 3} aria-label={library ? "DDB shapes" : "Session footprints"}
-          value={selection?.id ?? ""} onChange={event =>
-          {
-            const id = Number(event.target.value);
-            onChoose(page.rows.find(row => row.id === id));
-          }}>
-          <option value="" disabled hidden>Choose a result</option>
-          {page.rows.map(row => <option key={row.id} value={row.id} disabled={row.unavailable}>
-            {library ? row.name : row.library + ":" + row.name}{row.record != null && " · #" + row.record}
-          </option>)}
-        </select>}
-    {page && page.total > pageSize && <div className="pcw-row">
-      <button type="button" aria-label={"Previous " + noun} disabled={!offset} onClick={() => reset(offset-pageSize)}>Previous</button>
-      <small>{offset+1}–{offset + page.rows.length} of {page.total}</small>
-      <button type="button" aria-label={"Next " + noun} disabled={offset + pageSize >= page.total}
-        onClick={() => reset(offset+pageSize)}>Next</button>
-    </div>}
-  </div>;
+  return <Rsx view="PartPicker" snapshot={{ library, selected: selection?.id, ...response }} send={send} />;
 }

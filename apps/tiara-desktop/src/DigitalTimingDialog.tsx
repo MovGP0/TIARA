@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { Rsx } from "./instruments/Rsx";
+import { useRef, useState } from "react";
 import type { AnalysisStatus } from "./analysis";
 import * as bridge from "./bridge";
 import { Dialog } from "./shared/Dialog";
@@ -14,24 +15,26 @@ interface Props
   onResult: (status: AnalysisStatus) => void;
 }
 
+type TimingCommand = { end: string; ideal: boolean; edited: boolean };
+
 export function DigitalTimingDialog({ initialEnd, owner, debugOwner, helpAvailable, onClose, onResult }: Props)
 {
-  const [end, setEnd] = useState(initialEnd);
-  const [ideal, setIdeal] = useState(false);
+  const draft = useRef({ end: initialEnd.trim(), ideal: false });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [recording, setRecording] = useState<bridge.HdlDebug>();
 
   async function submit()
   {
+    const { end, ideal } = draft.current;
     setBusy(true);
     setError("");
     try {
       if (debugOwner) {
-        const run = await bridge.debugHdl(debugOwner, end.trim(), ideal);
+        const run = await bridge.debugHdl(debugOwner, end, ideal);
         if (run.trace) setRecording(run);
         else onResult(run.analysis);
-      } else onResult(await bridge.runDigitalTiming(end.trim(), ideal, owner));
+      } else onResult(await bridge.runDigitalTiming(end, ideal, owner));
     }
     catch (reason) { setError(String(reason)); setBusy(false); }
   }
@@ -42,10 +45,10 @@ export function DigitalTimingDialog({ initialEnd, owner, debugOwner, helpAvailab
   return <Dialog title="Digital Timing Analysis" busy={busy} error={error}
     onSubmit={() => void submit()} onCancel={onClose} helpAvailable={helpAvailable}
     onHelp={() => void bridge.helpDigitalTiming().catch((reason) => setError(String(reason)))}>
-    <label className="dialog-field">End time [s]
-      <input value={end} maxLength={256} onChange={(event) => { setEnd(event.target.value); setError(""); }} />
-    </label>
-    <label><input type="checkbox" checked={ideal} onChange={(event) => setIdeal(event.target.checked)} />Ideal components</label>
-    {debugOwner && <p>HDL debugger enabled. Step through recorded assignments before viewing the timing diagram.</p>}
+    <Rsx view="DigitalTimingDialog" snapshot={{ end: initialEnd, debug: !!debugOwner }}
+      send={(command: TimingCommand) => {
+        draft.current = command;
+        if (command.edited) { setError(""); }
+      }} />
   </Dialog>;
 }

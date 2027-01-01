@@ -222,6 +222,8 @@ test("power windows follow the spectrogram in both directions and retain raw vol
   await expect(panel).toContainText("160 nJ");
   await expect(panel).toContainText("250 mV RMS");
   await expect(panel).toContainText("Window 128 µs");
+  await expect.poll(() => map.evaluate((canvas: HTMLCanvasElement) =>
+    canvas.getContext("2d")?.getImageData(0, 0, 1, 1).data[3])).toBe(255);
   await timeline.click();
   await expect(field("Trace number")).toHaveValue("8");
   await expect(panel).toContainText("Trace 8 · 512 µs");
@@ -259,10 +261,15 @@ test("signal density retains a spectrum overlay and clears only its histogram", 
   await button("Single").click();
   await button("Density").click();
   await expect(panel).toContainText("Max 15 hits");
+  const density = panel.getByRole("img", { name: "Density by frequency and amplitude" });
+  const painted = () => density.evaluate((canvas: HTMLCanvasElement) =>
+    canvas.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height).data.some(value => value !== 0));
+  await expect.poll(painted).toBe(true);
   await expect(panel.getByRole("img", { name: "RMS voltage spectrum" })).toBeVisible();
   await panel.screenshot({ path: info.outputPath("density.png") });
   await button("Clear density").click();
   await expect(panel).toContainText("0 cells");
+  await expect.poll(painted).toBe(false);
   await expect(button("Export CSV")).toBeEnabled();
   await field("Infinite").uncheck();
   await edit("Persistence (s)", "0.002");

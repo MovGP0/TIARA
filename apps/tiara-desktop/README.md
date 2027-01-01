@@ -128,14 +128,22 @@ starting another development session. For a standalone build, use
 Each instrument has a Dioxus Web module under [rsx/instruments](rsx/instruments),
 such as [ammeter](rsx/instruments/ammeter). Shared panel keys, indicators,
 input handling and slots live in [controls.rs](rsx/instruments/controls.rs).
+The [controls directory](rsx/instruments/controls) contains the dial, lead
+selectors, panel header, recording controls and file picker.
 The digital instruments and quick meters share additional controls in
 [digital](rsx/instruments/digital) and [quick_meter](rsx/instruments/quick_meter).
 
 Register a new module in [mod.rs](rsx/instruments/mod.rs). Use
 `instrument_view!` for each view, a Serde snapshot for its inputs and a
 `Command` enum for user actions. Match the serialized commands to a
-TypeScript union in the session adapter. Named slots can host shared React
-components such as dials and probe connections.
+TypeScript union in the session adapter. Keep transient edits, input
+validation and drawing in Rust. Reuse the session's control messages when a
+view can emit them directly, as in [scope acquisition](rsx/instruments/oscilloscope/acquisition.rs).
+
+React owns docking, session lifetime and keyboard focus. Named slots connect
+independently mounted views. Each renderer owns its own DOM subtree.
+If WebAssembly fails to load, the host keeps the meter launcher and panel
+close action available.
 [Rsx.tsx](src/instruments/Rsx.tsx) passes updates to a cancellable
 renderer and sends typed commands back to the existing instrument session.
 Moving a tab keeps acquisition in the original window.

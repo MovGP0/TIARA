@@ -1,4 +1,4 @@
-use super::controls::{key, slot, status};
+use super::controls::{key, status};
 use dioxus::prelude::*;
 use dioxus_web::WebEventExt;
 use serde::{Deserialize, Serialize};
@@ -24,6 +24,9 @@ enum LcrCommand {
     Capture,
     Cancel,
     Limits,
+    Factory { number: u8 },
+    User { number: u8, limits: setup::Bounds },
+    Threshold { degrees: f64 },
     Representation { value: Representation },
     Angle { value: Angle },
 }
@@ -42,15 +45,13 @@ enum Angle {
     Gon,
 }
 
-#[derive(Deserialize)]
+mod display;
 struct Memory {
     name: String,
     model: String,
     secondary: String,
     current: bool,
 }
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
 #[allow(
     clippy::struct_excessive_bools,
     reason = "Each switch reports an independent control on the panel"
@@ -68,7 +69,10 @@ struct Panel {
     angle: Angle,
     error: String,
     prompt: Option<String>,
-    sorting: bool,
+    threshold: f64,
+    factory: [setup::Bounds; 16],
+    limits: [setup::Bounds; 16],
+    selected: Option<setup::Selection>,
     automatic: bool,
     dcr: bool,
     model: bool,
@@ -82,10 +86,11 @@ struct Panel {
     memory: Vec<Memory>,
 }
 
-crate::instrument_view!(LcrMeter, Panel, LcrCommand, render);
+crate::instrument_view!(LcrMeter, display::Snapshot, LcrCommand, render);
 
-fn render(view: &Panel, send: Callback<LcrCommand>) -> Element {
+fn render(snapshot: &display::Snapshot, send: Callback<LcrCommand>) -> Element {
     use LcrCommand::{Cancel, Capture};
+    let view = &snapshot.panel();
     let representation = match view.representation {
         Representation::Component => "component",
         Representation::Polar => "polar",
@@ -96,6 +101,14 @@ fn render(view: &Panel, send: Callback<LcrCommand>) -> Element {
         Angle::Rad => "rad",
         Angle::Gon => "gon",
     };
+    let mut sorting = use_signal(|| false);
+    let controls = use_callback(move |command| {
+        if matches!(command, LcrCommand::Limits) {
+            sorting.set(true);
+        } else {
+            send.call(command);
+        }
+    });
     let prompt = view.prompt.is_some();
     rsx! {
         div { class:"vi-screen lcr-screen",
@@ -129,7 +142,17 @@ fn render(view: &Panel, send: Callback<LcrCommand>) -> Element {
                     {key("Cancel",None,false,send,Cancel)}
                 }
             }
-        } else if view.sorting { {slot("limits")} } else { {keys(view,send)} }
+        } else if sorting() {
+            setup::Limits {
+                factory: view.factory,
+                user: view.limits,
+                selected: view.selected,
+                finish: move |command| {
+                    sorting.set(false);
+                    if let Some(command) = command { send.call(command); }
+                },
+            }
+        } else { {keys(view,controls)} }
     }
 }
 
@@ -157,7 +180,7 @@ fn keys(view: &Panel, send: Callback<LcrCommand>) -> Element {
         if view.frozen { {key("Release Hold",None,false,send,Release)} }
         if view.recording { {key("Stop recording",None,false,send,StopRecord)} }
         if view.comparing { {key("Stop comparison",None,false,send,StopComparison)} }
-        {slot("threshold")}
+        {setup::threshold(view, send)}
         if !view.memory.is_empty() {
             details {class:"lcr-setup",summary {"Function memory"}
                 dl {class:"lcr-memory",

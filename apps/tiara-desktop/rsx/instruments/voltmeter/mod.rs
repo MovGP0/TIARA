@@ -10,7 +10,7 @@ fn render(view: &Snapshot, command: Callback<MeterCommand>) -> Element {
     let model = if view.ideal { "ideal" } else { "realistic" };
     let impedance = if mode == Mode::Dc { 10 } else { 5 };
     rsx! {
-        {screen(view, "AC-coupled V–COM", command)}
+        {screen(view, "AC-coupled V–COM", "V", command)}
         div { class: "quick-keys",
             Key { label: "DC", pressed: mode == Mode::Dc, action: MeterCommand::Dc, command }
             Key { label: "AC", pressed: ac, action: MeterCommand::AcRms, command }

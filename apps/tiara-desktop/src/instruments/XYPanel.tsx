@@ -4,7 +4,7 @@ import { Rsx } from "./Rsx";
 import { benchPanel, useVoltagePorts, type PanelProps } from "./BenchPanel";
 import { useBench } from "./useBench";
 import { downloadCsv } from "./csv";
-import { graph } from "./XYPlot";
+import "./xy-plot.css";
 import { guideModel, legend, type FrequencyRatio } from "./XYGuide";
 import { cursorAxis, type Crossing, type CursorAxis } from "./xyCursors";
 import type { XYSettings } from "./xyTypes";
@@ -98,7 +98,7 @@ function Recorder({ sheet, prefs }: PanelProps<"xy">)
     ready, recording, active: !!panel, count: points.length, follow, time, axis, mode, window: count,
     guide: guide && axis === "signal" ? guideModel(displayed, ratio, examples) : null,
     linked: [linked.xDiv, linked.yDiv], polar, error: error || null, retry: view.state === "error",
-    graph: graph(displayed, points, polar),
+    graph: { points, xPerDiv, yPerDiv, xOffset, yOffset, cursors },
   }} slots={{
     scales: <>
         <Dial label="Sample rate" unit="Hz" min={1} max={5e8} coarse={2} fine={1.01}

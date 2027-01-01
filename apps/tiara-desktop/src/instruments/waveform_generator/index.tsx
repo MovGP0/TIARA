@@ -4,9 +4,8 @@ import type { Snapshot } from "../../types";
 import { connections, InstrumentLeads, voltageChannels, useLeads } from "../InstrumentLeads";
 import { useControlledInstrument } from "../InstrumentProvider";
 import { useInstrumentPreferences } from "../useInstrumentPreferences";
-import { InstrumentPanel } from "../controls/InstrumentPanel";
-import { Indicator, PanelKey } from "../controls/PanelControls";
-import { GeneratorControls, previewSnapshot } from "./GeneratorControls";
+import { InstrumentWindow } from "../controls/InstrumentPanel";
+import { GeneratorControls } from "./GeneratorControls";
 import { GeneratorCounter } from "./GeneratorCounter";
 import { GeneratorLinks } from "./GeneratorLinks";
 import { GeneratorSync } from "./GeneratorSync";
@@ -22,15 +21,9 @@ export function FunctionGenerator({ sheet, focusRequest, onClose }: {
   sheet: Snapshot; focusRequest: object; onClose: () => void;
 })
 {
-  const prefs = useInstrumentPreferences("generator", 1);
-  return <div className="gen-window">
-    <InstrumentPanel name="Function generator" label="Simulated function generator" model="2 CH · Simulated"
-      closeLabel="Close function generator" onClose={onClose} dismissOnEscape focusRequest={focusRequest} collapsible>
-      {prefs.state === "loading" ? <Indicator state="connecting" /> : prefs.state === "error" ?
-        <><Indicator state="error" detail={prefs.message} /><PanelKey onPress={prefs.reload}>Reload</PanelKey></> :
-        <Panel sheet={sheet} prefs={prefs} />}
-    </InstrumentPanel>
-  </div>;
+  return <InstrumentWindow frame="gen-window" device="generator" name="Function generator" model="2 CH" focusRequest={focusRequest} onClose={onClose}>
+    {prefs => <Panel sheet={sheet} prefs={prefs} />}
+  </InstrumentWindow>;
 }
 
 function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
@@ -125,7 +118,7 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
     selected, tracking, inverted: settings.track === "invert", shapes: settings.channels.map(w => w.shape.toUpperCase()),
     enabled: panel?.enabled ?? [false, false], wired: [1, 2].map(number => channels.some(c => c.number === number)),
     connected: !!panel, failed: view.state === "error", error: view.state === "error" ? view.message : error,
-    preview: previewSnapshot(panel?.preview[selected], tracking ? panel?.preview[1] : undefined),
+    preview: panel?.preview[selected], tracked: tracking ? panel?.preview[1] : undefined,
   }} slots={{
     links: <GeneratorLinks settings={settings} disabled={!panel || linkBusy} send={send} />,
     counter: <GeneratorCounter panel={panel?.counter} settings={settings.counter} applied={panel?.settings.counter}

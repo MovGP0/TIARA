@@ -44,3 +44,7 @@ pub(super) fn commit_on_enter(event: &KeyboardEvent) {
 pub(super) fn input_element(event: &FocusEvent) -> Option<web_sys::HtmlInputElement> {
     event.as_web_event().target()?.dyn_into().ok()
 }
+pub(super) mod file;
+pub(super) mod inputs;
+mod leads;
+mod panel;

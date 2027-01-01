@@ -1,30 +1,19 @@
 import { useEffect, useState } from "react";
+import { Rsx } from "../instruments/Rsx";
 import "./partMetadata.css";
 
 export function PartMetadata({ rows }: { rows: [string, string][] })
 {
-  const [notice, setNotice] = useState("");
-  const fields = rows.filter(([, value]) => value);
-  useEffect(() =>
-  {
-    if (!notice) { return; }
-    const timer = window.setTimeout(() => setNotice(""), 3000);
+  const [copied, setCopied] = useState<boolean>();
+  useEffect(() => {
+    if (copied === undefined) { return; }
+    const timer = window.setTimeout(() => setCopied(undefined), 3000);
     return () => window.clearTimeout(timer);
-  }, [notice]);
-  async function copy()
+  }, [copied]);
+  async function copy({ text }: { text: string })
   {
-    try
-    {
-      await navigator.clipboard.writeText(fields.map(row => row.join("\t")).join("\n"));
-      setNotice("Copied");
-    }
-    catch { setNotice("Clipboard unavailable. Select the values to copy them."); }
+    try { await navigator.clipboard.writeText(text); setCopied(true); }
+    catch { setCopied(false); }
   }
-  return <div className="part-metadata">
-    <div><button type="button" onClick={() => void copy()}>Copy metadata</button>
-      {notice && <span role="status">{notice}</span>}</div>
-    <table aria-label="Component metadata"><tbody>
-      {fields.map(([name, value], index) => <tr key={index}><th scope="row">{name}</th><td>{value}</td></tr>)}
-    </tbody></table>
-  </div>;
+  return <Rsx view="PartMetadataView" snapshot={{ rows, copied }} send={copy} />;
 }

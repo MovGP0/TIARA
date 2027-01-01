@@ -13,54 +13,26 @@ interface Props {
 export function SegmentTable({ settings, change }: Props)
 {
   const { startHz, stopHz, points } = settings;
-  const [rows, setRows] = useState<Segment[]>(settings.segments?.length ? settings.segments : [{ startHz, stopHz, points, enabled: true }]);
-  const edit = (index: number, patch: Partial<Segment>) => setRows(prev => prev.map((row, i) => index === i ? { ...row, ...patch } : row));
-  const count = rows.reduce((n, r) => n + (r.enabled ? r.points : 0), 0);
-  const add = () => setRows(prev =>
-  {
-    const last = prev[prev.length - 1];
-    if (!last) { return [{ startHz, stopHz, points, enabled: true }]; }
-    return [...prev, { startHz: last.stopHz * 1.1, stopHz: Math.min(4.5e9, last.stopHz * 2), points: last.points, enabled: true }];
-  });
-  const invalid = rows.some((r, i) => !(r.startHz > (i ? rows[i - 1].stopHz : 0) && r.stopHz > r.startHz &&
-    r.stopHz <= 4.5e9 && Number.isInteger(r.points) && r.points >= 2 && r.points <= 1601));
-  type BandCommand = "Add" | "Apply" | "Single" | { Remove: number } | { Enable: [number, boolean] }
-    | { Start: [number, number] } | { Stop: [number, number] } | { Points: [number, number] };
-  return <Rsx view="NetworkBands" snapshot={{ rows, invalid, count, single: !settings.segments?.length }}
-    send={(c: BandCommand) => {
-      if (c === "Add") return add();
-      if (c === "Apply" || c === "Single") return change({ segments: c === "Apply" ? rows : [] });
-      if ("Remove" in c) return setRows(prev => prev.filter((_, i) => i !== c.Remove));
-      if ("Enable" in c) return edit(c.Enable[0], { enabled: c.Enable[1] });
-      if ("Start" in c) return edit(c.Start[0], { startHz: c.Start[1] });
-      if ("Stop" in c) return edit(c.Stop[0], { stopHz: c.Stop[1] });
-      edit(c.Points[0], { points: c.Points[1] });
-    }} />;
+  type BandCommand = { segments: Segment[] };
+  return <Rsx view="NetworkBands" snapshot={{ startHz, stopHz, points, enabled: true, segments: settings.segments }}
+    send={(c: BandCommand) => change(c)} />;
 }
 
 export function MarkerControls({ panel, settings, change, send }: Props)
 {
   const { startHz, stopHz, points } = bounds(settings);
   const [marker, select] = useState(0);
-  const [query, set] = useState<Search>({ direction: "all", startHz, stopHz, slope: "either", targetDb: null, tracking: false });
   const selected = panel?.markers?.[marker];
   const fixed = typeof selected === "object" && "fixed" in selected;
   const tracking = typeof selected === "object" && "tracking" in selected;
-  const find = (direction: Search["direction"]) => send({ searchMarker: { marker, search: { ...query, direction } } });
-  type MarkerCommand = { Select: string } | { Reference: string } | { Fix: boolean }
-    | { From: number } | { To: number } | { Search: "peak" | "target" } | { Track: boolean }
-    | { Target: number } | { Slope: Search["slope"] } | { Find: Search["direction"] };
+  type MarkerCommand = { Select: string } | { Reference: number | null } | { Fix: boolean } | { Find: Search };
   return <Rsx view="NetworkMarkers" snapshot={{ marker: String(marker), reference: String(settings.referenceMarker ?? ""),
-    mode: fixed ? "fixed" : tracking ? "tracking" : "normal", available: !!panel?.trace?.markers[marker], trace: !!panel?.trace, query }}
+    mode: fixed ? "fixed" : tracking ? "tracking" : "normal", available: !!panel?.trace?.markers[marker], trace: !!panel?.trace, start: startHz, stop: stopHz }}
     send={(c: MarkerCommand) => {
       if ("Select" in c) return select(Number(c.Select));
-      if ("Reference" in c) return change({ referenceMarker: c.Reference === "" ? null : Number(c.Reference) });
+      if ("Reference" in c) return change({ referenceMarker: c.Reference });
       if ("Fix" in c) return send({ fixMarker: { marker, fixed: c.Fix } });
-      if ("Find" in c) return find(c.Find);
-      const patch = "From" in c ? { startHz: c.From } : "To" in c ? { stopHz: c.To }
-        : "Search" in c ? { targetDb: c.Search === "peak" ? null : -3 } : "Track" in c ? { tracking: c.Track }
-        : "Target" in c ? { targetDb: c.Target } : { slope: c.Slope };
-      set(old => ({ ...old, ...patch }));
+      return send({ searchMarker: { marker, search: c.Find } });
     }} slots={{ dial: <Dial label={"Marker " + (marker + 1)} key={marker} unit="Hz" min={0} max={4.5e9}
       coarse={(stopHz - startHz) / 10} fine={(stopHz - startHz) / points} value={settings.markersHz[marker]}
       onChange={hz => change({ markersHz: marker === 0 ? [hz, settings.markersHz[1]] : [settings.markersHz[0], hz] })} /> }} />;

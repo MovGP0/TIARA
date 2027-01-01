@@ -23,6 +23,7 @@ struct Snapshot {
     tab: String,
     pair: u8,
     detector: String,
+    minimum: String,
     reference_error: Option<String>,
     normalized: bool,
     stored: bool,
@@ -111,6 +112,7 @@ fn render(v: &Snapshot, send: Callback<Command>) -> Element {
             }
           }
           {slot("fields")}
+          if v.tab=="Frequency" {small {"Minimum RBW for this stop frequency is {v.minimum}."}}
         }
       }
     }

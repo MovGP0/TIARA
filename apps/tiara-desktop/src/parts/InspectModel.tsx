@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Rsx } from "../instruments/Rsx";
 import { partsLibrary } from "../bridge";
 import { ModelPreview } from "./ModelPreview";
 import type { ModelInspection } from "./types";
@@ -17,20 +18,10 @@ export function InspectModel({ footprint, index, path }: { footprint: number; in
     try { setState({ status: "ready", summary: await partsLibrary.inspectModel(footprint, index) }); }
     catch (why) { setState({ status: "error", message: String(why) }); }
   }
-  const loading = state.status === "loading";
-  const result = state.status === "ready" ? state.summary : null;
-  return <div className="model-inspection">
-    <button type="button" aria-label={"Inspect 3D model " + (index + 1)}
-      disabled={loading} onClick={() => void inspect()}>
-      {loading ? "Inspecting…" : result ? "Inspect again" : "Inspect 3D model"}
-    </button>
-    {/\.(wrl|vrml|x3d|step|stp|stl|skp)$/i.test(path) && <ModelPreview footprint={footprint} index={index} />}
-    {state.status === "error" && <p role="alert">{state.message}</p>}
-    {result && <div role="status">
-      <strong>{result.format}</strong> · {result.bytes.toLocaleString()} bytes
-      <dl>{result.counts.map(([label, count]) =>
-        <div key={label}><dt>{label}</dt><dd>{count.toLocaleString()}</dd></div>)}</dl>
-      <small>File structure only. Geometry and fit are unverified. External references stay unopened.</small>
-    </div>}
-  </div>;
+  const display = state.status !== "ready" ? state : { status: "ready", summary: {
+    format: state.summary.format, bytes: state.summary.bytes.toLocaleString(),
+    counts: state.summary.counts.map(([label, count]) => [label, count.toLocaleString()]),
+  } };
+  return <Rsx view="InspectModelView" snapshot={{ index, path, state: display }} send={inspect}
+    slots={{ preview: <ModelPreview footprint={footprint} index={index} /> }} />;
 }

@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Deserialize)]
 struct Trace {
     index: u8,
+    count: Option<u16>,
     mode: Option<String>,
     math: String,
     a: Option<u8>,
@@ -15,6 +16,7 @@ struct Trace {
 enum TraceCommand {
     Select(u8),
     Mode(String),
+    Count(f64),
     Operation(String),
     A(String),
     B(String),
@@ -23,6 +25,7 @@ crate::instrument_view!(SpectrumTrace, Trace, TraceCommand, traces);
 
 fn traces(v: &Trace, send: Callback<TraceCommand>) -> Element {
     const SOURCES: &[(&str, &str)] = &[("1", "T1"), ("2", "T2"), ("3", "T3")];
+    let count = v.count.unwrap_or(100);
     let mode = v.mode.as_deref().unwrap_or_default();
     rsx! {
     div {class:"bench-keys",role:"group",aria_label:"Select trace",
@@ -42,7 +45,20 @@ fn traces(v: &Trace, send: Callback<TraceCommand>) -> Element {
       small {"Differences compare the same display positions in dB. Use a negative offset to subtract."}
     } else {
       {choice("Trace type",mode,&[("live","Live"),("maxHold","Max hold"),("minHold","Min hold"),("videoAverage","Video average"),("powerAverage","Power average"),("freeze","Freeze"),("blank","Blank")],send,TraceCommand::Mode)}
-      if matches!(mode,"videoAverage"|"powerAverage"){ {slot("count")} }
+      if matches!(mode,"videoAverage"|"powerAverage") {
+        label {"Average count"
+          for id in [format!("{}/{}",v.index,count)] {
+            input {key:"{id}",r#type:"number",min:1,max:1000,step:1,initial_value:"{count}",
+              onkeydown:move |event|super::super::controls::commit_on_enter(&event),
+              onblur:move |event|if let Some(field)=super::super::controls::input_element(&event) {
+                let value=field.value_as_number();
+                if (1.0..=1000.0).contains(&value)&&value.fract()==0.0 {send.call(TraceCommand::Count(value));}
+                else {field.set_value(&count.to_string());}
+              }
+            }
+          }
+        }
+      }
       if v.index==0 {
         {key("Max hold",Some(mode=="maxHold"),false,send,TraceCommand::Mode(if mode=="maxHold"{"live"}else{"maxHold"}.to_owned()))}
       }

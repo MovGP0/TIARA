@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { LoadField } from "../LoadField";
 import { Rsx } from "../Rsx";
 import { quantity, readingText } from "../controls/units";
@@ -63,7 +63,6 @@ export function SupplyMonitor({ settings, selected, disabled, update }: {
   settings: SupplySettings; selected: number; disabled: boolean; update: (next: SupplySettings) => void;
 })
 {
-  const form = useRef<HTMLDivElement>(null);
   const rating = selected === 2 ? 5 : 30;
   const monitors = settings.monitors ?? [null, null, null];
   const rule = monitors[selected] ?? defaults(rating);
@@ -71,15 +70,9 @@ export function SupplyMonitor({ settings, selected, disabled, update }: {
   const ready = !!summary && Object.values(rule.response).some(value => value);
   const change = (patch: Partial<Monitor>) => update({ ...settings,
     monitors: monitors.map((m, i) => i === selected ? { ...rule, ...patch } : m) });
-  function toggle()
-  {
-    const invalid = form.current?.querySelector<HTMLInputElement>("input[aria-invalid=true]");
-    if (invalid && !rule.enabled) { invalid.focus(); return; }
-    change({ enabled: !rule.enabled });
-  }
   function dispatch(command: MonitorCommand) {
     switch (command.type) {
-      case "ToggleMonitorCommand": return toggle();
+      case "ToggleMonitorCommand": return change({ enabled: !rule.enabled });
       case "CompareCommand": {
         const [key] = terms[command.index];
         return change({ [key]: { ...rule[key], comparison: command.comparison } });
@@ -100,11 +93,9 @@ export function SupplyMonitor({ settings, selected, disabled, update }: {
   const slots = Object.fromEntries(terms.map(([key, title, unit]) => [key,
     <LoadField label={title + " threshold"} value={rule[key].value} unit={unit} min={0} max={maximum[key]}
       change={value => change({ [key]: { ...rule[key], value } })} />]));
-  return <div ref={form} style={{ display: "contents" }}>
-    <Rsx view="SupplyMonitor" send={dispatch} slots={slots} snapshot={{
-      channel: selected + 1, enabled: rule.enabled, response: rule.response, disabled, ready, rows, summary,
-    }} />
-  </div>;
+  return <Rsx view="SupplyMonitor" send={dispatch} slots={slots} snapshot={{
+    channel: selected + 1, enabled: rule.enabled, response: rule.response, disabled, ready, rows, summary,
+  }} />;
 }
 
 // Mount once per matching interval, so successive samples do not replay a beep.

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { crossings, cursorAxis, polarCrossings } from "../src/instruments/xyCursors";
+import { cursorAxis } from "../src/instruments/xyCursors";
 import { interceptPhase, lissajous } from "../src/instruments/xyLissajous";
 import type { XYSettings } from "../src/instruments/xyTypes";
 
@@ -31,22 +31,6 @@ test("XY motion preserves signed separation at either edge, even for reversed an
       }
     }
   }
-});
-
-test("XY polar readings use the physical origin and signed quadrants, with no phase at zero", () =>
-{
-  const results = polarCrossings(settings, crossings);
-  expect(results.map(point => point.name)).toEqual(crossings);
-  const angle = Math.atan(4 / 3) * 180 / Math.PI;
-  results.forEach(({ radius, degrees }, i) =>
-  {
-    expect(radius).toBe(5);
-    expect(degrees).toBeCloseTo([angle, -angle, 180 - angle, angle - 180][i], 12);
-  });
-  const axes = { ...settings, cursors: { enabled: true, xDiv: [0.5, -1], yDiv: [-0.5, 1] } };
-  expect(polarCrossings(axes, ["AA", "AB", "BA"]).map(p => p.degrees)).toEqual([null, 90, 180]);
-  expect(polarCrossings({ ...axes, axis: "time" }, crossings)).toEqual([]);
-  expect(polarCrossings({ ...axes, cursors: { ...axes.cursors, enabled: false } }, crossings)).toEqual([]);
 });
 
 test("Lissajous legend draws in-phase, quadrature and inverted signals and the requested Y:X ratio", () =>

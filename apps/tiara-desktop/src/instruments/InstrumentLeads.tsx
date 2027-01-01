@@ -1,3 +1,4 @@
+import { Rsx } from "./Rsx";
 import type { Snapshot } from "../types";
 import type { Channel, Terminal } from "./types";
 import { useState } from "react";
@@ -54,30 +55,14 @@ export function voltageChannels(nodes: Map<string, Node>, probes: Leads[]): Chan
   return channels;
 }
 
-export function InstrumentLeads({ nodes, probes, selected, change, label, reference = "Reference", numbered = probes.length > 1 }: {
+export function InstrumentLeads({ nodes, probes, selected, change, label, reference = "Reference", numbered = probes.length > 1, pair = false }: {
   nodes: Map<string, Node>; probes: Leads[]; selected: number; change: (probes: Leads[]) => void; label: string;
-  reference?: string; numbered?: boolean;
+  reference?: string; numbered?: boolean; pair?: boolean;
 })
 {
   const unit = useUnit();
-  function lead(field: keyof Leads, caption: string)
-  {
-    const id = probes[selected][field];
-    if (unit)
-    {
-      const pin = unit.part.pins[2 * selected + (field === "positive" ? 0 : 1)];
-      return <span className="vi-port">{caption} · {pin?.name} · {id ? "Connected" : "Open"}</span>;
-    }
-    return <label>{caption}<select aria-label={numbered ? "CH" + (selected + 1) + " " + caption.toLowerCase() : caption}
-      value={id} onChange={event =>
-      {
-        const value = event.target.value;
-        change(probes.map((probe, i) => i === selected ? { ...probe, [field]: value } : probe));
-      }}>
-      <option value="">Disconnected</option>
-      {id && !nodes.has(id) && <option value={id} disabled>Missing terminal</option>}
-      {[...nodes].map(([value, node]) => <option key={value} value={value}>{node.label}</option>)}
-    </select></label>;
-  }
-  return <>{lead("positive", label)}{lead("reference", reference)}</>;
+  type LeadsCommand = { Connect: Leads[] };
+  return <Rsx view="InstrumentLeads" snapshot={{ selected, probes, label, reference, numbered, pair,
+    pins: unit?.part.pins.map(pin => pin.name), nodes: unit ? [] : [...nodes].map(([id, node]) => [id, node.label]) }}
+    send={(c: LeadsCommand) => change(c.Connect)} />;
 }

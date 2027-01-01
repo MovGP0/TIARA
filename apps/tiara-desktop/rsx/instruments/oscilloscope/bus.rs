@@ -1,3 +1,7 @@
+#[path = "decoded.rs"]
+mod decoded;
+pub(super) use decoded::Decoded;
+
 use super::fields::{choice, number};
 use super::trigger::{options, title};
 use crate::instruments::controls::key;
@@ -12,11 +16,9 @@ struct Editor {
     units: Vec<String>,
     bus: Bus,
     on: Match,
-    events: Vec<String>,
     radix: String,
-    count: u32,
     offset: u32,
-    rows: Vec<[String; 3]>,
+    decoded: Vec<Decoded>,
 }
 #[derive(Clone, Copy, Deserialize, Serialize)]
 struct Input {
@@ -255,8 +257,15 @@ fn lines(v: &Editor, send: Callback<Command>) -> Element {
 }
 
 fn table(v: &Editor, send: Callback<Command>) -> Element {
-    let n = v.offset;
-    let count = v.count;
+    let count = u32::try_from(v.decoded.len()).unwrap_or_default();
+    let n = v.offset.min(count.saturating_sub(1));
+    let rows = v.decoded.iter().skip(n as usize).take(8).map(|event| {
+        [
+            crate::instruments::units::reading(event.start_seconds, "s"),
+            crate::instruments::units::reading(event.end_seconds, "s"),
+            event.describe(&v.radix),
+        ]
+    });
     rsx! {
         if count==0 {small {"No decoded events in this acquisition."}}
         else {
@@ -272,7 +281,7 @@ fn table(v: &Editor, send: Callback<Command>) -> Element {
             }
             table {aria_label:"Decoded events",style:"font-size:12px;text-align:left;overflow-wrap:anywhere",
                 thead {tr {th {"Start"} th {"End"} th {"Event"}}}
-                tbody {for row in &v.rows {tr {for cell in row {td {"{cell}"}}}}}
+                tbody {for row in rows {tr {for cell in row {td {"{cell}"}}}}}
             }
         }
     }
@@ -287,12 +296,35 @@ fn render(v: &Editor, send: Callback<Command>) -> Element {
         Bus::Spi { width, .. } => ("spi", *width),
         Bus::Uart { width, .. } => ("uart", *width),
     };
+    let events: &[&str] = match v.bus {
+        Bus::Parallel { .. } | Bus::Spi { .. } => &["observe", "data"],
+        Bus::Uart { .. } => &["observe", "start", "frame", "parity", "data"],
+        Bus::I2c { .. } => &[
+            "observe",
+            "start",
+            "repeat",
+            "stop",
+            "missingAck",
+            "address",
+            "data",
+        ],
+        Bus::Can { .. } => &[
+            "observe",
+            "start",
+            "stop",
+            "identifier",
+            "data",
+            "combined",
+            "overload",
+            "stuff",
+        ],
+    };
     let maximum = Some(2.0_f64.powi(i32::from(width)) - 1.0);
     let edit = move |patch| send.call(Command::MatchCommand { patch });
     rsx! {
         div {class:"scope-bank",
             {options("Protocol",protocol,&["parallel","uart","i2c","spi","can"],move |protocol|send.call(Command::ProtocolCommand{protocol}))}
-            {choice("Bus trigger",&on.event,v.events.iter().map(|event|(event,title(event))),move |event|send.call(Command::EventCommand{event}))}
+            {choice("Bus trigger",&on.event,events.iter().map(|&event|(event,title(event))),move |event|send.call(Command::EventCommand{event}))}
         }
         if on.event=="observe" {small {"Observe decodes the captured waveform using the analog edge trigger."}}
         {lines(v,send)}

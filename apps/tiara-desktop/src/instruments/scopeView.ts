@@ -1,9 +1,10 @@
-import type { Capture, Scope, Vertical } from "./scopeTypes";
+import type { Capture, Scope } from "./scopeTypes";
 
-import { binary, calculate, defaults, type OperationSettings } from "./scopeOperations.ts";
+import { scope_initial_view, scope_origin, scope_evaluate, scope_fit, scope_path, scope_sample_x } from "../wasm.ts";
+import type { OperationSettings } from "./scopeOperations.ts";
 import type { Reference } from "./scopeStorage";
 import { standardScreen, type Screen } from "./scopeProjection.ts";
-import { spectrum } from "./scopeSpectrum.ts";
+import type { spectrum } from "./scopeSpectrum.ts";
 
 export interface Curve extends OperationSettings
 {
@@ -25,14 +26,7 @@ export interface ScopeView
 
 export function initialView(): ScopeView
 {
-  return {
-    references: Array.from({ length: 10 }, () => null),
-    screen: { ...standardScreen },
-    xy: { enabled: false, x: 0, y: 1, z: -1 },
-    math: Array.from({ length: 4 }, (_, i) => ({
-      ...defaults(), enabled: false, source: i, scale: 1, offset: 0, invert: false, label: "Math" + (i + 1),
-    })),
-  };
+  return { ...JSON.parse(scope_initial_view()), screen: { ...standardScreen } };
 }
 
 export const palette = ["#ff91df", "#8ef2bb", "#ffae6c", "#bcb2ff"];
@@ -41,110 +35,42 @@ export const sources = ["CH1", "CH2", "CH3", "CH4", ...[1, 2, 3, 4].map(i => "St
 
 export function origin(record: Capture, length: number)
 {
-  return record.triggerSeconds === null ? (length - 1) * record.stepSeconds / 2 :
-    record.triggerSeconds - record.startSeconds;
+  return scope_origin(record.triggerSeconds, record.startSeconds, record.stepSeconds, length);
 }
 
 export interface Result { values: number[] | null; unit: string; error?: string; spectrum?: ReturnType<typeof spectrum> }
 
 export function evaluate(scope: Scope | undefined, curves: Curve[], references: (Reference | null)[] = [])
 {
-  const record = scope?.capture;
-  const length = record?.channels.find(Boolean)?.volts.length;
-  const results: Result[] = [];
-  function read(source: number): Result
-  {
-    if (!record || !length) { throw Error("Waiting for a capture"); }
-    if (record.timesSeconds) { throw Error("Switch off roll for uniformly sampled math"); }
-    if (source >= 12)
-    {
-      const ref = references[source - 12];
-      if (!ref) { throw Error("Reference unavailable"); }
-      if (ref.values.length !== length || ref.step !== record.stepSeconds ||
-        Math.abs(ref.zero - ref.shift - origin(record, length)) > record.stepSeconds * 1e-5)
-      {
-        throw Error("Reference grid differs from the capture");
-      }
-      return { values: ref.values, unit: ref.unit };
-    }
-    if (source >= 8)
-    {
-      const earlier = results[source - 8];
-      if (!earlier) { throw Error("Only earlier math traces can be used"); }
-      if (!earlier.values) { throw Error(sources[source] + " unavailable"); }
-      return earlier;
-    }
-    const input = source < 4 ? record : scope?.stored;
-    const values = input?.channels[source % 4]?.volts;
-    if (!input || !values) { throw Error(sources[source] + " unavailable"); }
-    if (input.timesSeconds || values.length !== length || input.stepSeconds !== record.stepSeconds ||
-      Math.abs(origin(input, length) - origin(record, length)) > record.stepSeconds * 1e-5)
-    {
-      throw Error("Source grids differ in spacing, length or trigger position");
-    }
-    return { values, unit: scope?.settings?.channels[source % 4]?.unit ?? "V" };
-  }
-
-  for (const curve of curves)
-  {
-    try
-    {
-      if (!curve.enabled) { results.push({ values: null, unit: "" }); continue; }
-      const input = read(curve.source);
-      const second = binary.some(op => op === curve.operation) ? read(curve.other) : undefined;
-      const signal = calculate(curve, { values: input.values!, unit: input.unit },
-        second ? { values: second.values!, unit: second.unit } : undefined, record!.stepSeconds);
-      const values = signal.values.map(v => Number.isFinite(v) ? (curve.invert ? -v : v) : NaN);
-      const error = values.every(Number.isFinite) ? undefined : "Undefined samples omitted";
-      if (curve.operation === "FFT")
-      {
-        const fft = spectrum(values, record!.stepSeconds, curve.window);
-        const limit = (fft.amplitudes.length - 1) * fft.spacing;
-        if (!(curve.start >= 0 && curve.start < (curve.stop || limit) && curve.stop <= limit))
-        {
-          throw Error("Frequency range outside record");
-        }
-        results.push({ values: null, unit: signal.unit, spectrum: fft });
-      }
-      else { results.push({ values, unit: signal.unit, error }); }
-    }
-    catch (error) { results.push({ values: null, unit: "", error: (error as Error).message }); }
-  }
-  return results;
+  const grid = (capture?: Capture | null) => capture && {
+    startSeconds: capture.startSeconds, triggerSeconds: capture.triggerSeconds,
+    stepSeconds: capture.stepSeconds, roll: !!capture.timesSeconds,
+  };
+  const query = {
+    capture: grid(scope?.capture), stored: grid(scope?.stored), curves,
+    units: scope?.settings?.channels.map(channel => channel?.unit) ?? [],
+    references: references.map(ref => ref && ({ unit: ref.unit, zero: ref.zero, shift: ref.shift, step: ref.step })),
+  };
+  // Pass samples outside JSON so gaps and negative zero survive.
+  const channels = (capture?: Capture | null) => Array.from({ length: 4 }, (_, i) => capture?.channels[i]?.volts);
+  return scope_evaluate(JSON.stringify(query), [...channels(scope?.capture), ...channels(scope?.stored)],
+    references.map(ref => ref?.values)) as Result[];
 }
 
 export function fit(values: number[])
 {
-  let min = Infinity, max = -Infinity;
-  for (const value of values)
-  {
-    if (Number.isFinite(value)) { min = Math.min(min, value); max = Math.max(max, value); }
-  }
-  if (min > max) { return {}; }
-  return { offset: -(min / 2 + max / 2), scale: (max / 6 - min / 6) || Math.abs(max / 3) || 1 };
+  const [offset, scale] = scope_fit(Float64Array.from(values));
+  return scale === undefined ? {} : { offset, scale };
 }
 
-// Invalid samples and blanked intervals always start a new subpath.
 export function path(length: number, x: (i: number) => number, y: (i: number) => number)
 {
-  let pen = false, d = "";
-  for (let i = 0; i < length; i++)
-  {
-    const a = x(i), b = y(i);
-    if (!Number.isFinite(a) || !Number.isFinite(b)) { pen = false; continue; }
-    d += (pen ? "L" : "M") + a.toFixed(2) + "," + b.toFixed(2);
-    pen = true;
+  const points = new Float64Array(2 * length);
+  for (let i = 0; i < length; i++) {
+    points[2 * i] = x(i);
+    points[2 * i + 1] = y(i);
   }
-  return d;
-}
-
-export function xyPath(record: Capture | null | undefined, { x, y, z }: ScopeView["xy"], channels: Vertical[])
-{
-  const a = record?.channels[x]?.volts, b = record?.channels[y]?.volts, gate = record?.channels[z]?.volts;
-  if (!a || !b || (z >= 0 && !gate)) { return null; }
-  return path(Math.min(a.length, b.length),
-    i => gate && !(gate[i] > 0) ? NaN : 500 + 100 * (a[i] + channels[x].offsetVolts) / channels[x].voltsPerDiv,
-    i => 400 - 100 * (b[i] + channels[y].offsetVolts) / channels[y].voltsPerDiv);
+  return scope_path(points);
 }
 
 export function analysisInputs(view: ScopeView, results: Result[])
@@ -158,7 +84,6 @@ export function sampleX(capture: Capture, settings: Scope["settings"])
   const length = capture.channels.find(Boolean)?.volts.length ?? 1;
   const start = origin(capture, length);
   const times = capture.timesSeconds;
-  return (i: number) => times ?
-    100 * (times[i] - capture.startSeconds) / settings.secondsPerDiv :
-    500 + 100 * (settings.positionDiv + (i * capture.stepSeconds - start) / settings.secondsPerDiv);
+  return (i: number) => scope_sample_x(i, times?.[i], capture.startSeconds, capture.stepSeconds, start,
+    settings.positionDiv, settings.secondsPerDiv);
 }

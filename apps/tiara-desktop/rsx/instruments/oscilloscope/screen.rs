@@ -10,7 +10,6 @@ struct Editor {
     segments: bool,
     xy: Xy,
     screen: Screen,
-    persistence: Vec<(f64, String)>,
 }
 #[derive(Deserialize)]
 struct Xy {
@@ -109,6 +108,18 @@ fn axes(xy: &Xy, send: Callback<Command>) -> Element {
 fn render(v: &Editor, send: Callback<Command>) -> Element {
     let s = &v.screen;
     let disabled = v.roll || v.segments;
+    let persistence = [0.0, 0.001, 0.01, 0.1, 1.0, 10.0, -1.0].map(|n| {
+        (
+            n,
+            if n < 0.0 {
+                "Infinite".to_owned()
+            } else if n == 0.0 {
+                "Off".to_owned()
+            } else {
+                crate::instruments::units::reading(n, "s")
+            },
+        )
+    });
     let edit = move |patch| send.call(Command::ScreenCommand { patch });
     let toggle = |label, enabled, patch| {
         key(
@@ -165,7 +176,7 @@ fn render(v: &Editor, send: Callback<Command>) -> Element {
             }
             label {"Persistence"
                 select {disabled:v.roll,value:"{s.persistence}", onchange:move |event|if let Ok(n)=event.value().parse(){edit(Edit::Persistence(n));},
-                    for (n,name) in &v.persistence {
+                    for (n,name) in &persistence {
                         option {value:"{n}",selected:n.to_bits()==s.persistence.to_bits(),"{name}"}
                     }
                 }

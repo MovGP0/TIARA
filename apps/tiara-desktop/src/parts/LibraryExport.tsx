@@ -1,28 +1,36 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { partsLibrary } from "../bridge";
+import { Rsx } from "../instruments/Rsx";
 import { Dialog } from "../shared/Dialog";
 import type { ConversionFormat, ConversionPreview, SavedLibrary } from "./types";
 
-const formatNames = {
-  kicad_sym: "KiCad symbol library (.kicad_sym)",
-  ddb: "TINA symbol library (.ddb)",
-  tld: "TINA catalogue (.tld)",
-  schlib: "Altium schematic library (.SchLib)",
-  intlib: "Altium integrated library (.IntLib)",
-};
+type ExportCommand = { type: "Destination"; value: ConversionFormat | null } | { type: "Accept"; value: boolean };
 
 export function LibraryExport({ library, stale, onClose }: {
   library: SavedLibrary; stale: boolean; onClose: (path?: string | null) => void;
 })
 {
-  const original = library.format ?? "kicad_sym";
-  const alternatives: ConversionFormat[] = original === "kicad_sym" ? ["ddb", "schlib"] : ["kicad_sym"];
   const [destination, setDestination] = useState<ConversionFormat>();
   const [preview, setPreview] = useState<ConversionPreview>();
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(0);
+
+  const host = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const root = host.current!;
+    const observer = new MutationObserver(focus);
+    function focus() {
+      const field = root.querySelector("select");
+      if (!field) { return; }
+      observer.disconnect();
+      if (document.activeElement === root.closest("dialog")?.querySelector("header button")) { field.focus(); }
+    }
+    observer.observe(root, { subtree: true, childList: true });
+    focus();
+    return () => observer.disconnect();
+  }, []);
 
   function reset()
   {
@@ -60,31 +68,13 @@ export function LibraryExport({ library, stale, onClose }: {
     error={stale ? "This library changed. Close this dialog and select the current library." : error}
     submitLabel="Export…" submitDisabled={disabled} onSubmit={() => void save()} onCancel={() => onClose()}
     actions={destination && error && !stale && <button type="button" onClick={() => { reset(); setRetry(n => n+1); }}>Check again</button>}>
-    <strong>{library.name}</strong>
-    <label>Export format
-      <select value={destination ?? original} onChange={event => {
-        reset(); setDestination(alternatives.find(format => format === event.target.value));
-      }}>
-        <option value={original}>{formatNames[original]} · {original === "kicad_sym" ? "Saved" : "Original"} format</option>
-        {alternatives.map(format => <option key={format} value={format}>{formatNames[format]}</option>)}
-      </select>
-    </label>
-    {!stale && !error && (!destination
-      ? <p>{original === "kicad_sym"
-          ? "Export the entire library as .kicad_sym, including converted legacy symbols. Choose Altium SchLib or TINA DDB to convert schematic symbols."
-          : "Save a copy of the entire library in its original format."}
-          {(original === "schlib" || original === "intlib") && " Choose KiCad for an editable copy of the schematic symbols only."}</p>
-      : !preview ? <p role="status">Checking conversion…</p>
-      : <>
-        <p role="status">{preview.count} {preview.count === 1 ? "symbol" : "symbols"} to export. The saved library stays unchanged.</p>
-        {(original === "schlib" || original === "intlib") &&
-          <p>Only schematic symbols are converted. Use the original format to preserve native models and footprints.</p>}
-        {warnings.length > 0 && <div className="conversion-warnings">
-          <strong>Conversion may lose information</strong>
-          <ul>{warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
-          <label><input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} />
-            I accept the listed losses</label>
-        </div>}
-      </>)}
+    <div ref={host} style={{ display: "contents" }}>
+      <Rsx<ExportCommand> view="LibraryExportView" snapshot={{
+      name: library.name, original: library.format, destination, preview, accepted, failed: stale || !!error,
+    }} send={command => {
+      if (command.type === "Accept") { setAccepted(command.value); }
+      else { reset(); setDestination(command.value ?? undefined); }
+      }} />
+    </div>
   </Dialog>;
 }

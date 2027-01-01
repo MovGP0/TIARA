@@ -1,3 +1,4 @@
+import { Rsx } from "../instruments/Rsx";
 import { useEffect, useRef, useState } from "react";
 import * as bridge from "../bridge";
 import { Dialog } from "../shared/Dialog";
@@ -79,7 +80,12 @@ export function Lessons({ owner, close }: { owner: string; close: () => void })
   }
 
   const view = state?.view;
-  const remaining = view?.tasks.filter(task => !task.submitted).length ?? 0;
+  type SessionCommand = { type: "Cancel" } | { type: "Start"; mode: Mode; student: string; code: string };
+  function dispatch(command: SessionCommand)
+  {
+    if (command.type === "Cancel") { cancel(); }
+    else { void send({ ...command, type: "start", set: draft }); }
+  }
   return <dialog ref={dialog} className="workbench-dialog lesson-dialog" aria-label="Task sets" aria-modal="true"
     data-stage={state?.stage} aria-busy={busy} tabIndex={-1} onCancel={event =>
     {
@@ -93,69 +99,32 @@ export function Lessons({ owner, close }: { owner: string; close: () => void })
       if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && ["n", "o", "s", "p", "r"].includes(event.key.toLowerCase())))
       { event.preventDefault(); }
     }}>
-    <fieldset disabled={busy}>
-      {!state && <header><h2>{busy ? "Opening task sets…" : "Task sets"}</h2><button onClick={cancel}>Close</button></header>}
-      {state?.stage === "author" && <div hidden={setup}>
-          <Author key={revision} state={state} draft={draft} dirty={dirty} send={send} request={request}
-            change={next => { setDraft(next); setDirty(true); setError(""); }}
-            start={() => { setError(""); setSetup(true); }} />
-      </div>}
-      {setup && <Setup set={draft} cancel={cancel} send={send} />}
-      {state?.stage === "student" && state.view && state.sheet &&
-        <Student key={state.view.student} view={state.view} sheet={state.sheet} elapsed={state.elapsed ?? 0} measurements={state.measurements}
-          send={send} finish={() => request("finish")} supervise={() => { setError(""); setAccess(true); }} />}
-      {state?.stage === "supervisor" && state.roster && <Supervisor roster={state.roster} send={send} />}
-      {state?.stage === "finished" && <Unlock send={send} />}
-      {state?.stage === "report" && state.report && <Results report={state.report} elapsed={state.elapsed ?? 0} send={send}
-        classSize={state.classSize ?? 1} />}
-    </fieldset>
-    {error && !access && <p className="dialog-error" role="alert">{error}</p>}
+    <Rsx view="Lessons" send={dispatch} snapshot={{
+      stage: state?.stage, busy, setup, title: draft.title, error: access ? "" : error,
+    }} slots={{
+      author: state && <Author key={revision} state={state} draft={draft} dirty={dirty} send={send} request={request}
+        change={next => { setDraft(next); setDirty(true); setError(""); }}
+        start={() => { setError(""); setSetup(true); }} />,
+      student: view && state?.sheet &&
+        <Student key={view.student} view={view} sheet={state.sheet} elapsed={state.elapsed ?? 0} measurements={state.measurements}
+          send={send} finish={() => request("finish")} supervise={() => { setError(""); setAccess(true); }} />,
+      supervisor: state?.roster && <Supervisor roster={state.roster} send={send} />,
+      unlock: <Unlock send={send} />,
+      results: state?.report && <Results report={state.report} elapsed={state.elapsed ?? 0} send={send}
+        classSize={state.classSize ?? 1} />,
+    }} />
     {access && <Dialog title="Supervisor access" busy={busy} error={error} showHelp={false} helpAvailable={false}
       initialFocus="input" submitLabel="Class overview"
       onCancel={() => { setCode(""); setAccess(false); setError(""); }}
       onSubmit={() => { void send({ type: "supervise", code }); setCode(""); }}>
-      <label className="dialog-field">Supervisor code<input type="password" autoComplete="off" maxLength={64}
-        required value={code} onChange={event => setCode(event.target.value)} /></label>
-      <p>The timer pauses in the class overview. Your circuit changes are kept. Unsubmitted answers are discarded.</p>
+      <Rsx<{ code: string }> view="LessonAccess" snapshot={{ code }} send={event => setCode(event.code)} />
     </Dialog>}
     {confirm && <Dialog title={confirm === "finish" ? "Finish this session?" : "Discard unsaved changes?"}
       busy={false} error="" showHelp={false} helpAvailable={false} initialFocus="footer button"
       submitLabel={confirm === "finish" ? "Finish session" : "Discard"}
       onCancel={() => setConfirm(undefined)}
       onSubmit={() => { setConfirm(undefined); void send({ type: confirm }); }}>
-      {confirm === "finish"
-        ? <p>{remaining ? `${remaining} of ${view?.tasks.length} tasks unanswered. ` : ""}Your last submitted answers will be final. Return the computer to your supervisor.</p>
-        : <p>Changes to this task set since the last save will be lost.</p>}
+      <Rsx view="LessonConfirmation" snapshot={{ finish: confirm === "finish", submitted: view?.tasks.map(task => task.submitted) ?? [] }} />
     </Dialog>}
   </dialog>;
-}
-
-function Setup({ set, cancel, send }: { set: TaskSet; cancel: () => void; send: Send })
-{
-  const [mode, setMode] = useState<Mode>("training");
-  const [student, setStudent] = useState("");
-  const [code, setCode] = useState("");
-  return <form autoComplete="off" onSubmit={event =>
-  {
-    event.preventDefault();
-    send({ type: "start", student: student.trim(), code, mode, set });
-  }}>
-    <header><h2>Start session</h2></header>
-    <div className="lesson-pad lesson-access">
-      <h3>{set.title}</h3>
-      <label>Student name<input data-lesson-focus value={student} maxLength={100} required onChange={event => setStudent(event.target.value)} /></label>
-      <label>Mode<select value={mode} onChange={event => setMode(event.target.value as Mode)}>
-        <option value="training">Training</option><option value="exam">Examination</option>
-      </select></label>
-      <p className="lesson-muted">{mode === "training" ? "The student sees feedback after each submission."
-        : "The student sees submission status only. The supervisor can review scores after the session."}</p>
-      <label>Set supervisor code<input type="password" autoComplete="new-password" value={code}
-        minLength={4} maxLength={64} required onChange={event => setCode(event.target.value)} /></label>
-      <p className="lesson-muted">Use 4 to 64 characters without spaces. Keep this code to unlock the report and return to the editor.
-        This is a local exercise. Closing TIARA ends the session.</p>
-    </div>
-    <footer><span className="toolbar-spacer" /><button type="button" onClick={cancel}>Back</button>
-      <button className="primary" disabled={!student.trim() || !/^\S{4,64}$/u.test(code)}>Start {mode === "exam" ? "exam" : "training"}</button>
-    </footer>
-  </form>;
 }

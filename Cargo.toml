@@ -72,10 +72,10 @@ expect_used = "warn"
 
 [workspace.dependencies]
 dioxus = { version = "0.7.10", default-features = false, features = ["macro", "html", "hooks", "signals"] }
-dioxus-web = { version = "0.7.10", default-features = false }
+dioxus-web = { version = "0.7.10", default-features = false, features = ["mounted"] }
 wasm-bindgen = "=0.2.132"
 wasm-bindgen-futures = "0.4.82"
-web-sys = { version = "0.3.109", features = ["Element"] }
+web-sys = { version = "0.3.109", features = ["Element", "HtmlCanvasElement", "CanvasRenderingContext2d", "DomRect"] }
 js-sys = "0.3.109"
 futures-util = "0.3.34"
 

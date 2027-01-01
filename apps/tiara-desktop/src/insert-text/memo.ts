@@ -1,3 +1,4 @@
+import { TextMemoSession } from "../wasm.ts";
 import type { TextEntryRange } from "./types.ts";
 import type { TextFormat } from "../formatted-text/types.ts";
 import { ANCHOR_TEMPLATE, SYMBOL_TEMPLATE, EXPONENT_TEMPLATE, FRACTION_TEMPLATE, INDEX_TEMPLATE, SPECIAL_CHARACTER_TEMPLATE, textEntryError } from "./domain.ts";
@@ -16,39 +17,24 @@ export interface TextMemoSnapshot
   readonly textFormat: TextFormat;
 }
 
-interface Fragment
+function validateInsertion(body: string)
 {
-  body: string;
-  range: Readonly<TextEntryRange>;
-  textFormat: TextFormat;
-}
-interface MemoEdit
-{
-  before: Fragment;
-  after: Fragment;
+  selectedMemoText(body, { start: 0, end: body.length, direction: "forward" });
+  const invalid = textEntryError(body);
+  if (invalid) throw new Error(invalid);
 }
 
-function validateRange(body: string, range: TextEntryRange)
-{
-  if (!Number.isInteger(range.start) || !Number.isInteger(range.end) || range.start < 0 || range.end < range.start || range.end > body.length ||
-    !["none", "forward", "backward"].includes(range.direction))
-  {
-    throw new Error("The text selection is no longer valid.");
-  }
-}
-
-/** Dialog-local edits and history; no schematic or clipboard effects. */
+/** Subscription adapter for the dialog-local Rust memo. */
 export class TextMemo
 {
-  private undoHistory: MemoEdit[] = [];
-  private redoHistory: MemoEdit[] = [];
-  private listeners = new Set<() => void>();
-  private state: TextMemoSnapshot;
+  private readonly session: TextMemoSession;
+  private readonly listeners = new Set<() => void>();
+  private state!: TextMemoSnapshot;
 
   constructor(body = "", textFormat: TextFormat = "Plain")
   {
-    this.state = Object.freeze({ body, range: Object.freeze({ start: 0, end: 0, direction: "none" }),
-      mode: "Edit", revision: 0, canUndo: false, canRedo: false, textFormat });
+    this.session = new TextMemoSession(body, JSON.stringify(textFormat));
+    this.publish(undefined);
   }
 
   getSnapshot = (): TextMemoSnapshot => this.state;
@@ -58,165 +44,57 @@ export class TextMemo
     return () => { this.listeners.delete(listener); };
   };
 
-  private publish(body: string, range: TextEntryRange, mode: TextMemoMode, revision: number, textFormat = this.state.textFormat)
-  {
-    this.state = Object.freeze({ body, range: Object.freeze({ ...range }), mode, revision, textFormat,
-      canUndo: mode === "Edit" && this.undoHistory.length > 0, canRedo: mode === "Edit" && this.redoHistory.length > 0 });
-    for (const listener of this.listeners)
-    {
-      listener();
+  private publish<T>(result: T): T {
+    const snapshot = this.session.snapshot();
+    if (snapshot !== undefined) {
+      const state = JSON.parse(snapshot);
+      this.state = Object.freeze({ ...state, body: this.session.body(), range: Object.freeze(state.range) });
+      for (const listener of this.listeners) listener();
     }
+    return result;
   }
 
-  select(range: TextEntryRange): void
-  {
-    validateRange(this.state.body, range);
-    const previous = this.state.range;
-    if (range.start !== previous.start || range.end !== previous.end || range.direction !== previous.direction)
-    {
-      this.publish(this.state.body, range, this.state.mode, this.state.revision);
-    }
+  select(range: TextEntryRange): void {
+    this.publish(this.session.select(JSON.stringify(range)));
   }
 
-  changeMode(mode: TextMemoMode): void
-  {
-    if (mode !== this.state.mode)
-    {
-      this.publish(this.state.body, this.state.range, mode, this.state.revision + 1);
-    }
+  changeMode(mode: TextMemoMode): void {
+    this.publish(this.session.change_mode(JSON.stringify(mode)));
   }
 
-  /** Each input event or programmatic replacement forms one staged undo step. */
-  input(body: string, range: TextEntryRange): boolean
-  {
-    if (this.state.mode !== "Edit")
-    {
-      return false;
-    }
-    return this.record(body, range, this.state.textFormat);
+  input(body: string, range: TextEntryRange): boolean {
+    return this.publish(this.session.input(body, JSON.stringify(range)));
   }
 
-  private record(body: string, range: TextEntryRange, textFormat: TextFormat, mode = this.state.mode): boolean
-  {
-    validateRange(body, range);
-    if (body === this.state.body && textFormat === this.state.textFormat)
-    {
-      this.select(range);
-      this.changeMode(mode);
-      return false;
-    }
-    this.undoHistory.push({ before: { body: this.state.body, range: this.state.range, textFormat: this.state.textFormat },
-      after: { body, range: { ...range }, textFormat } });
-    this.redoHistory = [];
-    this.publish(body, range, mode, this.state.revision + 1, textFormat);
-    return true;
-  }
-
-  /** Refuse an asynchronous edit if its captured memo no longer owns the range. */
-  replace(captured: TextMemoSnapshot, replacement: string): void
-  {
+  replace(captured: TextMemoSnapshot, replacement: string): void {
     this.assertCurrent(captured);
-    const { start, end } = captured.range;
-    const caret = start + replacement.length;
-    this.input(captured.body.slice(0, start) + replacement + captured.body.slice(end), { start: caret, end: caret, direction: "none" });
+    this.publish(this.session.replace(replacement));
   }
 
-  assertCurrent(captured: TextMemoSnapshot): void
-  {
+  assertCurrent({ body, ...state }: TextMemoSnapshot): void {
+    this.session.check(body, JSON.stringify(state), true);
+  }
+
+  assertUnchanged({ body, ...state }: TextMemoSnapshot): void {
+    this.session.check(body, JSON.stringify(state), false);
+  }
+
+  loadFile(captured: TextMemoSnapshot, source: string, mode = captured.mode): boolean {
     this.assertUnchanged(captured);
-    if (this.state.mode !== "Edit")
-    {
-      throw new Error("The text draft, selection or mode changed. Repeat the command.");
-    }
+    return this.publish(this.session.load(prepareEquationSource(source), JSON.stringify(mode)));
   }
 
-  assertUnchanged(captured: TextMemoSnapshot): void
-  {
-    if (this.state.mode !== captured.mode || this.state.revision !== captured.revision || this.state.body !== captured.body ||
-      this.state.textFormat !== captured.textFormat || this.state.range.start !== captured.range.start || this.state.range.end !== captured.range.end ||
-      this.state.range.direction !== captured.range.direction)
-    {
-      throw new Error("The text draft, selection or mode changed. Repeat the command.");
-    }
+  insertSymbol() { return this.insertTemplate(SYMBOL_TEMPLATE); }
+  insertFraction() { return this.insertTemplate(FRACTION_TEMPLATE); }
+  insertExponent() { return this.insertTemplate(EXPONENT_TEMPLATE); }
+  insertIndex() { return this.insertTemplate(INDEX_TEMPLATE); }
+  insertSpecialCharacter() { return this.insertTemplate(SPECIAL_CHARACTER_TEMPLATE); }
+  insertAnchor() { return this.insertTemplate(ANCHOR_TEMPLATE); }
+
+  private insertTemplate(template: string): boolean {
+    return this.publish(this.session.insert(template, validateInsertion));
   }
 
-  /** Replace the entire memo, retaining its previous source and format for Undo. */
-  loadFile(captured: TextMemoSnapshot, source: string, mode = captured.mode): boolean
-  {
-    this.assertUnchanged(captured);
-    const body = prepareEquationSource(source);
-    return this.record(body, { start: 0, end: 0, direction: "none" }, "Tina", mode);
-  }
-
-  insertSymbol(): boolean
-  {
-    return this.insertTemplate(SYMBOL_TEMPLATE);
-  }
-
-  insertFraction(): boolean
-  {
-    return this.insertTemplate(FRACTION_TEMPLATE);
-  }
-
-  insertExponent(): boolean
-  {
-    return this.insertTemplate(EXPONENT_TEMPLATE);
-  }
-
-  insertIndex(): boolean
-  {
-    return this.insertTemplate(INDEX_TEMPLATE);
-  }
-
-  insertSpecialCharacter(): boolean
-  {
-    return this.insertTemplate(SPECIAL_CHARACTER_TEMPLATE);
-  }
-
-  insertAnchor(): boolean
-  {
-    return this.insertTemplate(ANCHOR_TEMPLATE);
-  }
-
-  private insertTemplate(template: string): boolean
-  {
-    if (this.state.mode !== "Edit")
-    {
-      return false;
-    }
-    const start = this.state.range.start;
-    const body = this.state.body.slice(0, start) + template + this.state.body.slice(start);
-    selectedMemoText(body, { start: 0, end: body.length, direction: "forward" });
-    const invalid = textEntryError(body);
-    if (invalid)
-    {
-      throw new Error(invalid);
-    }
-    const caret = start + template.length;
-    return this.record(body, { start: caret, end: caret, direction: "none" }, "Tina");
-  }
-
-  undo(): boolean
-  {
-    if (!this.state.canUndo)
-    {
-      return false;
-    }
-    const edit = this.undoHistory.pop()!;
-    this.redoHistory.push(edit);
-    this.publish(edit.before.body, edit.before.range, this.state.mode, this.state.revision + 1, edit.before.textFormat);
-    return true;
-  }
-
-  redo(): boolean
-  {
-    if (!this.state.canRedo)
-    {
-      return false;
-    }
-    const edit = this.redoHistory.pop()!;
-    this.undoHistory.push(edit);
-    this.publish(edit.after.body, edit.after.range, this.state.mode, this.state.revision + 1, edit.after.textFormat);
-    return true;
-  }
+  undo(): boolean { return this.publish(this.session.undo()); }
+  redo(): boolean { return this.publish(this.session.redo()); }
 }

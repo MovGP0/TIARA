@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { initialView, evaluate, fit, xyPath } = require("../src/instruments/scopeView.ts");
+const { initialView, evaluate, fit } = require("../src/instruments/scopeView.ts");
 
 const sample = (...channels) => ({ startSeconds: 0, triggerSeconds: null, stepSeconds: 0.1,
   channels: channels.map(volts => ({ volts })) });
@@ -29,18 +29,7 @@ test("math traces use physical values, enforce aligned earlier sources and prese
   assert.match(evaluate(scope, math)[2].error, /grids/);
 });
 
-test("in-phase and quadrature XY use simultaneous samples, scales and Z blanking", () => {
-  const record = sample([0, 1, 0, -1], [1, 0, -1, 0], [1, 0, -1, 1]);
-  const { xy } = initialView();
-  const channels = [{ voltsPerDiv: 1, offsetVolts: 0 }, { voltsPerDiv: 2, offsetVolts: 1 }];
-  assert.equal(xyPath(record, xy, channels), "M500.00,300.00L600.00,350.00L500.00,400.00L400.00,350.00");
-  assert.equal(xyPath(record, { ...xy, y: 0 }, channels), "M500.00,400.00L600.00,300.00L500.00,400.00L400.00,500.00");
-  assert.equal(xyPath(record, { ...xy, z: 2 }, channels), "M500.00,300.00M400.00,350.00");
-  assert.equal(xyPath(record, { ...xy, z: 3 }, channels), null);
-});
-
-const { pixels, zoomRange, zoomSettings, remember } = require("../src/instruments/scopeProjection.ts");
-const { sampleX } = require("../src/instruments/scopeView.ts");
+const { zoomRange } = require("../src/instruments/scopeProjection.ts");
 
 test("zoom anchors, clamps and preserves time coordinates for a shifted trigger", () => {
   const { screen } = initialView();
@@ -50,44 +39,10 @@ test("zoom anchors, clamps and preserves time coordinates for a shifted trigger"
   Object.assign(screen, { zoom: 5, anchor: "Trigger" });
   const interval = zoomRange(record,screen);
   assert.deepEqual(interval,[80,180]);
-  const x = sampleX(record,zoomSettings(record,{},interval));
-  assert.equal(x(80),0);
-  assert.equal(x(180),1000);
   assert.deepEqual(zoomRange(record,{...screen,pan:100}),[400,500]);
   assert.deepEqual(zoomRange(record,{...screen,pan:-100}),[0,100]);
   assert.deepEqual(zoomRange(record,{...screen,anchor:"Center"}),[200,300]);
   assert.deepEqual(zoomRange(record,{...screen,anchor:"Right"}),[400,500]);
-});
-
-test("dense display keeps spikes and roll displays measured timestamps", () => {
-  const values = Array(32768).fill(0);
-  values[8] = 4;
-  values[10] = -3;
-  const drawn = pixels(values,i => i/33);
-  assert.ok(drawn.includes(8) && drawn.includes(10));
-  assert.ok(drawn.length < 4000);
-  const x = sampleX({...sample([1,2,3]),timesSeconds:[0,0.2,1]}, { secondsPerDiv:0.1 });
-  assert.deepEqual([x(0),x(1),x(2)],[0,200,1000]);
-});
-
-test("persistence uses simulation timestamps, holds on redraw, resets on rescale and bounds history", () => {
-  const { trails } = require("../src/instruments/scopeProjection.ts");
-  const h = {};
-  for (const t of [0,1,1,2]) remember(h,"A",t,[[9,9]],2);
-  assert.equal(h.hits[9],3);
-  assert.equal(trails(h,4,2).size,0);
-  remember(h,"B",3,[[8]],-1);
-  assert.equal(h.hits[9],0);
-  const buffer = h.hits;
-  for (let t=4;t<510;t++) remember(h,"B",t,[[9]],-1);
-  assert.equal(h.hits,buffer);
-  assert.equal(h.hits[9],255);
-  assert.equal(h.hits[8],1);
-  assert.equal(trails(h,510,-1).size,2);
-  remember(h,"B",1,[[9]],-1);
-  assert.equal(h.hits[8],0);
-  remember(h,"B",1,[],0);
-  assert.equal(h.hits,undefined);
 });
 
 const { readSetup, writeSetup, readReference, writeReference, snapshot, scopeCsv, referenceCsv } =

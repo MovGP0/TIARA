@@ -1,5 +1,7 @@
 use dioxus::prelude::*;
+use dioxus_web::WebEventExt;
 use serde::{Deserialize, Serialize};
+use wasm_bindgen::JsCast;
 
 #[derive(Deserialize)]
 struct Term {
@@ -54,7 +56,17 @@ fn render(view: &Snapshot, send: Callback<Command>) -> Element {
         section { class: "supply-monitor", aria_label: "CH{channel} monitor",
             div { class: "power-keys",
                 button { class:"vi-key", r#type:"button", aria_pressed: "{enabled}", disabled: view.disabled || !view.ready,
-                    onclick: move |_| send.call(Command::ToggleMonitorCommand),
+                    onclick: move |event| {
+                        if !enabled && let Some(input) = event.as_web_event().target()
+                            .and_then(|el|el.dyn_into::<web_sys::Element>().ok())
+                            .and_then(|el|el.closest(".supply-monitor").ok().flatten())
+                            .and_then(|form|form.query_selector("input[aria-invalid=true]").ok().flatten())
+                            .and_then(|el|el.dyn_into::<web_sys::HtmlInputElement>().ok()) {
+                                let _ = input.focus();
+                                return;
+                        }
+                        send.call(Command::ToggleMonitorCommand);
+                    },
                     span { class: "vi-lamp", aria_hidden: "true" } "Monitor on"
                 }
                 strong { "CH{channel} · {state}" }

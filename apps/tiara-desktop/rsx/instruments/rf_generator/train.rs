@@ -1,4 +1,4 @@
-use super::{key, slot};
+use super::key;
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::fmt::Write;
@@ -22,9 +22,10 @@ struct Snapshot {
     preview: Vec<(u64, u64, u32)>,
 }
 
-#[derive(Clone, Copy, Serialize)]
+#[derive(Clone, Serialize)]
 #[serde(tag = "type", content = "value", rename_all = "camelCase")]
 enum Command {
+    File(super::FileCommand),
     Train(bool),
     View,
     Previous,
@@ -72,7 +73,7 @@ fn render(v: &Snapshot, send: Callback<Command>) -> Element {
                     option { value: "train", selected: v.enabled, disabled: empty, "Train" }
                 }
             }
-            {slot("file")}
+            {super::file_picker("train",v.blocked,send,Command::File)}
             {key("View train", v.disabled || empty, Some(v.shown && !empty), send, Command::View)}
         }
         if !v.problem.is_empty() { span { role: "alert", "{v.problem}" } }

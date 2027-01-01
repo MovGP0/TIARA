@@ -659,3 +659,31 @@ test("differential probes, keyboard viewport, disconnect, narrow layout and owne
   await expect(region).toHaveCount(0);
   await expect.poll(() => calls.filter(c => c.type === "stop")).toHaveLength(2);
 });
+
+test("bounded replay cancels its frame timer on pause and close", async ({ page }) =>
+{
+  const { calls, region, connect, button } = await open(page);
+  const frames = () => calls.flatMap(c => c.type === "scope" && typeof c.control === "object" &&
+    "selectFrame" in c.control ? [c.control.selectFrame] : []);
+  await connect(1);
+  await button("Acquire").click();
+  await button("Record frames").click();
+  const first = region.getByLabel("First frame");
+  await first.fill("2");
+  await first.press("Enter");
+  await button("Loop").click();
+  await button("Forward").click();
+  await expect.poll(() => frames().slice(0, 3)).toEqual([1, 2, 1]);
+  await button("Pause").click();
+  const paused = frames();
+  // Observe two full 250 ms playback intervals to catch a timer left running.
+  await page.waitForTimeout(600);
+  expect(frames()).toEqual(paused);
+  await button("Reverse").click();
+  await expect.poll(() => frames().length).toBeGreaterThan(paused.length);
+  await button("Close oscilloscope").click();
+  await expect(region).toHaveCount(0);
+  const closed = frames();
+  await page.waitForTimeout(600);
+  expect(frames()).toEqual(closed);
+});

@@ -9753,6 +9753,7 @@ dependencies = [
  "js-sys",
  "serde",
  "serde_json",
+ "tiara-artwork",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",

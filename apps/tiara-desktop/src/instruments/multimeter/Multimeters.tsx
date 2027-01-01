@@ -5,26 +5,20 @@ import { connections, InstrumentLeads, voltageChannels, useLeads } from "../Inst
 import { useControlledInstrument } from "../InstrumentProvider";
 import { useUnit } from "../DeviceContext";
 import { useInstrumentPreferences } from "../useInstrumentPreferences";
-import { InstrumentPanel } from "../controls/InstrumentPanel";
+import { InstrumentWindow } from "../controls/InstrumentPanel";
 import { Indicator, PanelKey } from "../controls/PanelControls";
 import { readingText } from "../controls/units";
 import type { MultimeterSettings } from "../preferenceTypes";
 import { VoltageInput } from "../VoltageInput";
 import { CurveTracer, useCharacteristicSession } from "./CurveTracer";
 import type { Channel } from "../types";
-import { MeterAcquisition, Integer, secondaries } from "./MeterAcquisition";
+import { MeterAcquisition } from "./MeterAcquisition";
 import { MeterMath } from "./MeterMathControls";
 import { derivedReading, resetReferences, type References } from "../meterMath";
 import "./multimeter.css";
 
 type Preferences = Extract<ReturnType<typeof useInstrumentPreferences<"multimeter">>, { settings: MultimeterSettings }>;
 type Mode = MultimeterSettings["mode"];
-const modes: Record<Mode, string> = {
-  dcVolts: "DCV", acVolts: "ACV", dcAmperes: "DCI", acAmperes: "ACI",
-  resistance: "Ω", kelvin: "4W Ω", continuity: "Cont", capacitance: "CAP",
-  frequency: "Hz", period: "Period", diode: "Diode",
-};
-
 function passive(mode: Mode)
 {
   return mode === "diode" || mode === "resistance" || mode === "kelvin" || mode === "continuity" || mode === "capacitance";
@@ -34,24 +28,10 @@ export function Multimeters({ sheet, focusRequest, onClose, slot, add }: {
   sheet: Snapshot; focusRequest: object; onClose: () => void; slot: number; add?: () => void;
 })
 {
-  return <div className="dmm-bench">
-    <InstrumentPanel name={"Multimeter " + slot} label={"Simulated multimeter " + slot}
-      model="Simulated" focusRequest={focusRequest} closeLabel={"Close multimeter " + slot} dismissOnEscape collapsible
-      onClose={onClose}>
-      <Multimeter slot={slot} sheet={sheet} add={add} />
-    </InstrumentPanel>
-  </div>;
-}
-
-function Multimeter({ slot, sheet, add }: { slot: number; sheet: Snapshot; add?: () => void })
-{
-  const prefs = useInstrumentPreferences("multimeter", slot);
-  if (prefs.state === "loading") { return <Indicator state="connecting" />; }
-  if (prefs.state === "error")
-  {
-    return <><Indicator state="error" detail={prefs.message} /><PanelKey onPress={prefs.reload}>Reload</PanelKey></>;
-  }
-  return <Panel slot={slot} sheet={sheet} prefs={prefs} add={add} />;
+  return <InstrumentWindow frame="dmm-bench" device="multimeter" slot={slot} name={"Multimeter " + slot}
+    focusRequest={focusRequest} onClose={onClose}>
+    {prefs => <Panel slot={slot} sheet={sheet} prefs={prefs} add={add} />}
+  </InstrumentWindow>;
 }
 
 function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; prefs: Preferences; add?: () => void })
@@ -115,7 +95,7 @@ function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; pre
     | { type: "InputCommand"; value: "ideal" | "high" | "realistic" }
     | { type: "RangeCommand"; value: MultimeterSettings["dcHighRange"] }
     | { type: "ToleranceCommand"; value: typeof tolerance }
-    | { type: "BranchCommand"; value: string }
+    | { type: "BranchCommand"; value: string } | { type: "ThresholdCommand"; value: number }
     | { type: "FilterCommand" | "ArmCommand" | "TracerCommand" | "AddCommand" | "PauseCommand" };
   function send(command: PanelCommand)
   {
@@ -130,6 +110,7 @@ function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; pre
         break;
       case "RangeCommand": change({ ...settings, dcHighRange: command.value }); break;
       case "ToleranceCommand": selectTolerance(command.value); break;
+      case "ThresholdCommand": change({ ...settings, continuityOhms: command.value }); break;
       case "BranchCommand": choose(command.value); break;
       case "FilterCommand": change({ ...settings, acFilter: !settings.acFilter }); break;
       case "ArmCommand": arm(!armed); break;
@@ -138,25 +119,17 @@ function Panel({ sheet, prefs, add, slot }: { slot: number; sheet: Snapshot; pre
       case "PauseCommand": hold(false); arm(false); pause(!paused); break;
     }
   }
-  const hint = !needsVoltage || passive(mode) ? current ? meter?.error || (meter ? "Series current" : "Choose a schematic ammeter.") :
-    kelvin ? channels.length ? "1 mA · unpowered resistors" : "Connect both force and sense pairs." :
-    mode === "diode" ? "1 mA · HI to anode, LO to cathode" :
-    mode === "capacitance" ? "1 kHz · isolated, discharged capacitors" : "Use an unpowered passive circuit." : null;
   const threshold = settings.continuityOhms ?? 10;
   return <Rsx view="Multimeter" snapshot={{
-    modes: Object.entries(modes), mode, paused, held, armed, tolerance, canAdd: !!add, hint,
+    mode, paused, held, armed, tolerance, canAdd: !!add, ammeter: !!meter, issue: meter?.error, connected: !!channels.length,
     needsCurrent, needsVoltage, branch, legacy: !!legacy, threshold, filter: !!settings.acFilter,
     meters: meters.map(m => [String(m.id), sheet.parts.find(part => part.id === m.id)?.label || "Ammeter " + m.id]),
-    secondary: settings.secondary ?? "", choices: secondaries(mode).map(m => [m, modes[m]]),
-    dc: mode === "dcVolts" || current && settings.secondary === "dcVolts",
-    filterable: [mode, settings.secondary].some(m => m === "dcVolts" || m === "dcAmperes"),
+    secondary: settings.secondary,
     input: settings.ideal ? "ideal" : settings.dcHighRange ? "high" : "realistic", range: settings.dcHighRange,
   }} send={send} slots={{
     live: !paused && <Live slot={slot} refs={refs} revise={revise} channels={channels} setTrigger={setTrigger}
       settings={{ ...settings, trigger, readingHold: armed ? tolerance : undefined }}
       disarm={() => arm(false)} circuit={circuit} onHeld={hold} retry={() => refresh(retry + 1)} />,
-    threshold: <Integer label="Threshold (Ω)" value={threshold} min={1} disabled={held}
-      save={continuityOhms => change({ ...settings, continuityOhms })} />,
     leads: kelvin ? <InstrumentLeads nodes={nodes} probes={probes} selected={0} label="Force HI" reference="Force LO" change={connect} /> :
       <InstrumentLeads nodes={nodes} probes={[probes[0]]} selected={0} label="HI" reference="LO"
         change={next => connect([next[0], probes[1]])} />,
@@ -185,14 +158,13 @@ function Live({ channels, settings, circuit, onHeld, disarm, retry, refs, revise
   const primary = processed && "value" in processed && Number.isFinite(processed.value)
     ? refs.operation === "relative" ? "REL " + readingText(processed.value, processed.unit) :
       Number(processed.value.toFixed(5)) + " " + processed.unit : undefined;
-  const ac = settings.mode === "acVolts" || settings.mode === "acAmperes";
   if (view.state === "error")
   {
     return <><Indicator state="error" detail={view.message} /><PanelKey onPress={retry}>Retry</PanelKey></>;
   }
   const state = !channels.length || reading?.type === "open" ? "disconnected" : meter?.held ? "held" :
     !reading || reading.type === "waiting" ? "connecting" : "live";
-  const secondary = settings.secondary && modes[settings.secondary] + " · " + (meter?.secondary?.type === "value"
+  const secondary = settings.secondary && (meter?.secondary?.type === "value"
     ? readingText(meter.secondary.value, meter.secondary.unit) : meter?.secondary?.type === "open" ? "Open" : "—");
   const hint = settings.mode === "diode" ?
     !channels.length ? "Connect an isolated generic diode" : reading?.type === "open" ? "No conduction · open or reversed" :
@@ -202,7 +174,7 @@ function Live({ channels, settings, circuit, onHeld, disarm, retry, refs, revise
     meter?.continuity ? (meter.continuity.connected ? "Continuity" : "No continuity") +
       " · " + readingText(meter.continuity.testVolts, "V") + " at 1 mA" : "Testing…" : null;
   return <Rsx view="MultimeterLive" snapshot={{
-    state, detail: modes[settings.mode] + (ac ? " · AC RMS" : ""), valid: reading?.type === "value",
+    state, mode: settings.mode, alternate: settings.secondary, valid: reading?.type === "value",
     held: !!meter?.held, secondary, hint, error,
     above: settings.mode === "dcVolts" && !settings.readingHold && !settings.ideal && !!settings.dcHighRange
       && reading?.type === "value" && Math.abs(reading.value) > dcLimits[settings.dcHighRange],

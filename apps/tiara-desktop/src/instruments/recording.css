@@ -14,5 +14,5 @@
 .vi-rack > div { display: grid; gap: 4px; padding: 6px 0; border-top: 1px solid #8692a444; }
 .vi-rack strong { font-size: 12px; overflow-wrap: anywhere; }
 .vi-rack > button { text-align: left; }
-.vi-panel[data-collapsed="true"] > .vi-record { display: flex; }
+.vi-panel[data-collapsed="true"] > .rsx-root > .vi-record { display: flex; }
 .vi-panel .vi-port { font: 12px/1.4 "Segoe UI", sans-serif; overflow-wrap: anywhere; }

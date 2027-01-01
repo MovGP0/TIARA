@@ -15,8 +15,7 @@ export function QuickMultimeter({ meter, slot }: { meter: QuickMeter; slot: numb
     {!connected ? <Indicator state="disconnected" detail={error || (voltage ?
       "Connect V and COM to the circuit." : "Connect A and COM in series with the load.")} /> :
       <Meter device={device} slot={slot} id={id} />}
-    {!voltage && branch && <small className="quick-branch">Branch {branch} · A → COM</small>}
-    <FixedLeads connected={connected} positive={(voltage ? "V+ " : "A ") + (positive ?? "—")}
+    <FixedLeads branch={voltage ? null : branch} connected={connected} positive={(voltage ? "V+ " : "A ") + (positive ?? "—")}
       common={"COM " + (reference ?? "—")} />
   </>;
 }

@@ -2,7 +2,9 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } fro
 import * as bridge from "../bridge";
 import { MenuBar } from "../MenuBar";
 import { setTheme, useBlackCanvas, useTheme, type Theme } from "../workbenchTheme";
-import type { Menu } from "../MenuBar";
+import type { Menu, MenuItem } from "../MenuBar";
+import { Rsx } from "../instruments/Rsx";
+import { results_menus, results_page, results_shortcut } from "../wasm.ts";
 import type { AnalysisRun, AnalysisStatus, DiagramView, ResultPageAction, ResultPageInfo } from "../analysis";
 import { FourierSeriesDialog } from "../fourier-series/FourierSeriesDialog";
 import type { SeriesSource } from "../fourier-series/types";
@@ -50,17 +52,12 @@ import { useResultPrint } from "./useResultPrint";
 import "./result-print.css";
 import { playbackSelection, useResultPlayback } from "./useResultPlayback";
 
-function ResultsTheme()
-{
-  const theme = useTheme();
-  return <label className="results-theme">Theme
-    <select value={theme} onChange={event => setTheme(event.target.value as Theme)}>
-      <option value="dark">Dark</option>
-      <option value="light">Light</option>
-      <option value="contrast">High contrast</option>
-    </select>
-  </label>;
-}
+type ControlsCommand = "TableCommand" | "CurvesCommand" | "PropertiesCommand" | "AutomaticCommand"
+  | { BindingCommand: number } | { RowCommand: number } | { LaneCommand: number } | { AxisCommand: AxisKey };
+type CurveCommand = "PropertiesCommand" | { BindingCommand: number }
+  | { ShowCommand: [number, boolean] } | { SelectCommand: [number, boolean] };
+type HeaderCommand = "CloseCommand" | { ThemeCommand: Theme };
+type PageResponse = { saveReason: string | null; canSave: boolean; canPrint: boolean; unavailable: boolean; frequencyColumn: number | null };
 
 export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectChange, session, helpAvailable, onHelp, onClose }: { run: AnalysisRun | null; pages: ResultPageInfo[]; onPageAction: (action: ResultPageAction) => Promise<void>; onResult: (status: AnalysisStatus) => void; onProjectChange: () => Promise<void>; session: ResultSession; helpAvailable: boolean; onHelp: () => Promise<void>; onClose: () => void })
 {
@@ -239,17 +236,14 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
     ? playbackSelection(run, plotIndex, state, range) : null;
   const annotations = textPages[plotIndex] ?? [];
   const canAnnotate = mode === "Curves" && !!(phasor || digital || range || annotations.length);
-  const analogSave = !!run && run.engine !== "Built-in logic solver" && (
-    run.domain === "point" || run.domain === "sweep" || run.domain === "time"
-    || (run.domain === "frequency" && (run.fourierSeries || run.noiseAnalysis || run.table.columns[0]?.toLowerCase() === "frequency"))
-  );
-  const misplaced = !run?.archive && Object.entries(textPages).some(([index, labels]) =>
-    labels?.some(label => !label.curvePosition && (Number(index) !== 0 || (label.row ?? 0) !== 0)));
-  const orphaned = Object.values(textPages).some(labels => labels?.some(label => label.needsAnchor));
-  const saveReason = orphaned ? "A label lost its curve. Use Pointer to attach it again or remove the label." : hasComparisons ? "Remove pasted comparison curves before saving the original page."
-    : misplaced ? "Free TDR text belongs to the page. Place it on the first diagram and first row." : undefined;
-  const canSave = !saveReason && !!run?.id && (!!run.archive || (analogSave && plots.some((diagram) => diagram.curves.length > 0)));
-  const canPrint = !!run?.id && !pageBusy && (!!phasor || !!plot || (mode === "Table" && run.table.rows.length > 0));
+  const { canSave, saveReason, canPrint, unavailable, frequencyColumn: column }: PageResponse = JSON.parse(results_page(JSON.stringify({
+    id: !!run?.id, engine: run?.engine, domain: run?.domain, archive: !!run?.archive, fourier: !!run?.fourierSeries,
+    noise: !!run?.noiseAnalysis, columns: run?.table.columns ?? [], rows: !!run?.table.rows.length,
+    labels: Object.fromEntries(Object.entries(textPages).map(([index, labels]) => [index,
+      labels?.map(({ needsAnchor, curvePosition, row }) => ({ needsAnchor, curvePosition, row }))])),
+    comparisons: hasComparisons, curves: plots.some(diagram => diagram.curves.length > 0),
+    traces: !!traces.length, busy: pageBusy, mode, phasor: !!phasor, plot: !!plot, drawing: !!drawing, smith,
+  })));
   const printResult = useResultPrint(ref, session, run, pageName, plotIndex, mode, !canPrint, setError);
   const clipboard = useResultClipboard({ dialog: ref, session, run, pageName, plots: measured, states, plotIndex, rowIndex, mode, busy: pageBusy || !!drawing, setError });
   function update(change: Partial<PlotState>)
@@ -691,97 +685,80 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
     else { setTool(kind); }
   }
   function zoomIn() { stopDrawing(); setPendingText(undefined); setTool("zoom"); }
-  const unavailable = !run?.id || !traces.length || pageBusy || hasComparisons || !!drawing || smith;
+  const theme = useTheme();
   const limit = run && evaluationLimit(run);
   const plotBackground = useBlackCanvas("results");
   function help()
   {
     if (helpAvailable) { void onHelp().catch((reason) => setError(String(reason))); }
   }
-  const menus: Menu[] = [
-    { id: "results-file", label: "File", accelerator: 0, items: [
-      { label: "Open...", shortcut: "Ctrl+O", disabled: pageBusy, run: openArchive },
-      { label: "Save", shortcut: "Ctrl+S", disabled: !canSave || pageBusy, run: () => saveArchive(false) },
-      { label: "Save As...", shortcut: "Ctrl+Shift+S", disabled: !canSave || pageBusy, run: () => saveArchive(true) },
-      { label: "Export", disabled: !canPrint || comparing || !!drawing, children: [
-        { label: "As Text...", run: () => exportResult(false) },
-        { label: "Common Simulation Data (.csd)...", disabled: !plot || smith, run: exportCsd },
-        { label: "Picture...", disabled: mode !== "Curves", run: () => exportResult(true) },
-        { label: "WAV...", disabled: !plot || smith, run: exportWav },
-      ] },
-      { label: "Print...", shortcut: "Ctrl+P", disabled: !canPrint, run: printResult }, { label: "Close", disabled: pageBusy, run: onClose },
-    ] },
-    { id: "results-edit", label: "Edit", accelerator: 0, items: [
-      { label: "Copy", shortcut: "Ctrl+C", disabled: !clipboard.canCopy, run: () => clipboard.copy() },
-      { label: "Copy all", disabled: !clipboard.canCopyAll, run: () => clipboard.copy(true) },
-      { label: "Paste", shortcut: "Ctrl+V", disabled: !clipboard.canPaste, run: clipboard.paste },
-      { label: "Remove pasted curves", disabled: !comparing || clipboard.working, run: () => { session.removeComparison(plotIndex); setError(""); } },
-      { label: "Select all", disabled: !plot, run: all }, { label: "Curve properties...", disabled: firstSelected === undefined, run: properties },
-    ] },
-    { id: "results-view", label: "View", accelerator: 0, items: [
-      { label: "Zoom in", disabled: !graph, run: zoomIn }, { label: "Zoom out", disabled: !graph, run: out },
-      { label: "Default curve width...", disabled: !defaults, run: () => setPropertyDialog("width") }, { label: "Vector label style...", disabled: !defaults, run: () => setPropertyDialog("vectorStyle") },
-      { label: "Redraw", shortcut: "F5", run: () => redraw((value) => value + 1) }, { label: "100%", disabled: !plot || digital, run: normal },
-      { label: "Axis properties...", disabled: !plot || smith, run: () => setAxisDialog(true) },
-      { label: "Separate curves", disabled: !canArrange, run: () => arrangeRows("curves") },
-      { label: "Separate outputs", disabled: !canArrange, run: () => arrangeRows("outputs") },
-      { label: "Collect curves", disabled: !canCollect, run: () => arrangeRows("collect") },
-      { label: "Grid view", checked: mode === "Table", disabled: !run || pageBusy || !curvesAvailable,
-        run: () => showView(mode === "Table" ? "Curves" : "Table") },
-      { label: "Display axes", checked: axes, disabled: pageBusy || (!plot && !phasor), run: () =>
-      {
-        if (phasor) { session.updatePhasor({ ...phasorPresentation, showAxes: !axes }); }
-        else { void changeView({ showAxes: !axes }); }
-      } },
-      { label: "Black results background", checked: plotBackground.black, run: plotBackground.toggle },
-      { label: "Freq. and slope", checked: frequencySlope, disabled: !plot || smith || digital || nyquistUnit(plot) !== undefined,
-        run: () => setFrequencySlope(!frequencySlope) },
-      { label: "Display grid", checked: grid, disabled: pageBusy || !plot, run: () => void changeView({ showGrid: !grid }) },
-      { label: "Round X axis scale", checked: state?.adjust[0] ?? false, disabled: pageBusy || !plot || smith,
-        run: () => state && void changeView({ adjust: [!state.adjust[0], state.adjust[1]] }) },
-      { label: "Round Y axis scale", checked: state?.adjust[1] ?? false, disabled: pageBusy || !plot || digital || smith,
-        run: () => state && void changeView({ adjust: [state.adjust[0], !state.adjust[1]] }) },
-    ] },
-    { id: "results-process", label: "Process", accelerator: 0, items: [
-      { label: "Add curves...", disabled: unavailable, run: () => setProcessor("add") },
-      { label: "Evaluate...", disabled: unavailable || !!limit, reason: limit ?? undefined, run: () => setProcessor("evaluate") },
-      { label: "Fourier...", children: [
-      { label: "Fourier Series...", disabled: !fourierSource, reason: "Select a time-domain curve for Fourier Series.", run: () => setSeries(true) },
-      { label: "Fourier Spectrum...", disabled: !fourierSource, reason: "Select a time-domain curve for Fourier Spectrum.", run: () => setSpectrum(fourierSource ?? null) },
-    ] }] },
-    { id: "results-help", label: "Help", accelerator: 0, items: [{ label: "Contents", shortcut: "F1", disabled: !helpAvailable, run: help }, { label: "About", run: () => setAbout(true) }] },
-  ];
-  const toolbar = [
-    { name: "Open", disabled: pageBusy, reason: "Open result files (.tdr, .csd, .s2p)", run: openArchive },
-    { name: "Save", disabled: pageBusy || !canSave, reason: saveReason, run: () => saveArchive(false) },
-    { name: "Copy", disabled: !clipboard.canCopy, run: () => clipboard.copy() },
-    { name: "Select", run: select, pressed: tool === "select" && !autoLabel && !drawing && !pendingText },
-    { name: "Zoom in", run: zoomIn, pressed: tool === "zoom", disabled: !graph },
-    { name: "Zoom out", run: out, disabled: !graph },
-    { name: "100%", run: normal, disabled: !plot || digital },
-    { name: "Grid", disabled: pageBusy || !plot, pressed: !!plot && grid,
-      reason: !plot ? "No diagram grid available" : reference ? "Choose grid reference axes" : "Display grid",
-      run: () => reference ? setGridDialog(true) : void changeView({ showGrid: !grid }) },
-    { name: "Text", disabled: !canAnnotate || pageBusy, pressed: !!pendingText, run: openText },
-    ...(!phasor && !digital ? [{ name: "Pointer", disabled: !graph || comparing || pageBusy || !annotations.length,
-      pressed: tool === "pointer", run: startPointer }] : []),
-    ...(phasor ? [
-      { name: "Legend", disabled: mode !== "Curves" || !defaults, run: legend },
-      { name: "Auto label", disabled: mode !== "Curves" || !defaults, run: () => { stopDrawing(); setPendingText(undefined); setAutoLabel(!autoLabel); }, pressed: autoLabel },
-    ] : []),
-    ...(phasor || (plot && !digital) ? [
-      { name: "Line", disabled: mode !== "Curves" || pageBusy || (!phasor && (!graph || comparing)), run: () => armDrawing("line"), pressed: drawing?.kind === "line" },
-      { name: "Circle", disabled: mode !== "Curves" || pageBusy || (!phasor && (!graph || comparing)), run: () => armDrawing("circle"), pressed: drawing?.kind === "circle" },
-    ] : []),
-    { name: "Curve", run: () => setList(!list), pressed: list, disabled: !plot },
-    { name: "Cursor", run: () => setCursors(!cursors), pressed: cursors, disabled: !plot },
-    { name: "Play sound", disabled: !playback.active && !playable, pressed: playback.active,
-      reason: playback.active ? "Stop sound" : playable ? undefined : "Select a speaker curve with audio in the visible time range.",
-      run: () => { void playback.toggle(playable); } },
-  ];
+  const actions = {
+    OpenCommand: openArchive, SaveCommand: () => saveArchive(false), SaveAsCommand: () => saveArchive(true),
+    TextExportCommand: () => exportResult(false), CsdCommand: exportCsd, PictureCommand: () => exportResult(true),
+    WavCommand: exportWav, PrintCommand: printResult, CloseCommand: onClose, CopyCommand: () => clipboard.copy(),
+    CopyAllCommand: () => clipboard.copy(true), PasteCommand: clipboard.paste,
+    RemoveComparisonCommand: () => { session.removeComparison(plotIndex); setError(""); },
+    AllCommand: all, PropertiesCommand: properties, ZoomInCommand: zoomIn, ZoomOutCommand: out,
+    WidthCommand: () => setPropertyDialog("width"), VectorStyleCommand: () => setPropertyDialog("vectorStyle"),
+    RedrawCommand: () => redraw(value => value + 1), NormalCommand: normal, AxisCommand: () => setAxisDialog(true),
+    SeparateCommand: () => arrangeRows("curves"), OutputsCommand: () => arrangeRows("outputs"),
+    CollectCommand: () => arrangeRows("collect"), ViewCommand: () => showView(mode === "Table" ? "Curves" : "Table"),
+    AxesCommand: () => phasor ? session.updatePhasor({ ...phasorPresentation, showAxes: !axes }) : changeView({ showAxes: !axes }),
+    BackgroundCommand: plotBackground.toggle, FrequencySlopeCommand: () => setFrequencySlope(!frequencySlope),
+    GridCommand: () => changeView({ showGrid: !grid }),
+    RoundXCommand: () => state && changeView({ adjust: [!state.adjust[0], state.adjust[1]] }),
+    RoundYCommand: () => state && changeView({ adjust: [state.adjust[0], !state.adjust[1]] }),
+    AddCommand: () => setProcessor("add"), EvaluateCommand: () => setProcessor("evaluate"),
+    SeriesCommand: () => setSeries(true), SpectrumCommand: () => setSpectrum(fourierSource ?? null),
+    HelpCommand: help, AboutCommand: () => setAbout(true), SelectCommand: select,
+    ReferenceCommand: () => setGridDialog(true), TextCommand: openText, PointerCommand: startPointer, LegendCommand: legend,
+    AutoLabelCommand: () => { stopDrawing(); setPendingText(undefined); setAutoLabel(!autoLabel); },
+    LineCommand: () => armDrawing("line"), CircleCommand: () => armDrawing("circle"),
+    ListCommand: () => setList(!list), CursorsCommand: () => setCursors(!cursors), PlaybackCommand: () => playback.toggle(playable),
+    CancelCommand: () => { setTool("select"); setAutoLabel(false); stopDrawing(); setPendingText(undefined); },
+  };
+  type ActionCommand = keyof typeof actions;
+  function dispatch(command: ActionCommand) { void actions[command](); }
+  type Item = Omit<MenuItem, "children"> & { command?: ActionCommand; children?: Item[] };
+  function bind({ command, children, ...item }: Item): MenuItem {
+    return { ...item, children: children?.map(bind), run: command && actions[command] };
+  }
+  function controls(command: ControlsCommand) {
+    if (command === "TableCommand") { showView("Table"); }
+    else if (command === "CurvesCommand") { showView("Curves"); }
+    else if (command === "PropertiesCommand") { setAxisDialog(true); }
+    else if (command === "AutomaticCommand") {
+      if (active) { stopDrawing(); updateView(resetAxis(plot, active, activeAxis)); }
+    } else if ("BindingCommand" in command) { activateBinding(command.BindingCommand); }
+    else if ("RowCommand" in command) { stopDrawing(); setRowIndex(command.RowCommand); }
+    else if ("LaneCommand" in command) { setLaneIndex(command.LaneCommand); }
+    else { setLaneIndex(undefined); setAxisKey(command.AxisCommand); }
+  }
+  function curveCommand(command: CurveCommand) {
+    if (command === "PropertiesCommand") { properties(); }
+    else if ("BindingCommand" in command) { activateBinding(command.BindingCommand); }
+    else if ("ShowCommand" in command) { void showTrace(...command.ShowCommand); }
+    else if (state) {
+      const [index, checked] = command.SelectCommand;
+      const selected = new Set(state.selected);
+      if (checked) { selected.add(index); } else { selected.delete(index); }
+      update({ selected });
+    }
+  }
   const unit = nyquistUnit(plot);
   const polar = state?.nyquistPolar ?? false;
-  const frequencyColumn = run?.table.columns.findIndex((name) => name.toLowerCase() === "frequency" || name === "Frequency [Hz]") ?? -1;
+  const frequencyColumn = column ?? -1;
+  const toolbar = {
+    mode, tool, drawing: drawing?.kind, busy: pageBusy, graph, plot: !!plot, digital, smith, phasor: !!phasor, run: !!run,
+    comparing, autoLabel, pending: !!pendingText, defaults: !!defaults, canCopy: !!clipboard.canCopy,
+    canCopyAll: !!clipboard.canCopyAll, canPaste: !!clipboard.canPaste, working: !!clipboard.working,
+    canSave, saveReason, canPrint, selected: firstSelected !== undefined, canArrange, canCollect, nyquist: unit !== undefined,
+    axes, grid, black: plotBackground.black, frequencySlope, adjust: state?.adjust, unavailable, limit,
+    fourier: !!fourierSource, help: helpAvailable, reference: !!reference, annotations: !!annotations.length, canAnnotate,
+    list, cursors, playing: !!playback.active, playable: !!playable, curvesAvailable,
+  };
+  const catalog: (Omit<Menu, "items"> & { items: Item[] })[] = JSON.parse(results_menus(JSON.stringify(toolbar)));
+  const menus: Menu[] = catalog.map(menu => ({ ...menu, items: menu.items.map(bind) }));
   function moveButton(kind: "a" | "b")
   {
     const position = state?.[kind];
@@ -822,59 +799,33 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
   const sameUnits = state?.a && state.b && ordinate(state.a.curve) === ordinate(state.b.curve);
   return <dialog ref={ref} inert={arranging} className="results-window" aria-labelledby={titleId} aria-modal="true" tabIndex={-1}
     onPointerDownCapture={(event) => { if (showSpectrumMenu && !(event.target as Element).closest("[data-spectrum-menu]")) { setSpectrumMenu(null); } }}
-    onCancel={(event) => { event.preventDefault(); setTool("select"); setAutoLabel(false); stopDrawing(); setPendingText(undefined); }} onKeyDown={(event) =>
+    onCancel={event => { event.preventDefault(); actions.CancelCommand(); }} onKeyDown={event =>
     {
       event.stopPropagation(); trapFocus(event, ref.current!);
       handleHelpKey(event, help);
       if (event.defaultPrevented) { return; }
-      const control = event.ctrlKey || event.metaKey;
-      if (control && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "p")
-      {
-        event.preventDefault();
-        if (!event.repeat && (event.target as Element).closest("dialog") === ref.current) { void printResult(); }
-        return;
-      }
-      if (control && event.key.toLowerCase() === "o") { event.preventDefault(); openArchive(); return; }
-      if (control && event.key.toLowerCase() === "s") { event.preventDefault(); saveArchive(event.shiftKey); return; }
-      if (control && event.key.toLowerCase() === "n") { event.preventDefault(); return; }
-      if (event.key === "F5") { event.preventDefault(); redraw((value) => value + 1); return; }
       const target = event.target as Element;
-      if (target.matches("input:not([type=checkbox]), select, textarea")) { return; }
-      if (control && !event.altKey && !event.shiftKey && ["c", "v"].includes(event.key.toLowerCase()) &&
-        target.closest("dialog") === ref.current && !target.closest("[contenteditable], [role=dialog]"))
-      {
-        const paste = event.key.toLowerCase() === "v";
-        if (paste ? clipboard.canPaste : clipboard.canCopy)
-        {
-          event.preventDefault();
-          if (!event.repeat) { void (paste ? clipboard.paste() : clipboard.copy()); }
-        }
-        return;
-      }
-      if (event.key === "Escape") { event.preventDefault(); setTool("select"); setAutoLabel(false); stopDrawing(); setPendingText(undefined); }
-      else if (control && event.key.toLowerCase() === "a" && !event.altKey) { event.preventDefault(); all(); }
-      else if (graph && plot && state && event.key.startsWith("Arrow"))
-      {
-        event.preventDefault();
-        if (event.shiftKey && !control && ["ArrowLeft", "ArrowRight"].includes(event.key) && range && data)
-        {
-          zoom(scrollX(range, data, event.key === "ArrowRight" ? 1 : -1));
-        }
-        else if (!event.shiftKey && !event.altKey)
-        {
-          const kind = control ? "b" : "a";
-          const position = state[kind];
-          update({ [kind]: navigate(plot, state.visible, position, event.key, position ? curveAxes(state, position.curve) : state.axes) });
-        }
-      }
+      const control = event.ctrlKey || event.metaKey;
+      const shortcut: ActionCommand | "SuppressCommand" | "ScrollCommand" | "NavigateCommand" | null = JSON.parse(results_shortcut(JSON.stringify({
+        key: event.key, control, shift: event.shiftKey, alt: event.altKey, repeat: event.repeat,
+        own: target.closest("dialog") === ref.current, editor: target.matches("input:not([type=checkbox]), select, textarea"),
+        nested: !!target.closest("[contenteditable], [role=dialog]"), canCopy: toolbar.canCopy, canPaste: toolbar.canPaste,
+        navigate: !!(graph && plot && state), scroll: !!(range && data),
+      })));
+      if (!shortcut) { return; }
+      event.preventDefault();
+      if (shortcut === "ScrollCommand") { if (range && data) zoom(scrollX(range, data, event.key === "ArrowRight" ? 1 : -1)); }
+      else if (shortcut === "NavigateCommand") {
+        if (!state) { return; }
+        const kind = control ? "b" : "a";
+        const position = state[kind];
+        update({ [kind]: navigate(plot, state.visible, position, event.key, position ? curveAxes(state, position.curve) : state.axes) });
+      } else if (shortcut !== "SuppressCommand") { dispatch(shortcut); }
     }}>
-    <header className="results-window-heading">
-      <div><h2 id={titleId}>Analysis results</h2><span>{pageName}{run ? ` · ${run.engine}` : ""}</span></div>
-      <ResultsTheme />
-      <button aria-label="Close Analysis results" disabled={pageBusy} onClick={onClose}>×</button>
-    </header>
+    <Rsx view="ResultsHeader" snapshot={{ title: titleId, page: pageName, engine: run?.engine, theme, busy: pageBusy }}
+      send={(command: HeaderCommand) => command === "CloseCommand" ? onClose() : setTheme(command.ThemeCommand)} />
     <MenuBar menus={menus} label="Results menu" />
-    <div className="results-window-toolbar" role="toolbar" aria-label="Results tools">{toolbar.map((item) => <button key={item.name} disabled={item.disabled} title={item.reason ?? (item.disabled ? "This results workflow is not available yet." : item.name)} aria-pressed={item.pressed} onClick={item.run}>{item.name}</button>)}</div>
+    <Rsx view="ResultsToolbar" snapshot={toolbar} send={dispatch} />
     <div className="result-page-bar"><ResultPageTabs pages={pages} active={run?.id} busy={pageBusy} onActivate={activatePage} />
       <button disabled={!run || pageBusy} onClick={() => setPageDialog("rename")}>Page name...</button>
       <button disabled={!run || pageBusy} onClick={() =>
@@ -884,28 +835,13 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
       }}>Delete page</button>
       <button disabled={!pages.length || pageBusy} onClick={() => setPageDialog("clear")}>Clear all...</button>
     </div>
-    <div className="results-window-controls">
-      <div role="tablist" aria-label="Analysis result views">{(["Curves", "Table"] as const).map((name) => <button key={name} role="tab" disabled={name === "Curves" && !curvesAvailable} aria-selected={mode === name} onClick={() => showView(name)}>{name}</button>)}</div>
-      {!!plots.length && <label>Diagram<select aria-label="Result diagram" value={members[0]} onChange={event => activateBinding(Number(event.target.value))}>
-        {diagrams.map(group => <option key={group[0]} value={group[0]}>{group.map(i => plots[i].title).join(" / ")}</option>)}
-      </select></label>}
-      {members.length > 1 && <label>Axes<select aria-label="Axis binding" value={plotIndex} onChange={event => activateBinding(Number(event.target.value))}>
-        {bindings.map(item => <option key={item.index} value={item.index}>{item.state.axes.x.title} / {item.state.axes.y.title} · {item.plot.curves.map(c => c.name).join(", ")}</option>)}
-      </select></label>}
-      {groups && <label>Row<select aria-label="Result row" value={rowIndex} onChange={event => { stopDrawing(); setRowIndex(Number(event.target.value)); }}>
-        {groups.map((_, i) => <option key={i} value={i}>{i + 1}</option>)}</select></label>}
-      {plot && !smith && <><label>Axis<select aria-label="Result axis" value={laneAxis ? "lane-" + laneIndex : activeAxis} onChange={event =>
-      {
-        const choice = event.target.value;
-        if (choice.startsWith("lane-")) { setLaneIndex(Number(choice.slice(5))); }
-        else { setLaneIndex(undefined); setAxisKey(choice as AxisKey); }
-      }}><option value="x">X</option>{!digital && <option value="y">Y</option>}
-        {laneAxesAvailable && plot.digital?.map((item, index) => digitalAxis(item) &&
-          <option key={index} value={"lane-" + index}>Lane {index + 1} · {style(index).title}</option>)}
-      </select></label>
-        <button disabled={pageBusy} onClick={() => setAxisDialog(true)}>Axis properties...</button>
-        <button disabled={!!laneAxis} onClick={() => { if (active) { stopDrawing(); updateView(resetAxis(plot, active, activeAxis)); } }}>Automatic axis range</button></>}
-    </div>
+    <Rsx view="ResultsControls" snapshot={{
+      mode, available: curvesAvailable, diagrams, titles: plots.map(item => item.title),
+      bindings: bindings.map(({ index, state, plot }) => ({ index, x: state.axes.x.title, y: state.axes.y.title, names: plot.curves.map(c => c.name) })),
+      plot: plotIndex, rows: groups?.length ?? 0, row: rowIndex, axis: plot && !smith ? activeAxis : undefined, digital,
+      lane: laneAxis ? laneIndex : undefined, busy: pageBusy,
+      lanes: laneAxesAvailable ? plot?.digital?.map((item, index) => digitalAxis(item) ? style(index).title : null) ?? [] : [],
+    }} send={controls} />
     <div className="result-print-summary">
       <strong>{pageName}</strong>
       <span>{[phasor ? run?.summary : plot?.title, run?.engine].filter(value => value && value !== pageName).join(" · ")}</span>
@@ -971,18 +907,13 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
           if (tool === "a" || tool === "b") { update({ [tool]: position }); setTool("select"); }
           else { update({ selected: new Set(position ? [position.curve] : []) }); }
         }} />}</div>
-      {list && plot && state && <aside className="results-curve-list" aria-label="Result curves"><h3>Curves</h3><p>Selection and visibility are independent.</p><button disabled={firstSelected === undefined} onClick={properties}>Properties...</button>{traces.map((_, index) => <div key={index} className={`color-${bindingColor(plotIndex, index, overlays)}`} style={{ color: style(index).color ?? undefined }}>
-        <label><input type="checkbox" aria-label={`Show ${style(index).title}`} checked={state.visible.has(index)} disabled={pageBusy} onChange={(event) => void showTrace(index, event.target.checked)} />{style(index).title}</label>
-        <label><input type="checkbox" aria-label={`Select ${style(index).title}`} checked={state.selected.has(index)} onChange={(event) =>
-        {
-          const selected = new Set(state.selected); if (event.target.checked) { selected.add(index); } else { selected.delete(index); } update({ selected });
-        }} />Select</label>
-      </div>)}
-      {overlays.map(peer => <section key={peer.index}>
-        <button onClick={() => activateBinding(peer.index)}>{peer.state.axes.y.title || peer.plot.title}</button>
-        {peer.plot.curves.map((curve, i) => <div key={i} className={`color-${bindingColor(peer.index, i, display)}`}
-          style={{ color: peer.state.styles[i]?.color ?? undefined }}>{peer.state.styles[i]?.title ?? curve.name}</div>)}
-      </section>)}</aside>}
+      {list && plot && state && <Rsx view="ResultsCurveList" snapshot={{
+        busy: pageBusy, selected: [...state.selected], visible: [...state.visible],
+        traces: traces.map((_, i) => ({ title: style(i).title, color: style(i).color, palette: bindingColor(plotIndex, i, overlays) })),
+        overlays: overlays.map(peer => ({ index: peer.index, title: peer.state.axes.y.title || peer.plot.title,
+          traces: peer.plot.curves.map((curve, i) => ({ title: peer.state.styles[i]?.title ?? curve.name,
+            color: peer.state.styles[i]?.color, palette: bindingColor(peer.index, i, display) })) })),
+      }} send={curveCommand} />}
     </div>
     {cursors && smith && run && <SmithReadout run={run} a={state?.a} b={state?.b}
       polar={state?.smithPolar ?? true} change={smithPolar => update({ smithPolar })}
@@ -1003,15 +934,13 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, onProjectCha
         </section>}
       </>}
     </div>}
-    {!!run?.postProcessor?.errors.length && !run.postProcessor.trajectory && <p role="alert" className="dialog-error">
-      {run.postProcessor.errors[0]} <button disabled={unavailable} onClick={() => setProcessor("evaluate")}>Review functions…</button>
-    </p>}
-    {error && <p role="alert" className="dialog-error">{error}</p>}
-    {exportedCsd && !error && <p role="status" className="presentation-hint">Saved {exportedCsd}</p>}
-    <footer>{drawing && !phasor ? drawing.kind === "line"
-      ? "Click vertices. Right-click or double-click to finish. Escape cancels. Links to the first selected visible curve."
-      : "Drag between opposite corners. Escape cancels. Links to the first selected visible curve." : tool === "pointer" ? (pointerId === undefined ? "Click a text label, or press Escape to cancel."
-      : "Click a visible curve in the same row, or press Escape to cancel.") : pendingText ? "Click the diagram to place text, or press Escape to cancel." : tool === "zoom" ? "Drag a rectangle to zoom. Escape cancels." : tool === "a" || tool === "b" ? `Select a point for Cursor ${tool.toUpperCase()}.` : `${run?.summary ?? "No result pages"} · Select`}{defaults && <span className="result-default-summary">New curves: {widthChoices[defaults.curveWidth]} · New vector labels: {vectorChoices[(phasor ? labelStyle(defaults.vectorStyle) : defaults.vectorStyle) - 1] ?? "unset"}</span>}{comparing && <span>Comparison · Remove pasted curves to restore the saved view.</span>}{clipboard.message && <span role="status">{clipboard.message}</span>}</footer>
+    <Rsx view="ResultsFooter" snapshot={{
+      review: run?.postProcessor?.trajectory ? undefined : run?.postProcessor?.errors[0], unavailable, error, saved: exportedCsd,
+      drawing: phasor ? undefined : drawing?.kind, tool, pointer: pointerId !== undefined, pending: !!pendingText,
+      summary: run?.summary, width: defaults && widthChoices[defaults.curveWidth],
+      vector: defaults && vectorChoices[(phasor ? labelStyle(defaults.vectorStyle) : defaults.vectorStyle) - 1],
+      comparing, message: clipboard.message,
+    }} send={dispatch} />
     {textDialog && <ResultTextDialog key={textDialog.id ?? "new"} initial={textDialog.draft} linked={!!textDialog.cursor || annotations.some(label => label.id === textDialog.id && label.curvePosition)} editing={textDialog.id !== undefined}
       helpAvailable={helpAvailable} onCancel={() => setTextDialog(undefined)} onAccept={async (value) =>
       {

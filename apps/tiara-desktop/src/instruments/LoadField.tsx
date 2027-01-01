@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { parseQuantity, quantity } from "./controls/units";
+import { Rsx } from "./Rsx";
 import type { LoadSettings } from "./powerTypes";
 
 export function rangeFor({ mode, range }: LoadSettings)
@@ -19,28 +18,6 @@ export function LoadField({ label, value, min, max, unit = "", change, compact }
   change: (next: number) => void; compact?: boolean;
 })
 {
-  const [draft, setDraft] = useState<string | null>(null);
-  const number = draft === null ? value : parseQuantity(draft, unit);
-  const valid = number !== undefined && number >= min && number <= max && (unit !== "" || Number.isInteger(number));
-  const display = (n: number) => unit === "mAh" ? Number(n.toPrecision(12)) + " mAh" : quantity(n, unit);
-  function commit()
-  {
-    if (!valid || draft === null) { return; }
-    setDraft(null);
-    if (number !== value) { change(number); }
-  }
-  return <label>
-    <span className={compact ? "vi-sr" : undefined}>{label}</span>
-    <input type="text" spellCheck={false} aria-invalid={!valid} aria-label={label} value={draft ?? display(value)}
-      onChange={event => setDraft(event.target.value)} onFocus={event => event.target.select()} onBlur={commit}
-      onKeyDown={event =>
-      {
-        if (event.key === "Escape") { setDraft(null); }
-        else if (event.key === "Enter") { commit(); }
-        else { return; }
-        event.preventDefault();
-        event.stopPropagation();
-      }} />
-    {!valid && <small role="alert">Enter {display(min)} to {display(max)}{unit ? "" : " (integer)"}.</small>}
-  </label>;
+  return <Rsx view="LoadField" snapshot={{ label, compact: !!compact, value, min, max, unit }}
+    send={({ value }: { type: "CommitCommand"; value: number }) => change(value)} />;
 }

@@ -1,3 +1,4 @@
+import { Rsx } from "../instruments/Rsx";
 import { visible } from "./LibraryDrawing";
 import type { Pin, SymbolPart } from "./types";
 
@@ -16,11 +17,5 @@ export function validSupply(pin: Pin)
 
 export function PowerPins({ pins }: { pins?: Pin[] })
 {
-  if (!pins?.length) { return null; }
-  return <div className="power-pins">
-    <strong>Hidden power inputs</strong>
-    <ul>{pins.map((p,i) => <li key={i}><span>Pad {p.number}</span><b>{p.name || "Unnamed"}</b></li>)}</ul>
-    <small>{pins.every(validSupply) ? "Wire a power symbol with the same value in this circuit. Names are case-sensitive." :
-      "Check the supply names in the library before placement."}</small>
-  </div>;
+  return <Rsx view="PowerPins" snapshot={{ pins, valid: pins?.every(validSupply) ?? true }} />;
 }

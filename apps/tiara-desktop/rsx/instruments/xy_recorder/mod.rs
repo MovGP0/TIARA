@@ -1,6 +1,8 @@
+mod projection;
 use super::controls::{key, slot};
 use dioxus::prelude::*;
 use dioxus_web::WebEventExt;
+use projection::{Graph, Trace};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::JsCast;
 
@@ -22,24 +24,6 @@ enum RecorderCommand {
     Ratio(String),
 }
 
-#[derive(Deserialize)]
-struct Crossing {
-    name: String,
-    x: f64,
-    y: f64,
-    label: String,
-}
-#[derive(Deserialize)]
-struct Graph {
-    x: String,
-    y: String,
-    last: Option<[String; 2]>,
-    points: String,
-    origin: [f64; 2],
-    cursors: Option<[[f64; 2]; 2]>,
-    labels: [String; 3],
-    crossings: Vec<Crossing>,
-}
 #[derive(Deserialize)]
 struct Guide {
     ratio: String,
@@ -68,7 +52,7 @@ struct Recorder {
     polar: Vec<String>,
     error: Option<String>,
     retry: bool,
-    graph: Graph,
+    graph: Trace,
 }
 
 crate::instrument_view!(XyRecorder, Recorder, RecorderCommand, render);
@@ -85,7 +69,8 @@ fn render(view: &Recorder, send: Callback<RecorderCommand>) -> Element {
         "stopped"
     };
     let disabled = !view.active;
-    let enabled = view.graph.cursors.is_some();
+    let graph = view.graph.project(&view.axis, &view.polar);
+    let enabled = graph.cursors.is_some();
     let signal = view.axis == "signal";
     let window = view.window;
     rsx! {
@@ -102,7 +87,7 @@ fn render(view: &Recorder, send: Callback<RecorderCommand>) -> Element {
         if let Some(error)=&view.error { if !error.is_empty() { span {role:"alert","{error}"} } }
         if view.retry { {key("Retry",None,false,send,Retry)} }
         div {class:"receiver",
-            {plot(&view.graph,view.time)}
+            {plot(&graph,view.time)}
             fieldset {class:"receiver-bank",disabled,
                 div {class:"bench-pair",
                     label {"Horizontal" select {value:"{view.axis}",onchange:move |e| send.call(Axis(e.value())),

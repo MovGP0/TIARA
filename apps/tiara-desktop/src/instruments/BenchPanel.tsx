@@ -1,8 +1,6 @@
 import { useMemo, type ComponentType } from "react";
 import type { Snapshot } from "../types";
-import { InstrumentPanel } from "./controls/InstrumentPanel";
-import { Indicator, PanelKey } from "./controls/PanelControls";
-import { useInstrumentPreferences } from "./useInstrumentPreferences";
+import { InstrumentWindow } from "./controls/InstrumentPanel";
 import type { BenchDevice } from "./benchTypes";
 import type { Preferences } from "./useBench";
 import { connections, InstrumentLeads, voltageChannels, useLeads } from "./InstrumentLeads";
@@ -20,15 +18,9 @@ export function benchPanel<D extends BenchDevice>(device: D, name: string, model
     sheet: Snapshot; focusRequest: object; onClose: () => void;
   })
   {
-    const prefs = useInstrumentPreferences(device, 1);
-    return <div className="bench-window" data-device={device}>
-      <InstrumentPanel name={name} model={model + " · Simulated"} label={"Simulated " + name}
-        closeLabel={"Close " + name} onClose={onClose} focusRequest={focusRequest} dismissOnEscape collapsible>
-        {prefs.state === "loading" ? <Indicator state="connecting" /> : prefs.state === "error" ?
-          <><Indicator state="error" detail={prefs.message} /><PanelKey onPress={prefs.reload}>Reload</PanelKey></> :
-          <Body sheet={sheet} prefs={prefs as Preferences<D>} />}
-      </InstrumentPanel>
-    </div>;
+    return <InstrumentWindow frame="bench-window" device={device} name={name} model={model} focusRequest={focusRequest} onClose={onClose}>
+      {prefs => <Body sheet={sheet} prefs={prefs as Preferences<D>} />}
+    </InstrumentWindow>;
   };
 }
 
@@ -38,8 +30,7 @@ export function useVoltagePorts(sheet: Snapshot, count: number)
   const [leads, setLeads] = useLeads(() =>
     Array.from({ length: count }, () => ({ positive: "", reference: "ground" })));
   const channels = voltageChannels(nodes, leads);
-  const port = (index: number, label: string, numbered = count > 1, reference = "Reference") => <div className="bench-pair">
-    <InstrumentLeads nodes={nodes} probes={leads} selected={index} change={setLeads} label={label} numbered={numbered} reference={reference} />
-  </div>;
+  const port = (index: number, label: string, numbered = count > 1, reference = "Reference") =>
+    <InstrumentLeads pair nodes={nodes} probes={leads} selected={index} change={setLeads} label={label} numbered={numbered} reference={reference} />;
   return { channels, port };
 }

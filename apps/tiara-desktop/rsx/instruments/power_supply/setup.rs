@@ -43,7 +43,6 @@ impl Cursor {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Snapshot {
-    tab: Tab,
     selected: usize,
     tracking: Tracking,
     disabled: bool,
@@ -56,20 +55,20 @@ struct Snapshot {
 #[derive(Serialize, Clone, Copy)]
 #[serde(tag = "type")]
 enum Command {
-    ShowTabCommand { tab: Tab },
     SetTrackingCommand { tracking: Tracking },
 }
 
 crate::instrument_view!(SupplySetup, Snapshot, Command, render);
 
 fn render(view: &Snapshot, send: Callback<Command>) -> Element {
+    let mut selected_tab = use_signal(|| Tab::Setpoints);
     let channel = view.selected + 1;
     let maximum = if channel == 3 { 5 } else { 30 };
     rsx! {
         div { class: "power-keys",
             for tab in [Tab::Setpoints, Tab::Timer, Tab::Delayer, Tab::Monitor, Tab::Recorder, Tab::Trigger] {
-                button { class: "vi-key", r#type: "button", aria_pressed: "{view.tab == tab}",
-                    onclick: move |_| send.call(Command::ShowTabCommand { tab }),
+                button { class: "vi-key", r#type: "button", aria_pressed: "{selected_tab() == tab}",
+                    onclick: move |_| selected_tab.set(tab),
                     span { class: "vi-lamp", aria_hidden: "true" }
                     "{tab:?}"
                 }
@@ -82,7 +81,7 @@ fn render(view: &Snapshot, send: Callback<Command>) -> Element {
             }
             if let Some(next) = &view.next { strong { class: "supply-state", "Next change · {next}" } }
         }
-        if view.tab == Tab::Setpoints {
+        if selected_tab() == Tab::Setpoints {
             if channel < 3 { {track(view.tracking, view.track_locked, send)} }
             fieldset { disabled: view.disabled,
                 span { class: "vi-trace", "data-channel": "ch{channel}", "CH{channel} · {maximum} V / 3 A" }
@@ -92,6 +91,10 @@ fn render(view: &Snapshot, send: Callback<Command>) -> Element {
                 }
                 div { "data-rsx-slot": "ovp" }
                 div { "data-rsx-slot": "ocp" }
+            }
+        } else {
+            for tab in [selected_tab()] {
+                div {key:"{tab:?}","data-rsx-slot":"{tab:?}"}
             }
         }
     }

@@ -4,12 +4,11 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
 struct Bands {
-    rows: Vec<Band>,
-    count: f64,
-    invalid: bool,
-    single: bool,
+    #[serde(flatten)]
+    span: Band,
+    segments: Option<Vec<Band>>,
 }
-#[derive(Deserialize)]
+#[derive(Clone, Copy, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Band {
     enabled: bool,
@@ -17,8 +16,13 @@ struct Band {
     stop_hz: f64,
     points: f64,
 }
-#[derive(Clone, Serialize)]
-enum BandCommand {
+#[derive(Serialize)]
+struct BandCommand {
+    segments: Vec<Band>,
+}
+
+#[derive(Clone)]
+enum BandEdit {
     Add,
     Remove(usize),
     Apply,
@@ -28,12 +32,56 @@ enum BandCommand {
     Stop(usize, f64),
     Points(usize, f64),
 }
-fn bands(s: &Bands, send: Callback<BandCommand>) -> Element {
-    use BandCommand::{Add, Apply, Enable, Points, Remove, Single, Start, Stop};
-    let length = s.rows.len();
+fn band_summary(rows: &[Band]) -> (f64, bool) {
+    let count: f64 = rows
+        .iter()
+        .filter(|row| row.enabled)
+        .map(|row| row.points)
+        .sum();
+    let invalid = rows.iter().enumerate().any(|(i, row)| {
+        let previous = if i == 0 { 0. } else { rows[i - 1].stop_hz };
+        row.start_hz <= previous
+            || row.stop_hz <= row.start_hz
+            || row.stop_hz > 4.5e9
+            || row.points.fract() != 0.
+            || !(2.0..=1601.0).contains(&row.points)
+    });
+    (count, invalid)
+}
+
+fn bands(s: &Bands, apply: Callback<BandCommand>) -> Element {
+    use BandEdit::{Add, Apply, Enable, Points, Remove, Single, Start, Stop};
+    let span = s.span;
+    let configured = s.segments.as_ref().filter(|v| !v.is_empty());
+    let mut draft = use_signal(|| configured.cloned().unwrap_or_else(|| vec![span]));
+    let send = use_callback(move |edit: BandEdit| match edit {
+        Apply => apply.call(BandCommand {
+            segments: draft.peek().clone(),
+        }),
+        Single => apply.call(BandCommand { segments: vec![] }),
+        Add => {
+            let next = draft.peek().last().map_or(span, |last| Band {
+                enabled: true,
+                start_hz: last.stop_hz * 1.1,
+                stop_hz: (last.stop_hz * 2.).min(4.5e9),
+                points: last.points,
+            });
+            draft.write().push(next);
+        }
+        Remove(i) => {
+            draft.write().remove(i);
+        }
+        Enable(i, v) => draft.write()[i].enabled = v,
+        Start(i, v) => draft.write()[i].start_hz = v,
+        Stop(i, v) => draft.write()[i].stop_hz = v,
+        Points(i, v) => draft.write()[i].points = v,
+    });
+    let rows = draft.read();
+    let length = rows.len();
+    let (count, invalid) = band_summary(&rows);
     rsx! {
         div { class: "network-rows",
-            for (i, row) in s.rows.iter().enumerate() {
+            for (i, row) in rows.iter().enumerate() {
                 div { role: "group", "aria-label": format!("Segment {}", i + 1),
                     div { class: "bench-pair",
                         label {
@@ -79,8 +127,8 @@ fn bands(s: &Bands, send: Callback<BandCommand>) -> Element {
                 }
             }
         }
-        small { "{length} / 32 bands · {s.count} / 1601 points" }
-        if s.invalid {
+        small { "{length} / 32 bands · {count} / 1601 points" }
+        if invalid {
             small { role: "alert", "Use ordered, separate bands up to 4.5 GHz with 2–1601 points each." }
         }
         div { class: "bench-pair",
@@ -89,13 +137,13 @@ fn bands(s: &Bands, send: Callback<BandCommand>) -> Element {
                 key(
                     "Apply bands",
                     None,
-                    s.invalid || s.count <= 0. || s.count > 1601.,
+                    invalid || count <= 0. || count > 1601.,
                     send,
                     Apply,
                 )
             }
         }
-        {key("Use single span", None, s.single, send, Single)}
+        {key("Use single span", None, configured.is_none(), send, Single)}
     }
 }
 crate::instrument_view!(NetworkBands, Bands, BandCommand, bands);
@@ -277,11 +325,13 @@ struct Markers {
     mode: String,
     available: bool,
     trace: bool,
-    query: Query,
+    start: f64,
+    stop: f64,
 }
-#[derive(Deserialize)]
+#[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Query {
+    direction: &'static str,
     start_hz: f64,
     stop_hz: f64,
     target_db: Option<f64>,
@@ -290,6 +340,13 @@ struct Query {
 }
 #[derive(Clone, Serialize)]
 enum MarkerCommand {
+    Select(String),
+    Reference(Option<usize>),
+    Fix(bool),
+    Find(Query),
+}
+#[derive(Clone)]
+enum MarkerEdit {
     Select(String),
     Reference(String),
     Fix(bool),
@@ -301,9 +358,32 @@ enum MarkerCommand {
     Slope(String),
     Find(&'static str),
 }
-fn markers(s: &Markers, send: Callback<MarkerCommand>) -> Element {
-    use MarkerCommand::{Find, Fix, From, Reference, Search, Select, Slope, Target, To, Track};
-    let q = &s.query;
+fn markers(s: &Markers, dispatch: Callback<MarkerCommand>) -> Element {
+    use MarkerEdit::{Find, Fix, From, Reference, Search, Select, Slope, Target, To, Track};
+    let mut query = use_signal(|| Query {
+        start_hz: s.start,
+        stop_hz: s.stop,
+        slope: "either".into(),
+        direction: "all",
+        target_db: None,
+        tracking: false,
+    });
+    let send = use_callback(move |edit: MarkerEdit| match edit {
+        Select(id) => dispatch.call(MarkerCommand::Select(id)),
+        Reference(id) => dispatch.call(MarkerCommand::Reference(id.parse().ok())),
+        Fix(fixed) => dispatch.call(MarkerCommand::Fix(fixed)),
+        Find(direction) => dispatch.call(MarkerCommand::Find(Query {
+            direction,
+            ..query.peek().clone()
+        })),
+        From(v) => query.write().start_hz = v,
+        To(v) => query.write().stop_hz = v,
+        Search(kind) => query.write().target_db = (kind == "target").then_some(-3.),
+        Track(v) => query.write().tracking = v,
+        Target(v) => query.write().target_db = Some(v),
+        Slope(v) => query.write().slope = v,
+    });
+    let q = query.read();
     let fixed = s.mode == "fixed";
     let tracking = s.mode == "tracking";
     rsx! {

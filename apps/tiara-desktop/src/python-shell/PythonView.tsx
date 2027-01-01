@@ -1,12 +1,14 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import { python_shortcut } from "../wasm.ts";
+import { useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { MenuBar } from "../MenuBar";
+import { MenuBar, type Menu } from "../MenuBar";
+import { Rsx } from "../instruments/Rsx";
 import { EditorSettings } from "./EditorSettings";
 import { TerminalSplit } from "./TerminalSplit";
 import { Dialog } from "../shared/Dialog";
 import { trapFocus, useModal } from "../shared/modal";
 import { ScriptEditor } from "./ScriptEditor";
-import type { FileAction, PythonMode, ShellAction, ShellView } from "./types";
+import type { ShellAction, ShellView } from "./types";
 import "./python-shell.css";
 
 function ResultViewer({ image, onClose }: { image: string; onClose: () => void })
@@ -30,164 +32,98 @@ interface Props {
   floating?: boolean;
 }
 
-export function PythonView({ state, send, active, focused, menu, onClose, floating }: Props)
+type ViewCommand = ShellAction | { type: "settings" | "enlarge" | "close" } | { type: "copy"; value: string };
+type MenuResponse = { type: "menus"; value: { label: string; items: {
+  label: string; shortcut?: string; disabled: boolean; checked?: boolean; command: ViewCommand;
+}[] }[] };
+
+export function PythonView({ state, send, active, focused, menu, onClose, floating = false }: Props)
 {
   const { mode, path, source, dirty, generation, font, version, interpreter, expanded, height,
     history, input, image, error, pending, confirm, oversized, editable, updating } = state;
-  const pane = useRef<HTMLElement>(null);
-  const terminal = useRef<HTMLTextAreaElement>(null);
-  const [settings, setSettings] = useState(false);
-  const [enlarged, setEnlarged] = useState(false);
-  const python = mode === "normal";
-  const running = pending === "running" || pending === "stopping";
-  const busy = !!pending;
+  const [dialog, setDialog] = useState<"settings" | "image" | null>(null);
+  const [menus, setMenus] = useState<MenuResponse["value"]>([]);
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
 
+  // The slot and the editor may mount after activation. Preserve the focus of
+  // a terminal click that also activated this split.
   useLayoutEffect(() => {
-    // Clicking the terminal in a secondary split also activates its group.
-    // Keep the clicked control focused instead of redirecting it to the code.
-    if (active && focused && !pane.current?.contains(document.activeElement)) {
-      pane.current?.querySelector<HTMLTextAreaElement>(".py-code textarea")?.focus();
+    if (!active || !focused || !element) { return; }
+    function focus() {
+      const pane = element?.closest(".python-shell");
+      if (!pane || pane.hasAttribute("hidden")) { return false; }
+      if (!pane.contains(document.activeElement)) {
+        const editor = pane.querySelector<HTMLTextAreaElement>(".py-code textarea");
+        if (!editor) { return false; }
+        editor.focus();
+      }
+      return true;
     }
-  }, [active, focused, generation]);
-  useLayoutEffect(() => {
-    const field = terminal.current!;
-    field.setSelectionRange(field.value.length, field.value.length);
-    field.scrollTop = field.scrollHeight;
-  }, [history, running, expanded, active]);
+    if (focus()) { return; }
+    const observer = new MutationObserver(() => { if (focus()) { observer.disconnect(); } });
+    observer.observe(element.closest(".python-shell") ?? element, {
+      attributes: true, attributeFilter: ["hidden"], subtree: true, childList: true,
+    });
+    return () => observer.disconnect();
+  }, [active, focused, generation, element]);
 
-  function clear()
+  function dispatch(command: ViewCommand | MenuResponse)
   {
-    send({ type: "clear" });
-    terminal.current?.focus();
-  }
-
-  function fileAction(action: FileAction, target?: PythonMode, example?: boolean) {
-    send({ type: "file", action, target, example });
-  }
-  function execute(command: boolean) { send({ type: command ? "command" : "run" }); }
-  function stop() { send({ type: "stop" }); }
-  function help() { send({ type: "help" }); }
-  function setExpanded(value: boolean) { send({ type: "expanded", value }); }
-  function setError(value: string) { send({ type: "error", value }); }
-  function selectAll() { terminal.current?.focus(); terminal.current?.select(); }
-  function copy()
-  {
-    selectAll();
-    if (!navigator.clipboard) { setError("Clipboard unavailable. Press Ctrl+C to copy the selection."); return; }
-    void navigator.clipboard.writeText(history + input).catch(reason => setError(String(reason)));
+    switch (command.type) {
+      case "menus": return setMenus(command.value);
+      case "settings": return setDialog("settings");
+      case "enlarge": return setDialog("image");
+      case "close": return onClose();
+      case "copy":
+        if (!navigator.clipboard) {
+          return send({ type: "error", value: "Clipboard unavailable. Press Ctrl+C to copy the selection." });
+        }
+        void navigator.clipboard.writeText(command.value).catch(reason => send({ type: "error", value: String(reason) }));
+        return;
+      default: return send(command);
+    }
   }
 
   const shortcut = useEffectEvent((event: KeyboardEvent) => {
-    if (!active || !focused || event.defaultPrevented || event.isComposing || event.altKey || document.querySelector("dialog[open]")) { return; }
-    if (event.key === "F1") { event.preventDefault(); if (!event.repeat) { help(); } return; }
-    if (event.key === "F5") {
-      event.preventDefault();
-      if (!event.repeat) { execute(false); }
-    }
-    if (event.ctrlKey || event.metaKey) {
-      const key = event.key.toLowerCase();
-      if (!["n", "s", "o", "w", ","].includes(key)) { return; }
-      event.preventDefault();
-      if (busy || event.repeat) { return; }
-      if (key === "w") { onClose(); return; }
-      if (key === ",") { setSettings(true); return; }
-      if (key === "s") { fileAction(event.shiftKey ? "saveAs" : "save"); }
-      else { fileAction(key === "n" ? "new" : "open"); }
-    }
+    if (!active || !focused || document.querySelector("dialog[open]")) return;
+    const command = python_shortcut(event, !!pending);
+    if (command) dispatch(JSON.parse(command));
   });
   useEffect(() => {
     const listener = (event: KeyboardEvent) => shortcut(event);
-    window.addEventListener("keydown", listener);
-    return () => window.removeEventListener("keydown", listener);
+    // Nested RSX roots isolate bubbling keyboard events at each slot.
+    // Intercept shell shortcuts before the editor or terminal boundary.
+    window.addEventListener("keydown", listener, true);
+    return () => window.removeEventListener("keydown", listener, true);
   }, []);
 
-  const menus = <MenuBar menus={[
-      { label: "File", items: [
-        { label: "New script", shortcut: "Ctrl+N", disabled: busy, run: () => fileAction("new") },
-        { label: "Open…", shortcut: "Ctrl+O", disabled: busy, run: () => fileAction("open") },
-        { label: "Save", shortcut: "Ctrl+S", disabled: busy || oversized, run: () => fileAction("save") },
-        { label: "Save as…", shortcut: "Ctrl+Shift+S", disabled: busy || oversized, run: () => fileAction("saveAs") },
-        { label: floating ? "Dock in main window" : "Close tab", shortcut: "Ctrl+W", run: onClose },
-      ] },
-      { label: "View", items: [
-        { label: "Terminal", checked: expanded, run: () => setExpanded(!expanded) },
-        { label: "Editor settings…", shortcut: "Ctrl+,", run: () => setSettings(true) },
-      ] },
-      { label: "Run", items: [
-        { label: "Run script", shortcut: "F5", disabled: busy || oversized || !source.trim(), run: () => execute(false) },
-        { label: "Stop", disabled: pending !== "running", run: () => stop() },
-      ] },
-      { label: "Help", items: [{ label: "Python Shell", shortcut: "F1", run: help }] },
-    ]} />;
+  const entries: Menu[] = menus.map(group => ({
+    label: group.label,
+    items: group.items.map(({ command, ...item }) => ({ ...item, run: () => dispatch(command) })),
+  }));
+  const bar = entries.length ? <MenuBar menus={entries} /> : null;
   return <>
-    {active && focused && menu && createPortal(menus, menu)}
-    <section ref={pane} className="python-shell" role="tabpanel" aria-label="Python Shell" id="python-editor" hidden={!active}>
-      <div className="py-controls py-files">
-        {!menu && menus}
-        {running ? <button className="primary" type="button" disabled={pending === "stopping"} onClick={() => stop()}>Stop</button> :
-          <button className="primary" type="button" disabled={busy || oversized || !source.trim()}
-            onClick={() => execute(false)}><span aria-hidden="true">▶ </span>Run <kbd>F5</kbd></button>}
-        <select disabled={busy} aria-label="Mode" value={mode} onChange={event => {
-          const next = event.target.value as PythonMode;
-          fileAction("new", next);
-        }}>
-          <option value="normal">Python</option>
-          <option value="nodalSolver">Nodal solver</option>
-          <option value="nodalResistance">Nodal resistance</option>
-        </select>
-        <button type="button" disabled={busy || oversized} title="Ctrl+S" onClick={() => fileAction("save")}>Save</button>
-        {python && !floating && <button type="button" disabled={busy || !editable || !source.trim() || oversized}
-          onClick={() => send({ type: "place" })}>{updating ? "Update schematic" : "Place on schematic"}</button>}
-        <span className="toolbar-spacer" />
-        {python && <button disabled={busy} className="py-example" type="button" onClick={() => fileAction("new", mode, true)}>
-          Voltage divider example
-        </button>}
-        <button type="button" title="Editor settings (Ctrl+,)" onClick={() => setSettings(true)}>Settings</button>
-      </div>
-      <div className="py-split">
-        <ScriptEditor key={generation} language={python ? "python" : undefined} font={font} filename={path} dirty={dirty} value={source} onChange={value => send({ type: "source", value })} busy={busy} />
+    {active && focused && menu && createPortal(bar, menu)}
+    <Rsx view="PythonView" send={dispatch} snapshot={{
+      active, floating, inline: !menu, mode, source, expanded, pending, oversized, editable, updating, interpreter, version, error,
+    }} slots={{
+      menu: bar,
+      split: <div className="py-split" ref={setElement}>
+        <ScriptEditor key={generation} language={mode === "normal" ? "python" : undefined} font={font}
+          filename={path} dirty={dirty} value={source} onChange={value => send({ type: "source", value })} busy={!!pending} />
         <TerminalSplit expanded={expanded} height={height} onResize={value => send({ type: "height", value })}>
-          <div className="py-controls py-output">
-            <h3>Terminal</h3>
-            <span role="status">{running ? pending === "stopping" ? "Stopping…" : "Running · 60 s limit" : "Each command runs in a new process."}</span>
-            {expanded && <><button type="button" disabled={busy} onClick={clear}>Clear</button>
-            <button type="button" onClick={selectAll}>Select all</button>
-            <button type="button" onClick={copy}>Copy all</button>
-            <button type="button" disabled={busy} onClick={() => fileAction("terminal")}>Save output…</button></>}
-            <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}
-              aria-label={expanded ? "Collapse terminal" : "Expand terminal"}>{expanded ? "⌄" : "⌃"}</button>
-          </div>
-          <div className="py-terminal" hidden={!expanded}>
-            <textarea ref={terminal} aria-label="Terminal" spellCheck={false} readOnly={busy}
-              style={{ fontFamily: font.family + ", monospace", fontSize: font.size }}
-              value={history + input} onChange={event => {
-                if (event.target.value.startsWith(history)) { send({ type: "input", value: event.target.value.slice(history.length) }); }
-              }}
-              onKeyDown={event => {
-                if (busy || event.nativeEvent.isComposing) { return; }
-                const field = event.currentTarget;
-                if (field.selectionStart === history.length && field.selectionEnd === history.length &&
-                  (event.key === "Backspace" || event.key === "ArrowLeft") && !event.shiftKey) { event.preventDefault(); }
-                if (event.key === "Enter" && !event.shiftKey) {
-                  event.preventDefault();
-                  if (event.currentTarget.selectionStart >= history.length && !event.repeat) { execute(true); }
-                }
-              }} />
-            {image && <button className="py-thumbnail" type="button" onClick={() => setEnlarged(true)}
-              title="Enlarge PyImage.png"><img src={image} alt="Python result" /></button>}
-          </div>
+          <Rsx view="PythonTerminal" send={dispatch} snapshot={{ active, expanded, font, history, input, image, pending }} />
         </TerminalSplit>
-      </div>
-      <div className="py-notice"><span className="py-version" title={interpreter}>{version}</span><span>{python ? "Run only trusted code. Scripts have access to your files." :
-        "CSV input requires the configured " + (mode === "nodalSolver" ? "nodal solver." : "nodal resistance tool.")}</span>{floating ? <span>Dock to place on the schematic.</span> : !editable && <span>Activate the original editable sheet to place this script.</span>}</div>
-      {(oversized || error) && <p className="dialog-error" role="alert">{oversized ? "The source exceeds 1 MiB." : error}</p>}
-      {settings && <EditorSettings font={font} onApply={value => send({ type: "font", value })} onClose={() => setSettings(false)} />}
-      {confirm && <Dialog title="Discard unsaved changes?" busy={false} showHelp={false} helpAvailable={false}
-        initialFocus="footer button:not(.primary)" submitLabel="Discard changes" onCancel={() => send({ type: "confirm", value: false })}
-        onSubmit={() => send({ type: "confirm", value: true })} error="">
-        <p>Changes to {path} will be lost. Cancel to save them first.</p>
-      </Dialog>}
-      {enlarged && <ResultViewer image={image} onClose={() => setEnlarged(false)} />}
-    </section>
+      </div>,
+      dialogs: <>
+        {dialog === "settings" && <EditorSettings font={font} onApply={value => send({ type: "font", value })} onClose={() => setDialog(null)} />}
+        {confirm && <Dialog title="Discard unsaved changes?" busy={false} showHelp={false} helpAvailable={false}
+          initialFocus="footer button:not(.primary)" submitLabel="Discard changes" onCancel={() => send({ type: "confirm", value: false })}
+          onSubmit={() => send({ type: "confirm", value: true })} error="">
+          <p>Changes to {path} will be lost. Cancel to save them first.</p>
+        </Dialog>}
+        {dialog === "image" && <ResultViewer image={image} onClose={() => setDialog(null)} />}
+      </>,
+    }} />
   </>;
 }

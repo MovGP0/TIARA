@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Rsx } from "./Rsx";
-import { readingText } from "./controls/units";
 import { useControlledInstrument } from "./InstrumentProvider";
 import type { MeterSettings } from "./preferenceTypes";
 import type { Port, QuickMeter } from "./types";
@@ -20,20 +19,12 @@ export default function Meter({ device, port, mode, saving, retry, select, input
   const [error, report] = useState("");
   const sample = view.state === "live" && view.measurements.find(item => item.channel === 0);
   const meter = sample && sample.type === device ? sample : null;
-  const reading = meter?.reading;
-  const present = reading?.type === "frequency" ? reading.hertz : reading?.type === "value"
-    ? "volts" in reading ? reading.volts : reading.amperes : undefined;
-  const stats = meter?.statistics;
-  const value = stats && stats.selected !== "present" ? stats[stats.selected] : present;
   const voltage = device === "voltmeter";
-  const unit = mode === "frequency" ? "Hz" : voltage ? "V" : "A";
   const snapshot = { mode, saving, error,
     ideal: port.type === "schematicVoltmeter" && !!port.settings.ideal,
     reading: view.state === "error" || (view.state === "live" && !meter)
       ? { state: "error", message: view.state === "error" ? view.message : "Missing " + device + " reading." }
-      : reading?.type === "open" ? { state: "open" }
-      : { state: "sample", held: !!meter?.held, present: present !== undefined,
-          output: value === undefined ? "—" : readingText(value, unit), statistics: stats },
+      : { state: "sample", meter },
   };
 
   function dispatch(command: MeterCommand) {

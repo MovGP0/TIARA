@@ -32,6 +32,7 @@ struct Power {
 #[derive(Deserialize)]
 #[serde(tag = "type")]
 enum Inspector {
+    Empty,
     History {
         trace: Trace,
         time: String,
@@ -134,6 +135,9 @@ fn trace_fields(trace: &Trace, send: Callback<InspectCommand>) -> Element {
 fn render(view: &Inspector, send: Callback<InspectCommand>) -> Element {
     use InspectCommand::{Bin, Clear, Couple, Impedance, Marker, Persistence, View};
     match view {
+        Inspector::Empty => {
+            rsx! {div {class:"receiver-screen","Acquire a record to inspect traces."}}
+        }
         Inspector::History {
             trace,
             time,

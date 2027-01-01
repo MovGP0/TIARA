@@ -1,28 +1,17 @@
 import { useState } from "react";
+import { Rsx } from "../instruments/Rsx";
 import { partsLibrary } from "../bridge";
 import type { EmbeddedFile, ResourceVerification } from "./types";
-
-function canSave({ name, kind }: EmbeddedFile)
-{
-  if (name.lastIndexOf(".") < 1) { return false; }
-  switch (kind)
-  {
-    case "font": return /\.(ttf|otf)$/i.test(name);
-    case "datasheet": return /\.pdf$/i.test(name);
-    case "model": return /\.(wrl|vrml|step|stp|x3d|stl|skp)$/i.test(name);
-    default: return false;
-  }
-}
 
 function FileRow({ id, index, file }: { id: number; index: number; file: EmbeddedFile })
 {
   const [pending, setPending] = useState<"verify" | "save">();
   const [verification, setVerification] = useState<ResourceVerification>();
-  const [message, setMessage] = useState("");
+  const [saved, setSaved] = useState<boolean>();
   const [error, setError] = useState("");
   async function request(action: "verify" | "save")
   {
-    setPending(action); setError(""); setMessage("");
+    setPending(action); setError(""); setSaved(undefined);
     try
     {
       if (action === "verify")
@@ -37,29 +26,15 @@ function FileRow({ id, index, file }: { id: number; index: number; file: Embedde
       }
       else
       {
-        const saved = await partsLibrary.saveResource(id, index);
-        setMessage(saved ? "Copy saved." : "Save cancelled.");
+        setSaved(!!(await partsLibrary.saveResource(id, index)));
       }
     }
     catch (why) { setVerification(undefined); setError(String(why)); }
     finally { setPending(undefined); }
   }
-  return <div className="embedded-file" role="group" aria-label={file.name}>
-    <div><strong><bdi>{file.name}</bdi></strong> · {file.kind}</div>
-    <div className="parts-actions">
-      <button type="button" disabled={!!pending} onClick={() => void request("verify")}>Verify</button>
-      {canSave(file) && <button type="button" disabled={!!pending} onClick={() => void request("save")}>Save copy…</button>}
-    </div>
-    <small>Checksum <code>{file.checksum || "Unavailable"}</code></small>
-    {error ? <small role="alert">{error}</small> : (verification || pending || message) && <small role="status">
-      {verification && <span className={verification.legacy ? "legacy-check" : undefined}>
-        {verification.legacy ? "Legacy KiCad checksum matched · limited integrity check" : "Verified"}
-        {" · "}{verification.bytes.toLocaleString()} {verification.bytes === 1 ? "byte" : "bytes"}
-      </span>}
-      {verification && (pending || message) && " · "}
-      {pending === "verify" ? "Verifying…" : pending === "save" ? "Saving…" : message}
-    </small>}
-  </div>;
+  return <Rsx view="EmbeddedFileView" send={request} snapshot={{
+    file, pending, saved, error, verification: verification && { ...verification, display: verification.bytes.toLocaleString() },
+  }} />;
 }
 
 export function EmbeddedFiles({ id, files }: { id: number; files: EmbeddedFile[] })

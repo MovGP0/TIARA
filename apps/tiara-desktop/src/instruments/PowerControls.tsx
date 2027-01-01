@@ -1,5 +1,5 @@
 import { Dial } from "./controls/Dial";
-import { PanelKey } from "./controls/PanelControls";
+import { Rsx } from "./Rsx";
 
 interface Threshold
 {
@@ -14,9 +14,9 @@ interface Threshold
 
 export function Protection({ label, unit, value, min, max, change, disabled }: Threshold)
 {
-  return <div className="power-threshold">
-    <PanelKey pressed={value !== null} onPress={() => change(value === null ? max : null)}>{label}</PanelKey>
-    {value !== null && <Dial label={label + " limit"} unit={unit} min={min} max={max} value={value}
-      disabled={disabled} coarse={max >= 10 ? 1 : 0.1} fine={0.001} onChange={change} />}
-  </div>;
+  return <Rsx view="PowerProtection" snapshot={{ label, enabled: value !== null }}
+    send={() => change(value === null ? max : null)} slots={{
+      dial: value !== null && <Dial label={label + " limit"} unit={unit} min={min} max={max} value={value}
+        disabled={disabled} coarse={max >= 10 ? 1 : 0.1} fine={0.001} onChange={change} />,
+    }} />;
 }

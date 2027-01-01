@@ -3,23 +3,30 @@ use dioxus::prelude::*;
 use serde::Deserialize;
 use std::fmt::Write as _;
 
-crate::instrument_view!(ScopeDisplay, Display, (), render);
-crate::instrument_view!(ScopePanes, Panes, (), panes);
+mod snapshot;
+use snapshot::Snapshot;
+crate::instrument_view!(ScopeDisplay, Snapshot, (), render);
 
-#[derive(Deserialize)]
+fn render(view: &Snapshot, _: Callback<()>) -> Element {
+    let (grid, ticks) = use_hook(grid_paths);
+    let linked = view.panes();
+    rsx! {
+        if view.screen.main { {main_view(&view.display(),&grid,&ticks)} }
+        {panes(&linked)}
+    }
+}
+
 struct Trace {
     channel: String,
     line: String,
     path: bool,
 }
-#[derive(Deserialize)]
 struct Trail {
     channel: String,
     d: String,
     stroke: String,
     opacity: f64,
 }
-#[derive(Deserialize)]
 struct Samples {
     stored: bool,
     dots: bool,
@@ -117,7 +124,6 @@ fn overlay(data: &Overlay) -> Element {
     }
 }
 
-#[derive(Deserialize)]
 struct Word {
     left: f64,
     width: f64,
@@ -137,37 +143,33 @@ fn word(w: &Word) -> Element {
     }
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Copy, Deserialize)]
 #[serde(rename_all = "camelCase")]
 enum Slope {
     Rising,
     Falling,
     Either,
 }
-#[derive(Deserialize)]
 struct Trigger {
-    channel: u8,
+    channel: usize,
     slope: Slope,
     value: String,
     position: f64,
     level: f64,
 }
-#[derive(Deserialize)]
 struct Curve {
     color: String,
     label: Option<String>,
     d: Option<String>,
 }
-#[derive(Deserialize, PartialEq)]
+#[derive(Clone, Copy, Deserialize, PartialEq)]
 enum Grid {
     Full,
     Axes,
     None,
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Display {
+struct Display<'a> {
     scale: Option<String>,
     rate: String,
     trigger: Option<Trigger>,
@@ -179,11 +181,11 @@ struct Display {
     samples: Option<Samples>,
     refs: Vec<Curve>,
     math: Vec<Curve>,
-    overlay: Option<Overlay>,
+    overlay: Option<&'a Overlay>,
     words: Vec<Word>,
     cursors: Vec<[f64; 2]>,
     cursor_info: Vec<String>,
-    channel: u8,
+    channel: usize,
     measurements: Vec<[String; 2]>,
 }
 
@@ -205,7 +207,7 @@ fn grid_paths() -> (String, String) {
     (grid, ticks)
 }
 
-fn time_plot(v: &Display) -> Element {
+fn time_plot(v: &Display<'_>) -> Element {
     rsx! {
         if let Some([left,right])=v.zoom {
             rect { x:"{left}",y:"0",width:"{right-left}",height:"800",fill:"#47c8fa",fill_opacity:"0.12",stroke:"#47c8fa" }
@@ -224,7 +226,7 @@ fn time_plot(v: &Display) -> Element {
         if !v.words.is_empty() {
             g { "aria-label":"Decoded words",font_size:"18",for w in &v.words { {word(w)} } }
         }
-        if let Some(data)=&v.overlay { {overlay(data)} }
+        if let Some(data)=v.overlay { {overlay(data)} }
         for m in &v.math {
             if let Some(d)=&m.d {
                 path { class:"scope-math",stroke:"{m.color}",fill:"none",d:"{d}" }
@@ -233,8 +235,7 @@ fn time_plot(v: &Display) -> Element {
     }
 }
 
-fn render(v: &Display, _: Callback<()>) -> Element {
-    let (grid, ticks) = use_hook(grid_paths);
+fn main_view(v: &Display<'_>, grid: &str, ticks: &str) -> Element {
     rsx! {
         div { class:"scope-display",
             div { class:"scope-info",
@@ -285,23 +286,19 @@ fn render(v: &Display, _: Callback<()>) -> Element {
     }
 }
 
-#[derive(Deserialize)]
 struct Row {
     label: String,
     cells: Vec<String>,
 }
-#[derive(Deserialize)]
 struct Xy {
-    x: u8,
-    y: u8,
+    x: usize,
+    y: usize,
     d: String,
 }
-#[derive(Deserialize)]
 struct Math {
     scale: Option<String>,
     traces: Vec<Curve>,
 }
-#[derive(Deserialize)]
 struct Panes {
     height: f64,
     samples: Option<Samples>,
@@ -310,7 +307,7 @@ struct Panes {
     math: Option<Math>,
     table: Option<Vec<Row>>,
 }
-fn panes(v: &Panes, _: Callback<()>) -> Element {
+fn panes(v: &Panes) -> Element {
     rsx! {
         if let (Some(data),Some(scale))=(&v.samples,&v.scale) {
             section { class:"scope-extra","Zoom · {scale}/div"

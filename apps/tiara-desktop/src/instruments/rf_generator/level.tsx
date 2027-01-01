@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Dial } from "../controls/Dial";
+import type { FileCommand } from "../controls/file";
 import { Rsx } from "../Rsx";
 import { quantity } from "../controls/units";
 import type { RFLevelSettings, RFSettings } from "../rfTypes";
@@ -51,34 +52,26 @@ export function RFLevel({ settings, disabled, change }: Props)
   const [error, setError] = useState("");
   const linear = unit === "volts" || unit === "watts";
   const update = (patch: Partial<RFLevelSettings>) => change({ level: { ...level, ...patch } });
-  // A file read must not undo changes made to the carrier while it was
-  // pending, or update another instrument after this panel closes.
-  const current = useRef<typeof update | null>(null);
-  useLayoutEffect(() =>
+  function load(command: FileCommand)
   {
-    current.current = disabled ? null : update;
-    return () => { current.current = null; };
-  });
-
-  async function load(file: File)
-  {
-    setLoading(true);
+    setLoading(command.type === "reading");
+    if (command.type === "failed") { return setError(command.value); }
+    if (command.type !== "loaded" || disabled) { return; }
     try
     {
-      if (file.size > 8 * 1024 * 1024) { throw new Error("Use a flatness file up to 8 MiB."); }
-      const rows = readFlatness(await file.text());
-      current.current?.({ rows, enabled: false });
+      const rows = readFlatness(command.value);
+      update({ rows, enabled: false });
       setError("");
       setPage(0);
     }
     catch (why) { setError(why instanceof Error ? why.message : String(why)); }
-    finally { setLoading(false); }
   }
 
   const offset = page * 6;
-  type LevelCommand = { type: "unit"; value: Unit } | { type: "flatness" | "previous" | "next" | "clear" };
+  type LevelCommand = { type: "file"; value: FileCommand } | { type: "unit"; value: Unit } | { type: "flatness" | "previous" | "next" | "clear" };
   function dispatch(command: LevelCommand) {
     switch (command.type) {
+      case "file": return load(command.value);
       case "unit": return update({ unit: command.value });
       case "flatness": return update({ enabled: !enabled });
       case "previous": return setPage(page - 1);
@@ -94,12 +87,5 @@ export function RFLevel({ settings, disabled, change }: Props)
       min={nominal(unit, -110)} max={nominal(unit, 20)} value={nominal(unit, settings.levelDbm)}
       disabled={disabled} logarithmic={linear} coarse={linear ? 2 : 1} fine={linear ? 1.01 : 0.1}
       onChange={value => change({ levelDbm: toDbm(unit, value) })} />,
-    file: <label className="rf-file">Load flatness<input type="file" accept=".csv,.txt" aria-label="Load flatness"
-          disabled={disabled || loading} onChange={e =>
-          {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            if (file) { void load(file); }
-          }} /></label>,
   }} />;
 }

@@ -17,37 +17,16 @@ const describe = (bin: Bin, unit: string) => hz(bin.frequencyHz) + " · " + db(b
 
 function SpectrumPlot({ panel, settings, unit }: { panel?: Spectrum; settings: SpectrumSettings; unit: string })
 {
-  const trace = panel?.trace;
-  const bandwidth = panel?.bandwidth;
-  const stats = panel?.statistics;
-  const testing = panel?.mask?.upper.enabled || panel?.mask?.lower.enabled;
-  const { referenceDbm, markersHz } = settings;
-  const bins = trace?.bins ?? [];
   const layers = traceLayers(panel);
   const grid = layers.find(layer => layer.trace)?.trace;
   const start = grid?.bins[0]?.frequencyHz ?? settings.startHz;
   const stop = grid?.bins.at(-1)?.frequencyHz ?? settings.stopHz;
-  const x = (bin: Bin) => (bin.frequencyHz - start) * 1000 / (stop - start || 1);
-  const y = (bin: Bin) => bin.dbm === null ? 400 : Math.min(400, Math.max(0, 4 * (referenceDbm - bin.dbm)));
-  // Moving the markers on a frozen trace must not advance the clock.
-  const markers = bins.length ? markersHz.map(target => bins.reduce((a, b) =>
-    Math.abs(b.frequencyHz - target) < Math.abs(a.frequencyHz - target) ? b : a)) : [];
-  const [a, b] = markers;
   return <Rsx view="SpectrumDisplay" snapshot={{
-    reference: "Ref " + referenceDbm + " " + unit, resolution: grid ? "Resolution " + hz(grid.resolutionHz) : "Awaiting sweep",
-    label: grid ? "Peak " + describe(grid.peak, unit) : "No spectrum",
+    start, stop, unit, layers, reference: settings.referenceDbm, targets: settings.markersHz,
+    testing: !!(panel?.mask?.upper.enabled || panel?.mask?.lower.enabled),
+    statistics: panel?.statistics, bandwidth: panel?.bandwidth,
+    pair: panel?.pair ?? 1, nDb: panel?.limits?.nDb ?? -3,
     bands: panel && grid ? measurementBands({panel, start, stop}) : [],
-    traces: layers.flatMap(({trace: layer, name, color}) =>
-      layer ? [{name, color, points: layer.bins.map(bin => x(bin) + "," + y(bin)).join(" ")}] : []),
-    markers: markers.map(bin => ({x: x(bin), y: y(bin), label: describe(bin, unit)})),
-    axis: [hz(start), "Span " + hz(stop-start), hz(stop)],
-    limits: !testing ? null : stats?.sweeps
-      ? (stats.failure ? "Fail · " + stats.failure : "Pass") + " · " + stats.passed + "/" + stats.sweeps + " passed (" + (100 * stats.passed / stats.sweeps).toFixed(1) + "%)"
-      : "Limits active · awaiting sweep",
-    peak: trace && describe(trace.peak, unit),
-    delta: a && b && "Δ " + hz(b.frequencyHz - a.frequencyHz) + " · " + db(b.dbm === null || a.dbm === null ? null : b.dbm - a.dbm) + " dB",
-    details: "Pair " + (panel?.pair ?? 1) + " · " + (panel?.limits?.nDb ?? -3) + " dB BW " + (bandwidth
-      ? hz(bandwidth.widthHz) + " (" + hz(bandwidth.leftHz) + " – " + hz(bandwidth.rightHz) + ")" : "—"),
     legend: panel && traceLegend({panel, unit}),
     reading: panel && measurementReading(panel),
   }} />;
@@ -96,7 +75,7 @@ function Receiver({ sheet, prefs }: PanelProps<"spectrum">)
   return <Rsx view="SpectrumAnalyzer" snapshot={{
     connected: !!panel, ready, running, envelope: !!envelope, tracking, trace: !!trace, peak: trace?.peak.dbm != null,
     detail: envelope ? "Zero span · " + hz(envelope.settings.centerHz) : trace ? describe(trace.peak, unit) : hz(stopHz - startHz),
-    error, retry: view.state === "error", tab, pair: panel?.pair ?? 1, detector: settings.detector,
+    error, retry: view.state === "error", tab, pair: panel?.pair ?? 1, detector: settings.detector, minimum: hz(stopHz / 512),
     referenceError: panel?.referenceError || null, normalized: !!panel?.normalized, stored: !!panel?.hasReference,
     powerSweep: !!settings.powerSweep, level: db(level) + (settings.powerSweep ? " → " + db(level + range) : ""),
   }} send={dispatch} slots={{
@@ -119,7 +98,6 @@ function Receiver({ sheet, prefs }: PanelProps<"spectrum">)
             value={stopHz} onChange={stopHz => change({ stopHz })} />
           <Dial label="Span" unit="Hz" min={1} max={1.5e9 - startHz} logarithmic coarse={2} fine={1.01}
             value={stopHz - startHz} onChange={span => change({ stopHz: startHz + span })} />
-          <small>Minimum RBW for this stop frequency is {hz(stopHz / 512)}.</small>
         </>}
         {tab === "Amplitude" && <>
           <Dial label={`Reference (${unit})`} unit="" min={-200} max={100} coarse={10} fine={0.1}

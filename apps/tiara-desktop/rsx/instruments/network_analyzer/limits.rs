@@ -2,27 +2,113 @@ use super::{choice, key};
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
-#[derive(Deserialize)]
+use crate::instruments::units::parse;
+
+const AXES: &[(&str, &str)] = &[
+    ("magnitude", "Magnitude"),
+    ("phase", "Phase"),
+    ("unwrapped", "Unwrapped"),
+    ("delay", "Group delay"),
+    ("swr", "SWR"),
+];
+
+#[derive(Deserialize, Serialize, Clone, PartialEq)]
 #[serde(rename_all = "camelCase")]
-struct Row {
+struct Segment<T> {
     axis: String,
     kind: String,
-    start_hz: String,
-    stop_hz: String,
-    start: String,
-    stop: String,
-    unit: String,
-    active: bool,
-    valid: bool,
+    start_hz: T,
+    stop_hz: T,
+    start: T,
+    stop: T,
 }
+type Row = Segment<String>;
 
-#[derive(Deserialize)]
-struct Snapshot {
-    rows: Vec<Row>,
-    axes: Vec<(String, String)>,
+#[derive(Deserialize, Serialize)]
+struct Limits {
+    segments: Vec<Segment<f64>>,
     enabled: bool,
     visible: bool,
-    dirty: bool,
+}
+#[derive(Deserialize)]
+struct Snapshot {
+    config: Limits,
+    format: String,
+    start: f64,
+    stop: f64,
+}
+impl Snapshot {
+    fn applies(&self, axis: &str) -> bool {
+        self.format == axis || (self.format == "bode" && matches!(axis, "magnitude" | "phase"))
+    }
+}
+impl Row {
+    fn draft(s: &Segment<f64>) -> Self {
+        Self {
+            axis: s.axis.clone(),
+            kind: s.kind.clone(),
+            start_hz: s.start_hz.to_string(),
+            stop_hz: s.stop_hz.to_string(),
+            start: s.start.to_string(),
+            stop: s.stop.to_string(),
+        }
+    }
+    fn unit(&self) -> &'static str {
+        match self.axis.as_str() {
+            "phase" | "unwrapped" => "°",
+            "magnitude" => "dB",
+            "delay" => "s",
+            _ => "",
+        }
+    }
+    fn parsed(&self) -> Option<Segment<f64>> {
+        // Bare numbers from saved tables retain all digits. Only quantities
+        // with engineering prefixes need the shared unit parser's rounding.
+        let number = |text: &str, unit: &str| {
+            text.trim()
+                .parse::<f64>()
+                .ok()
+                .filter(|v| v.is_finite())
+                .or_else(|| parse(text, unit))
+        };
+        let start_hz = number(&self.start_hz, "Hz")?;
+        let stop_hz = number(&self.stop_hz, "Hz")?;
+        let start = number(&self.start, self.unit())?;
+        let stop = number(&self.stop, self.unit())?;
+        if start_hz <= 0.
+            || stop_hz <= start_hz
+            || stop_hz > 4.5e9
+            || !(stop - start).is_finite()
+            || self.axis == "phase" && start.abs().max(stop.abs()) > 180.
+            || self.axis == "swr" && start.min(stop) < 1.
+        {
+            return None;
+        }
+        Some(Segment {
+            axis: self.axis.clone(),
+            kind: self.kind.clone(),
+            start_hz,
+            stop_hz,
+            start,
+            stop,
+        })
+    }
+    fn edit(&mut self, field: Field, value: String) {
+        *match field {
+            Field::Axis => &mut self.axis,
+            Field::Kind => &mut self.kind,
+            Field::StartHz => &mut self.start_hz,
+            Field::StopHz => &mut self.stop_hz,
+            Field::Start => &mut self.start,
+            Field::Stop => &mut self.stop,
+        } = value;
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+enum LimitCommand {
+    NetworkLimits(Limits),
 }
 
 #[derive(Clone, Serialize)]
@@ -57,27 +143,107 @@ enum Field {
     Stop,
 }
 
-crate::instrument_view!(NetworkLimits, Snapshot, Command, render);
+crate::instrument_view!(NetworkLimits, Snapshot, LimitCommand, render);
 
-fn render(v: &Snapshot, send: Callback<Command>) -> Element {
-    if v.axes.is_empty() {
-        return rsx! {
-            small { "Limit testing is off. Select a rectangular display to edit limits." }
-        };
+fn render(v: &Snapshot, submit: Callback<LimitCommand>) -> Element {
+    let original = v.config.segments.iter().map(Row::draft).collect::<Vec<_>>();
+    let mut draft = use_signal(|| original.clone());
+    let Some(&(axis, _)) = AXES.iter().find(|(axis, _)| v.applies(axis)) else {
+        return rsx! {small {"Limit testing is off. Select a rectangular display to edit limits."}};
+    };
+    let rows = draft.read();
+    let dirty = *rows != original;
+    let active = rows.iter().any(|r| r.kind != "off" && v.applies(&r.axis));
+    let (start, stop) = (v.start, v.stop);
+    let (enabled, visible) = (v.config.enabled, v.config.visible);
+    let send = Callback::new(move |cmd: Command| match cmd {
+        Command::Add => {
+            let value = if axis == "swr" { 2. } else { 0. };
+            draft.write().push(Row::draft(&Segment {
+                axis: axis.into(),
+                kind: "upper".into(),
+                start_hz: start,
+                stop_hz: stop,
+                start: value,
+                stop: value,
+            }));
+        }
+        Command::Remove { index } => {
+            draft.write().remove(index);
+        }
+        Command::Edit {
+            index,
+            field,
+            value,
+        } => {
+            draft.write()[index].edit(field, value);
+        }
+        Command::Enable { .. } | Command::Visible { .. } | Command::Apply => {
+            let Some(segments) = draft
+                .read()
+                .iter()
+                .map(Row::parsed)
+                .collect::<Option<Vec<_>>>()
+            else {
+                return;
+            };
+            let enabled = if let Command::Enable { value } = cmd {
+                value
+            } else {
+                enabled
+            };
+            let visible = if let Command::Visible { value } = cmd {
+                value
+            } else {
+                visible
+            };
+            submit.call(LimitCommand::NetworkLimits(Limits {
+                segments,
+                enabled: active && enabled,
+                visible: active && visible,
+            }));
+        }
+    });
+    rsx! {
+        {limit_toggles(&v.config, dirty, active, send)}
+        div { class: "network-rows network-limit-rows",
+            for (i, row) in rows.iter().enumerate() {
+                {editor(i, row, v.applies(&row.axis), send)}
+            }
+        }
+        div { class: "bench-pair",
+            {key("Add limit", None, rows.len() >= 64, send, Command::Add)}
+            {
+                key(
+                    "Apply limits",
+                    None,
+                    !dirty || rows.iter().any(|r| r.parsed().is_none()),
+                    send,
+                    Command::Apply,
+                )
+            }
+        }
+        small {
+            if dirty {
+                "Apply edits to update the test."
+            } else if !active {
+                "Add an upper or lower limit for this display."
+            } else {
+                "Upper and lower bounds include both endpoints. Red dots mark failed samples."
+            }
+        }
     }
-    let active = v.rows.iter().any(|r| r.kind != "off" && r.active);
-    let axes = v
-        .axes
-        .iter()
-        .map(|(id, label)| (id.as_str(), label.as_str()))
-        .collect::<Vec<_>>();
+}
+
+fn limit_toggles(config: &Limits, dirty: bool, active: bool, send: Callback<Command>) -> Element {
+    let (enabled, visible) = (config.enabled, config.visible);
     rsx! {
         div { class: "bench-pair",
             label {
                 input {
                     r#type: "checkbox",
-                    checked: v.enabled,
-                    disabled: v.dirty || (!active && !v.enabled),
+                    checked: enabled,
+                    disabled: dirty || (!active && !enabled),
                     onchange: move |event| {
                         send
                             .call(Command::Enable {
@@ -90,8 +256,8 @@ fn render(v: &Snapshot, send: Callback<Command>) -> Element {
             label {
                 input {
                     r#type: "checkbox",
-                    checked: v.visible,
-                    disabled: v.dirty || (!active && !v.visible),
+                    checked: visible,
+                    disabled: dirty || (!active && !visible),
                     onchange: move |event| {
                         send
                             .call(Command::Visible {
@@ -102,36 +268,10 @@ fn render(v: &Snapshot, send: Callback<Command>) -> Element {
                 "Show lines"
             }
         }
-        div { class: "network-rows network-limit-rows",
-            for (i, row) in v.rows.iter().enumerate() {
-                {editor(i, row, &axes, send)}
-            }
-        }
-        div { class: "bench-pair",
-            {key("Add limit", None, v.rows.len() >= 64, send, Command::Add)}
-            {
-                key(
-                    "Apply limits",
-                    None,
-                    !v.dirty || v.rows.iter().any(|r| !r.valid),
-                    send,
-                    Command::Apply,
-                )
-            }
-        }
-        small {
-            if v.dirty {
-                "Apply edits to update the test."
-            } else if !active {
-                "Add an upper or lower limit for this display."
-            } else {
-                "Upper and lower bounds include both endpoints. Red dots mark failed samples."
-            }
-        }
     }
 }
 
-fn editor(index: usize, r: &Row, axes: &[(&str, &str)], send: Callback<Command>) -> Element {
+fn editor(index: usize, r: &Row, active: bool, send: Callback<Command>) -> Element {
     let edit = move |field, value| {
         send.call(Command::Edit {
             index,
@@ -159,14 +299,14 @@ fn editor(index: usize, r: &Row, axes: &[(&str, &str)], send: Callback<Command>)
             div { class: "receiver-row",
                 b {
                     "Limit {index+1}"
-                    if !r.active {
+                    if !active {
                         " · Inactive"
                     }
                 }
                 {key("Remove", None, false, send, Command::Remove { index })}
             }
             div { class: "bench-pair",
-                {choice("Response", &r.axis, axes, false, false, move |v| edit(Field::Axis, v))}
+                {choice("Response", &r.axis, AXES, false, false, move |v| edit(Field::Axis, v))}
                 {
                     choice(
                         "Bound",
@@ -179,10 +319,10 @@ fn editor(index: usize, r: &Row, axes: &[(&str, &str)], send: Callback<Command>)
                 }
                 {field("Start", "Hz", Field::StartHz, &r.start_hz)}
                 {field("Stop", "Hz", Field::StopHz, &r.stop_hz)}
-                {field("Start", &r.unit, Field::Start, &r.start)}
-                {field("Stop", &r.unit, Field::Stop, &r.stop)}
+                {field("Start", r.unit(), Field::Start, &r.start)}
+                {field("Stop", r.unit(), Field::Stop, &r.stop)}
             }
-            if !r.valid {
+            if r.parsed().is_none() {
                 small { role: "alert",
                     "Use increasing frequencies up to 4.5 GHz and finite limits."
                     if r.axis == "phase" {

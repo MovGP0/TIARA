@@ -1,7 +1,11 @@
+import {
+  result_alignment, result_append, result_arrange, result_bounds, result_navigate,
+  result_scroll, result_shift, result_table_plot, result_validate, result_zoom_out,
+} from "../wasm.ts";
 import type { AnalysisPlot, AnalysisRun, DiagramView } from "../analysis";
 import type { CurveStyle } from "./presentation";
 import { curveStyle } from "./presentation";
-import { defaultAxes, digitalDomain, forward, inverse, roundLimits, validPoint } from "./axes";
+import { defaultAxes, digitalDomain, inverse } from "./axes";
 import { axisPoints, curveAxes } from "./amplitude";
 import type { AxisKey, AxisPair, AxisPresentation } from "./axes";
 import { independentSamples, reconcileLiveStates, reconcileLiveText } from "./livePresentation";
@@ -135,18 +139,10 @@ export class ResultSession
   // appended. Existing samples, cursor positions and row anchors stay valid.
   acceptCurves(next: AnalysisRun, index: number, state: PlotState, selected: number[], previousCount: number)
   {
-    const visible = new Set([...state.visible, ...selected]);
-    let groups = state.groups;
-    if (this._source && this._source.id === next.id && this._source.sampleRevision !== next.sampleRevision)
-    {
-      const additions = next.table.columns.slice(previousCount + 1).map((_, i) => previousCount + i);
-      for (const curve of additions) { visible.add(curve); }
-      if (groups?.length)
-      {
-        groups = groups.length === 1 ? [[...groups[0], ...additions]] : [...groups, ...additions.map(curve => [curve])];
-      }
-      this._source = next;
-    }
+    const appended = this._source && this._source.id === next.id && this._source.sampleRevision !== next.sampleRevision;
+    const { visible, groups } = appendTraces(state.visible, state.groups, previousCount,
+      appended ? next.table.columns.length - 1 : previousCount, selected);
+    if (appended) { this._source = next; }
     this.update(index, { ...state, visible, groups });
   }
   getComparisons = () => this._comparisons;
@@ -156,17 +152,16 @@ export class ResultSession
     const previous = this._comparisons[index];
     const current = previous?.state ?? this._states[index] ?? initialPlot(plot, run.curveWidth);
     const curves = [...(previous?.curves ?? [])];
-    const visible = new Set(current.visible);
+    const { visible, groups } = appendTraces(current.visible, current.groups ?? run.curveGroups,
+      plot.curves.length, plot.curves.length + additions.length, [], row);
     const selected = new Set<number>();
     const styles = { ...current.styles };
-    const groups = (current.groups ?? run.curveGroups)?.map(group => [...group]);
     for (const { points, style } of additions)
     {
       const at = plot.curves.length + selected.size;
       curves.push({ name: style.title, points });
       styles[at] = style;
-      visible.add(at); selected.add(at);
-      if (groups?.length) { (groups[row] ?? groups[0]).push(at); }
+      selected.add(at);
     }
     const state = { ...current, visible, selected, groups, styles };
     this._comparisons = { ...this._comparisons, [index]: { curves, state } };
@@ -189,31 +184,24 @@ export class ResultSession
       if (plot.digital || plot.curves.length < 2) { return; }
       const state = states[index] ?? initialPlot(plot, run.curveWidth);
       const previous = state.groups ?? run.curveGroups;
-      const groups = diagramRows(plot, run, layout, state.originalRows);
-      if (JSON.stringify(previous ?? []) === JSON.stringify(groups)) { return; }
-      // Row numbers can change. Keep an edited axis pair only with the same traces.
-      const oldRows = new Map(previous?.map((ids, row) => [ids.join(","), state.rows?.[row]]));
+      const response = result_arrange(JSON.stringify({
+        count: plot.curves.length, layout, previous, archive: !!run.archive,
+        outputs: run.outputGroups ?? run.curveGroups ?? state.originalRows,
+        annotations: text[index]?.map(({ anchor, row, curvePosition }) => ({ anchor, row, curvePosition })),
+      }));
+      if (!response) { return; }
+      const { groups, oldKeys, keys, annotations }: ArrangementResponse = JSON.parse(response);
       const savedViews = { ...state.savedViews };
-      for (const [key, view] of oldRows)
-      {
+      oldKeys.forEach((key, row) => {
+        const view = state.rows?.[row];
         if (view) { savedViews[key] = view; }
-      }
-      const rows: NonNullable<PlotState["rows"]> = {};
-      const destinations = new Map<number, number>();
-      groups.forEach((ids, row) =>
-      {
-        const view = oldRows.get(ids.join(",")) ?? savedViews[ids.join(",")];
-        if (view) { rows[row] = view; }
-        for (const id of ids) { destinations.set(id, row); }
       });
-      if (text[index])
-      {
-        text[index] = text[index].map(item =>
-        {
-          if (run.archive && !item.curvePosition) { return item; }
-          const anchor = item.anchor ?? previous?.[item.row ?? 0]?.[0] ?? 0;
-          return { ...item, anchor, row: destinations.get(anchor) ?? 0 };
-        });
+      const rows: NonNullable<PlotState["rows"]> = {};
+      keys.forEach((key, row) => {
+        if (savedViews[key]) { rows[row] = savedViews[key]; }
+      });
+      if (text[index]) {
+        text[index] = text[index].map((item, i) => annotations[i] ? { ...item, ...annotations[i] } : item);
       }
       const next = { ...state, groups, rows, savedViews };
       states[index] = next;
@@ -328,15 +316,20 @@ export class ResultSession
   }
 }
 
-function diagramRows(plot: AnalysisPlot, run: AnalysisRun, layout: CurveLayout, originalRows?: number[][]): number[][]
+interface ArrangementResponse {
+  groups: number[][];
+  oldKeys: string[];
+  keys: string[];
+  annotations: ({ anchor: number; row: number } | null)[];
+}
+
+function appendTraces(visible: Set<number>, groups: number[][] | undefined, first: number,
+  end: number, selected: number[], row?: number)
 {
-  // FUN_01A78FF0 / FUN_01AE6350 collect the page back onto shared axes.
-  if (layout === "collect") { return []; }
-  // FUN_01A78E30 and FUN_01A78F10 send modes 0 and 1 to FUN_01AE6250.
-  // A result without provider identities gets one row per curve in both modes.
-  const outputs = run.outputGroups ?? run.curveGroups ?? originalRows;
-  if (!outputs) { return plot.curves.map((_, index) => [index]); }
-  return layout === "outputs" ? outputs : outputs.flatMap(group => group.map(index => [index]));
+  const result: { visible: number[]; groups?: number[][] } = JSON.parse(result_append(JSON.stringify({
+    visible: [...visible], groups, first, end, selected, row,
+  })));
+  return { visible: new Set(result.visible), groups: result.groups };
 }
 
 export function resultPlots(run: AnalysisRun): AnalysisPlot[]
@@ -357,13 +350,7 @@ export function resultPlots(run: AnalysisRun): AnalysisPlot[]
     return run.plots.map(plot => ({ ...plot, xRange: [rows[0][0], rows[rows.length - 1][0]] }));
   }
   if (run.plots) { return run.plots; }
-  const point = run.domain === "point" || (!run.domain && run.table.rows.length === 1);
-  return [{ title: run.title, transientTime: run.domain === "time" && /^time$/i.test(run.table.columns[0]), xLabel: point ? "Point result" : run.table.columns[0], yLabel: "Value", logarithmic: false,
-    curves: run.table.columns.slice(point ? 0 : 1).map((name, offset) => ({ name,
-      points: run.table.rows.map((row) => {
-        const value = row[offset + (point ? 0 : 1)];
-        return typeof value === "number" ? [point ? 0 : row[0], value] : null;
-      }) })) }];
+  return [JSON.parse(result_table_plot(JSON.stringify({ title: run.title, domain: run.domain, ...run.table })))];
 }
 
 /** Restrict drawing and hit testing to one row without renumbering curves. */
@@ -400,6 +387,31 @@ export function initialPlot(plot: AnalysisPlot, width = 0): PlotState
   };
 }
 
+type Points = AnalysisPlot["curves"][number]["points"];
+// Result samples are immutable. Reuse packed coordinates for redraws, plot
+// range queries and cursor steps without turning gaps into numeric zero.
+const packed = new WeakMap<Points, Float64Array>();
+function coordinates(points: Points): Float64Array {
+  const prior = packed.get(points);
+  if (prior) { return prior; }
+  const pairs = new Float64Array(points.length * 2);
+  points.forEach((point, index) => {
+    pairs[index * 2] = point?.[0] ?? NaN;
+    pairs[index * 2 + 1] = point?.[1] ?? NaN;
+  });
+  packed.set(points, pairs);
+  return pairs;
+}
+
+function translate(points: Points, shift: number): Points {
+  const pairs = coordinates(points).slice();
+  result_shift(pairs, shift);
+  const next = points.map((_, i): [number, number] | null =>
+    Number.isNaN(pairs[i * 2]) ? null : [pairs[i * 2], pairs[i * 2 + 1]]);
+  packed.set(next, pairs);
+  return next;
+}
+
 // Project only the plotted series. Tables, TDR providers and copied data keep
 // the measured coordinates, including coincident transitions and gaps.
 export function shiftedPlot(plot: AnalysisPlot, state?: PlotState): AnalysisPlot
@@ -409,9 +421,7 @@ export function shiftedPlot(plot: AnalysisPlot, state?: PlotState): AnalysisPlot
   {
     const shift = state.styles[index]?.shift;
     if (!shift) { return curve; }
-    const translate = (points: typeof curve.points) => points.map((point): [number, number] | null =>
-      point && Number.isFinite(point[0] + shift) ? [point[0] + shift, point[1]] : null);
-    return { ...curve, points: translate(curve.points), amplitudePoints: curve.amplitudePoints && translate(curve.amplitudePoints),
+    return { ...curve, points: translate(curve.points, shift), amplitudePoints: curve.amplitudePoints && translate(curve.amplitudePoints, shift),
       displayShift: shift };
   }) };
 }
@@ -427,21 +437,10 @@ export function alignCursor(source: AnalysisPlot, displayed: AnalysisPlot, state
   const curve = source.curves[b.curve];
   if (!target || !start || !curve || curve.shiftEnabled === false || curve.amplitudePoints) { return null; }
   const prior = state.styles[b.curve] ?? curveStyle(curve.name, state.birthWidth, curve.pen);
-  const before = prior.shift ?? 0;
-  const shift = before + (target[0] - start[0]);
-  if (shift === before) { return null; }
-  const axis = curveAxes(state, b.curve).x;
-  let [low, high] = state.shiftLimits?.[b.curve] ?? [Infinity, -Infinity];
-  for (const point of curve.points)
-  {
-    if (!point) { continue; }
-    const x = point[0] + shift;
-    if (!Number.isFinite(forward(x, axis)))
-    { throw new Error("Cannot align this curve outside its X axis range."); }
-    low = Math.min(low, point[0] + before, x);
-    high = Math.max(high, point[0] + before, x);
-  }
-  if (!Number.isFinite(high - low)) { throw new Error("The shifted curve exceeds the supported range."); }
+  const result = result_alignment(coordinates(curve.points), prior.shift ?? 0, target[0], start[0],
+    curveAxes(state, b.curve).x.scale === "logarithmic", new Float64Array(state.shiftLimits?.[b.curve] ?? []));
+  if (!result.length) { return null; }
+  const [shift, low, high] = result;
   const next: PlotState = {
     ...state, styles: { ...state.styles, [b.curve]: { ...prior, shift } },
     shiftLimits: { ...state.shiftLimits, [b.curve]: [low, high] },
@@ -453,68 +452,29 @@ export function alignCursor(source: AnalysisPlot, displayed: AnalysisPlot, state
   return next;
 }
 
-export function extent(plot: AnalysisPlot, visible: Set<number>, axes = defaultAxes(plot)): Range | null
-{
+function bounds(plot: AnalysisPlot, visible: Set<number>, axes: AxisPair, adjust?: DiagramView["adjust"]): Range | null {
   if (plot.digital) { return null; }
-  let minX = Infinity; let maxX = -Infinity; let minY = Infinity; let maxY = -Infinity;
-  for (const index of visible)
-  {
-    for (const limit of plot.shiftLimits?.[index] ?? [])
-    {
-      const x = forward(limit, axes.x);
-      if (Number.isFinite(x)) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); }
-    }
-    for (const point of axisPoints(plot.curves[index], axes.y.scale))
-    {
-      if (!validPoint(point, axes)) { continue; }
-      const x = forward(point[0], axes.x); const y = forward(point[1], axes.y);
-      // Preserve the original span and expand it to include displaced data.
-      const shift = plot.curves[index].displayShift;
-      const source = shift ? forward(point[0] - shift, axes.x) : x;
-      if (Number.isFinite(source)) { minX = Math.min(minX, source); maxX = Math.max(maxX, source); }
-      minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
-    }
+  const traces: Float64Array[] = [];
+  const shifts = new Float64Array(visible.size * 3);
+  for (const index of visible) {
+    const curve = plot.curves[index];
+    const limits = plot.shiftLimits?.[index];
+    shifts.set([curve.displayShift ?? 0, limits?.[0] ?? NaN, limits?.[1] ?? NaN], traces.length * 3);
+    traces.push(coordinates(axisPoints(curve, axes.y.scale)));
   }
-  if (!Number.isFinite(maxX - minX) || !Number.isFinite(maxY - minY)) { return null; }
-  if (plot.harmonicStems && axes.y.scale === "linear")
-  {
-    minY = Math.min(minY, 0);
-    maxY = Math.max(maxY, 0);
-  }
-  if (minX === maxX) { const pad = axes.x.scale === "logarithmic" ? 0.5 : Math.max(Math.abs(minX) * 0.05, 0.5); minX -= pad; maxX += pad; }
-  if (minY === maxY) { const pad = axes.y.scale === "logarithmic" ? 0.5 : Math.max(Math.abs(minY) * 0.05, 1e-9); minY -= pad; maxY += pad; }
-  if (![minX, maxX, minY, maxY, maxX - minX, maxY - minY].every(Number.isFinite)) { return null; }
-  if (plot.smith)
-  {
-    const radius = 1.12 * Math.max(1, Math.abs(minX), Math.abs(maxX), Math.abs(minY), Math.abs(maxY));
-    const halfWidth = radius * 740 / 310;
-    return [-halfWidth, halfWidth, -radius, radius];
-  }
-  return [minX, maxX, minY, maxY];
+  const values = result_bounds(JSON.stringify({ axes, adjust, harmonicStems: plot.harmonicStems, smith: plot.smith }),
+    traces, shifts, new Float64Array([axes.x.lower, axes.x.upper, axes.y.lower, axes.y.upper]));
+  return values.length ? Array.from(values) as Range : null;
 }
 
-export function plotRange(plot: AnalysisPlot, state: PlotState): Range | null
-{
-  if (state.range) { return state.range; }
-  const range = extent(plot, state.visible, state.axes);
-  if (!range) { return null; }
-  for (const key of ["x", "y"] as const)
-  {
-    const axis = state.axes[key]; const offset = key === "x" ? 0 : 2;
-    if (axis.manualScale)
-    {
-      const expand = key === "x" && plot.curves.some((c, i) => c.displayShift && state.visible.has(i));
-      const lower = forward(axis.lower, axis); const upper = forward(axis.upper, axis);
-      range[offset] = expand ? Math.min(lower, range[offset]) : lower;
-      range[offset + 1] = expand ? Math.max(upper, range[offset + 1]) : upper;
-    }
-    else if (state.adjust[key === "x" ? 0 : 1])
-    {
-      [range[offset], range[offset + 1]] = roundLimits(range[offset], range[offset + 1], axis);
-    }
-  }
-  return range;
+export function extent(plot: AnalysisPlot, visible: Set<number>, axes = defaultAxes(plot)): Range | null {
+  return bounds(plot, visible, axes);
 }
+
+export function plotRange(plot: AnalysisPlot, state: PlotState): Range | null {
+  return state.range ?? bounds(plot, state.visible, state.axes, state.adjust);
+}
+
 export function stagedAxis(plot: AnalysisPlot, state: PlotState, key: AxisKey): AxisPresentation
 {
   const axis = state.axes[key];
@@ -531,17 +491,10 @@ export function assertPlotCoordinates(plot: AnalysisPlot, state: PlotState)
 {
   const range = plotRange(plot, state);
   if (!range) { return; }
-  for (const curve of plot.curves)
-  {
-    for (const point of axisPoints(curve, state.axes.y.scale))
-    {
-      if (!validPoint(point, state.axes)) { continue; }
-      const x = (forward(point[0], state.axes.x) - range[0]) / (range[1] - range[0]) * 880;
-      const y = (forward(point[1], state.axes.y) - range[2]) / (range[3] - range[2]) * 400;
-      if (!Number.isFinite(x) || !Number.isFinite(y)) { throw new Error("The axis range exceeds supported plot coordinates. Use wider limits."); }
-    }
-  }
+  result_validate(JSON.stringify(state.axes),
+    plot.curves.map(curve => coordinates(axisPoints(curve, state.axes.y.scale))), new Float64Array(range));
 }
+
 export function resetRanges(state: PlotState): PlotState
 {
   return { ...state, range: null, axes: { x: { ...state.axes.x, manualScale: false }, y: { ...state.axes.y, manualScale: false } } };
@@ -557,57 +510,20 @@ export function resetAxis(plot: AnalysisPlot, state: PlotState, key: AxisKey): P
   return next;
 }
 
-/** FUN_01cd3740 expands by a quarter of the displayed span on each side.
- * Logarithmic limits are already in decades. Round only axes that changed. */
-export function zoomOut(range: Range, data: Range, state: Pick<PlotState, "axes" | "adjust">): Range
-{
-  const result: Range = [...range];
-  for (const [offset, key, adjust] of [[0, "x", state.adjust[0]], [2, "y", state.adjust[1]]] as const)
-  {
-    const low = range[offset], high = range[offset + 1];
-    const min = data[offset], max = data[offset + 1];
-    if (low <= min && high >= max) { continue; }
-    const step = (high - low) / 4;
-    let lower = Math.max(min, low - step), upper = Math.min(max, high + step);
-    // A manual window can be entirely outside the samples. In that case
-    // restore the visible data instead of installing an inverted transform.
-    if (lower >= upper) { lower = min; upper = max; }
-    if (adjust) { [lower, upper] = roundLimits(lower, upper, state.axes[key]); }
-    result[offset] = lower;
-    result[offset + 1] = upper;
-  }
-  return result.every((value, i) => value === range[i]) ? range : result;
+export function zoomOut(range: Range, data: Range, state: Pick<PlotState, "axes" | "adjust">): Range {
+  const values = result_zoom_out(JSON.stringify({ axes: state.axes, adjust: state.adjust }),
+    new Float64Array(range), new Float64Array(data));
+  return values.length ? Array.from(values) as Range : range;
 }
 
-export function scrollX(range: Range, data: Range, direction: number): Range
-{
-  const width = range[1] - range[0];
-  if (width >= data[1] - data[0]) { return range; }
-  const low = Math.max(data[0], Math.min(data[1] - width, range[0] + direction * width / 10));
-  return [low, low + width, range[2], range[3]];
+export function scrollX(range: Range, data: Range, direction: number): Range {
+  const values = result_scroll(new Float64Array(range), new Float64Array(data), direction);
+  return values.length ? Array.from(values) as Range : range;
 }
 
-export function navigate(plot: AnalysisPlot, visible: Set<number>, cursor: Cursor | null, key: string, axes = defaultAxes(plot)): Cursor | null
-{
+export function navigate(plot: AnalysisPlot, visible: Set<number>, cursor: Cursor | null, key: string, axes = defaultAxes(plot)): Cursor | null {
   if (!cursor) { return null; }
-  const step = ["ArrowLeft", "ArrowUp"].includes(key) ? -1 : 1;
-  if (["ArrowLeft", "ArrowRight"].includes(key))
-  {
-    const points = plot.curves[cursor.curve].points;
-    for (let sample = cursor.sample + step; sample >= 0 && sample < points.length; sample += step)
-    {
-      if (validPoint(points[sample], axes)) { return { ...cursor, sample }; }
-    }
-  }
-  else
-  {
-    for (let curve = cursor.curve + step; curve >= 0 && curve < plot.curves.length; curve += step)
-    {
-      if (!visible.has(curve)) { continue; }
-      const points = plot.curves[curve].points;
-      if (validPoint(points[cursor.sample], axes)) { return { curve, sample: cursor.sample }; }
-      const sample = points.findIndex((point) => validPoint(point, axes)); if (sample >= 0) { return { curve, sample }; }
-    }
-  }
-  return cursor;
+  const result = result_navigate(JSON.stringify({ ...cursor, key, axes }),
+    plot.curves.map((curve, i) => i === cursor.curve || visible.has(i) ? coordinates(curve.points) : null));
+  return result.length ? { curve: result[0], sample: result[1] } : cursor;
 }

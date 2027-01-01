@@ -1,66 +1,70 @@
-import { useId, useSyncExternalStore } from "react";
+import { useId, useSyncExternalStore, type ReactNode } from "react";
 import type { AnalysisPlot } from "../analysis";
-import { CurvePath } from "./CurvePath";
+import { Rsx } from "../instruments/Rsx";
+import { curveSnapshot } from "./CurvePath";
 import { shiftedPlot, curveRow, initialPlot, plotRange, ResultSession } from "./resultPlot";
 import type { PlotState } from "./resultPlot";
 import { curveStyle } from "./presentation";
 import { forward } from "./axes";
-import { PlotAxes } from "./PlotAxes";
-import { SmithGrid, smithRange } from "./SmithGrid";
-import { HarmonicStems, stemBaseline } from "./HarmonicStems";
+import { axisLabels } from "./PlotAxes";
+import { smithSnapshot, smithRange } from "./SmithGrid";
+import { stemSnapshot, stemBaseline } from "./HarmonicStems";
 import { ResultTextLayer } from "./ResultTextLayer";
 import type { ResultTextAnnotation } from "./resultText";
 
-function AcPlot({ plot, state, onVisible, annotations, indexes }: { plot: AnalysisPlot; state: PlotState; onVisible: (index: number, visible: boolean) => void; annotations: readonly ResultTextAnnotation[]; indexes?: number[] })
+type VisibilityCommand = { plot: number; index: number; visible: boolean };
+
+function rowSnapshot(plot: AnalysisPlot, state: PlotState, annotations: readonly ResultTextAnnotation[],
+  indexes: number[] | undefined, clip: string, slots: Record<string, ReactNode>)
 {
-  const clip = useId().replaceAll(":", "");
   const view = plotRange(plot, state);
   const range = view && plot.smith ? smithRange(view, 128) : view;
   const [minX, maxX, minY, maxY] = range ?? [0, 1, 0, 1];
-  const style = (index: number) => state.styles[index] ?? curveStyle(plot.curves[index].name, state.birthWidth);
-  const x = (value: number) => 78 + (forward(value, state.axes.x) - minX) / (maxX - minX || 1) * 740;
-  const y = (value: number) => 154 - (forward(value, state.axes.y) - minY) / (maxY - minY || 1) * 128;
-  const baseline = range && plot.harmonicStems ? stemBaseline(range, state.axes.y, 154, 128) : undefined;
-  return <section className="ac-plot" aria-label={`${plot.title} diagram`}>
-    <h3>{plot.title}</h3>
-    {range ? <svg viewBox="0 0 880 210" role="img" aria-label={plot.title}>
-      <defs><clipPath id={clip}><rect x="78" y="22" width="740" height="132" /></clipPath></defs>
-      {plot.smith ? <g clipPath={`url(#${clip})`}><SmithGrid x={x} y={y} axes={state.showAxes} grid={state.showGrid} compact /></g>
-        : <PlotAxes plot={plot} visible={state.visible} axes={state.axes} range={range} box={[78, 26, 740, 128]} show={state.showAxes} grid={state.showGrid} wholeX={plot.harmonicStems} />}
-      <g clipPath={`url(#${clip})`}>{[...state.visible].map((index) => <g key={index} className={`color-${index % 8}`} style={{ color: style(index).color ?? undefined }}><title>{style(index).title}</title>{baseline !== undefined
-        ? <HarmonicStems points={plot.curves[index].points} axes={state.axes} x={x} y={y} baseline={baseline} style={style(index)} />
-        : <CurvePath compact points={plot.curves[index].points} axes={state.axes} style={style(index)} x={x} y={y} box={[78, 26, 740, 128]} />}</g>)}</g>
-      <ResultTextLayer annotations={annotations} width={880} height={210} projection={{ x, y }} />
-    </svg> : annotations.length ? <svg viewBox="0 0 880 210" role="img" aria-label={plot.title}>
-      <ResultTextLayer annotations={annotations} width={880} height={210} />
-    </svg> : <p>{state.visible.size ? "No defined values are available in the supported plot range. Use the table." : "Select a curve to draw."}</p>}
-    <div className="curve-legend" aria-label={`${plot.title} visible curves`}>{(indexes ?? plot.curves.map((_, i) => i)).map(index => <label key={index} className={`color-${index % 8}`} style={{ color: style(index).color ?? undefined }}><input type="checkbox" checked={state.visible.has(index)} onChange={(event) =>
-    {
-      onVisible(index, event.target.checked);
-    }} />{style(index).title}</label>)}</div>
-    {plot.title === "Bode amplitude" && plot.yLabel === "Amplitude [dBV]" && <p>Bode amplitude uses 1 V as its reference (dBV).</p>}
-    {plot.title === "Bode amplitude" && plot.yLabel === "Amplitude [dB re 1 A]" && <p>Bode amplitude uses 1 A as its reference.</p>}
-    {plot.title === "Group Delay" && <p>Delay is estimated from sampled phase. Use a finer sweep near sharp phase changes.</p>}
-    {plot.curves.some((curve) => curve.points.includes(null)) && <p>Undefined values leave gaps. Phase and delay are undefined at zero magnitude.</p>}
-    {!plot.harmonicStems && plot.curves.some((curve) => curve.points.length > 2000) && <p>Curves show up to 2,000 points. The table contains all source values.</p>}
-  </section>;
+  const { axes, visible, showGrid: grid, showAxes: show } = state;
+  const x = (value: number) => 78 + (forward(value, axes.x) - minX) / (maxX - minX || 1) * 740;
+  const y = (value: number) => 154 - (forward(value, axes.y) - minY) / (maxY - minY || 1) * 128;
+  const box: [number, number, number, number] = [78, 26, 740, 128];
+  const style = (i: number) => state.styles[i] ?? curveStyle(plot.curves[i].name, state.birthWidth);
+  function item(index: number) {
+    const { color, title } = style(index);
+    return { index, color, title, checked: visible.has(index) };
+  }
+  slots[clip] = <ResultTextLayer annotations={annotations} width={880} height={210} projection={range ? { x, y } : undefined} />;
+  return {
+    clip, annotations: !!annotations.length, selected: !!visible.size,
+    legend: (indexes ?? [...plot.curves.keys()]).map(item),
+    axes: range && !plot.smith ? { box, show, grid, ...axisLabels({ plot, axes, visible, range, wholeX: plot.harmonicStems }) } : undefined,
+    smith: range && plot.smith ? smithSnapshot({ x, y, axes: show, grid, compact: true }) : undefined,
+    curves: range ? [...visible].map(index => {
+      const props = { x, y, axes, points: plot.curves[index].points, style: style(index) };
+      return { ...item(index), ...(plot.harmonicStems
+        ? { stems: stemSnapshot({ ...props, baseline: stemBaseline(range, axes.y, 154, 128) }) }
+        : { path: curveSnapshot({ ...props, compact: true, box }) }) };
+    }) : [],
+  };
 }
 
 export function AcPlots({ plots, session, width, groups }: { plots: AnalysisPlot[]; session: ResultSession; width: number; groups?: number[][] })
 {
+  const prefix = useId().replaceAll(":", "");
   const states = useSyncExternalStore(session.subscribe, session.getPresentationSnapshot);
   const annotations = useSyncExternalStore(session.subscribe, session.getText);
-  return <div className="run-results ac-plots">{plots.length ? plots.map((source, index) =>
-  {
-    const state = states[index] ?? initialPlot(source, width);
+  const slots: Record<string, ReactNode> = {};
+  const presentations = plots.map((plot, i) => states[i] ?? initialPlot(plot, width));
+  const snapshot = plots.map((source, i) => {
+    const state = presentations[i];
     const plot = shiftedPlot(source, state);
-    const onVisible = (curve: number, visible: boolean) => session.setVisible(index, state, curve, visible);
     const rows = state.groups ?? groups;
-    if (!rows || rows.length < 2)
-    {
-      return <AcPlot key={index} plot={plot} state={state} annotations={annotations[index] ?? []} onVisible={onVisible} />;
-    }
-    return rows.map((indexes, row) => <AcPlot key={`${index}-${row}`} plot={plot} indexes={indexes}
-      state={curveRow(state, indexes, row)} annotations={(annotations[index] ?? []).filter(item => (item.row ?? 0) === row)} onVisible={onVisible} />);
-  }) : <p>No diagrams were selected. Use the table to inspect all values.</p>}</div>;
+    const notes = annotations[i] ?? [];
+    const clip = prefix + "-" + i;
+    return {
+      title: plot.title, yLabel: plot.yLabel, harmonicStems: plot.harmonicStems,
+      samples: plot.curves.map(curve => ({ count: curve.points.length, gap: curve.points.includes(null) })),
+      rows: !rows || rows.length < 2 ? [rowSnapshot(plot, state, notes, undefined, clip, slots)]
+        : rows.map((indexes, row) => rowSnapshot(plot, curveRow(state, indexes, row),
+          notes.filter(item => (item.row ?? 0) === row), indexes, clip + "-" + row, slots)),
+    };
+  });
+  return <Rsx view="AcPlots" snapshot={snapshot} slots={slots}
+    send={({ plot, index, visible }: VisibilityCommand) => session.setVisible(plot, presentations[plot], index, visible)} />;
 }

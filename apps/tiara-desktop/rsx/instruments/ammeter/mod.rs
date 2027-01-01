@@ -8,7 +8,7 @@ fn render(view: &Snapshot, command: Callback<MeterCommand>) -> Element {
     let ac = mode.ac();
     let frequency = mode == Mode::Frequency;
     rsx! {
-        {screen(view, "DC-coupled A–COM", command)}
+        {screen(view, "DC-coupled A–COM", "A", command)}
         div { class: "quick-keys quick-ammeter-keys",
             Key { label: "DC", pressed: mode == Mode::Dc, action: MeterCommand::Dc, command }
             Key { label: "AC", pressed: ac, action: MeterCommand::AcRms, command }

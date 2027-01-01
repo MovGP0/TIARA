@@ -1,7 +1,8 @@
+#[path = "geometry.rs"]
+mod geometry;
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
-#[derive(Deserialize)]
 struct Plane {
     scale: f64,
     polar: bool,
@@ -9,19 +10,16 @@ struct Plane {
     data: Option<String>,
     markers: Vec<Option<[f64; 2]>>,
 }
-#[derive(Deserialize)]
 struct Overlay {
     lines: Vec<(String, String)>,
     failures: Vec<Failure>,
 }
-#[derive(Deserialize)]
 struct Failure {
     index: usize,
     x: f64,
     y: f64,
     label: String,
 }
-#[derive(Deserialize)]
 struct Response {
     title: String,
     range: String,
@@ -30,24 +28,22 @@ struct Response {
     limits: Option<Overlay>,
     markers: Vec<Option<f64>>,
 }
-#[derive(Deserialize)]
 struct LimitResult {
     status: String,
     failed: usize,
     checked: usize,
 }
-#[derive(Deserialize)]
 struct Marker {
     mode: String,
     reading: String,
     matching: Option<String>,
 }
-#[derive(Deserialize)]
 struct Delta {
     reference: u8,
     text: Option<String>,
 }
 #[derive(Deserialize)]
+#[serde(from = "geometry::Input")]
 struct Snapshot {
     parameter: String,
     reference: String,

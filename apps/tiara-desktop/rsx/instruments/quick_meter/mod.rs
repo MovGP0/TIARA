@@ -40,9 +40,21 @@ enum Statistic {
 struct Statistics {
     selected: Statistic,
     count: u64,
+    minimum: f64,
+    maximum: f64,
+    average: f64,
 }
 
 impl Statistics {
+    const fn value(&self, present: Option<f64>) -> Option<f64> {
+        match self.selected {
+            Statistic::Maximum => Some(self.maximum),
+            Statistic::Minimum => Some(self.minimum),
+            Statistic::Average => Some(self.average),
+            Statistic::Present => present,
+        }
+    }
+
     fn caption(&self, held: bool) -> String {
         let name = match self.selected {
             Statistic::Maximum => "MAX",
@@ -53,6 +65,30 @@ impl Statistics {
         let suffix = if self.count == 1 { "" } else { "s" };
         let paused = if held { " · Paused" } else { "" };
         format!("{name} · {} reading{suffix}{paused}", self.count)
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "type", rename_all = "camelCase")]
+enum Measurement {
+    Open,
+    Waiting,
+    Frequency {
+        hertz: f64,
+    },
+    Value {
+        #[serde(alias = "amperes", rename = "volts")]
+        amount: f64,
+    },
+}
+
+impl Measurement {
+    const fn value(&self) -> Option<f64> {
+        match *self {
+            Self::Open | Self::Waiting => None,
+            Self::Frequency { hertz } => Some(hertz),
+            Self::Value { amount } => Some(amount),
+        }
     }
 }
 
@@ -76,11 +112,30 @@ mod tests {
     }
 
     #[test]
+    fn sample_contract() -> Result<(), serde_json::Error> {
+        for (wire, expected) in [
+            (r#"{"type":"value","volts":-1.0}"#, Some(-1.0)),
+            (r#"{"type":"value","amperes":0.0}"#, Some(0.0)),
+            (r#"{"type":"frequency","hertz":50}"#, Some(50.0)),
+            (r#"{"type":"waiting"}"#, None),
+            (r#"{"type":"open"}"#, None),
+        ] {
+            let item: Measurement = serde_json::from_str(wire)?;
+            assert_eq!(item.value(), expected);
+        }
+        Ok(())
+    }
+
+    #[test]
     fn held_statistics_keep_their_count() {
         let stats = Statistics {
             selected: Statistic::Average,
             count: 1,
+            minimum: 1.0,
+            maximum: 3.0,
+            average: 2.0,
         };
+        assert_eq!(stats.value(Some(3.0)), Some(2.0));
         assert_eq!(stats.caption(true), "AVG · 1 reading · Paused");
     }
 }

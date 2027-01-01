@@ -3,11 +3,19 @@ import type { PointerEvent } from "react";
 import type { NetlistEditorController } from "./controller";
 import { closeShortcut, findShortcut, helpShortcut, replaceShortcut, searchAgainShortcut } from "./selection";
 
+import { Rsx } from "../instruments/Rsx";
+import type { NetlistFindOptions, NetlistReplaceOptions } from "./types";
+
+type SearchCommand =
+  | { type: "MountCommand" | "CloseCommand" | "FindCommand" }
+  | { type: "ReplaceCommand"; mode: "one" | "all" }
+  | { type: "EditCommand"; patch: Partial<NetlistFindOptions & NetlistReplaceOptions> };
+
 /** Modeless search controls leave the source and its caret available. */
 export function NetlistFindWindow({ controller, focusRequest, onOpen }: { controller: NetlistEditorController; focusRequest: number; onOpen: (mode: "find" | "replace") => void })
 {
   const state = controller.getSnapshot();
-  const query = useRef<HTMLInputElement>(null);
+  const [mounted, setMounted] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const [position, setPosition] = useState({ x: 24, y: 70 });
@@ -39,11 +47,34 @@ export function NetlistFindWindow({ controller, focusRequest, onOpen }: { contro
   const close = () => controller.command({ type: "closeFind" });
   useLayoutEffect(() =>
   {
-    if (!blocked && focusedRequest.current !== focusRequest)
+    if (mounted && !blocked && focusedRequest.current !== focusRequest)
     {
-      query.current?.focus(); query.current?.select(); focusedRequest.current = focusRequest;
+      const query = document.getElementById(id + "-query");
+      if (!(query instanceof HTMLInputElement)) return;
+      const focus = () => {
+        if (query.matches(":disabled")) return;
+        query.focus();
+        query.select();
+        focusedRequest.current = focusRequest;
+      };
+      if (!query.matches(":disabled")) { focus(); return; }
+      // The RSX fieldset can still be applying the unblock notification.
+      const observer = new MutationObserver(focus);
+      observer.observe(query.closest("fieldset")!, { attributes: true, attributeFilter: ["disabled"] });
+      return () => observer.disconnect();
     }
-  }, [focusRequest, blocked]);
+  }, [focusRequest, blocked, mounted, id]);
+  function send(command: SearchCommand) {
+    switch (command.type) {
+      case "MountCommand": return setMounted(true);
+      case "CloseCommand": return close();
+      case "FindCommand": return controller.find();
+      case "ReplaceCommand": return controller.replace(command.mode);
+      case "EditCommand": return replacing
+        ? controller.changeReplaceOptions(command.patch)
+        : controller.changeFindOptions(command.patch);
+    }
+  }
   function move(event: PointerEvent<HTMLElement>)
   {
     const current = drag.current;
@@ -72,30 +103,10 @@ export function NetlistFindWindow({ controller, focusRequest, onOpen }: { contro
     }} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
       <h2 id={`${id}-title`}>{title}</h2><button type="button" aria-label={`Close ${title}`} disabled={blocked} onClick={close}>×</button>
     </header>
-    <form onSubmit={(event) => { event.preventDefault(); if (!blocked && options.query.length > 0) { controller.find(); } }}>
-      <fieldset disabled={blocked}>
-        <label htmlFor={`${id}-query`}>Find what</label>
-        <input ref={query} id={`${id}-query`} value={options.query} onChange={(event) => replacing
-          ? controller.changeReplaceOptions({ query: event.currentTarget.value }) : controller.changeFindOptions({ query: event.currentTarget.value })} />
-        {replacing && <><label htmlFor={`${id}-replacement`}>Replace with</label>
-          <input id={`${id}-replacement`} value={state.replaceDraft.replacement} onChange={(event) => controller.changeReplaceOptions({ replacement: event.currentTarget.value })} /></>}
-        <label><input type="checkbox" checked={options.caseSensitive} onChange={(event) => replacing
-          ? controller.changeReplaceOptions({ caseSensitive: event.currentTarget.checked }) : controller.changeFindOptions({ caseSensitive: event.currentTarget.checked })} />Match case</label>
-        <label><input type="checkbox" checked={options.wholeWord} onChange={(event) => replacing
-          ? controller.changeReplaceOptions({ wholeWord: event.currentTarget.checked }) : controller.changeFindOptions({ wholeWord: event.currentTarget.checked })} />Whole words only</label>
-        {!replacing && <fieldset className="netlist-find-direction"><legend>Direction</legend>
-          <label><input type="radio" name={`${id}-direction`} checked={state.searchDraft.direction === "backward"} onChange={() => controller.changeFindOptions({ direction: "backward" })} />Up</label>
-          <label><input type="radio" name={`${id}-direction`} checked={state.searchDraft.direction === "forward"} onChange={() => controller.changeFindOptions({ direction: "forward" })} />Down</label>
-        </fieldset>}
-      </fieldset>
-      <p role="status">{state.info.search.outcome === "notFound" ? `Not found: ${state.info.search.options.query}`
-        : state.info.search.outcome === "replaced" ? `Replaced ${state.info.search.replacementCount} match(es).`
-        : state.info.search.outcome === "found" ? "Match selected in the netlist source." : "Search from the source caret or selection."}</p>
-      {state.error && <p className="dialog-error" role="alert">{state.error}</p>}
-      <footer><button type="button" disabled={blocked} onClick={close}>Cancel</button>
-        {replacing && <><button type="button" disabled={!controller.canReplace || options.query.length === 0} onClick={() => controller.replace("one")}>Replace</button>
-          <button type="button" disabled={!controller.canReplace || options.query.length === 0} onClick={() => controller.replace("all")}>Replace All</button></>}
-        <button type="submit" className="primary" disabled={blocked || options.query.length === 0}>Find Next</button></footer>
-    </form>
+    <Rsx view="NetlistFindWindow" send={send} snapshot={{
+      id, blocked, replacing, options, canReplace: controller.canReplace, error: state.error,
+      outcome: state.info.search.outcome, query: state.info.search.options.query,
+      replacementCount: state.info.search.replacementCount,
+    }} />
   </section>;
 }

@@ -4,7 +4,7 @@
 // Copyright (c) 2026 Johann Dirry.
 //! Ordered planar artwork, in millimetres with positive Y upwards.
 #![forbid(unsafe_code)]
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// Ordered fabrication files, independent of their storage container.
 #[derive(Debug, PartialEq, Eq)]
@@ -51,21 +51,21 @@ pub enum LayerKind {
 }
 
 /// A point in Cartesian space, expressed in millimetres.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Deserialize, Serialize)]
 pub struct Point {
     pub x: f64,
     pub y: f64,
 }
 
 /// Axis-aligned ink bounds in millimetres.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Deserialize, Serialize)]
 pub struct Bounds {
     pub min: Point,
     pub max: Point,
 }
 
 /// Dark artwork adds material. Clear artwork removes it from the current layer.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum PrimitivePolarity {
     Dark,
@@ -73,7 +73,7 @@ pub enum PrimitivePolarity {
 }
 
 /// Standard RS-274X aperture shapes used by flashed items.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum ApertureShape {
     Circle {
@@ -95,7 +95,7 @@ pub enum ApertureShape {
 }
 
 /// Renderer-independent drawing primitive.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum Primitive {
     Stroke {

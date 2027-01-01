@@ -1,5 +1,8 @@
 use super::fields::{choice, number};
-use crate::instruments::controls::{key, slot};
+use crate::instruments::controls::{
+    file::{FileCommand, Picker, file_picker},
+    key,
+};
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -61,8 +64,23 @@ enum Command {
     SaveRefCommand,
     CsvRefCommand,
     ClearCommand,
+    LoadCommand { reference: bool, file: FileCommand },
 }
 fn render(v: &Files, send: Callback<Command>) -> Element {
+    let input = |reference| {
+        file_picker(
+            Picker {
+                name: if reference { "reference" } else { "setup" },
+                accept: ".json",
+                class: "",
+                disabled: false,
+                max_mib: 4,
+                limit_error: "Maximum file size is 4 MiB".into(),
+            },
+            send,
+            move |file| Command::LoadCommand { reference, file },
+        )
+    };
     let edit = move |patch| send.call(Command::EditCommand { patch });
     let button = |label: &str, disabled, command| key(label, None, disabled, send, command);
     let options = v.references.iter().enumerate().map(|(i, name)| {
@@ -92,7 +110,7 @@ fn render(v: &Files, send: Callback<Command>) -> Element {
                 {button("Memory CSV",!v.capture,Command::CsvCommand{screen:false})}
             }
             small {"Screen exports the visible time interval or zoom selection. Memory includes all captured samples."}
-            fieldset {disabled:v.locked, {slot("setup")}}
+            fieldset {disabled:v.locked, {input(false)}}
             small {"TIARA setup files contain controls and display settings. Wiring, logs and references stay with this scope."}
             div {class:"scope-pair",
                 {choice("Reference slot",&v.slot.to_string(),options,move |s| if let Ok(index)=s.parse(){send.call(Command::SlotCommand{index});})}
@@ -113,7 +131,7 @@ fn render(v: &Files, send: Callback<Command>) -> Element {
                 }
                 {button(&format!("Clear Ref{index}"),false,Command::ClearCommand)}
             }
-            {slot("reference")}
+            {input(true)}
         }
     }
 }

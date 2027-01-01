@@ -2,10 +2,7 @@ import { useRef, useState } from "react";
 import { useControlledInstrument } from "./InstrumentProvider";
 import { useInstrumentPreferences } from "./useInstrumentPreferences";
 import { Indicator, PanelKey } from "./controls/PanelControls";
-import { AngleThreshold } from "./LcrFormat";
 import { Rsx } from "./Rsx";
-import { readout } from "./LcrDisplay";
-import { LcrLimits } from "./LcrLimits";
 import type { LcrControl } from "./lcrTypes";
 import type { LcrProfile } from "./preferenceTypes";
 import type { SchematicMeter } from "./types";
@@ -36,7 +33,6 @@ function Live({ meter, prefs, retry }: { meter: SchematicMeter; prefs: Preferenc
 {
   const [initial] = useState(() => meter.supportsDc || prefs.settings.settings.function !== "dcr" ? prefs.settings :
     { ...prefs.settings, settings: { ...prefs.settings.settings, function: "auto" as const } });
-  const [sorting, sort] = useState(false);
   const saved = useRef(initial);
   const [error, report] = useState("");
   const { view, press } = useControlledInstrument({ mode: { type: "impedance" }, frames: 1, stepPs: 1,
@@ -62,22 +58,5 @@ function Live({ meter, prefs, retry }: { meter: SchematicMeter; prefs: Preferenc
     }
     catch (why) { report(why instanceof Error ? why.message : String(why)); }
   }
-  const panel = reading.panel;
-  const { profile, hold, prompt } = panel;
-  const { defaults, representation, angle } = profile;
-  const mode = profile.settings.function;
-  const memory = defaults ? (["impedance", "inductance", "capacitance", "resistance"] as const).map((name, i) => ({
-    name: "ZLCR"[i], current: mode === name, model: defaults[name].model,
-    secondary: { phase: "θ", dissipation: "D", quality: "Q" }[defaults[name].secondary],
-  })) : [];
-  return <Rsx view="LcrMeter" snapshot={{
-    ...readout(panel), representation, angle, error, prompt, sorting, automatic: mode === "auto", dcr: mode === "dcr",
-    model: !["auto", "esr", "dcr"].includes(mode), supportsDc: !!meter.supportsDc, frozen: hold !== "live",
-    waiting: hold === "waiting", recording: !!panel.recording, zero: panel.nullReference !== null,
-    calibratedReading: panel.display?.primary.type === "number", comparing: !!panel.comparison, memory,
-  }} send={(command: LcrControl | { type: "limits" }) => command.type === "limits" ? sort(true) : void send(command)}
-    slots={{
-      threshold: <AngleThreshold profile={profile} send={send} />,
-      limits: <LcrLimits panel={panel} cancel={() => sort(false)} apply={command => { sort(false); void send(command); }} />,
-    }} />;
+  return <Rsx view="LcrMeter" snapshot={{ ...reading.panel, error, supportsDc: !!meter.supportsDc }} send={send} />;
 }

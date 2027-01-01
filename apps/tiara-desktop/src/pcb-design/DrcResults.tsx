@@ -1,12 +1,7 @@
-import { useLayoutEffect, useRef } from "react";
+import { Rsx } from "../instruments/Rsx";
 import { padBounds, padCenter } from "./geometry";
 import type { DrcIssue, Land, Layout, Package, Point } from "./types";
 import "./drc.css";
-
-const categories = {
-  placement: "Placement", edge: "Board edge", width: "Track width", dangling: "Open end",
-  collision: "Collision", clearance: "Clearance", unrouted: "Unrouted", incomplete: "Incomplete",
-};
 
 type Box = { x: number; y: number; width: number; height: number };
 export interface Review { index: number; issue?: DrcIssue }
@@ -108,34 +103,6 @@ export function DrcResults({ issues, review, select, finish, unplaced }: {
   issues: DrcIssue[]; review: Review; select: (index: number) => void; finish: () => void; unplaced?: string;
 })
 {
-  const panel = useRef<HTMLElement>(null);
-  useLayoutEffect(() =>
-  {
-    (panel.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]') ?? panel.current?.querySelector("button"))?.focus();
-  }, []);
-  return <section ref={panel} className="pcb-inspector pcb-drc" aria-label="DRC results">
-    <div>
-      <h3>Design rule check <span>F7</span></h3>
-      <strong>{issues.length ? issues.length + (issues.length === 1 ? " result" : " results") : "No problems found"}</strong>
-      <small>Checks pad placement, copper clearance, track width and connections.</small>
-      {!!issues.length && <small>Select a result to inspect it. Use ↑ and ↓ to step through the list.</small>}
-    </div>
-    <div className="pcb-drc-list" onKeyDown={event =>
-    {
-      if (!["ArrowDown", "ArrowUp"].includes(event.key)) { return; }
-      event.preventDefault();
-      const next = Math.max(0, Math.min(issues.length - 1, review.index + (event.key === "ArrowUp" ? -1 : 1)));
-      event.currentTarget.querySelectorAll("button")[next]?.focus();
-      select(next);
-    }}>
-      {issues.map((item, index) => <button key={index} aria-pressed={review.index === index} onClick={() => select(index)}>
-        <strong>{categories[item.kind]}</strong>
-        {item.layer && <span>{item.layer === "front" ? "Front" : "Back"}</span>}
-        <div>{item.message}</div>
-      </button>)}
-    </div>
-    <div>{unplaced && <small>{unplaced} has no board position. Return to the editor and choose Place.</small>}
-      <button onClick={finish}>Return to editing</button>
-    </div>
-  </section>;
+  return <Rsx<"finish" | { select: number }> view="DrcResults" snapshot={{ issues, index: review.index, unplaced }}
+    send={action => action === "finish" ? finish() : select(action.select)} />;
 }

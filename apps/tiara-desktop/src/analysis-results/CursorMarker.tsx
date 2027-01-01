@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Rsx } from "../instruments/Rsx";
 import { ObjectMenu } from "../shared/ObjectMenu";
 import type { ObjectMenuPosition } from "../shared/ObjectMenu";
 import type { Extremum, Scope } from "./cursorExtrema";
 import type { Cursor } from "./resultPlot";
+
+type CursorCommand = { type: "erase" } | { type: "menu"; point: [number, number] | null };
 
 /** A menu belongs to the displayed marker, so switching diagrams or
  * removing the marker also drops the pending command. */
@@ -22,30 +25,20 @@ export function CursorMarker({ kind, x, top, bottom, className, position, jump, 
     source.closest("svg")?.focus();
     remove?.();
   }
+  const root = useRef<SVGGElement>(null);
+  function dispatch(command: CursorCommand)
+  {
+    const source = root.current?.querySelector<SVGGElement>("[data-result-cursor]");
+    if (!source || !remove) { return; }
+    if (command.type === "erase") { return erase(source); }
+    const bounds = source.getBoundingClientRect();
+    const [left, y] = command.point ?? [bounds.right, bounds.top];
+    setMenu({ source, x: left, y, position });
+  }
   return <>
-    <g className={className} data-result-cursor={name} role={remove && "group"}
-      aria-label={remove && `Cursor ${name} marker`} tabIndex={remove ? 0 : undefined}
-      aria-keyshortcuts={remove && "Delete Shift+F10"}
-      onContextMenu={event =>
-      {
-        if (!remove) { return; }
-        event.preventDefault(); event.stopPropagation();
-        setMenu({ source: event.currentTarget, x: event.clientX, y: event.clientY, position });
-      }}
-      onKeyDown={event =>
-      {
-        if (!remove) { return; }
-        if (event.key === "Delete") { erase(event.currentTarget); }
-        else if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))
-        {
-          const { right, top } = event.currentTarget.getBoundingClientRect();
-          setMenu({ source: event.currentTarget, x: right, y: top, position });
-        }
-        else { return; }
-        event.preventDefault(); event.stopPropagation();
-      }}>
-      {children}
-      {remove && <rect x={x - 6} y={top} width={12} height={bottom - top} fill="transparent" stroke="none" cursor="context-menu" />}
+    <g ref={root}>
+      <Rsx svg view="CursorMarker" snapshot={{ name, x, top, bottom, className, removable: !!remove }}
+        send={dispatch} slots={{ children }} />
     </g>
     {host && menu && remove && createPortal(
       <div onPointerDown={event => event.stopPropagation()} onKeyDown={event =>

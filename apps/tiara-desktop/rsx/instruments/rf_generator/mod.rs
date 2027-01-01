@@ -164,3 +164,30 @@ mod modulation;
 mod scan;
 mod sweep;
 mod train;
+
+use super::controls::file::{self, FileCommand, Picker};
+
+fn file_picker<C: 'static>(
+    name: &'static str,
+    disabled: bool,
+    send: Callback<C>,
+    action: fn(FileCommand) -> C,
+) -> Element {
+    let kind = if name == "list" { "sweep" } else { name };
+    file::file_picker(
+        Picker {
+            name,
+            disabled,
+            class: "rf-file",
+            accept: if name == "list" {
+                ".csv,.txt,.lst"
+            } else {
+                ".csv,.txt"
+            },
+            max_mib: 8,
+            limit_error: format!("Use a {kind} file up to 8 MiB."),
+        },
+        send,
+        action,
+    )
+}

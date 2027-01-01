@@ -1,3 +1,4 @@
+import { Rsx } from "../instruments/Rsx";
 import { useRef, useState } from "react";
 import { applyInterpreterValues, discardInterpreterValues, type InterpreterProposal } from "../bridge";
 import { ComponentChanges } from "../design-tool/ComponentChanges";
@@ -35,7 +36,8 @@ export function ComponentValuesDialog({ proposal, onApply, onCancel }: Props)
   return <Dialog title="Apply component values?" busy={busy} error={error} showHelp={false}
     helpAvailable={false} initialFocus="footer button[type=button]" onCancel={() => void finish(false)}
     onSubmit={() => void finish(true)} submitLabel="Apply">
-    <p>Review the values proposed by this Interpreter run before changing the schematic.</p>
-    <ComponentChanges changes={proposal.changes} />
+    <Rsx view="ComponentValuesDialog" snapshot={null} slots={{
+      changes: <ComponentChanges changes={proposal.changes} />,
+    }} />
   </Dialog>;
 }

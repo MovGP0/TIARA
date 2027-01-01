@@ -361,5 +361,7 @@ fn mask(view: &Mask, send: Callback<Mask>) -> Element {
         }
     }
 }
+mod data;
+mod history;
 mod inspection;
 mod plots;

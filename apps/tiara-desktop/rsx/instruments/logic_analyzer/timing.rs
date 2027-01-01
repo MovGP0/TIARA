@@ -203,48 +203,48 @@ impl Snapshot {
             .map(|div| at(window.start_ps + (div + 5.0) * window.span() / 10.0).unwrap_or("—"))
             .join(" / ")
     }
+}
 
-    fn row(&self, lane: usize, send: Callback<Action>) -> Element {
-        let name = self.channels[lane].name(lane);
-        let samples = self
-            .capture
-            .as_ref()
-            .and_then(|capture| capture.channels.get(lane))
-            .map_or(&[][..], Vec::as_slice);
-        let values = self.values(|ps| {
-            samples
-                .iter()
-                .rev()
-                .find(|sample| sample.at_ps <= ps)
-                .map(|item| item.level.text())
-        });
-        let overlays: Vec<_> = self
-            .refs
+fn row(snapshot: &Snapshot, lane: usize, send: Callback<Action>) -> Element {
+    let name = snapshot.channels[lane].name(lane);
+    let samples = snapshot
+        .capture
+        .as_ref()
+        .and_then(|capture| capture.channels.get(lane))
+        .map_or(&[][..], Vec::as_slice);
+    let values = snapshot.values(|ps| {
+        samples
             .iter()
-            .enumerate()
-            .filter_map(|(slot, r)| {
-                r.as_ref()
-                    .filter(|r| r.visible && r.lane == lane)
-                    .map(|r| (slot, r))
-            })
-            .collect();
-        let view = self
-            .capture
-            .as_ref()
-            .map(|capture| capture.window)
-            .or_else(|| overlays.first().map(|(_, r)| r.window));
-        let height = self.heights[lane];
-        rsx! {
-            button { key: "{lane}", r#type: "button", aria_pressed: (lane == self.selected).to_string(),
-                height: "{height}px", onclick: move |_| send.call(Action::SelectCommand {lane}),
-                b { title: "D{lane} · {name}", "{name}" }
-                span { "{values}" }
-                if let Some(window) = view.filter(|_| !samples.is_empty() || !overlays.is_empty()) {
-                    svg { view_box: "0 0 1000 26", preserve_aspect_ratio: "none", "aria-hidden": "true",
-                        if self.capture.is_some() { {trace(samples,window,window,&self.colors,None)} }
-                        for (slot,reference) in overlays {
-                            {trace(&reference.samples,reference.window,window,&self.colors,Some((INKS[slot],reference.shift_ns * 1000.0)))}
-                        }
+            .rev()
+            .find(|sample| sample.at_ps <= ps)
+            .map(|item| item.level.text())
+    });
+    let overlays: Vec<_> = snapshot
+        .refs
+        .iter()
+        .enumerate()
+        .filter_map(|(slot, r)| {
+            r.as_ref()
+                .filter(|r| r.visible && r.lane == lane)
+                .map(|r| (slot, r))
+        })
+        .collect();
+    let view = snapshot
+        .capture
+        .as_ref()
+        .map(|capture| capture.window)
+        .or_else(|| overlays.first().map(|(_, r)| r.window));
+    let height = snapshot.heights[lane];
+    rsx! {
+        button { key: "{lane}", r#type: "button", aria_pressed: (lane == snapshot.selected).to_string(),
+            height: "{height}px", onclick: move |_| send.call(Action::SelectCommand {lane}),
+            b { title: "D{lane} · {name}", "{name}" }
+            span { "{values}" }
+            if let Some(window) = view.filter(|_| !samples.is_empty() || !overlays.is_empty()) {
+                svg { view_box: "0 0 1000 26", preserve_aspect_ratio: "none", "aria-hidden": "true",
+                    if snapshot.capture.is_some() { {trace(samples,window,window,&snapshot.colors,None)} }
+                    for (slot,reference) in overlays {
+                        {trace(&reference.samples,reference.window,window,&snapshot.colors,Some((INKS[slot],reference.shift_ns * 1000.0)))}
                     }
                 }
             }
@@ -269,7 +269,7 @@ fn render(view: &Snapshot, send: Callback<Action>) -> Element {
     rsx! {
         div { class: "timing",
             div { class: "timing-traces",
-                for lane in enabled.iter().copied() { {view.row(lane, send)} }
+                for lane in enabled.iter().copied() { {row(view, lane, send)} }
                 div { class: "timing-grid",
                     if let Some(position) = window.and_then(|w| w.trigger_ps.map(|ps| (ps - w.start_ps) * 100.0 / w.span())) {
                         i { class: "logic-trigger", left: "{position}%", "T" }

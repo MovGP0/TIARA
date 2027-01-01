@@ -15,7 +15,9 @@ export async function schematicClipboardImage(source: SVGSVGElement, ids: number
   const drawing = document.createElementNS(svgNamespace, "g");
   const selected = new Set(ids.map(String));
   const found = new Set<string>();
-  for (const element of world.children)
+  // Dioxus SVG layers mount in a transparent group at the same world transform.
+  const objects = [...world.children].flatMap(element => element.matches("g.rsx-root") ? [...element.children] : [element]);
+  for (const element of objects)
   {
     const id = objectIds.map((name) => element.getAttribute(name)).find((value) => value !== null);
     const labelFor = element.getAttribute("data-wire-label-for") ?? element.getAttribute("data-virtual-label-for") ?? element.getAttribute("data-label-owner");

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Rsx } from "../instruments/Rsx";
 import { pinStacks } from "./pinStacks";
 import { visible } from "./LibraryDrawing";
 import type { Pin, SymbolPart } from "./types";
@@ -33,36 +33,13 @@ export function PinFunctions({ pins, disabled, onSelect, focus, onFocusPin }: {
   pins: Pin[]; disabled?: boolean; onSelect: (pin: Pin, choice: number) => void;
 })
 {
-  const [query,setQuery] = useState("");
-  const configurable = pins.filter(pin => !pin.hidden && pin.functions?.length);
-  if (!configurable.length) { return null; }
   const { stacks } = pinStacks(pins);
-  const search = query.trim().toLowerCase();
-  const matches = configurable.filter(p => !search || p.number.toLowerCase().includes(search) ||
-    p.functions?.some(f => f.name.toLowerCase().includes(search)));
-  return <fieldset className="pin-functions" disabled={disabled}>
-    <legend>Pin functions ({configurable.length})</legend>
-    {configurable.length > 6 && <input type="search" aria-label="Filter pin functions"
-      placeholder="Find a pin or function" value={query} onChange={event => setQuery(event.target.value)} />}
-    <div>
-      {!matches.length && <small>No matching pin functions</small>}
-      {matches.map((pin,i) =>
-      {
-        const shared = (stacks?.get(pin)?.length ?? 0) > 1;
-        const active = pin.number === focus;
-        return <div key={i} className="pin-choice">
-          {onFocusPin ? <button type="button" aria-pressed={active} aria-label={`Zoom to pin ${pin.number}`}
-            title={active ? "Show whole symbol" : `Zoom to pin ${pin.number}`}
-            onClick={() => onFocusPin(active ? undefined : pin.number)}>{pin.number}</button> : <span>{pin.number}</span>}
-          <select aria-label={`Pin ${pin.number} function`} value={pin.function ?? 0}
-            onChange={event => onSelect(pin,Number(event.target.value))}>
-            {pin.functions?.map((role,index) =>
-              <option key={index} value={index} disabled={shared && (role.electrical === "no_connect" || !role.name.trim() || role.name === "~")}>
-                {role.name || "Unnamed"} · {role.electrical} · {role.shape}{index === 0 && " (default)"}
-              </option>)}
-          </select>
-        </div>;
-      })}
-    </div>
-  </fieldset>;
+  const shared = pins.map(pin => (stacks?.get(pin)?.length ?? 0) > 1);
+  type PinEvent = { type: "Select"; index: number; choice: number } | { type: "Focus"; index: number | null };
+  function send(event: PinEvent)
+  {
+    if (event.type === "Select") { onSelect(pins[event.index], event.choice); }
+    else { onFocusPin?.(event.index === null ? undefined : pins[event.index].number); }
+  }
+  return <Rsx view="PinFunctions" snapshot={{ pins, shared, disabled, focus, canFocus: !!onFocusPin }} send={send} />;
 }

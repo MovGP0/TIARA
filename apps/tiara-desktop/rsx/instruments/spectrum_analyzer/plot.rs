@@ -1,5 +1,7 @@
+use crate::instruments::units;
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
+use std::fmt::Write as _;
 
 #[derive(Deserialize)]
 struct Trace {
@@ -26,6 +28,234 @@ struct Legend {
     level: String,
 }
 #[derive(Deserialize)]
+#[serde(untagged)]
+enum Input {
+    Frequency(Box<Frequency>),
+    Envelope(Box<Snapshot>),
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Frequency {
+    start: f64,
+    stop: f64,
+    reference: f64,
+    unit: String,
+    targets: [f64; 2],
+    layers: Vec<Layer>,
+    testing: bool,
+    statistics: Option<Statistics>,
+    bandwidth: Option<Bandwidth>,
+    pair: u8,
+    n_db: f64,
+    bands: Vec<Band>,
+    legend: Option<Vec<Option<Legend>>>,
+    reading: Option<Reading>,
+}
+
+#[derive(Deserialize)]
+struct Layer {
+    name: String,
+    color: String,
+    trace: Option<Sweep>,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Sweep {
+    bins: Vec<Bin>,
+    peak: Bin,
+    resolution_hz: f64,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Bin {
+    frequency_hz: f64,
+    dbm: Option<f64>,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[allow(
+    clippy::struct_field_names,
+    reason = "The analyzer wire format encodes the frequency unit in each field"
+)]
+struct Bandwidth {
+    width_hz: f64,
+    left_hz: f64,
+    right_hz: f64,
+}
+#[derive(Deserialize)]
+struct Statistics {
+    passed: f64,
+    sweeps: f64,
+    failure: Option<String>,
+}
+
+fn hz(value: f64) -> String {
+    units::reading(value, "Hz")
+}
+
+fn db(value: Option<f64>) -> String {
+    value.map_or_else(
+        || "—".into(),
+        |v| {
+            let rounded = format!("{v:.3}");
+            let text = rounded.trim_end_matches('0').trim_end_matches('.');
+            if text == "-0" {
+                "0".into()
+            } else {
+                text.into()
+            }
+        },
+    )
+}
+
+impl Frequency {
+    fn describe(&self, bin: &Bin) -> String {
+        format!("{} · {} {}", hz(bin.frequency_hz), db(bin.dbm), self.unit)
+    }
+
+    fn coordinates(&self, bin: &Bin) -> (f64, f64) {
+        let span = self.stop - self.start;
+        let x = (bin.frequency_hz - self.start) * 1000.0 / if span == 0.0 { 1.0 } else { span };
+        let y = bin
+            .dbm
+            .map_or(400.0, |v| (4.0 * (self.reference - v)).clamp(0.0, 400.0));
+        (x, y)
+    }
+
+    fn polyline(&self, layer: &Layer) -> Option<Trace> {
+        let mut points = String::new();
+        for bin in &layer.trace.as_ref()?.bins {
+            let (x, y) = self.coordinates(bin);
+            if !points.is_empty() {
+                points.push(' ');
+            }
+            let _ = write!(points, "{x},{y}");
+        }
+        Some(Trace {
+            name: Some(layer.name.clone()),
+            color: Some(layer.color.clone()),
+            points,
+        })
+    }
+
+    fn limits(&self) -> Option<String> {
+        if !self.testing {
+            return None;
+        }
+        let Some(stats) = self.statistics.as_ref().filter(|s| s.sweeps > 0.0) else {
+            return Some("Limits active · awaiting sweep".into());
+        };
+        let result = stats
+            .failure
+            .as_ref()
+            .filter(|s| !s.is_empty())
+            .map_or_else(|| "Pass".into(), |reason| format!("Fail · {reason}"));
+        Some(format!(
+            "{result} · {}/{} passed ({:.1}%)",
+            stats.passed,
+            stats.sweeps,
+            100.0 * stats.passed / stats.sweeps
+        ))
+    }
+
+    fn details(&self) -> String {
+        let width = self.bandwidth.as_ref().map_or_else(
+            || "—".into(),
+            |b| {
+                format!(
+                    "{} ({} – {})",
+                    hz(b.width_hz),
+                    hz(b.left_hz),
+                    hz(b.right_hz)
+                )
+            },
+        );
+        format!("Pair {} · {} dB BW {width}", self.pair, self.n_db)
+    }
+
+    // Reposition markers from the held primary trace without advancing the sweep.
+    fn markers(&self, primary: Option<&Sweep>) -> (Vec<Marker>, Option<String>) {
+        let Some(trace) = primary else {
+            return (vec![], None);
+        };
+        let [Some(a), Some(b)] = self.targets.map(|target| {
+            trace.bins.iter().min_by(|a, b| {
+                (a.frequency_hz - target)
+                    .abs()
+                    .total_cmp(&(b.frequency_hz - target).abs())
+            })
+        }) else {
+            return (vec![], None);
+        };
+        let delta = format!(
+            "Δ {} · {} dB",
+            hz(b.frequency_hz - a.frequency_hz),
+            db(b.dbm.zip(a.dbm).map(|(b, a)| b - a))
+        );
+        let markers = [a, b].map(|bin| {
+            let (x, y) = self.coordinates(bin);
+            Marker {
+                x,
+                y,
+                label: self.describe(bin),
+            }
+        });
+        (Vec::from(markers), Some(delta))
+    }
+
+    fn display(self) -> Snapshot {
+        let grid = self.layers.iter().find_map(|l| l.trace.as_ref());
+        let primary = self.layers.first().and_then(|l| l.trace.as_ref());
+        let (markers, delta) = self.markers(primary);
+        Snapshot {
+            label: grid.map_or_else(
+                || "No spectrum".into(),
+                |g| format!("Peak {}", self.describe(&g.peak)),
+            ),
+            resolution: Some(grid.map_or_else(
+                || "Awaiting sweep".into(),
+                |g| format!("Resolution {}", hz(g.resolution_hz)),
+            )),
+            reference: format!("Ref {} {}", self.reference, self.unit),
+            axis: [
+                hz(self.start),
+                format!("Span {}", hz(self.stop - self.start)),
+                hz(self.stop),
+            ],
+            trigger: None,
+            video: None,
+            traces: self
+                .layers
+                .iter()
+                .filter_map(|l| self.polyline(l))
+                .collect(),
+            markers,
+            delta,
+            limits: self.limits(),
+            details: Some(self.details()),
+            peak: primary.map(|t| self.describe(&t.peak)),
+            legend: self.legend,
+            bands: self.bands,
+            reading: self.reading,
+        }
+    }
+}
+
+impl From<Input> for Display {
+    fn from(input: Input) -> Self {
+        Self(match input {
+            Input::Frequency(data) => data.display(),
+            Input::Envelope(snapshot) => *snapshot,
+        })
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(from = "Input")]
+struct Display(Snapshot);
+
+#[derive(Deserialize)]
 struct Snapshot {
     reading: Option<Reading>,
     label: String,
@@ -45,9 +275,10 @@ struct Snapshot {
 }
 #[derive(Clone, Serialize)]
 enum Command {}
-crate::instrument_view!(SpectrumDisplay, Snapshot, Command, render);
+crate::instrument_view!(SpectrumDisplay, Display, Command, render);
 
-fn render(v: &Snapshot, _send: Callback<Command>) -> Element {
+fn render(display: &Display, _send: Callback<Command>) -> Element {
+    let v = &display.0;
     let [start, span, stop] = &v.axis;
     rsx! {
     div {class:"receiver-screen",

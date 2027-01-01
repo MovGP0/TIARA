@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Dial } from "../controls/Dial";
 import { Rsx } from "../Rsx";
 import type { Slope } from "../scopeTrigger";
@@ -67,13 +68,13 @@ export function ScopeControls({ settings, selected, disabled, change, xy }: Prop
     edge: settings.acquisition?.mode !== "roll" && (!trigger.condition || trigger.condition.kind === "edge") ? trigger : undefined,
   }} send={dispatch} slots={{
     cursorA: cursorPair("A", 0), cursorB: cursorPair("B", 1),
-    vertical: <div style={{ display: "contents" }} key={selected}>
+    vertical: <Fragment key={selected}>
         <Dial label={voltage.unit === "V" ? "Volts/div" : voltage.unit + "/div"} unit={voltage.unit} disabled={disabled} min={1e-30} max={1e30}
           value={voltsPerDiv} logarithmic coarse={2} fine={1.05}
           onChange={voltsPerDiv => vertical({ voltsPerDiv })} />
         <Dial label="Vertical offset" {...voltage} disabled={disabled} value={offsetVolts}
           coarse={voltsPerDiv / 2} fine={voltsPerDiv / 20} onChange={offsetVolts => vertical({ offsetVolts })} />
-    </div>,
+    </Fragment>,
     horizontal: <>
         <Dial label="Time/div" unit="s" disabled={disabled} min={1e-10} max={100} value={secondsPerDiv}
           logarithmic coarse={2} fine={1.05} onChange={secondsPerDiv => change({ ...settings, secondsPerDiv })} />

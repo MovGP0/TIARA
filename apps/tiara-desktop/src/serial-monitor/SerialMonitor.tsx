@@ -1,16 +1,11 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { serialMonitor } from "../bridge";
 import { SequenceDialog } from "./SequenceDialog";
-import type { Action, Channel, Config, MonitorInfo, Sequence } from "./types";
+import { Rsx } from "../instruments/Rsx";
+import type { Action, MonitorInfo, Sequence } from "./types";
 import "./serial-monitor.css";
 
 const transcriptLimit = 256 * 1024;
-
-function portName(port: Channel, loopback: boolean)
-{
-  const suffix = loopback ? " (loopback)" : "";
-  return port.name + " · N" + port.net + suffix;
-}
 
 function headingPosition(left: number, top: number, pane: HTMLElement | null)
 {
@@ -21,25 +16,23 @@ function headingPosition(left: number, top: number, pane: HTMLElement | null)
   };
 }
 
+type Request = Exclude<Action, { type: "poll" | "sequence" }>;
+type Command =
+  | { type: "MountedEvent" | "CloseCommand" | "EditCommand" | "ClearCommand" }
+  | { type: "RunCommand"; action: Request };
+
 interface Props { info: MonitorInfo; onProjectChange: () => Promise<void>; onClose: () => void }
 
 export function SerialMonitor({ info, onProjectChange, onClose }: Props)
 {
   const title = useId();
-  const pane = useRef<HTMLElement>(null);
-  const output = useRef<HTMLTextAreaElement>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const [pane, setPane] = useState<HTMLElement | null>(null);
+  const position = useRef(headingPosition(window.innerWidth - 608, 88, null));
   const drag = useRef({ x: 0, y: 0 });
-  const [position, setPosition] = useState(() => headingPosition(window.innerWidth - 608, 88, null));
-  const [config, setConfig] = useState<Config>(() => ({
-    tx: info.inputs[0]?.net ?? 0, rx: info.outputs[0]?.net ?? 0,
-    baud: 115200, dataBits: 8, stopBits: 1, parity: "none",
-  }));
+  const [sent, acknowledge] = useState(0);
   const [editing, setEditing] = useState(false);
   const [sequence, setSequence] = useState(info.sequence);
-  const [text, setText] = useState("");
-  const [cr, setCr] = useState(true);
-  const [lf, setLf] = useState(false);
   const [received, setReceived] = useState("");
   const [connected, setConnected] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -48,24 +41,37 @@ export function SerialMonitor({ info, onProjectChange, onClose }: Props)
   const pending = useRef(false);
   const mounted = useRef(true);
   const online = useRef(false);
-  const available = !info.issue && info.outputs.length > 0;
-  const listening = config.tx === 0;
+
+  function move(left: number, top: number)
+  {
+    if (!pane) { return; }
+    position.current = headingPosition(left, top, pane);
+    pane.style.left = position.current.left + "px";
+    pane.style.top = position.current.top + "px";
+  }
 
   useLayoutEffect(() => {
-    const fit = () => setPosition(prev => headingPosition(prev.left, prev.top, pane.current));
+    if (!pane) { return; }
+    const fit = () => move(position.current.left, position.current.top);
+    fit();
     const observer = new ResizeObserver(fit);
-    observer.observe(pane.current!);
+    observer.observe(pane);
     window.addEventListener("resize", fit);
-    pane.current?.focus();
+    pane.focus();
     return () => { observer.disconnect(); window.removeEventListener("resize", fit); };
-  }, []);
+  }, [pane]);
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
   useLayoutEffect(() => {
-    if (output.current) { output.current.scrollTop = output.current.scrollHeight; }
-  }, [received]);
+    if (!pane) { return; }
+    const frame = requestAnimationFrame(() => {
+      const output = pane.querySelector("textarea");
+      if (output) { output.scrollTop = output.scrollHeight; }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [received, pane]);
 
   function connection(value: boolean)
   {
@@ -93,7 +99,7 @@ export function SerialMonitor({ info, onProjectChange, onClose }: Props)
 
   // A click can arrive while a poll owns the session. Wait for that reply
   // before making any more requests, including opening the file picker.
-  async function run(action: Exclude<Action, { type: "poll" | "sequence" }> | "edit")
+  async function run(action: Request | "edit")
   {
     if (pending.current) { return; }
     pending.current = true;
@@ -108,8 +114,8 @@ export function SerialMonitor({ info, onProjectChange, onClose }: Props)
       if (reply.issue) { setError(reply.issue); return; }
       if (action.type === "disconnect") { return; }
       if (!reply.connected) { setError("Connection unavailable. Check the circuit and reconnect."); return; }
-      if (action.type === "send") { setText(""); }
-      if (action.type !== "advance" && !listening) { input.current?.focus(); }
+      if (action.type === "send") { acknowledge(previous => previous + 1); }
+      if (action.type !== "advance") { document.getElementById(title + "-tx")?.focus(); }
     }
     catch (reason) { setError(String(reason)); }
     finally { pending.current = false; setBusy(false); }
@@ -125,100 +131,51 @@ export function SerialMonitor({ info, onProjectChange, onClose }: Props)
     catch (reason) { setError("Sequence applied, but refreshing the sheet failed. " + String(reason)); }
   }
 
-  return <section ref={pane} className="serial-monitor island" role="dialog" aria-modal="false" aria-labelledby={title}
-    style={position} tabIndex={-1} onKeyDown={event => {
+  function dispatch(command: Command)
+  {
+    switch (command.type) {
+      case "MountedEvent": return setPane(host.current?.querySelector<HTMLElement>(".serial-monitor") ?? null);
+      case "CloseCommand": return onClose();
+      case "EditCommand": return run("edit");
+      case "ClearCommand": return setReceived("");
+      case "RunCommand": return run(command.action);
+    }
+  }
+
+  return <div ref={host} style={{ display: "contents" }}
+    onKeyDown={event => {
       event.stopPropagation();
-      if (event.key === "Escape" && !busy) { event.preventDefault(); onClose(); }
+      if (event.key === "Escape" && !pending.current) { event.preventDefault(); onClose(); }
       if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && ["n", "s", "o"].includes(event.key.toLowerCase()))) {
         event.preventDefault();
       }
+      if (event.key === "Enter" && (event.repeat || event.nativeEvent.isComposing)
+        && (event.target as Element).id === title + "-tx") { event.preventDefault(); }
+      if (event.target !== pane?.querySelector("header")) { return; }
+      const offset = ({ ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] } as Record<string, number[]>)[event.key];
+      if (!offset) { return; }
+      event.preventDefault();
+      move(position.current.left + offset[0], position.current.top + offset[1]);
+    }}
+    onPointerDown={event => {
+      const target = event.target as Element;
+      const header = pane?.querySelector("header");
+      if (event.button !== 0 || !event.isPrimary || !header?.contains(target) || target.closest("button")) { return; }
+      event.preventDefault();
+      header.focus();
+      drag.current = { x: event.clientX - position.current.left, y: event.clientY - position.current.top };
+      header.setPointerCapture(event.pointerId);
+    }}
+    onPointerMove={event => {
+      if (pane?.querySelector("header")?.hasPointerCapture(event.pointerId)) {
+        move(event.clientX - drag.current.x, event.clientY - drag.current.y);
+      }
     }}>
-    <header className="serial-row" tabIndex={0} aria-label="Move Serial monitor"
-      onPointerDown={event => {
-        if (event.button !== 0 || !event.isPrimary || (event.target as Element).closest("button")) { return; }
-        event.preventDefault(); event.currentTarget.focus();
-        drag.current = { x: event.clientX - position.left, y: event.clientY - position.top };
-        event.currentTarget.setPointerCapture(event.pointerId);
-      }}
-      onPointerMove={event => {
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-          setPosition(headingPosition(event.clientX - drag.current.x, event.clientY - drag.current.y, pane.current));
-        }
-      }}
-      onKeyDown={event => {
-        if (event.target !== event.currentTarget) { return; }
-        const offset = ({ ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] } as Record<string, number[]>)[event.key];
-        if (!offset) { return; }
-        event.preventDefault();
-        setPosition(headingPosition(position.left + offset[0], position.top + offset[1], pane.current));
-      }}>
-      <h2 id={title}>Serial monitor</h2>
-      <span className="serial-state" data-connected={connected} role="status">{connected ? "Connected" : "Disconnected"}</span>
-      <button type="button" aria-label="Close Serial monitor" disabled={busy} onClick={onClose}>×</button>
-    </header>
-    <div className="serial-body">
-      <form className="serial-settings" onSubmit={event => {
-        event.preventDefault();
-        void run(connected ? { type: "disconnect" } : { type: "connect", config });
-      }}>
-        <fieldset disabled={busy || connected || !available} aria-label="UART configuration">
-          <label>TX · Drive input<select value={config.tx} onChange={event => setConfig({ ...config, tx: Number(event.target.value) })}>
-            <option value={0}>Listen only</option>
-            {info.inputs.map(port => <option key={port.net} value={port.net}>{portName(port, false)}</option>)}
-          </select></label>
-          <label>RX · Read output<select value={config.rx} onChange={event => setConfig({ ...config, rx: Number(event.target.value) })}>
-            {info.outputs.map(port => <option key={port.net} value={port.net}>{portName(port, config.tx === port.net)}</option>)}
-          </select></label>
-          <label>Baud<input type="number" min={1} max={100000000} required list={title + "-rates"} value={config.baud || ""}
-            onChange={event => setConfig({ ...config, baud: Number(event.target.value) })} /></label>
-          <datalist id={title + "-rates"}>{[1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200, 230400, 460800, 921600].map(rate =>
-            <option key={rate} value={rate} />)}</datalist>
-          <label>Data bits<select value={config.dataBits} onChange={event => setConfig({ ...config, dataBits: Number(event.target.value) })}>
-            {[5, 6, 7, 8].map(bits => <option key={bits}>{bits}</option>)}
-          </select></label>
-          <label>Parity<select value={config.parity} onChange={event => setConfig({ ...config, parity: event.target.value as Config["parity"] })}>
-            <option value="none">None</option><option value="even">Even</option><option value="odd">Odd</option>
-          </select></label>
-          <label>Stop bits<select value={config.stopBits} onChange={event => setConfig({ ...config, stopBits: Number(event.target.value) })}>
-            <option>1</option><option>2</option>
-          </select></label>
-        </fieldset>
-        <div className="serial-row">
-          <button type="submit" className="serial-primary" disabled={busy || !available}>{connected ? "Disconnect" : "Connect"}</button>
-          <span className="toolbar-spacer" />
-          <span>Timed sequence · {info.sequenceIssue ? "Unavailable" : !listening && sequence.enabled ? "On" : "Off"}</span>
-          <button type="button" disabled={busy || listening || !!info.sequenceIssue} onClick={() => void run("edit")}>Set…</button>
-        </div>
-      </form>
-      {info.sequenceIssue && <p>{info.sequenceIssue}</p>}
-      {(!available || error) && <p role="alert">{error || info.issue || "Choose a digital circuit with a readable gate output, then reopen the monitor."}</p>}
-      <div className="serial-row">
-        <label htmlFor={title + "-rx"}>Received data</label>
-        <span className="toolbar-spacer" />
-        <button type="button" title="Advance the simulation by 16 UART frames without sending data"
-          disabled={busy || !connected} onClick={() => void run({ type: "advance" })}>Receive</button>
-        <button type="button" onClick={() => setReceived("")}>Clear received</button>
-      </div>
-      <textarea id={title + "-rx"} readOnly spellCheck={false} ref={output} value={received} placeholder="Waiting for simulated RX data…" />
-      <form onSubmit={event => {
-        event.preventDefault();
-        if (connected && !listening) { void run({ type: "send", text, cr, lf }); }
-      }}>
-        <div className="serial-row">
-          <label htmlFor={title + "-tx"}>Send now</label><span className="toolbar-spacer" />
-          <label><input type="checkbox" disabled={listening} checked={cr} onChange={event => setCr(event.target.checked)} />Add CR</label>
-          <label><input type="checkbox" disabled={listening} checked={lf} onChange={event => setLf(event.target.checked)} />Add LF</label>
-        </div>
-        <div className="serial-row">
-          <input id={title + "-tx"} ref={input} disabled={listening} readOnly={busy} type="text" spellCheck={false} value={text}
-            onChange={event => setText(event.target.value)} onKeyDown={event => {
-              if (event.key === "Enter" && (event.repeat || event.nativeEvent.isComposing)) { event.preventDefault(); }
-            }} />
-          <button className="serial-primary" type="submit" disabled={busy || !connected || listening}>Send</button>
-        </div>
-      </form>
-      <small>Simulated UART · Windows-1252 · Up to 4,096 bytes per connection, including line endings and timed data.</small>
-    </div>
-    {editing && <SequenceDialog session={info.session} initial={sequence} onApply={apply} onClose={() => setEditing(false)} />}
-  </section>;
+    <Rsx view="SerialMonitor" send={dispatch} snapshot={{
+      title, inputs: info.inputs, outputs: info.outputs, issue: info.issue, sequenceIssue: info.sequenceIssue,
+      enabled: sequence.enabled, connected, busy, error, received, sent,
+    }} slots={{
+      sequence: editing && <SequenceDialog session={info.session} initial={sequence} onApply={apply} onClose={() => setEditing(false)} />,
+    }} />
+  </div>;
 }

@@ -16,6 +16,7 @@ struct Snapshot {
 #[derive(Clone, Serialize)]
 #[serde(tag = "type", content = "value", rename_all = "camelCase")]
 enum Command {
+    File(super::FileCommand),
     Unit(String),
     Flatness,
     Previous,
@@ -39,7 +40,7 @@ fn render(v: &Snapshot, send: Callback<Command>) -> Element {
         section { class: "rf-group", aria_label: "RF level", flex_basis: "100%", min_width: "0",
             div { class: "bench-keys",
                 {choice("Level unit", &v.unit, units, v.blocked, send, Command::Unit)}
-                {slot("file")}
+                {super::file_picker("flatness",v.blocked,send,Command::File)}
                 {key("Flatness", v.blocked || count == 0, Some(v.enabled), send, Command::Flatness)}
             }
             if !v.error.is_empty() { span { role: "alert", "{v.error}" } }

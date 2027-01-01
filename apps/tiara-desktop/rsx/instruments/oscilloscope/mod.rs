@@ -8,9 +8,12 @@ crate::instrument_view!(ScopeChannels, Channels, Action, channels);
 
 #[derive(Deserialize)]
 struct Channel {
-    label: String,
-    scale: String,
-    probe: String,
+    label: Option<String>,
+    #[serde(rename = "voltsPerDiv")]
+    scale: f64,
+    unit: Option<String>,
+    enabled: bool,
+    probe: Option<String>,
 }
 #[derive(Deserialize)]
 struct Channels {
@@ -99,9 +102,22 @@ fn channels(view: &Channels, send: Callback<Action>) -> Element {
                     aria_pressed:"{index == view.selected}",
                     onclick: move |_| send.call(Action::SelectChannelCommand { index }),
                     span { class:"vi-lamp", aria_hidden:"true" }
-                    "{channel.label}"
-                    strong { "{channel.scale}/div" }
-                    small { "{channel.probe}" }
+                    if let Some(label) = channel.label.as_deref().filter(|label| !label.is_empty()) {
+                        "{label}"
+                    } else {
+                        "CH{index+1}"
+                    }
+                    strong {
+                        {crate::instruments::units::reading(channel.scale, channel.unit.as_deref().unwrap_or("V"))}
+                        "/div"
+                    }
+                    small {
+                        if channel.enabled {
+                            {channel.probe.as_deref().filter(|label| !label.is_empty()).unwrap_or("Disconnected")}
+                        } else {
+                            "Off"
+                        }
+                    }
                 }
             }
         }
@@ -200,6 +216,7 @@ mod display;
 mod fields;
 mod files;
 mod math;
+mod projection;
 mod screen;
 mod spectrum;
 mod trigger;

@@ -1,13 +1,7 @@
+import { restore_workbench_layout } from "./wasm.ts";
 export const WORKBENCH_LAYOUT_KEY = "tiara.workbench-layout.v1";
 
-export const panelSizes = {
-  left: { min: 180, max: 360, initial: 224 },
-  right: { min: 180, max: 360, initial: 236 },
-  top: { min: 100, max: 400, initial: 170 },
-  bottom: { min: 100, max: 400, initial: 170 },
-};
-
-export type PanelSide = keyof typeof panelSizes;
+export type PanelSide = "left" | "right" | "top" | "bottom";
 
 export interface WorkbenchLayout
 {
@@ -20,42 +14,11 @@ export interface WorkbenchLayout
   sizes: Record<PanelSide, number>;
 }
 
-const defaultLayout: WorkbenchLayout = {
-  library: true, templates: false, groups: false, properties: true, results: true, showToolbar: true,
-  sizes: { top: panelSizes.top.initial, left: panelSizes.left.initial, right: panelSizes.right.initial, bottom: panelSizes.bottom.initial },
-};
-
-export function boundPanelSize(side: PanelSide, value: number): number
-{
-  const { min, max } = panelSizes[side];
-  return Math.max(min, Math.min(max, value));
-}
-
-export function readWorkbenchLayout(): WorkbenchLayout
-{
-  try
-  {
-    const saved: unknown = JSON.parse(window.localStorage.getItem(WORKBENCH_LAYOUT_KEY) ?? "null");
-    if (typeof saved !== "object" || saved === null) { return defaultLayout; }
-    const fields = saved as Partial<Record<keyof WorkbenchLayout, unknown>>;
-    const sizes = typeof fields.sizes === "object" && fields.sizes !== null
-      ? fields.sizes as Partial<Record<PanelSide, unknown>> : {};
-    function size(side: PanelSide)
-    {
-      const value = sizes[side];
-      return typeof value === "number" && Number.isFinite(value) ? boundPanelSize(side, value) : panelSizes[side].initial;
-    }
-    return {
-      library: typeof fields.library === "boolean" ? fields.library : defaultLayout.library,
-      templates: fields.templates === true,
-      groups: fields.groups === true,
-      properties: typeof fields.properties === "boolean" ? fields.properties : defaultLayout.properties,
-      results: typeof fields.results === "boolean" ? fields.results : defaultLayout.results,
-      showToolbar: typeof fields.showToolbar === "boolean" ? fields.showToolbar : defaultLayout.showToolbar,
-      sizes: { top: size("top"), left: size("left"), right: size("right"), bottom: size("bottom") },
-    };
-  }
-  catch { return defaultLayout; }
+export function readWorkbenchLayout(): WorkbenchLayout {
+  let saved: string | null = null;
+  try { saved = window.localStorage.getItem(WORKBENCH_LAYOUT_KEY); }
+  catch { /* Storage may be disabled in this webview. */ }
+  return JSON.parse(restore_workbench_layout(saved ?? "null"));
 }
 
 export function saveWorkbenchLayout(layout: WorkbenchLayout)

@@ -3,7 +3,8 @@ import { partsLibrary } from "../bridge";
 import { checkBudget } from "./AssemblyPreview";
 import { Viewport } from "./ModelPreview";
 import { hasVisibleFaces } from "./modelRenderer";
-import { distance, millimetres, type Distance } from "./ModelUnits";
+import { Rsx } from "../instruments/Rsx";
+import type { Distance } from "./ModelUnits";
 import { padGeometry } from "./padGeometry";
 import type { Footprint, FootprintChange, Mesh, Point } from "./types";
 
@@ -45,9 +46,8 @@ export function ModelAlignment({id,revision,changes,origin,attachments,model,pat
   const [error,setError] = useState("");
   const [loading,setLoading] = useState(true);
   const hidden = useMemo(() => new Set<number>(),[]);
-  const [axis,setAxis] = useState(0);
-  const [size,setSize] = useState("");
-  useEffect(() => { setSize(""); },[changes,unit,axis]);
+  const [generation, setGeneration] = useState(0);
+  useEffect(() => { setGeneration(value => value + 1); }, [changes]);
 
   useEffect(() => {
     setLoading(true);
@@ -63,36 +63,10 @@ export function ModelAlignment({id,revision,changes,origin,attachments,model,pat
     return () => { active = false; clearTimeout(timer); };
   },[id,revision,changes,origin,attachments,model,path,allow,verified]);
 
-  if (!allow) { return <div className="fe-replace">
-    <button type="button" disabled={!verified || !path} onClick={() => setAllow(true)}>Preview alignment</button>
-    <span>Read this model reference</span>
-  </div>; }
-  if (verified && verified.models[model]?.path !== path) { return <p role="alert">Check the model reference in KiCad source.</p>; }
-  if (error) { return <p role="alert">{error}</p>; }
-  const extent = result ? distance(result.size[axis],unit) : 0;
-  const ratio = millimetres(Number(size),unit)/(result?.size[axis] ?? 0);
-  return <section className="fe-alignment" aria-label="3D alignment">
-    {loading && verified && <p role="status">Checking model alignment…</p>}
-    {result && <div hidden={loading || !verified}>
-      <div className="fe-heading"><strong>3D alignment</strong>
-        <span>{result.hasPads ? "Pads at Z = 0" : "No pad guides"}</span></div>
-      <Viewport mesh={result.mesh} hidden={hidden} label="Model and footprint pads" fail={setError}/>
-      <div className="fe-model-size">
-        <span>Size {result.size.map(v => +distance(v,unit).toPrecision(6)).join(" × ")} {unit}</span>
-        <span>Min Z {+distance(result.bottom,unit).toPrecision(6)} {unit}</span>
-      </div>
-      <div className="fe-row fe-resize">
-        <select aria-label="Size axis" value={axis} onChange={event => setAxis(Number(event.target.value))}>
-          {["X","Y","Z"].map((axis,i) => <option value={i} key={i} disabled={!result.size[i]}>{axis} size</option>)}
-        </select>
-        <input aria-label={"Target size ("+unit+")"} type="number" step="any" min="0"
-          placeholder={String(+extent.toPrecision(6))} value={size} onChange={event => setSize(event.target.value)} />
-        <span>{unit}</span>
-        <button type="button" disabled={!Number.isFinite(ratio) || ratio <= 0}
-          title="Resize all axes to match the selected extent after rotation" onClick={() => scaleBy(ratio)}>Scale uniformly</button>
-      </div>
-      {result.hidden && <p>This model is hidden by default. It is shown here for alignment.</p>}
-      {result.warnings.map((message,i) => <p role="alert" key={i}>{message}</p>)}
-    </div>}
-  </section>;
+  const reference = !verified || !path ? "pending" : verified.models[model]?.path === path ? "verified" : "changed";
+  const bounds = result && { ...result, mesh: undefined };
+  return <Rsx<"Allow" | { Resize: number }> view="ModelAlignmentView"
+    snapshot={{ allow, reference, loading, error, unit, revision: generation, result: bounds }}
+    send={command => command === "Allow" ? setAllow(true) : scaleBy(command.Resize)}
+    slots={{ viewport: result && <Viewport mesh={result.mesh} hidden={hidden} label="Model and footprint pads" fail={setError} /> }} />;
 }

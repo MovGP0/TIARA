@@ -25,11 +25,16 @@ export function TraceControls({ settings, change }: { settings: SpectrumSettings
     else { change({ secondary: slot === 1 ? [next, secondary[1]] : [secondary[0], next] }); }
   }
   const math = settings.math ?? {kind: "off"};
-  type TraceCommand = {type:"select"; value:number} | {type:"mode"; value:TraceMode}
+  type TraceCommand = {type:"count"; value:number} | {type:"select"; value:number} | {type:"mode"; value:TraceMode}
     | {type:"a" | "b"; value:string} | {type:"operation"; value: TraceMath["kind"]};
   function dispatch(cmd: TraceCommand)
   {
     switch (cmd.type) {
+      case "count": {
+        const averages: [number, number, number] = [...counts];
+        averages[slot] = cmd.value;
+        return change({ averages });
+      }
       case "select": return select(cmd.value);
       case "mode": return update(cmd.value);
       case "operation": {
@@ -41,21 +46,11 @@ export function TraceControls({ settings, change }: { settings: SpectrumSettings
       case "b": if (math.kind === "difference") { change({math: {...math, b: Number(cmd.value)}}); } break;
     }
   }
-  return <Rsx view="SpectrumTrace" snapshot={{index:slot, mode, math:math.kind,
+  return <Rsx view="SpectrumTrace" snapshot={{index:slot, count:counts[slot], mode, math:math.kind,
     a: math.kind !== "off" ? math.a : null, b: math.kind === "difference" ? math.b : null,
   }} send={dispatch} slots={{
     offset: math.kind === "offset" && <Dial label="Offset (dB)" unit="" min={-300} max={300} coarse={1} fine={0.1}
       value={math.db} onChange={db => change({ math: { ...math, db } })} />,
-    count: <label>Average count<input type="number" min={1} max={1000} step={1} key={slot + "/" + counts[slot]}
-        defaultValue={counts[slot]} onKeyDown={event => { if (event.key === "Enter") { event.currentTarget.blur(); } }}
-        onBlur={event =>
-        {
-          const field = event.target;
-          if (!Number.isInteger(field.valueAsNumber) || !field.validity.valid) { field.value = String(counts[slot]); return; }
-          const averages: [number, number, number] = [...counts];
-          averages[slot] = field.valueAsNumber;
-          change({ averages });
-        }} /></label>,
   }} />;
 }
 

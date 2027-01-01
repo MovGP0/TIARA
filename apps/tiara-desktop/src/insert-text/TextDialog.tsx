@@ -1,59 +1,30 @@
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Dialog } from "../shared/Dialog";
 import { MenuBar } from "../MenuBar";
-import { EDIT_TOOLS } from "./domain";
+import { Rsx } from "../instruments/Rsx";
 import { TextEntryActions } from "./actions";
-import { isTextCopy, isTextCut, isTextPaste, isTextSelectAll, textHistoryShortcut, textToolsMenu } from "./menu";
+import { textToolsMenu } from "./menu";
+import { memo_shortcut, MemoShortcut } from "../wasm.ts";
 import { TextMemo } from "./memo";
 import { EquationSettings, TextFontDialog } from "./EquationSettings";
 import { rememberFrame, startAppearance } from "./frame";
 import { BackgroundDialog } from "./BackgroundDialog";
 import { StyledDrawing } from "./StyledDrawing";
-import { memoWrapStyle, wrapMemoForAcceptance } from "./wrap";
+import { wrapMemoForAcceptance } from "./wrap";
 import type { TextAppearance, TextProperties } from "../types";
 import type { EquationText, TextFormat } from "../formatted-text/types";
 import type { TextEntryRange, TextInsertionAction, TextInsertionInfo } from "./types";
 import "./insert-text.css";
 
-const TEMPLATE_TOOLS =
-{
-  Symbol:
-  {
-    command: "SymbolBtn",
-    action: "insertSymbol",
-  },
-  Fraction:
-  {
-    command: "FracBtn",
-    action: "insertFraction",
-  },
-  Exponent:
-  {
-    command: "ExpBtn",
-    action: "insertExponent",
-  },
-  "Special character":
-  {
-    command: "SpecBtn",
-    action: "insertSpecialCharacter",
-  },
-  Index:
-  {
-    command: "IndxBtn",
-    action: "insertIndex",
-  },
-  Anchor:
-  {
-    command: "AnchorBtn",
-    action: "insertAnchor",
-  },
-} as const;
-type TemplateTool = keyof typeof TEMPLATE_TOOLS;
-
-function isTemplateTool(tool: string): tool is TemplateTool
-{
-  return Object.hasOwn(TEMPLATE_TOOLS, tool);
-}
+type Template = "insertFraction" | "insertExponent" | "insertSpecialCharacter" | "insertIndex" | "insertSymbol" | "insertAnchor";
+type EditorEvent = "MountedEvent" | "SelectionEvent" | "InputEvent" | "CopyCommand" | "CutCommand" | "PasteCommand";
+type Frame = { appearance: TextAppearance; color: number; wrap: boolean };
+type Action = "WrapCommand" | "OpaqueCommand" | "TransparentCommand" | "PopupCommand" | "SettingsCommand" | "FontCommand"
+  | { BorderCommand: TextAppearance["border"] } | { SettingsResponse: TextProperties | null }
+  | { ColorResponse: number } | { SubmitQuery: { body: string; format: TextFormat } };
+type Message = "ViewCommand" | "EditCommand" | "CopyAllCommand" | "SettingsCommand" | "FontCommand"
+  | { InsertCommand: Template } | { SubmitCommand: TextInsertionAction }
+  | { FrameEvent: { frame: Frame; panel: "settings" | "font" | "color" | null; restore: boolean } };
 
 interface Props
 {
@@ -69,22 +40,30 @@ interface Props
   onClose: (accepted: boolean) => void;
 }
 
-export function TextDialog({ initial, onAction, onHelp, onCopy, onPaste, onOpen, onSelectSaveAs, onWriteEquation, onPreview, onClose }: Props)
+export function TextDialog(props: Props)
+{
+  return <Entry key={props.initial.session} {...props} />;
+}
+
+function Entry({ initial, onAction, onHelp, onCopy, onPaste, onOpen, onSelectSaveAs, onWriteEquation, onPreview, onClose }: Props)
 {
   const [draft] = useState(() => new TextMemo(initial.existing?.body, initial.existing?.textFormat));
   const { body, mode, textFormat } = useSyncExternalStore(draft.subscribe, draft.getSnapshot);
   const [preview, setPreview] = useState<{ body: string; format: TextFormat; content: EquationText }>();
   const [defaults] = useState(() => startAppearance(initial));
-  const [appearance, setAppearance] = useState<TextAppearance>(defaults.appearance);
-  const frame = useRef({ appearance, color: defaults.color });
-  frame.current.appearance = appearance;
-  const [wrapLines, setWrapLines] = useState(false);
-  const [panel, setPanel] = useState<"settings" | "font" | "color">();
-  const previewPanel = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<Frame>({ ...defaults, wrap: false });
+  const { appearance, wrap: wrapLines } = state;
+  const frame = useRef(state);
+  const [panel, setPanel] = useState<"settings" | "font" | "color" | null>(null);
+  const [request, setRequest] = useState<{ sequence: number; action: Action }>();
+  function ask(action: Action) {
+    setRequest(previous => ({ sequence: (previous?.sequence ?? 0) + 1, action }));
+  }
+  const editor = useRef<HTMLDivElement>(null);
   const showPreview = mode === "View" && preview?.body === body && preview.format === textFormat;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [selectionCompletion, setSelectionCompletion] = useState(0);
+  const [restore, setRestore] = useState<{ sequence: number; range: TextEntryRange }>();
   const ports = useRef({ onAction, onHelp, onCopy, onPaste, onOpen, onSelectSaveAs, onWriteEquation, onPreview, onClose });
   ports.current = { onAction, onHelp, onCopy, onPaste, onOpen, onSelectSaveAs, onWriteEquation, onPreview, onClose };
   const [actions] = useState(() => new TextEntryActions(initial,
@@ -95,191 +74,149 @@ export function TextDialog({ initial, onAction, onHelp, onCopy, onPaste, onOpen,
       ports.current.onClose(accepted);
     } }));
   const textarea = useRef<HTMLTextAreaElement>(null);
-  const pendingRange = useRef<TextEntryRange | null>(null);
-  useLayoutEffect(() =>
-  {
-    if (pendingRange.current && textarea.current)
-    {
-      const range = pendingRange.current;
-      if (draft.getSnapshot().mode === "View" && previewPanel.current)
-      {
-        previewPanel.current.focus();
-      }
-      else
-      {
-        textarea.current.focus();
-      }
-      textarea.current.setSelectionRange(range.start, range.end, range.direction);
-      draft.select(range);
-      pendingRange.current = null;
+  useLayoutEffect(() => {
+    const memo = textarea.current;
+    if (memo && memo.value !== body) memo.value = body;
+  }, [body]);
+
+  function selection(memo: HTMLTextAreaElement): TextEntryRange {
+    return { start: memo.selectionStart, end: memo.selectionEnd, direction: memo.selectionDirection };
+  }
+  function capture() {
+    const memo = textarea.current;
+    if (memo && memo.value === draft.getSnapshot().body) draft.select(selection(memo));
+  }
+  function restoreSelection(range = draft.getSnapshot().range) {
+    draft.select(range);
+    setRestore(previous => ({ sequence: (previous?.sequence ?? 0) + 1, range }));
+  }
+  function editorEvent(event: EditorEvent) {
+    if (event === "MountedEvent") {
+      const area = editor.current?.querySelector("textarea");
+      if (!area) return;
+      textarea.current = area;
+      area.value = draft.getSnapshot().body;
+      // Use the native event so browser history commands and IME updates are
+      // distinguished before the browser changes the captured selection.
+      area.onbeforeinput = input => {
+        if (input.inputType === "historyUndo" || input.inputType === "historyRedo") {
+          input.preventDefault();
+          history(input.inputType === "historyUndo" ? "undo" : "redo");
+        } else if (!actions.available || draft.getSnapshot().mode !== "Edit") {
+          input.preventDefault();
+        } else capture();
+      };
+      return;
     }
-  }, [selectionCompletion, draft]);
-  function captureSelection(memo: HTMLTextAreaElement)
-  {
-    if (memo.value === draft.getSnapshot().body)
-    {
-      draft.select({ start: memo.selectionStart, end: memo.selectionEnd, direction: memo.selectionDirection });
+    const memo = textarea.current;
+    if (!memo) return;
+    switch (event) {
+      case "CopyCommand": void copy(); break;
+      case "CutCommand": void cut(); break;
+      case "PasteCommand": void paste(); break;
+      case "SelectionEvent": if (actions.available) capture(); break;
+      case "InputEvent":
+        if (actions.available && draft.getSnapshot().mode === "Edit") {
+          draft.input(memo.value, selection(memo));
+          setError("");
+        } else memo.value = draft.getSnapshot().body;
     }
   }
   function history(command: "undo" | "redo")
   {
-    if (actions.available && draft[command]())
-    {
-      pendingRange.current = draft.getSnapshot().range;
-      setSelectionCompletion((value) => value + 1);
-      setError("");
-    }
+    if (actions.available && draft[command]()) { restoreSelection(); setError(""); }
   }
-  function insert(tool: TemplateTool)
+  function insert(tool: Template)
   {
-    if (!actions.available)
-    {
-      return;
-    }
-    if (textarea.current)
-    {
-      captureSelection(textarea.current);
-    }
-    actions[TEMPLATE_TOOLS[tool].action](draft);
-    pendingRange.current = draft.getSnapshot().range;
-    setSelectionCompletion((value) => value + 1);
+    if (!actions.available) { return; }
+    capture();
+    actions[tool](draft);
+    restoreSelection();
+  }
+  function show(content: EquationText)
+  {
+    const current = draft.getSnapshot();
+    setPreview({ body: current.body, format: current.textFormat, content });
   }
   async function view()
   {
-    if (!actions.available)
-    {
-      return;
-    }
-    if (textarea.current)
-    {
-      captureSelection(textarea.current);
-    }
-    await actions.view(draft, (session, source, format) => ports.current.onPreview(session, source, format), (content) =>
-    {
-      const captured = draft.getSnapshot();
-      setPreview({ body: captured.body, format: captured.textFormat, content });
-    });
-    pendingRange.current = draft.getSnapshot().range;
-    setSelectionCompletion((value) => value + 1);
+    if (!actions.available) { return; }
+    capture();
+    await actions.view(draft, ports.current.onPreview, show);
+    restoreSelection();
   }
   async function openFile()
   {
-    if (!actions.canOpen)
-    {
-      return;
-    }
-    if (textarea.current)
-    {
-      captureSelection(textarea.current);
-    }
-    await actions.openFile(draft, (session) => ports.current.onOpen(session),
-      (session, source, format) => ports.current.onPreview(session, source, format), (content) =>
-      {
-        const current = draft.getSnapshot();
-        setPreview({ body: current.body, format: current.textFormat, content });
-      });
-    pendingRange.current = draft.getSnapshot().range;
-    setSelectionCompletion((value) => value + 1);
+    if (!actions.canOpen) { return; }
+    capture();
+    await actions.openFile(draft, ports.current.onOpen,
+      (session, source, format) => ports.current.onPreview(session, source, format), show);
+    restoreSelection();
   }
   async function saveFile(command: "save" | "saveAs")
   {
-    if (!actions.canSaveFile)
-    {
-      return;
-    }
-    if (textarea.current)
-    {
-      captureSelection(textarea.current);
-    }
-    await actions[command](draft, (session, source) => ports.current.onSelectSaveAs(session, source),
+    if (!actions.canSaveFile) { return; }
+    capture();
+    await actions[command](draft, ports.current.onSelectSaveAs,
       (session, handle) => ports.current.onWriteEquation(session, handle));
-    pendingRange.current = draft.getSnapshot().range;
-    setSelectionCompletion((value) => value + 1);
-  }
-  function selectAll()
-  {
-    actions.selectAll(textarea.current?.value ?? body, (range) =>
-    {
-      pendingRange.current = range;
-      draft.select(range);
-      setSelectionCompletion((value) => value + 1);
-    });
-  }
-  async function copy()
-  {
-    const memo = textarea.current;
-    if (!memo || !actions.canCopy)
-    {
-      return;
-    }
-    const range = { start: memo.selectionStart, end: memo.selectionEnd, direction: memo.selectionDirection };
-    pendingRange.current = range;
-    await actions.copy(memo.value, range, (session, text) => ports.current.onCopy(session, text));
-    setSelectionCompletion((value) => value + 1);
-  }
-  async function cut()
-  {
-    const memo = textarea.current;
-    if (!memo || !actions.canCopy || draft.getSnapshot().mode !== "Edit")
-    {
-      return;
-    }
-    captureSelection(memo);
-    await actions.cut(draft, (session, text) => ports.current.onCopy(session, text));
-    pendingRange.current = draft.getSnapshot().range;
-    setSelectionCompletion((value) => value + 1);
-  }
-  async function help()
-  {
-    if (actions.busy || initial.helpAvailable !== true)
-    {
-      return;
-    }
-    if (textarea.current)
-    {
-      pendingRange.current = { start: textarea.current.selectionStart, end: textarea.current.selectionEnd, direction: textarea.current.selectionDirection };
-    }
-    await actions.help();
-    setSelectionCompletion((value) => value + 1);
-  }
-  async function paste()
-  {
-    const memo = textarea.current;
-    if (!memo || !actions.canPaste || draft.getSnapshot().mode !== "Edit")
-    {
-      return;
-    }
-    captureSelection(memo);
-    await actions.paste(draft, (session) => ports.current.onPaste(session));
-    pendingRange.current = draft.getSnapshot().range;
-    setSelectionCompletion((value) => value + 1);
-  }
-  async function copyAll()
-  {
-    const memo = textarea.current;
-    if (!memo || !actions.canCopy)
-    {
-      return;
-    }
-    await actions.copyAll(memo.value, (range) =>
-    {
-      memo.setSelectionRange(range.start, range.end, range.direction);
-      draft.select(range);
-      pendingRange.current = range;
-    }, (session, text) => ports.current.onCopy(session, text));
-    setSelectionCompletion((value) => value + 1);
-  }
-  function restoreSelection()
-  {
-    pendingRange.current = draft.getSnapshot().range;
-    setSelectionCompletion(value => value + 1);
-  }
-  function finishSettings(properties?: TextProperties)
-  {
-    if (properties) { setAppearance({ ...appearance, properties }); }
-    setPanel(undefined);
     restoreSelection();
   }
+  function selectAll() {
+    actions.selectAll(textarea.current?.value ?? body, restoreSelection);
+  }
+  async function copy() {
+    const memo = textarea.current;
+    if (!memo || !actions.canCopy) return;
+    const range = selection(memo);
+    await actions.copy(memo.value, range, ports.current.onCopy);
+    restoreSelection(range);
+  }
+  async function cut() {
+    if (!textarea.current || !actions.canCopy || draft.getSnapshot().mode !== "Edit") return;
+    capture();
+    await actions.cut(draft, ports.current.onCopy);
+    restoreSelection();
+  }
+  async function help() {
+    if (actions.busy || initial.helpAvailable !== true) return;
+    const range = textarea.current && selection(textarea.current);
+    await actions.help();
+    if (range) restoreSelection(range);
+  }
+  async function paste() {
+    if (!textarea.current || !actions.canPaste || draft.getSnapshot().mode !== "Edit") return;
+    capture();
+    await actions.paste(draft, ports.current.onPaste);
+    restoreSelection();
+  }
+  async function copyAll() {
+    const memo = textarea.current;
+    if (!memo || !actions.canCopy) return;
+    await actions.copyAll(memo.value, range => {
+      memo.setSelectionRange(range.start, range.end, range.direction);
+      draft.select(range);
+    }, ports.current.onCopy);
+    restoreSelection();
+  }
+  function dispatch(message: Message)
+  {
+    if (message === "ViewCommand") { void view(); }
+    else if (message === "EditCommand") {
+      if (actions.available) { draft.changeMode("Edit"); restoreSelection(); }
+    }
+    else if (message === "CopyAllCommand") { void copyAll(); }
+    else if (message === "SettingsCommand" || message === "FontCommand") { ask(message); }
+    else if ("InsertCommand" in message) { insert(message.InsertCommand); }
+    else if ("SubmitCommand" in message) { void actions.send(message.SubmitCommand); }
+    else {
+      const update = message.FrameEvent;
+      frame.current = update.frame;
+      setState(update.frame);
+      setPanel(update.panel);
+      if (update.restore) { restoreSelection(); }
+    }
+  }
+  function finishSettings(properties?: TextProperties) { ask({ SettingsResponse: properties ?? null }); }
   function submit()
   {
     if (!actions.available || panel) { return; }
@@ -287,77 +224,47 @@ export function TextDialog({ initial, onAction, onHelp, onCopy, onPaste, onOpen,
     try
     {
       const text = wrapLines && textarea.current ? wrapMemoForAcceptance(current.body, textarea.current) : current.body;
-      if (initial.appearance && appearance !== initial.appearance)
-      {
-        void actions.send({ type: "acceptStyled", body: text, format: current.textFormat, appearance });
-      }
-      else
-      {
-        void actions.send({ type: current.textFormat === "Tina" ? "acceptEquation" : "accept", body: text });
-      }
+      ask({ SubmitQuery: { body: text, format: current.textFormat } });
     }
     catch (reason) { setError(String(reason)); }
   }
   const settings = { initial: appearance.properties, onAccept: finishSettings, onCancel: () => finishSettings() };
   return <><Dialog title="Text" className="insert-text-dialog" busy={busy} error={error} initialFocus="textarea"
-    onKeyDown={(event) =>
-    {
-      if (isTextSelectAll(event))
-      {
-        event.preventDefault();
-        selectAll();
-      }
-      else if (isTextCopy(event))
-      {
-        event.preventDefault();
-        void copy();
-      }
-      else if (isTextCut(event))
-      {
-        event.preventDefault();
-        void cut();
-      }
-      else if (isTextPaste(event))
-      {
-        event.preventDefault();
-        void paste();
-      }
-      else
-      {
-        const command = textHistoryShortcut(event);
-        if (command)
-        {
-          event.preventDefault();
-          history(command);
-        }
+    onKeyDown={event => {
+      const command = memo_shortcut(event.key, event.ctrlKey || event.metaKey, event.altKey, event.shiftKey);
+      if (command === undefined) return;
+      event.preventDefault();
+      switch (command) {
+        case MemoShortcut.SelectAll: selectAll(); break;
+        case MemoShortcut.Copy: void copy(); break;
+        case MemoShortcut.Cut: void cut(); break;
+        case MemoShortcut.Paste: void paste(); break;
+        case MemoShortcut.Undo: history("undo"); break;
+        case MemoShortcut.Redo: history("redo"); break;
       }
     }}
     helpAvailable={initial.helpAvailable === true} onHelp={help}
     onSubmit={submit}
     onCancel={() => void actions.send({ type: "cancel" })}
-    actions={<><fieldset className="text-entry-popup" disabled={busy} aria-label="Text popup commands">
+    actions={<Rsx<Message> view="TextDialogActions" snapshot={{ busy, editable: !!initial.appearance }}
+      send={dispatch} slots={{ menu:
       <MenuBar label="Text tools menu" menus={[textToolsMenu({ available: () => actions.available && !panel, selectAll,
         settings: {
           AutoWrapMnu: { checked: wrapLines, run: () =>
           {
-            if (textarea.current) { captureSelection(textarea.current); }
-            setWrapLines(value => !value);
-            restoreSelection();
+            capture();
+            ask("WrapCommand");
           } },
           ...(initial.appearance && {
-            NoneMnu: { checked: appearance.border === "none", run: () => setAppearance({ ...appearance, border: "none" }) },
-            SolidMnu: { checked: appearance.border === "solid", run: () => setAppearance({ ...appearance, border: "solid" }) },
-            DottedMnu: { checked: appearance.border === "dotted", run: () => setAppearance({ ...appearance, border: "dotted" }) },
-            OpaqueMnu: { checked: appearance.background !== null, run: () =>
-            {
-              setAppearance({ ...appearance, background: frame.current.color });
-              setPanel("color");
-            } },
-            TransparentMnu: { checked: appearance.background === null, run: () => setAppearance({ ...appearance, background: null }) },
+            NoneMnu: { checked: appearance.border === "none", run: () => ask({ BorderCommand: "none" }) },
+            SolidMnu: { checked: appearance.border === "solid", run: () => ask({ BorderCommand: "solid" }) },
+            DottedMnu: { checked: appearance.border === "dotted", run: () => ask({ BorderCommand: "dotted" }) },
+            OpaqueMnu: { checked: appearance.background !== null, run: () => ask("OpaqueCommand") },
+            TransparentMnu: { checked: appearance.background === null, run: () => ask("TransparentCommand") },
             PopupText: { checked: appearance.popup,
               reason: initial.popupAvailable === false ? "This legacy TSC text record has no popup mode field." : undefined,
-              run: () => setAppearance({ ...appearance, popup: !appearance.popup }) },
-            Properties1: { run: () => setPanel("settings") },
+              run: () => ask("PopupCommand") },
+            Properties1: { run: () => ask("SettingsCommand") },
           }),
         },
         open: { available: () => actions.canOpen, run: () => void openFile() },
@@ -366,80 +273,20 @@ export function TextDialog({ initial, onAction, onHelp, onCopy, onPaste, onOpen,
         copy: { available: () => actions.canCopy, run: () => void copy() },
         cut: { available: () => actions.canCopy && draft.getSnapshot().mode === "Edit", run: () => void cut() },
         paste: { available: () => actions.canPaste && draft.getSnapshot().mode === "Edit", run: () => void paste() } })]} />
-      </fieldset><button type="button" disabled={!initial.appearance || busy} onClick={() => setPanel("font")}>Font</button>
-      <button type="button" disabled={!initial.appearance || busy} onClick={() => setPanel("settings")} aria-label="Text properties">…</button></>}>
-    <div className="text-entry-tools" role="group" aria-label="Text tools">
-      {(["View", "Edit"] as const).map((value) => <button key={value} type="button" aria-pressed={mode === value} onClick={() =>
-      {
-        if (actions.available)
-        {
-          if (value === "View")
-          {
-            void view();
-          }
-          else
-          {
-            draft.changeMode(value);
-            pendingRange.current = draft.getSnapshot().range;
-            setSelectionCompletion((completion) => completion + 1);
-          }
-        }
-      }}>{value}</button>)}
-      {mode === "Edit" ? EDIT_TOOLS.map((tool) => <button key={tool} type="button" disabled={!isTemplateTool(tool) || !actions.available}
-        data-command-id={isTemplateTool(tool) ? TEMPLATE_TOOLS[tool].command : undefined}
-        onClick={isTemplateTool(tool) ? () => insert(tool) : undefined}
-        title={isTemplateTool(tool) ? `Insert ${tool.toLowerCase()} template at the caret` : `${tool} is not supported yet.`}>{tool}</button>)
-        : <button type="button" data-command-id="TDCopyBtn" disabled={!actions.canCopy}
-          title={actions.canCopy ? "Copy the complete memo source" : "Copy requires the system clipboard service and an idle text entry."}
-          onClick={() => void copyAll()}>Copy to Clipboard</button>}
-    </div>
-    <label className="text-entry-body" style={showPreview ? { display: "none" } : undefined}>Text<textarea ref={textarea} aria-label="Text body" value={body} readOnly={mode === "View"} {...memoWrapStyle(wrapLines)}
-      onCopy={(event) => { event.preventDefault(); void copy(); }}
-      onCut={(event) => { event.preventDefault(); void cut(); }}
-      onPaste={(event) => { event.preventDefault(); void paste(); }}
-      onSelect={(event) => { if (actions.available) { captureSelection(event.currentTarget); } }}
-      onBeforeInput={(event) =>
-      {
-        const command = (event.nativeEvent as InputEvent).inputType;
-        if (command === "historyUndo" || command === "historyRedo")
-        {
-          event.preventDefault();
-          history(command === "historyUndo" ? "undo" : "redo");
-        }
-        else if (!actions.available || mode !== "Edit")
-        {
-          event.preventDefault();
-        }
-        else
-        {
-          captureSelection(event.currentTarget);
-        }
-      }}
-      onChange={(event) =>
-      {
-        const memo = event.currentTarget;
-        if (actions.available && draft.getSnapshot().mode === "Edit")
-        {
-          draft.input(memo.value, { start: memo.selectionStart, end: memo.selectionEnd, direction: memo.selectionDirection });
-          setError("");
-        }
-        else
-        {
-          memo.value = draft.getSnapshot().body;
-        }
-      }} /></label>
-    {showPreview && <div ref={previewPanel} className="text-entry-preview" tabIndex={0} role="region" aria-label="Text preview">
-      <StyledDrawing label="Text drawing" content={preview.content} properties={appearance.properties} frame={appearance} />
-    </div>}
-    <p className="dialog-hint">Insert text at {initial.at.x}, {initial.at.y}. The text tools insert editable templates. View shows the drawing. {wrapLines && " Wrap lines adds line breaks when you click OK."}{appearance.popup && " Hover over the note on the sheet to read its full text."}</p>
+      }} />}>
+    <Rsx<Message> view="TextDialog" send={dispatch} snapshot={{
+      initial: { ...defaults, styled: !!initial.appearance && defaults.appearance !== initial.appearance },
+      at: initial.at, mode, available: actions.available, canCopy: actions.canCopy, request,
+    }} slots={{ memo: <div ref={editor}>
+      <Rsx<EditorEvent> view="TextMemoEditor" send={editorEvent}
+        snapshot={{ restore, wrap: wrapLines, readonly: mode === "View", preview: showPreview }}
+        slots={{ drawing: showPreview && <StyledDrawing label="Text drawing"
+          content={preview.content} properties={appearance.properties} frame={appearance} /> }} />
+    </div> }} />
   </Dialog>
     {panel === "settings" && <EquationSettings {...settings} />}
     {panel === "font" && <TextFontDialog {...settings} />}
-    {panel === "color" && <BackgroundDialog initial={frame.current.color} onCancel={() => finishSettings()} onAccept={color =>
-    {
-      frame.current.color = color;
-      setAppearance({ ...appearance, background: color });
-      finishSettings();
-    }} />}
+    {panel === "color" && <BackgroundDialog initial={state.color} onCancel={() => finishSettings()}
+      onAccept={color => ask({ ColorResponse: color })} />}
   </>;
 }

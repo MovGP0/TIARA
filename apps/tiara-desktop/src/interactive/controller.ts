@@ -1,238 +1,108 @@
-import type { InteractiveMode, InteractiveOperation, InteractivePort, InteractiveStatus, InteractiveView } from "./types";
+import { InteractiveSession } from "../wasm.ts";
+import type {
+  InteractiveMode, InteractiveOperation, InteractiveOwner, InteractivePort, InteractiveStatus, InteractiveView,
+} from "./types";
 
 export const INTERACTIVE_INTERVAL_MS = 100;
 
-interface Flight
-{
-  version: number;
-  kind: InteractiveOperation;
-}
+type InteractiveRequestCommand = { id: number } & (
+  | { kind: "read" }
+  | { kind: "start" | "stop"; owner: InteractiveOwner }
+  | { kind: "tick"; session: string }
+  | { kind: "mode"; mode: InteractiveMode; owner: InteractiveOwner }
+);
 
-export class InteractiveController
-{
-  private readonly _port: InteractivePort;
-  private readonly _accept: (status: InteractiveStatus, operation: InteractiveOperation) => void;
-  private readonly _error: (reason: string, owner: string) => void;
-  private readonly _listeners = new Set<() => void>();
-  private _view: InteractiveView = { status: null, operation: null, error: null };
-  private _owner: string | null = null;
-  private _version = 0;
-  private _flight: Flight | null = null;
-  private _paused = false;
-  private _dirty = false;
-  private _sync = false;
+// Rust owns scheduling and publication. Leave the host promises and React
+// subscriptions here so callbacks can re-enter the session between transitions.
+export class InteractiveController {
+  readonly #session = new InteractiveSession();
+  readonly #listeners = new Set<() => void>();
+  readonly #port: InteractivePort;
+  readonly #accept: (status: InteractiveStatus, operation: InteractiveOperation) => void;
+  readonly #error: (reason: string, owner: string) => void;
+  #view: InteractiveView = this.#session.snapshot();
 
-  constructor(port: InteractivePort, accept: (status: InteractiveStatus, operation: InteractiveOperation) => void, error: (reason: string, owner: string) => void)
-  {
-    this._port = port;
-    this._accept = accept;
-    this._error = error;
+  constructor(
+    port: InteractivePort,
+    accept: (status: InteractiveStatus, operation: InteractiveOperation) => void,
+    error: (reason: string, owner: string) => void,
+  ) {
+    this.#port = port;
+    this.#accept = accept;
+    this.#error = error;
   }
 
-  getSnapshot = () => this._view;
-  subscribe = (listener: () => void) =>
-  {
-    this._listeners.add(listener);
-    return () => { this._listeners.delete(listener); };
+  getSnapshot = () => this.#view;
+  subscribe = (listener: () => void) => {
+    this.#listeners.add(listener);
+    return () => { this.#listeners.delete(listener); };
   };
 
-  setOwner(owner: string | null)
-  {
-    if (owner === this._owner)
-    {
-      return;
-    }
-    this._owner = owner;
-    this.invalidate();
-    this._dirty = false;
-    this._sync = false;
-    this.publish({ status: null, operation: null, error: null });
-    this.refresh();
-  }
-
-  setPaused(paused: boolean)
-  {
-    if (paused === this._paused)
-    {
-      return;
-    }
-    this._paused = paused;
-    this.invalidate();
-    this.publish({ ...this._view, operation: null });
-    if (!paused)
-    {
+  setOwner(owner: string | null) {
+    if (this.#session.set_owner(owner)) {
+      this.#publish();
       this.refresh();
     }
   }
 
-  refresh()
-  {
-    if (!this._owner || this._paused || this._flight)
-    {
-      return;
-    }
-    void this.request("read", () => this._port.read());
+  setPaused(paused: boolean) {
+    const refresh = this.#session.set_paused(paused);
+    this.#publish();
+    if (refresh) this.refresh();
   }
 
-  synchronize()
-  {
-    this._sync = true;
-    this.pump();
+  sourceChanged() {
+    this.#session.source_changed();
+    this.#publish();
+    void this.#request(this.#session.pending());
   }
 
-  sourceChanged()
-  {
-    this._dirty = true;
-    const status = this._view.status;
-    if (status?.impedances?.length)
-    {
-      this.publish({ ...this._view, status: { ...status, impedances: undefined } });
-    }
-    this.pump();
-  }
+  refresh() { void this.#request(this.#session.refresh()); }
+  synchronize() { void this.#request(this.#session.synchronize()); }
+  pulse() { void this.#request(this.#session.pulse()); }
+  start() { return this.#request(this.#session.start()); }
+  stop() { return this.#request(this.#session.stop()); }
+  selectMode(mode: InteractiveMode) { return this.#request(this.#session.select_mode(mode)); }
 
-  pulse()
-  {
-    if (!this._owner || this._paused || this._flight || this._view.error)
-    {
-      return;
-    }
-    const status = this._view.status;
-    if ((!status && !this._view.error) || status?.busy)
-    {
-      this.refresh();
-    }
-    else if (status?.running && status.session && (status.mode === "transient" || this._dirty))
-    {
-      this.tick(status.session);
+  #publish() {
+    const next: InteractiveView = this.#session.snapshot();
+    if (next !== this.#view) {
+      this.#view = next;
+      for (const listener of this.#listeners) listener();
     }
   }
 
-  async start()
-  {
-    const status = this._view.status;
-    if (this._paused || this._flight || !status || status.running || status.busy)
-    {
-      return;
-    }
-    this._dirty = false;
-    await this.request("start", () => this._port.start({ owner: status.owner, epoch: status.epoch }));
-  }
-
-  async stop()
-  {
-    const status = this._view.status;
-    if (!status)
-    {
-      return;
-    }
-    this.invalidate();
-    this._dirty = false;
-    this._sync = false;
-    await this.request("stop", () => this._port.stop({ owner: status.owner, epoch: status.epoch }));
-  }
-
-  async selectMode(mode: InteractiveMode)
-  {
-    const status = this._view.status;
-    if (!status || this._paused)
-    {
-      return;
-    }
-    this.invalidate();
-    await this.request("mode", () => this._port.mode(mode, { owner: status.owner, epoch: status.epoch }));
-  }
-
-  private tick(session: string)
-  {
-    this._dirty = false;
-    void this.request("tick", () => this._port.tick(session));
-  }
-
-  private invalidate()
-  {
-    this._version++;
-    this._flight = null;
-  }
-
-  private pump()
-  {
-    if (!this._owner || this._paused || this._flight)
-    {
-      return;
-    }
-    if (this._sync)
-    {
-      this._sync = false;
-      this.refresh();
-      return;
-    }
-    const status = this._view.status;
-    if (this._dirty && status?.running && !status.busy && status.session && status.mode !== "transient")
-    {
-      this.tick(status.session);
+  #invoke(command: InteractiveRequestCommand) {
+    switch (command.kind) {
+      case "read": return this.#port.read();
+      case "start": case "stop": return this.#port[command.kind](command.owner);
+      case "mode": return this.#port.mode(command.mode, command.owner);
+      case "tick": return this.#port.tick(command.session);
     }
   }
 
-  private async request(kind: InteractiveOperation, action: () => Promise<InteractiveStatus>)
-  {
-    const expectedEpoch = this._view.status?.epoch;
-    const flight = { version: this._version, kind };
-    this._flight = flight;
-    this.publish({ ...this._view, operation: kind, error: null });
-    try
-    {
-      const response = await action();
-      if (this._flight !== flight || flight.version !== this._version)
-      {
-        return;
+  async #request(command?: InteractiveRequestCommand) {
+    if (!command) return;
+    this.#publish();
+    try {
+      const response = await this.#invoke(command);
+      const accepted = this.#session.resolve(command.id, response) as InteractiveOperation | undefined;
+      const status: InteractiveStatus | null = this.#session.snapshot().status;
+      this.#publish();
+      if (accepted && status) {
+        this.#accept(status, accepted);
+        if (status.notice) this.#error(status.notice, status.owner);
       }
-      if (response.owner !== this._owner)
-      {
-        this.publish({ status: null, operation: kind, error: null });
-        return;
-      }
-      // An edit may have arrived after the host captured this response.
-      const status = this._dirty && response.impedances ? { ...response, impedances: undefined } : response;
-      this.publish({ status, operation: kind, error: status.notice });
-      this._accept(status, kind === "start" && expectedEpoch !== status.epoch ? "read" : kind);
-      if (status.notice)
-      {
-        this._error(status.notice, status.owner);
-      }
-    }
-    catch (reason)
-    {
-      if (this._flight === flight && flight.version === this._version)
-      {
-        const error = String(reason);
-        this.publish({ ...this._view, error });
-        this._error(error, this._owner ?? "");
-        this._sync = kind !== "read";
-      }
-    }
-    finally
-    {
-      if (this._flight === flight)
-      {
-        this._flight = null;
-        this.publish({ ...this._view, operation: null });
-        this.pump();
-      }
-      else if (!this._paused && this._owner && !this._flight)
-      {
-        // A discarded worker can still finish in the host. Read its current state.
-        this.refresh();
-      }
-    }
-  }
-
-  private publish(view: InteractiveView)
-  {
-    this._view = view;
-    for (const listener of this._listeners)
-    {
-      listener();
+    } catch (reason) {
+      const message = String(reason);
+      const owner = this.#session.reject(command.id, message);
+      this.#publish();
+      if (owner !== undefined) this.#error(message, owner);
+    } finally {
+      const refresh = this.#session.finish(command.id);
+      this.#publish();
+      if (refresh) this.refresh();
+      else void this.#request(this.#session.pending());
     }
   }
 }

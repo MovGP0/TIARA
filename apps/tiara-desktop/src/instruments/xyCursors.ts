@@ -32,19 +32,3 @@ export function cursorAxis(settings: XYSettings, key: CursorAxis)
 
   return { values, move, scale, min: -limit * scale - offset, max: limit * scale - offset };
 }
-
-export function polarCrossings(settings: XYSettings, selected: readonly Crossing[])
-{
-  const { cursors } = settings;
-  if (!cursors.enabled || settings.axis !== "signal" || !selected.length) { return []; }
-  const x = cursorAxis(settings, "xDiv").values;
-  const y = cursorAxis(settings, "yDiv").values;
-  return crossings.filter(name => selected.includes(name)).map(name =>
-  {
-    const i = name[0] === "A" ? 0 : 1;
-    const j = name[1] === "A" ? 0 : 1;
-    const radius = Math.hypot(x[i], y[j]);
-    const degrees = radius === 0 ? null : Math.atan2(y[j], x[i]) * 180 / Math.PI;
-    return { name, xDiv: cursors.xDiv[i], yDiv: cursors.yDiv[j], radius, degrees };
-  });
-}

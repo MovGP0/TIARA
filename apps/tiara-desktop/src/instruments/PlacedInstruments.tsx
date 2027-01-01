@@ -1,3 +1,4 @@
+import { Rsx } from "./Rsx";
 import { useSyncExternalStore } from "react";
 import type { Snapshot, Part } from "../types";
 import { instrumentDevice, benchPalette } from "../instrumentSymbols";
@@ -11,7 +12,7 @@ import { XYPanel } from "./XYPanel";
 import { SignalPanel } from "./SignalPanel";
 import { NetworkPanel } from "./NetworkPanel";
 import { SpectrumPanel } from "./SpectrumPanel";
-import { LogControls, UnitProvider, useDeviceBank } from "./DeviceContext";
+import { dispatchLog, logSnapshot, type LogCommand, UnitProvider, useDeviceBank } from "./DeviceContext";
 
 export type Request = { owner: string; id: number; kind: string };
 
@@ -35,27 +36,27 @@ export function InstrumentRack({ sheet, open }: {
   const logs = bank.recordings();
   const owner = sheet.interactiveOwner;
   if (!owner || (!device && !logs.length)) { return null; }
-  const panel = (part: Part) => open({ owner, kind: part.kind, id: part.id });
-  const pins = picked && sheet.instrumentTerminals?.[picked.id];
-  return <section className="vi-rack" aria-label="Schematic instruments">
-    {picked && device && <>
-      <button type="button" onClick={() => panel(picked)}>
-        Open {picked.label} · {benchPalette.find(entry => entry.kind === picked.kind)?.name ?? picked.kind}
-      </button>
-      {pins && <small>{pins.filter(Boolean).length}/{pins.length} pins connected</small>}
-    </>}
-    {logs.map(entry =>
-    {
-      const part = sheet.parts.find(p => p.id === entry.id && p.kind === entry.kind);
-      if (!part) { return null; }
-      return <div key={entry.device + entry.id}>
-        <strong>{part.label} · {entry.recording ? "Logging" : entry.scopeStatus || "Recorded"}</strong>
-        {entry.view.state === "error" && <small role="alert">{entry.view.message}</small>}
-        {probeDevice(part) && part !== picked && <button type="button" onClick={() => panel(part)}>Show {part.label}</button>}
-        <LogControls bank={bank} runtime={entry} name={part.label} />
-      </div>;
-    })}
-  </section>;
+  type RackCommand = { Open: number } | { Log: [string, LogCommand] };
+  const rows = logs.flatMap(entry => {
+    const part = sheet.parts.find(p => p.id === entry.id && p.kind === entry.kind);
+    return part ? [{ key: entry.device + "/" + entry.id, part, entry }] : [];
+  });
+  return <Rsx view="InstrumentRack" snapshot={{
+    picked: picked && device ? { id: picked.id, name: picked.label,
+      model: benchPalette.find(entry => entry.kind === picked.kind)?.name ?? picked.kind,
+      pins: sheet.instrumentTerminals?.[picked.id] } : null,
+    logs: rows.map(({ key, part, entry }) => ({ key, id: entry.id, log: logSnapshot(entry, part.label),
+      status: entry.scopeStatus || null, error: entry.view.state === "error" ? entry.view.message : null,
+      show: !!probeDevice(part) && part !== picked })),
+  }} send={(c: RackCommand) => {
+    if ("Open" in c) {
+      const part = sheet.parts.find(p => p.id === c.Open);
+      if (part) open({ owner, kind: part.kind, id: part.id });
+    } else {
+      const row = rows.find(row => row.key === c.Log[0]);
+      if (row) dispatchLog(row.entry, row.part.label, c.Log[1]);
+    }
+  }} />;
 }
 
 export function BenchInstrument({ sheet, request, close, add }: {

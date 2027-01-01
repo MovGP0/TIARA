@@ -37,18 +37,11 @@ struct Snapshot {
     connected: bool,
     failed: bool,
     error: String,
-    preview: Option<Preview>,
+    preview: Option<preview::Trace>,
+    tracked: Option<preview::Trace>,
 }
 
-#[derive(Deserialize)]
-struct Preview {
-    time: String,
-    range: String,
-    clipped: bool,
-    points: String,
-    tracked: Option<String>,
-}
-
+mod preview;
 #[derive(Serialize, Clone, Copy)]
 #[serde(tag = "type", content = "value", rename_all = "camelCase")]
 enum Command {
@@ -91,7 +84,8 @@ fn tab(v: &Snapshot, send: Callback<Command>, i: usize) -> Element {
     }
 }
 
-fn display(view: &Preview, selected: usize) -> Element {
+fn display(trace: &preview::Trace, tracked: Option<&preview::Trace>, selected: usize) -> Element {
+    let view = trace.plot(tracked);
     rsx! {
         div { class:"gen-preview",
             div {
@@ -123,7 +117,7 @@ fn render(v: &Snapshot, send: Callback<Command>) -> Element {
         {slot("links")} {slot("counter")} {slot("sync")}
         if v.failed { {key("Retry",None,false,send,Command::Retry)} }
         else if !v.connected { {status("connecting")} }
-        else if let Some(preview) = &v.preview { {display(preview,v.selected)} }
+        else if let Some(preview) = &v.preview { {display(preview,v.tracked.as_ref(),v.selected)} }
         if !v.error.is_empty() { span { role:"alert", "{v.error}" } }
         {slot("controls")}
         for i in [0,1] {
@@ -149,8 +143,14 @@ fn render(v: &Snapshot, send: Callback<Command>) -> Element {
 }
 mod controls;
 mod counter;
+mod entry;
 mod links;
 mod modulation;
 mod orders;
+mod relations;
 mod sync;
 mod timing;
+
+#[cfg(target_arch = "wasm32")]
+#[path = "../generator_math/mod.rs"]
+mod generator_math;

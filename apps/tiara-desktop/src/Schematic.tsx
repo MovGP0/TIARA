@@ -2,6 +2,8 @@ import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, us
 import { useWheelZoom } from "./editor-options/sheetPreferences";
 import { useSheetPalette } from "./editor-options/schemeDisplay";
 import type { MouseEvent, PointerEvent, Ref } from "react";
+import { Rsx } from "./instruments/Rsx";
+import { SheetGestures, schematic_key, schematic_junctions } from "./wasm.ts";
 import appIcon from "./brand/icon.svg";
 import { fitCamera, fitPageWidth, fitWholePage, fitWindow, GRID, snap, worldPoint, zoomAt } from "./geometry";
 import type { PageInfo } from "./page-setup/types";
@@ -44,18 +46,8 @@ export interface SchematicHandle
   copyArtwork: (ids: number[], wholeSheet?: boolean) => Promise<Uint8Array>;
 }
 export interface DisplayOptions { grid: boolean; pins: boolean; labels: boolean; values: boolean; units?: boolean; tolerance?: boolean; packageNumbers?: boolean; wireIds?: boolean }
-interface ComponentGesture
-{
-  pointer: number; id: number; from: Point; world: Point; screen: Point; camera: Camera;
-  selected: number[]; ids: number[]; moving: boolean; picture: boolean; titleBlock: boolean; label: boolean;
-}
 type DragEdit = Extract<Edit, { type: "drag" }>;
 interface DragPreview { ids: number[]; delta: Point; edit?: DragEdit }
-function dragEdit(gesture: ComponentGesture, delta: Point): DragEdit
-{
-  return { type: "drag", id: gesture.id, from: gesture.from,
-    to: { x: gesture.from.x + delta.x, y: gesture.from.y + delta.y }, selected: gesture.selected };
-}
 interface PictureLinkGesture
 {
   owner: string; id: number; destination: string; x: number; y: number;
@@ -65,19 +57,31 @@ function plainClick(event: MouseEvent)
 {
   return event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
 }
-interface SelectionGesture
-{
-  pointer: number; from: Point; screen: Point; camera: Camera; add: boolean; moving: boolean;
-}
 interface SelectionRectangle { from: Point; to: Point }
-interface ZoomWindowGesture
-{
-  pointer: number | null; from: Point; camera: Camera;
-}
-interface MarkerGesture
-{
-  pointer: number; kind: AnalysisMarkerKind; at: Point; camera: Camera;
-}
+type Start = "Pan" | "Window" | { Marker: AnalysisMarkerKind } | { Select: boolean }
+  | { Component: { id: number; at: Point; selected: number[]; child: boolean;
+    kind: "picture" | "titleBlock" | "label" | "part" | "shape" } };
+type GestureEvent = "Cancel" | "Leave" | { Camera: Camera }
+  | { Begin: { start: Start; screen: Point; camera: Camera; pointer: number; grid: number } }
+  | { Motion: { pointer: number; point: Point; primary: boolean } }
+  | { End: { pointer: number; point: Point; cancel: boolean; dropped: boolean } };
+type GestureCommand = { type: "Clear" | "Escape" }
+  | { type: "Capture" | "Release"; pointer: number }
+  | { type: "Pan"; delta: Point }
+  | { type: "Marker"; at: Point; reference: Point }
+  | { type: "Select" | "Window" | "Fit"; region: SelectionRectangle }
+  | { type: "SelectMany"; region: SelectionRectangle; add: boolean }
+  | { type: "Preview" } & DragPreview
+  | { type: "Assign"; ids: number[] }
+  | { type: "Edit"; edit: Edit }
+  | { type: "Commit"; edit: Extract<Edit, { type: "select" | "drag" | "dragPicture" | "dragTitleBlock" }>; pin: Point | null };
+type KeyCommand = { type: "Escape" | "Cancel" | "CancelTool" | "LeaveWindow" | "Ignore" | "Consume" | "Prevent" |
+  "Finish" | "Undo" | "Fit" | "Place" }
+  | { type: "Zoom"; factor: number }
+  | { type: "Move" | "Cursor"; delta: Point }
+  | { type: "Select"; id: number };
+type ViewCommand = "ShowAll" | "ZoomOut" | "ZoomIn" | "Reset" | "Fit";
+
 function snapMarkerEndpoint(point: Point): Point
 {
   // FUN_01B1CD00 rounds negative half-grid values away from zero as well.
@@ -86,20 +90,9 @@ function snapMarkerEndpoint(point: Point): Point
 
 export function wireJunctions(wires: Snapshot["wires"]): Point[]
 {
-  const contacts = new Map<string, { at: Point; neighbors: Set<string> }>();
-  const key = ({ x, y }: Point) => `${x}:${y}`;
-  for (const { from, to, kind } of wires)
-  {
-    if (kind === "Bus" || key(from) === key(to)) { continue; }
-    for (const [at, other] of [[from, to], [to, from]])
-    {
-      const joint = contacts.get(key(at)) ?? { at, neighbors: new Set<string>() };
-      joint.neighbors.add(key(other));
-      contacts.set(key(at), joint);
-    }
-  }
-  return [...contacts.values()].filter((joint) => joint.neighbors.size >= 3).map((joint) => joint.at);
+  return JSON.parse(schematic_junctions(JSON.stringify(wires)));
 }
+
 interface Props
 {
   document: Snapshot;
@@ -195,8 +188,8 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     return Number(Array.from(object.attributes).find(a => /^data-(part|wire|shape|note|picture|title-block|net-label)-id$/.test(a.name))?.value);
   };
   const symbols = new Map(document.symbols.map((symbol) => [symbol.id, symbol]));
-  const pan = useRef<{ pointer: number; last: Point } | null>(null);
-  const componentDrag = useRef<ComponentGesture | null>(null);
+  const [gestures] = useState(() => new SheetGestures());
+  useEffect(() => () => gestures.free(), [gestures]);
   const pictureLink = useRef<PictureLinkGesture | null>(null);
   const linksEnabled = tool === "select" && document.access === "edit" && !!onTextLink && !!document.interactiveOwner;
   function followPictureLink()
@@ -214,9 +207,6 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     if (!linksEnabled || pictureLink.current?.owner !== document.interactiveOwner) { pictureLink.current = null; }
     else if (enabled && pictureLink.current?.phase === "waiting") { followPictureLink(); }
   }, [enabled, linksEnabled, document]);
-  const selectionDrag = useRef<SelectionGesture | null>(null);
-  const zoomWindow = useRef<ZoomWindowGesture | null>(null);
-  const markerDrag = useRef<MarkerGesture | null>(null);
   const [markerPreview, setMarkerPreview] = useState<{ at: Point; reference: Point } | null>(null);
   const [zoomRectangle, setZoomRectangle] = useState<SelectionRectangle | null>(null);
   const [selectionRectangle, setSelectionRectangle] = useState<SelectionRectangle | null>(null);
@@ -227,71 +217,78 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
   [wireStart, tool, cursor.x, cursor.y]);
   const { autoWire, route, warning: routeWarning } = useSchematicRoute(document, controller ? preview?.edit ?? wireEdit : undefined, preference);
   const shifted = route?.moved.filter(item => !preview?.ids.includes(item.id)) ?? [];
-  function cancelComponentDrag()
-  {
-    const gesture = componentDrag.current;
-    componentDrag.current = null; setPreview(null);
-    if (gesture && ref.current?.hasPointerCapture(gesture.pointer)) { ref.current.releasePointerCapture(gesture.pointer); }
+  function begin(event: PointerEvent<SVGSVGElement>, start: Start) {
+    dispatch({ Begin: { start, pointer: event.pointerId, screen: screenPoint(event), camera, grid: GRID } });
   }
-  function cancelSelectionDrag()
-  {
-    const gesture = selectionDrag.current;
-    selectionDrag.current = null; setSelectionRectangle(null);
-    if (gesture && ref.current?.hasPointerCapture(gesture.pointer)) { ref.current.releasePointerCapture(gesture.pointer); }
-  }
-  function cancelZoomWindow()
-  {
-    const gesture = zoomWindow.current;
-    zoomWindow.current = null; setZoomRectangle(null);
-    if (gesture?.pointer != null && ref.current?.hasPointerCapture(gesture.pointer)) { ref.current.releasePointerCapture(gesture.pointer); }
-  }
-  function cancelMarkerDrag()
-  {
-    const gesture = markerDrag.current;
-    if (!gesture) { return; }
-    markerDrag.current = null; setMarkerPreview(null);
-    if (ref.current?.hasPointerCapture(gesture.pointer)) { ref.current.releasePointerCapture(gesture.pointer); }
-  }
-  function finishZoomWindow(from: Point, to: Point)
-  {
-    cancelZoomWindow();
-    const fitted = fitWindow(from, to, size.width, size.height);
-    if (fitted) { setCamera(fitted); }
-    onEscape();
-  }
-  useEffect(() => { cancelComponentDrag(); cancelSelectionDrag(); cancelZoomWindow(); cancelMarkerDrag(); }, [document, tool]);
-  useEffect(() =>
-  {
-    // A pan's effect can run after the next pointer-down. Cancel only a
-    // gesture that captured a different camera, not one started in this view.
-    const changed = (saved: Camera) => saved.x !== camera.x || saved.y !== camera.y || saved.scale !== camera.scale;
-    if (componentDrag.current && changed(componentDrag.current.camera)) { cancelComponentDrag(); }
-    if (selectionDrag.current && changed(selectionDrag.current.camera)) { cancelSelectionDrag(); }
-    if (zoomWindow.current && changed(zoomWindow.current.camera)) { cancelZoomWindow(); }
-    if (markerDrag.current && changed(markerDrag.current.camera)) { cancelMarkerDrag(); }
-  }, [camera]);
-  useEffect(() => { cancelZoomWindow(); }, [size.width, size.height]);
-  useEffect(() =>
-  {
-    if (!enabled)
-    {
-      if (componentDrag.current) { cancelComponentDrag(); }
-      if (selectionDrag.current) { cancelSelectionDrag(); }
-      if (zoomWindow.current) { cancelZoomWindow(); }
-      cancelMarkerDrag();
+  function dispatch(input: GestureEvent, drop?: Element | null) {
+    const commands: GestureCommand[] = JSON.parse(gestures.dispatch(JSON.stringify(input)));
+    const svg = ref.current;
+    for (const command of commands) {
+      switch (command.type) {
+        case "Capture":
+          if (svg && !svg.hasPointerCapture(command.pointer)) { svg.setPointerCapture(command.pointer); }
+          break;
+        case "Release":
+          if (svg?.hasPointerCapture(command.pointer)) { svg.releasePointerCapture(command.pointer); }
+          break;
+        case "Clear":
+          setPreview(null); setSelectionRectangle(null); setZoomRectangle(null); setMarkerPreview(null);
+          break;
+        case "Escape": onEscape(); break;
+        case "Pan":
+          setCamera(current => ({ ...current, fit: undefined, x: current.x + command.delta.x, y: current.y + command.delta.y }));
+          break;
+        case "Window": setZoomRectangle(command.region); break;
+        case "Fit": {
+          const fitted = fitWindow(command.region.from, command.region.to, size.width, size.height);
+          if (fitted) { setCamera(fitted); }
+          onEscape();
+          break;
+        }
+        case "Marker": setMarkerPreview({ at: command.at, reference: command.reference }); break;
+        case "Select": setSelectionRectangle(command.region); break;
+        case "SelectMany": {
+          const ids = rectangleSelection(document, command.region.from, command.region.to, measurements.current, annotations.current);
+          void onEdit({ type: "selectMany", ids: scope.expand(ids), add: command.add });
+          break;
+        }
+        case "Preview": setPreview(command); break;
+        case "Assign": {
+          if (!drop || drop.getAttribute("data-sheet-owner") !== document.interactiveOwner) { break; }
+          const value = drop.getAttribute("data-group-drop");
+          const target = value === "root" ? null : Number(value);
+          if (target === (scope.active?.id ?? null)) { break; }
+          const ids = document.parts.filter(part => command.ids.includes(part.id) && scope.direct(part.id)).map(part => part.id);
+          if (ids.length) { void onEdit({ type: "assignGroup", ids, target }); }
+          break;
+        }
+        case "Edit": void onEdit(command.edit); break;
+        case "Commit": {
+          const id = command.edit.id;
+          const at = command.pin;
+          if (at && id != null && onPinSelect && document.format === "tsm" && display?.pins !== false) {
+            const part = document.parts.find(item => item.id === id);
+            const index = part?.pins.findIndex((_, i) => {
+              const point = pinPoint(part, i);
+              return point.x === at.x && point.y === at.y;
+            });
+            if (index != null && index >= 0) { onPinSelect(id, index + 1); }
+          }
+          void onEdit(command.edit).finally(() => setPreview(null));
+          break;
+        }
+      }
     }
-  }, [enabled]);
-  useEffect(() =>
-  {
-    const cancel = () =>
-    {
-      pictureLink.current = null;
-      setWireStart(null);
-      if (componentDrag.current) { cancelComponentDrag(); }
-      if (selectionDrag.current) { cancelSelectionDrag(); }
-      if (zoomWindow.current) { cancelZoomWindow(); }
-      cancelMarkerDrag();
-    };
+  }
+  function cancelGesture() {
+    if (gestures.active() && gestures.kind() !== "pan") { dispatch("Cancel"); }
+  }
+  useEffect(() => { cancelGesture(); setPreview(null); }, [document, tool]);
+  useEffect(() => { dispatch({ Camera: camera }); }, [camera]);
+  useEffect(() => { if (gestures.kind() === "window") { dispatch("Cancel"); } }, [size.width, size.height]);
+  useEffect(() => { if (!enabled) { cancelGesture(); } }, [enabled]);
+  useEffect(() => {
+    const cancel = () => { pictureLink.current = null; setWireStart(null); cancelGesture(); };
     window.addEventListener("blur", cancel);
     return () => window.removeEventListener("blur", cancel);
   }, []);
@@ -329,7 +326,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     const wheel = (event: WheelEvent) =>
     {
       event.preventDefault();
-      if (pan.current || componentDrag.current || selectionDrag.current || zoomWindow.current || markerDrag.current) { return; }
+      if (gestures.active()) { return; }
       const bounds = svg.getBoundingClientRect();
       const anchor = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
       const pixels = (page: number) => event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? page
@@ -401,7 +398,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
   {
     const previous = pictureLink.current;
     pictureLink.current = null;
-    if (pan.current || componentDrag.current || selectionDrag.current || zoomWindow.current?.pointer != null || markerDrag.current || !event.isPrimary) { return; }
+    if (gestures.capturing() || !event.isPrimary) { return; }
     if (event.button === 0 && (event.target as Element).closest("[data-equation-link]")) { return; }
     if (linksEnabled && document.interactiveOwner && plainClick(event))
     {
@@ -421,10 +418,8 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     ref.current?.focus();
     if (event.button === 1 || (event.button === 0 && tool === "pan"))
     {
-      cancelZoomWindow();
       event.preventDefault();
-      pan.current = { pointer: event.pointerId, last: screenPoint(event) };
-      ref.current?.setPointerCapture(event.pointerId);
+      begin(event, "Pan");
       return;
     }
     if (event.button !== 0 || !enabled) { return; }
@@ -438,14 +433,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     if (tool === "zoomWindow")
     {
       event.preventDefault();
-      const at = snap(worldPoint(screenPoint(event), camera));
-      if (zoomWindow.current) { finishZoomWindow(zoomWindow.current.from, at); }
-      else
-      {
-        zoomWindow.current = { pointer: event.pointerId, from: at, camera: { ...camera } };
-        setZoomRectangle({ from: at, to: at });
-        ref.current?.setPointerCapture(event.pointerId);
-      }
+      begin(event, "Window");
       return;
     }
     const world = worldPoint(screenPoint(event), camera);
@@ -485,10 +473,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     if (tool === "marker:Input" || tool === "marker:Output")
     {
       event.preventDefault();
-      const at = snapMarkerEndpoint(world);
-      markerDrag.current = { pointer: event.pointerId, kind: tool === "marker:Input" ? "Input" : "Output", at, camera: { ...camera } };
-      setMarkerPreview({ at, reference: at });
-      ref.current?.setPointerCapture(event.pointerId);
+      begin(event, { Marker: tool === "marker:Input" ? "Input" : "Output" });
       return;
     }
     const at = snap(world);
@@ -568,12 +553,8 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       const ids = document.selected.includes(drag.id) ? [...document.selected] : [drag.id];
       if (grouped && document.selected.includes(drag.id) && (scope.partial ||
         document.parts.some(item => item.locked && scope.child.has(item.id) && ids.includes(item.id)))) { return; }
-      componentDrag.current = { pointer: event.pointerId, id: drag.id, from: drag.at, selected: [...document.selected], ids,
-        picture: !!picture, titleBlock: !!titleBlock, label: !!label,
-        world: worldPoint(screenPoint(event), camera), screen: screenPoint(event), camera: { ...camera }, moving: false };
-      setPreview({ ids, delta: { x: 0, y: 0 } });
-      // Keep picture and title block clicks on their hit rectangle until there is an actual drag.
-      if (!framed && !label) { ref.current?.setPointerCapture(event.pointerId); }
+      begin(event, { Component: { id: drag.id, at: drag.at, selected: document.selected,
+        child: scope.child.has(drag.id), kind: picture ? "picture" : titleBlock ? "titleBlock" : label ? "label" : shape ? "shape" : "part" } });
       return;
     }
     if (id)
@@ -589,61 +570,16 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       return;
     }
     event.preventDefault();
-    const screen = screenPoint(event);
-    selectionDrag.current = { pointer: event.pointerId, from: worldPoint(screen, camera), screen, camera: { ...camera }, add: event.shiftKey, moving: false };
-    ref.current?.setPointerCapture(event.pointerId);
-  }
-  function dragDelta(gesture: ComponentGesture, point: Point): Point
-  {
-    const at = worldPoint(point, gesture.camera);
-    return snap({ x: at.x - gesture.world.x, y: at.y - gesture.world.y });
+    begin(event, { Select: event.shiftKey });
   }
   function pointerMove(event: PointerEvent<SVGSVGElement>)
   {
     const link = pictureLink.current;
     if (link && event.buttons && (event.clientX !== link.x || event.clientY !== link.y)) { pictureLink.current = null; }
     const point = screenPoint(event);
-    if (pan.current?.pointer === event.pointerId)
-    {
-      const previous = pan.current.last;
-      setCamera((current) => ({ ...current, fit: undefined, x: current.x + point.x - previous.x, y: current.y + point.y - previous.y }));
-      pan.current.last = point;
-    }
-    const gesture = componentDrag.current;
-    if (gesture?.pointer === event.pointerId)
-    {
-      gesture.moving ||= Math.hypot(point.x - gesture.screen.x, point.y - gesture.screen.y) >= 3;
-      if (gesture.moving)
-      {
-        if ((gesture.picture || gesture.titleBlock || gesture.label) && !ref.current?.hasPointerCapture(event.pointerId)) { ref.current?.setPointerCapture(event.pointerId); }
-        const delta = dragDelta(gesture, point);
-        setPreview(previous =>
-        {
-          if (previous?.delta.x === delta.x && previous.delta.y === delta.y) { return previous; }
-          const route = !gesture.picture && !gesture.titleBlock && (delta.x !== 0 || delta.y !== 0) &&
-            document.parts.some(part => part.id === gesture.id);
-          return { ids: gesture.ids, delta, edit: route ? dragEdit(gesture, delta) : undefined };
-        });
-      }
-    }
-    const selection = selectionDrag.current;
-    if (selection?.pointer === event.pointerId)
-    {
-      selection.moving ||= Math.hypot(point.x - selection.screen.x, point.y - selection.screen.y) >= 3;
-      if (selection.moving) { setSelectionRectangle({ from: selection.from, to: worldPoint(point, selection.camera) }); }
-    }
+    if (gestures.active()) { dispatch({ Motion: { pointer: event.pointerId, point, primary: event.isPrimary } }); }
     const world = worldPoint(point, camera);
     const at = tool === "marker:Input" || tool === "marker:Output" ? snapMarkerEndpoint(world) : snap(world);
-    const box = zoomWindow.current;
-    if (box && event.isPrimary && (box.pointer == null || box.pointer === event.pointerId))
-    {
-      setZoomRectangle({ from: box.from, to: snap(worldPoint(point, box.camera)) });
-    }
-    const marker = markerDrag.current;
-    if (marker?.pointer === event.pointerId)
-    {
-      setMarkerPreview({ at: marker.at, reference: snapMarkerEndpoint(worldPoint(point, marker.camera)) });
-    }
     setCursor(at);
     onCursor(at);
   }
@@ -651,97 +587,12 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
   {
     const link = pictureLink.current;
     if (link && (cancel || !plainClick(event) || event.clientX !== link.x || event.clientY !== link.y)) { pictureLink.current = null; }
-    const marker = markerDrag.current;
-    if (marker?.pointer === event.pointerId)
-    {
-      cancelMarkerDrag();
-      if (cancel || !editable) { return; }
-      const reference = snapMarkerEndpoint(worldPoint(screenPoint(event), marker.camera));
-      if (reference.x !== marker.at.x || reference.y !== marker.at.y)
-      {
-        void onEdit({ type: "analysisMarker", kind: marker.kind, at: marker.at, reference });
-        onEscape();
-      }
-      return;
-    }
-    const box = zoomWindow.current;
-    if (box?.pointer === event.pointerId)
-    {
-      if (cancel) { cancelZoomWindow(); }
-      else
-      {
-        const to = snap(worldPoint(screenPoint(event), box.camera));
-        if (to.x !== box.from.x || to.y !== box.from.y) { finishZoomWindow(box.from, to); }
-        else
-        {
-          // A click sets the first corner. Keep it after releasing capture so
-          // the next click supplies the second corner, as in main.
-          box.pointer = null;
-          if (ref.current?.hasPointerCapture(event.pointerId)) { ref.current.releasePointerCapture(event.pointerId); }
-        }
-      }
-      return;
-    }
-    if (pan.current?.pointer === event.pointerId) { pan.current = null; }
-    const gesture = componentDrag.current?.pointer === event.pointerId ? componentDrag.current : null;
-    const selection = selectionDrag.current?.pointer === event.pointerId ? selectionDrag.current : null;
-    if (gesture) { componentDrag.current = null; }
-    if (selection) { selectionDrag.current = null; setSelectionRectangle(null); }
-    if (ref.current?.hasPointerCapture(event.pointerId)) { ref.current.releasePointerCapture(event.pointerId); }
-    if (selection && !cancel)
-    {
-      const point = screenPoint(event);
-      const moved = selection.moving || Math.hypot(point.x - selection.screen.x, point.y - selection.screen.y) >= 3;
-      if (moved)
-      {
-        const ids = rectangleSelection(document, selection.from, worldPoint(point, selection.camera), measurements.current, annotations.current);
-        void onEdit({ type: "selectMany", ids: scope.expand(ids), add: selection.add });
-      }
-      else if (!selection.add) { void onEdit({ type: "select", id: null }); }
-    }
-    if (!gesture || cancel) { if (gesture) { setPreview(null); } return; }
-    const point = screenPoint(event);
-    const delta = dragDelta(gesture, point);
-    const moved = gesture.moving || Math.hypot(point.x - gesture.screen.x, point.y - gesture.screen.y) >= 3;
-    if (moved && document.format === "tsm")
-    {
-      const drop = event.currentTarget.ownerDocument.elementFromPoint(event.clientX, event.clientY)?.closest("[data-group-drop]");
-      if (drop)
-      {
-        setPreview(null);
-        const value = drop.getAttribute("data-group-drop");
-        const target = value === "root" ? null : Number(value);
-        if (drop.getAttribute("data-sheet-owner") !== document.interactiveOwner || target === (scope.active?.id ?? null)) { return; }
-        const ids = document.parts.filter(part => gesture.ids.includes(part.id) && scope.direct(part.id)).map(part => part.id);
-        if (ids.length) { void onEdit({ type: "assignGroup", ids, target }); }
-        return;
-      }
-    }
-    if (moved && (delta.x !== 0 || delta.y !== 0))
-    {
-      const action: Edit = gesture.picture
-        ? { type: "dragPicture", id: gesture.id, from: [gesture.from.x, gesture.from.y], dx: delta.x, dy: delta.y, selected: gesture.selected }
-        : gesture.titleBlock
-        ? { type: "dragTitleBlock", id: gesture.id, from: [gesture.from.x, gesture.from.y], dx: delta.x, dy: delta.y, selected: gesture.selected }
-        : dragEdit(gesture, delta);
-      void onEdit(action).finally(() => setPreview(null));
-    }
-    else if (scope.child.has(gesture.id) || ((gesture.picture || gesture.titleBlock || gesture.label) && gesture.selected.length === 1 && gesture.selected[0] === gesture.id)) { setPreview(null); }
-    else
-    {
-      if (onPinSelect && document.format === "tsm" && display?.pins !== false && !gesture.picture && !gesture.titleBlock)
-      {
-        const part = document.parts.find(item => item.id === gesture.id);
-        const at = snap(gesture.world);
-        const index = part?.pins.findIndex((_, i) =>
-        {
-          const point = pinPoint(part, i);
-          return point.x === at.x && point.y === at.y;
-        });
-        if (index != null && index >= 0) { onPinSelect(gesture.id, index + 1); }
-      }
-      void onEdit({ type: "select", id: gesture.id }).finally(() => setPreview(null));
-    }
+    if (!gestures.capturing()) { return; }
+    const kind = gestures.kind();
+    const drop = !cancel && kind === "component" && document.format === "tsm"
+      ? event.currentTarget.ownerDocument.elementFromPoint(event.clientX, event.clientY)?.closest("[data-group-drop]") : undefined;
+    dispatch({ End: { pointer: event.pointerId, point: screenPoint(event), dropped: !!drop,
+      cancel: cancel || (kind === "marker" && !editable) } }, drop);
   }
   const meterIds = new Set([...(document.impedanceMeters ?? []), ...(document.quickMeters ?? [])].map(meter => meter.id));
   return <div className="canvas-area" {...palette}>
@@ -761,7 +612,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
         }
       }}
       onPointerCancel={(event) => { setWireStart(null); endDrag(event, true); }} onLostPointerCapture={(event) => endDrag(event, true)}
-      onPointerLeave={() => { if ((componentDrag.current?.picture || componentDrag.current?.titleBlock || componentDrag.current?.label) && !componentDrag.current.moving) { cancelComponentDrag(); } }}
+      onPointerLeave={() => { if (gestures.active()) { dispatch("Leave"); } }}
       onDoubleClick={(event) =>
       {
         if (document.access !== "edit" || tool !== "select" || (event.target as Element).closest("[data-equation-link]")) { return; }
@@ -800,12 +651,11 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       onContextMenu={(event) =>
       {
         const target = grouped ? memberId(event.target as Element) : undefined;
-        if (!componentDrag.current && target != null && !scope.direct(target)) { event.preventDefault(); return; }
+        if (gestures.kind() !== "component" && target != null && !scope.direct(target)) { event.preventDefault(); return; }
         if (wireStart) { event.preventDefault(); setWireStart(null); }
         else if (examArmed || tool === "netLabel" || tool === "placeMacro" || tool === "pastePicture" || tool === "pasteSelection") { event.preventDefault(); onEscape(); }
-        else if (markerDrag.current) { event.preventDefault(); cancelMarkerDrag(); onEscape(); }
-        else if (componentDrag.current || selectionDrag.current || zoomWindow.current)
-        { event.preventDefault(); cancelComponentDrag(); cancelSelectionDrag(); cancelZoomWindow(); }
+        else if (gestures.kind() === "marker") { event.preventDefault(); dispatch("Cancel"); onEscape(); }
+        else if (gestures.active() && gestures.kind() !== "pan") { event.preventDefault(); dispatch("Cancel"); }
         else if (editable && tool === "select")
         {
           const label = onNetLabel && labelTarget(document, event.target as Element, snap(worldPoint(screenPoint(event), camera)));
@@ -839,76 +689,42 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       onKeyDown={(event) =>
       {
         pictureLink.current = null;
-        if (tool === "zoomWindow")
-        {
-          if (zoomWindow.current) { event.preventDefault(); event.stopPropagation(); }
-          if (event.key === "Escape") { event.preventDefault(); cancelZoomWindow(); onEscape(); }
-          return;
-        }
-        if (markerDrag.current)
-        {
-          event.preventDefault(); event.stopPropagation();
-          if (event.key === "Escape") { cancelMarkerDrag(); onEscape(); }
-          return;
-        }
-        if (componentDrag.current || selectionDrag.current)
-        {
-          event.preventDefault(); event.stopPropagation();
-          if (event.key === "Escape") { cancelComponentDrag(); cancelSelectionDrag(); }
-          return;
-        }
-        if (enabled && tool === "select" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey)
-        {
-          const target = (event.target as Element).closest("[data-part-id]")?.getAttribute("data-part-id");
-          const id = target ? Number(target) : event.target === event.currentTarget && document.selected.length === 1
-            ? document.selected[0] : undefined;
-          if (id !== undefined && meterIds.has(id) && (event.key === "Enter" || (target && event.key === " ")))
-          {
-            event.preventDefault();
-            event.stopPropagation();
-            if (!event.repeat) { void onEdit({ type: "select", id }); }
-            return;
-          }
-        }
-        if (editable && shapeDraft.polygon && (event.key === "Enter" || event.key === "Backspace"))
-        {
-          event.preventDefault();
-          event.stopPropagation();
-          if (event.key === "Backspace") { shapeDraft.undo(); }
-          else if (!event.repeat) { shapeDraft.finish(); }
-          return;
-        }
-        if (event.key === "Escape") { setWireStart(null); onEscape(); }
-        if (event.key === "Home") { event.preventDefault(); setCamera(fitCamera(document, size.width, size.height, measurements.current, annotations.current)); }
-        if (["+", "="].includes(event.key)) { event.preventDefault(); setCamera((current) => zoomAt(current, 1.25, center)); }
-        if (event.key === "-") { event.preventDefault(); setCamera((current) => zoomAt(current, 0.8, center)); }
-        if (examArmed) { return; }
-        const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
-        if (pendingMacro || pendingPicture || pendingSelection)
-        {
-          if (event.key === " ") { event.preventDefault(); }
-          if (event.key === "Enter") { event.preventDefault(); placeClipboard(cursor); }
-          if (delta && editable)
-          {
-            event.preventDefault();
-            const at = { x: cursor.x + delta[0], y: cursor.y + delta[1] };
+        const target = (event.target as Element).closest("[data-part-id]")?.getAttribute("data-part-id");
+        const id = target ? Number(target) : event.target === event.currentTarget && document.selected.length === 1
+          ? document.selected[0] : undefined;
+        const meter = enabled && tool === "select" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+          id !== undefined && meterIds.has(id) ? id : undefined;
+        const command: KeyCommand = JSON.parse(schematic_key(JSON.stringify({
+          key: event.key, gesture: gestures.kind(), meter, part: !!target, repeat: event.repeat, editable,
+          pending: !!(pendingMacro || pendingPicture || pendingSelection),
+          mode: tool === "zoomWindow" ? "window" : examArmed ? "exam" : shapeDraft.polygon ? "polygon" : "general",
+        })));
+        if (command.type === "Ignore") { return; }
+        if (command.type !== "Escape") { event.preventDefault(); }
+        switch (command.type) {
+          case "Consume": event.stopPropagation(); break;
+          case "Cancel": event.stopPropagation(); dispatch("Cancel"); break;
+          case "CancelTool": event.stopPropagation(); dispatch("Cancel"); onEscape(); break;
+          case "LeaveWindow": onEscape(); break;
+          case "Escape": setWireStart(null); onEscape(); break;
+          case "Select": event.stopPropagation(); void onEdit({ type: "select", id: command.id }); break;
+          case "Finish": event.stopPropagation(); shapeDraft.finish(); break;
+          case "Undo": event.stopPropagation(); shapeDraft.undo(); break;
+          case "Fit": setCamera(fitCamera(document, size.width, size.height, measurements.current, annotations.current)); break;
+          case "Zoom": setCamera(current => zoomAt(current, command.factor, center)); break;
+          case "Place": placeClipboard(cursor); break;
+          case "Cursor": {
+            const at = { x: cursor.x + command.delta.x, y: cursor.y + command.delta.y };
             setCursor(at); onCursor(at);
+            break;
           }
-          return;
-        }
-        if (delta && editable)
-        {
-          event.preventDefault();
-          if (scope.partial) { void onEdit({ type: "selectMany", ids: scope.expand(document.selected), add: false }); }
-          else { void onEdit({ type: "move", dx: delta[0], dy: delta[1] }); }
+          case "Move":
+            if (scope.partial) { void onEdit({ type: "selectMany", ids: scope.expand(document.selected), add: false }); }
+            else { void onEdit({ type: "move", dx: command.delta.x, dy: command.delta.y }); }
+            break;
         }
       }}>
-      <defs>
-        <pattern id={gridId} width={GRID * camera.scale} height={GRID * camera.scale} x={camera.x} y={camera.y} patternUnits="userSpaceOnUse">
-          <circle cx="0" cy="0" r="0.85" className="grid-dot" />
-        </pattern>
-      </defs>
-      <rect className="grid-fill" width="100%" height="100%" fill={`url(#${gridId})`} visibility={display?.grid === false ? "hidden" : "visible"} />
+      <Rsx svg view="SchematicGrid" snapshot={{ id: gridId, grid: GRID, camera, visible: display?.grid !== false }} />
       <g data-testid="world" transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
         {drawing.pictures?.map((picture) => <SchematicPicture key={`${document.interactiveOwner}:${picture.id}`}
           picture={picture} owner={document.interactiveOwner} selected={drawing.selected.includes(picture.id)}
@@ -917,15 +733,9 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
           block={block} selected={drawing.selected.includes(block.id)} outsideGroup={scope.outside(block.id)} />)}
         {grouped && <GroupFrames sheet={drawing} enabled={enabled && tool === "select"}
           select={(group, add) => void onEdit({ type: "selectMany", ids: group.members, add })} />}
-        {drawing.wires.map((wire) => <g key={wire.id} data-wire-id={wire.id} data-outside-group={scope.outside(wire.id) || undefined} className={`wire ${wire.kind === "Bus" ? "bus" : ""} ${(located?.has(wire.id) ?? drawing.selected.includes(wire.id)) ? "selected" : ""}`}>
-          <line className="wire-hit" x1={wire.from.x * GRID} y1={wire.from.y * GRID} x2={wire.to.x * GRID} y2={wire.to.y * GRID} />
-          <line x1={wire.from.x * GRID} y1={wire.from.y * GRID} x2={wire.to.x * GRID} y2={wire.to.y * GRID} />
-        </g>)}
-        {wireJunctions(drawing.wires).map(({ x, y }) => <circle key={`${x}:${y}`} className="wire-junction"
-          cx={x * GRID} cy={y * GRID} r={2.75} aria-hidden="true" />)}
-        {(drawing.netNames ?? []).filter((net) => display?.wireIds || net.visible).map((net) =>
-          <text key={net.wire ?? net.name} className="net-name" data-wire-label-for={net.wire} data-outside-group={net.wire != null && scope.outside(net.wire) || undefined}
-            x={net.at.x * GRID} y={net.at.y * GRID} dy={net.wire == null ? undefined : -3}>{net.name}</text>)}
+        <Rsx svg view="SchematicWires" snapshot={{ grid: GRID, wires: drawing.wires, nets: drawing.netNames ?? [],
+          show: !!display?.wireIds, selected: located ? [...located] : drawing.selected,
+          outside: scope.active ? drawing.wires.filter(wire => scope.outside(wire.id)).map(wire => wire.id) : [] }} />
         {drawing.parts.map((part) => <PartDrawing key={part.id} part={part} selected={located?.has(part.id) ?? drawing.selected.includes(part.id)}
           examFault={examFaults.get(part.id)}
           outsideGroup={scope.outside(part.id)}
@@ -938,17 +748,9 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
           equation={drawing.formattedNotes?.find((entry) => entry.id === item.id)?.content} onBounds={onAnnotationBounds}
           outsideGroup={scope.outside(item.id)} interactive={enabled && tool === "select" && scope.direct(item.id)}
           onLink={enabled && tool === "select" && scope.direct(item.id) && onTextLink ? (destination) => onTextLink(item.id, destination) : undefined} />)}
-        {locatedPins?.map(({ x, y }) => <circle key={x + ":" + y} cx={x * GRID} cy={y * GRID} r={5}
-          stroke="var(--accent-bright)" strokeWidth={2} fill="none" pointerEvents="none" aria-hidden="true" />)}
-        {logicMarkers?.map(({ net, at, name, level }) => <g key={net} pointerEvents="none" role="img"
-          aria-label={`${name} ${logicDisplay[level].name}`} transform={`translate(${at.x * GRID} ${at.y * GRID}) scale(${1 / camera.scale})`}>
-          <rect x={-7} y={-17} width={14} height={16} rx={2} fill={logicDisplay[level].color} stroke="white" />
-          <text y={-5} textAnchor="middle" fill="white" fontSize={11} fontWeight="bold">{logicDisplay[level].symbol}</text>
-        </g>)}
-        {wireStart && <path className="wire-preview" fill="none"
-          style={{ strokeWidth: tool === "bus" ? 4 : undefined, stroke: routeWarning ? "var(--warning)" : undefined }}
-          d={route ? route.wires.map(({ from, to }) => `M${from.x * GRID} ${from.y * GRID} L${to.x * GRID} ${to.y * GRID}`).join(" ")
-            : `M${wireStart.x * GRID} ${wireStart.y * GRID} ${autoWire ? `L${cursor.x * GRID} ${wireStart.y * GRID} ` : ""}L${cursor.x * GRID} ${cursor.y * GRID}`} />}
+        <Rsx svg view="SchematicGuides" snapshot={{ grid: GRID, scale: camera.scale, pins: locatedPins ?? [],
+          markers: logicMarkers?.map(({ at, name, level }) => ({ at, ...logicDisplay[level], name: name + " " + logicDisplay[level].name })) ?? [],
+          start: wireStart, cursor, route: wireStart ? route?.wires : undefined, auto: !!autoWire, bus: tool === "bus", warning: !!routeWarning }} />
         {shapeDraft.preview(cursor)}
         <VirtualConnections sheet={drawing} outside={scope.outside} />
         {grouped && <GroupPorts sheet={drawing} pending={!!preview && !route?.groups} />}
@@ -961,23 +763,9 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
         {pendingPicture && <SchematicPicture key={`paste:${pendingPicture.id}`} pending
           picture={{ ...pendingPicture, x: cursor.x, y: cursor.y }} owner={document.interactiveOwner} />}
         {pendingSelection && <SelectionPlacementDrawing key={pendingSelection.id} selection={pendingSelection} at={cursor} owner={document.interactiveOwner} />}
-        {selectionRectangle && <rect data-selection-rectangle className="selection-rectangle"
-          x={Math.min(selectionRectangle.from.x, selectionRectangle.to.x) * GRID}
-          y={Math.min(selectionRectangle.from.y, selectionRectangle.to.y) * GRID}
-          width={Math.abs(selectionRectangle.to.x - selectionRectangle.from.x) * GRID}
-          height={Math.abs(selectionRectangle.to.y - selectionRectangle.from.y) * GRID} />}
-        {zoomRectangle && <rect data-zoom-rectangle className="selection-rectangle"
-          x={Math.min(zoomRectangle.from.x, zoomRectangle.to.x) * GRID}
-          y={Math.min(zoomRectangle.from.y, zoomRectangle.to.y) * GRID}
-          width={Math.abs(zoomRectangle.to.x - zoomRectangle.from.x) * GRID}
-          height={Math.abs(zoomRectangle.to.y - zoomRectangle.from.y) * GRID} />}
+        <Rsx svg view="SchematicMarquee" snapshot={{ grid: GRID, selection: selectionRectangle, zoom: zoomRectangle }} />
       </g>
     </svg>
-    {scope.active && <div className="group-scope" aria-label="Active group">
-      <button type="button" disabled={!editable} title="Return to the full schematic"
-        onClick={() => void onEdit({ type: "focusGroup", id: null })}>All</button>
-      <span aria-hidden="true">/</span><strong>{scope.active.name}</strong>
-    </div>}
     {objectMenu && objectMenu.owner === document.interactiveOwner && <ObjectMenu position={objectMenu}
       label={objectMenu.label ? "Net label actions" : objectMenu.component ? "Schematic component actions" : "Schematic text actions"}
       onClose={() => setObjectMenu(null)} actions={objectMenu.label
@@ -986,24 +774,17 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
         : objectMenu.component
         ? [{ label: "Symbol…", disabled: !onEditSymbol, run: () => onEditSymbol?.(objectMenu.id) }]
         : [{ label: "Properties…", run: () => onTextProperties?.(objectMenu.id) }]} />}
-    {shapeDraft.error && <div role="alert" className="shape-warning">{shapeDraft.error}</div>}
-    {routeWarning && <div role="alert" className="shape-warning">{routeWarning}</div>}
-    {shifted.length > 0 && <div role="status" className="shape-warning">
-      Auto Wire will move {shifted.map(({ id }) => document.parts.find(part => part.id === id)?.label || "#" + id).join(", ")}. Press Esc to cancel.
-    </div>}
-    {tool === "netLabel" && labelMiss && <div role="alert" className="shape-warning">Click an unlocked component pin or a single wire. Buses cannot take net labels.</div>}
-    {!pendingMacro && !pendingPicture && !pendingSelection && !tool.startsWith("shape:") &&
-      document.parts.length + document.wires.length + document.shapes.length + document.notes.length + (document.pictures?.length ?? 0) + (document.titleBlocks?.length ?? 0) === 0 && <div className="canvas-hint">
-      <img className="hint-mark" src={appIcon} alt="" /><h2>A clear space for your next circuit</h2>
-      <p>Choose a component, then click the grid.<br />Or open the voltage divider from the File menu.</p>
-    </div>}
-    {!scope.active && <div className="canvas-label">SCHEMATIC <span>1</span></div>}
-    <div className="zoom-controls" aria-label="View controls">
-      <button title="Zoom out (-)" aria-label="Zoom out" onClick={() => setCamera((current) => zoomAt(current, 0.8, center))}>−</button>
-      <button title="Reset zoom" onClick={() => setCamera((current) => zoomAt(current, 1 / current.scale, center))}>{Math.round(camera.scale * 100)}%</button>
-      <button title="Zoom in (+)" aria-label="Zoom in" onClick={() => setCamera((current) => zoomAt(current, 1.25, center))}>+</button>
-      <span className="separator" />
-      <button title="Fit circuit (Home)" onClick={() => setCamera(fitCamera(document, size.width, size.height, measurements.current, annotations.current))}>Fit</button>
-    </div>
+    <Rsx<ViewCommand> view="SchematicControls" snapshot={{
+      active: scope.active?.name, editable, scale: camera.scale, warning: routeWarning, shapeError: shapeDraft.error,
+      labelMiss: tool === "netLabel" && labelMiss,
+      shifted: shifted.map(({ id }) => document.parts.find(part => part.id === id)?.label || "#" + id),
+      icon: !pendingMacro && !pendingPicture && !pendingSelection && !tool.startsWith("shape:") &&
+        document.parts.length + document.wires.length + document.shapes.length + document.notes.length +
+        (document.pictures?.length ?? 0) + (document.titleBlocks?.length ?? 0) === 0 ? appIcon : undefined,
+    }} send={command => {
+      if (command === "ShowAll") { void onEdit({ type: "focusGroup", id: null }); }
+      else if (command === "Fit") { setCamera(fitCamera(document, size.width, size.height, measurements.current, annotations.current)); }
+      else { setCamera(current => zoomAt(current, command === "ZoomOut" ? 0.8 : command === "ZoomIn" ? 1.25 : 1 / current.scale, center)); }
+    }} />
   </div>;
 }

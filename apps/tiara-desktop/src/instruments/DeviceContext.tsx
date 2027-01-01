@@ -1,3 +1,4 @@
+import { Rsx } from "./Rsx";
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import type { Part, Snapshot } from "../types";
 import { DeviceBank, type DeviceRuntime } from "./deviceRuntime";
@@ -43,19 +44,25 @@ export function UnitProvider({ sheet, part, device, slot, children }: {
   </Unit.Provider>;
 }
 
-export function LogControls({ bank, runtime, name }: { bank: DeviceBank; runtime: DeviceRuntime; name: string })
-{
+export type LogCommand = "Toggle" | "Download" | "Clear";
+
+export function logSnapshot(runtime: DeviceRuntime, name: string) {
+  const { recording, log: { length, wrapped } } = runtime;
+  return { name, recording, length, wrapped, live: runtime.view.state === "live" };
+}
+
+export function dispatchLog(runtime: DeviceRuntime, name: string, command: LogCommand) {
+  switch (command) {
+    case "Toggle": return runtime.toggle();
+    case "Download": return runtime.download(name);
+    case "Clear": return runtime.clear();
+  }
+}
+
+function LogControls({ bank, runtime, name }: { bank: DeviceBank; runtime: DeviceRuntime; name: string }) {
   useSyncExternalStore(bank.subscribe, bank.snapshot);
-  const { recording, log } = runtime;
-  return <div className="vi-record" role="group" aria-label={name + " data log"}>
-    <button type="button" aria-pressed={recording} onClick={() => runtime.toggle()}
-      disabled={!recording && runtime.view.state !== "live"}
-      title="Keep collecting data when this panel closes">{recording ? "Stop log" : "Log data"}</button>
-    <span title="Most recent 65,536 values">{log.wrapped ? "Latest " : ""}{log.length}</span>
-    <button type="button" disabled={!log.length} onClick={() => runtime.download(name)}>CSV</button>
-    <button type="button" disabled={recording || !log.length} onClick={() => runtime.clear()}>Clear log</button>
-    {recording && !log.length && <small>Waiting for data. Check the connections and start acquisition.</small>}
-  </div>;
+  return <Rsx view="InstrumentLog" snapshot={logSnapshot(runtime, name)}
+    send={(command: LogCommand) => dispatchLog(runtime, name, command)} />;
 }
 
 export function DeviceLog()

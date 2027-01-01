@@ -311,6 +311,32 @@ fn iec_reference_uses_the_same_defaults_across_logic_libraries() -> Result<(), S
 }
 
 #[test]
+fn bpol_carrier_references_distinguish_iec_and_standard() -> Result<(), String> {
+    let items = super::cern::library("Connectors")?;
+    for name in [
+        "JAE_SM3ZS067U215AB",
+        "JAE_SM3ZS067U215AB_bPOL48toXX_V2.0",
+        "SAMTEC_FTSH-111-04-F-DV_bPOL12V_CPL",
+        "SAMTEC_FTSH-111-04-F-DV_bPOL12V_CPL [alt]",
+        "SAMTEC_SFM-106-01-L-D-A_bPOL12V_MP",
+        "SAMTEC_SFM-106-01-L-D-A_bPOL2V5",
+    ] {
+        let item = super::cern::find(&items, name)?;
+        let Asset::Symbol(symbol) = &item.asset else {
+            return Err(name.to_owned());
+        };
+        assert_eq!(symbol.field("Reference"), "J");
+        assert_eq!(iec_prefix(symbol), Some("XZA"));
+        let mut editor = crate::Editor::default();
+        for (x, style, expected) in [(0, 1, "J1"), (160, 2, "XZA1")] {
+            let placed = editor.place_model(&placement(item, 1, style)?, Point::new(x, 10))?;
+            assert_eq!(placed.parts.last().ok_or("lost connector")?.label, expected);
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn iec_connector_faces_use_the_same_reference_on_both_sides() -> Result<(), String> {
     let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../libraries/kicad/Connector_Audio.kicad_sym");
@@ -874,6 +900,11 @@ fn module_iec_references_distinguish_controllers_from_communication_modules() ->
     let items = super::cern::library("PCB Modules")?;
     for (name, prefix) in [
         ("PCBM_ADAFRUIT_ESP32-S2_FEATHER", "KEB"),
+        ("PCBM_CERN_bPOL12V_CPL", "TAB"),
+        ("PCBM_CERN_bPOL12V_MP", "TAB"),
+        ("PCBM_CERN_bPOL2V5", "TAB"),
+        ("PCBM_CERN_bPOL48V", "TAB"),
+        ("PCBM_CERN_bPOL48toXX_V2.0", "TAB"),
         ("PCBM_DHT11", "BUA"),
         ("PCBM_FLEX_BMR450", "TAB"),
         ("PCBM_GY-302", "BRA"),

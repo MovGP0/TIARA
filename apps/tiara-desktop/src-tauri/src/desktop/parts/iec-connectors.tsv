@@ -56,6 +56,7 @@ X	DC37_Pins
 X	DC37_Pins_MountingHoles
 X	DC37_Socket
 X	DC37_Socket_MountingHoles
+XGA	Connector 38ab Female (2x19) + 2x1
 XGA	DE15_Pins_HighDensity
 XGA	DE15_Pins_HighDensity_MountingHoles
 XGA	DE15_Socket_HighDensity

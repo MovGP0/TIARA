@@ -471,4 +471,9 @@ from simulation. Keep the revision-specific differential polarities.
 The carriers mark NC with no-connect pins. The VTTX V2.1 second data
 pair is an input to the transmitter. MOD_ABS is a passive presence
 contact and VTRX RSSI a monitor output. Check existing ERC results.
+On 2027-01-01 TIARA added IEC views for both Samtec ECUO x12 optical
+assemblies and the two-unit UEC5 host socket. The module contact maps
+are graphic only. Wire the host sockets separately. All UEC5 contacts
+use passive ERC types and the pad numbers remain unchanged. The two
+UEC5 land patterns differ. Select the manufacturer's exact variant.
 See ../README.md for the source revision and attribution.

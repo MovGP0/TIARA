@@ -937,6 +937,8 @@ fn module_iec_references_distinguish_controllers_from_communication_modules() ->
         ("PCBM_HMS ANYBUS_AB6605-C", "KEC"),
         ("PCBM_HMS ANYBUS_AB6675-D_B40-1", "KEC"),
         ("PCBM_HMS ANYBUS_AB6675-D_Copper Based Ethernet", "XGC"),
+        ("PCBM_SAMTEC_ECUO-R12-14", "TFD"),
+        ("PCBM_SAMTEC_ECUO-T12-14", "TFD"),
         ("PCBM_SILVERTEL_AG5800", "TAB"),
         ("PCBM_SILVERTEL_AG5810", "TAB"),
         ("PCBM_SYNQOR_IQ65033QMA10", "TAB"),

@@ -45,7 +45,9 @@ pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
     }
     let name = component.name.as_str();
     match component.field("Reference") {
-        "J" | "J?" if name.starts_with("Conn_") || name.starts_with("Connector ") => Some("X"),
+        "J" | "J?" if name.starts_with("Conn_") || name.starts_with("Connector ") => {
+            CONNECTORS.get(name).copied().or(Some("X"))
+        }
         "RLS" | "RLS?" | "SK" | "SK?" if name.starts_with("RELS") => RELAYS.get(name).copied(),
         "SK" | "SK?" | "LDS" | "LDS?" => SOCKETS.get(name).copied(),
         "RL" | "RL?" => RELAYS.get(name).copied(),

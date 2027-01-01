@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dioxus"
+  short_description: "Work with Dioxus RSX, signals, and Tauri integration"
+  default_prompt: "Use $dioxus to plan or implement a TIARA view in RSX."

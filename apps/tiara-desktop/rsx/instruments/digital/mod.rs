@@ -1,24 +1,6 @@
 //! Shared controls for the sixteen-channel digital instruments.
+pub(super) use super::controls::{commit_on_enter, input_element};
 use dioxus::prelude::*;
-use dioxus_web::WebEventExt;
-use wasm_bindgen::JsCast;
-
-pub fn commit_on_enter(event: &KeyboardEvent) {
-    if event.key() == Key::Enter {
-        event.prevent_default();
-        if let Some(input) = event
-            .as_web_event()
-            .target()
-            .and_then(|node| node.dyn_into::<web_sys::HtmlElement>().ok())
-        {
-            let _ = input.blur();
-        }
-    }
-}
-
-pub fn input_element(event: &FocusEvent) -> Option<web_sys::HtmlInputElement> {
-    event.as_web_event().target()?.dyn_into().ok()
-}
 
 #[component]
 pub fn NumberField(

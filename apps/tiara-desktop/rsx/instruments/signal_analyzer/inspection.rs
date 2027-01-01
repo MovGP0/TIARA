@@ -72,17 +72,27 @@ fn number(
     make: fn(f64) -> InspectCommand,
 ) -> Element {
     rsx! {
-        label {"{label}"
-            input { r#type:"number",value:"{value}",min:"{min}",max:max.map(|n|n.to_string()),step:if whole{"1"}else{"any"},required:true,
-                onkeydown:blur_on_enter,onblur:move |event|{
-                    if let Some(input)=field(&event){
-                        let n=input.value_as_number();
-                        if n.is_finite() && n>=min && max.is_none_or(|m|n<=m) && (!whole||n.fract()==0.0) && n.to_bits()!=value.to_bits(){
+        label {
+            "{label}"
+            input {
+                r#type: "number",
+                value: "{value}",
+                min: "{min}",
+                max: max.map(|n| n.to_string()),
+                step: if whole { "1" } else { "any" },
+                required: true,
+                onkeydown: |e| blur_on_enter(&e),
+                onblur: move |event| {
+                    if let Some(input) = field(&event) {
+                        let n = input.value_as_number();
+                        if n.is_finite() && n >= min && max.is_none_or(|m| n <= m)
+                            && (!whole || n.fract() == 0.0) && n.to_bits() != value.to_bits()
+                        {
                             send.call(make(n));
                         }
                         input.set_value(&value.to_string());
                     }
-                }
+                },
             }
         }
     }
@@ -90,13 +100,37 @@ fn number(
 
 fn trace_fields(trace: &Trace, send: Callback<InspectCommand>) -> Element {
     rsx! {
-        div {class:"bench-pair",
-            {number("Trace number",trace.index.into(),1.0,Some(trace.count.into()),true,send,InspectCommand::Trace)}
-            {number("Trace time (s)",trace.seconds,0.0,Some(9_007.199_254_740_99),false,send,InspectCommand::Seconds)}
+        div { class: "bench-pair",
+            {
+                number(
+                    "Trace number",
+                    trace.index.into(),
+                    1.0,
+                    Some(trace.count.into()),
+                    true,
+                    send,
+                    InspectCommand::Trace,
+                )
+            }
+            {
+                number(
+                    "Trace time (s)",
+                    trace.seconds,
+                    0.0,
+                    Some(9_007.199_254_740_99),
+                    false,
+                    send,
+                    InspectCommand::Seconds,
+                )
+            }
         }
     }
 }
 
+#[allow(
+    clippy::too_many_lines,
+    reason = "Each inspector variant maps directly to its RSX view"
+)]
 fn render(view: &Inspector, send: Callback<InspectCommand>) -> Element {
     use InspectCommand::{Bin, Clear, Couple, Impedance, Marker, Persistence, View};
     match view {
@@ -110,16 +144,49 @@ fn render(view: &Inspector, send: Callback<InspectCommand>) -> Element {
             at,
             value,
         } => rsx! {
-            div {class:"receiver-screen",
-                div {class:"receiver-row",b{"Trace {trace.index} of {trace.count}"}span{"{time} · Newest at top"}}
+            div { class: "receiver-screen",
+                div { class: "receiver-row",
+                    b { "Trace {trace.index} of {trace.count}" }
+                    span { "{time} · Newest at top" }
+                }
                 {slot("history")}
-                {trace_fields(trace,send)}
+                {trace_fields(trace, send)}
                 {slot("spectrum")}
-                div {class:"receiver-row",strong{"Z{marker} · {at}"}span{"{value}"}}
-                div {class:"sa-trace-fields",
-                    {number("Marker bin",(*bin).into(),0.0,Some(bins.saturating_sub(1).into()),true,send,Bin)}
-                    {number("Marker Z",(*marker).into(),1.0,Some(trace.count.into()),true,send,Marker)}
-                    label {class:"sa-switch",input {r#type:"checkbox",checked:*coupled,onchange:move|e|send.call(Couple(e.checked()))} "Couple marker"}
+                div { class: "receiver-row",
+                    strong { "Z{marker} · {at}" }
+                    span { "{value}" }
+                }
+                div { class: "sa-trace-fields",
+                    {
+                        number(
+                            "Marker bin",
+                            (*bin).into(),
+                            0.0,
+                            Some(bins.saturating_sub(1).into()),
+                            true,
+                            send,
+                            Bin,
+                        )
+                    }
+                    {
+                        number(
+                            "Marker Z",
+                            (*marker).into(),
+                            1.0,
+                            Some(trace.count.into()),
+                            true,
+                            send,
+                            Marker,
+                        )
+                    }
+                    label { class: "sa-switch",
+                        input {
+                            r#type: "checkbox",
+                            checked: *coupled,
+                            onchange: move |e| send.call(Couple(e.checked())),
+                        }
+                        "Couple marker"
+                    }
                 }
             }
         },
@@ -129,30 +196,66 @@ fn render(view: &Inspector, send: Callback<InspectCommand>) -> Element {
             active,
             seconds,
         } => rsx! {
-            div {class:"receiver-screen",
-                div {class:"receiver-row",b{"Density"}span{"{cells} cells · Max {peak} hits"}}
-                if *active { {slot("spectrum")} } else {p{"Acquire a record to build the density map."}}
-                div {class:"sa-legend","Rare" i{}"Frequent"}
-                div {class:"sa-trace-fields",
-                    label {class:"sa-switch",
-                        input {r#type:"checkbox",checked:seconds.is_none(),onchange:move|e|send.call(Persistence((!e.checked()).then_some(0.01)))}
+            div { class: "receiver-screen",
+                div { class: "receiver-row",
+                    b { "Density" }
+                    span { "{cells} cells · Max {peak} hits" }
+                }
+                if *active {
+                    {slot("spectrum")}
+                } else {
+                    p { "Acquire a record to build the density map." }
+                }
+                div { class: "sa-legend",
+                    "Rare"
+                    i {}
+                    "Frequent"
+                }
+                div { class: "sa-trace-fields",
+                    label { class: "sa-switch",
+                        input {
+                            r#type: "checkbox",
+                            checked: seconds.is_none(),
+                            onchange: move |e| send.call(Persistence((!e.checked()).then_some(0.01))),
+                        }
                         "Infinite"
                     }
-                    if let Some(value)=seconds { {number("Persistence (s)",*value,1e-12,None,false,send,|v|Persistence(Some(v)))} }
-                    {key("Clear density",None,false,send,Clear)}
+                    if let Some(value) = seconds {
+                        {
+                            number(
+                                "Persistence (s)",
+                                *value,
+                                1e-12,
+                                None,
+                                false,
+                                send,
+                                |v| Persistence(Some(v)),
+                            )
+                        }
+                    }
+                    {key("Clear density", None, false, send, Clear)}
                 }
-                small {"Changing persistence clears previous hits. Stop freezes fading."}
+                small { "Changing persistence clears previous hits. Stop freezes fading." }
             }
         },
         Inspector::Mask { hint, upper, lower } => rsx! {
-            div {class:"receiver-screen sa-event",
-                div {class:"receiver-row",b{"Frequency mask"}span{"{hint}"}}
-                {slot("spectrum")}
-                div {class:"receiver-row",
-                    if let Some(text)=upper {strong{"Upper ≥ {text}"}}
-                    if let Some(text)=lower {em{"Lower ≤ {text}"}}
+            div { class: "receiver-screen sa-event",
+                div { class: "receiver-row",
+                    b { "Frequency mask" }
+                    span { "{hint}" }
                 }
-                small {"Contact at any bin counts as inside. Either mask can trigger. Single retains the first matching FFT frame."}
+                {slot("spectrum")}
+                div { class: "receiver-row",
+                    if let Some(text) = upper {
+                        strong { "Upper ≥ {text}" }
+                    }
+                    if let Some(text) = lower {
+                        em { "Lower ≤ {text}" }
+                    }
+                }
+                small {
+                    "Contact at any bin counts as inside. Either mask can trigger. Single retains the first matching FFT frame."
+                }
                 {slot("time")}
             }
         },
@@ -161,24 +264,53 @@ fn render(view: &Inspector, send: Callback<InspectCommand>) -> Element {
             impedance,
             power,
         } => rsx! {
-            div {class:"receiver-screen sa-power",
-                div {class:"bench-pair",
-                    label {"Power view" select {value:"{view}",onchange:move |event|send.call(View(event.value())),
-                        option {value:"power","Power vs time"}option {value:"spectrum","Power + spectrum"}option {value:"spectrogram","Power + spectrogram"}
-                    }}
-                    {number("Reference impedance (Ω)",*impedance,f64::from_bits(1),None,false,send,Impedance)}
-                }
-                if let Some(row)=power {
-                    {slot("timeline")}
-                    div {class:"sa-power-values",
-                        b{"{row.watts}"}strong{"{row.dbm} dBm"}span{"{row.energy}"}
-                        if let Some(rms)=&row.rms {span{"{rms} RMS"}}
+            div { class: "receiver-screen sa-power",
+                div { class: "bench-pair",
+                    label {
+                        "Power view"
+                        select {
+                            value: "{view}",
+                            onchange: move |event| send.call(View(event.value())),
+                            option { value: "power", "Power vs time" }
+                            option { value: "spectrum", "Power + spectrum" }
+                            option { value: "spectrogram", "Power + spectrogram" }
+                        }
                     }
-                    {trace_fields(&row.trace,send)}
-                    if view=="spectrogram" { {slot("history")} }
-                    if view!="power" { {slot("spectrum")} }
-                } else {p{"Acquire a signal to measure average power."}}
-                small {"Full-band RMS² / R, including DC. The reference resistance does not load the circuit."}
+                    {
+                        number(
+                            "Reference impedance (Ω)",
+                            *impedance,
+                            f64::from_bits(1),
+                            None,
+                            false,
+                            send,
+                            Impedance,
+                        )
+                    }
+                }
+                if let Some(row) = power {
+                    {slot("timeline")}
+                    div { class: "sa-power-values",
+                        b { "{row.watts}" }
+                        strong { "{row.dbm} dBm" }
+                        span { "{row.energy}" }
+                        if let Some(rms) = &row.rms {
+                            span { "{rms} RMS" }
+                        }
+                    }
+                    {trace_fields(&row.trace, send)}
+                    if view == "spectrogram" {
+                        {slot("history")}
+                    }
+                    if view != "power" {
+                        {slot("spectrum")}
+                    }
+                } else {
+                    p { "Acquire a signal to measure average power." }
+                }
+                small {
+                    "Full-band RMS² / R, including DC. The reference resistance does not load the circuit."
+                }
             }
         },
     }

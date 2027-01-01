@@ -125,7 +125,17 @@ binary with the `desktop` feature enabled. Close the workbench before
 starting another development session. For a standalone build, use
 `npm run desktop:build` in this directory.
 
-Instrument controls and live readouts use Dioxus Web components in [rsx/instruments](rsx/instruments).
+Each instrument has a Dioxus Web module under [rsx/instruments](rsx/instruments),
+such as [ammeter](rsx/instruments/ammeter). Shared panel keys, indicators,
+input handling and slots live in [controls.rs](rsx/instruments/controls.rs).
+The digital instruments and quick meters share additional controls in
+[digital](rsx/instruments/digital) and [quick_meter](rsx/instruments/quick_meter).
+
+Register a new module in [mod.rs](rsx/instruments/mod.rs). Use
+`instrument_view!` for each view, a Serde snapshot for its inputs and a
+`Command` enum for user actions. Match the serialized commands to a
+TypeScript union in the session adapter. Named slots can host shared React
+components such as dials and probe connections.
 [Rsx.tsx](src/instruments/Rsx.tsx) passes updates to a cancellable
 renderer and sends typed commands back to the existing instrument session.
 Moving a tab keeps acquisition in the original window.

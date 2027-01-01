@@ -51,7 +51,10 @@ struct Memory {
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[allow(clippy::struct_excessive_bools, reason = "Each switch reports an independent control on the panel")]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "Each switch reports an independent control on the panel"
+)]
 struct Panel {
     status: String,
     frequency: String,

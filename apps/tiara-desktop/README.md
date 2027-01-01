@@ -10,7 +10,7 @@ the [MIT license](../../LICENSE) and requires no activation.
 work in historical notes.
 
 The Tauri workbench is the desktop application.
-The draft uses React and Tauri 2. Circuit edits, undo, formats, connectivity,
+The Tauri 2 workbench hosts React and Dioxus Web views. Circuit edits, undo, formats, connectivity,
 and analysis use `tiara-core`. There is no second circuit model or
 solver in JavaScript.
 
@@ -112,6 +112,8 @@ the Rust MSVC toolchain, C++ build tools, and WebView2. Use Node 22.12 or later.
 From the repository root:
 
 ```powershell
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.132 --locked
 npm ci --prefix apps/tiara-desktop --ignore-scripts
 cargo run
 ```
@@ -122,6 +124,19 @@ in this directory. Tauri starts Vite on port 1420 and runs the desktop
 binary with the `desktop` feature enabled. Close the workbench before
 starting another development session. For a standalone build, use
 `npm run desktop:build` in this directory.
+
+Instrument controls and live readouts use Dioxus Web components in [rsx/src](rsx/src).
+[Rsx.tsx](src/instruments/Rsx.tsx) passes updates to a cancellable
+renderer and sends typed commands back to the existing instrument session.
+Moving a tab keeps acquisition in the original window.
+
+Both `npm run dev` and `npm run build` build the WebAssembly module first.
+After editing Rust UI code, run `npm run build:rsx` here to update the
+generated bindings under `rsx/pkg/`. Keep the wasm-bindgen CLI version
+in sync with the workspace dependency. To check changes, run
+`npx playwright test quick-multimeter.spec.ts` here and
+`cargo clippy -p tiara-rsx --target wasm32-unknown-unknown --release -- -D warnings`
+from the repository root.
 
 Vite reloads changes under `src/` during development. Frontend edits leave
 the native build timestamp in **About** unchanged. Standalone builds watch

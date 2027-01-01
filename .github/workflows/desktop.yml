@@ -59,6 +59,8 @@ jobs:
       - name: Install Rust and check the native target
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          rustup target add wasm32-unknown-unknown
+          cargo install wasm-bindgen-cli --version 0.2.132 --locked
           rustc -vV | grep -Fx 'host: ${{ matrix.host }}'
       - name: Build the native installer
         working-directory: TIARA/apps/tiara-desktop

@@ -9,6 +9,8 @@ from the repository root. Install the frontend dependencies once, then use
 `cargo run` whenever you want to open the workbench.
 
 ```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.132 --locked
 npm ci --prefix apps/tiara-desktop --ignore-scripts
 cargo run
 ```
@@ -39,7 +41,7 @@ analyses and exit codes.
 
 ## Build and test
 
-Clone this repository with Git LFS and install Rust 1.100.1 or later.
+Clone this repository with Git LFS and install Rust 1.101.0 or later.
 The root package is the development launcher. Use `--workspace` to check
 and test all crates from the repository root.
 

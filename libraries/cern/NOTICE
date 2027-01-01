@@ -568,3 +568,9 @@ On 2027-01-01 TIARA added IEC alternatives to 4017, 4018, 4029,
 These changes distinguish counter weights, clock gating, preset modes
 and external cascade paths. Both styles correct the 744040 clock edge
 and 7490 no-connect types. Pin names, numbers and endpoints remain.
+
+On 2027-01-01 TIARA added IEC alternatives to 74161, 74163, 74190,
+74193, 74269, MC100EP016AFA and MC100EP016AMN in Standard Logic.
+The drawings distinguish clock levels from transitions and preserve
+contact names, numbers, electrical types and positions. TIARA models
+the MC100EP016AMN exposed pad connection to VEE.

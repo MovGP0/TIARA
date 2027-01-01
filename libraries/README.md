@@ -3758,3 +3758,11 @@ The Standard Logic keys 4017, 4018, 4029, 4029_a, 4516, 4520, 74390, 74393, 7440
 - The 4017 outputs decode decimal states. The 4018 exposes inverted register taps for [external feedback](https://www.ti.com/lit/ds/symlink/cd4018b.pdf). Its division ratio depends on the circuit.
 - On both 4029 variants, pin 4 carries the least significant preset bit and pin 6 carries the corresponding output. The manufacturer labels start at zero on 4029 and one on 4029_a. In the IEC drawings, G2 qualifies counting and carry. M3 selects up counting when high. M4 selects binary operation when high on 4029 devices.
 - The [74HC390](https://assets.nexperia.com/documents/data-sheet/74HC_HCT390.pdf) shares a reset between two independently clocked sections in each half. The [SN74LS90](https://www.ti.com/lit/ds/symlink/sn74ls90.pdf#page=2) also leaves the interstage connection external. Wire QA to CKB for BCD counting or QD to CKA for bi-quinary counting. On SN74LS90, driving both set-to-nine inputs high overrides the reset pair, as shown in the [reset/count function table](https://www.ti.com/lit/ds/symlink/sn74ls90.pdf#page=3).
+
+## CERN synchronous counters
+
+In Standard Logic, choose **Alternate** in KiCad 9 for the IEC drawings of 74161, 74163, 74190, 74193, 74269, MC100EP016AFA and MC100EP016AMN. TIARA assigns KE on new IEC placements and IC on Standard.
+
+- Pin 1 clears the [SN74HC161](https://www.ti.com/lit/ds/symlink/sn74hc161.pdf#page=2) immediately. The [74ACT163](https://www.mouser.com/datasheet/2/149/74ac163-289171.pdf#page=2) resets on the rising clock edge. Both count in binary.
+- The 74190 and 74193 have separate static and dynamic clock paths. The branch before each edge mark provides the clock level for carry or borrow. The 74269 counts up with U/D high and down with U/D low.
+- Use [MC100EP016A](https://www.onsemi.com/download/data-sheet/pdf/mc100ep016a-d.pdf) pin 12 for cascading. Pins 10 and 11 form the standalone differential output. Connect all VCC and VEE leads. The QFN drawing includes pad 33 on VEE. TIARA records that internal connection in the hidden `TIARA_Bonds` property.

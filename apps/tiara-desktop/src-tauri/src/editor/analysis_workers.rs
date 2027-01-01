@@ -100,7 +100,10 @@ pub fn matrix_route(matrix: &parallel::MatrixExecution, external: bool) -> &'sta
 pub fn budget(preference: u16) -> usize {
     let available = crate::analysis_options::available_threads();
     let usage = if preference == PerformanceOptions::DYNAMIC_THREADS && available > 1 {
-        let mut system = sysinfo::System::new().expect("sysinfo System::new failed");
+        let Ok(mut system) = sysinfo::System::new() else {
+            // Without a load sample, retain only the current worker.
+            return 1;
+        };
         system.refresh_cpu_usage();
         std::thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL);
         system.refresh_cpu_usage();

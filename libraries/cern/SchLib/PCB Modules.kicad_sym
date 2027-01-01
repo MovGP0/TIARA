@@ -111522,6 +111522,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_M.2_SSD"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -111529,19 +111530,19 @@
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 7.62 1.27 0)
+			(at 16 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 7.62 -6.35 0)
+		(property "Value" "PCBM_M.2_SSD"
+			(at 16 -19.55 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -111566,7 +111567,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "M.2 SSD Card Body 22mm x 80mm x ~3mm"
+		(property "Description" "M.2 SSD mounting guide, 2242, 2260 and 2280. CERN footprint references the 2280 STEP file."
 			(at 0 0 0)
 			(effects
 				(font
@@ -111575,24 +111576,243 @@
 				(hide yes)
 			)
 		)
-		(symbol "PCBM_M.2_SSD_1_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -5.08)
+		(symbol "PCBM_M.2_SSD_1_1"
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 30.73 0)
+				)
 				(stroke
-					(width 0)
+					(width 0.16)
 					(type solid)
-					(color 128 0 0 1)
 				)
 				(fill
-					(type background)
+					(type none)
 				)
 			)
-			(text "SSD M.2"
-				(at 7.62 -2.54 0)
+			(polyline
+				(pts
+					(xy 1.27 -17.2) (xy 30.73 -17.2)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 0 -15.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 32 -1.27) (xy 32 -15.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0 -1.27) (mid 0.371974 -0.371974) (end 1.27 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 0 -15.93) (mid 0.371974 -16.828) (end 1.27 -17.2) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 32 -1.27) (mid 31.628 -0.371974) (end 30.73 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 32 -15.93) (mid 31.628 -16.828) (end 30.73 -17.2) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "M.2 SSD"
+				(at 16 -2.8 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.43 1.43)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.27 -5) (xy 28.73 -5)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.27 -12.7) (xy 28.73 -12.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2 -6.27) (xy 2 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 30 -6.27) (xy 30 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 2 -6.27) (mid 2.37197 -5.37197) (end 3.27 -5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 2 -11.43) (mid 2.37197 -12.328) (end 3.27 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 30 -6.27) (mid 29.628 -5.37197) (end 28.73 -5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 30 -11.43) (mid 29.628 -12.328) (end 28.73 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 16.14 -8.85) (radius 0.39) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "2242"
+				(at 15.14 -14.9 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 22.44 -8.85) (radius 0.39) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "2260"
+				(at 21.44 -14.9 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 29.44 -8.85) (radius 0.39) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "2280"
+				(at 28.44 -14.9 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(rectangle (start 4 -7.2) (end 7.3 -10.5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(rectangle (start 8.7 -7.2) (end 12 -10.5) (stroke (width 0.16) (type solid)) (fill (type none)))
+		)
+		(symbol "PCBM_M.2_SSD_1_2"
+			(rectangle (start 0 0) (end 32 -17.2) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "M.2 SSD"
+				(at 16 -2.8 0)
+				(effects
+					(font
+						(size 1.43 1.43)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.27 -5) (xy 28.73 -5)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.27 -12.7) (xy 28.73 -12.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2 -6.27) (xy 2 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 30 -6.27) (xy 30 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 2 -6.27) (mid 2.37197 -5.37197) (end 3.27 -5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 2 -11.43) (mid 2.37197 -12.328) (end 3.27 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 30 -6.27) (mid 29.628 -5.37197) (end 28.73 -5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 30 -11.43) (mid 29.628 -12.328) (end 28.73 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 16.14 -8.85) (radius 0.39) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "2242"
+				(at 15.14 -14.9 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 22.44 -8.85) (radius 0.39) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "2260"
+				(at 21.44 -14.9 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 29.44 -8.85) (radius 0.39) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "2280"
+				(at 28.44 -14.9 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "MTG1"
+				(at 8 -8.85 0)
+				(effects
+					(font
+						(size 1.25 1.25)
 					)
 				)
 			)
@@ -134802,6 +135022,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_MIKROE_AD-SWIO_2_CLICK"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -134809,19 +135030,19 @@
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 20.32 1.27 0)
+			(at 20 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 20.32 -34.29 0)
+		(property "Value" "AD-SWIO 2 CLICK"
+			(at 20 -36.85 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -134846,7 +135067,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Click Board; A/D Converter,D/A Converter; GPIO,SPI; 3.3VDC,5VDC"
+		(property "Description" "AD-SWIO 2 Click, SPI, A/D and D/A conversion. Local header numbering."
 			(at 0 0 0)
 			(effects
 				(font
@@ -134855,13 +135076,13 @@
 				(hide yes)
 			)
 		)
-		(symbol "PCBM_MIKROE_AD-SWIO_2_CLICK_1_0"
+		(symbol "PCBM_MIKROE_AD-SWIO_2_CLICK_1_1"
 			(polyline
 				(pts
-					(xy 2.54 -7.62) (xy 3.81 -7.62)
+					(xy 1.27 0) (xy 38.73 0)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -134870,10 +135091,10 @@
 			)
 			(polyline
 				(pts
-					(xy 2.54 -10.16) (xy 3.81 -10.16)
+					(xy 1.27 -34.5) (xy 38.73 -34.5)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -134882,10 +135103,10 @@
 			)
 			(polyline
 				(pts
-					(xy 2.54 -12.7) (xy 3.81 -12.7)
+					(xy 0 -1.27) (xy 0 -33.23)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -134894,10 +135115,42 @@
 			)
 			(polyline
 				(pts
-					(xy 2.54 -15.24) (xy 3.81 -15.24)
+					(xy 40 -1.27) (xy 40 -33.23)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0 -1.27) (mid 0.371974 -0.371974) (end 1.27 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 0 -33.23) (mid 0.371974 -34.128) (end 1.27 -34.5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 40 -1.27) (mid 39.628 -0.371974) (end 38.73 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 40 -33.23) (mid 39.628 -34.128) (end 38.73 -34.5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "AD-SWIO 2"
+				(at 20 -2.5 0)
+				(effects
+					(font
+						(size 1.41 1.41)
+					)
+				)
+			)
+			(text "J1"
+				(at 4 -6 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.67 -7.8) (xy 4.33 -7.8)
+				)
+				(stroke
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -134906,10 +135159,10 @@
 			)
 			(polyline
 				(pts
-					(xy 2.54 -17.78) (xy 3.81 -17.78)
+					(xy 3.67 -32.2) (xy 4.33 -32.2)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -134918,10 +135171,10 @@
 			)
 			(polyline
 				(pts
-					(xy 2.54 -20.32) (xy 3.81 -20.32)
+					(xy 2.4 -9.07) (xy 2.4 -30.93)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -134930,641 +135183,820 @@
 			)
 			(polyline
 				(pts
-					(xy 2.54 -22.86) (xy 3.81 -22.86)
+					(xy 5.6 -9.07) (xy 5.6 -30.93)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 2.54 -25.4) (xy 3.81 -25.4)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -7.62) (xy 3.81 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -10.16) (xy 3.81 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -12.7) (xy 3.81 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -15.24) (xy 3.81 -15.24)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -17.78) (xy 3.81 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -20.32) (xy 3.81 -20.32)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -22.86) (xy 3.81 -22.86)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 6.35 -25.4) (xy 3.81 -25.4)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 15.24 -5.08) (xy 15.24 -27.94) (xy 0 -27.94) (xy 0 -5.08) (xy 15.24 -5.08)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 25.4 -5.08) (xy 25.4 -27.94) (xy 40.64 -27.94) (xy 40.64 -5.08) (xy 25.4 -5.08)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 34.29 -7.62) (xy 36.83 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 34.29 -10.16) (xy 36.83 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 34.29 -12.7) (xy 36.83 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 34.29 -15.24) (xy 36.83 -15.24)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 34.29 -17.78) (xy 36.83 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 34.29 -20.32) (xy 36.83 -20.32)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 34.29 -22.86) (xy 36.83 -22.86)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 34.29 -25.4) (xy 36.83 -25.4)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 38.1 -7.62) (xy 36.83 -7.62)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 38.1 -10.16) (xy 36.83 -10.16)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 38.1 -12.7) (xy 36.83 -12.7)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 38.1 -15.24) (xy 36.83 -15.24)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 38.1 -17.78) (xy 36.83 -17.78)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 38.1 -20.32) (xy 36.83 -20.32)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 38.1 -22.86) (xy 36.83 -22.86)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 38.1 -25.4) (xy 36.83 -25.4)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.64 0) (xy 0 0) (xy 0 0) (xy 0 -5.08) (xy 15.24 -5.08) (xy 15.24 -27.94) (xy 0 -27.94) (xy 0 -33.02)
-					(xy 40.64 -33.02) (xy 40.64 -27.94) (xy 25.4 -27.94) (xy 25.4 -5.08) (xy 40.64 -5.08) (xy 40.64 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+			(arc (start 2.4 -9.07) (mid 2.77197 -8.17197) (end 3.67 -7.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 2.4 -30.93) (mid 2.77197 -31.828) (end 3.67 -32.2) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 5.6 -9.07) (mid 5.22803 -8.17197) (end 4.33 -7.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 5.6 -30.93) (mid 5.22803 -31.828) (end 4.33 -32.2) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 4 -9.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
 			(text "1"
-				(at 5.08 -6.35 0)
+				(at 7.4 -9.5 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "2"
-				(at 5.08 -8.89 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "3"
-				(at 5.08 -11.43 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "4"
-				(at 5.08 -13.97 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "5"
-				(at 5.08 -16.51 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "6"
-				(at 5.08 -19.05 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "7"
-				(at 5.08 -21.59 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "8"
-				(at 5.08 -24.13 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
+						(size 1.2 1.2)
 					)
 				)
 			)
 			(text "NC"
-				(at 7.62 -7.62 0)
+				(at 11.6 -9.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
 					)
-					(justify left)
+				)
+			)
+			(circle (center 4 -12.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "2"
+				(at 7.4 -12.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
 				)
 			)
 			(text "RST"
-				(at 7.62 -10.16 0)
+				(at 11.6 -12.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
 					)
-					(justify left)
+				)
+			)
+			(circle (center 4 -15.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "3"
+				(at 7.4 -15.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
 				)
 			)
 			(text "CS"
-				(at 7.62 -12.7 0)
+				(at 11.6 -15.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
 					)
-					(justify left)
+				)
+			)
+			(circle (center 4 -18.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "4"
+				(at 7.4 -18.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
 				)
 			)
 			(text "SCK"
-				(at 7.62 -15.24 0)
+				(at 11.6 -18.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
 					)
-					(justify left)
+				)
+			)
+			(circle (center 4 -21.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "5"
+				(at 7.4 -21.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
 				)
 			)
 			(text "SDO"
-				(at 7.62 -17.78 0)
+				(at 11.6 -21.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
 					)
-					(justify left)
+				)
+			)
+			(circle (center 4 -24.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "6"
+				(at 7.4 -24.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
 				)
 			)
 			(text "SDI"
-				(at 7.62 -20.32 0)
+				(at 11.6 -24.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
 					)
-					(justify left)
+				)
+			)
+			(circle (center 4 -27.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "7"
+				(at 7.4 -27.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
 				)
 			)
 			(text "3.3V"
-				(at 7.62 -22.86 0)
+				(at 11.6 -27.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
 					)
-					(justify left)
+				)
+			)
+			(circle (center 4 -30.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "8"
+				(at 7.4 -30.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
 				)
 			)
 			(text "GND"
-				(at 7.62 -25.4 0)
+				(at 11.6 -30.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "J1"
-				(at 17.78 -16.51 900)
-				(effects
-					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
 					)
 				)
 			)
 			(text "J2"
-				(at 22.86 -16.51 900)
+				(at 36 -6 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 35.67 -7.8) (xy 36.33 -7.8)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 35.67 -32.2) (xy 36.33 -32.2)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 34.4 -9.07) (xy 34.4 -30.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 37.6 -9.07) (xy 37.6 -30.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 34.4 -9.07) (mid 34.772 -8.17197) (end 35.67 -7.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 34.4 -30.93) (mid 34.772 -31.828) (end 35.67 -32.2) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 37.6 -9.07) (mid 37.228 -8.17197) (end 36.33 -7.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 37.6 -30.93) (mid 37.228 -31.828) (end 36.33 -32.2) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 36 -9.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "8"
+				(at 32.6 -9.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
 					)
 				)
 			)
 			(text "ALT"
-				(at 33.02 -7.62 0)
+				(at 28.4 -9.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
 					)
-					(justify right)
+				)
+			)
+			(circle (center 36 -12.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "7"
+				(at 32.6 -12.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
 				)
 			)
 			(text "RDY"
-				(at 33.02 -10.16 0)
+				(at 28.4 -12.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
 					)
-					(justify right)
+				)
+			)
+			(circle (center 36 -15.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "6"
+				(at 32.6 -15.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
 				)
 			)
 			(text "NC"
-				(at 33.02 -12.7 0)
+				(at 28.4 -15.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
 					)
-					(justify right)
+				)
+			)
+			(circle (center 36 -18.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "5"
+				(at 32.6 -18.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
 				)
 			)
 			(text "NC"
-				(at 33.02 -15.24 0)
+				(at 28.4 -18.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
 					)
-					(justify right)
+				)
+			)
+			(circle (center 36 -21.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "4"
+				(at 32.6 -21.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
 				)
 			)
 			(text "NC"
-				(at 33.02 -17.78 0)
+				(at 28.4 -21.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
 					)
-					(justify right)
+				)
+			)
+			(circle (center 36 -24.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "3"
+				(at 32.6 -24.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
 				)
 			)
 			(text "NC"
-				(at 33.02 -20.32 0)
+				(at 28.4 -24.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
 					)
-					(justify right)
+				)
+			)
+			(circle (center 36 -27.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "2"
+				(at 32.6 -27.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
 				)
 			)
 			(text "5V"
-				(at 33.02 -22.86 0)
+				(at 28.4 -27.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
 					)
-					(justify right)
+				)
+			)
+			(circle (center 36 -30.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "1"
+				(at 32.6 -30.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
 				)
 			)
 			(text "GND"
-				(at 33.02 -25.4 0)
+				(at 28.4 -30.5 0)
 				(effects
 					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "8"
-				(at 35.56 -6.35 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
+						(size 1.2 1.2)
 					)
 				)
 			)
-			(text "7"
-				(at 35.56 -8.89 0)
+			(text "SPI"
+				(at 20 -20 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.4 1.4)
 					)
 				)
 			)
-			(text "6"
-				(at 35.56 -11.43 0)
+		)
+		(symbol "PCBM_MIKROE_AD-SWIO_2_CLICK_1_2"
+			(rectangle (start 0 0) (end 40 -34.5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "AD-SWIO 2"
+				(at 20 -2.5 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.41 1.41)
 					)
 				)
 			)
-			(text "5"
-				(at 35.56 -13.97 0)
+			(text "J1"
+				(at 4 -6 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.2 1.2)
 					)
 				)
 			)
-			(text "4"
-				(at 35.56 -16.51 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
+			(polyline
+				(pts
+					(xy 3.67 -7.8) (xy 4.33 -7.8)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "3"
-				(at 35.56 -19.05 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
+			(polyline
+				(pts
+					(xy 3.67 -32.2) (xy 4.33 -32.2)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "2"
-				(at 35.56 -21.59 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
+			(polyline
+				(pts
+					(xy 2.4 -9.07) (xy 2.4 -30.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
+			(polyline
+				(pts
+					(xy 5.6 -9.07) (xy 5.6 -30.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 2.4 -9.07) (mid 2.77197 -8.17197) (end 3.67 -7.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 2.4 -30.93) (mid 2.77197 -31.828) (end 3.67 -32.2) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 5.6 -9.07) (mid 5.22803 -8.17197) (end 4.33 -7.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 5.6 -30.93) (mid 5.22803 -31.828) (end 4.33 -32.2) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 4 -9.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
 			(text "1"
-				(at 35.56 -24.13 0)
+				(at 7.4 -9.5 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "NC"
+				(at 11.6 -9.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 4 -12.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "2"
+				(at 7.4 -12.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "RST"
+				(at 11.6 -12.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 4 -15.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "3"
+				(at 7.4 -15.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "CS"
+				(at 11.6 -15.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 4 -18.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "4"
+				(at 7.4 -18.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "SCK"
+				(at 11.6 -18.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 4 -21.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "5"
+				(at 7.4 -21.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "SDO"
+				(at 11.6 -21.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 4 -24.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "6"
+				(at 7.4 -24.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "SDI"
+				(at 11.6 -24.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 4 -27.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "7"
+				(at 7.4 -27.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "3.3V"
+				(at 11.6 -27.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 4 -30.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "8"
+				(at 7.4 -30.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "GND"
+				(at 11.6 -30.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "J2"
+				(at 36 -6 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 35.67 -7.8) (xy 36.33 -7.8)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 35.67 -32.2) (xy 36.33 -32.2)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 34.4 -9.07) (xy 34.4 -30.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 37.6 -9.07) (xy 37.6 -30.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 34.4 -9.07) (mid 34.772 -8.17197) (end 35.67 -7.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 34.4 -30.93) (mid 34.772 -31.828) (end 35.67 -32.2) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 37.6 -9.07) (mid 37.228 -8.17197) (end 36.33 -7.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 37.6 -30.93) (mid 37.228 -31.828) (end 36.33 -32.2) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 36 -9.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "8"
+				(at 32.6 -9.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "ALT"
+				(at 28.4 -9.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 36 -12.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "7"
+				(at 32.6 -12.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "RDY"
+				(at 28.4 -12.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 36 -15.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "6"
+				(at 32.6 -15.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "NC"
+				(at 28.4 -15.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 36 -18.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "5"
+				(at 32.6 -18.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "NC"
+				(at 28.4 -18.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 36 -21.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "4"
+				(at 32.6 -21.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "NC"
+				(at 28.4 -21.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 36 -24.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "3"
+				(at 32.6 -24.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "NC"
+				(at 28.4 -24.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 36 -27.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "2"
+				(at 32.6 -27.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "5V"
+				(at 28.4 -27.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 36 -30.5) (radius 0.51) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "1"
+				(at 32.6 -30.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "GND"
+				(at 28.4 -30.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(rectangle (start 16 -10.7) (end 24 -17.3) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 16 -17.3) (xy 24 -10.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "ADC"
+				(at 20 -9.2 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(arc (start 17.2 -12.98) (mid 18 -12.18) (end 18.8 -12.98) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "#"
+				(at 22 -15.4 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(rectangle (start 16 -20.7) (end 24 -27.3) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 16 -27.3) (xy 24 -20.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "DAC"
+				(at 20 -19.2 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(arc (start 21.2 -25.78) (mid 22 -24.98) (end 22.8 -25.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "#"
+				(at 18 -22.6 0)
+				(effects
+					(font
+						(size 1.2 1.2)
 					)
 				)
 			)
@@ -135572,23 +136004,23 @@
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_NUMATO_RL80001"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 0 1.27 0)
+			(at 20.32 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 20.32 -85.09 0)
+		(property "Value" "NUMATO_RL80001"
+			(at 20.32 -86.17 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -135613,7 +136045,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "C2000 Delfino MCU F28379D LaunchPad™ development kit, Printed Circuit Board Module"
+		(property "Description" "Numato RL80001, eight-channel USB relay module. MECH1 to MECH4 are ground connections."
 			(at 0 0 0)
 			(effects
 				(font
@@ -135623,1880 +136055,6 @@
 			)
 		)
 		(symbol "PCBM_NUMATO_RL80001_1_0"
-			(polyline
-				(pts
-					(xy -2.54 -27.94) (xy 0.508 -27.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 -30.48) (xy 0.508 -30.48)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 -33.02) (xy 0.508 -33.02)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 -40.64) (xy 0.508 -40.64)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 -43.18) (xy 0.508 -43.18)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 -45.72) (xy 0.508 -45.72)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 -53.34) (xy 0.508 -53.34)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 -55.88) (xy 0.508 -55.88)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 -58.42) (xy 0.508 -58.42)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 -66.04) (xy 0.508 -66.04)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 -68.58) (xy 0.508 -68.58)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 -71.12) (xy 0.508 -71.12)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -28.321) (xy 1.651 -27.305)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -30.861) (xy 1.651 -29.845)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -33.401) (xy 1.651 -32.385)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -41.021) (xy 1.651 -40.005)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -43.561) (xy 1.651 -42.545)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -46.101) (xy 1.651 -45.085)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -53.721) (xy 1.651 -52.705)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -56.261) (xy 1.651 -55.245)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -58.801) (xy 1.651 -57.785)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -66.421) (xy 1.651 -65.405)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -68.961) (xy 1.651 -67.945)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -71.501) (xy 1.651 -70.485)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.889 -28.575) (xy 1.905 -27.559)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.889 -31.115) (xy 1.905 -30.099)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.889 -33.655) (xy 1.905 -32.639)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.889 -41.275) (xy 1.905 -40.259)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.889 -43.815) (xy 1.905 -42.799)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.889 -46.355) (xy 1.905 -45.339)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.889 -53.975) (xy 1.905 -52.959)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.889 -56.515) (xy 1.905 -55.499)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.889 -59.055) (xy 1.905 -58.039)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.889 -66.675) (xy 1.905 -65.659)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.889 -69.215) (xy 1.905 -68.199)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.889 -71.755) (xy 1.905 -70.739)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 -27.94)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 -30.48)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 -33.02)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 -40.64)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 -43.18)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 -45.72)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 -53.34)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 -55.88)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 -58.42)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 -66.04)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 -68.58)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 -71.12)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 -25.4) (xy 10.16 -35.56) (xy -2.54 -35.56) (xy -2.54 -25.4) (xy 10.16 -25.4)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 -38.1) (xy 10.16 -48.26) (xy -2.54 -48.26) (xy -2.54 -38.1) (xy 10.16 -38.1)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 -50.8) (xy 10.16 -60.96) (xy -2.54 -60.96) (xy -2.54 -50.8) (xy 10.16 -50.8)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 -63.5) (xy 10.16 -73.66) (xy -2.54 -73.66) (xy -2.54 -63.5) (xy 10.16 -63.5)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 17.145 2.54) (xy 17.145 1.27) (xy 24.765 1.27) (xy 24.765 2.54) (xy 17.145 2.54)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 192 192 192 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 19.685 -0.127)
-				(end 18.923 -0.635)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 19.685 -1.905)
-				(end 18.923 -2.413)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 21.717 -0.127)
-				(end 20.955 -0.635)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 21.717 -1.905)
-				(end 20.955 -2.413)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 22.225 -0.635) (xy 18.415 -0.635) (xy 18.415 -1.905) (xy 22.225 -1.905) (xy 22.225 -0.635)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 22.225 -0.635) (xy 22.225 -1.905) (xy 18.415 -1.905) (xy 18.415 -0.635) (xy 22.225 -0.635)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 192 192 192 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 23.495 1.27) (xy 17.145 1.27) (xy 17.145 -2.54) (xy 18.415 -3.81) (xy 22.225 -3.81) (xy 23.495 -2.54)
-					(xy 23.495 1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 24.765 2.54) (xy 24.765 -5.08) (xy 15.875 -5.08) (xy 15.875 2.54) (xy 24.765 2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 24.765 2.54)
-				(end 15.875 -5.08)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 255 255 255 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 24.765 1.27) (xy 23.495 1.27) (xy 23.495 -2.54) (xy 22.225 -3.81) (xy 18.415 -3.81) (xy 17.145 -2.54)
-					(xy 17.145 2.54) (xy 15.875 2.54) (xy 15.875 -5.08) (xy 24.765 -5.08) (xy 24.765 1.27)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 192 192 192 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 26.67 2.54)
-				(end 13.97 -7.62)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -10.16) (xy 30.48 -20.32) (xy 43.18 -20.32) (xy 43.18 -10.16) (xy 30.48 -10.16)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -25.4) (xy 30.48 -35.56) (xy 43.18 -35.56) (xy 43.18 -25.4) (xy 30.48 -25.4)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -38.1) (xy 30.48 -48.26) (xy 43.18 -48.26) (xy 43.18 -38.1) (xy 30.48 -38.1)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -50.8) (xy 30.48 -60.96) (xy 43.18 -60.96) (xy 43.18 -50.8) (xy 30.48 -50.8)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 30.48 -63.5) (xy 30.48 -73.66) (xy 43.18 -73.66) (xy 43.18 -63.5) (xy 30.48 -63.5)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(circle
-				(center 39.37 -12.7)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 39.37 -15.24)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 39.37 -17.78)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 39.37 -27.94)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 39.37 -30.48)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 39.37 -33.02)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 39.37 -40.64)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 39.37 -43.18)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 39.37 -45.72)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 39.37 -53.34)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 39.37 -55.88)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 39.37 -58.42)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 39.37 -66.04)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 39.37 -68.58)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 39.37 -71.12)
-				(radius 0.762)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 39.751 -13.335) (xy 38.735 -12.319)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 39.751 -15.875) (xy 38.735 -14.859)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 39.751 -18.415) (xy 38.735 -17.399)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 39.751 -28.575) (xy 38.735 -27.559)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 39.751 -31.115) (xy 38.735 -30.099)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 39.751 -33.655) (xy 38.735 -32.639)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 39.751 -41.275) (xy 38.735 -40.259)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 39.751 -43.815) (xy 38.735 -42.799)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 39.751 -46.355) (xy 38.735 -45.339)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 39.751 -53.975) (xy 38.735 -52.959)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 39.751 -56.515) (xy 38.735 -55.499)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 39.751 -59.055) (xy 38.735 -58.039)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 39.751 -66.675) (xy 38.735 -65.659)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 39.751 -69.215) (xy 38.735 -68.199)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 39.751 -71.755) (xy 38.735 -70.739)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.005 -13.081) (xy 38.989 -12.065)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.005 -15.621) (xy 38.989 -14.605)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.005 -18.161) (xy 38.989 -17.145)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.005 -28.321) (xy 38.989 -27.305)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.005 -30.861) (xy 38.989 -29.845)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.005 -33.401) (xy 38.989 -32.385)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.005 -41.021) (xy 38.989 -40.005)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.005 -43.561) (xy 38.989 -42.545)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.005 -46.101) (xy 38.989 -45.085)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.005 -53.721) (xy 38.989 -52.705)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.005 -56.261) (xy 38.989 -55.245)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.005 -58.801) (xy 38.989 -57.785)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.005 -66.421) (xy 38.989 -65.405)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.005 -68.961) (xy 38.989 -67.945)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.005 -71.501) (xy 38.989 -70.485)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 40.64 -10.16) (xy 30.48 -10.16) (xy 30.48 -20.32) (xy 40.64 -20.32) (xy 40.64 -25.4) (xy 30.48 -25.4)
-					(xy 30.48 -35.56) (xy 40.64 -35.56) (xy 40.64 -38.1) (xy 30.48 -38.1) (xy 30.48 -48.26) (xy 40.64 -48.26)
-					(xy 40.64 -50.8) (xy 30.48 -50.8) (xy 30.48 -60.96) (xy 40.64 -60.96) (xy 40.64 -63.5) (xy 30.48 -63.5)
-					(xy 30.48 -73.66) (xy 40.64 -73.66) (xy 40.64 -83.82) (xy 0 -83.82) (xy 0 -73.66) (xy 10.16 -73.66)
-					(xy 10.16 -63.5) (xy 0 -63.5) (xy 0 -60.96) (xy 10.16 -60.96) (xy 10.16 -50.8) (xy 0 -50.8) (xy 0 -48.26)
-					(xy 10.16 -48.26) (xy 10.16 -38.1) (xy 0 -38.1) (xy 0 -35.56) (xy 10.16 -35.56) (xy 10.16 -25.4)
-					(xy 0 -25.4) (xy 0 0) (xy 13.97 0) (xy 13.97 -7.62) (xy 26.67 -7.62) (xy 26.67 0) (xy 40.64 0)
-					(xy 40.64 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 43.18 -12.7) (xy 40.132 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 43.18 -15.24) (xy 40.132 -15.24)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 43.18 -17.78) (xy 40.132 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 43.18 -27.94) (xy 40.132 -27.94)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 43.18 -30.48) (xy 40.132 -30.48)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 43.18 -33.02) (xy 40.132 -33.02)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 43.18 -40.64) (xy 40.132 -40.64)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 43.18 -43.18) (xy 40.132 -43.18)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 43.18 -45.72) (xy 40.132 -45.72)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 43.18 -53.34) (xy 40.132 -53.34)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 43.18 -55.88) (xy 40.132 -55.88)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 43.18 -58.42) (xy 40.132 -58.42)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 43.18 -66.04) (xy 40.132 -66.04)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 43.18 -68.58) (xy 40.132 -68.58)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 43.18 -71.12) (xy 40.132 -71.12)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "NO"
-				(at 3.81 -27.94 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "COM"
-				(at 3.81 -30.48 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "NC"
-				(at 3.81 -33.02 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "NO"
-				(at 3.81 -40.64 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "COM"
-				(at 3.81 -43.18 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "NC"
-				(at 3.81 -45.72 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "NO"
-				(at 3.81 -53.34 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "COM"
-				(at 3.81 -55.88 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "NC"
-				(at 3.81 -58.42 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "NO"
-				(at 3.81 -66.04 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "COM"
-				(at 3.81 -68.58 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "NC"
-				(at 3.81 -71.12 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "RELAY 7"
-				(at 12.7 -30.48 900)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "RELAY 6"
-				(at 12.7 -43.18 900)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "RELAY 5"
-				(at 12.7 -55.88 900)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "RELAY 4"
-				(at 12.7 -68.58 900)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "USB"
-				(at 20.32 -8.89 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "POWER"
-				(at 27.94 -15.24 900)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "RELAY 0"
-				(at 27.94 -30.48 900)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "RELAY 1"
-				(at 27.94 -43.18 900)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "RELAY 2"
-				(at 27.94 -55.88 900)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "RELAY 3"
-				(at 27.94 -68.58 900)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "+12V"
-				(at 36.83 -12.7 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "GND"
-				(at 36.83 -15.24 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "+5V"
-				(at 36.83 -17.78 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "NO"
-				(at 36.83 -27.94 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "COM"
-				(at 36.83 -30.48 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "NC"
-				(at 36.83 -33.02 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "NO"
-				(at 36.83 -40.64 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "COM"
-				(at 36.83 -43.18 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "NC"
-				(at 36.83 -45.72 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "NO"
-				(at 36.83 -53.34 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "COM"
-				(at 36.83 -55.88 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "NC"
-				(at 36.83 -58.42 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "NO"
-				(at 36.83 -66.04 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "COM"
-				(at 36.83 -68.58 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "NC"
-				(at 36.83 -71.12 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
 			(pin power_in line
 				(at -5.08 -78.74 0)
 				(length 5.08)
@@ -137510,7 +136068,7 @@
 				(number "MECH1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9 0.9)
 						)
 					)
 				)
@@ -137528,7 +136086,7 @@
 				(number "MECH2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9 0.9)
 						)
 					)
 				)
@@ -137546,7 +136104,7 @@
 				(number "MECH3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9 0.9)
 						)
 					)
 				)
@@ -137564,9 +136122,2562 @@
 				(number "MECH4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.9 0.9)
 						)
 					)
+				)
+			)
+		)
+		(symbol "PCBM_NUMATO_RL80001_1_1"
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 39.37 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -83.82) (xy 39.37 -83.82)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 0 -82.55)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 40.64 -1.27) (xy 40.64 -82.55)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0 -1.27) (mid 0.371974 -0.371974) (end 1.27 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 0 -82.55) (mid 0.371974 -83.448) (end 1.27 -83.82) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 40.64 -1.27) (mid 40.268 -0.371974) (end 39.37 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 40.64 -82.55) (mid 40.268 -83.448) (end 39.37 -83.82) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "USB"
+				(at 10 -3 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.27 -5) (xy 12.73 -5)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.27 -12) (xy 12.73 -12)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6 -6.27) (xy 6 -10.73)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14 -6.27) (xy 14 -10.73)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 6 -6.27) (mid 6.37197 -5.37197) (end 7.27 -5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 6 -10.73) (mid 6.37197 -11.628) (end 7.27 -12) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 14 -6.27) (mid 13.628 -5.37197) (end 12.73 -5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 14 -10.73) (mid 13.628 -11.628) (end 12.73 -12) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7 -10.9) (xy 7 -7.4) (xy 8.3 -6.1) (xy 11.7 -6.1) (xy 13 -7.4) (xy 13 -10.9) (xy 7 -10.9)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 8.5 -7.9) (radius 0.29) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(circle (center 8.5 -9.6) (radius 0.29) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(circle (center 11.5 -7.9) (radius 0.29) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(circle (center 11.5 -9.6) (radius 0.29) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "POWER"
+				(at 30 -3 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.27 -5) (xy 34.73 -5)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.27 -15) (xy 34.73 -15)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 24 -6.27) (xy 24 -13.73)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 36 -6.27) (xy 36 -13.73)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24 -6.27) (mid 24.372 -5.37197) (end 25.27 -5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 24 -13.73) (mid 24.372 -14.628) (end 25.27 -15) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 36 -6.27) (mid 35.628 -5.37197) (end 34.73 -5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 36 -13.73) (mid 35.628 -14.628) (end 34.73 -15) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "+12V"
+				(at 28.5 -7 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 33.8 -7) (radius 0.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.25 -7.55) (xy 34.35 -6.45)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 28.5 -10 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 33.8 -10) (radius 0.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.25 -10.55) (xy 34.35 -9.45)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+5V"
+				(at 28.5 -13 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 33.8 -13) (radius 0.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.25 -13.55) (xy 34.35 -12.45)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "8 CHANNEL"
+				(at 10 -14.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -17) (xy 40.64 -17)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RELAY 0"
+				(at 30.64 -19 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 36.64 -21.35 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -21.35) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -21.83) (xy 32.46 -20.87)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "COM"
+				(at 36.64 -24.25 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -24.25) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -24.73) (xy 32.46 -23.77)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "NC"
+				(at 36.64 -27.15 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -27.15) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -27.63) (xy 32.46 -26.67)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 24.91 -20.55) (xy 29.37 -20.55)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 24.91 -27.95) (xy 29.37 -27.95)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 23.64 -21.82) (xy 23.64 -26.68)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 30.64 -21.82) (xy 30.64 -26.68)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 23.64 -21.82) (mid 24.012 -20.922) (end 24.91 -20.55) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 23.64 -26.68) (mid 24.012 -27.578) (end 24.91 -27.95) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 30.64 -21.82) (mid 30.268 -20.922) (end 29.37 -20.55) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 30.64 -26.68) (mid 30.268 -27.578) (end 29.37 -27.95) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "RELAY 1"
+				(at 30.64 -33.5 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 36.64 -35.85 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -35.85) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -36.33) (xy 32.46 -35.37)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "COM"
+				(at 36.64 -38.75 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -38.75) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -39.23) (xy 32.46 -38.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "NC"
+				(at 36.64 -41.65 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -41.65) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -42.13) (xy 32.46 -41.17)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 24.91 -35.05) (xy 29.37 -35.05)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 24.91 -42.45) (xy 29.37 -42.45)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 23.64 -36.32) (xy 23.64 -41.18)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 30.64 -36.32) (xy 30.64 -41.18)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 23.64 -36.32) (mid 24.012 -35.422) (end 24.91 -35.05) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 23.64 -41.18) (mid 24.012 -42.078) (end 24.91 -42.45) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 30.64 -36.32) (mid 30.268 -35.422) (end 29.37 -35.05) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 30.64 -41.18) (mid 30.268 -42.078) (end 29.37 -42.45) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "RELAY 2"
+				(at 30.64 -48 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 36.64 -50.35 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -50.35) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -50.83) (xy 32.46 -49.87)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "COM"
+				(at 36.64 -53.25 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -53.25) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -53.73) (xy 32.46 -52.77)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "NC"
+				(at 36.64 -56.15 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -56.15) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -56.63) (xy 32.46 -55.67)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 24.91 -49.55) (xy 29.37 -49.55)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 24.91 -56.95) (xy 29.37 -56.95)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 23.64 -50.82) (xy 23.64 -55.68)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 30.64 -50.82) (xy 30.64 -55.68)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 23.64 -50.82) (mid 24.012 -49.922) (end 24.91 -49.55) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 23.64 -55.68) (mid 24.012 -56.578) (end 24.91 -56.95) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 30.64 -50.82) (mid 30.268 -49.922) (end 29.37 -49.55) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 30.64 -55.68) (mid 30.268 -56.578) (end 29.37 -56.95) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "RELAY 3"
+				(at 30.64 -62.5 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 36.64 -64.85 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -64.85) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -65.33) (xy 32.46 -64.37)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "COM"
+				(at 36.64 -67.75 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -67.75) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -68.23) (xy 32.46 -67.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "NC"
+				(at 36.64 -70.65 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -70.65) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -71.13) (xy 32.46 -70.17)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 24.91 -64.05) (xy 29.37 -64.05)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 24.91 -71.45) (xy 29.37 -71.45)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 23.64 -65.32) (xy 23.64 -70.18)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 30.64 -65.32) (xy 30.64 -70.18)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 23.64 -65.32) (mid 24.012 -64.422) (end 24.91 -64.05) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 23.64 -70.18) (mid 24.012 -71.078) (end 24.91 -71.45) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 30.64 -65.32) (mid 30.268 -64.422) (end 29.37 -64.05) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 30.64 -70.18) (mid 30.268 -71.078) (end 29.37 -71.45) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "RELAY 4"
+				(at 10 -62.5 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 4 -64.85 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -64.85) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -65.33) (xy 8.18 -64.37)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "COM"
+				(at 4 -67.75 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -67.75) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -68.23) (xy 8.18 -67.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "NC"
+				(at 4 -70.65 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -70.65) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -71.13) (xy 8.18 -70.17)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.27 -64.05) (xy 15.73 -64.05)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.27 -71.45) (xy 15.73 -71.45)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10 -65.32) (xy 10 -70.18)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 17 -65.32) (xy 17 -70.18)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 10 -65.32) (mid 10.372 -64.422) (end 11.27 -64.05) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 10 -70.18) (mid 10.372 -71.078) (end 11.27 -71.45) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 17 -65.32) (mid 16.628 -64.422) (end 15.73 -64.05) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 17 -70.18) (mid 16.628 -71.078) (end 15.73 -71.45) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "RELAY 5"
+				(at 10 -48 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 4 -50.35 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -50.35) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -50.83) (xy 8.18 -49.87)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "COM"
+				(at 4 -53.25 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -53.25) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -53.73) (xy 8.18 -52.77)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "NC"
+				(at 4 -56.15 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -56.15) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -56.63) (xy 8.18 -55.67)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.27 -49.55) (xy 15.73 -49.55)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.27 -56.95) (xy 15.73 -56.95)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10 -50.82) (xy 10 -55.68)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 17 -50.82) (xy 17 -55.68)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 10 -50.82) (mid 10.372 -49.922) (end 11.27 -49.55) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 10 -55.68) (mid 10.372 -56.578) (end 11.27 -56.95) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 17 -50.82) (mid 16.628 -49.922) (end 15.73 -49.55) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 17 -55.68) (mid 16.628 -56.578) (end 15.73 -56.95) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "RELAY 6"
+				(at 10 -33.5 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 4 -35.85 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -35.85) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -36.33) (xy 8.18 -35.37)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "COM"
+				(at 4 -38.75 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -38.75) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -39.23) (xy 8.18 -38.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "NC"
+				(at 4 -41.65 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -41.65) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -42.13) (xy 8.18 -41.17)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.27 -35.05) (xy 15.73 -35.05)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.27 -42.45) (xy 15.73 -42.45)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10 -36.32) (xy 10 -41.18)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 17 -36.32) (xy 17 -41.18)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 10 -36.32) (mid 10.372 -35.422) (end 11.27 -35.05) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 10 -41.18) (mid 10.372 -42.078) (end 11.27 -42.45) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 17 -36.32) (mid 16.628 -35.422) (end 15.73 -35.05) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 17 -41.18) (mid 16.628 -42.078) (end 15.73 -42.45) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "RELAY 7"
+				(at 10 -19 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 4 -21.35 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -21.35) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -21.83) (xy 8.18 -20.87)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "COM"
+				(at 4 -24.25 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -24.25) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -24.73) (xy 8.18 -23.77)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "NC"
+				(at 4 -27.15 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -27.15) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -27.63) (xy 8.18 -26.67)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.27 -20.55) (xy 15.73 -20.55)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.27 -27.95) (xy 15.73 -27.95)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10 -21.82) (xy 10 -26.68)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 17 -21.82) (xy 17 -26.68)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 10 -21.82) (mid 10.372 -20.922) (end 11.27 -20.55) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 10 -26.68) (mid 10.372 -27.578) (end 11.27 -27.95) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 17 -21.82) (mid 16.628 -20.922) (end 15.73 -20.55) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 17 -26.68) (mid 16.628 -27.578) (end 15.73 -27.95) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 20.32 -17) (xy 20.32 -75)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -75) (xy 40.64 -75)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -31.5) (xy 40.64 -31.5)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -46) (xy 40.64 -46)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -60.5) (xy 40.64 -60.5)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "PCBM_NUMATO_RL80001_1_2"
+			(rectangle (start 0 0) (end 40.64 -83.82) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "USB"
+				(at 10 -3 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.27 -5) (xy 12.73 -5)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.27 -12) (xy 12.73 -12)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6 -6.27) (xy 6 -10.73)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14 -6.27) (xy 14 -10.73)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 6 -6.27) (mid 6.37197 -5.37197) (end 7.27 -5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 6 -10.73) (mid 6.37197 -11.628) (end 7.27 -12) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 14 -6.27) (mid 13.628 -5.37197) (end 12.73 -5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 14 -10.73) (mid 13.628 -11.628) (end 12.73 -12) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7 -10.9) (xy 7 -7.4) (xy 8.3 -6.1) (xy 11.7 -6.1) (xy 13 -7.4) (xy 13 -10.9) (xy 7 -10.9)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 8.5 -7.9) (radius 0.29) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(circle (center 8.5 -9.6) (radius 0.29) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(circle (center 11.5 -7.9) (radius 0.29) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(circle (center 11.5 -9.6) (radius 0.29) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "POWER"
+				(at 30 -3 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.27 -5) (xy 34.73 -5)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.27 -15) (xy 34.73 -15)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 24 -6.27) (xy 24 -13.73)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 36 -6.27) (xy 36 -13.73)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 24 -6.27) (mid 24.372 -5.37197) (end 25.27 -5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 24 -13.73) (mid 24.372 -14.628) (end 25.27 -15) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 36 -6.27) (mid 35.628 -5.37197) (end 34.73 -5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 36 -13.73) (mid 35.628 -14.628) (end 34.73 -15) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "+12V"
+				(at 28.5 -7 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 33.8 -7) (radius 0.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.25 -7.55) (xy 34.35 -6.45)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 28.5 -10 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 33.8 -10) (radius 0.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.25 -10.55) (xy 34.35 -9.45)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "+5V"
+				(at 28.5 -13 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(circle (center 33.8 -13) (radius 0.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.25 -13.55) (xy 34.35 -12.45)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "8 CHANNEL"
+				(at 10 -14.5 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -17) (xy 40.64 -17)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RELAY 0"
+				(at 30.64 -19 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 36.64 -21.35 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -21.35) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -21.83) (xy 32.46 -20.87)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 32.24 -21.35) (xy 24.64 -21.35)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 24.64 -21.35) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "COM"
+				(at 36.64 -24.25 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -24.25) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -24.73) (xy 32.46 -23.77)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 32.24 -24.25) (xy 29.64 -24.25)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 29.64 -24.25) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "NC"
+				(at 36.64 -27.15 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -27.15) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -27.63) (xy 32.46 -26.67)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 32.24 -27.15) (xy 24.64 -27.15)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 24.64 -27.15) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 29.64 -24.25) (xy 24.04 -27.498)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RELAY 1"
+				(at 30.64 -33.5 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 36.64 -35.85 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -35.85) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -36.33) (xy 32.46 -35.37)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 32.24 -35.85) (xy 24.64 -35.85)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 24.64 -35.85) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "COM"
+				(at 36.64 -38.75 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -38.75) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -39.23) (xy 32.46 -38.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 32.24 -38.75) (xy 29.64 -38.75)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 29.64 -38.75) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "NC"
+				(at 36.64 -41.65 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -41.65) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -42.13) (xy 32.46 -41.17)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 32.24 -41.65) (xy 24.64 -41.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 24.64 -41.65) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 29.64 -38.75) (xy 24.04 -41.998)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RELAY 2"
+				(at 30.64 -48 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 36.64 -50.35 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -50.35) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -50.83) (xy 32.46 -49.87)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 32.24 -50.35) (xy 24.64 -50.35)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 24.64 -50.35) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "COM"
+				(at 36.64 -53.25 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -53.25) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -53.73) (xy 32.46 -52.77)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 32.24 -53.25) (xy 29.64 -53.25)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 29.64 -53.25) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "NC"
+				(at 36.64 -56.15 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -56.15) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -56.63) (xy 32.46 -55.67)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 32.24 -56.15) (xy 24.64 -56.15)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 24.64 -56.15) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 29.64 -53.25) (xy 24.04 -56.498)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RELAY 3"
+				(at 30.64 -62.5 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 36.64 -64.85 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -64.85) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -65.33) (xy 32.46 -64.37)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 32.24 -64.85) (xy 24.64 -64.85)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 24.64 -64.85) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "COM"
+				(at 36.64 -67.75 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -67.75) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -68.23) (xy 32.46 -67.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 32.24 -67.75) (xy 29.64 -67.75)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 29.64 -67.75) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "NC"
+				(at 36.64 -70.65 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 32.94 -70.65) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 33.42 -71.13) (xy 32.46 -70.17)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 32.24 -70.65) (xy 24.64 -70.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 24.64 -70.65) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 29.64 -67.75) (xy 24.04 -70.998)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RELAY 4"
+				(at 10 -62.5 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 4 -64.85 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -64.85) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -65.33) (xy 8.18 -64.37)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4 -64.85) (xy 16 -64.85)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 16 -64.85) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "COM"
+				(at 4 -67.75 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -67.75) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -68.23) (xy 8.18 -67.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4 -67.75) (xy 11 -67.75)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 11 -67.75) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "NC"
+				(at 4 -70.65 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -70.65) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -71.13) (xy 8.18 -70.17)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4 -70.65) (xy 16 -70.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 16 -70.65) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 11 -67.75) (xy 16.6 -70.998)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RELAY 5"
+				(at 10 -48 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 4 -50.35 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -50.35) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -50.83) (xy 8.18 -49.87)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4 -50.35) (xy 16 -50.35)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 16 -50.35) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "COM"
+				(at 4 -53.25 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -53.25) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -53.73) (xy 8.18 -52.77)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4 -53.25) (xy 11 -53.25)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 11 -53.25) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "NC"
+				(at 4 -56.15 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -56.15) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -56.63) (xy 8.18 -55.67)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4 -56.15) (xy 16 -56.15)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 16 -56.15) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 11 -53.25) (xy 16.6 -56.498)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RELAY 6"
+				(at 10 -33.5 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 4 -35.85 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -35.85) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -36.33) (xy 8.18 -35.37)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4 -35.85) (xy 16 -35.85)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 16 -35.85) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "COM"
+				(at 4 -38.75 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -38.75) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -39.23) (xy 8.18 -38.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4 -38.75) (xy 11 -38.75)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 11 -38.75) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "NC"
+				(at 4 -41.65 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -41.65) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -42.13) (xy 8.18 -41.17)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4 -41.65) (xy 16 -41.65)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 16 -41.65) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 11 -38.75) (xy 16.6 -41.998)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RELAY 7"
+				(at 10 -19 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(text "NO"
+				(at 4 -21.35 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -21.35) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -21.83) (xy 8.18 -20.87)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4 -21.35) (xy 16 -21.35)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 16 -21.35) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "COM"
+				(at 4 -24.25 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -24.25) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -24.73) (xy 8.18 -23.77)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4 -24.25) (xy 11 -24.25)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 11 -24.25) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "NC"
+				(at 4 -27.15 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(circle (center 7.7 -27.15) (radius 0.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.22 -27.63) (xy 8.18 -26.67)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.4 -27.15) (xy 16 -27.15)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle (center 16 -27.15) (radius 0.26) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(polyline
+				(pts
+					(xy 11 -24.25) (xy 16.6 -27.498)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 20.32 -17) (xy 20.32 -75)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -75) (xy 40.64 -75)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -31.5) (xy 40.64 -31.5)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -46) (xy 40.64 -46)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -60.5) (xy 40.64 -60.5)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -287057,6 +288168,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_U-BLOX_RCB-F9T-1"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -287064,19 +288176,19 @@
 			(offset 1.27)
 			(hide yes)
 		)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 17.78 1.27 0)
+			(at 20 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 17.78 -29.21 0)
+		(property "Value" "RCB-F9T-1"
+			(at 20 -31.85 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -287101,7 +288213,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "GPS/GNSS DEVELOPMENT KIT"
+		(property "Description" "u-blox RCB-F9T-1 GNSS timing board. J1 and J2 shown in board top view."
 			(at 0 0 0)
 			(effects
 				(font
@@ -287110,26 +288222,13 @@
 				(hide yes)
 			)
 		)
-		(symbol "PCBM_U-BLOX_RCB-F9T-1_1_0"
+		(symbol "PCBM_U-BLOX_RCB-F9T-1_1_1"
 			(polyline
 				(pts
-					(xy 2.54 -2.54) (xy 2.54 -25.4) (xy 20.32 -25.4) (xy 20.32 -2.54) (xy 2.54 -2.54)
+					(xy 1.27 0) (xy 38.73 0)
 				)
 				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 -5.08) (xy 5.08 -5.08)
-				)
-				(stroke
-					(width 0.508)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -287138,10 +288237,10 @@
 			)
 			(polyline
 				(pts
-					(xy 3.81 -7.62) (xy 5.08 -7.62)
+					(xy 1.27 -29.5) (xy 38.73 -29.5)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -287150,10 +288249,10 @@
 			)
 			(polyline
 				(pts
-					(xy 3.81 -10.16) (xy 5.08 -10.16)
+					(xy 0 -1.27) (xy 0 -28.23)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
@@ -287162,395 +288261,467 @@
 			)
 			(polyline
 				(pts
-					(xy 3.81 -12.7) (xy 5.08 -12.7)
+					(xy 40 -1.27) (xy 40 -28.23)
 				)
 				(stroke
-					(width 0.508)
+					(width 0.16)
 					(type solid)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 3.81 -15.24) (xy 5.08 -15.24)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 -17.78) (xy 5.08 -17.78)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 -20.32) (xy 5.08 -20.32)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.81 -22.86) (xy 5.08 -22.86)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -5.08) (xy 5.08 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -7.62) (xy 5.08 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -10.16) (xy 5.08 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -12.7) (xy 5.08 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -15.24) (xy 5.08 -15.24)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -17.78) (xy 5.08 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -20.32) (xy 5.08 -20.32)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -22.86) (xy 5.08 -22.86)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 32.258 -10.16) (xy 29.21 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 32.258 -10.16) (xy 33.325 -9.093)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 34.036 -7.62) (xy 35.306 -7.62)
-				)
-				(stroke
-					(width 0.508)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 34.29 -7.62) (xy 29.21 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 35.56 -2.54) (xy 35.56 0) (xy 0 0) (xy 0 0) (xy 0 0) (xy 0 0) (xy 0 0) (xy 0 -27.94) (xy 35.56 -27.94)
-					(xy 35.56 -12.7) (xy 27.94 -12.7) (xy 27.94 -2.54) (xy 35.56 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(arc
-				(start 35.0525 -10.1598)
-				(mid 32.97 -7.62)
-				(end 35.0525 -5.0802)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 38.1 -2.54)
-				(end 27.94 -12.7)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(text "1"
-				(at 6.35 -3.81 0)
+			(arc (start 0 -1.27) (mid 0.371974 -0.371974) (end 1.27 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 0 -28.23) (mid 0.371974 -29.128) (end 1.27 -29.5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 40 -1.27) (mid 39.628 -0.371974) (end 38.73 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 40 -28.23) (mid 39.628 -29.128) (end 38.73 -29.5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "GNSS"
+				(at 20 -2.7 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "2"
-				(at 6.35 -6.35 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "3"
-				(at 6.35 -8.89 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "4"
-				(at 6.35 -11.43 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "5"
-				(at 6.35 -13.97 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "6"
-				(at 6.35 -16.51 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "7"
-				(at 6.35 -19.05 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "8"
-				(at 6.35 -21.59 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "VCC_ANT"
-				(at 8.636 -5.334 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "VCC"
-				(at 8.636 -7.874 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "TXD"
-				(at 8.636 -10.414 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "RST"
-				(at 8.636 -12.954 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "RXD"
-				(at 8.636 -15.494 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "TP1"
-				(at 8.636 -18.034 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "TP2"
-				(at 8.636 -20.574 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "GND"
-				(at 8.636 -23.114 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "J1"
-				(at 21.59 -13.97 900)
-				(effects
-					(font
-						(size 1.524 1.524)
+						(size 1.5 1.5)
 					)
 				)
 			)
 			(text "J2"
-				(at 26.67 -7.62 900)
+				(at 5 -7 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "J1"
+				(at 24 -7 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.27 -8.8) (xy 26.73 -8.8)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.27 -22.2) (xy 26.73 -22.2)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 20 -10.07) (xy 20 -20.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 28 -10.07) (xy 28 -20.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 20 -10.07) (mid 20.372 -9.17197) (end 21.27 -8.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 20 -20.93) (mid 20.372 -21.828) (end 21.27 -22.2) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 28 -10.07) (mid 27.628 -9.17197) (end 26.73 -8.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 28 -20.93) (mid 27.628 -21.828) (end 26.73 -22.2) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 5 -15.5) (radius 2.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 5 -15.5) (radius 1.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 5 -15.5) (radius 0.45) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(circle (center 26 -20) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "1"
+				(at 29.7 -20 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "VCC_ANT"
+				(at 35 -20 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 22 -20) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "2"
+				(at 18.3 -20 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "VCC"
+				(at 14 -20 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 26 -17) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "3"
+				(at 29.7 -17 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "TXD"
+				(at 35 -17 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 22 -17) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "4"
+				(at 18.3 -17 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "RST"
+				(at 14 -17 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 26 -14) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "5"
+				(at 29.7 -14 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "RXD"
+				(at 35 -14 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 22 -14) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "6"
+				(at 18.3 -14 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "TP1"
+				(at 14 -14 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 26 -11) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "7"
+				(at 29.7 -11 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "TP2"
+				(at 35 -11 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 22 -11) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "8"
+				(at 18.3 -11 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "GND"
+				(at 14 -11 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "Timing"
+				(at 20 -26 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_U-BLOX_RCB-F9T-1_1_2"
+			(rectangle (start 0 0) (end 40 -29.5) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "GNSS"
+				(at 20 -2.7 0)
+				(effects
+					(font
+						(size 1.5 1.5)
+					)
+				)
+			)
+			(text "J2"
+				(at 5 -7 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "J1"
+				(at 24 -7 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.27 -8.8) (xy 26.73 -8.8)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.27 -22.2) (xy 26.73 -22.2)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 20 -10.07) (xy 20 -20.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 28 -10.07) (xy 28 -20.93)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 20 -10.07) (mid 20.372 -9.17197) (end 21.27 -8.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 20 -20.93) (mid 20.372 -21.828) (end 21.27 -22.2) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 28 -10.07) (mid 27.628 -9.17197) (end 26.73 -8.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 28 -20.93) (mid 27.628 -21.828) (end 26.73 -22.2) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 5 -15.5) (radius 2.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 5 -15.5) (radius 1.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(circle (center 5 -15.5) (radius 0.45) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(circle (center 26 -20) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "1"
+				(at 29.7 -20 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "VCC_ANT"
+				(at 35 -20 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 22 -20) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "2"
+				(at 18.3 -20 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "VCC"
+				(at 14 -20 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 26 -17) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "3"
+				(at 29.7 -17 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "TXD"
+				(at 35 -17 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 22 -17) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "4"
+				(at 18.3 -17 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "RST"
+				(at 14 -17 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 26 -14) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "5"
+				(at 29.7 -14 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "RXD"
+				(at 35 -14 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 22 -14) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "6"
+				(at 18.3 -14 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "TP1"
+				(at 14 -14 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 26 -11) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "7"
+				(at 29.7 -11 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "TP2"
+				(at 35 -11 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(circle (center 22 -11) (radius 0.6) (stroke (width 0.16) (type solid)) (fill (type outline)))
+			(text "8"
+				(at 18.3 -11 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "GND"
+				(at 14 -11 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(polyline (pts (xy 10 -27) (xy 13 -27) (xy 13 -24.5) (xy 14 -24.5) (xy 14 -27) (xy 18 -27) (xy 18 -24.5) (xy 19 -24.5) (xy 19 -27) (xy 22 -27)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "TP1 / TP2"
+				(at 29 -25.9 0)
+				(effects
+					(font
+						(size 1.2 1.2)
 					)
 				)
 			)

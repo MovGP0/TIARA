@@ -64,6 +64,7 @@ mod cern_oscillators;
 mod cern_pairs;
 mod cern_panasonic;
 mod cern_passives;
+mod cern_peripherals;
 mod cern_pickering;
 mod cern_polarized_relays;
 mod cern_power;

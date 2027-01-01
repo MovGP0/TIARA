@@ -493,4 +493,8 @@ two display carriers. All schematic terminal sites are retained. The CCD
 socket legends now cover all printed positions. The two display orders
 are non-washable and not recommended. Four InterOut footprint positions
 (2, 3, 22 and 23) remain unassigned pending evidence of their functions.
+On 2027-01-01 TIARA added IEC views for the M.2, AD-SWIO 2 Click,
+Numato RL80001 and RCB-F9T-1 boards. Corrected the relay and SSD
+descriptions. Only the four existing relay board ground terminals
+connect to nets. Header and contact diagrams are annotations.
 See ../README.md for the source revision and attribution.

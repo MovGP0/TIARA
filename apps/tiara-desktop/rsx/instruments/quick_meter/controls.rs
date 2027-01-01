@@ -34,16 +34,16 @@ enum Reading {
 }
 
 #[derive(Deserialize)]
-pub(crate) struct Snapshot {
-    pub(crate) mode: Mode,
+pub struct Snapshot {
+    pub mode: Mode,
 
-    pub(crate) ideal: bool,
-    pub(crate) saving: bool,
+    pub ideal: bool,
+    pub saving: bool,
     reading: Reading,
     error: String,
 }
 
-pub(crate) fn screen(view: &Snapshot, coupling: &str, command: Callback<MeterCommand>) -> Element {
+pub fn screen(view: &Snapshot, coupling: &str, command: Callback<MeterCommand>) -> Element {
     let (output, present, held, statistics) = match &view.reading {
         Reading::Error { message } => {
             return rsx! {
@@ -96,7 +96,7 @@ pub(crate) fn screen(view: &Snapshot, coupling: &str, command: Callback<MeterCom
 }
 
 #[component]
-pub(crate) fn Key(
+pub fn Key(
     label: &'static str,
     action: MeterCommand,
     command: Callback<MeterCommand>,

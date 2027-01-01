@@ -1,11 +1,11 @@
 #[cfg(target_arch = "wasm32")]
 mod controls;
 #[cfg(target_arch = "wasm32")]
-pub(crate) use controls::*;
+pub use controls::*;
 use serde::Deserialize;
 #[derive(Clone, Copy, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
-pub(crate) enum Mode {
+pub enum Mode {
     Dc,
     AcRms,
     TotalRms,
@@ -22,7 +22,7 @@ impl Mode {
         }
     }
 
-    pub(crate) const fn ac(self) -> bool {
+    pub const fn ac(self) -> bool {
         matches!(self, Self::AcRms | Self::Frequency)
     }
 }

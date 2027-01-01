@@ -3,7 +3,9 @@ use futures_util::future::{AbortHandle, abortable};
 use serde::{Serialize, de::DeserializeOwned};
 use wasm_bindgen::prelude::*;
 
-pub(crate) struct Mount<T: 'static> {
+type Render<T, C> = fn(&T, Callback<C>) -> Element;
+
+pub struct Mount<T: 'static> {
     state: Signal<T>,
     task: AbortHandle,
 }
@@ -13,11 +15,11 @@ impl<T: DeserializeOwned + 'static> Mount<T> {
         element: web_sys::Element,
         snapshot: &str,
         send: js_sys::Function,
-        render: fn(&T, Callback<C>) -> Element,
+        render: Render<T, C>,
     ) -> Result<Self, JsError> {
         let model: T = serde_json::from_str(snapshot)?;
         let dom = VirtualDom::new_with_props(
-            |(send, render): (js_sys::Function, fn(&T, Callback<C>) -> Element)| {
+            |(send, render): (js_sys::Function, Render<T, C>)| {
                 let state = use_context::<Signal<T>>();
                 let command = use_callback(move |command: C| {
                     let json = serde_json::to_string(&command).unwrap_throw();

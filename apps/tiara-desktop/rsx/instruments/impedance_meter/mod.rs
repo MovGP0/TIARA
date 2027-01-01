@@ -6,6 +6,10 @@ use wasm_bindgen::JsCast;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "The snapshot reports independent instrument controls"
+)]
 struct Settings {
     frequency: Option<String>,
     invalid: bool,

@@ -452,4 +452,10 @@ an origin with the FTSH header can bridge ground and output pads.
 The corresponding six connector drawings retain 206 contacts.
 Two bPOL SFM-106 sockets lose unlanded EP 13. Check existing wires
 on that pin before updating. Keep the dedicated bPOL FTSH numbering.
+On 2027-01-01 TIARA added IEC views for FEASTMP CLP, the V3 kit,
+FPix REV4 and three FEASTMP carrier connectors. The contact tables
+are graphical. Keep CLP cooling pad 1 isolated from the module and
+separate from header pin 1. Use the supplied header with the CERN
+FEAST_CLP numbering. The alternate drawing restores pins 19 to 22.
+The kit socket owns EP 13. Confirm the FPix mating part before use.
 See ../README.md for the source revision and attribution.

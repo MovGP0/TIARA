@@ -1,5 +1,5 @@
-use super::cern::{find, library};
-use super::cern_bpol_modules::{labels, signal};
+use super::cern::{find, labels, library};
+use super::cern_bpol_modules::signal;
 use super::wiring::probe_unit;
 use super::{Asset, Fixture};
 

@@ -1,18 +1,6 @@
-use super::cern::{find, library};
+use super::cern::{find, labels, library};
 use super::wiring::probe_unit;
 use super::{Asset, Fixture};
-use tiara_parts::drawing::{Drawing, Geometry};
-
-pub(super) fn labels(body: &Drawing) -> Vec<&str> {
-    body.artwork
-        .graphics
-        .iter()
-        .filter_map(|g| match &g.geometry {
-            Geometry::Text { label } => Some(label.value.as_str()),
-            _ => None,
-        })
-        .collect()
-}
 
 // CERN module legends. These are separate from connector terminal names.
 // The legacy J4 schedule comes from the original placement drawing.

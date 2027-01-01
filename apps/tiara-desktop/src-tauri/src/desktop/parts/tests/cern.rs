@@ -4,7 +4,18 @@ use super::{
 };
 use super::{Item, files};
 use std::path::Path;
-use tiara_parts::drawing::Drawing;
+use tiara_parts::drawing::{Drawing, Geometry};
+
+pub(super) fn labels(body: &Drawing) -> Vec<&str> {
+    body.artwork
+        .graphics
+        .iter()
+        .filter_map(|g| match &g.geometry {
+            Geometry::Text { label } => Some(label.value.as_str()),
+            _ => None,
+        })
+        .collect()
+}
 
 pub(super) fn library(name: &str) -> Result<Vec<Item>, String> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))

@@ -35,6 +35,7 @@ mod cern_drive_transformers;
 mod cern_encapsulated_and_coupled;
 mod cern_external;
 mod cern_fasteners;
+mod cern_feast;
 mod cern_ferrite_beads;
 mod cern_filters;
 mod cern_finder;

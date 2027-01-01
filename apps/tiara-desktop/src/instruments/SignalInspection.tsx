@@ -1,6 +1,6 @@
+import { Rsx } from "./Rsx";
 import { useLayoutEffect, useRef } from "react";
 import { readingText } from "./controls/units";
-import { PanelKey } from "./controls/PanelControls";
 import type { Signal, SignalBand, SignalInspection, SignalInspect, SignalMask } from "./signalTypes";
 import type { ChangeSignal } from "./SignalControls";
 import { TimeRecord } from "./SignalPlot";
@@ -24,31 +24,19 @@ export function Spectrum({ band, data, mask, marker, density }: {
   const floor = density?.floorDbv ?? ceiling - range;
   const y = (v: number) => 300 * (1 - normalized(v, floor, range));
   const peak = data ? data.indexOf(Math.max(...data)) : -1;
-  return <>
-    <div className="receiver-row">
-      <b>{density ? "Latest spectrum" : "Spectrum"}</b>
-      {data && <span>Peak {hz(frequency(band, peak))} · {rms(data[peak])}</span>}
-    </div>
-    <div className={"receiver-grid sa-spectrum" + (density ? " sa-tall" : "")}>
-      {density && <DensityMap memory={density} count={count} />}
-      <svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="RMS voltage spectrum">
-        {data && <polyline points={data.map((v, i) => x(i) + "," + y(v)).join(" ")} />}
-        {marker !== undefined && <line x1={x(marker)} y1={0} x2={x(marker)} y2={300} />}
-        {mask && (["upper", "lower"] as const).map(key =>
-        {
-          const points = mask[key];
-          if (!points) { return null; }
-          const start = x((mask.startHz - band.firstHz) / band.binHz);
-          const stop = x((mask.stopHz - band.firstHz) / band.binHz);
-          return <line className={"sa-" + key} key={key} x1={start} y1={y(points[0])} x2={Math.max(start + 4, stop)} y2={y(points[1])} />;
-        })}
-      </svg>
-      <small>{floor + range} dBV</small><small>{floor} dBV</small>
-    </div>
-    <div className="receiver-row">
-      <span>{hz(band.firstHz)}</span><strong>{hz(band.rbwHz)} RBW · {hz(band.binHz)}/bin</strong><span>{hz(band.lastHz)}</span>
-    </div>
-  </>;
+  const limits = (["upper", "lower"] as const).flatMap(name => {
+    const points = mask?.[name];
+    if (!mask || !points) { return []; }
+    const start = x((mask.startHz - band.firstHz) / band.binHz);
+    const stop = x((mask.stopHz - band.firstHz) / band.binHz);
+    return [[name, start, y(points[0]), Math.max(start + 4, stop), y(points[1])]];
+  });
+  return <Rsx view="SignalSpectrum" snapshot={{
+    density: !!density, peak: data && hz(frequency(band, peak)) + " · " + rms(data[peak]),
+    points: data?.map((v, i) => x(i) + "," + y(v)).join(" "), marker: marker === undefined ? null : x(marker),
+    limits, top: floor + range, bottom: floor,
+    labels: [hz(band.firstHz), hz(band.rbwHz) + " RBW · " + hz(band.binHz) + "/bin", hz(band.lastHz)],
+  }} slots={density && { canvas: <DensityMap memory={density} count={count} /> }} />;
 }
 
 function DensityMap({ memory, count }: { memory: SignalInspection; count: number })
@@ -98,17 +86,9 @@ export function HistoryMap({ memory, inspect }: { memory: SignalInspection; insp
   </div>;
 }
 
-export function NumberInput({ label, value, min, max, step = 1, commit }: {
-  label: string; value: number; min: number; max?: number; step?: number | "any"; commit: (value: number) => void;
-})
-{
-  return <label>{label}<input type="number" key={value} min={min} max={max} step={step} defaultValue={value} required
-    onKeyDown={event => { if (event.key === "Enter") { event.currentTarget.blur(); } }}
-    onBlur={({ target }) =>
-    {
-      if (target.validity.valid && target.valueAsNumber !== value) { commit(target.valueAsNumber); }
-      target.value = String(value);
-    }} /></label>;
+export type TraceCommand = { Trace: number } | { Seconds: number };
+export function moveTrace(command: TraceCommand): SignalInspect {
+  return "Trace" in command ? { trace: command.Trace } : { timePs: Math.round(command.Seconds * 1e12) };
 }
 
 export function TraceHistory({ band, memory, inspect }: {
@@ -119,23 +99,15 @@ export function TraceHistory({ band, memory, inspect }: {
   const row = history[selected - 1];
   const marker = history[markerTrace - 1];
   if (!row || !marker) { return <div className="receiver-screen">Acquire a record to inspect traces.</div>; }
-  return <div className="receiver-screen">
-    <div className="receiver-row"><b>Trace {selected} of {history.length}</b><span>{time(row.atPs)} · Newest at top</span></div>
-    <HistoryMap memory={memory} inspect={inspect} />
-    <div className="bench-pair">
-      <NumberInput label="Trace number" value={selected} min={1} max={history.length} commit={trace => inspect({ trace })} />
-      <NumberInput label="Trace time (s)" value={row.atPs / 1e12} step="any" min={0} max={Number.MAX_SAFE_INTEGER / 1e12}
-        commit={seconds => inspect({ timePs: Math.round(seconds * 1e12) })} />
-    </div>
-    <Spectrum band={band} data={row.rmsVolts} marker={markerBin} />
-    <div className="receiver-row"><strong>Z{markerTrace} · {time(marker.atPs)}</strong>
-      <span>{hz(frequency(band, markerBin))} · {rms(marker.rmsVolts[markerBin])}</span></div>
-    <div className="sa-trace-fields">
-      <NumberInput label="Marker bin" value={markerBin} min={0} max={row.rmsVolts.length - 1} commit={bin => inspect({ markerBin: bin })} />
-      <NumberInput label="Marker Z" value={markerTrace} min={1} max={history.length} commit={trace => inspect({ markerTrace: trace })} />
-      <label className="sa-switch"><input type="checkbox" checked={coupled} onChange={event => inspect({ couple: event.target.checked })} />Couple marker</label>
-    </div>
-  </div>;
+  type Command = TraceCommand | { Marker: number } | { Bin: number } | { Couple: boolean };
+  return <Rsx view="SignalInspector" snapshot={{
+    type: "History", trace: { index: selected, count: history.length, seconds: row.atPs / 1e12 },
+    time: time(row.atPs), marker: markerTrace, bin: markerBin, bins: row.rmsVolts.length,
+    coupled, at: time(marker.atPs), value: hz(frequency(band, markerBin)) + " · " + rms(marker.rmsVolts[markerBin]),
+  }} send={(command: Command) => inspect("Marker" in command ? { markerTrace: command.Marker }
+    : "Bin" in command ? { markerBin: command.Bin } : "Couple" in command ? { couple: command.Couple } : moveTrace(command))}
+    slots={{ history: <HistoryMap memory={memory} inspect={inspect} />,
+      spectrum: <Spectrum band={band} data={row.rmsVolts} marker={markerBin} /> }} />;
 }
 
 export function Density({ panel, change, clear }: { panel: Signal; change: ChangeSignal; clear: () => void })
@@ -143,36 +115,24 @@ export function Density({ panel, change, clear }: { panel: Signal; change: Chang
   const memory = panel.inspection;
   const seconds = panel.settings.persistenceSeconds;
   const peak = memory?.density.reduce((max, cell) => Math.max(max, cell.hits), 0);
-  return <div className="receiver-screen">
-    <div className="receiver-row"><b>Density</b><span>{memory?.density.length ?? 0} cells · Max {peak ?? 0} hits</span></div>
-    {panel.band && memory?.history.length ? <Spectrum band={panel.band} density={memory} data={memory.history[0].rmsVolts} /> :
-      <p>Acquire a record to build the density map.</p>}
-    <div className="sa-legend">Rare<i />Frequent</div>
-    <div className="sa-trace-fields">
-      <label className="sa-switch"><input type="checkbox" checked={seconds == null}
-        onChange={event => change({ persistenceSeconds: event.target.checked ? null : 0.01 })} />Infinite</label>
-      {seconds != null && <NumberInput label="Persistence (s)" min={1e-12} step="any" value={seconds}
-        commit={persistenceSeconds => change({ persistenceSeconds })} />}
-      <PanelKey onPress={clear}>Clear density</PanelKey>
-    </div>
-    <small>Changing persistence clears previous hits. Stop freezes fading.</small>
-  </div>;
+  const active = !!panel.band && !!memory?.history.length;
+  return <Rsx view="SignalInspector" snapshot={{
+    type: "Density", cells: memory?.density.length ?? 0, peak: peak ?? 0, active, seconds,
+  }} send={(command: "Clear" | { Persistence: number | null }) => command === "Clear" ? clear() :
+    change({ persistenceSeconds: command.Persistence })}
+    slots={{ spectrum: active && <Spectrum band={panel.band!} density={memory} data={memory!.history[0].rmsVolts} /> }} />;
 }
 
 export function MaskPlot({ panel }: { panel: Signal })
 {
   const mask = panel.settings.mask;
   if (!panel.band || !mask) { return null; }
-  return <div className="receiver-screen sa-event">
-    <div className="receiver-row"><b>Frequency mask</b>
-      <span>{panel.capture ? "Matched " + time(panel.capture.triggerPs ?? 0) : panel.mode === "single" ? "Waiting for match" : "Ready for Single"}</span>
-    </div>
-    <Spectrum band={panel.band} data={panel.capture?.spectrogram[0]?.rmsVolts} mask={mask} />
-    <div className="receiver-row">
-      {mask.upper && <strong>Upper ≥ {mask.upper.map(rms).join(" → ")}</strong>}
-      {mask.lower && <em>Lower ≤ {mask.lower.map(rms).join(" → ")}</em>}
-    </div>
-    <small>Contact at any bin counts as inside. Either mask can trigger. Single retains the first matching FFT frame.</small>
-    {panel.capture && <TimeRecord capture={panel.capture} />}
-  </div>;
+  return <Rsx view="SignalInspector" snapshot={{
+    type: "Mask", hint: panel.capture ? "Matched " + time(panel.capture.triggerPs ?? 0)
+      : panel.mode === "single" ? "Waiting for match" : "Ready for Single",
+    upper: mask.upper?.map(rms).join(" → "), lower: mask.lower?.map(rms).join(" → "),
+  }} slots={{
+    spectrum: <Spectrum band={panel.band} data={panel.capture?.spectrogram[0]?.rmsVolts} mask={mask} />,
+    time: panel.capture && <TimeRecord capture={panel.capture} />,
+  }} />;
 }

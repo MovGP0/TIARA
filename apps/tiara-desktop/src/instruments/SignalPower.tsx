@@ -1,7 +1,8 @@
+import { Rsx } from "./Rsx";
 import { useState } from "react";
 import { readingText } from "./controls/units";
 import type { ChangeSignal } from "./SignalControls";
-import { HistoryMap, NumberInput, Spectrum } from "./SignalInspection";
+import { HistoryMap, moveTrace, Spectrum, type TraceCommand } from "./SignalInspection";
 import type { Signal, SignalInspect, SignalInspection } from "./signalTypes";
 
 const time = (ps: number) => readingText(ps * 1e-12, "s");
@@ -55,32 +56,22 @@ export function SignalPower({ panel, change, inspect }: {
   const { inspection, band } = panel;
   const row = inspection?.history[inspection.selected - 1];
   const power = inspection?.power?.[inspection.selected - 1];
-  return <div className="receiver-screen sa-power">
-    <div className="bench-pair">
-      <label>Power view<select value={view} onChange={event => setView(event.target.value)}>
-        <option value="power">Power vs time</option><option value="spectrum">Power + spectrum</option>
-        <option value="spectrogram">Power + spectrogram</option>
-      </select></label>
-      <NumberInput label="Reference impedance (Ω)" min={Number.MIN_VALUE} step="any"
-        value={panel.settings.impedanceOhms ?? 50} commit={impedanceOhms => change({ impedanceOhms })} />
-    </div>
-    {inspection && band && row && power && row.atPs === power.atPs ? <>
-      <Timeline memory={inspection} inspect={inspect} />
-      <div className="sa-power-values">
-        <b>{power.watts === null ? "Out of range" : readingText(power.watts, "W")}</b>
-        <strong>{power.dbm === null ? "−∞" : Number(power.dbm.toFixed(3))} dBm</strong>
-        <span>{power.joules === null ? "Energy out of range" : readingText(power.joules, "J")}</span>
-        {row.windowRmsVolts != null && <span>{readingText(row.windowRmsVolts, "V")} RMS</span>}
-      </div>
-      <div className="bench-pair">
-        <NumberInput label="Trace number" value={inspection.selected} min={1} max={inspection.history.length}
-          commit={trace => inspect({ trace })} />
-        <NumberInput label="Trace time (s)" value={row.atPs / 1e12} step="any" min={0} max={Number.MAX_SAFE_INTEGER / 1e12}
-          commit={seconds => inspect({ timePs: Math.round(seconds * 1e12) })} />
-      </div>
-      {view === "spectrogram" && <HistoryMap memory={inspection} inspect={inspect} />}
-      {view !== "power" && <Spectrum band={band} data={row.rmsVolts} />}
-    </> : <p>Acquire a signal to measure average power.</p>}
-    <small>Full-band RMS² / R, including DC. The reference resistance does not load the circuit.</small>
-  </div>;
+  type Command = TraceCommand | { View: string } | { Impedance: number };
+  const ready = inspection && band && row && power && row.atPs === power.atPs;
+  return <Rsx view="SignalInspector" snapshot={{
+    type: "Power", view, impedance: panel.settings.impedanceOhms ?? 50,
+    power: ready ? {
+      trace: { index: inspection.selected, count: inspection.history.length, seconds: row.atPs / 1e12 },
+      watts: power.watts === null ? "Out of range" : readingText(power.watts, "W"),
+      dbm: power.dbm === null ? "−∞" : String(Number(power.dbm.toFixed(3))),
+      energy: power.joules === null ? "Energy out of range" : readingText(power.joules, "J"),
+      rms: row.windowRmsVolts == null ? null : readingText(row.windowRmsVolts, "V"),
+    } : null,
+  }} send={(command: Command) => "View" in command ? setView(command.View)
+    : "Impedance" in command ? change({ impedanceOhms: command.Impedance }) : inspect(moveTrace(command))}
+    slots={ready ? {
+      timeline: <Timeline memory={inspection} inspect={inspect} />,
+      history: <HistoryMap memory={inspection} inspect={inspect} />,
+      spectrum: <Spectrum band={band} data={row.rmsVolts} />,
+    } : undefined} />;
 }

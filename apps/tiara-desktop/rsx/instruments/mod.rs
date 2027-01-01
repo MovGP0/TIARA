@@ -21,6 +21,8 @@ mod quick_meter;
 #[cfg(target_arch = "wasm32")]
 mod rf_generator;
 #[cfg(target_arch = "wasm32")]
+mod signal_analyzer;
+#[cfg(target_arch = "wasm32")]
 mod voltmeter;
 #[cfg(target_arch = "wasm32")]
 mod xy_recorder;

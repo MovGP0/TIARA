@@ -1,19 +1,21 @@
 import { useState } from "react";
 import { Dial } from "./controls/Dial";
-import { Indicator, PanelKey } from "./controls/PanelControls";
+import { Rsx } from "./Rsx";
 import { readingText } from "./controls/units";
 import { benchPanel, useVoltagePorts, type PanelProps } from "./BenchPanel";
 import { useBench } from "./useBench";
 import { downloadCsv } from "./csv";
 import { SignalPlot } from "./SignalPlot";
-import { BandControls, defaultMask, FrequencyMask } from "./SignalControls";
+import { defaultMask } from "./SignalControls";
 import { TraceHistory, Density, MaskPlot } from "./SignalInspection";
 import { SignalPower } from "./SignalPower";
-import type { SignalSettings } from "./signalTypes";
+import type { SignalMask, SignalSettings, SignalWindow } from "./signalTypes";
 import "./receiver.css";
 import "./signal.css";
 
-const sizes = [16, 32, 64, 128, 256, 512, 1024];
+type SignalCommand = "Run" | "Single" | "Clear" | "Export" | "Retry" | "FullSpan"
+  | { Display: string } | { Trigger: SignalSettings["trigger"] } | { Samples: number } | { Fft: string }
+  | { Window: SignalWindow } | { Rbw: string } | { Band: { center: number; span: number } };
 
 function Analyzer({ sheet, prefs }: PanelProps<"signal">)
 {
@@ -32,69 +34,57 @@ function Analyzer({ sheet, prefs }: PanelProps<"signal">)
     if (!capture) { return; }
     downloadCsv("signal.csv", "time_ps,volts", capture.volts.map((v, i) => [capture.startPs + i * capture.stepPs, v]));
   }
-  return <>
-    <div className="bench-keys vi-summary">
-      <Indicator state={!ready ? "disconnected" : running ? "live" : "stopped"} detail={capture ?
-        readingText(capture.rmsVolts, "V") + " RMS" : panel?.mode === "single" ? "Armed" : readingText(sampleRateHz, "Hz")} />
-      <PanelKey disabled={(!ready || masked) && !running} onPress={() => send(running ? "stop" : "run")}>{running ? "Stop" : "Run"}</PanelKey>
-      <PanelKey disabled={!ready} onPress={() => send("single")}>Single</PanelKey>
-      <PanelKey disabled={!panel} onPress={() => send("reset")}>Clear</PanelKey>
-      <PanelKey disabled={!capture} onPress={save}>Export CSV</PanelKey>
-    </div>
-    {error && <span role="alert">{error}</span>}
-    {view.state === "error" && <PanelKey onPress={retry}>Retry</PanelKey>}
-    <div className="receiver sa-receiver">
-      <div className="sa-display">
-        <div className="bench-keys">
-          {["Time", "Power", "History", "Density", ...(masked ? ["Mask"] : [])].map(name =>
-            <PanelKey key={name} pressed={active === name} onPress={() => setDisplay(name)}>{name}</PanelKey>)}
-        </div>
-        {active === "History" && band && panel?.inspection
-          ? <TraceHistory band={band} memory={panel.inspection} inspect={inspect => send({ inspect })} />
-          : active === "Power" && panel ? <SignalPower panel={panel} change={change} inspect={inspect => send({ inspect })} />
-          : active === "Density" && panel ? <Density panel={panel} change={change} clear={() => send("clear")} />
-          : active === "Mask" && panel ? <MaskPlot panel={panel} />
-          : <SignalPlot capture={capture} firstHz={band?.firstHz} />}
-      </div>
-      <fieldset className="receiver-bank" disabled={!panel}>
-        <Dial label="Sample rate" unit="Hz" min={1} max={1e12} coarse={2} fine={1.01}
-          logarithmic value={sampleRateHz} onChange={sampleRateHz => change({ sampleRateHz })} />
-        <div className="bench-pair">
-          <label>Samples<input type="number" key={samples} defaultValue={samples} min={32} max={1024}
-            onKeyDown={event => { if (event.key === "Enter") { event.currentTarget.blur(); } }}
-            onBlur={event =>
-            {
-              const n = event.target.valueAsNumber;
-              if (event.target.validity.valid && Number.isInteger(n))
-              {
-                void change({ samples: n, fftSize: Math.min(fftSize, 2 ** Math.floor(Math.log2(n))), rbw: null });
-              }
-              else { event.target.value = String(samples); }
-            }} /></label>
-          <label>FFT size<select value={settings.rbw && band ? band.fftSize : fftSize} disabled={!!settings.rbw} onChange={event => change({ fftSize: Number(event.target.value) })}>
-            {sizes.filter(n => n <= samples).map(n => <option key={n}>{n}</option>)}
-          </select></label>
-        </div>
-        <BandControls settings={settings} band={band} change={change} />
-        <label>Trigger<select value={trigger}
-          onChange={event =>
-          {
-            const trigger = event.target.value as SignalSettings["trigger"];
-            setDisplay(trigger === "mask" ? "Mask" : "Time");
-            void change({ trigger, mask: trigger === "mask" ? defaultMask(band) : null });
-          }}>
-          <option value="auto">Auto</option><option value="rising">Rising</option><option value="falling">Falling</option>
-          <option value="mask">Frequency mask</option>
-        </select></label>
-        {masked ? <FrequencyMask key={JSON.stringify(settings.mask)} mask={settings.mask ?? defaultMask(band)} change={change} />
-        : <><Dial label="Level" unit="V" min={-1e12} max={1e12} coarse={0.1} fine={0.001} disabled={trigger === "auto"}
-          value={levelVolts} onChange={levelVolts => change({ levelVolts })} />
-        <Dial label="Pretrigger (%)" unit="" min={0} max={100} coarse={5} fine={0.1} disabled={trigger === "auto"}
-          value={pretriggerPercent} onChange={pretriggerPercent => change({ pretriggerPercent })} /></>}
-        {port(0, "Signal input")}
-      </fieldset>
-    </div>
-  </>;
+  const limit = band?.nyquistHz ?? sampleRateHz / 2;
+  const mask = settings.mask ?? defaultMask(band);
+  function control(command: SignalCommand) {
+    switch (command) {
+      case "Run": return send(running ? "stop" : "run");
+      case "Single": return send("single");
+      case "Clear": return send("reset");
+      case "Export": return save();
+      case "Retry": return retry();
+      case "FullSpan": return change({ centerHz: null, spanHz: null });
+    }
+    if ("Display" in command) { return setDisplay(command.Display); }
+    if ("Trigger" in command) {
+      const trigger = command.Trigger;
+      setDisplay(trigger === "mask" ? "Mask" : "Time");
+      return change({ trigger, mask: trigger === "mask" ? defaultMask(band) : null });
+    }
+    if ("Samples" in command) {
+      const samples = command.Samples;
+      return change({ samples, fftSize: Math.min(fftSize, 2 ** Math.floor(Math.log2(samples))), rbw: null });
+    }
+    if ("Fft" in command) { return change({ fftSize: Number(command.Fft) }); }
+    if ("Window" in command) {
+      return change({ window: command.Window, rbw: command.Window === "rectangular" && settings.rbw ? 1 : settings.rbw });
+    }
+    if ("Rbw" in command) { return change({ rbw: Number(command.Rbw) || null }); }
+    return change({ centerHz: command.Band.center, spanHz: command.Band.span });
+  }
+  return <Rsx view="SignalAnalyzer" send={control} snapshot={{
+    ready, running, connected: !!panel, captured: !!capture, retry: view.state === "error", error: error || null,
+    detail: capture ? readingText(capture.rmsVolts, "V") + " RMS" : panel?.mode === "single" ? "Armed" : readingText(sampleRateHz, "Hz"),
+    active, trigger, samples, fftSize: settings.rbw && band ? band.fftSize : fftSize,
+    window: settings.window ?? "rectangular", rbw: settings.rbw, center: settings.centerHz ?? limit / 2,
+    span: settings.spanHz ?? limit, band: band && [band.rbwHz, band.binHz, limit].map(n => readingText(n, "Hz")),
+  }} slots={{
+    display: active === "History" && band && panel?.inspection
+      ? <TraceHistory band={band} memory={panel.inspection} inspect={inspect => send({ inspect })} />
+      : active === "Power" && panel ? <SignalPower panel={panel} change={change} inspect={inspect => send({ inspect })} />
+      : active === "Density" && panel ? <Density panel={panel} change={change} clear={() => send("clear")} />
+      : active === "Mask" && panel ? <MaskPlot panel={panel} />
+      : <SignalPlot capture={capture} firstHz={band?.firstHz} />,
+    rate: <Dial label="Sample rate" unit="Hz" min={1} max={1e12} coarse={2} fine={1.01}
+      logarithmic value={sampleRateHz} onChange={sampleRateHz => change({ sampleRateHz })} />,
+    trigger: masked ? <Rsx key={JSON.stringify(mask)} view="FrequencyMask" snapshot={mask}
+      send={(mask: SignalMask) => change({ trigger: "mask", mask })} />
+    : <><Dial label="Level" unit="V" min={-1e12} max={1e12} coarse={0.1} fine={0.001} disabled={trigger === "auto"}
+      value={levelVolts} onChange={levelVolts => change({ levelVolts })} />
+    <Dial label="Pretrigger (%)" unit="" min={0} max={100} coarse={5} fine={0.1} disabled={trigger === "auto"}
+      value={pretriggerPercent} onChange={pretriggerPercent => change({ pretriggerPercent })} /></>,
+    leads: port(0, "Signal input"),
+  }} />;
 }
 
 export const SignalPanel = benchPanel("signal", "Signal analyzer", "FFT", Analyzer);

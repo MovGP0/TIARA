@@ -55,5 +55,5 @@ export default function Meter({ device, port, mode, saving, retry, select, input
     }
   }
 
-  return <Rsx view="Voltmeter" snapshot={snapshot} send={dispatch} />;
+  return <Rsx view={voltage ? "Voltmeter" : "Ammeter"} snapshot={snapshot} send={dispatch} />;
 }

@@ -516,4 +516,7 @@ legends. Only mounting pads appear as electrical pins.
 On 2027-01-01 TIARA corrected Teensy 4.1 contact aliases and added
 IEC views of both placement guides. The alternate no longer presents
 MEC1 as a ground pin. Both stock rows use the same padless footprint.
+On 2027-01-01 TIARA added IEC views for Olimex STM32-E407,
+corrected PF and PG power legends and identified Rev F open links.
+Both assembly guides retain MEC1 as their sole terminal.
 See ../README.md for the source revision and attribution.

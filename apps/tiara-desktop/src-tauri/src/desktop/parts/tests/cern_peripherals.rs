@@ -901,3 +901,229 @@ fn teensy_compact_assembly_does_not_invent_a_ground_pad() -> Result<(), String> 
     }
     Ok(())
 }
+
+// On the Olimex Rev F schematic JTAG has odd numbers on the right.
+// The expansion ports, UEXT and power selector have them on the left.
+fn olimex_pairs(body: &Drawing, x: i32, y: i32, name: &str, contacts: &[&str]) {
+    assert_legend(body, x, y, name);
+    for (row, signal) in (0_i32..).zip(contacts) {
+        let side = if (row % 2 == 0) == (name == "JTAG/SWD") {
+            1
+        } else {
+            -1
+        };
+        let height = y - 3100 - row / 2 * 2540;
+        assert_legend(body, x + side * 5700, height, &(row + 1).to_string());
+        assert_legend(body, x + side * 17_650, height, signal);
+    }
+}
+
+fn olimex_strip(body: &Drawing, x: i32, y: i32, name: &str, contacts: &[&str]) {
+    assert_legend(body, x, y, name);
+    let offset = if name.starts_with("CON") { 3400 } else { 2500 };
+    for (row, signal) in (0_i32..).zip(contacts) {
+        let height = y - 3100 - row * 2540;
+        assert_legend(body, x - 11_350, height, &(row + 1).to_string());
+        assert_legend(body, x + offset, height, signal);
+    }
+}
+
+#[test]
+fn olimex_rev_f_mounts_and_expansion_rails_survive_both_styles() -> Result<(), String> {
+    let items = library("PCB Modules")?;
+    for (name, y) in [
+        ("PCBM_OLIMEX_STM32-E407", -182_880_000),
+        ("PCBM_OLIMEX_STM32-E407 [alt]", -7_620_000),
+    ] {
+        for body in drawings(find(&items, name)?)? {
+            assert_eq!(body.pins.len(), 1);
+            check(&body, "MEC1", "GND", "power_in")?;
+            assert_eq!(
+                body.terminal("MEC1").ok_or("MEC1")?.position_nm,
+                [-5_080_000, y]
+            );
+            if name.ends_with("[alt]") {
+                assert_legend(&body, 18_500, -7620, "Mounts");
+                continue;
+            }
+            assert_eq!(labels(&body).len(), 417);
+            for (x, top, port, signals) in [
+                (30_000, -8000, "PF", &OLIMEX_PF),
+                (90_000, -8000, "PG", &OLIMEX_PG),
+                (30_000, -39_200, "PE", &OLIMEX_PE),
+                (90_000, -39_200, "PD", &OLIMEX_PD),
+            ] {
+                assert_eq!(&signals[18..], ["+5V", "GND"]);
+                olimex_pairs(&body, x, top, port, signals);
+            }
+            assert_legend(&body, 20_000, -71_000, "*   Series link not fitted");
+            assert_legend(&body, 44_000, -71_000, "PD pin 5    R36");
+            assert_legend(&body, 86_000, -71_000, "PG pins 13, 14, 16, 17    R43-R46");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn olimex_rev_f_debug_and_connector_signals_keep_their_local_numbers() -> Result<(), String> {
+    let items = library("PCB Modules")?;
+    for body in drawings(find(&items, "PCBM_OLIMEX_STM32-E407")?)? {
+        olimex_pairs(&body, 30_000, -102_450, "JTAG/SWD", &OLIMEX_JTAG_SWD);
+        olimex_pairs(&body, 90_000, -102_450, "UEXT", &OLIMEX_UEXT);
+        olimex_pairs(&body, 30_000, -134_000, "PWR_SEL", &OLIMEX_PWR_SEL);
+        olimex_strip(&body, 15_000, -76_550, "CON1    2 rows", &OLIMEX_CON1);
+        olimex_strip(&body, 45_000, -76_550, "CON2    2 rows", &OLIMEX_CON2);
+        olimex_strip(&body, 75_000, -76_550, "CON3    2 rows", &OLIMEX_CON3);
+        olimex_strip(&body, 105_000, -76_550, "CON4    2 rows", &OLIMEX_CON4);
+        olimex_strip(&body, 15_000, -155_450, "USB OTG1", &OLIMEX_USB_OTG1);
+        olimex_strip(&body, 45_000, -155_450, "USB OTG2", &OLIMEX_USB_OTG2);
+        olimex_strip(&body, 75_000, -155_450, "microSD", &OLIMEX_MICRO_SD);
+        olimex_strip(
+            &body,
+            105_000,
+            -155_450,
+            "RJ45 cable",
+            &OLIMEX_LAN_CABLE_SIDE,
+        );
+        olimex_strip(&body, 75_000, -134_000, "BOOT", &OLIMEX_BOOT);
+        olimex_strip(&body, 105_000, -134_000, "PWR_JACK", &OLIMEX_PWR_JACK);
+        olimex_strip(&body, 105_000, -144_400, "3V_BAT", &OLIMEX_3V_BAT);
+
+        for (x, jumper, signal) in [(70_000, "BOOT0", "BOOT0"), (90_000, "BOOT1", "PB2/BOOT1")] {
+            assert_legend(&body, x, -121_150, jumper);
+            for (y, n, t) in [
+                (-123_800, "1", "3.3V"),
+                (-126_340, "2", signal),
+                (-128_880, "3", "GND"),
+            ] {
+                assert_legend(&body, x - 6000, y, n);
+                assert_legend(&body, x + 2000, y, t);
+            }
+        }
+        assert_legend(&body, 110_000, -124_750, "2-3 closed");
+        assert_legend(&body, 30_000, -149_500, "1-2 closed");
+        assert_legend(&body, 75_000, -149_500, "AGND_E closed");
+    }
+    Ok(())
+}
+
+#[rustfmt::skip]
+const OLIMEX_PF: [&str; 20] = [
+    "+3.3V", "GND", "PF0", "PF1",
+    "PF2", "PF3", "PF4", "PF5",
+    "PF6/A1", "PF7/A2", "PF8/A3", "PF9/A4",
+    "PF10/A5", "PF11/USB_HS_FAULT", "PF12", "PF13",
+    "PF14", "PF15", "+5V", "GND",
+];
+
+#[rustfmt::skip]
+const OLIMEX_PG: [&str; 20] = [
+    "+3.3V", "GND", "PG0", "PG1",
+    "PG2", "PG3", "PG4", "PG5",
+    "PG6/EPHY-RST#", "PG7/D6", "PG8/D7", "PG9",
+    "PG10/UEXT_CS*", "PG11/ETH_RMII_TX_EN*", "PG12/D8", "PG13/ETH_RMII_TXD0*",
+    "PG14/ETH_RMII_TXD1*", "PG15/D9", "+5V", "GND",
+];
+
+#[rustfmt::skip]
+const OLIMEX_PE: [&str; 20] = [
+    "+3.3V", "GND", "PE0", "PE1",
+    "PE2/D2", "PE3", "PE4/D3", "PE5/D4",
+    "PE6/D5", "PE7", "PE8", "PE9",
+    "PE10", "PE11", "PE12", "PE13",
+    "PE14", "PE15", "+5V", "GND",
+];
+
+#[rustfmt::skip]
+const OLIMEX_PD: [&str; 20] = [
+    "+3.3V", "GND", "PD0", "PD1",
+    "PD2/SD_CMD*", "PD3", "PD4", "PD5",
+    "PD6", "PD7", "PD8", "PD9",
+    "PD10", "PD11", "PD12", "PD13",
+    "PD14", "PD15", "+5V", "GND",
+];
+
+#[rustfmt::skip]
+const OLIMEX_CON1: [&str; 6] = [
+    "RST", "3V3", "5V", "GND",
+    "GND", "VIN",
+];
+
+#[rustfmt::skip]
+const OLIMEX_CON2: [&str; 6] = [
+    "A0/PC0", "A1/PF6", "A2/PF7", "A3/PF8",
+    "A4/PF9", "A5/PF10",
+];
+
+#[rustfmt::skip]
+const OLIMEX_CON3: [&str; 8] = [
+    "D0/PB7/USART1_RX", "D1/PB6/USART1_TX", "D2/PE2", "D3/PE4",
+    "D4/PE5", "D5/PE6", "D6/PG7", "D7/PG8",
+];
+
+#[rustfmt::skip]
+const OLIMEX_CON4: [&str; 8] = [
+    "D8/PG12", "D9/PG15", "D10/PA4/SPI1_NSS", "D11/PB5/SPI1_MOSI",
+    "D12/PA6/SPI1_MISO", "D13/PA5/SPI1_SCK", "AGND", "AREF",
+];
+
+#[rustfmt::skip]
+const OLIMEX_UEXT: [&str; 10] = [
+    "3.3V", "GND", "PC6/USART6_TX", "PC7/USART6_RX",
+    "PB8/I2C1_SCL", "PB9/I2C1_SDA", "PC2/SPI2_MISO", "PC3/SPI2_MOSI",
+    "PB10/SCK2/TX3", "PG10/UEXT_CS",
+];
+
+#[rustfmt::skip]
+const OLIMEX_JTAG_SWD: [&str; 20] = [
+    "+3.3V", "+3.3V", "PB4/TRST", "GND",
+    "PA15/TDI", "GND", "PA13/TMS", "GND",
+    "PA14/TCK", "GND", "RM5G3", "GND",
+    "PB3/TDO", "GND", "RST", "GND",
+    "RM5G2", "GND", "+5V_JTAG", "GND",
+];
+
+#[rustfmt::skip]
+const OLIMEX_BOOT: [&str; 4] = [
+    "TX3/PB10", "RX3/PB11", "GND", "3.3V",
+];
+
+#[rustfmt::skip]
+const OLIMEX_PWR_SEL: [&str; 8] = [
+    "+5V_EXT", "+5V", "+5V_JTAG", "+5V",
+    "+5V_OTG2_PWR", "+5V", "+5V_OTG1_PWR", "+5V",
+];
+
+#[rustfmt::skip]
+const OLIMEX_PWR_JACK: [&str; 2] = [
+    "VIN", "GND",
+];
+
+#[rustfmt::skip]
+const OLIMEX_3V_BAT: [&str; 2] = [
+    "3V_BAT (+)", "GND (-)",
+];
+
+#[rustfmt::skip]
+const OLIMEX_USB_OTG1: [&str; 5] = [
+    "VBUS1", "USB_OTG1_D-", "USB_OTG1_D+", "PA10/OTG1_FS_ID",
+    "GND",
+];
+
+#[rustfmt::skip]
+const OLIMEX_USB_OTG2: [&str; 5] = [
+    "VBUS2", "USB_OTG2_D-", "USB_OTG2_D+", "PB12/OTG2_HS_ID",
+    "GND",
+];
+
+#[rustfmt::skip]
+const OLIMEX_LAN_CABLE_SIDE: [&str; 8] = [
+    "TD+", "TD-", "RD+", "TERM",
+    "TERM", "RD-", "TERM", "TERM",
+];
+
+#[rustfmt::skip]
+const OLIMEX_MICRO_SD: [&str; 8] = [
+    "PC10/DAT2", "PC11/DAT3", "PD2/CMD", "VDD",
+    "PC12/CLK", "VSS", "PC8/DAT0", "PC9/DAT1",
+];

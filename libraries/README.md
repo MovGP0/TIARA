@@ -3656,3 +3656,11 @@ Both CERN entries place the same board with a padless footprint. Use separate co
 
 * Read the [PJRC pinout](https://www.pjrc.com/teensy/card11a_rev4_web.pdf) with USB at the top. Each strip has its own positions 1–24. The first number in a signal label is the digital pin. Pin 16 supports A2, RX4 and SCL1. Pin 17 supports A3, TX4 and SDA1. The pulse marks PWM capability.
 * The lower panel follows [PJRC's additional pin groups](https://www.pjrc.com/teensy/card11b_rev4_web.pdf). The QSPI sites share clock and data lines. Their chip selects are 48 and 51. Check which [board variant](https://www.pjrc.com/store/teensy41.html) is fitted before using Ethernet. The compact alternate is a placement marker.
+
+## Olimex STM32-E407 assembly guides
+
+Both symbols retain one GND terminal, MEC1, shared by four plated mounting holes on the carrier footprint. Use separate connector symbols for wiring. Check the actual hardware before relying on mounting screws for a ground return.
+
+* The full guide follows [Olimex Rev F](https://github.com/OLIMEX/STM32F4/blob/47e87bc826042b833a0f38d230af9ac55e701d73/HARDWARE/STM32-E407/STM32-E407_Rev_F.pdf). Positions 19 and 20 of each expansion header are +5 V and GND. An asterisk marks a series resistor absent on the published schematic. Check R36 for PD pin 5 and R43–R46 for PG pins 13, 14, 16 and 17 before using those signals.
+* CON4 pin 7 is AGND, connected to GND through the normally closed AGND_E bridge. JTAG pin 15 is RST and pin 3 is TRST. The R-T bridge is normally open. The guide uses the schematic where it differs from the [2021 manual](https://www.olimex.com/Products/ARM/ST/STM32-E407/resources/STM32-E407.pdf#page=14).
+* CON1–CON4 each offer two alternative rows. The RJ45 guide uses cable-side numbering. TERM marks the termination network. Check the board revision and jumper settings before using the guide for another assembly.

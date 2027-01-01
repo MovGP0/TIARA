@@ -116,14 +116,25 @@ fn reject_trailing_data_multiple_frames_and_unknown_sizes() -> Result<()> {
     let trailing = [frame.as_slice(), b"?"].concat();
     let truncated = &frame[..frame.len() - 1];
     let multiple = frame.repeat(2);
-    let unknown = zstd::stream::encode_all(&bytes[..], 3)?;
-    for invalid in [
-        trailing.as_slice(),
-        multiple.as_slice(),
-        truncated,
-        unknown.as_slice(),
+    // A small input can fit in one block and advertise its size even in streaming mode.
+    let mut encoder = zstd::stream::Encoder::new(Vec::new(), 3)?;
+    encoder.include_contentsize(false)?;
+    std::io::Write::write_all(&mut encoder, bytes)?;
+    let unknown = encoder.finish()?;
+    assert!(matches!(
+        zstd_safe::get_frame_content_size(&unknown),
+        Ok(None)
+    ));
+    for (case, invalid) in [
+        ("trailing data", trailing.as_slice()),
+        ("multiple frames", multiple.as_slice()),
+        ("truncated frame", truncated),
+        ("unknown size", unknown.as_slice()),
     ] {
-        assert!(from_files(&file("bad", invalid))?[0].decode().is_err());
+        assert!(
+            from_files(&file("bad", invalid))?[0].decode().is_err(),
+            "{case}"
+        );
     }
     Ok(())
 }

@@ -1,36 +1,57 @@
 //! Logic analyzer panel, lane selection and trigger controls.
+mod controller;
+mod decode;
+mod dials;
 mod parallel;
 mod serial;
 mod timing;
 use crate::instruments::digital::{DigitalKey, Integer, LogicWord, commit_on_enter, input_element};
+use crate::instruments::units::reading;
+use controller::PanelCommand;
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
-crate::instrument_view!(LogicAnalyzer, Snapshot, Action, render);
+crate::instrument_view!(LogicAnalyzer, Snapshot, PanelCommand, render);
 
 #[derive(Deserialize)]
-#[allow(
-    clippy::struct_excessive_bools,
-    reason = "Independent session and display flags"
-)]
+#[serde(rename_all = "camelCase")]
 struct Snapshot {
+    id: String,
     channels: Vec<Channel>,
     selected: usize,
-    ready: bool,
-    connected: bool,
-    running: bool,
+    links: Vec<usize>,
+    mode: Option<Mode>,
     retry: bool,
-    info: String,
     error: String,
     voltage: bool,
-    cursors: bool,
-    delta: String,
-    serial: Option<String>,
+    cursors: Cursors,
+    serial: Option<Value>,
     trigger: Trigger,
+    capture: Option<timing::Capture>,
+    seconds_per_div: f64,
+    position_div: f64,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Clone, Copy)]
+#[serde(rename_all = "lowercase")]
+enum Mode {
+    Run,
+    Single,
+    Stop,
+}
+
+#[derive(Deserialize, Serialize, Clone, Copy)]
+#[serde(rename_all = "camelCase")]
+struct Cursors {
+    enabled: bool,
+    time_div: [f64; 2],
+}
+
+#[derive(Deserialize, Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
 struct Channel {
+    threshold_volts: f64,
     enabled: bool,
     label: String,
     group: usize,
@@ -46,11 +67,12 @@ impl Channel {
     }
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize, Clone)]
 struct Trigger {
     kind: TriggerKind,
     source: usize,
     pattern: String,
+    #[serde(default)]
     timing: Timing,
 }
 
@@ -90,9 +112,11 @@ impl TriggerKind {
     ];
 }
 
-#[derive(Deserialize, Clone, Copy)]
+#[derive(Deserialize, Serialize, Clone, Copy)]
 #[serde(rename_all = "camelCase")]
 struct Timing {
+    lower_ps: f64,
+    upper_ps: f64,
     falling: bool,
     second: usize,
     second_falling: bool,
@@ -100,7 +124,7 @@ struct Timing {
     count: u32,
 }
 
-#[derive(Deserialize, Clone, Copy, PartialEq, Eq)]
+#[derive(Deserialize, Serialize, Clone, Copy, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 enum Comparison {
     Less,
@@ -116,6 +140,7 @@ enum LanePatch {
     Enabled(bool),
     Label(String),
     Group(usize),
+    Threshold(f64),
 }
 
 #[derive(Serialize)]
@@ -132,7 +157,9 @@ enum TimingPatch {
     Falling(bool),
     SecondFalling(bool),
     Second(usize),
-    Comparison(String),
+    Comparison(Comparison),
+    Lower(f64),
+    Upper(f64),
     Count(u32),
 }
 
@@ -143,6 +170,9 @@ enum TimingPatch {
 )]
 #[serde(tag = "type")]
 enum Action {
+    TimeCommand { seconds: f64 },
+    PositionCommand { seconds: f64 },
+    CursorCommand { index: usize, seconds: f64 },
     RunCommand,
     StopCommand,
     ResetCommand,
@@ -158,9 +188,26 @@ enum Action {
     TimingCommand { patch: TimingPatch },
 }
 
-fn render(view: &Snapshot, send: Callback<Action>) -> Element {
-    let running = view.running;
-    let status = if !view.connected {
+fn render(view: &Snapshot, reply: Callback<PanelCommand>) -> Element {
+    let source = use_context::<Signal<Snapshot>>();
+    let send = use_callback(move |action| {
+        let response = source.peek().apply(action);
+        reply.call(response);
+    });
+    let running = matches!(view.mode, Some(Mode::Run | Mode::Single));
+    let ready = view.mode.is_some();
+    let connected = view.first_enabled().is_some();
+    let info = if matches!(view.mode, Some(Mode::Single)) {
+        "Armed".to_owned()
+    } else {
+        format!("{}/div", reading(view.seconds_per_div, "s"))
+    };
+    let [a, b] = view.cursors.time_div;
+    let delta = reading((b - a) * view.seconds_per_div, "s");
+    let timing = timing::panel(view, reply);
+    let parallel = parallel::panel(view, reply);
+    let (serial, summary) = serial::panel(view, reply);
+    let status = if !connected {
         "disconnected"
     } else if running {
         "live"
@@ -172,17 +219,17 @@ fn render(view: &Snapshot, send: Callback<Action>) -> Element {
     };
     rsx! {
         div { class: "logic-actions vi-summary",
-            div { class: "vi-status", role: "status", "data-state": status, strong { "{status}" } span { "{view.info}" } }
-            DigitalKey { label: if running { "Stop" } else { "Run" }, disabled: !view.ready || !view.connected && !running,
+            div { class: "vi-status", role: "status", "data-state": status, strong { "{status}" } span { "{info}" } }
+            DigitalKey { label: if running { "Stop" } else { "Run" }, disabled: !ready || !connected && !running,
                 onpress: move |()| send.call(if running { Action::StopCommand } else { Action::RunCommand }) }
-            DigitalKey { label: "Single", disabled: !view.ready || !view.connected, onpress: move |()| send.call(Action::SingleCommand) }
-            DigitalKey { label: "Clear", disabled: !view.ready, onpress: move |()| send.call(Action::ResetCommand) }
-            DigitalKey { label: "Cursors", pressed: view.cursors, disabled: !view.ready, onpress: move |()| send.call(Action::CursorsCommand) }
+            DigitalKey { label: "Single", disabled: !ready || !connected, onpress: move |()| send.call(Action::SingleCommand) }
+            DigitalKey { label: "Clear", disabled: !ready, onpress: move |()| send.call(Action::ResetCommand) }
+            DigitalKey { label: "Cursors", pressed: view.cursors.enabled, disabled: !ready, onpress: move |()| send.call(Action::CursorsCommand) }
         }
         if !view.error.is_empty() { span { role: "alert", "{view.error}" } }
         if view.retry { DigitalKey { label: "Retry", onpress: move |()| send.call(Action::RetryCommand) } }
         div { class: "logic-body",
-            div { "data-rsx-slot": "timing" }
+            {timing}
             div { class: "logic-bank",
                 label { "Input signals"
                     select { value: if view.voltage { "voltage" } else { "logic" },
@@ -202,23 +249,24 @@ fn render(view: &Snapshot, send: Callback<Action>) -> Element {
                     }
                     div { "data-rsx-slot": "probe" }
                 }
-                fieldset { disabled: !view.ready, class: "logic-bank",
+                fieldset { disabled: !ready, class: "logic-bank",
                     {lane_controls(lane, view.selected, send)}
                     {bank(view, send)}
-                    if let Some(serial) = &view.serial {
+                    if let Some(serial) = summary {
                         small { "Serial trigger · {serial}. Select Decode only to restore the lane trigger." }
-                    } else { {trigger(&view.trigger, send)} }
-                    div { "data-rsx-slot": "time" }
-                    div { "data-rsx-slot": "position" }
+                    } else { {trigger(view, send)} }
+                    {view.time_dial(send)}
+                    {view.position_dial(send)}
                 }
             }
         }
-        div { "data-rsx-slot": "parallel" }
-        div { "data-rsx-slot": "serial" }
-        if view.cursors {
+        {parallel}
+        {serial}
+        if view.cursors.enabled {
             div { class: "logic-fields",
-                div { "data-rsx-slot": "cursors" }
-                b { "Δt {view.delta}" }
+                {view.cursor_dial(0, send)}
+                {view.cursor_dial(1, send)}
+                b { "Δt {delta}" }
             }
         }
     }
@@ -295,7 +343,7 @@ fn bank(view: &Snapshot, send: Callback<Action>) -> Element {
     };
     rsx! {
         if view.voltage {
-            div { "data-rsx-slot": "threshold" }
+            {view.threshold_dial(send)}
             small { "{bank} presets · High above threshold" }
             div { class: "logic-pair",
                 DigitalKey { label: "TTL 1.4 V", onpress: move |()| send.call(Action::ThresholdCommand {volts: 1.4}) }
@@ -318,7 +366,7 @@ fn bank(view: &Snapshot, send: Callback<Action>) -> Element {
     }
 }
 
-fn trigger(config: &Trigger, send: Callback<Action>) -> Element {
+fn trigger(view: &Snapshot, send: Callback<Action>) -> Element {
     use TriggerKind::{
         Auto, Delay, Duration, Hold, NthEdge, Pattern, PatternEdge, Pulse, Setup, SetupHold,
         Timeout,
@@ -328,7 +376,7 @@ fn trigger(config: &Trigger, send: Callback<Action>) -> Element {
         source,
         ref pattern,
         timing,
-    } = *config;
+    } = view.trigger;
     let check = matches!(kind, Setup | Hold | SetupHold);
     let pair = check || kind == Delay;
     let compare = matches!(kind, Pulse | Duration | Delay);
@@ -400,7 +448,12 @@ fn trigger(config: &Trigger, send: Callback<Action>) -> Element {
         }
         if compare {
             label { "Condition"
-                select { onchange: move |event| update(TimingPatch::Comparison(event.value())),
+                select { onchange: move |event| update(TimingPatch::Comparison(match event.value().as_str() {
+                    "inside" => Comparison::Inside,
+                    "outside" => Comparison::Outside,
+                    "less" => Comparison::Less,
+                    _ => Comparison::Greater,
+                })),
                     option { value: "greater", selected: timing.comparison == Comparison::Greater, "Greater than" }
                     option { value: "less", selected: timing.comparison == Comparison::Less, "Less than" }
                     option { value: "inside", selected: timing.comparison == Comparison::Inside, "Inside range" }
@@ -408,8 +461,8 @@ fn trigger(config: &Trigger, send: Callback<Action>) -> Element {
                 }
             }
         }
-        if timed && kind != Hold { div { "data-rsx-slot": "lower" } }
-        if compare && range || matches!(kind, Hold | SetupHold) { div { "data-rsx-slot": "upper" } }
+        if timed && kind != Hold { {view.limit_dial(false, send)} }
+        if compare && range || matches!(kind, Hold | SetupHold) { {view.limit_dial(true, send)} }
         if kind == NthEdge { Integer { label: "Edge count", min: 1, max: 65535, value: timing.count,
             oncommit: move |count| update(TimingPatch::Count(count)) } }
     }

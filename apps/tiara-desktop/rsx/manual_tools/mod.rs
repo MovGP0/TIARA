@@ -5,6 +5,7 @@ use serde_json::Value;
 
 mod canvas;
 mod drawing;
+pub use drawing::{draw, free_number, moved};
 mod properties;
 
 type Point = [f64; 2];

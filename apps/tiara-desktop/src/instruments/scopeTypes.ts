@@ -1,4 +1,5 @@
-import { triggerInputs, type Trigger, type Decoded } from "./scopeTrigger";
+import { scope_inputs } from "../wasm.ts";
+import type { Trigger, Decoded } from "./scopeTrigger.ts";
 
 /** Device-owned settings and samples use SI units. CH1 is source index 0. */
 export interface Vertical
@@ -90,10 +91,5 @@ export type ScopeControl = Scope["mode"] | "force" | "autoSetup" | "store" | "cl
   | "recordFrames" | "stopFrames" | "liveFrame" | "clearFrames" | { selectFrame: number }
   | { settings: ScopeSettings } | { monitor: boolean[] };
 
-export function scopeInputs(settings: ScopeSettings, channels: readonly { number: number }[])
-{
-  const active = (index: number) => settings.channels[index].enabled && channels.some(c => c.number === index + 1);
-  const sources = triggerInputs(settings.trigger);
-  return { connected: settings.channels.some((_, i) => active(i)),
-    triggered: sources.length > 0 && sources.every(i => channels.some(c => c.number === i + 1)) };
-}
+export const scopeInputs: (settings: ScopeSettings, channels: readonly { number: number }[]) =>
+  { connected: boolean; triggered: boolean } = scope_inputs;

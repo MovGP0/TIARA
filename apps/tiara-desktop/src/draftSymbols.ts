@@ -1,3 +1,4 @@
+import { DraftCatalogue } from "./wasm.ts";
 import catalogue from "../../../glyph/symbols/draft.json" with { type: "json" };
 import instruments from "../../../glyph/symbols/instruments.json" with { type: "json" };
 import type { Bounds, Part } from "./types";
@@ -33,12 +34,25 @@ export const draftSymbols: Readonly<Record<string, DraftSymbol>> = Object.freeze
   Object.assign(Object.create(null) as Record<string, DraftSymbol>, catalogue.symbols, instruments.symbols,
     catalogue.placements, instruments.placements));
 
+// Current placement takes precedence over earlier instruments and inline glyphs.
+const variants: Record<string, DraftSymbol[]> = Object.create(null);
+for (const [kind, definition] of Object.entries(draftSymbols)) {
+  const items = [definition];
+  if (Object.hasOwn(instruments.legacy, kind)) {
+    items.push(...instruments.legacy[kind as keyof typeof instruments.legacy] as DraftSymbol[]);
+  }
+  if (Object.hasOwn(instruments.placements, kind)) {
+    items.push(instruments.symbols[kind as keyof typeof instruments.placements] as DraftSymbol);
+  } else if (Object.hasOwn(catalogue.placements, kind)) {
+    items.push(catalogue.symbols[kind as keyof typeof catalogue.placements] as DraftSymbol);
+  }
+  variants[kind] = items;
+}
+const symbols = new DraftCatalogue(JSON.stringify(variants));
+
 export function paletteViewBox(kind: string): string
 {
-  const definition = draftSymbols[kind];
-  if (!definition?.instrument && !definition?.rail) { return "-44 -44 88 88"; }
-  const { left, top, right, bottom } = definition.bounds;
-  return `${left - 6} ${top - 6} ${right - left + 12} ${bottom - top + 12}`;
+  return symbols.view_box(kind);
 }
 
 export function draftRail(part: Part): Rail | undefined
@@ -48,38 +62,12 @@ export function draftRail(part: Part): Rail | undefined
 
 export function draftPlacementReason(kind: string, native: boolean): string | undefined
 {
-  const definition = draftSymbols[kind];
-  return native && definition && definition.nativeStock !== true
-    ? `Native TSC placement is not supported for ${kind}.` : undefined;
+  return symbols.placement_reason(kind, native);
 }
 
 export function draftDefinition(part: Part): DraftSymbol | undefined
 {
-  if (part.catalogue) { return undefined; }
-  const definition = draftSymbols[part.kind];
-  if (definition && matchesSavedPins(part, definition)) { return definition; }
-  // Older instrument drafts retain their original pin count and offsets.
-  if (Object.hasOwn(instruments.legacy, part.kind))
-  {
-    const variants = instruments.legacy[part.kind as keyof typeof instruments.legacy] as DraftSymbol[];
-    const previous = variants.find(symbol => matchesSavedPins(part, symbol));
-    if (previous) { return previous; }
-  }
-  if (Object.hasOwn(instruments.placements, part.kind))
-  {
-    const legacy = instruments.symbols[part.kind as keyof typeof instruments.placements] as DraftSymbol;
-    return matchesSavedPins(part, legacy) ? legacy : undefined;
-  }
-  if (!Object.hasOwn(catalogue.placements, part.kind)) { return undefined; }
-  const inline = catalogue.symbols[part.kind as keyof typeof catalogue.placements] as DraftSymbol;
-  return matchesSavedPins(part, inline) ? inline : undefined;
-}
-
-function matchesSavedPins(part: Part, definition: DraftSymbol): boolean
-{
-  return part.pins.length === definition.pins.length
-    && definition.pins.every((pin, index) => {
-      const saved = definition.instrument ? part.pins[index] : part.pins.find(p => p.name === pin.name);
-      return saved?.name === pin.name && saved.offset.x === pin.x && saved.offset.y === pin.y;
-    });
+  if (part.catalogue) return;
+  const index = symbols.definition(part.kind, JSON.stringify(part.pins));
+  return index === undefined ? undefined : variants[part.kind][index];
 }

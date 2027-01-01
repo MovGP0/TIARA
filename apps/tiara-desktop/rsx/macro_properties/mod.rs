@@ -107,7 +107,8 @@ enum PropertiesCommand {
     },
     Diagnostic {
         line: usize,
-        column: usize,
+        start: usize,
+        end: usize,
     },
 }
 
@@ -315,12 +316,32 @@ fn identity(view: &Snapshot, fields: &Fields, edit: Callback<Change>) -> Element
     }
 }
 
-fn diagnostic(message: &str) -> Option<(usize, usize)> {
+fn diagnostic(message: &str, source: &str) -> Option<(usize, usize, usize, usize)> {
     ["VHDL line ", "Verilog line "].iter().find_map(|prefix| {
         let (_, text) = message.split_once(prefix)?;
         let (line, text) = text.split_once(", column ")?;
         let (column, _) = text.split_once(':')?;
-        Some((line.parse().ok()?, column.parse().ok()?))
+        let line = line.parse::<usize>().ok()?;
+        let column = column.parse::<usize>().ok()?;
+        // HDL diagnostics count Unicode scalars, textarea selections count UTF-16 units.
+        let mut rows = source.split_inclusive('\n');
+        let mut start = rows
+            .by_ref()
+            .take(line.checked_sub(1)?)
+            .map(|row| row.encode_utf16().count())
+            .sum::<usize>();
+        let mut chars = rows
+            .next()
+            .unwrap_or_default()
+            .trim_end_matches('\n')
+            .chars();
+        start += chars
+            .by_ref()
+            .take(column.checked_sub(1)?)
+            .map(char::len_utf16)
+            .sum::<usize>();
+        let end = start + chars.next().map_or(0, char::len_utf16);
+        Some((line, column, start, end))
     })
 }
 
@@ -336,10 +357,10 @@ fn hdl_editor(view: &Snapshot, language: &str, send: Callback<PropertiesCommand>
             "{language} source"
             span { "data-rsx-slot": "hdl" }
         }
-        if let Some((line, column)) = diagnostic(message) {
+        if let Some((line, column, start, end)) = diagnostic(message, &view.value) {
             button {
                 r#type: "button",
-                onclick: move |_| send.call(PropertiesCommand::Diagnostic { line, column }),
+                onclick: move |_| send.call(PropertiesCommand::Diagnostic { line, start, end }),
                 "Go to line {line}, column {column}"
             }
         }

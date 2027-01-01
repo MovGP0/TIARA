@@ -11,7 +11,7 @@
   max-width: none; max-height: none;
 }
 .netlist-editor-window[data-docked="true"] > .netlist-editor-heading { cursor: auto; touch-action: auto; }
-.netlist-editor-window > .menu-bar { flex-wrap: wrap; }
+.netlist-editor-window > .menu-host > .rsx-root > .menu-bar { flex-wrap: wrap; }
 .netlist-editor-window > .netlist-editor-heading { flex-wrap: wrap; gap: 6px; }
 .netlist-editor-filename { padding: 8px 12px; color: var(--muted); overflow-wrap: anywhere; font-size: 12px; }
 .netlist-editor-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 12px; border-bottom: 1px solid var(--line); }

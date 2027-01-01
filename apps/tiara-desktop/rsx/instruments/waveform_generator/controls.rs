@@ -15,7 +15,7 @@ pub(super) enum Shape {
     Dc,
 }
 impl Shape {
-    const ALL: [(Self, &'static str); 8] = [
+    pub(super) const ALL: [(Self, &'static str); 8] = [
         (Self::Sine, "Sine"),
         (Self::Square, "Square"),
         (Self::Pulse, "Pulse"),

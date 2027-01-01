@@ -1,9 +1,9 @@
-use super::{blur_on_enter, field, key, slot};
+use super::{blur_on_enter, field, key};
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Serialize)]
-enum InspectCommand {
+pub(super) enum InspectCommand {
     Couple(bool),
     Clear,
     Persistence(Option<f64>),
@@ -16,22 +16,22 @@ enum InspectCommand {
 }
 
 #[derive(Deserialize)]
-struct Trace {
-    index: u32,
-    count: u32,
-    seconds: f64,
+pub(super) struct Trace {
+    pub index: u32,
+    pub count: u32,
+    pub seconds: f64,
 }
 #[derive(Deserialize)]
-struct Power {
-    watts: String,
-    dbm: String,
-    energy: String,
-    rms: Option<String>,
-    trace: Trace,
+pub(super) struct Power {
+    pub watts: String,
+    pub dbm: String,
+    pub energy: String,
+    pub rms: Option<String>,
+    pub trace: Trace,
 }
 #[derive(Deserialize)]
 #[serde(tag = "type")]
-enum Inspector {
+pub(super) enum Inspector {
     Empty,
     History {
         trace: Trace,
@@ -61,7 +61,12 @@ enum Inspector {
     },
 }
 
-crate::instrument_view!(SignalInspector, Inspector, InspectCommand, render);
+pub(super) struct Charts {
+    pub history: Element,
+    pub spectrum: Element,
+    pub timeline: Element,
+    pub time: Element,
+}
 
 fn number(
     label: &str,
@@ -132,7 +137,7 @@ fn trace_fields(trace: &Trace, send: Callback<InspectCommand>) -> Element {
     clippy::too_many_lines,
     reason = "Each inspector variant maps directly to its RSX view"
 )]
-fn render(view: &Inspector, send: Callback<InspectCommand>) -> Element {
+pub(super) fn render(view: &Inspector, send: Callback<InspectCommand>, charts: Charts) -> Element {
     use InspectCommand::{Bin, Clear, Couple, Impedance, Marker, Persistence, View};
     match view {
         Inspector::Empty => {
@@ -153,9 +158,9 @@ fn render(view: &Inspector, send: Callback<InspectCommand>) -> Element {
                     b { "Trace {trace.index} of {trace.count}" }
                     span { "{time} · Newest at top" }
                 }
-                {slot("history")}
+                {charts.history}
                 {trace_fields(trace, send)}
-                {slot("spectrum")}
+                {charts.spectrum}
                 div { class: "receiver-row",
                     strong { "Z{marker} · {at}" }
                     span { "{value}" }
@@ -206,7 +211,7 @@ fn render(view: &Inspector, send: Callback<InspectCommand>) -> Element {
                     span { "{cells} cells · Max {peak} hits" }
                 }
                 if *active {
-                    {slot("spectrum")}
+                    {charts.spectrum}
                 } else {
                     p { "Acquire a record to build the density map." }
                 }
@@ -248,7 +253,7 @@ fn render(view: &Inspector, send: Callback<InspectCommand>) -> Element {
                     b { "Frequency mask" }
                     span { "{hint}" }
                 }
-                {slot("spectrum")}
+                {charts.spectrum}
                 div { class: "receiver-row",
                     if let Some(text) = upper {
                         strong { "Upper ≥ {text}" }
@@ -260,7 +265,7 @@ fn render(view: &Inspector, send: Callback<InspectCommand>) -> Element {
                 small {
                     "Contact at any bin counts as inside. Either mask can trigger. Single retains the first matching FFT frame."
                 }
-                {slot("time")}
+                {charts.time}
             }
         },
         Inspector::Power {
@@ -293,7 +298,7 @@ fn render(view: &Inspector, send: Callback<InspectCommand>) -> Element {
                     }
                 }
                 if let Some(row) = power {
-                    {slot("timeline")}
+                    {charts.timeline}
                     div { class: "sa-power-values",
                         b { "{row.watts}" }
                         strong { "{row.dbm} dBm" }
@@ -304,10 +309,10 @@ fn render(view: &Inspector, send: Callback<InspectCommand>) -> Element {
                     }
                     {trace_fields(&row.trace, send)}
                     if view == "spectrogram" {
-                        {slot("history")}
+                        {charts.history}
                     }
                     if view != "power" {
-                        {slot("spectrum")}
+                        {charts.spectrum}
                     }
                 } else {
                     p { "Acquire a signal to measure average power." }

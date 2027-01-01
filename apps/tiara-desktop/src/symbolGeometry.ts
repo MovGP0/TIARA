@@ -1,54 +1,42 @@
 import type { Bounds, Part, PartSymbol, Point } from "./types";
-import { GRID } from "./geometry";
-import { draftDefinition } from "./draftSymbols";
+import { draftDefinition } from "./draftSymbols.ts";
+import { symbol_extent, symbol_measurement, symbol_orientation, symbol_oriented_bounds } from "./wasm.ts";
 
 export const angles: Record<Part["rotation"], number> = { None: 0, Quarter: 90, Half: 180, ThreeQuarters: 270 };
 
-export function draftLayoutMatches(part: Part): boolean
-{
+export function draftLayoutMatches(part: Part): boolean {
   return draftDefinition(part) !== undefined;
 }
 
-export function localBounds(part: Part, symbol?: PartSymbol): Bounds
-{
-  const draft = draftDefinition(part)?.bounds;
-  const body = symbol?.bounds ?? (draft ? { left: draft.left / GRID, top: draft.top / GRID, right: draft.right / GRID, bottom: draft.bottom / GRID } : undefined)
-    ?? { left: -3.5, top: -3.5, right: 3.5, bottom: 3.5 };
-  return {
-    left: Math.min(body.left, ...part.pins.map((pin) => pin.offset.x)),
-    top: Math.min(body.top, ...part.pins.map((pin) => pin.offset.y)),
-    right: Math.max(body.right, ...part.pins.map((pin) => pin.offset.x)),
-    bottom: Math.max(body.bottom, ...part.pins.map((pin) => pin.offset.y)),
-  };
+export function asBounds([left, top, right, bottom]: Float64Array): Bounds {
+  return { left, top, right, bottom };
 }
 
-export function orientPoint(part: Part, point: Point): Point
-{
-  const x = part.mirrored ? -point.x : point.x;
-  const y = point.y;
-  switch (part.rotation)
-  {
-    case "Quarter": return { x: -y, y: x };
-    case "Half": return { x: -x, y: -y };
-    case "ThreeQuarters": return { x: y, y: -x };
-    default: return { x, y };
-  }
+function pack(area?: Bounds) {
+  return new Float64Array(area ? [area.left, area.top, area.right, area.bottom] : []);
 }
 
-export function orientedBounds(part: Part, bounds: Bounds): Bounds
-{
-  const corners = [
-    { x: bounds.left, y: bounds.top }, { x: bounds.left, y: bounds.bottom },
-    { x: bounds.right, y: bounds.top }, { x: bounds.right, y: bounds.bottom },
-  ].map((point) => orientPoint(part, point));
-  return {
-    left: Math.min(...corners.map((point) => point.x)), top: Math.min(...corners.map((point) => point.y)),
-    right: Math.max(...corners.map((point) => point.x)), bottom: Math.max(...corners.map((point) => point.y)),
-  };
+function extent(part: Part, symbol: PartSymbol | undefined, world: boolean): Bounds {
+  const body = symbol?.bounds ?? draftDefinition(part)?.bounds;
+  const pins = new Float64Array(part.pins.length * 2);
+  part.pins.forEach(({ offset }, i) => { pins[2 * i] = offset.x; pins[2 * i + 1] = offset.y; });
+  return asBounds(symbol_extent(pack(body), !symbol?.bounds, pins, world ? angles[part.rotation] : 0,
+    world && part.mirrored, world ? part.at.x : 0, world ? part.at.y : 0));
 }
 
-export function worldBounds(part: Part, symbol?: PartSymbol): Bounds
-{
-  const bounds = orientedBounds(part, localBounds(part, symbol));
-  return { left: part.at.x + bounds.left, top: part.at.y + bounds.top, right: part.at.x + bounds.right, bottom: part.at.y + bounds.bottom };
+export function localBounds(part: Part, symbol?: PartSymbol) { return extent(part, symbol, false); }
+export function worldBounds(part: Part, symbol?: PartSymbol) { return extent(part, symbol, true); }
+
+export function orientPoint(part: Part, point: Point): Point {
+  const [x, y] = symbol_orientation(angles[part.rotation], part.mirrored, point.x, point.y);
+  return { x, y };
+}
+
+export function orientedBounds(part: Part, area: Bounds): Bounds {
+  return asBounds(symbol_oriented_bounds(angles[part.rotation], part.mirrored, area.left, area.top, area.right, area.bottom));
+}
+
+export function symbolMeasurement(source: Bounds, box: DOMRect, at: Point) {
+  const data = symbol_measurement(pack(source), box.x, box.y, box.width, box.height, at.x, at.y);
+  return { bounds: asBounds(data), world: asBounds(data.subarray(4)) };
 }

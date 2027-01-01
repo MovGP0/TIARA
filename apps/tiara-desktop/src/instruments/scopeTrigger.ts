@@ -1,3 +1,4 @@
+import { scope_trigger_inputs, scope_new_bus, scope_new_condition } from "../wasm.ts";
 export type Slope = "rising" | "falling" | "either";
 export type PatternBit = "ignore" | "high" | "low" | "rising" | "falling";
 export type Timing = { test: "less" | "greater" | "inside" | "outside"; lower?: number; upper?: number };
@@ -37,48 +38,7 @@ export interface Trigger {
   noiseReject?: boolean; holdoffSeconds?: number; condition?: Condition;
 }
 
-export function triggerInputs(trigger: Trigger)
-{
-  const c = trigger.condition;
-  const source = [trigger.source];
-  if (c?.kind === "pattern") { return c.bits.flatMap((bit, i) => bit === "ignore" ? [] : [i]); }
-  if (c?.kind === "delay") { return [...source, c.other]; }
-  if (c?.kind === "setupHold") { return [...source, c.data]; }
-  if (c?.kind !== "bus") { return source; }
-  const b = c.bus;
-  const inputs = b.protocol === "parallel" ? [...b.bits, b.clock] :
-    "input" in b ? [b.input] : [b.clock, b.data, b.protocol === "spi" ? b.select : null];
-  return [...(c.on.event === "observe" ? source : []), ...inputs.flatMap(i => i ? [i.channel] : [])];
-}
-
-const input = (channel: number): Input => ({ channel, threshold: 1.65 });
-export function newBus(protocol: Bus["protocol"]): Bus
-{
-  switch (protocol) {
-    case "parallel": return { protocol, clock: null, edge: "rising", bits: [input(0),input(1),null,null] };
-    case "uart": return { protocol, input: input(0), tx: false, inverted: false, baud: 9600, width: 8, lsb: true, parity: "none", stop: 1 };
-    case "i2c": return { protocol, clock: input(0), data: input(1) };
-    case "spi": return { protocol, clock: input(0), data: input(1), select: input(2), activeLow: true, idle: 0.001, edge: "rising", width: 8, lsb: false };
-    case "can": return { protocol, input: input(0), signal:"transceiver", baud: 50000, position: 0.75 };
-  }
-}
-
-export function newCondition(kind: Condition["kind"], source: number, time: number): Condition
-{
-  const timing: Timing = { test: "less", upper: time };
-  const band = { low: 0.3, high: 2.7 };
-  switch (kind) {
-    case "edge": return { kind };
-    case "pulse": return { kind, timing };
-    case "slope": return { kind, ...band, timing };
-    case "pattern": return { kind, bits: ["high","ignore","ignore","ignore"], levels: [1.65,1.65,1.65,1.65], timing: null };
-    case "timeout": return { kind, seconds: time };
-    case "runt": return { kind, ...band, timing: null };
-    case "window": return { kind, ...band, event: "enter", seconds: time };
-    case "delay": return { kind, other: (source+1)%4, level: 0, edge: "rising", timing };
-    case "setupHold": return { kind, data: (source+1)%4, level: 0, setup: time, hold: time };
-    case "nth": return { kind, idle: time, count: 2 };
-    case "video": return { kind, standard: "ntsc", rate: 30, sync: "all", line: 1 };
-    case "bus": return { kind, bus: newBus("parallel"), on: { event: "observe" } };
-  }
-}
+export const triggerInputs: (trigger: Trigger) => number[] = scope_trigger_inputs;
+export const newBus = (protocol: Bus["protocol"]): Bus => JSON.parse(scope_new_bus(protocol));
+export const newCondition = (kind: Condition["kind"], source: number, time: number): Condition =>
+  JSON.parse(scope_new_condition(kind, source, time));

@@ -18,7 +18,7 @@ type FieldsCommand = {
   kind: "fields"; spec: MacroPropertiesSpec; initial: boolean; revision: number;
   error: string; invalidSource: boolean; editable: boolean;
 };
-type PropertiesCommand = FieldsCommand | { kind: "diagnostic"; line: number; column: number };
+type PropertiesCommand = FieldsCommand | { kind: "diagnostic"; line: number; start: number; end: number };
 
 export function MacroProperties(props: Props)
 {
@@ -49,15 +49,9 @@ function PropertiesSession({ draft, onPreview, onApply, onCancel }: Props)
     }
     const field = input.current;
     if (!field) return;
-    // The compiler counts Unicode characters, while the browser selects UTF-16 offsets.
-    const line = command.line - 1, column = command.column - 1;
-    const lines = field.value.split("\n");
-    const text = Array.from(lines[line] ?? "");
-    const start = lines.slice(0, line).reduce((offset, row) => offset + row.length + 1, 0)
-      + text.slice(0, column).join("").length;
     field.focus();
-    field.setSelectionRange(start, start + (text[column]?.length ?? 0));
-    field.scrollTop = line * parseFloat(getComputedStyle(field).lineHeight) - field.clientHeight / 2;
+    field.setSelectionRange(command.start, command.end);
+    field.scrollTop = (command.line - 1) * parseFloat(getComputedStyle(field).lineHeight) - field.clientHeight / 2;
   }
 
   function edit(value: string)

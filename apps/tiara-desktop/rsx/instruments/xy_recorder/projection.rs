@@ -1,30 +1,29 @@
 use crate::instruments::units::reading;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::fmt::Write as _;
 
 #[derive(Deserialize)]
-struct Point {
-    x: f64,
-    y: f64,
+pub(super) struct Point {
+    pub(super) x: f64,
+    pub(super) y: f64,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Copy, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Cursors {
-    enabled: bool,
-    x_div: [f64; 2],
-    y_div: [f64; 2],
+pub(super) struct Cursors {
+    pub(super) enabled: bool,
+    pub(super) x_div: [f64; 2],
+    pub(super) y_div: [f64; 2],
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Copy, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Trace {
-    points: Vec<Point>,
-    x_per_div: f64,
-    y_per_div: f64,
-    x_offset: f64,
-    y_offset: f64,
-    cursors: Cursors,
+    pub(super) x_per_div: f64,
+    pub(super) y_per_div: f64,
+    pub(super) x_offset: f64,
+    pub(super) y_offset: f64,
+    pub(super) cursors: Cursors,
 }
 
 pub(super) struct Crossing {
@@ -50,7 +49,7 @@ fn coordinate(value: f64) -> f64 {
     (scaled + 0.5).floor() / 100.0
 }
 
-fn cursor_value(position: f64, scale: f64, offset: f64) -> f64 {
+pub(super) fn cursor_value(position: f64, scale: f64, offset: f64) -> f64 {
     let value = position.mul_add(scale, -offset);
     // Division round-off at the physical origin must not suggest a direction.
     if value.abs() <= offset.abs() * f64::EPSILON {
@@ -72,9 +71,9 @@ fn polar_label(x: f64, y: f64) -> String {
 }
 
 impl Trace {
-    fn polyline(&self) -> String {
+    fn polyline(self, points: &[Point]) -> String {
         let mut line = String::new();
-        for point in &self.points {
+        for point in points {
             if !line.is_empty() {
                 line.push(' ');
             }
@@ -85,7 +84,7 @@ impl Trace {
         line
     }
 
-    pub(super) fn project(&self, axis: &str, polar: &[String]) -> Graph {
+    pub(super) fn project(self, points: &[Point], axis: &str, polar: &[String]) -> Graph {
         let x = |v| reading(v, if axis == "time" { "s" } else { "V" });
         let y = |v| reading(v, "V");
         let horizontal = self.cursors.x_div;
@@ -115,8 +114,8 @@ impl Trace {
         Graph {
             x: x(self.x_per_div),
             y: y(self.y_per_div),
-            last: self.points.last().map(|p| [x(p.x), y(p.y)]),
-            points: self.polyline(),
+            last: points.last().map(|p| [x(p.x), y(p.y)]),
+            points: self.polyline(points),
             origin: [
                 500.0 + 100.0 * self.x_offset / self.x_per_div,
                 400.0 - 100.0 * self.y_offset / self.y_per_div,
@@ -142,7 +141,6 @@ mod tests {
 
     fn trace() -> Trace {
         Trace {
-            points: vec![Point { x: 1e12, y: 1e12 }, Point { x: 3.0, y: 4.0 }],
             x_per_div: 2.0,
             y_per_div: 4.0,
             x_offset: 1.0,
@@ -157,7 +155,8 @@ mod tests {
 
     #[test]
     fn projection_clips_samples_and_uses_physical_cursor_values() {
-        let graph = trace().project("time", &[]);
+        let points = [Point { x: 1e12, y: 1e12 }, Point { x: 3.0, y: 4.0 }];
+        let graph = trace().project(&points, "time", &[]);
         assert_eq!(graph.points, "1000000,-1000000 700,350");
         assert_eq!((graph.x.as_str(), graph.y.as_str()), ("2 s", "4 V"));
         assert_eq!(graph.last, Some(["3 s".into(), "4 V".into()]));
@@ -176,7 +175,7 @@ mod tests {
     fn polar_readings_follow_signed_quadrants_and_have_no_phase_at_zero() {
         let mut trace = trace();
         let selected = ["BB", "AB", "AA", "BA"].map(String::from);
-        let graph = trace.project("signal", &selected);
+        let graph = trace.project(&[], "signal", &selected);
         let mut crossings = graph.crossings.iter();
         for (name, x, y, label) in [
             ("AA", 700.0, 350.0, "5 V ∠ 53.13°"),
@@ -194,7 +193,7 @@ mod tests {
         assert!(crossings.next().is_none());
         trace.cursors.x_div = [0.5, -1.0];
         trace.cursors.y_div = [-0.5, 1.0];
-        let axes = trace.project("signal", &selected[1..]);
+        let axes = trace.project(&[], "signal", &selected[1..]);
         assert_eq!(
             axes.crossings
                 .iter()
@@ -202,8 +201,8 @@ mod tests {
                 .collect::<Vec<_>>(),
             ["0 V ∠ —", "6 V ∠ 90°", "3 V ∠ 180°"]
         );
-        assert!(trace.project("time", &selected).crossings.is_empty());
+        assert!(trace.project(&[], "time", &selected).crossings.is_empty());
         trace.cursors.enabled = false;
-        assert!(trace.project("signal", &selected).crossings.is_empty());
+        assert!(trace.project(&[], "signal", &selected).crossings.is_empty());
     }
 }

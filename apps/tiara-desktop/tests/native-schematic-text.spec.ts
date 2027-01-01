@@ -117,7 +117,7 @@ test("native hyperlink activation and text editing use separate schematic routes
     const state = { ...empty, format: "tsc", access: "edit", interactiveOwner: owner, notes: [note], formattedNotes: [{ id: note.id, content }] };
     const calls: unknown[] = [];
     Object.assign(window, { schematicLinkCalls: calls, isTauri: true, __TAURI_INTERNALS__: {
-      invoke: async (command: string, args: { owner?: string; id?: number; destination?: string; edit?: { type: string; id: number } } = {}) =>
+      invoke: async (command: string, args: { owner?: string; id?: number; destination?: string; edit?: { type: string; id: number | null } } = {}) =>
       {
         if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
         if (command === "analysis_status") { return { sources: [], result: null, canRepeat: false, helpAvailable: false }; }
@@ -127,7 +127,7 @@ test("native hyperlink activation and text editing use separate schematic routes
           return { session: "edit", at: note.at, existing: { body: note.text, textFormat: "Tina" } };
         }
         if (command === "change_insert_text") { return null; }
-        if (command === "edit" && args.edit?.type === "select") { state.selected = [args.edit.id]; }
+        if (command === "edit" && args.edit?.type === "select") { state.selected = args.edit.id == null ? [] : [args.edit.id]; }
         return structuredClone(state);
       },
     } });

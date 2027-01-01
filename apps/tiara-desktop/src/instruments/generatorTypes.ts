@@ -1,7 +1,4 @@
-import {
-  generator_carrier, generator_coupled, generator_defaults, generator_edit, generator_fm,
-  generator_minimum_period, generator_pwm, generator_sum, generator_sync_edit,
-} from "../wasm.ts";
+import { generator_defaults, generator_edit, generator_sync_edit } from "../wasm.ts";
 
 export type Shape = "sine" | "square" | "pulse" | "ramp" | "arbitrary" | "dc" | "noise" | "harmonic";
 export type Mode = "continuous" | "sweep" | "burst" | "modulation";
@@ -174,21 +171,6 @@ export function editSyncOutput(settings: GeneratorSettings, edit: SyncPatch): [S
   return JSON.parse(generator_sync_edit(JSON.stringify({ outputs: settings.syncOutputs, ...edit })));
 }
 
-export function couplingActive(coupling: Coupling = defaultCoupling)
-{
-  return generator_coupled(coupling.frequency.enabled, coupling.amplitude.enabled, coupling.phase.enabled);
-}
-
-function carrier({ mode, shape, sampleRateHz, frequencyHz, dutyPercent }: Waveform)
-{
-  return JSON.stringify({ mode, shape, sampleRateHz, frequencyHz, dutyPercent });
-}
-
-export function couplingCarrier(wave: Waveform)
-{
-  return generator_carrier(carrier(wave), wave.samples.length);
-}
-
 export interface Preview { volts: number[]; durationSeconds: number; timesSeconds?: number[]; clipped: boolean }
 export interface Generator
 {
@@ -225,26 +207,6 @@ export type GeneratorPatch = Partial<Omit<Waveform, "modulation" | "sum" | "swee
 };
 type ChannelEdit = { channel: 1 | 2; patch: GeneratorPatch };
 export type GeneratorKey = GeneratorControl | ChannelEdit | { counterPatch: Partial<CounterSettings> } | { syncPatch: SyncPatch };
-
-export function fmLimit(wave: Waveform)
-{
-  return generator_fm(carrier(wave));
-}
-
-export function pwmLimit(wave: Waveform)
-{
-  return generator_pwm(wave.frequencyHz, wave.dutyPercent, wave.riseSeconds, wave.fallSeconds);
-}
-
-export function canSum(wave: Waveform)
-{
-  return generator_sum(carrier(wave));
-}
-
-export function minimumBurstPeriod(wave: Waveform)
-{
-  return generator_minimum_period(wave.burstCycles, wave.frequencyHz);
-}
 
 export function editGenerator(settings: GeneratorSettings, edit: ChannelEdit): GeneratorSettings
 {

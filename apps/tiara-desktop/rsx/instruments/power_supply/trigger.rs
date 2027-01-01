@@ -94,37 +94,92 @@ struct Node {
     id: String,
     label: String,
 }
-#[derive(Deserialize)]
+use crate::instruments::power::{Tick, interval};
+
 struct Point {
     x: f64,
     high: bool,
 }
-#[derive(Deserialize)]
+
 struct Trace {
     last: String,
     next: Option<String>,
     points: Vec<Point>,
 }
+
 #[derive(Deserialize)]
-#[allow(
-    clippy::struct_excessive_bools,
-    reason = "Independent control states supplied by the bench session"
-)]
-struct Snapshot {
+#[serde(rename_all = "camelCase")]
+struct Sample {
+    at_ps: Tick,
+    high: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Status {
+    connected: bool,
+    high: Option<bool>,
+    next_ps: Option<Tick>,
+    trace: Vec<Sample>,
+}
+
+impl Status {
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "Subtract exact ticks before projecting to display pixels"
+    )]
+    fn preview(&self) -> Option<Trace> {
+        let start = self.trace.first()?.at_ps.ps();
+        let last = self.trace.last()?.at_ps.ps();
+        let span = self
+            .next_ps
+            .map_or(last, Tick::ps)
+            .saturating_sub(start)
+            .max(1);
+        let points = self
+            .trace
+            .iter()
+            .map(|sample| Point {
+                x: 390.0 * sample.at_ps.ps().saturating_sub(start) as f64 / span as f64,
+                high: sample.high,
+            })
+            .collect();
+        Some(Trace {
+            last: interval(last),
+            next: self.next_ps.map(|v| interval(v.ps())),
+            points,
+        })
+    }
+}
+
+#[derive(Deserialize)]
+struct InputSnapshot {
     legacy: bool,
     fixed: bool,
     options: Vec<Node>,
     ports: [String; 5],
+    disabled: bool,
+    lines: Option<Vec<Option<Line>>>,
+    status: Option<Vec<Status>>,
+}
+
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "Independent bench and editor states"
+)]
+struct Snapshot<'a> {
+    legacy: bool,
+    fixed: bool,
+    options: &'a [Node],
+    ports: &'a [String; 5],
     selected: usize,
     disabled: bool,
     line: Option<Line>,
     edited: bool,
     trace: Option<Trace>,
-    state: String,
+    state: &'static str,
 }
 
-#[derive(Serialize)]
-#[serde(tag = "type")]
 enum Command {
     SelectLineCommand { index: usize },
     ConnectLineCommand { index: usize, value: String },
@@ -132,9 +187,82 @@ enum Command {
     ApplyLineCommand,
 }
 
-crate::instrument_view!(SupplyTrigger, Snapshot, Command, render);
+#[derive(Serialize)]
+#[serde(tag = "type")]
+enum TriggerCommand {
+    ConnectLineCommand { index: usize, value: String },
+    ApplyLinesCommand { lines: [Option<Line>; 4] },
+}
 
-fn render(view: &Snapshot, send: Callback<Command>) -> Element {
+#[derive(Clone, Copy, Default)]
+enum Draft {
+    #[default]
+    Unchanged,
+    Edited(Option<Line>),
+}
+
+crate::instrument_view!(SupplyTrigger, InputSnapshot, TriggerCommand, trigger);
+
+fn trigger(input: &InputSnapshot, send: Callback<TriggerCommand>) -> Element {
+    let mut selection = use_signal(|| 0_usize);
+    let mut draft = use_signal(Draft::default);
+    let selected = selection();
+    let mut lines = std::array::from_fn(|i| {
+        input
+            .lines
+            .as_ref()
+            .and_then(|v| v.get(i))
+            .copied()
+            .flatten()
+    });
+    let applied = lines[selected];
+    let status = input.status.as_ref().and_then(|v| v.get(selected));
+    let state = match status {
+        Some(s) if s.connected => match (applied, s.high) {
+            (None, _) => "Disabled",
+            (_, None) => "Waiting",
+            (_, Some(true)) => "High",
+            (_, Some(false)) => "Low",
+        },
+        _ => "Unwired",
+    };
+    let (line, edited) = match draft() {
+        Draft::Unchanged => (applied, false),
+        Draft::Edited(next) => (next, true),
+    };
+    lines[selected] = line;
+    let edit = use_callback(move |command| match command {
+        Command::SelectLineCommand { index } => {
+            selection.set(index);
+            draft.set(Draft::Unchanged);
+        }
+        Command::ConnectLineCommand { index, value } => {
+            send.call(TriggerCommand::ConnectLineCommand { index, value });
+        }
+        Command::EditLineCommand { line } => draft.set(Draft::Edited(line)),
+        Command::ApplyLineCommand => {
+            send.call(TriggerCommand::ApplyLinesCommand { lines });
+            draft.set(Draft::Unchanged);
+        }
+    });
+    render(
+        &Snapshot {
+            legacy: input.legacy,
+            fixed: input.fixed,
+            options: &input.options,
+            ports: &input.ports,
+            selected,
+            disabled: input.disabled,
+            line,
+            edited,
+            trace: status.and_then(Status::preview),
+            state,
+        },
+        edit,
+    )
+}
+
+fn render(view: &Snapshot<'_>, send: Callback<Command>) -> Element {
     if view.legacy {
         return rsx! { small { "Place a new supply to use D0–D3. This supply has only its six original output pins." } };
     }
@@ -164,7 +292,7 @@ fn render(view: &Snapshot, send: Callback<Command>) -> Element {
                             select { value:"{view.ports[index]}",
                                 onchange:move |e| send.call(Command::ConnectLineCommand{index,value:e.value()}),
                                 option { value:"", "Disconnected" }
-                                for node in &view.options { option { value:"{node.id}", "{node.label}" } }
+                                for node in view.options { option { value:"{node.id}", "{node.label}" } }
                             }
                         }
                     }

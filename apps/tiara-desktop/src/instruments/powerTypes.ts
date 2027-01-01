@@ -1,3 +1,4 @@
+import { power_follows, power_restore_output } from "../wasm.ts";
 import type { RecorderControl, RecorderReport } from "./power_supply/SupplyRecorder";
 import type { Tick } from "./powerClock";
 import type { Monitor, MonitorStatus } from "./power_supply/SupplyMonitor";
@@ -93,23 +94,8 @@ export type PowerControl = "reset" | { clockPaused: boolean } | { advancePs: Tic
   { delayer: { channel: number; enabled: boolean } } | { recorder: RecorderControl } |
   { short: boolean } | { display: WaveformControl };
 
-export function follows(tracking: Tracking | undefined, index: number)
-{
-  return index < 2 && !!tracking?.channels[1 - index] && !tracking.channels[index];
-}
-
-// A recompiled circuit loses its previous simulation clock. Never rearm a
-// sequence or energize the follower of an interrupted/tripped output.
-export function restoreOutput(panel: Pick<Power, "settings" | "enabled" | "timers" | "delayers" | "short">, i: number)
-{
-  if (!panel.enabled[i] || panel.timers?.[i].enabled || panel.delayers?.[i].enabled) { return false; }
-  if (!("channels" in panel.settings))
-  {
-    return !panel.short && !panel.settings.dynamic && !panel.settings.program?.list && !panel.settings.test;
-  }
-  if (i === 2) { return true; }
-  const { tracking } = panel.settings;
-  if (!tracking?.channels.some(Boolean)) { return true; }
-  if (panel.timers?.[1 - i].enabled || panel.delayers?.[1 - i].enabled) { return false; }
-  return !tracking.output || (!follows(tracking, i) && panel.enabled[1 - i]);
-}
+export const follows: (tracking: Tracking | undefined, index: number) => boolean = power_follows;
+export const restoreOutput: (
+  panel: Pick<Power, "settings" | "enabled" | "timers" | "delayers" | "short">,
+  index: number,
+) => boolean = power_restore_output;

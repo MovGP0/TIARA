@@ -153,8 +153,25 @@ After editing Rust UI code, run `npm run build:rsx` here to update the
 generated bindings under `rsx/pkg/`. Keep the wasm-bindgen CLI version
 in sync with the workspace dependency. To check changes, run
 `npx playwright test quick-multimeter.spec.ts` here and
-`cargo clippy -p tiara-rsx --target wasm32-unknown-unknown --release -- -D warnings`
+`cargo clippy -p 'tiara-rsx*' --target wasm32-unknown-unknown --release -- -D warnings`
 from the repository root.
+
+You can also run the same scripts with Bun, for example `bun run dev` and
+`bun run dev:debug`.
+
+| Script | Cargo profile | WebAssembly output |
+| --- | --- | --- |
+| `npm run dev` or `npm run build:rsx` | `dev-inc` | Incremental, no debug symbols |
+| `npm run dev:debug` or `npm run build:rsx:debug` | `dev` | Incremental, Rust names and DWARF retained |
+| `npm run build` | `release` | Optimized for distribution |
+
+The profiles keep separate Cargo caches and write the same `rsx/pkg/`
+bindings. Rebuild with the matching command after editing Rust.
+
+The `tiara-rsx-bundle`
+crate links the workbench and independent control crates into one WebAssembly
+module. Finished controls can depend on `tiara-rsx-bridge` and register in
+`rsx/bundle` without making the workbench depend on them.
 
 Vite reloads changes under `src/` during development. Frontend edits leave
 the native build timestamp in **About** unchanged. Standalone builds watch

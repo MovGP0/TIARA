@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { saveEditorColorSchemes } from "../bridge";
 import { Rsx } from "../instruments/Rsx";
 import { Dialog } from "../shared/Dialog";
-import { defaults, roles, sources, type ColorSchemes, type Scheme } from "./colorSchemes";
+import type { ColorSchemes, Scheme } from "./colorSchemes";
 import { previewPalette } from "./schemeDisplay";
 import "./color-schemes.css";
 
@@ -53,7 +53,7 @@ export function ColorSchemeDialog({ initial, onClose }: Props)
   }
   return <><Dialog title="Color Schemes" className="color-schemes" busy={busy} showHelp={false}
     initialFocus="select" helpAvailable={false} error={error} onCancel={() => onClose()} onSubmit={() => ask("Save")}>
-    <Rsx view="ColorSchemeDialog" send={send} snapshot={{ initial, defaults, roles, sources, request }} />
+    <Rsx view="ColorSchemeDialog" send={send} snapshot={{ initial, request }} />
   </Dialog>
   {prompt && <SchemeAction prompt={prompt} finish={name => {
     setPrompt(undefined);

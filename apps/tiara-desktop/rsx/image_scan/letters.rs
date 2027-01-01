@@ -161,8 +161,69 @@ impl SchematicLabelReader {
             return Ok("[]".to_owned());
         }
         let boxes: Vec<Bounds> = serde_json::from_str(excluded)?;
+        Ok(serde_json::to_string(
+            &self.recognize(width, stroke, ink, &boxes),
+        )?)
+    }
+
+    /// Keep the raster and intermediate detections in WebAssembly. Only the
+    /// final editable circuit and its warnings cross the browser boundary.
+    pub fn scan(&self, width: usize, height: usize, rgba: &[u8]) -> Result<String, JsError> {
+        use super::associate::{Detection, associate_schematic_labels};
+        if !(16..=2048).contains(&width)
+            || !(16..=2048).contains(&height)
+            || width * height * 4 != rgba.len()
+        {
+            return Err(JsError::new(
+                "Choose a circuit image between 16 and 2048 pixels per side.",
+            ));
+        }
+        let mut ink = vec![0; width * height];
+        let stroke = super::schematic_image_mask(width, rgba, &mut ink)?;
+        let symbols: Vec<Detection> =
+            serde_json::from_str(&crate::image_symbols::detect_image_symbols(
+                i32::try_from(width)?,
+                i32::try_from(height)?,
+                stroke as f64,
+                &ink,
+            )?)?;
+        if symbols.len() > 128 {
+            return Err(JsError::new("Crop to a circuit with up to 128 components."));
+        }
+        let wires = super::wires::detect(
+            width,
+            height,
+            stroke,
+            &ink,
+            symbols
+                .iter()
+                .map(|symbol| (symbol.bounds, symbol.a, symbol.b)),
+        )?;
+        let excluded = symbols
+            .iter()
+            .map(|symbol| symbol.bounds)
+            .chain(wires.iter().map(|wire| Bounds {
+                left: wire.a.x,
+                right: wire.b.x,
+                top: wire.a.y,
+                bottom: wire.b.y,
+            }))
+            .collect::<Vec<_>>();
+        let readings = self.recognize(width, stroke, ink, &excluded);
+        associate_schematic_labels(&symbols, wires, readings)
+    }
+}
+
+impl SchematicLabelReader {
+    fn recognize(
+        &self,
+        width: usize,
+        stroke: usize,
+        ink: Vec<u8>,
+        boxes: &[Bounds],
+    ) -> Vec<Reading> {
         let mut mask = ink.into_boxed_slice();
-        exclude(&mut mask, width, stroke, &boxes);
+        exclude(&mut mask, width, stroke, boxes);
         let mut results = words(components(&mut mask, width))
             .iter()
             .filter_map(|word| word.read(&self.0, &mask, width))
@@ -178,6 +239,6 @@ impl SchematicLabelReader {
             row.sort_by_key(|reading| reading.bounds.left);
             rest = tail;
         }
-        Ok(serde_json::to_string(&results)?)
+        results
     }
 }

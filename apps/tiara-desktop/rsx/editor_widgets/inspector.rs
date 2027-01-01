@@ -3,19 +3,7 @@ use serde::{Deserialize, Serialize};
 
 crate::instrument_view!(FlowInspector, Snapshot, InspectorCommand, render);
 
-#[derive(Clone, Deserialize, Serialize, PartialEq)]
-struct Fields {
-    label: String,
-    port: String,
-    mask: String,
-    variable: String,
-    source: String,
-    value: String,
-    duration: String,
-    micros: bool,
-    bit: String,
-    code: String,
-}
+use crate::flow_state::blocks::Fields;
 
 #[derive(Deserialize)]
 struct Block {

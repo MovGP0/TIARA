@@ -1,5 +1,6 @@
 import { Rsx } from "../Rsx";
-import { useMemo, useRef, useState } from "react";
+import { ScopePanelState, scope_active_view } from "../../wasm.ts";
+import { useMemo, useRef, useState, useReducer } from "react";
 import type { Snapshot } from "../../types";
 import { useControlledInstrument } from "../InstrumentProvider";
 import { useInstrumentPreferences } from "../useInstrumentPreferences";
@@ -38,15 +39,13 @@ function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferenc
 {
   const nodes = useMemo(() => connections(sheet), [sheet]);
   const [initial] = useState(prefs.settings);
-  const [selected, select] = useState(0);
+  const [state] = useState(() => new ScopePanelState());
+  const [, redraw] = useReducer(n => n + 1, 0);
+  const { selected, retry } = state;
   const [probes, connect] = useLeads(() => colors.map((_, i) => ({
     positive: i === 0 && sheet.selected.length === 1 && nodes.has("wire/" + sheet.selected[0]) ? "wire/" + sheet.selected[0] : "",
     reference: "ground",
   })));
-  const [error, report] = useState("");
-  const [draft, setDraft] = useState<ScopeSettings>();
-  const pending = useRef(0);
-  const [retry, refresh] = useState(0);
   const channels = voltageChannels(nodes, probes);
   const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.virtualLabels, sheet.notes]), [sheet, retry]);
   const { view, scope } = useControlledInstrument({
@@ -55,7 +54,6 @@ function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferenc
   const panel = view.state === "live" ? view.device.scope : undefined;
   const monitor = useRef<HTMLDivElement>(null);
   const session = useScopeSession();
-  const [tool, switchTool] = useState("Channels");
   const [viewOptions, setOptions] = useState(session.view);
   function edit(changes: Partial<ScopeView>)
   {
@@ -63,14 +61,12 @@ function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferenc
     setOptions(session.view);
   }
 
-  const settings = draft ?? panel?.settings ?? prefs.settings;
+  const settings: ScopeSettings = state.draft ?? panel?.settings ?? prefs.settings;
   const display = panel?.frames?.settings ?? settings;
   const results = useMemo(() => evaluate(panel && { ...panel, settings: display }, viewOptions.math, viewOptions.references),
     [panel?.capture, panel?.stored, display, viewOptions.math, viewOptions.references]);
-  const roll = settings.acquisition?.mode === "roll";
-  const segments = settings.acquisition?.mode === "segments";
-  const activeView = roll || segments ? { ...viewOptions, xy: { ...viewOptions.xy, enabled: false },
-    screen: { ...viewOptions.screen, sideXY: false } } : viewOptions;
+  const { activeView, roll, segments }: { activeView: ScopeView; roll: boolean; segments: boolean } =
+    scope_active_view(viewOptions, settings.acquisition?.mode);
   const zoom = roll ? undefined : zoomRange(panel?.capture, activeView.screen);
   const replay = panel?.frames?.selected != null;
   const { connected, triggered } = scopeInputs(settings, channels);
@@ -78,32 +74,29 @@ function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferenc
 
   async function send(command: ScopeControl)
   {
-    // Keep rapid dial turns cumulative while the stream serializes commands.
-    if (typeof command === "object" && "settings" in command) { pending.current++; setDraft(command.settings); }
-    try
-    {
+    const save = state.begin(command);
+    if (save) { redraw(); }
+    let error = "";
+    try {
       const result = await scope(command);
-      report("");
-      if ((typeof command === "object" && "settings" in command) || command === "autoSetup") { prefs.save(() => result.settings); }
-    }
-    catch (why) { report(why instanceof Error ? why.message : String(why)); }
-    finally { if (typeof command === "object" && "settings" in command && --pending.current === 0) { setDraft(undefined); } }
+      if (save) { prefs.save(() => result.settings); }
+    } catch (why) { error = why instanceof Error ? why.message : String(why); }
+    finally { state.finish(command, error); redraw(); }
   }
   const controls = { settings, scope: panel, change: (settings: ScopeSettings) => send({ settings }), selected, send };
   type Command =
     | { type: "MoveCommand" | "RetryCommand" }
     | { type: "SelectChannelCommand"; index: number }
-    | { type: "SelectToolCommand"; tool: typeof tool }
+    | { type: "ScrollCommand" }
     | { type: "ScopeCommand"; operation: Extract<ScopeControl, string> };
   function dispatch(command: Command) {
     switch (command.type) {
       case "MoveCommand": return move();
-      case "RetryCommand": return refresh(retry + 1);
+      case "RetryCommand": state.retry++; return redraw();
       case "ScopeCommand": return send(command.operation);
-      case "SelectChannelCommand": return select(command.index);
-      case "SelectToolCommand":
+      case "SelectChannelCommand": state.selected = command.index; return redraw();
+      case "ScrollCommand":
         monitor.current?.nextElementSibling?.scrollTo(0, 0);
-        switchTool(command.tool);
     }
   }
   const capture = panel?.capture;
@@ -112,10 +105,10 @@ function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferenc
     probe: nodes.has(probes[i].reference) ? nodes.get(probes[i].positive)?.label : undefined,
   }));
   return <Rsx view="Oscilloscope" send={dispatch} snapshot={{
-    tool, left, connected, triggered, roll, segments, replay, auto: settings.trigger.auto,
-    error: view.state === "error" ? view.message : error, retry: view.state === "error",
+    left, connected, triggered, roll, segments, replay, auto: settings.trigger.auto,
+    error: view.state === "error" ? view.message : state.error, retry: view.state === "error",
     mode: panel?.mode, stored: !!panel?.stored,
-    capture: capture && (capture.forced ? "Forced" : capture.triggerSeconds === null ? "Free" : "Triggered"),
+    capture: capture && { forced: capture.forced, triggerSeconds: capture.triggerSeconds },
   }} slots={{
     monitor: <div className="scope-monitor" ref={monitor}>
       <ScopeDisplay view={activeView} results={results} selected={selected} settings={display} scope={panel} zoom={zoom} />
@@ -127,7 +120,7 @@ function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferenc
     analysis: <ScopeAnalysis {...controls} zoom={zoom} settings={display} {...analysisInputs(viewOptions, results)} />,
     acquire: <ScopeAcquisition {...controls} />,
     leads: <InstrumentLeads nodes={nodes} probes={probes} selected={selected} label="Probe"
-      change={next => { report(""); connect(next); }} />,
+      change={next => { state.clear(); connect(next); }} />,
     controls: <ScopeControls xy={activeView.xy} settings={settings} selected={selected} disabled={!panel || replay} change={settings => send({ settings })} />,
     math: <ScopeMath view={viewOptions} edit={edit} results={results} />,
     files: <ScopeFiles scope={panel} settings={display} view={viewOptions} edit={edit} panel={monitor} zoom={zoom}

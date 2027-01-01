@@ -1,14 +1,5 @@
-import { associate_schematic_labels, schematic_image_mask } from "../wasm.ts";
-import type { Raster, Scan } from "./types";
-import { detectSymbols } from "./symbols";
-import { detectWires } from "./wires";
-import { readLabels } from "./ocr";
-
-function mask({ data, width, height }: ImageData): Raster {
-  const ink = new Uint8Array(width * height);
-  const stroke = schematic_image_mask(width, new Uint8Array(data.buffer, data.byteOffset, data.byteLength), ink);
-  return { width, height, ink, stroke };
-}
+import type { Scan } from "./types";
+import { alphabet } from "./ocr";
 
 export async function scan(file: Blob): Promise<Scan> {
   if (file.size > 12 * 1024 * 1024) throw new Error("Choose an image up to 12 MiB.");
@@ -30,16 +21,8 @@ export async function scan(file: Blob): Promise<Scan> {
     ctx.drawImage(image, 0, 0);
   } finally { image.close(); }
   const { width, height } = canvas;
-  const raster = mask(ctx.getImageData(0, 0, width, height));
-  const symbols = detectSymbols(raster);
-  if (symbols.length > 128) throw new Error("Crop to a circuit with up to 128 components.");
-  const wires = detectWires(raster, symbols);
-  const excluded = [...symbols.map(s => s.box), ...wires.map(({ a, b }) => ({
-    left: a.x, right: b.x, top: a.y, bottom: b.y,
-  }))];
-  const readings = readLabels(raster, excluded);
-  const result: Pick<Scan, "circuit" | "warnings"> = JSON.parse(
-    associate_schematic_labels(JSON.stringify({ symbols, wires, readings })),
-  );
+  const { data } = ctx.getImageData(0, 0, width, height);
+  const rgba = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+  const result: Pick<Scan, "circuit" | "warnings"> = JSON.parse(alphabet().scan(width, height, rgba));
   return { width, height, preview: canvas.toDataURL(), ...result };
 }

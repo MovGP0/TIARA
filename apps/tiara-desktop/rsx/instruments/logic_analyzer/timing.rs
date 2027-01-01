@@ -1,30 +1,100 @@
-use super::Channel;
+use super::{Channel, Cursors, PanelCommand};
 use crate::instruments::digital::{commit_on_enter, input_element};
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::fmt::Write;
 
-crate::instrument_view!(LogicTiming, Snapshot, Action, render);
-
 const INKS: [&str; 2] = ["#ffa663", "#c5a2ff"];
 
-#[derive(Deserialize)]
-struct Snapshot {
-    capture: Option<Capture>,
-    channels: Vec<Channel>,
+struct Snapshot<'a> {
+    capture: Option<&'a Capture>,
+    channels: &'a [Channel],
     cursors: Cursors,
     selected: usize,
+    layout: &'a Layout,
+}
+
+impl std::ops::Deref for Snapshot<'_> {
+    type Target = Layout;
+    fn deref(&self) -> &Layout {
+        self.layout
+    }
+}
+
+struct Layout {
     colors: [String; 3],
     heights: Vec<u8>,
     order: Vec<usize>,
     refs: [Option<Reference>; 2],
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Cursors {
-    enabled: bool,
-    time_div: [f64; 2],
+impl Layout {
+    fn new(count: usize) -> Self {
+        Self {
+            colors: ["#88f3c6", "#83c6fa", "#ffda64"].map(str::to_owned),
+            heights: vec![26; count],
+            order: (0..count).collect(),
+            refs: [None, None],
+        }
+    }
+
+    fn edit(&mut self, model: &super::Snapshot, action: Action) {
+        let selected = model.selected;
+        match action {
+            Action::SelectCommand { .. } => unreachable!(),
+            Action::OrderCommand { order } => self.order = order,
+            Action::HeightCommand { height } => self.heights[selected] = height,
+            Action::ColorCommand { index, color } => self.colors[index] = color,
+            Action::SaveCommand { slot } => {
+                if let Some(record) = &model.capture
+                    && let Some(samples) = record.channels.get(selected)
+                    && !samples.is_empty()
+                    && model.channels[selected].enabled
+                {
+                    self.refs[slot] = Some(Reference {
+                        window: record.window,
+                        samples: samples.clone(),
+                        label: model.channels[selected].name(selected),
+                        lane: selected,
+                        visible: true,
+                        shift_ns: 0.0,
+                    });
+                }
+            }
+            Action::RemoveCommand { slot } => self.refs[slot] = None,
+            Action::OverlayCommand { slot, patch } => {
+                if let Some(item) = &mut self.refs[slot] {
+                    match patch {
+                        Overlay::Lane(value) => item.lane = value,
+                        Overlay::Visible(value) => item.visible = value,
+                        Overlay::ShiftNs(value) => item.shift_ns = value,
+                    }
+                }
+            }
+        }
+    }
+}
+
+// The layout and saved samples belong to the mounted instrument, across document switches.
+pub(super) fn panel(model: &super::Snapshot, reply: Callback<PanelCommand>) -> Element {
+    let source = use_context::<Signal<super::Snapshot>>();
+    let mut layout = use_signal(|| Layout::new(model.channels.len()));
+    let dispatch = use_callback(move |action| {
+        if let Action::SelectCommand { lane } = action {
+            reply.call(PanelCommand::SelectLaneCommand { index: lane });
+        } else {
+            layout.write().edit(&source.peek(), action);
+        }
+    });
+    let current = layout.read();
+    let view = Snapshot {
+        capture: model.capture.as_ref(),
+        channels: &model.channels,
+        cursors: model.cursors,
+        selected: model.selected,
+        layout: &current,
+    };
+    render(&view, dispatch)
 }
 
 #[derive(Deserialize, Clone, Copy)]
@@ -53,11 +123,19 @@ impl Window {
 }
 
 #[derive(Deserialize)]
-struct Capture {
+pub(super) struct Capture {
+    #[serde(default)]
+    pub(super) events: Vec<serde_json::Value>,
     #[serde(flatten)]
     window: Window,
-    channels: Vec<Vec<Transition>>,
+    pub(super) channels: Vec<Vec<Transition>>,
     buses: Vec<Bus>,
+}
+
+impl Capture {
+    pub(super) fn division(&self, at: f64) -> f64 {
+        (at - self.window.start_ps) * 10.0 / self.window.span() - 5.0
+    }
 }
 
 #[derive(Deserialize)]
@@ -85,16 +163,16 @@ struct Reference {
     shift_ns: f64,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
-struct Transition {
-    at_ps: f64,
-    level: Level,
+pub(super) struct Transition {
+    pub(super) at_ps: f64,
+    pub(super) level: Level,
 }
 
 #[derive(Deserialize, Clone, Copy)]
 #[serde(rename_all = "camelCase")]
-enum Level {
+pub(super) enum Level {
     High,
     Low,
     DontCare,
@@ -189,7 +267,7 @@ fn trace(
     }
 }
 
-impl Snapshot {
+impl Snapshot<'_> {
     fn values<'a>(&self, at: impl Fn(f64) -> Option<&'a str>) -> String {
         let Some(capture) = &self.capture else {
             return "—".into();
@@ -205,7 +283,7 @@ impl Snapshot {
     }
 }
 
-fn row(snapshot: &Snapshot, lane: usize, send: Callback<Action>) -> Element {
+fn row(snapshot: &Snapshot<'_>, lane: usize, send: Callback<Action>) -> Element {
     let name = snapshot.channels[lane].name(lane);
     let samples = snapshot
         .capture
@@ -252,7 +330,7 @@ fn row(snapshot: &Snapshot, lane: usize, send: Callback<Action>) -> Element {
     }
 }
 
-fn render(view: &Snapshot, send: Callback<Action>) -> Element {
+fn render(view: &Snapshot<'_>, send: Callback<Action>) -> Element {
     let enabled: Vec<_> = view
         .order
         .iter()
@@ -298,7 +376,7 @@ fn render(view: &Snapshot, send: Callback<Action>) -> Element {
     }
 }
 
-fn layout(view: &Snapshot, enabled: &[usize], send: Callback<Action>) -> Element {
+fn layout(view: &Snapshot<'_>, enabled: &[usize], send: Callback<Action>) -> Element {
     let adjacent = |delta| {
         let current = enabled.iter().position(|lane| *lane == view.selected)?;
         let other = *enabled.get(current.checked_add_signed(delta)?)?;
@@ -342,7 +420,7 @@ fn layout(view: &Snapshot, enabled: &[usize], send: Callback<Action>) -> Element
     }
 }
 
-fn reference(view: &Snapshot, slot: usize, save: bool, send: Callback<Action>) -> Element {
+fn reference(view: &Snapshot<'_>, slot: usize, save: bool, send: Callback<Action>) -> Element {
     let item = view.refs[slot].as_ref();
     let n = slot + 1;
     let name = item.map_or("Empty", |r| r.label.as_str());

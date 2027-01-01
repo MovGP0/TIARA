@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Rsx } from "../instruments/Rsx";
 import type { ExplorerAction, ExplorerInfo, ExplorerReply } from "./types";
-import { useExplorerLayout } from "./useExplorerLayout";
 import "./component-explorer.css";
 
 interface Props
@@ -17,17 +16,14 @@ interface Props
 
 type Command =
   | { type: "RequestCommand"; action: ExplorerAction; id: number }
-  | { type: "FocusSearchCommand" | "FocusSheetCommand" | "ScrollCommand" }
-  | { type: "FocusRowCommand"; index: number }
-  | { type: "DockCommand"; side: ReturnType<typeof useExplorerLayout>["dock"] };
+  | { type: "FocusSheetCommand" };
 
 interface Response { info: ExplorerInfo; response: number; reveal: boolean; error?: string }
 
 export function ComponentExplorerWindow({ initial, activation, revision, blocked, onAction, onClose, onFocusSheet }: Props)
 {
   const title = useId();
-  const panel = useRef<HTMLElement>(null);
-  const layout = useExplorerLayout();
+  const panel = useRef<HTMLDivElement>(null);
   const [reply, setReply] = useState<Response>({ info: initial, response: 0, reveal: false });
   // The revision contains the full sheet. Only its changes matter to the request queue.
   const [change, setChange] = useState(0);
@@ -53,53 +49,15 @@ export function ComponentExplorerWindow({ initial, activation, revision, blocked
     }
   }
 
-  function dispatch(command: Command)
-  {
-    const host = panel.current;
-    if (!host) { return; }
-    switch (command.type) {
-      case "RequestCommand": return request(command.action, command.id);
-      case "DockCommand": return layout.choose(command.side);
-      case "FocusSheetCommand": return onFocusSheet();
-      case "FocusSearchCommand": {
-        const input = host.querySelector("input");
-        input?.focus();
-        input?.select();
-        return;
-      }
-      case "FocusRowCommand": return host.querySelectorAll<HTMLButtonElement>('[role="treeitem"]')[command.index]?.focus();
-      case "ScrollCommand":
-        return host.querySelector('[role="treeitem"][aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
-    }
+  function dispatch(command: Command) {
+    if (!panel.current) return;
+    if (command.type === "FocusSheetCommand") onFocusSheet();
+    else void request(command.action, command.id);
   }
 
-  // The shared layout hook captures the pointer on its handle, including during re-docking.
-  const { onPointerDown: move, ...pointer } = layout.pointer("move");
-  return <section ref={panel} data-dock={layout.dock} data-drop={layout.preview} className="component-explorer-window island"
-    role="dialog" aria-modal="false" aria-labelledby={title} style={layout.style} {...pointer}
-    onPointerDown={event => {
-      const handle = (event.target as Element).closest<HTMLElement>("header,.component-explorer-resize");
-      if (!handle) { return; }
-      const start = handle.tagName === "HEADER" ? move : layout.pointer("resize").onPointerDown;
-      start({ ...event, currentTarget: handle, preventDefault: () => event.preventDefault() });
-    }}
-    onDoubleClick={event => {
-      const target = event.target as Element;
-      if (layout.canDock && target.closest("header") && !target.closest("button")) {
-        layout.choose(layout.dock === "floating" ? "left" : "floating");
-      }
-    }}
-    onKeyDown={event => {
-      event.stopPropagation();
-      if ((event.target as Element).matches(".component-explorer-resize")) { layout.resizeKey(event); }
-      if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && ["n", "o", "s"].includes(event.key.toLowerCase()))) {
-        event.preventDefault();
-      }
-    }}>
+  return <div ref={panel} style={{ display: "contents" }}>
     <Rsx view="ComponentExplorerWindow" send={dispatch} snapshot={{
-      ...reply, blocked, activation, revision: change,
-      layout: { title, dock: layout.dock, canDock: layout.canDock, width: layout.style.width,
-        minimum: layout.minimum, maximum: layout.maximum },
+      ...reply, blocked, activation, revision: change, title,
     }} />
-  </section>;
+  </div>;
 }

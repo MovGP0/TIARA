@@ -156,9 +156,9 @@ fn placement(view: &Placement, send: Callback<PlacementCommand>) -> Element {
 }
 
 #[derive(Deserialize)]
-struct Rail {
-    list: String,
-    label: String,
+pub struct Rail {
+    pub list: String,
+    pub label: String,
     group: String,
     suggestions: std::collections::BTreeMap<String, Vec<String>>,
     dialog: bool,
@@ -167,6 +167,10 @@ struct Rail {
 crate::instrument_view!(RailValueField, Rail, (), rail);
 
 fn rail(view: &Rail, _: Callback<()>) -> Element {
+    rail_field(view, rsx! { span { "data-rsx-slot": "input" } })
+}
+
+pub fn rail_field(view: &Rail, input: Element) -> Element {
     let suggestions = view.suggestions.get(&view.group).into_iter().flatten();
     let mut names = vec![&view.label];
     for suggestion in suggestions {
@@ -179,7 +183,7 @@ fn rail(view: &Rail, _: Callback<()>) -> Element {
         label {
             class: if view.dialog { "dialog-field" } else { "value-field" },
             "Value (net label)"
-            span { "data-rsx-slot": "input" }
+            {input}
         }
         datalist {
             id: "{view.list}",

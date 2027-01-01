@@ -13,19 +13,24 @@ use wasm_bindgen::prelude::*;
 type Fields = Map<String, Value>;
 
 #[derive(Deserialize)]
-struct SyncCommand {
-    outputs: Option<[Fields; 2]>,
-    channel: usize,
-    patch: Fields,
+pub(super) struct SyncCommand {
+    pub(super) outputs: Option<[Fields; 2]>,
+    pub(super) channel: usize,
+    pub(super) patch: Fields,
 }
 
 #[wasm_bindgen]
 pub fn generator_sync_edit(command: &str) -> Result<String, JsError> {
-    let SyncCommand {
+    Ok(sync(parse(command)?).to_string())
+}
+
+pub(super) fn sync(
+    SyncCommand {
         outputs,
         channel,
         patch,
-    } = parse(command)?;
+    }: SyncCommand,
+) -> Value {
     let mut outputs = outputs.map_or_else(
         || [sync_output(), sync_output()],
         |pair| pair.map(Value::Object),
@@ -34,14 +39,14 @@ pub fn generator_sync_edit(command: &str) -> Result<String, JsError> {
     if let Some(fields) = outputs[target].as_object_mut() {
         fields.extend(patch);
     }
-    Ok(json!(outputs).to_string())
+    json!(outputs)
 }
 
 #[derive(Deserialize)]
-struct EditCommand {
-    wave: Fields,
-    patch: Fields,
-    points: u32,
+pub(super) struct EditCommand {
+    pub(super) wave: Fields,
+    pub(super) patch: Fields,
+    pub(super) points: u32,
 }
 
 #[derive(Deserialize)]
@@ -88,7 +93,7 @@ struct Wave {
 
 // Keep unedited optional fields absent. Native profiles may also carry
 // additional fields that the control does not understand.
-fn merge(target: &mut Value, defaults: fn() -> Value, patch: Option<Value>) {
+pub(super) fn merge(target: &mut Value, defaults: fn() -> Value, patch: Option<Value>) {
     if target.is_null() {
         *target = defaults();
     }
@@ -230,11 +235,15 @@ fn adjust_slopes(wave: &mut Value, carrier: &Carrier, patch: &Fields) {
 
 #[wasm_bindgen]
 pub fn generator_edit(command: &str) -> Result<String, JsError> {
+    Ok(apply(parse(command)?)?.to_string())
+}
+
+pub(super) fn apply(command: EditCommand) -> Result<Value, JsError> {
     let EditCommand {
         mut wave,
         mut patch,
         points,
-    } = parse(command)?;
+    } = command;
     let modulation_edit = patch.remove("modulation");
     let sum_edit = patch.remove("sum");
     let burst_edit = patch.remove("burst");
@@ -274,5 +283,5 @@ pub fn generator_edit(command: &str) -> Result<String, JsError> {
         Mode::Continuous | Mode::Modulation => {}
     }
     adjust_slopes(&mut wave, &current.carrier, &patch);
-    Ok(wave.to_string())
+    Ok(wave)
 }

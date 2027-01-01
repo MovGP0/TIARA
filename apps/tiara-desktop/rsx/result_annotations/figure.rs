@@ -113,6 +113,9 @@ pub(super) fn draw(figure: &Figure, slot: &str, endpoint: Option<Point>) -> Elem
             }
             g {
                 transform: "translate(4 4) scale({scale})",
+                // Keep hits on the frame. The nested equation has its own
+                // event boundary and would swallow the annotation's drag.
+                pointer_events: "none",
                 opacity: figure.outline.then_some("0"),
                 g {
                     "data-rsx-slot": slot,

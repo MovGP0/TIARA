@@ -1,4 +1,5 @@
 //! Digital signal generator front panel and addressed pattern memory.
+mod controller;
 mod pod;
 mod program;
 
@@ -8,7 +9,12 @@ use pod::Pod;
 use program::{Memory, Protocol};
 use serde::{Deserialize, Serialize};
 
-crate::instrument_view!(PatternGenerator, Snapshot, Command, render);
+crate::instrument_view!(
+    PatternGenerator,
+    Snapshot,
+    controller::PanelCommand,
+    controller::panel
+);
 
 #[derive(Deserialize)]
 #[allow(
@@ -18,30 +24,35 @@ crate::instrument_view!(PatternGenerator, Snapshot, Command, render);
 struct Snapshot {
     ready: bool,
     running: bool,
-    connected: bool,
+    id: String,
+    links: Vec<i32>,
     voltage: bool,
     retry: bool,
     targets: bool,
     events: usize,
     error: String,
-    clock: String,
-    duration: String,
     selected: usize,
     settings: Settings,
 }
 
 #[derive(Deserialize)]
 struct Settings {
+    #[serde(rename = "clockHz")]
+    clock_hz: f64,
+    #[serde(default = "controller::lanes")]
     protocol: Protocol,
+    #[serde(default = "controller::automatic")]
     schedule: Schedule,
+    #[serde(default = "controller::memory")]
     memory: Memory,
+    #[serde(default = "controller::pod")]
     pod: Pod,
     lanes: Vec<Lane>,
     length: u32,
     repeats: u32,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize, Clone)]
 struct Lane {
     enabled: bool,
     kind: String,
@@ -91,6 +102,7 @@ enum LaneEdit {
     reason = "The event bridge requires explicit command suffixes"
 )]
 enum Command {
+    ClockCommand { value: f64 },
     RunCommand,
     StopCommand,
     ResetCommand,
@@ -109,7 +121,11 @@ enum Command {
 fn render(view: &Snapshot, send: Callback<Command>) -> Element {
     let settings = &view.settings;
     let running = view.running;
-    let status = if !view.connected {
+    let connected = view.connected();
+    let clock = crate::instruments::units::reading(settings.clock_hz, "Hz");
+    let duration =
+        crate::instruments::units::reading(f64::from(settings.length) / settings.clock_hz, "s");
+    let status = if !connected {
         "disconnected"
     } else if running {
         "live"
@@ -127,8 +143,8 @@ fn render(view: &Snapshot, send: Callback<Command>) -> Element {
     let serial = matches!(settings.protocol, Protocol::Rs232(_));
     rsx! {
         div { class: "logic-actions vi-summary",
-            div { class: "vi-status", role: "status", "data-state": status, strong { "{status}" } span { "{view.clock}" } }
-            DigitalKey { label: run, disabled: !view.ready || !view.connected && !running,
+            div { class: "vi-status", role: "status", "data-state": status, strong { "{status}" } span { "{clock}" } }
+            DigitalKey { label: run, disabled: !view.ready || !connected && !running,
                 onpress: move |()| send.call(if running { Command::StopCommand } else { Command::RunCommand }) }
             DigitalKey { label: "Reset", disabled: !view.ready, onpress: move |()| send.call(Command::ResetCommand) }
         }
@@ -142,7 +158,7 @@ fn render(view: &Snapshot, send: Callback<Command>) -> Element {
         }
         fieldset { class: "pattern-controls", disabled: !view.ready,
             div { class: "logic-fields",
-                div { "data-rsx-slot": "dial" }
+                {view.clock_dial(send)}
                 div { class: "logic-pair",
                     if raw { Integer { label: "Length", min: 1, max: 4096, value: settings.length,
                         oncommit: move |length| send.call(Command::ResizeCommand {length}) } }
@@ -156,7 +172,7 @@ fn render(view: &Snapshot, send: Callback<Command>) -> Element {
             {pod::controls(settings.pod, view.voltage, serial, send)}
             {program::program(settings.protocol, &settings.memory, view.selected, send)}
             if raw || matches!(settings.protocol, Protocol::Parallel(_)) { {lanes(settings, view.selected, raw, send)} }
-            if raw { small { "One cycle lasts {view.duration}. X is unknown. Z is high impedance." } }
+            if raw { small { "One cycle lasts {duration}. X is unknown. Z is high impedance." } }
             if view.ready && !view.voltage && !view.targets { small { "Add a digital pulse source to the circuit to drive a lane." } }
             small { if view.voltage { "Voltage mode allows 65,536 integration steps per batch. Burst times are measured from arming." }
                 else { "Simulation limit per capture is 1,000,000 cycles and 1,000,000 edges." } }

@@ -1,104 +1,100 @@
 use crate::instruments::units;
 use dioxus::prelude::*;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use std::fmt::Write as _;
 
-#[derive(Deserialize)]
-struct Trace {
-    name: Option<String>,
-    points: String,
-    color: Option<String>,
+#[derive(Clone, Deserialize)]
+pub(super) struct Trace {
+    pub name: Option<String>,
+    pub points: String,
+    pub color: Option<String>,
 }
-#[derive(Deserialize)]
-struct Marker {
-    x: f64,
-    y: f64,
-    label: String,
+#[derive(Clone, Deserialize)]
+pub(super) struct Marker {
+    pub x: f64,
+    pub y: f64,
+    pub label: String,
 }
-#[derive(Deserialize)]
-struct Band {
-    x: f64,
-    width: f64,
-    color: String,
+#[derive(Clone, Deserialize)]
+pub(super) struct Band {
+    pub x: f64,
+    pub width: f64,
+    pub color: String,
 }
-#[derive(Deserialize)]
-struct Legend {
-    color: String,
-    label: String,
-    level: String,
+#[derive(Clone, Deserialize)]
+pub(super) struct Legend {
+    pub color: String,
+    pub label: String,
+    pub level: String,
 }
-#[derive(Deserialize)]
-#[serde(untagged)]
-enum Input {
-    Frequency(Box<Frequency>),
-    Envelope(Box<Snapshot>),
+#[derive(Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct Frequency {
+    pub start: f64,
+    pub stop: f64,
+    pub reference: f64,
+    pub unit: String,
+    pub targets: [f64; 2],
+    pub layers: Vec<Layer>,
+    pub testing: bool,
+    pub statistics: Option<Statistics>,
+    pub bandwidth: Option<Bandwidth>,
+    pub pair: u8,
+    pub n_db: f64,
+    pub bands: Vec<Band>,
+    pub legend: Option<Vec<Option<Legend>>>,
+    pub reading: Option<Reading>,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
+pub(super) struct Layer {
+    pub name: String,
+    pub color: String,
+    pub trace: Option<Sweep>,
+}
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Frequency {
-    start: f64,
-    stop: f64,
-    reference: f64,
-    unit: String,
-    targets: [f64; 2],
-    layers: Vec<Layer>,
-    testing: bool,
-    statistics: Option<Statistics>,
-    bandwidth: Option<Bandwidth>,
-    pair: u8,
-    n_db: f64,
-    bands: Vec<Band>,
-    legend: Option<Vec<Option<Legend>>>,
-    reading: Option<Reading>,
+pub(super) struct Sweep {
+    pub bins: Vec<Bin>,
+    pub peak: Bin,
+    pub resolution_hz: f64,
 }
-
-#[derive(Deserialize)]
-struct Layer {
-    name: String,
-    color: String,
-    trace: Option<Sweep>,
-}
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Sweep {
-    bins: Vec<Bin>,
-    peak: Bin,
-    resolution_hz: f64,
+pub(super) struct Bin {
+    pub frequency_hz: f64,
+    pub dbm: Option<f64>,
 }
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Bin {
-    frequency_hz: f64,
-    dbm: Option<f64>,
-}
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[allow(
     clippy::struct_field_names,
     reason = "The analyzer wire format encodes the frequency unit in each field"
 )]
-struct Bandwidth {
-    width_hz: f64,
-    left_hz: f64,
-    right_hz: f64,
+pub(super) struct Bandwidth {
+    pub width_hz: f64,
+    pub left_hz: f64,
+    pub right_hz: f64,
 }
-#[derive(Deserialize)]
-struct Statistics {
-    passed: f64,
-    sweeps: f64,
-    failure: Option<String>,
+#[derive(Clone, Deserialize)]
+pub(super) struct Statistics {
+    pub passed: f64,
+    pub sweeps: f64,
+    pub failure: Option<String>,
 }
 
-fn hz(value: f64) -> String {
+pub(super) fn hz(value: f64) -> String {
     units::reading(value, "Hz")
 }
 
-fn db(value: Option<f64>) -> String {
+pub(super) fn db(value: Option<f64>) -> String {
     value.map_or_else(
         || "—".into(),
         |v| {
-            let rounded = format!("{v:.3}");
+            let rounded = js_sys::Number::from(v)
+                .to_fixed(3)
+                .ok()
+                .map_or_else(String::new, String::from);
             let text = rounded.trim_end_matches('0').trim_end_matches('.');
             if text == "-0" {
                 "0".into()
@@ -204,7 +200,7 @@ impl Frequency {
         (Vec::from(markers), Some(delta))
     }
 
-    fn display(self) -> Snapshot {
+    pub(super) fn display(self) -> Snapshot {
         let grid = self.layers.iter().find_map(|l| l.trace.as_ref());
         let primary = self.layers.first().and_then(|l| l.trace.as_ref());
         let (markers, delta) = self.markers(primary);
@@ -242,43 +238,25 @@ impl Frequency {
     }
 }
 
-impl From<Input> for Display {
-    fn from(input: Input) -> Self {
-        Self(match input {
-            Input::Frequency(data) => data.display(),
-            Input::Envelope(snapshot) => *snapshot,
-        })
-    }
+#[derive(Clone, Deserialize)]
+pub(super) struct Snapshot {
+    pub reading: Option<Reading>,
+    pub label: String,
+    pub reference: String,
+    pub resolution: Option<String>,
+    pub axis: [String; 3],
+    pub trigger: Option<[String; 3]>,
+    pub traces: Vec<Trace>,
+    pub markers: Vec<Marker>,
+    pub bands: Vec<Band>,
+    pub video: Option<f64>,
+    pub limits: Option<String>,
+    pub peak: Option<String>,
+    pub delta: Option<String>,
+    pub details: Option<String>,
+    pub legend: Option<Vec<Option<Legend>>>,
 }
-
-#[derive(Deserialize)]
-#[serde(from = "Input")]
-struct Display(Snapshot);
-
-#[derive(Deserialize)]
-struct Snapshot {
-    reading: Option<Reading>,
-    label: String,
-    reference: String,
-    resolution: Option<String>,
-    axis: [String; 3],
-    trigger: Option<[String; 3]>,
-    traces: Vec<Trace>,
-    markers: Vec<Marker>,
-    bands: Vec<Band>,
-    video: Option<f64>,
-    limits: Option<String>,
-    peak: Option<String>,
-    delta: Option<String>,
-    details: Option<String>,
-    legend: Option<Vec<Option<Legend>>>,
-}
-#[derive(Clone, Serialize)]
-enum Command {}
-crate::instrument_view!(SpectrumDisplay, Display, Command, render);
-
-fn render(display: &Display, _send: Callback<Command>) -> Element {
-    let v = &display.0;
+pub(super) fn render(v: &Snapshot) -> Element {
     let [start, span, stop] = &v.axis;
     rsx! {
     div {class:"receiver-screen",
@@ -322,14 +300,14 @@ fn render(display: &Display, _send: Callback<Command>) -> Element {
     }
 }
 
-#[derive(Deserialize)]
-struct Reading {
-    title: String,
-    result: Option<Measurement>,
+#[derive(Clone, Deserialize)]
+pub(super) struct Reading {
+    pub title: String,
+    pub result: Option<Measurement>,
 }
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
-enum Measurement {
+pub(super) enum Measurement {
     Unresolved {
         reason: String,
     },

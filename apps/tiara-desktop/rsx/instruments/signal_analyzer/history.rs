@@ -5,17 +5,17 @@ use serde::{Deserialize, Serialize};
 use wasm_bindgen::JsCast;
 use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement};
 
-#[derive(Deserialize)]
-struct Cell {
+#[derive(Clone, PartialEq, Deserialize)]
+pub(super) struct Cell {
     bin: u32,
     bucket: u32,
-    hits: u32,
+    pub hits: u32,
     opacity: f64,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, PartialEq, Deserialize)]
 #[serde(tag = "type")]
-enum Map {
+pub(super) enum Map {
     Density {
         cells: Vec<Cell>,
         width: u32,
@@ -79,24 +79,21 @@ fn context(canvas: web_sys::Element) -> Option<CanvasRenderingContext2d> {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-enum InspectCommand {
+pub(super) enum InspectCommand {
     Trace(f64),
     TimePs(f64),
 }
-crate::instrument_view!(SignalMap, Map, InspectCommand, map);
 
-fn map(v: &Map, send: Callback<InspectCommand>) -> Element {
-    // Subscribe to the bridge snapshot and to mounting. An update redraws in
-    // place even when the dimensions and marker positions stay unchanged.
-    let model = use_context::<Signal<Map>>();
+#[component]
+pub(super) fn Canvas(view: Map, send: Callback<InspectCommand>) -> Element {
     let mut surface = use_signal(|| None::<CanvasRenderingContext2d>);
-    use_effect(move || {
+    use_effect(use_reactive((&view,), move |(model,)| {
         if let Some(ctx) = surface.read().as_ref() {
-            draw(ctx, &model.read());
+            draw(ctx, &model);
         }
-    });
+    }));
     let mounted = move |event: MountedEvent| surface.set(context(event.as_web_event()));
-    match *v {
+    match view {
         Map::Density { width, height, .. } => rsx! {
             canvas {width,height,role:"img",aria_label:"Density by frequency and amplitude",onmounted:mounted}
         },
@@ -131,30 +128,29 @@ fn map(v: &Map, send: Callback<InspectCommand>) -> Element {
     }
 }
 
-#[derive(Deserialize)]
-struct Sample {
-    at: f64,
-    watts: Option<f64>,
-    title: String,
+#[derive(Clone, PartialEq, Deserialize)]
+pub(super) struct Sample {
+    pub at: f64,
+    pub watts: Option<f64>,
+    pub title: String,
 }
-#[derive(Deserialize)]
-struct Timeline {
-    first: f64,
-    end: f64,
-    half: f64,
-    at: f64,
-    peak: f64,
-    selected: u32,
-    peak_label: String,
-    window: String,
-    start: String,
-    time: String,
-    stop: String,
-    samples: Vec<Sample>,
+#[derive(Clone, PartialEq, Deserialize)]
+pub(super) struct Timeline {
+    pub first: f64,
+    pub end: f64,
+    pub half: f64,
+    pub at: f64,
+    pub peak: f64,
+    pub selected: u32,
+    pub peak_label: String,
+    pub window: String,
+    pub start: String,
+    pub time: String,
+    pub stop: String,
+    pub samples: Vec<Sample>,
 }
-crate::instrument_view!(SignalTimeline, Timeline, InspectCommand, timeline);
 
-fn timeline(v: &Timeline, send: Callback<InspectCommand>) -> Element {
+pub(super) fn timeline(v: &Timeline, send: Callback<InspectCommand>) -> Element {
     let first = v.first;
     let span = v.end - first;
     let x = |ps: f64| 1000. * (ps - first) / span;

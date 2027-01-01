@@ -1,3 +1,4 @@
+import { scope_display_traces } from "../../wasm.ts";
 import { Rsx } from "../Rsx";
 import { useAnalysisOverlay } from "../analysis/ScopeAnalysis";
 import { useScopeSession } from "../scopeSession";
@@ -26,10 +27,6 @@ export function ScopeDisplay({ settings, scope, selected, view, results, zoom }:
     session: session.id, generation: session.generation,
     roll: settings.acquisition?.mode === "roll", replay: scope?.frames?.selected != null,
     capture, stored: scope?.stored, overlay,
-    references: view.references.map(ref => ref?.enabled ? ref : null),
-    math: view.math.map(({ enabled, label, scale, offset }, i) => {
-      const { values, unit, error } = results[i];
-      return enabled ? { label, scale, offset, values, unit, error } : null;
-    }),
+    ...scope_display_traces(view, results),
   }} />;
 }

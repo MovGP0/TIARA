@@ -1,3 +1,4 @@
+import { quick_meter_selection, quick_meter_title, impedance_sample, impedance_start, impedance_change } from "../wasm.ts";
 import { Rsx } from "./Rsx";
 import { LcrMeter } from "./LcrMeter";
 import { UnitProvider } from "./DeviceContext";
@@ -9,29 +10,25 @@ import { useInstrument } from "./InstrumentProvider";
 import { useInstrumentPreferences } from "./useInstrumentPreferences";
 import { Indicator, PanelKey } from "./controls/PanelControls";
 import type { ImpedanceSettings } from "./preferenceTypes";
-import type { Reading, SchematicMeter } from "./types";
+import type { SchematicMeter } from "./types";
 import "./quick-meters.css";
 
 export type QuickDevice = "impedance" | "lcr" | "voltmeter" | "ammeter";
 type Session = { id: number; slot: number; device: QuickDevice };
-type ImpedanceReading = Extract<Reading, { type: "finite" | "open" | "short" }>;
 type Controls = Extract<ReturnType<typeof useInstrumentPreferences<"impedance">>, { settings: ImpedanceSettings }>;
-const devices = {
-  impedance: { title: "Impedance meter", model: "Ω" },
-  lcr: { title: "LCR meter", model: "LCR" },
-  voltmeter: { title: "Voltmeter", model: "V" },
-  ammeter: { title: "Ammeter", model: "A" },
-};
+type State = { settings: ImpedanceSettings; held: object | null; stopped: boolean; waiting: string | null };
+type SettingsCommand = "Toggle" | { Change: ImpedanceSettings } | { Reset: ImpedanceSettings };
+type SampleResponse = { screen: object; issue: { detail: string; retry: boolean } | null; next: State | null };
 
 export function selectedMeter(sheet: Snapshot): { id: number; device: QuickDevice } | undefined
 {
   if (sheet.selected.length !== 1) { return undefined; }
   const id = sheet.selected[0];
-  const device = sheet.quickMeters?.find(m => m.id === id)?.device ??
-    (sheet.impedanceMeters?.some(m => m.id === id)
-      ? sheet.parts.some(p => p.id === id && p.kind === "LcrMeter") ? "lcr" : "impedance"
-      : undefined);
-  return device && { id, device };
+  const selected = quick_meter_selection(JSON.stringify({
+    id, quick: sheet.quickMeters ?? [], impedance: sheet.impedanceMeters ?? [],
+    kind: sheet.parts.find(part => part.id === id)?.kind,
+  }));
+  return selected ? JSON.parse(selected) : undefined;
 }
 
 export function MeterLauncher({ sheet, available, open, tabs }: {
@@ -53,13 +50,12 @@ export function QuickMeterPanel({ sheet, panel, onDismiss, dismissOnEscape }: {
 {
   const { id, slot, device } = panel;
   const part = sheet.parts.find(part => part.id === id);
-  const name = part?.label || "Meter " + slot;
-  const info = devices[device];
+  const title: { name: string; model: string; label: string; closeLabel: string } =
+    JSON.parse(quick_meter_title(JSON.stringify({ slot, device, label: part?.label })));
   const meter = sheet.impedanceMeters?.find(item => item.id === id);
   const quick = sheet.quickMeters?.find(item => item.id === id && item.device === device);
   if (!meter && !quick) { return null; }
-  const body = <InstrumentPanel key={device + id} label={info.title + " " + name} focusRequest={panel}
-    name={name} model={info.model + " · " + slot} closeLabel={(device === "lcr" ? "Close LCR meter " : "Close meter ") + name}
+  const body = <InstrumentPanel key={device + id} {...title} focusRequest={panel}
     dismissOnEscape={dismissOnEscape} onClose={onDismiss}>
     {quick && <QuickMultimeter slot={slot} meter={quick} />}
     {meter && <>
@@ -87,87 +83,38 @@ function Preferences({ slot, meter }: { slot: number; meter: SchematicMeter })
 
 function Panel({ prefs, meter, original }: { prefs: Controls; meter: SchematicMeter; original: ImpedanceSettings })
 {
-  const [settings, configure] = useState<ImpedanceSettings>(() =>
-    prefs.revision && (meter.supportsDc || prefs.settings.mode !== "resistance") ? prefs.settings : original);
-  const [held, hold] = useState<ImpedanceReading | null>(null);
-  const [stopped, stop] = useState(false);
+  const [state, update] = useState<State>(() => JSON.parse(impedance_start(JSON.stringify({
+    original, supportsDc: !!meter.supportsDc, settings: prefs.settings, revision: prefs.revision,
+  }))));
   const [retry, refresh] = useState(0);
-  type SettingsCommand = "Toggle" | { Change: ImpedanceSettings } | { Reset: ImpedanceSettings };
   function send(command: SettingsCommand) {
-    if (command === "Toggle") { hold(null); stop(!stopped); }
-    else if ("Reset" in command) { configure(command.Reset); prefs.reset(); }
-    else { configure(command.Change); prefs.save(() => command.Change); }
+    update(JSON.parse(impedance_change(JSON.stringify(state), JSON.stringify(command), "null")));
+    if (command === "Toggle") return;
+    if ("Reset" in command) prefs.reset();
+    else prefs.save(() => command.Change);
   }
   return <Rsx view="ImpedanceMeter" send={send} snapshot={{
-    settings, original, supportsDc: !!meter.supportsDc, held: !!held, stopped,
-    saving: prefs.state === "saving",
-  }} slots={{ reading: stopped ? <Screen state="stopped" /> :
-    <Live key={retry} id={meter.id} settings={settings} held={held} hold={hold} retry={() => refresh(retry + 1)} /> }} />;
+    settings: state.settings, original, supportsDc: !!meter.supportsDc, held: !!state.held,
+    stopped: state.stopped, saving: prefs.state === "saving",
+  }} slots={{ reading: state.stopped
+    ? <Rsx view="ImpedanceReading" snapshot={{ state: "stopped", dc: false, waiting: false }} />
+    : <Live key={retry} id={meter.id} panel={state} update={update} retry={() => refresh(retry + 1)} /> }} />;
 }
 
-function validReading(item: Reading | undefined, dc: boolean): item is ImpedanceReading
-{
-  if (item && "sample" in item && item.sample === 0) { return false; }
-  if (item?.type === "open" || item?.type === "short") { return true; }
-  if (item?.type !== "finite") { return false; }
-  const z = item.impedance;
-  return dc ? Number.isFinite(z?.real) :
-    Number.isFinite(z?.magnitude) && z.magnitude >= 0 && Number.isFinite(z.phase);
-}
-
-function Live({ id, settings, held, hold, retry }: {
-  id: number; settings: ImpedanceSettings; held: ImpedanceReading | null;
-  hold: (reading: ImpedanceReading | null) => void; retry: () => void;
+function Live({ id, panel, update, retry }: {
+  id: number; panel: State; update: (next: State) => void; retry: () => void;
 })
 {
-  const [waiting, wait] = useState<"armed" | "tracking" | null>(null);
-  const [error, report] = useState("");
-  const dc = settings.mode === "resistance";
+  const { settings, held, waiting } = panel;
   const view = useInstrument({ mode: { type: "impedance" }, frames: 1, stepPs: 1, paused: !!held && !waiting,
     channels: [{ number: 0, port: { type: "schematicImpedance", meter: id, settings } }] });
   const reading = view.state === "live" ? view.measurements.find(item => item.channel === 0) : undefined;
-  useEffect(() =>
-  {
-    if (!waiting || !held || view.state === "connecting" || view.state === "paused") { return; }
-    if (view.state === "error") { report(view.message); }
-    else if (view.state !== "live") { report("Measurement interrupted. Check both terminals."); }
-    else if (!validReading(reading, dc) || !Number.isSafeInteger(reading.sample) || typeof reading.settled !== "boolean")
-    {
-      report("No valid impedance sample. Check both terminals and try Next again.");
-    }
-    else
-    {
-      // Rebinding can restart the counter on the same instance. A new
-      // unsettled sample marks that boundary even if the next ID repeats.
-      if (waiting === "armed" && held.instance === reading.instance && held.sample === reading.sample) { return; }
-      if (!reading.settled) { wait("tracking"); return; }
-      hold(reading);
-    }
-    wait(null);
-  }, [waiting, held, view, reading, dc, hold]);
-  if (held)
-  {
-    return <Screen state="held" reading={held} dc={dc} waiting={!!waiting} error={error}
-      onNext={() => { report(""); wait("armed"); }}
-      onHold={() => { report(""); wait(null); hold(null); }} />;
-  }
-  if (view.state === "error")
-  {
-    return <><Indicator state="error" detail={view.message} /><PanelKey onPress={retry}>Retry</PanelKey></>;
-  }
-  if (view.state !== "live") { return <Screen state="connecting" />; }
-  if (!validReading(reading, dc))
-  {
-    return <Indicator state="error" detail="No impedance reading for this channel." />;
-  }
-  return <Screen state="live" reading={reading} dc={dc} onHold={() => hold(reading)} />;
-}
-
-function Screen({ state, reading, dc, onHold, waiting, error, onNext }: {
-  state: "live" | "held" | "connecting" | "stopped"; reading?: ImpedanceReading; dc?: boolean;
-  onHold?: () => void; waiting?: boolean; error?: string; onNext?: () => void;
-})
-{
-  return <Rsx view="ImpedanceReading" snapshot={{ state, reading, dc: !!dc, waiting: !!waiting, error }}
-    send={(command: "Next" | "Hold") => command === "Next" ? onNext?.() : onHold?.()} />;
+  const { next, issue, screen }: SampleResponse = JSON.parse(impedance_sample(JSON.stringify({
+    ...panel, reading, state: view.state, message: view.state === "error" ? view.message : undefined,
+  })));
+  useEffect(() => { if (next) update(next); }, [next, update]);
+  if (issue) return <><Indicator state="error" detail={issue.detail} />
+    {issue.retry && <PanelKey onPress={retry}>Retry</PanelKey>}</>;
+  return <Rsx view="ImpedanceReading" snapshot={screen} send={(command: "Next" | "Hold") =>
+    update(JSON.parse(impedance_change(JSON.stringify(panel), JSON.stringify(command), JSON.stringify(reading ?? null))))} />;
 }

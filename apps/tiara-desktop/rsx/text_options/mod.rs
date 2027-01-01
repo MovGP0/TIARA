@@ -16,8 +16,12 @@ struct Properties {
 }
 
 // Windows COLORREF stores red in the low byte.
+const fn swap_red_blue(color: u32) -> u32 {
+    color.swap_bytes() >> 8
+}
+
 fn css(color: u32) -> String {
-    format!("#{:06x}", color.swap_bytes() >> 8)
+    format!("#{:06x}", swap_red_blue(color))
 }
 
 fn color_ref(text: &str) -> Option<u32> {
@@ -25,7 +29,5 @@ fn color_ref(text: &str) -> Option<u32> {
     if digits.len() != 6 || !digits.bytes().all(|byte| byte.is_ascii_hexdigit()) {
         return None;
     }
-    u32::from_str_radix(digits, 16)
-        .ok()
-        .map(|value| value.swap_bytes() >> 8)
+    u32::from_str_radix(digits, 16).ok().map(swap_red_blue)
 }

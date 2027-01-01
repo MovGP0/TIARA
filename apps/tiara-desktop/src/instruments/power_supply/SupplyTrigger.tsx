@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useUnit } from "../DeviceContext";
 import { Rsx } from "../Rsx";
-import { tickPs, tickReading, type Tick } from "../powerClock";
+import type { Tick } from "../powerClock";
 import type { SupplySettings } from "../powerTypes";
 import { connections, type Leads } from "../InstrumentLeads";
 
@@ -35,43 +35,21 @@ export function useDigitalLeads(nodes: ReturnType<typeof connections>)
 export type DigitalLeads = ReturnType<typeof useDigitalLeads>;
 
 type TriggerCommand =
-  | { type: "SelectLineCommand"; index: number }
   | { type: "ConnectLineCommand"; index: number; value: string }
-  | { type: "EditLineCommand"; line: TriggerLine | null }
-  | { type: "ApplyLineCommand" };
-
-function triggerTrace(status?: TriggerStatus) {
-  if (!status?.trace.length) { return null; }
-  const last = status.trace.at(-1)!;
-  const start = tickPs(status.trace[0].atPs);
-  const span = Number(tickPs(status.nextPs ?? last.atPs) - start);
-  return { last: tickReading(last.atPs), next: status.nextPs === null ? null : tickReading(status.nextPs),
-    points: status.trace.map(point => ({ x: 390 * Number(tickPs(point.atPs) - start) / Math.max(1, span), high: point.high })) };
-}
+  | { type: "ApplyLinesCommand"; lines: (TriggerLine | null)[] };
 
 export function SupplyTrigger({ settings, status, disabled, update, digital }: {
   settings: SupplySettings; status?: TriggerStatus[]; disabled: boolean; update: (next: SupplySettings) => void; digital: DigitalLeads;
 })
 {
-  const [selected, select] = useState(0);
-  const [draft, set] = useState<TriggerLine | null>();
-  const applied = settings.triggers?.[selected] ?? null;
-  const line = draft === undefined ? applied : draft;
-  const active = status?.[selected];
   function dispatch(command: TriggerCommand) {
     switch (command.type) {
-      case "SelectLineCommand": select(command.index); return set(undefined);
       case "ConnectLineCommand": return digital.connect(command.index, command.value);
-      case "EditLineCommand": return set(command.line);
-      case "ApplyLineCommand":
-        update({ ...settings, triggers: lines.map(i => i === selected ? line : settings.triggers?.[i] ?? null) });
-        return set(undefined);
+      case "ApplyLinesCommand": return update({ ...settings, triggers: command.lines });
     }
   }
   return <Rsx view="SupplyTrigger" send={dispatch} snapshot={{
     legacy: digital.legacy, fixed: digital.fixed, options: digital.options, ports: digital.ports,
-    selected, disabled, line, edited: draft !== undefined, trace: triggerTrace(active),
-    state: !active?.connected ? "Unwired" : !applied ? "Disabled" :
-      active.high === null ? "Waiting" : active.high ? "High" : "Low",
+    disabled, lines: settings.triggers, status,
   }} />;
 }

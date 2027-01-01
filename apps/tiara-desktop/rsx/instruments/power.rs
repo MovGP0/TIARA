@@ -1,18 +1,13 @@
-//! Shared DC bench clock, protection and quantity editors.
+//! Shared DC time and quantity editors.
 #![allow(
     clippy::enum_variant_names,
     reason = "Explicit Command suffixes identify messages across the bridge"
 )]
-use super::controls::{input_element, key, slot};
+use super::controls::{input_element, key};
 use super::units::{editable, parse};
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
-#[derive(Deserialize)]
-struct Protection {
-    label: String,
-    enabled: bool,
-}
 #[derive(Deserialize)]
 struct Notice {
     message: String,
@@ -27,43 +22,15 @@ struct Field {
     max: f64,
     unit: String,
 }
-#[derive(Deserialize)]
-#[allow(
-    clippy::struct_excessive_bools,
-    reason = "Paused state, clock limit, validity and pending requests are independent"
-)]
-struct Clock {
-    busy: bool,
-    complete: bool,
-    seconds: String,
-    paused: bool,
-    time: Option<String>,
-    valid: bool,
-}
-
 #[derive(Serialize, Clone)]
 #[serde(tag = "type")]
 enum Command {
-    ProtectionCommand,
     RetryCommand,
-    EditCommand { value: String },
     CommitCommand { value: f64 },
-    PauseCommand,
-    AdvanceCommand,
 }
-crate::instrument_view!(PowerProtection, Protection, Command, protection);
 crate::instrument_view!(PowerNotice, Notice, Command, notice);
 crate::instrument_view!(LoadField, Field, Command, field);
-crate::instrument_view!(BenchClock, Clock, Command, clock);
 
-fn protection(view: &Protection, send: Callback<Command>) -> Element {
-    rsx! {
-        div {class:"power-threshold",
-            {key(&view.label,Some(view.enabled),false,send,Command::ProtectionCommand)}
-            if view.enabled {{slot("dial")}}
-        }
-    }
-}
 fn notice(view: &Notice, send: Callback<Command>) -> Element {
     rsx! {
         span {role:"alert","{view.message}"}
@@ -125,6 +92,29 @@ fn field(view: &Field, send: Callback<Command>) -> Element {
 
 #[component]
 pub(super) fn TimeRange(value: f64, change: Callback<f64>) -> Element {
+    rsx! {
+        PowerNumber {
+            label: "Time range",
+            compact: false,
+            value,
+            min: 8.0,
+            max: 288_000.0,
+            unit: "s",
+            change,
+        }
+    }
+}
+
+#[component]
+pub(super) fn PowerNumber(
+    label: String,
+    compact: bool,
+    value: f64,
+    min: f64,
+    max: f64,
+    unit: String,
+    change: Callback<f64>,
+) -> Element {
     let send = use_callback(move |command| {
         if let Command::CommitCommand { value } = command {
             change.call(value);
@@ -132,12 +122,12 @@ pub(super) fn TimeRange(value: f64, change: Callback<f64>) -> Element {
     });
     field(
         &Field {
-            label: "Time range".into(),
-            compact: false,
+            label,
+            compact,
             value,
-            min: 8.0,
-            max: 288_000.0,
-            unit: "s".into(),
+            min,
+            max,
+            unit,
         },
         send,
     )
@@ -185,36 +175,4 @@ pub(super) fn interval(ps: u64) -> String {
         _ => (0, "ps"),
     };
     format!("{} {unit}", decimal(ps, places))
-}
-fn clock(view: &Clock, send: Callback<Command>) -> Element {
-    let valid = view.valid;
-    rsx! {
-        section {class:"power-clock",aria_label:"DC bench clock",
-            div {class:"power-keys",
-                span {"Simulation time " b {if let Some(time)=&view.time {"{time} s"}else{"—"}}}
-                if view.complete {b {"Clock limit reached"}}
-                else {{key(if view.paused {"Resume clock"}else{"Pause clock"},None,view.busy,send,Command::PauseCommand)}}
-            }
-            if view.paused && !view.complete {
-                div {class:"power-keys",
-                    label {"Advance by (s)"
-                        input {r#type:"text",inputmode:"decimal",spellcheck:"false",aria_invalid:"{!valid}",value:"{view.seconds}",
-                            oninput:move |e|send.call(Command::EditCommand{value:e.value()}),
-                            onkeydown:move |e|if e.key()==Key::Enter && valid {
-                                e.prevent_default();
-                                e.stop_propagation();
-                                send.call(Command::AdvanceCommand);
-                            }
-                        }
-                    }
-                    {key("Advance",None,view.busy || !valid,send,Command::AdvanceCommand)}
-                }
-                if !valid {small {role:"alert","Enter 1 ps to 1000000 s in whole picoseconds, e.g. 0.000000000001 or 288000."}}
-                else {
-                    small {"All DC instruments share this clock. " if view.time.is_none() {"The first step samples at zero. "}
-                        "Each advance stops at the next scheduled event or dynamic sample if it occurs sooner."}
-                }
-            }
-        }
-    }
 }

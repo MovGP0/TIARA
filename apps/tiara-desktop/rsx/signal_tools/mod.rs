@@ -1,2 +1,2 @@
+pub use interpreter::Program;
 mod interpreter;
-mod pulse;

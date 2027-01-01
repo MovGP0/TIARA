@@ -12,7 +12,7 @@ fn plus(a: Point, b: Point) -> Point {
     [mm(a[0] + b[0]), mm(a[1] + b[1])]
 }
 
-pub(super) fn moved(item: &Item, by: Point) -> Item {
+pub fn moved(item: &Item, by: Point) -> Item {
     let mut next = item.clone();
     for field in ["at", "center", "start", "mid", "end"] {
         if let Some(value) = next.fields.get_mut(field) {
@@ -23,7 +23,7 @@ pub(super) fn moved(item: &Item, by: Point) -> Item {
     next
 }
 
-fn new_pad(items: &[Item], at: Point) -> Item {
+pub fn free_number(items: &[Item]) -> String {
     let used: HashSet<_> = items
         .iter()
         .filter_map(|item| item.fields.get("number")?.as_str())
@@ -32,6 +32,10 @@ fn new_pad(items: &[Item], at: Point) -> Item {
     while used.contains(n.to_string().as_str()) {
         n += 1;
     }
+    n.to_string()
+}
+
+fn new_pad(items: &[Item], at: Point) -> Item {
     let mut fields = items
         .iter()
         .rev()
@@ -50,7 +54,7 @@ fn new_pad(items: &[Item], at: Point) -> Item {
             },
             |pad| pad.fields.clone(),
         );
-    fields.insert("number".into(), Value::String(n.to_string()));
+    fields.insert("number".into(), Value::String(free_number(items)));
     fields.insert("at".into(), json!(at));
     Item {
         kind: Tool::Pad,
@@ -58,7 +62,7 @@ fn new_pad(items: &[Item], at: Point) -> Item {
     }
 }
 
-pub(super) fn draw(kind: Tool, start: Point, to: Point, items: &[Item]) -> Item {
+pub fn draw(kind: Tool, start: Point, to: Point, items: &[Item]) -> Item {
     if kind == Tool::Pad {
         return new_pad(items, to);
     }

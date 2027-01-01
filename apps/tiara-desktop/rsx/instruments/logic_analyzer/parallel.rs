@@ -4,34 +4,33 @@ use dioxus_web::WebEventExt;
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::JsCast;
 
-crate::instrument_view!(ParallelDecoder, Snapshot, Action, render);
+use super::PanelCommand;
 
-#[derive(Deserialize)]
-struct Snapshot {
-    config: Config,
+struct Snapshot<'a> {
+    config: &'a Config,
     missing: Option<String>,
     start: usize,
     count: usize,
-    events: Vec<Word>,
+    events: &'a [Word],
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Config {
-    lanes: Vec<usize>,
-    clock: Option<usize>,
-    falling: bool,
-    inverted: bool,
-    msb_first: bool,
-    radix: u8,
+pub(super) struct Config {
+    pub(super) lanes: Vec<usize>,
+    pub(super) clock: Option<usize>,
+    pub(super) falling: bool,
+    pub(super) inverted: bool,
+    pub(super) msb_first: bool,
+    pub(super) radix: u8,
 }
 
-#[derive(Deserialize)]
+#[derive(Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
-struct Word {
-    at_ps: f64,
-    bits: String,
-    value: String,
+pub(super) struct Word {
+    pub(super) at_ps: f64,
+    pub(super) bits: String,
+    pub(super) value: String,
 }
 
 #[derive(Serialize)]
@@ -60,8 +59,8 @@ enum Action {
     ExportCommand,
 }
 
-fn render(view: &Snapshot, send: Callback<Action>) -> Element {
-    let c = &view.config;
+fn render(view: &Snapshot<'_>, send: Callback<Action>) -> Element {
+    let c = view.config;
     let width = c.lanes.len();
     let edit = move |patch| send.call(Action::ConfigureCommand { patch });
     let start = view.start;
@@ -134,7 +133,7 @@ fn render(view: &Snapshot, send: Callback<Action>) -> Element {
                 table {aria_label:"Parallel events",
                     thead {tr {th {"Time (ps)"} th {"Bits"} th {"Value"}}}
                     tbody {
-                        for word in &view.events {
+                        for word in view.events {
                             {
                                 let at=word.at_ps;
                                 rsx! {tr {
@@ -148,4 +147,112 @@ fn render(view: &Snapshot, send: Callback<Action>) -> Element {
             }
         }
     }
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            lanes: vec![0, 1],
+            clock: None,
+            falling: false,
+            inverted: false,
+            msb_first: false,
+            radix: 16,
+        }
+    }
+}
+
+impl Config {
+    fn edit(&mut self, action: Action) {
+        match action {
+            Action::ConfigureCommand { patch } => match patch {
+                Edit::Clock(value) => self.clock = value,
+                Edit::Falling(value) => self.falling = value,
+                Edit::Inverted(value) => self.inverted = value,
+                Edit::MsbFirst(value) => self.msb_first = value,
+                Edit::Radix(value) => self.radix = value,
+            },
+            Action::WidthCommand { width } => {
+                self.lanes.truncate(width);
+                for index in 0..16 {
+                    if self.lanes.len() == width {
+                        break;
+                    }
+                    if !self.lanes.contains(&index) {
+                        self.lanes.push(index);
+                    }
+                }
+            }
+            Action::AssignCommand { index, lane } => {
+                if let Some(other) = self.lanes.iter().position(|&i| i == lane) {
+                    self.lanes.swap(other, index);
+                }
+                self.lanes[index] = lane;
+            }
+            _ => unreachable!(),
+        }
+    }
+}
+
+pub(super) fn panel(model: &super::Snapshot, reply: Callback<PanelCommand>) -> Element {
+    let source = use_context::<Signal<super::Snapshot>>();
+    let mut config = use_signal(Config::default);
+    let mut open = use_signal(|| false);
+    let mut offset = use_signal(|| 0_usize);
+    let words = use_memo(move || {
+        if open()
+            && let Some(capture) = &source.read().capture
+        {
+            return config.read().decode(&capture.channels);
+        }
+        Vec::new()
+    });
+    let send = use_callback(move |action| match action {
+        Action::OpenCommand { open: visible } => open.set(visible),
+        Action::PageCommand { offset: page } => offset.set(page),
+        Action::LocateCommand { at } => {
+            let response = source.peek().locate(at);
+            if let Some(command) = response {
+                reply.call(command);
+            }
+        }
+        Action::ExportCommand => {
+            let header = format!("time_ps,bits,value_base_{}", config.peek().radix);
+            let rows = words
+                .peek()
+                .iter()
+                .map(|w| (w.at_ps, w.bits.clone(), w.value.clone()))
+                .collect();
+            reply.call(PanelCommand::ExportCommand { header, rows });
+        }
+        edit => {
+            config.write().edit(edit);
+            offset.set(0);
+        }
+    });
+    let config = config.read();
+    let missing = model.capture.as_ref().map(|capture| {
+        config
+            .lanes
+            .iter()
+            .copied()
+            .chain(config.clock)
+            .filter(|&i| capture.channels.get(i).is_none_or(Vec::is_empty))
+            .map(|i| format!("D{i}"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    });
+    let words = words.read();
+    let count = words.len();
+    let start = if offset() < count { offset() } else { 0 };
+    render(
+        &Snapshot {
+            config: &config,
+            missing,
+            start,
+            count,
+            events: &words[start..(start + 32).min(count)],
+        },
+        send,
+    )
 }

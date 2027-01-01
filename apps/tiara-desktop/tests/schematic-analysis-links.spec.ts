@@ -36,8 +36,18 @@ async function openLinkedCircuit(page: Page, format: "tsm" | "tsc")
       invoke: async (command: string, args: { owner?: string; id?: number; destination?: string; request?: { type: string; settings?: AcTransferSettings } } = {}) =>
       {
         calls.push(command);
-        // This fixture exercises the ordinary timing solver. Returning the
-        // fallback snapshot for a boolean switch would enable HDL debugging.
+        if (command === "open_fourier_spectrum") {
+          return {
+            id: "spectrum", outputs: ["V(1)"],
+            settings: {
+              startTime: "0", endTime: "1u", minimumFrequency: "0", maximumFrequency: "",
+              samples: "4096", window: "uniform", mode: "spectralDensity", scale: "linear",
+              referenceVoltage: "1", phaseCorrection: true, diagrams: ["complexAmplitude"],
+              output: "", startingPoint: "calculateOperatingPoint",
+            },
+          };
+        }
+        // A fallback snapshot here would enable HDL debugging.
         if (command === "analysis_switch") { return false; }
         if (command === "open_document") { return { ...snapshot, documentId: "other", interactiveOwner: "other:[]" }; }
         if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }

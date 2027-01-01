@@ -3,37 +3,7 @@
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
-#[derive(Deserialize)]
-struct Token {
-    start: usize,
-    end: usize,
-    value: String,
-    items: Option<Vec<Self>>,
-}
-
-impl Token {
-    fn children(&self) -> &[Self] {
-        self.items.as_deref().unwrap_or_default()
-    }
-
-    fn tag(&self) -> Option<&str> {
-        self.children().first().map(|token| token.value.as_str())
-    }
-
-    fn find(&self, path: &[Key]) -> Option<&Self> {
-        path.iter().try_fold(self, |parent, key| match key {
-            Key::Index(index) => parent.children().get(*index),
-            Key::Name(name) => parent
-                .children()
-                .iter()
-                .find(|token| token.tag() == Some(name)),
-        })
-    }
-
-    fn read(&self, path: &[Key]) -> &str {
-        self.find(path).map_or("", |token| token.value.as_str())
-    }
-}
+use crate::footprint_math::record::{Key, Token};
 
 #[derive(Deserialize)]
 struct Primitive {
@@ -50,24 +20,6 @@ struct Snapshot {
     board: bool,
     model: bool,
     primitives: Vec<Primitive>,
-}
-
-#[derive(Clone, Serialize)]
-#[serde(untagged)]
-enum Key {
-    Index(usize),
-    Name(String),
-}
-
-impl From<usize> for Key {
-    fn from(index: usize) -> Self {
-        Self::Index(index)
-    }
-}
-impl From<&str> for Key {
-    fn from(name: &str) -> Self {
-        Self::Name(name.into())
-    }
 }
 
 type Path = Vec<Key>;

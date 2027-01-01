@@ -1,3 +1,4 @@
+import { archive_text_draft, initial_result_text } from "../wasm.ts";
 import type { EquationText, TextFormat } from "../formatted-text/types";
 import type { AxisFont } from "./axes";
 import type { Cursor } from "./resultPlot";
@@ -53,15 +54,11 @@ export type ArchiveTextAction =
   | { type: "move"; id: number; position: ResultTextPoint }
   | { type: "delete"; id: number };
 
-export function archiveTextDraft({ body, format, font, background, border }: ResultTextDraft): ResultTextDraft
-{
-  return { body, format, font, background, border };
+export function archiveTextDraft(draft: ResultTextDraft): ResultTextDraft {
+  return archive_text_draft(draft);
 }
 
-export const initialResultText: ResultTextDraft = {
-  body: "", format: "Plain", background: null, border: false,
-  font: { family: "Arial", sizePoints: 10, bold: false, italic: false, underline: false, strikeout: false, color: null },
-};
+export const initialResultText: ResultTextDraft = JSON.parse(initial_result_text());
 
 export interface ResultTextTools
 {

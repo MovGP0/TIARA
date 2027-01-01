@@ -1,9 +1,14 @@
 //! Modeless circuit explorer. Search and refresh commands use the latest session,
 //! while a row selection retains the token belonging to the displayed node.
+#[path = "../explorer_state/mod.rs"]
+mod explorer_state;
+
 use dioxus::prelude::*;
 use dioxus_web::WebEventExt;
+use explorer_state::{Frame, MINIMUM, use_frame};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use wasm_bindgen::JsCast;
 
 crate::instrument_view!(ComponentExplorerWindow, Snapshot, ExplorerCommand, render);
 
@@ -40,20 +45,9 @@ enum Dock {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Layout {
-    title: String,
-    dock: Dock,
-    can_dock: bool,
-    width: f64,
-    minimum: f64,
-    maximum: f64,
-}
-
-#[derive(Deserialize)]
 struct Snapshot {
     info: Info,
-    layout: Layout,
+    title: String,
     activation: u32,
     revision: u32,
     blocked: bool,
@@ -94,11 +88,7 @@ enum Request {
 )]
 enum ExplorerCommand {
     RequestCommand { action: Request, id: u32 },
-    DockCommand { side: Dock },
-    FocusSearchCommand,
     FocusSheetCommand,
-    FocusRowCommand { index: usize },
-    ScrollCommand,
 }
 
 #[derive(Default)]
@@ -169,6 +159,7 @@ impl Queue {
 
 #[derive(Clone, Copy)]
 struct Controls {
+    root: Signal<Option<web_sys::Element>>,
     queue: Signal<Queue>,
     collapsed: Signal<BTreeSet<String>>,
     send: Callback<ExplorerCommand>,
@@ -194,7 +185,7 @@ impl Controls {
     }
 }
 
-fn dock_button(layout: &Layout, side: Dock, send: Callback<ExplorerCommand>) -> Element {
+fn dock_button(layout: Frame, side: Dock) -> Element {
     let label = match side {
         Dock::Left => "Dock Component Explorer left",
         Dock::Right => "Dock Component Explorer right",
@@ -207,7 +198,7 @@ fn dock_button(layout: &Layout, side: Dock, send: Callback<ExplorerCommand>) -> 
             aria_label: label,
             aria_pressed: "{layout.dock == side}",
             disabled: side != Dock::Floating && !layout.can_dock,
-            onclick: move |_| send.call(ExplorerCommand::DockCommand { side }),
+            onclick: move |_| layout.choose(side),
             svg {
                 width: "16",
                 height: "16",
@@ -232,14 +223,15 @@ fn dock_button(layout: &Layout, side: Dock, send: Callback<ExplorerCommand>) -> 
     }
 }
 
-fn heading(layout: &Layout, mut controls: Controls) -> Element {
+fn heading(layout: Frame, title: &str, mut controls: Controls) -> Element {
     rsx! {
         header {
             tabindex: "0",
             aria_label: "Move Component Explorer",
-            h2 { id: "{layout.title}", "Component Explorer" }
+            ondoubleclick: move |event| layout.toggle(&event),
+            h2 { id: "{title}", "Component Explorer" }
             for side in [Dock::Left, Dock::Right, Dock::Floating] {
-                {dock_button(layout, side, controls.send)}
+                {dock_button(layout, side)}
             }
             button {
                 r#type: "button",
@@ -326,10 +318,15 @@ impl Navigation {
             _ => return,
         };
         event.prevent_default();
-        if let Some(index) = target {
-            controls
-                .send
-                .call(ExplorerCommand::FocusRowCommand { index });
+        if let Some(index) = target
+            && let Some(root) = controls.root.peek().as_ref()
+            && let Ok(rows) = root.query_selector_all("[role=treeitem]")
+            && let Ok(i) = u32::try_from(index)
+            && let Some(row) = rows
+                .item(i)
+                .and_then(|node| node.dyn_into::<web_sys::HtmlElement>().ok())
+        {
+            let _ = row.focus();
         }
     }
 }
@@ -425,7 +422,16 @@ fn footer(info: &Info, tree: &Tree<'_>, mut controls: Controls, pending: bool) -
     }
 }
 
+fn scroll(root: &web_sys::Element) {
+    if let Ok(Some(row)) = root.query_selector("[role=treeitem][aria-selected=true]") {
+        let options = web_sys::ScrollIntoViewOptions::new();
+        options.set_block(web_sys::ScrollLogicalPosition::Nearest);
+        row.scroll_into_view_with_scroll_into_view_options(&options);
+    }
+}
+
 fn use_requests(view: &Snapshot, send: Callback<ExplorerCommand>) -> Controls {
+    let root = use_signal(|| None::<web_sys::Element>);
     let mut queue = use_signal(Queue::default);
     let mut collapsed = use_signal(BTreeSet::<String>::new);
     let running = queue.read().issued != view.response;
@@ -446,7 +452,13 @@ fn use_requests(view: &Snapshot, send: Callback<ExplorerCommand>) -> Controls {
         },
     ));
     use_effect(use_reactive((&view.activation,), move |_| {
-        send.call(ExplorerCommand::FocusSearchCommand);
+        if let Some(panel) = root.read().as_ref()
+            && let Ok(Some(input)) = panel.query_selector("input")
+            && let Ok(input) = input.dyn_into::<web_sys::HtmlInputElement>()
+        {
+            let _ = input.focus();
+            input.select();
+        }
     }));
     let parent = view
         .info
@@ -466,15 +478,18 @@ fn use_requests(view: &Snapshot, send: Callback<ExplorerCommand>) -> Controls {
                 collapsed.write().remove(parent);
             }
         }
-        if reveal {
-            send.call(ExplorerCommand::ScrollCommand);
+        if reveal && let Some(panel) = root.peek().as_ref() {
+            scroll(panel);
         }
     }));
     use_effect(move || {
         drop(collapsed.read());
-        send.call(ExplorerCommand::ScrollCommand);
+        if let Some(panel) = root.read().as_ref() {
+            scroll(panel);
+        }
     });
     Controls {
+        root,
         queue,
         collapsed,
         send,
@@ -492,22 +507,44 @@ fn render(view: &Snapshot, send: Callback<ExplorerCommand>) -> Element {
     let pending = running || !controls.queue.read().entries.is_empty();
     let closing = controls.queue.read().closing;
     let error = view.error.as_deref().filter(|_| !running);
-    let layout = &view.layout;
+    let layout = use_frame();
+    let dock = layout.dock.name();
+    let preview = layout.preview();
     rsx! {
-        div {
-            style: "display: contents",
-            onkeydown: move |event| match event.key() {
-                Key::Escape => {
+        section {
+            class: "component-explorer-window island",
+            "data-dock": dock,
+            "data-drop": preview,
+            role: "dialog",
+            aria_modal: "false",
+            aria_labelledby: "{view.title}",
+            style: layout.style(),
+            onmounted: move |event| controls.root.set(Some(event.as_web_event())),
+            onpointerdown: move |event| layout.start(&event),
+            onpointermove: move |event| layout.movement(&event),
+            onpointerup: move |event| layout.finish(&event,false),
+            onpointercancel: move |event| layout.finish(&event,true),
+            onlostpointercapture: move |event| layout.finish(&event,true),
+            onkeydown: move |event| {
+                let key=event.as_web_event();
+                key.stop_propagation();
+                if key.key()=="F5" || ((key.ctrl_key() || key.meta_key()) &&
+                    matches!(key.key().to_ascii_lowercase().as_str(),"n"|"o"|"s")) {
                     event.prevent_default();
-                    controls.queue.write().close();
                 }
-                Key::F3 => {
-                    event.prevent_default();
-                    if available { controls.queue.write().search(query(), true); }
+                match event.key() {
+                    Key::Escape => {
+                        event.prevent_default();
+                        controls.queue.write().close();
+                    }
+                    Key::F3 => {
+                        event.prevent_default();
+                        if available { controls.queue.write().search(query(), true); }
+                    }
+                    _ => {}
                 }
-                _ => {}
             },
-            {heading(layout, controls)}
+            {heading(layout, &view.title, controls)}
             input {
                 class: "component-explorer-search",
                 aria_label: "Search circuit tree",
@@ -549,9 +586,10 @@ fn render(view: &Snapshot, send: Callback<ExplorerCommand>) -> Element {
                 aria_orientation: "vertical",
                 tabindex: "0",
                 aria_valuenow: "{layout.width}",
-                aria_valuemin: "{layout.minimum.min(layout.maximum)}",
+                aria_valuemin: "{MINIMUM.min(layout.maximum)}",
                 aria_valuemax: "{layout.maximum}",
                 class: "component-explorer-resize",
+                onkeydown: move |event| layout.resize_key(&event),
             }
         }
     }

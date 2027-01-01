@@ -1,3 +1,4 @@
+use crate::signal_tools::Program;
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -5,10 +6,33 @@ use std::fmt::Write as _;
 
 const PWL: &str = "piecewiseLinear";
 
-#[derive(Clone, Deserialize, Serialize)]
-struct Draft {
-    kind: String,
-    values: Vec<String>,
+const SHAPES: [(&str, &str); 11] = [
+    ("pulse", "Pulse"),
+    ("unitStep", "Unit step"),
+    ("trapezoidal", "General trapezoidal"),
+    ("sine", "Sine"),
+    ("square", "Square"),
+    ("triangle", "Triangle"),
+    ("cosine", "Cosine"),
+    ("program", "Interpreter program"),
+    (PWL, "Piecewise linear"),
+    ("wav", "WAV file"),
+    ("noise", "Noise"),
+];
+
+#[derive(Clone, Deserialize, Serialize, PartialEq, Eq)]
+pub struct Draft {
+    pub kind: String,
+    pub values: Vec<String>,
+}
+
+impl Draft {
+    pub fn label(&self) -> &str {
+        SHAPES
+            .iter()
+            .find(|(kind, _)| *kind == self.kind)
+            .map_or(self.kind.as_str(), |(_, label)| *label)
+    }
 }
 
 #[derive(Deserialize)]
@@ -17,12 +41,15 @@ struct Preview {
     points: Vec<[f64; 2]>,
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Deserialize, Serialize, Clone)]
 enum EditorEvent {
+    Open,
+    CloseProgram(Program),
+    UseProgram(Program),
     Replace(Draft),
     Loaded(String, String),
     Saved(String, bool),
-    Generated(String),
+    Generated(Program, String),
     New,
     Cancel,
     Save(bool),
@@ -31,8 +58,6 @@ enum EditorEvent {
 #[derive(Deserialize)]
 struct Editor {
     initial: Draft,
-    shapes: Vec<(String, String)>,
-    program: Vec<String>,
     unit: String,
     preview: Option<Preview>,
     pending: bool,
@@ -44,7 +69,10 @@ struct Editor {
 enum EditorCommand {
     Draft(Draft),
     Confirm(bool),
-    Program(bool),
+    Program {
+        existing: bool,
+        seed: Program,
+    },
     Open,
     Save {
         rename: bool,
@@ -65,10 +93,12 @@ struct Drafts {
     saved: Vec<String>,
     confirm: bool,
     revision: u32,
+    program: Program,
 }
 
 fn defaults(kind: &str) -> Vec<String> {
     let values: &[&str] = match kind {
+        "program" => return Program::default().into_values(),
         "pulse" => &["1", "1m"],
         "unitStep" => &["1", "0"],
         "trapezoidal" => &["1", "-1", "1m", "2m", "1m", "1m", "2m", "1m", "0"],
@@ -85,7 +115,8 @@ impl Drafts {
     fn new(view: &Editor) -> Self {
         Self {
             active: view.initial.clone(),
-            previous: BTreeMap::from([("program".into(), view.program.clone())]),
+            previous: BTreeMap::new(),
+            program: Program::default(),
             filename: String::new(),
             saved: if view.initial.kind == PWL {
                 view.initial.values.clone()
@@ -143,7 +174,22 @@ impl Drafts {
     fn apply(&mut self, event: EditorEvent, send: SendCommand) {
         match event {
             EditorEvent::Replace(draft) => self.replace(draft, send),
-            EditorEvent::Generated(text) => self.pwl(String::new(), text, true, send),
+            EditorEvent::Open => send.call(EditorCommand::Open),
+            EditorEvent::CloseProgram(program) => self.program = program,
+            EditorEvent::UseProgram(program) => {
+                self.program = program.clone();
+                self.replace(
+                    Draft {
+                        kind: "program".into(),
+                        values: program.into_values(),
+                    },
+                    send,
+                );
+            }
+            EditorEvent::Generated(program, text) => {
+                self.program = program;
+                self.pwl(String::new(), text, true, send);
+            }
             EditorEvent::Loaded(name, text) => self.pwl(name, text, false, send),
             EditorEvent::Saved(name, false) => {
                 self.filename = name;
@@ -164,6 +210,24 @@ impl Drafts {
             EditorEvent::Save(_) => {}
         }
     }
+}
+
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn signal_shortcut(
+    event: &web_sys::KeyboardEvent,
+    kind: &str,
+    blocked: bool,
+) -> Result<Option<String>, wasm_bindgen::JsError> {
+    if kind != PWL || blocked || !(event.ctrl_key() || event.meta_key()) {
+        return Ok(None);
+    }
+    let action = match event.key().to_ascii_lowercase().as_str() {
+        "n" => EditorEvent::New,
+        "o" => EditorEvent::Open,
+        "s" => EditorEvent::Save(event.shift_key()),
+        _ => return Ok(None),
+    };
+    Ok(Some(serde_json::to_string(&action)?))
 }
 
 crate::instrument_view!(SignalEditor, Editor, EditorCommand, render);
@@ -207,7 +271,7 @@ fn render(view: &Editor, send: SendCommand) -> Element {
                         let values = state.previous.remove(&kind).unwrap_or_else(|| defaults(&kind));
                         state.replace(Draft {kind, values}, send);
                     },
-                    for (id, label) in &view.shapes {
+                    for (id, label) in SHAPES {
                         option { value: "{id}", selected: id == kind, "{label}" }
                     }
                 }
@@ -215,7 +279,15 @@ fn render(view: &Editor, send: SendCommand) -> Element {
             button {
                 r#type: "button",
                 disabled: state.confirm,
-                onclick: move |_| send.call(EditorCommand::Program(existing)),
+                onclick: move |_| {
+                    let state = drafts.peek();
+                    let initial_program = if state.active.kind == "program" {
+                        Program::from_values(&state.active.values)
+                    } else {
+                        state.program.clone()
+                    };
+                    send.call(EditorCommand::Program {existing, seed: initial_program});
+                },
                 "User defined…"
             }
         }

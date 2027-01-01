@@ -88,6 +88,7 @@ button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accen
 .draft-badge { font-size: 9px; letter-spacing: 1px; border: 1px solid var(--line); color: var(--muted); padding: 3px 5px; border-radius: 4px; margin-left: 7px; }
 .title-actions { margin-left: auto; }
 .title-actions button { padding: 8px; color: var(--muted); }
+.menu-host { display: contents; }
 .menu-bar { display: flex; align-items: center; gap: 2px; z-index: 40; }
 .menu-root { position: relative; }
 .menu-root > button { padding: 7px 9px; font-size: 12px; }
@@ -258,7 +259,7 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .results-theme { display: flex; align-items: center; gap: 7px; margin: 0 12px 0 auto; }
 .results-window-heading span, .results-window footer { color: var(--muted); font-size: 11px; }
 .results-window-heading button { font-size: 20px; padding: 2px 8px; }
-.results-window > .menu-bar { padding: 4px 12px; border-bottom: 1px solid var(--line); }
+.results-window > .menu-host > .rsx-root > .menu-bar { padding: 4px 12px; border-bottom: 1px solid var(--line); }
 .results-window-toolbar { display: flex; gap: 4px; padding: 7px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .results-window-toolbar button, .results-window-controls button, .result-readout button { padding: 5px 9px; border-radius: 4px; }
 .results-window [aria-pressed="true"], .results-window [aria-selected="true"] { color: var(--accent-bright); background: var(--accent-soft); }

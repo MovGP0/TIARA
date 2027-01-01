@@ -71,6 +71,8 @@ struct Window {
     unavailable: bool,
     limit: Option<String>,
     fourier: bool,
+    // Hosts that omit helpAvailable leave the Contents command disabled.
+    #[serde(default)]
     help: bool,
     reference: bool,
     annotations: bool,

@@ -2,6 +2,24 @@ use super::controls::{key, status};
 use dioxus::prelude::*;
 use dioxus_web::WebEventExt;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use wasm_bindgen::prelude::{JsError, wasm_bindgen};
+
+#[wasm_bindgen]
+pub fn lcr_initial_profile(profile: &str, supports_dc: bool) -> Result<String, JsError> {
+    let mut profile: Value = serde_json::from_str(profile)?;
+    if !supports_dc && profile["settings"]["function"] == "dcr" {
+        profile["settings"]["function"] = Value::from("auto");
+    }
+    Ok(serde_json::to_string(&profile)?)
+}
+
+#[wasm_bindgen]
+pub fn lcr_profile_changed(saved: &str, acknowledged: &str) -> Result<bool, JsError> {
+    let saved: Value = serde_json::from_str(saved)?;
+    let acknowledged: Value = serde_json::from_str(acknowledged)?;
+    Ok(saved != acknowledged)
+}
 
 #[derive(Clone, Copy, Serialize)]
 #[serde(tag = "type", rename_all = "camelCase")]

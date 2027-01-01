@@ -1,25 +1,11 @@
-use super::{choice, key, number, slot};
+use super::{
+    Control, NetworkCommand, Patch, Snapshot, choice, key,
+    knobs::Knob,
+    model::{Band, MarkerMode, MemoryView, Panel, Settings},
+    number,
+};
 use dioxus::prelude::*;
-use serde::{Deserialize, Serialize};
-
-#[derive(Deserialize)]
-struct Bands {
-    #[serde(flatten)]
-    span: Band,
-    segments: Option<Vec<Band>>,
-}
-#[derive(Clone, Copy, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct Band {
-    enabled: bool,
-    start_hz: f64,
-    stop_hz: f64,
-    points: f64,
-}
-#[derive(Serialize)]
-struct BandCommand {
-    segments: Vec<Band>,
-}
+use serde::Serialize;
 
 #[derive(Clone)]
 enum BandEdit {
@@ -49,16 +35,25 @@ fn band_summary(rows: &[Band]) -> (f64, bool) {
     (count, invalid)
 }
 
-fn bands(s: &Bands, apply: Callback<BandCommand>) -> Element {
+#[component]
+pub(super) fn Bands(apply: Callback<NetworkCommand>) -> Element {
     use BandEdit::{Add, Apply, Enable, Points, Remove, Single, Start, Stop};
-    let span = s.span;
-    let configured = s.segments.as_ref().filter(|v| !v.is_empty());
-    let mut draft = use_signal(|| configured.cloned().unwrap_or_else(|| vec![span]));
+    let source = use_context::<Signal<Snapshot>>();
+    let snapshot = source.read();
+    let span = snapshot.settings.span();
+    let configured = &snapshot.settings.segments;
+    let mut draft = use_signal(|| {
+        if configured.is_empty() {
+            vec![span]
+        } else {
+            configured.clone()
+        }
+    });
     let send = use_callback(move |edit: BandEdit| match edit {
-        Apply => apply.call(BandCommand {
-            segments: draft.peek().clone(),
-        }),
-        Single => apply.call(BandCommand { segments: vec![] }),
+        Apply => apply.call(NetworkCommand::Change(Patch::Segments(
+            draft.peek().clone(),
+        ))),
+        Single => apply.call(NetworkCommand::Change(Patch::Segments(vec![]))),
         Add => {
             let next = draft.peek().last().map_or(span, |last| Band {
                 enabled: true,
@@ -143,17 +138,8 @@ fn bands(s: &Bands, apply: Callback<BandCommand>) -> Element {
                 )
             }
         }
-        {key("Use single span", None, configured.is_none(), send, Single)}
+        {key("Use single span", None, configured.is_empty(), send, Single)}
     }
-}
-crate::instrument_view!(NetworkBands, Bands, BandCommand, bands);
-
-#[derive(Deserialize)]
-struct Calibration {
-    fixture: bool,
-    parameter: String,
-    active: Option<String>,
-    standards: [Vec<String>; 2],
 }
 #[derive(Clone, Serialize)]
 enum CalibrationCommand {
@@ -161,17 +147,29 @@ enum CalibrationCommand {
     Collect(usize, &'static str),
     Apply(Option<&'static str>),
 }
-fn calibration(s: &Calibration, send: Callback<CalibrationCommand>) -> Element {
+pub(super) fn calibration(
+    s: &Settings,
+    panel: &Panel,
+    dispatch: Callback<NetworkCommand>,
+) -> Element {
     use CalibrationCommand::{Apply, Collect, Fixture};
+    let fixture = s.fixture.unwrap_or(false);
+    let send = Callback::new(move |command| {
+        dispatch.call(match command {
+            Fixture => NetworkCommand::Change(Patch::Fixture(!fixture)),
+            Apply(method) => NetworkCommand::Control(Control::Apply(method)),
+            Collect(port, standard) => NetworkCommand::Control(Control::Collect { port, standard }),
+        });
+    });
     let transfer = s.parameter == "transfer";
     rsx! {
-        {key("Simulate fixture", Some(s.fixture), transfer, send, Fixture)}
+        {key("Simulate fixture", Some(fixture), transfer, send, Fixture)}
         if transfer {
             small { "Select an S-parameter for calibration." }
         } else {
             small { "Matched receiver with source mismatch, leakage, directivity and tracking errors." }
             div { class: "bench-pair",
-                for (port, standards) in s.standards.iter().enumerate() {
+                for (port, standards) in panel.calibration.standards.iter().enumerate() {
                     div {
                         class: "network-kit",
                         role: "group",
@@ -188,7 +186,7 @@ fn calibration(s: &Calibration, send: Callback<CalibrationCommand>) -> Element {
                                 key(
                                     name,
                                     Some(standards.iter().any(|v| v == id)),
-                                    !s.fixture,
+                                    !fixture,
                                     send,
                                     Collect(port, id),
                                 )
@@ -200,11 +198,11 @@ fn calibration(s: &Calibration, send: Callback<CalibrationCommand>) -> Element {
             div { class: "network-search",
                 for (method, parameter) in [("osl1", "s11"), ("osl2", "s22"), ("solt", "")] {
                     {
-                        let active = s.active.as_deref() == Some(method);
+                        let active = panel.calibration.active.as_deref() == Some(method);
                         key(
                             &method.to_uppercase(),
                             Some(active),
-                            !s.fixture || (!parameter.is_empty() && s.parameter != parameter),
+                            !fixture || (!parameter.is_empty() && s.parameter != parameter),
                             send,
                             Apply((!active).then_some(method)),
                         )
@@ -217,27 +215,6 @@ fn calibration(s: &Calibration, send: Callback<CalibrationCommand>) -> Element {
         }
     }
 }
-crate::instrument_view!(
-    NetworkCalibration,
-    Calibration,
-    CalibrationCommand,
-    calibration
-);
-
-#[derive(Deserialize)]
-struct Processing {
-    extensions: [Extension; 2],
-    memory: bool,
-    view: String,
-    math: String,
-    store: bool,
-}
-#[derive(Deserialize)]
-struct Extension {
-    enabled: bool,
-    delay: f64,
-    loss: f64,
-}
 #[derive(Clone, Serialize)]
 enum TraceCommand {
     Store,
@@ -247,17 +224,49 @@ enum TraceCommand {
     Delay(usize, f64),
     Loss(usize, f64),
 }
-fn trace(s: &Processing, send: Callback<TraceCommand>) -> Element {
+pub(super) fn trace(
+    panel: &Panel,
+    mut memory: Signal<MemoryView>,
+    dispatch: Callback<NetworkCommand>,
+) -> Element {
     use TraceCommand::{Delay, Enable, Loss, Math, Show, Store};
+    let processing = panel.processing.as_ref();
+    let math = processing.map_or("off", |p| p.math.as_str());
+    let stored = processing.is_some_and(|p| p.memory.is_some());
+    let store = panel.trace.is_some() && math == "off";
+    let view = match (stored, memory()) {
+        (true, MemoryView::Memory) => "memory",
+        (true, MemoryView::Both) => "both",
+        _ => "data",
+    };
+    let extensions = processing.map_or_else(Default::default, |p| p.extensions);
+    let send = Callback::new(move |command| {
+        let mut ports = extensions;
+        match command {
+            Show(id) => {
+                return memory.set(match id.as_str() {
+                    "memory" => MemoryView::Memory,
+                    "both" => MemoryView::Both,
+                    _ => MemoryView::Data,
+                });
+            }
+            Store => return dispatch.call(NetworkCommand::Control(Control::StoreMemory)),
+            Math(id) => return dispatch.call(NetworkCommand::Control(Control::TraceMath(id))),
+            Enable(i, enabled) => ports[i].enabled = enabled,
+            Delay(i, delay) => ports[i].delay_seconds = delay * 1e-9,
+            Loss(i, loss) => ports[i].loss_db = loss,
+        }
+        dispatch.call(NetworkCommand::Control(Control::Extensions(ports)));
+    });
     rsx! {
-        {key("Store data in memory", None, !s.store, send, Store)}
+        {key("Store data in memory", None, !store, send, Store)}
         div { class: "bench-pair",
             {
                 choice(
                     "Show trace",
-                    &s.view,
+                    view,
                     &[("data", "Data"), ("memory", "Memory"), ("both", "Both")],
-                    !s.memory,
+                    !stored,
                     false,
                     move |v| send.call(Show(v)),
                 )
@@ -265,7 +274,7 @@ fn trace(s: &Processing, send: Callback<TraceCommand>) -> Element {
             {
                 choice(
                     "Data math",
-                    &s.math,
+                    math,
                     &[
                         ("off", "Off"),
                         ("sum", "D + M"),
@@ -273,13 +282,13 @@ fn trace(s: &Processing, send: Callback<TraceCommand>) -> Element {
                         ("product", "D × M"),
                         ("ratio", "D / M"),
                     ],
-                    !s.memory,
+                    !stored,
                     false,
                     move |v| send.call(Math(v)),
                 )
             }
         }
-        for (i, ext) in s.extensions.iter().enumerate() {
+        for (i, ext) in extensions.iter().enumerate() {
             div { role: "group", "aria-label": format!("Extension {}", i + 1),
                 label {
                     input {
@@ -293,7 +302,7 @@ fn trace(s: &Processing, send: Callback<TraceCommand>) -> Element {
                     {
                         number(
                             "Delay ns",
-                            ext.delay,
+                            delay_ns(ext.delay_seconds),
                             Some((-1e9, 1e9)),
                             false,
                             false,
@@ -303,7 +312,7 @@ fn trace(s: &Processing, send: Callback<TraceCommand>) -> Element {
                     {
                         number(
                             "Loss dB",
-                            ext.loss,
+                            ext.loss_db,
                             Some((-300., 300.)),
                             false,
                             false,
@@ -316,34 +325,20 @@ fn trace(s: &Processing, send: Callback<TraceCommand>) -> Element {
         small { "Positive values remove delay and loss. A reflection crosses its port twice." }
     }
 }
-crate::instrument_view!(NetworkTraceControls, Processing, TraceCommand, trace);
-
-#[derive(Deserialize)]
-struct Markers {
-    marker: String,
-    reference: String,
-    mode: String,
-    available: bool,
-    trace: bool,
-    start: f64,
-    stop: f64,
+fn delay_ns(seconds: f64) -> f64 {
+    let ns = seconds * 1e9;
+    format!("{ns:.11e}").parse().unwrap_or(ns)
 }
+
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Query {
+pub(super) struct Query {
     direction: &'static str,
     start_hz: f64,
     stop_hz: f64,
     target_db: Option<f64>,
     tracking: bool,
     slope: String,
-}
-#[derive(Clone, Serialize)]
-enum MarkerCommand {
-    Select(String),
-    Reference(Option<usize>),
-    Fix(bool),
-    Find(Query),
 }
 #[derive(Clone)]
 enum MarkerEdit {
@@ -358,23 +353,48 @@ enum MarkerEdit {
     Slope(String),
     Find(&'static str),
 }
-fn markers(s: &Markers, dispatch: Callback<MarkerCommand>) -> Element {
+#[component]
+pub(super) fn Markers(dispatch: Callback<NetworkCommand>) -> Element {
     use MarkerEdit::{Find, Fix, From, Reference, Search, Select, Slope, Target, To, Track};
+    let source = use_context::<Signal<Snapshot>>();
+    let snapshot = source.read();
+    let s = &snapshot.settings;
+    let span = s.bounds();
+    let mut selection = use_signal(|| 0usize);
+    let marker = selection();
+    let mode = snapshot
+        .panel
+        .as_ref()
+        .and_then(|panel| panel.markers.as_ref())
+        .map(|m| &m[marker]);
+    let trace = snapshot
+        .panel
+        .as_ref()
+        .and_then(|panel| panel.trace.as_ref());
+    let available = trace.is_some_and(|trace| trace.markers[marker].is_some());
     let mut query = use_signal(|| Query {
-        start_hz: s.start,
-        stop_hz: s.stop,
+        start_hz: span.start_hz,
+        stop_hz: span.stop_hz,
         slope: "either".into(),
         direction: "all",
         target_db: None,
         tracking: false,
     });
     let send = use_callback(move |edit: MarkerEdit| match edit {
-        Select(id) => dispatch.call(MarkerCommand::Select(id)),
-        Reference(id) => dispatch.call(MarkerCommand::Reference(id.parse().ok())),
-        Fix(fixed) => dispatch.call(MarkerCommand::Fix(fixed)),
-        Find(direction) => dispatch.call(MarkerCommand::Find(Query {
-            direction,
-            ..query.peek().clone()
+        Select(id) => selection.set(usize::from(id == "1")),
+        Reference(id) => dispatch.call(NetworkCommand::Change(Patch::ReferenceMarker(
+            id.parse().ok(),
+        ))),
+        Fix(fixed) => dispatch.call(NetworkCommand::Control(Control::FixMarker {
+            marker,
+            fixed,
+        })),
+        Find(direction) => dispatch.call(NetworkCommand::Control(Control::SearchMarker {
+            marker,
+            search: Query {
+                direction,
+                ..query.peek().clone()
+            },
         })),
         From(v) => query.write().start_hz = v,
         To(v) => query.write().stop_hz = v,
@@ -384,14 +404,14 @@ fn markers(s: &Markers, dispatch: Callback<MarkerCommand>) -> Element {
         Slope(v) => query.write().slope = v,
     });
     let q = query.read();
-    let fixed = s.mode == "fixed";
-    let tracking = s.mode == "tracking";
+    let fixed = matches!(mode, Some(MarkerMode::Fixed(_)));
+    let tracking = matches!(mode, Some(MarkerMode::Tracking(_)));
     rsx! {
         div { class: "bench-pair",
             {
                 choice(
                     "Active",
-                    &s.marker,
+                    &marker.to_string(),
                     &[("0", "M1"), ("1", "M2")],
                     false,
                     false,
@@ -401,7 +421,7 @@ fn markers(s: &Markers, dispatch: Callback<MarkerCommand>) -> Element {
             {
                 choice(
                     "Delta ref",
-                    &s.reference,
+                    &s.reference_marker.map_or_else(String::new, |index| index.to_string()),
                     &[("", "Off"), ("0", "M1"), ("1", "M2")],
                     false,
                     false,
@@ -409,9 +429,9 @@ fn markers(s: &Markers, dispatch: Callback<MarkerCommand>) -> Element {
                 )
             }
         }
-        {slot("dial")}
+        {Knob::Marker(marker).render(&snapshot.id,s,dispatch)}
         div { class: "bench-pair",
-            {key("Fixed", Some(fixed), !s.available, send, Fix(!fixed))}
+            {key("Fixed", Some(fixed), !available, send, Fix(!fixed))}
             {key("Stop track", Some(tracking), !tracking, send, Fix(false))}
             {number("From Hz", q.start_hz, None, false, false, move |v| send.call(From(v)))}
             {number("To Hz", q.stop_hz, None, false, false, move |v| send.call(To(v)))}
@@ -449,9 +469,8 @@ fn markers(s: &Markers, dispatch: Callback<MarkerCommand>) -> Element {
         }
         div { class: "network-search",
             for (id, name) in [("left", "Left"), ("all", "Find"), ("right", "Right")] {
-                {key(name, None, !s.trace, send, Find(id))}
+                {key(name, None, trace.is_none(), send, Find(id))}
             }
         }
     }
 }
-crate::instrument_view!(NetworkMarkers, Markers, MarkerCommand, markers);

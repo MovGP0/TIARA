@@ -1,3 +1,5 @@
+import { network_bounds } from "../wasm.ts";
+
 export interface Segment { enabled: boolean; startHz: number; stopHz: number; points: number }
 export type Standard = "open" | "short" | "load" | "through";
 export type Correction = "osl1" | "osl2" | "solt";
@@ -59,10 +61,6 @@ export interface Network {
   calibration?: { active: Correction | null; standards: [Standard[], Standard[]] };
 }
 
-export function bounds({ segments, startHz, stopHz, points }: NetworkSettings)
-{
-  const enabled = segments?.filter(segment => segment.enabled);
-  if (!enabled?.length) { return { startHz, stopHz, points }; }
-  return { startHz: enabled[0].startHz, stopHz: enabled[enabled.length - 1].stopHz,
-    points: enabled.reduce((count, segment) => count + segment.points, 0) };
+export function bounds({ segments, startHz, stopHz, points }: NetworkSettings): Omit<Segment, "enabled"> {
+  return JSON.parse(network_bounds(startHz, stopHz, points, JSON.stringify(segments ?? [])));
 }

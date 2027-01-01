@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::fmt::Write;
 
 crate::instrument_view!(DrawingShape, Snapshot, (), render);
@@ -12,45 +12,49 @@ struct Snapshot {
     hit: bool,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
-enum Kind {
+pub enum Kind {
     Line,
     Circle,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Pen {
+pub struct Pen {
+    pub color: Option<String>,
     line_style: String,
     line_width: u32,
 }
 
 fn render(model: &Snapshot, _: Callback<()>) -> Element {
-    let pen = &model.pen;
-    if !model.hit && pen.line_style == "clear" {
+    draw(model.kind, &model.pen, &model.points, model.hit)
+}
+
+pub fn draw(kind: Kind, pen: &Pen, coordinates: &[[Option<f64>; 2]], hit: bool) -> Element {
+    if !hit && pen.line_style == "clear" {
         return rsx! {};
     }
-    let class = if model.hit {
+    let class = if hit {
         "phasor-drawing-hit"
     } else {
         "phasor-drawing-stroke"
     };
-    let width = if model.hit { 14 } else { pen.line_width.max(1) };
-    let vector = (model.hit || pen.line_width == 0).then_some("non-scaling-stroke");
-    let dash = match (model.hit, pen.line_style.as_str()) {
+    let width = if hit { 14 } else { pen.line_width.max(1) };
+    let vector = (hit || pen.line_width == 0).then_some("non-scaling-stroke");
+    let dash = match (hit, pen.line_style.as_str()) {
         (false, "dash") => Some("8 4"),
         (false, "dot") => Some("2 3"),
         (false, "dashDot") => Some("8 3 2 3"),
         (false, "dashDotDot") => Some("8 3 2 3 2 3"),
         _ => None,
     };
-    let Some([Some(left), Some(top)]) = model.points.first().copied() else {
+    let Some([Some(left), Some(top)]) = coordinates.first().copied() else {
         return rsx! {};
     };
-    if matches!(model.kind, Kind::Line) && model.points.len() > 1 {
+    if matches!(kind, Kind::Line) && coordinates.len() > 1 {
         let mut points = String::new();
-        for point in &model.points {
+        for point in coordinates {
             let [Some(horizontal), Some(vertical)] = point else {
                 return rsx! {};
             };
@@ -69,8 +73,7 @@ fn render(model: &Snapshot, _: Callback<()>) -> Element {
             }
         };
     }
-    let [Some(right), Some(bottom)] = model
-        .points
+    let [Some(right), Some(bottom)] = coordinates
         .get(1)
         .copied()
         .unwrap_or([Some(left), Some(top)])
@@ -90,7 +93,7 @@ fn render(model: &Snapshot, _: Callback<()>) -> Element {
             circle {
                 cx: "{left}",
                 cy: "{top}",
-                r: if model.hit { "5" } else { "1" },
+                r: if hit { "5" } else { "1" },
                 class,
                 stroke_width: "{width}",
                 stroke_dasharray: dash,

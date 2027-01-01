@@ -1,3 +1,5 @@
+#[path = "../macro_state/mod.rs"]
+mod state;
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -8,7 +10,7 @@ const PAGE: usize = 24;
 const HINT: &str = "macro-wizard-hint";
 const PROBLEM: &str = "macro-wizard-problem";
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Choice {
     name: String,
@@ -20,13 +22,21 @@ struct Choice {
     end_line: usize,
 }
 
-#[derive(Deserialize, Default)]
+#[derive(Deserialize, Serialize, Default)]
 #[serde(rename_all = "camelCase", default)]
 #[allow(
     clippy::struct_excessive_bools,
     reason = "Mirrors independent source and embedding flags in MacroSource"
 )]
 struct Source {
+    #[serde(skip_serializing)]
+    token: String,
+    #[serde(skip_serializing)]
+    text: String,
+    #[serde(skip_serializing)]
+    vhdl_inputs: Option<Vec<bool>>,
+    #[serde(skip_serializing)]
+    verilog_inputs: Option<Vec<bool>>,
     file: String,
     members: Vec<String>,
     member: Option<usize>,
@@ -37,7 +47,7 @@ struct Source {
     can_embed: bool,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct Shape {
     device: String,
     pins: Vec<String>,
@@ -55,7 +65,7 @@ impl Shape {
     }
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct Shapes {
     list: Option<Vec<Shape>>,
     error: String,
@@ -67,7 +77,7 @@ struct Pin {
     terminal: usize,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize, Default)]
 #[serde(rename_all = "camelCase")]
 #[allow(
     clippy::struct_excessive_bools,
@@ -100,7 +110,7 @@ struct Snapshot {
     preview_error: String,
 }
 
-#[derive(Serialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 enum Command {
     File,

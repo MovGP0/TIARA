@@ -27,7 +27,6 @@ struct Channels {
 )]
 #[derive(Deserialize)]
 struct Panel {
-    tool: Tool,
     left: bool,
     error: String,
     retry: bool,
@@ -51,10 +50,11 @@ enum Mode {
 }
 
 #[derive(Deserialize)]
-enum Capture {
-    Forced,
-    Free,
-    Triggered,
+#[serde(rename_all = "camelCase")]
+struct Capture {
+    #[serde(default)]
+    forced: bool,
+    trigger_seconds: Option<f64>,
 }
 
 #[derive(Clone, Copy, PartialEq, Deserialize, Serialize, Debug)]
@@ -91,7 +91,7 @@ enum Action {
     MoveCommand,
     ScopeCommand { operation: Operation },
     SelectChannelCommand { index: usize },
-    SelectToolCommand { tool: Tool },
+    ScrollCommand,
 }
 
 fn channels(view: &Channels, send: Callback<Action>) -> Element {
@@ -127,6 +127,8 @@ fn channels(view: &Channels, send: Callback<Action>) -> Element {
 fn render(p: &Panel, send: Callback<Action>) -> Element {
     use self::Action::{MoveCommand, RetryCommand, ScopeCommand};
     use Tool::{Acquire, Analyze, Channels, Display, Files, Math, Trigger};
+    let mut selected = use_signal(|| Tool::Channels);
+    let active = selected();
     let missing = p.mode.is_none();
     let running = !missing && p.mode != Some(Mode::Stop);
     let single = p.mode == Some(Mode::Single);
@@ -138,12 +140,12 @@ fn render(p: &Panel, send: Callback<Action>) -> Element {
     } else if no_trigger && (!p.auto || single) {
         ("disconnected", "Trigger source")
     } else {
-        let detail = match p.capture {
+        let detail = match &p.capture {
             _ if p.replay => "Replay",
             _ if single => "Armed",
-            Some(Capture::Forced) => "Forced",
-            Some(Capture::Free) => "Free run",
-            Some(Capture::Triggered) => "Triggered",
+            Some(c) if c.forced => "Forced",
+            Some(c) if c.trigger_seconds.is_none() => "Free run",
+            Some(_) => "Triggered",
             None if running => "Waiting for trigger",
             None => "",
         };
@@ -189,21 +191,21 @@ fn render(p: &Panel, send: Callback<Action>) -> Element {
             div { class:"scope-controls",
                 nav { class:"scope-tabs", aria_label:"Scope tools",
                     for tool in [Channels,Acquire,Trigger,Math,Analyze,Display,Files] {
-                        button { r#type:"button", disabled:tool == Trigger && p.roll, aria_pressed:"{tool == p.tool}",
-                            onclick:move |_| send.call(Action::SelectToolCommand{tool}), "{tool:?}"
+                        button { r#type:"button", disabled:tool == Trigger && p.roll, aria_pressed:"{tool == active}",
+                            onclick:move |_| {send.call(Action::ScrollCommand); selected.set(tool);}, "{tool:?}"
                         }
                     }
                 }
-                if p.tool == Trigger && !p.roll { div { class:"scope-tool", {slot("trigger")} } }
-                div { class:"scope-tool", hidden:p.tool != Analyze, {slot("analysis")} }
-                div { class:"scope-tool", hidden:p.tool != Acquire, {slot("acquire")} }
-                if p.tool == Channels {
+                if active == Trigger && !p.roll { div { class:"scope-tool", {slot("trigger")} } }
+                div { class:"scope-tool", hidden:active != Analyze, {slot("analysis")} }
+                div { class:"scope-tool", hidden:active != Acquire, {slot("acquire")} }
+                if active == Channels {
                     div { class:"scope-pair", {slot("leads")} }
                     {slot("controls")}
                 }
-                div { class:"scope-tool", hidden:p.tool != Math, {slot("math")} }
-                div { class:"scope-tool", hidden:p.tool != Files, {slot("files")} }
-                if p.tool == Display { div { class:"scope-tool", {slot("display")} } }
+                div { class:"scope-tool", hidden:active != Math, {slot("math")} }
+                div { class:"scope-tool", hidden:active != Files, {slot("files")} }
+                if active == Display { div { class:"scope-tool", {slot("display")} } }
             }
         }
     }
@@ -212,6 +214,7 @@ mod acquisition;
 mod analysis;
 mod bus;
 mod channels;
+mod controller;
 mod display;
 mod fields;
 mod files;
@@ -220,3 +223,11 @@ mod projection;
 mod screen;
 mod spectrum;
 mod trigger;
+
+fn merge_patch(value: &mut serde_json::Value, patch: impl Serialize) {
+    if let (Some(target), Ok(serde_json::Value::Object(fields))) =
+        (value.as_object_mut(), serde_json::to_value(patch))
+    {
+        target.extend(fields);
+    }
+}

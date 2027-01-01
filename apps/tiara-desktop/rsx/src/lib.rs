@@ -5,9 +5,7 @@
 )]
 
 #[cfg(target_arch = "wasm32")]
-mod bridge;
-#[cfg(target_arch = "wasm32")]
-pub(crate) use bridge::instrument_view;
+pub(crate) use tiara_rsx_bridge::instrument_view;
 #[cfg(any(test, target_arch = "wasm32"))]
 #[path = "../instruments/mod.rs"]
 mod instruments;
@@ -201,10 +199,6 @@ mod routing_plan;
 mod macro_properties;
 
 #[cfg(target_arch = "wasm32")]
-#[path = "../connection_editor/mod.rs"]
-mod connection_editor;
-
-#[cfg(target_arch = "wasm32")]
 #[path = "../ic_footprint/mod.rs"]
 mod ic_footprint;
 
@@ -215,14 +209,6 @@ mod proteus_transient;
 #[cfg(target_arch = "wasm32")]
 #[path = "../manual_footprint/mod.rs"]
 mod manual_footprint;
-
-#[cfg(target_arch = "wasm32")]
-#[path = "../imported_symbols/mod.rs"]
-mod imported_symbols;
-
-#[cfg(target_arch = "wasm32")]
-#[path = "../pcb_legends/mod.rs"]
-mod pcb_legends;
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 #[path = "../draft_source/parser.rs"]
@@ -253,20 +239,12 @@ mod plot_options;
 mod gerber_sources;
 
 #[cfg(target_arch = "wasm32")]
-#[path = "../footprint_tools/mod.rs"]
-mod footprint_tools;
-
-#[cfg(target_arch = "wasm32")]
 #[path = "../pcb_review/mod.rs"]
 mod pcb_review;
 
 #[cfg(target_arch = "wasm32")]
 #[path = "../design_tool/mod.rs"]
 mod design_tool;
-
-#[cfg(target_arch = "wasm32")]
-#[path = "../analysis_setup/mod.rs"]
-mod analysis_setup;
 
 #[cfg(target_arch = "wasm32")]
 #[path = "../manual_tools/mod.rs"]
@@ -277,28 +255,12 @@ mod manual_tools;
 mod import_tools;
 
 #[cfg(target_arch = "wasm32")]
-#[path = "../lesson_results/mod.rs"]
-mod lesson_results;
-
-#[cfg(target_arch = "wasm32")]
 #[path = "../environment/mod.rs"]
 mod environment;
 
 #[cfg(target_arch = "wasm32")]
-#[path = "../model_preview/mod.rs"]
-mod model_preview;
-
-#[cfg(target_arch = "wasm32")]
-#[path = "../text_options/mod.rs"]
-mod text_options;
-
-#[cfg(target_arch = "wasm32")]
 #[path = "../fpl_export/mod.rs"]
 mod fpl_export;
-
-#[cfg(target_arch = "wasm32")]
-#[path = "../code_tools/mod.rs"]
-mod code_tools;
 
 #[cfg(target_arch = "wasm32")]
 #[path = "../netlist_results/mod.rs"]
@@ -317,18 +279,6 @@ mod simulation_settings;
 mod component_fields;
 
 #[cfg(target_arch = "wasm32")]
-#[path = "../results_tables/mod.rs"]
-mod results_tables;
-
-#[cfg(target_arch = "wasm32")]
-#[path = "../file_dialogs/mod.rs"]
-mod file_dialogs;
-
-#[cfg(target_arch = "wasm32")]
-#[path = "../library_tools/mod.rs"]
-mod library_tools;
-
-#[cfg(target_arch = "wasm32")]
 #[path = "../board_tools/mod.rs"]
 mod board_tools;
 
@@ -341,10 +291,6 @@ mod component_library;
 mod proteus_tools;
 
 #[cfg(target_arch = "wasm32")]
-#[path = "../training_tools/mod.rs"]
-mod training_tools;
-
-#[cfg(target_arch = "wasm32")]
 #[path = "../sheet_tools/mod.rs"]
 mod sheet_tools;
 
@@ -355,10 +301,6 @@ mod editor_widgets;
 #[cfg(target_arch = "wasm32")]
 #[path = "../result_annotations/mod.rs"]
 mod result_annotations;
-
-#[cfg(target_arch = "wasm32")]
-#[path = "../plot_widgets/mod.rs"]
-mod plot_widgets;
 
 #[cfg(target_arch = "wasm32")]
 #[path = "../filter_math/mod.rs"]
@@ -443,3 +385,39 @@ mod text_state;
 #[cfg(target_arch = "wasm32")]
 #[path = "../workbench/mod.rs"]
 mod workbench;
+
+#[cfg(target_arch = "wasm32")]
+#[path = "../analysis_math/mod.rs"]
+mod analysis_math;
+
+#[cfg(target_arch = "wasm32")]
+#[path = "../component_values/mod.rs"]
+mod component_values;
+
+#[cfg(target_arch = "wasm32")]
+#[path = "../drawing_math/mod.rs"]
+mod drawing_math;
+
+#[cfg(target_arch = "wasm32")]
+#[path = "../flow_state/mod.rs"]
+mod flow_state;
+
+#[cfg(target_arch = "wasm32")]
+#[path = "../footprint_math/mod.rs"]
+mod footprint_math;
+
+#[cfg(target_arch = "wasm32")]
+#[path = "../group_state/mod.rs"]
+mod group_state;
+
+#[cfg(target_arch = "wasm32")]
+#[path = "../result_io/mod.rs"]
+mod result_io;
+
+#[cfg(target_arch = "wasm32")]
+#[path = "../scan_math/mod.rs"]
+mod scan_math;
+
+#[cfg(target_arch = "wasm32")]
+#[path = "../sheet_math/mod.rs"]
+mod sheet_math;

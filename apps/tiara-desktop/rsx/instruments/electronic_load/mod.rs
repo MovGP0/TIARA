@@ -6,56 +6,108 @@
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
+mod model;
+mod numbers;
+use crate::instruments::units::reading;
+use model::{Controller, Settings, Update};
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[allow(
-    clippy::struct_excessive_bools,
-    reason = "Readiness, wiring, automation and trip flags are independent"
-)]
 struct Snapshot {
-    values: Vec<String>,
-    state: String,
-    trip: bool,
-    enabled: bool,
-    ready: bool,
-    short: bool,
-    remote: bool,
+    id: String,
+    settings: Settings,
+    panel: Option<Panel>,
     connected: bool,
     missing_sense: bool,
     legacy: bool,
-    automated: bool,
+    clock_seconds: f64,
 }
+
+#[derive(Deserialize, Default)]
+struct Panel {
+    enabled: Vec<bool>,
+    readings: Vec<Reading>,
+    #[serde(default)]
+    short: bool,
+    program: Option<setup::Program>,
+    test: Option<diagnostics::Status>,
+}
+
+#[derive(Deserialize)]
+struct Reading {
+    state: String,
+    trip: Option<String>,
+    volts: f64,
+    amperes: f64,
+    watts: f64,
+    ohms: Option<f64>,
+}
+
 #[derive(Serialize)]
-#[serde(tag = "type")]
-enum Command {
-    InputCommand { enabled: bool },
-    ShortCommand { enabled: bool },
-    RemoteSenseCommand { enabled: bool },
-    ResetTripsCommand,
+#[serde(rename_all = "camelCase")]
+enum LoadCommand {
+    Output { channel: u8, enabled: bool },
+    Short(bool),
+    Reset,
+    Settings(Box<Settings>),
+    Trigger(String),
 }
 
-crate::instrument_view!(ElectronicLoad, Snapshot, Command, render);
+crate::instrument_view!(ElectronicLoad, Snapshot, LoadCommand, render);
 
-fn render(view: &Snapshot, send: Callback<Command>) -> Element {
-    let enabled = view.enabled;
-    let short = view.short;
+fn summary(sample: Option<&Reading>) -> Element {
+    let Some(sample) = sample else {
+        return rsx! { small {"—"} };
+    };
+    let hidden = matches!(sample.state.as_str(), "off" | "waiting" | "open");
+    let state = sample.trip.as_ref().map_or_else(
+        || sample.state.to_uppercase(),
+        |trip| format!("{} trip", trip.to_uppercase()),
+    );
+    let values = [
+        (Some(sample.volts), "V"),
+        (Some(sample.amperes), "A"),
+        (Some(sample.watts), "W"),
+        (sample.ohms, "Ω"),
+    ];
+    rsx! {
+        b {
+            "data-trip":"{sample.trip.is_some()}",
+            "{state}"
+        }
+        for (number, unit) in values {
+            strong {
+                {number.filter(|_| !hidden).map_or_else(||format!("— {unit}"),|v|reading(v,unit))}
+            }
+        }
+    }
+}
+
+fn render(view: &Snapshot, send: Callback<LoadCommand>) -> Element {
+    let ready = view.panel.is_some();
+    let empty = Panel::default();
+    let panel = view.panel.as_ref().unwrap_or(&empty);
+    let enabled = panel.enabled.first().copied().unwrap_or_default();
+    let short = panel.short;
+    let settings = view.settings.clone();
+    let control = Controller(use_callback(move |update: Update| {
+        let mut next = Box::new(settings.clone());
+        update(&mut next);
+        send.call(LoadCommand::Settings(next));
+    }));
     rsx! {
         div {class:"power-monitor vi-summary",
-            if view.values.is_empty() { small {"—"} }
-            else {
-                b {"data-trip":"{view.trip}", "{view.state}"}
-                for value in &view.values {strong {"{value}"}}
-            }
+            {summary(panel.readings.first())}
         }
         div {"data-rsx-slot":"clock"}
         div {"data-rsx-slot":"waveform"}
         div {"data-rsx-slot":"error"}
-        div {"data-rsx-slot":"controls"}
+        {setup::controls(view,panel,enabled,control,send)}
         div {class:"power-leads", div {"data-rsx-slot":"leads"}}
-        fieldset {class:"load-sense",disabled:!view.ready || enabled,
+        fieldset {class:"load-sense",disabled:!ready || enabled,
             label {"Voltage sense"
-                select {value: if view.remote {"remote"} else {"local"},
-                    onchange:move |e| send.call(Command::RemoteSenseCommand{enabled:e.value()=="remote"}),
+                select {value: if view.settings.remote_sense.unwrap_or(false) {"remote"} else {"local"},
+                    onchange:move |e| control.edit(move |s| s.remote_sense=Some(e.value()=="remote")),
                     option {value:"local","Local"} option{value:"remote","Remote"}
                 }
             }
@@ -69,17 +121,17 @@ fn render(view: &Snapshot, send: Callback<Command>) -> Element {
         }
         div {class:"power-keys",
             button {class:"vi-key",r#type:"button","data-channel":"ch1",aria_pressed:"{enabled}",
-                disabled:!view.ready || (!enabled && !view.connected),
-                onclick:move |_|send.call(Command::InputCommand{enabled:!enabled}),
+                disabled:!ready || (!enabled && !view.connected),
+                onclick:move |_|send.call(LoadCommand::Output{channel:1,enabled:!enabled}),
                 span {class:"vi-lamp",aria_hidden:"true"} "Input"
             }
             button {class:"vi-key",r#type:"button",aria_pressed:"{short}",
-                disabled:!enabled || !view.connected || view.automated,
-                onclick:move |_|send.call(Command::ShortCommand{enabled:!short}),
+                disabled:!enabled || !view.connected || view.settings.automated(),
+                onclick:move |_|send.call(LoadCommand::Short(!short)),
                 span {class:"vi-lamp",aria_hidden:"true"} "Short"
             }
-            button {class:"vi-key",r#type:"button",disabled:!view.ready,
-                onclick:move |_|send.call(Command::ResetTripsCommand),"Reset trips"}
+            button {class:"vi-key",r#type:"button",disabled:!ready,
+                onclick:move |_|send.call(LoadCommand::Reset),"Reset trips"}
         }
     }
 }

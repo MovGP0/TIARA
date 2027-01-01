@@ -1,3 +1,4 @@
+import { lcr_initial_profile, lcr_profile_changed } from "../wasm.ts";
 import { useRef, useState } from "react";
 import { useControlledInstrument } from "./InstrumentProvider";
 import { useInstrumentPreferences } from "./useInstrumentPreferences";
@@ -23,16 +24,17 @@ export function LcrMeter({ meter, slot }: { meter: SchematicMeter; slot: number 
     return <><Indicator state="error" detail={prefs.message} /><PanelKey onPress={prefs.reload}>Reload</PanelKey></>;
   }
   return <Rsx view="LcrSession" snapshot={{ stopped, saving: prefs.state === "saving" }}
-    send={(command: "Toggle" | "Reset") => {
-      if (command === "Reset") { prefs.reset(); stop(true); } else { stop(!stopped); }
+    send={(command: { stopped: boolean; reset: boolean }) => {
+      if (command.reset) prefs.reset();
+      stop(command.stopped);
     }}
     slots={{ live: <Live key={attempt} meter={meter} prefs={prefs} retry={() => retry(attempt + 1)} /> }} />;
 }
 
 function Live({ meter, prefs, retry }: { meter: SchematicMeter; prefs: Preferences; retry: () => void })
 {
-  const [initial] = useState(() => meter.supportsDc || prefs.settings.settings.function !== "dcr" ? prefs.settings :
-    { ...prefs.settings, settings: { ...prefs.settings.settings, function: "auto" as const } });
+  const [initial] = useState<LcrProfile>(() =>
+    JSON.parse(lcr_initial_profile(JSON.stringify(prefs.settings), !!meter.supportsDc)));
   const saved = useRef(initial);
   const [error, report] = useState("");
   const { view, press } = useControlledInstrument({ mode: { type: "impedance" }, frames: 1, stepPs: 1,
@@ -50,7 +52,7 @@ function Live({ meter, prefs, retry }: { meter: SchematicMeter; prefs: Preferenc
     {
       const { profile } = await press(0, command);
       report("");
-      if (JSON.stringify(saved.current) !== JSON.stringify(profile))
+      if (lcr_profile_changed(JSON.stringify(saved.current), JSON.stringify(profile)))
       {
         saved.current = profile;
         prefs.save(() => profile);

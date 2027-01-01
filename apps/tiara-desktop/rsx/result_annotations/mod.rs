@@ -3,7 +3,7 @@ mod figure;
 mod layer;
 mod pages;
 mod presentation;
-mod shape;
+pub mod shape;
 mod text;
 
 type Point = [f64; 2];

@@ -1,70 +1,61 @@
-#[path = "geometry.rs"]
-mod geometry;
 use dioxus::prelude::*;
-use serde::{Deserialize, Serialize};
 
-struct Plane {
-    scale: f64,
-    polar: bool,
-    memory: Option<String>,
-    data: Option<String>,
-    markers: Vec<Option<[f64; 2]>>,
+pub(super) struct Plane {
+    pub(super) scale: f64,
+    pub(super) polar: bool,
+    pub(super) memory: Option<String>,
+    pub(super) data: Option<String>,
+    pub(super) markers: Vec<Option<[f64; 2]>>,
 }
-struct Overlay {
-    lines: Vec<(String, String)>,
-    failures: Vec<Failure>,
+pub(super) struct Overlay {
+    pub(super) lines: Vec<(String, String)>,
+    pub(super) failures: Vec<Failure>,
 }
-struct Failure {
-    index: usize,
-    x: f64,
-    y: f64,
-    label: String,
+pub(super) struct Failure {
+    pub(super) index: usize,
+    pub(super) x: f64,
+    pub(super) y: f64,
+    pub(super) label: String,
 }
-struct Response {
-    title: String,
-    range: String,
-    memory: Option<String>,
-    data: Option<String>,
-    limits: Option<Overlay>,
-    markers: Vec<Option<f64>>,
+pub(super) struct Response {
+    pub(super) title: String,
+    pub(super) range: String,
+    pub(super) memory: Option<String>,
+    pub(super) data: Option<String>,
+    pub(super) limits: Option<Overlay>,
+    pub(super) markers: Vec<Option<f64>>,
 }
-struct LimitResult {
-    status: String,
-    failed: usize,
-    checked: usize,
+pub(super) struct LimitResult {
+    pub(super) status: String,
+    pub(super) failed: usize,
+    pub(super) checked: usize,
 }
-struct Marker {
-    mode: String,
-    reading: String,
-    matching: Option<String>,
+pub(super) struct Marker {
+    pub(super) mode: String,
+    pub(super) reading: String,
+    pub(super) matching: Option<String>,
 }
-struct Delta {
-    reference: u8,
-    text: Option<String>,
+pub(super) struct Delta {
+    pub(super) reference: u8,
+    pub(super) text: Option<String>,
 }
-#[derive(Deserialize)]
-#[serde(from = "geometry::Input")]
-struct Snapshot {
-    parameter: String,
-    reference: String,
-    calibration: String,
-    normalized: bool,
-    processing: Option<String>,
-    memory: bool,
-    status: Option<LimitResult>,
-    plane: Option<Plane>,
-    responses: Vec<Response>,
-    start: String,
-    stop: String,
-    axis: String,
-    markers: Vec<Marker>,
-    delta: Option<Delta>,
+pub(super) struct Snapshot {
+    pub(super) parameter: String,
+    pub(super) reference: String,
+    pub(super) calibration: String,
+    pub(super) normalized: bool,
+    pub(super) processing: Option<String>,
+    pub(super) memory: bool,
+    pub(super) status: Option<LimitResult>,
+    pub(super) plane: Option<Plane>,
+    pub(super) responses: Vec<Response>,
+    pub(super) start: String,
+    pub(super) stop: String,
+    pub(super) axis: String,
+    pub(super) markers: Vec<Marker>,
+    pub(super) delta: Option<Delta>,
 }
-#[derive(Clone, Serialize)]
-enum Command {}
-crate::instrument_view!(NetworkPlot, Snapshot, Command, render);
-
-fn render(v: &Snapshot, _send: Callback<Command>) -> Element {
+pub(super) fn render(v: &Snapshot) -> Element {
     rsx! {
         div { class: "receiver-screen",
             div { class: "receiver-row",

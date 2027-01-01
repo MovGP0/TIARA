@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 use wasm_bindgen::prelude::*;
 
 mod edit;
+mod session;
 
 const MAX_POINTS: u32 = 8192;
 const MIN_SLOPE: f64 = 10e-9;
@@ -67,26 +68,24 @@ pub fn generator_defaults() -> String {
             limits[key] = json!(limit(shape));
         }
     }
-    let relation = json!({"enabled":false,"kind":"deviation","value":0});
     json!({
         "frequencyLimit":limits, "defaultModulation":modulation(), "defaultSum":sum(),
         "defaultBurst":burst(), "defaultSweep":sweep(), "defaultSyncOutput":sync_output(),
-        "defaultCoupling":{"frequency":relation, "amplitude":relation,"phase":relation},
-        "defaultCounter":{
-            "gateSeconds":0.00131, "measure":"frequency", "coupling":"ac", "levelVolts":0,
-            "sensitivityPercent":25, "hfSuppression":false, "statistics":false, "display":"digital"
-        }
+        "defaultCoupling":coupling(), "defaultCounter":counter(),
     })
     .to_string()
 }
 
-#[wasm_bindgen]
-#[allow(
-    clippy::missing_const_for_fn,
-    reason = "wasm-bindgen exports cannot be const"
-)]
-pub fn generator_coupled(frequency: bool, amplitude: bool, phase: bool) -> bool {
-    frequency || amplitude || phase
+fn coupling() -> Value {
+    let relation = json!({"enabled":false,"kind":"deviation","value":0});
+    json!({"frequency":relation, "amplitude":relation,"phase":relation})
+}
+
+fn counter() -> Value {
+    json!({
+        "gateSeconds":0.00131, "measure":"frequency", "coupling":"ac", "levelVolts":0,
+        "sensitivityPercent":25, "hfSuppression":false, "statistics":false, "display":"digital"
+    })
 }
 
 #[derive(Deserialize)]
@@ -127,25 +126,13 @@ fn parse<'a, T: Deserialize<'a>>(input: &'a str) -> Result<T, JsError> {
     serde_json::from_str(input).map_err(Into::into)
 }
 
-#[wasm_bindgen]
-pub fn generator_carrier(query: &str, points: u32) -> Result<bool, JsError> {
-    let carrier: Carrier = parse(query)?;
-    Ok(carrier.mode == Mode::Continuous
-        && match carrier.shape {
+const fn supports_coupling(carrier: &Carrier, shape: Shape, points: u32) -> bool {
+    matches!(carrier.mode, Mode::Continuous)
+        && match shape {
             Shape::Sine | Shape::Square | Shape::Ramp => true,
             Shape::Arbitrary => carrier.sample_rate_hz.is_none() && points <= MAX_POINTS,
             _ => false,
-        })
-}
-
-#[wasm_bindgen]
-pub fn generator_sum(query: &str) -> Result<bool, JsError> {
-    Ok(parse::<Carrier>(query)?.can_sum())
-}
-
-#[wasm_bindgen]
-pub fn generator_fm(query: &str) -> Result<f64, JsError> {
-    Ok(parse::<Carrier>(query)?.fm())
+        }
 }
 
 #[wasm_bindgen]

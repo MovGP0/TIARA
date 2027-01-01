@@ -2,21 +2,38 @@ use super::{choice, key};
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
-#[derive(Deserialize)]
-struct Snapshot {
+use super::sweep::SweepCommand;
+use serde_json::json;
+
+#[derive(Clone, Deserialize, Serialize)]
+pub(super) struct Settings {
     mode: String,
     sweep: String,
-    point: String,
+    pub point: String,
     falling: bool,
-    discrete: bool,
-    disabled: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            mode: "once".into(),
+            sweep: "auto".into(),
+            point: "auto".into(),
+            falling: false,
+        }
+    }
+}
+
+#[derive(Default, Deserialize)]
+pub(super) struct Status {
     phase: Phase,
     cycle: u64,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Default, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 enum Phase {
+    #[default]
     Idle,
     Single,
     Sweep,
@@ -39,8 +56,8 @@ impl Phase {
 }
 
 #[derive(Serialize, Clone)]
-#[serde(tag = "type", content = "value", rename_all = "camelCase")]
-enum Command {
+#[serde(rename_all = "camelCase")]
+pub(super) enum Command {
     Mode(String),
     Sweep(String),
     Point(String),
@@ -53,15 +70,46 @@ enum Command {
     Rising,
 }
 
-crate::instrument_view!(RfScan, Snapshot, Command, render);
+pub(super) fn use_scan(
+    settings: Option<&Settings>,
+    reply: Callback<SweepCommand>,
+) -> Callback<Command> {
+    let settings = settings.cloned().unwrap_or_default();
+    use_callback(move |command: Command| {
+        let mut next = settings.clone();
+        match command {
+            Command::Mode(value) => next.mode = value,
+            Command::Sweep(value) => next.sweep = value,
+            Command::Point(value) => next.point = value,
+            Command::Edge(value) => next.falling = value == "falling",
+            event => {
+                reply.call(SweepCommand::Scan { value: event });
+                return;
+            }
+        }
+        reply.call(SweepCommand::Change {
+            value: json!({"scan":next}),
+        });
+    })
+}
 
-fn render(v: &Snapshot, send: Callback<Command>) -> Element {
-    let waiting = match v.phase {
+pub(super) fn render(
+    settings: Option<&Settings>,
+    status: Option<&Status>,
+    disabled: bool,
+    discrete: bool,
+    send: Callback<Command>,
+) -> Element {
+    let fallback = Settings::default();
+    let v = settings.unwrap_or(&fallback);
+    let initial = Status::default();
+    let status = status.unwrap_or(&initial);
+    let waiting = match status.phase {
         Phase::Sweep => v.sweep.as_str(),
         Phase::Point => v.point.as_str(),
         _ => "",
     };
-    let inactive = v.disabled || v.phase == Phase::Idle;
+    let inactive = disabled || status.phase == Phase::Idle;
     let active = |kind: &str| v.sweep == kind || v.point == kind;
     let sources = &[
         ("auto", "Auto"),
@@ -77,11 +125,11 @@ fn render(v: &Snapshot, send: Callback<Command>) -> Element {
     let edge = if v.falling { "falling" } else { "rising" };
     rsx! {
         div { class: "bench-keys",
-            {choice("Sweep mode", &v.mode, modes, v.disabled, send, Command::Mode)}
-            {choice("Sweep trigger", &v.sweep, sources, v.disabled, send, Command::Sweep)}
-            {choice("Point trigger", &v.point, sources, v.disabled || !v.discrete, send, Command::Point)}
+            {choice("Sweep mode", &v.mode, modes, disabled, send, Command::Mode)}
+            {choice("Sweep trigger", &v.sweep, sources, disabled, send, Command::Sweep)}
+            {choice("Point trigger", &v.point, sources, disabled || !discrete, send, Command::Point)}
             if active("external") {
-                {choice("Trigger edge", edge, &[("rising","Rising"),("falling","Falling")], v.disabled, send, Command::Edge)}
+                {choice("Trigger edge", edge, &[("rising","Rising"),("falling","Falling")], disabled, send, Command::Edge)}
             }
         }
         div { class: "bench-keys",
@@ -94,9 +142,9 @@ fn render(v: &Snapshot, send: Callback<Command>) -> Element {
                     inactive || waiting != "external", None, send, if v.falling { Command::Falling } else { Command::Rising })}
             }
         }
-        strong { role: "status", {v.phase.label()} if v.cycle > 0 { " · Pass {v.cycle}" } }
+        strong { role: "status", {status.phase.label()} if status.cycle > 0 { " · Pass {status.cycle}" } }
         small {
-            if !v.discrete { "Select Step or List to trigger individual points." }
+            if !discrete { "Select Step or List to trigger individual points." }
             else if v.point != "auto" { "Each point trigger selects one row and holds it until the next event." }
             else { "Automatic points use the programmed dwell times." }
         }

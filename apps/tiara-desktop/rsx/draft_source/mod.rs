@@ -1,4 +1,5 @@
 mod parser;
+pub use parser::summary;
 
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};

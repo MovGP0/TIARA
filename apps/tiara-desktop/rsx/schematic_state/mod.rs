@@ -9,13 +9,13 @@ mod wires;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Default, Deserialize, Serialize, PartialEq)]
-struct Point {
-    x: f64,
-    y: f64,
+pub struct Point {
+    pub x: f64,
+    pub y: f64,
 }
 
 impl Point {
-    fn snap(self) -> Self {
+    pub fn snap(self) -> Self {
         Self {
             x: js_sys::Math::round(self.x),
             y: js_sys::Math::round(self.y),
@@ -30,7 +30,7 @@ impl Point {
         }
     }
 
-    const fn offset(self, origin: Self) -> Self {
+    pub const fn offset(self, origin: Self) -> Self {
         Self {
             x: self.x - origin.x,
             y: self.y - origin.y,
@@ -39,10 +39,10 @@ impl Point {
 }
 
 #[derive(Clone, Copy, Deserialize, PartialEq)]
-struct Camera {
-    x: f64,
-    y: f64,
-    scale: f64,
+pub struct Camera {
+    pub x: f64,
+    pub y: f64,
+    pub scale: f64,
 }
 
 #[derive(Clone, Copy, Deserialize, Serialize)]

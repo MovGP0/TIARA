@@ -5,6 +5,7 @@ mod generator;
 mod meters;
 mod sources;
 
+use crate::instruments::stream_state::Fields;
 use serde::Deserialize;
 use std::collections::VecDeque;
 use wasm_bindgen::prelude::*;
@@ -33,6 +34,52 @@ struct AppendCommand {
     generator: Option<generator::Generator>,
     rf: Option<sources::Radio>,
     pattern: Option<sources::Pattern>,
+}
+
+impl AppendCommand {
+    // Limit serialization to this device's recording inputs. Display history,
+    // unrelated solver frames and the generator preview stay in the webview.
+    fn from_view(view: &JsValue) -> Result<Self, JsValue> {
+        let device = view.field("device");
+        let scope = device.field("scope");
+        let spectrum = device.field("spectrum");
+        let clock = view.field("lastPs");
+        let command: JsValue = js_sys::Object::new().into();
+        for key in ["instance", "xy", "meter", "rf", "pattern"] {
+            command.put(key, device.field(key));
+        }
+        command.put("measurements", view.field("measurements"));
+        command.put("legacyClock", clock.is_undefined());
+        command.put("lastPs", clock);
+        command.put("selected", scope.field("frames").field("selected"));
+        command.put("scope", scope.field("capture"));
+        let units: js_sys::Array = scope
+            .field("settings")
+            .items("channels")
+            .iter()
+            .map(|channel| channel.field("unit"))
+            .collect();
+        command.put("units", units);
+        command.put("signal", device.field("signal").field("capture"));
+        command.put("logic", device.field("analyzer").field("capture"));
+        command.put(
+            "points",
+            device.field("network").field("trace").field("points"),
+        );
+        command.put("bins", spectrum.field("trace").field("bins"));
+        command.put("normalized", spectrum.field("normalized"));
+        for key in ["load", "supply"] {
+            command.put(key, device.field(key).field("readings"));
+        }
+        let generator = device.field("generator");
+        if generator.is_object() {
+            let inputs = generator.copy_fields();
+            inputs.put("preview", JsValue::UNDEFINED);
+            command.put("generator", inputs);
+        }
+        let json = String::from(js_sys::JSON::stringify(&command)?);
+        serde_json::from_str(&json).map_err(|error| JsError::from(error).into())
+    }
 }
 
 // Picoseconds beyond Number.MAX_SAFE_INTEGER arrive as exact decimal strings.
@@ -115,8 +162,8 @@ impl RecordingBuffer {
         csv
     }
 
-    pub fn append(&mut self, json: &str) -> Result<bool, JsError> {
-        let command: AppendCommand = serde_json::from_str(json)?;
+    pub fn append(&mut self, view: &JsValue) -> Result<bool, JsValue> {
+        let command = AppendCommand::from_view(view)?;
         if self.cursors.instance != command.instance {
             self.cursors = Cursors {
                 instance: command.instance,

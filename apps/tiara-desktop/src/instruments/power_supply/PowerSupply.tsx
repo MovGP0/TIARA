@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Rsx } from "../Rsx";
-import { readingText } from "../controls/units";
-import { follows, type Power, type PowerControl, type SupplySettings } from "../powerTypes";
+import { type Power, type PowerControl, type SupplySettings } from "../powerTypes";
 import { MonitorAlerts } from "./SupplyMonitor";
 import { SupplySetup } from "./SupplySetup";
 import type { DigitalLeads } from "./SupplyTrigger";
@@ -17,20 +16,6 @@ export function PowerSupply({ panel, settings, selected, select, send, digital, 
   send: (action: PowerControl) => Promise<void>; digital: DigitalLeads; connected: boolean[];
   clock: ReactNode; error: ReactNode; leads: ReactNode;
 }) {
-  const outputs = connected.map((wired, index) => {
-    const reading = panel?.readings[index];
-    const show = reading && !["off", "waiting", "open"].includes(reading.state);
-    const enabled = !!panel?.enabled[index];
-    const linked = settings.tracking?.output && follows(settings.tracking, index);
-    return {
-      enabled, disabled: !panel || !!linked || (!enabled && !wired),
-      state: reading?.trip ? reading.trip.toUpperCase() + " trip" : reading?.state.toUpperCase() ?? "",
-      trip: !!reading?.trip,
-      readings: !reading ? [] : !show ? ["— V", "— A", "— W"] :
-        [readingText(reading.volts, "V"), readingText(reading.amperes, "A"), readingText(reading.watts, "W")],
-    };
-  });
-
   function dispatch(command: SupplyCommand) {
     switch (command.type) {
       case "SelectChannelCommand": return select(command.index);
@@ -40,7 +25,7 @@ export function PowerSupply({ panel, settings, selected, select, send, digital, 
     }
   }
 
-  return <Rsx view="PowerSupply" snapshot={{ outputs, selected, ready: !!panel, connected: connected.some(Boolean) }}
+  return <Rsx view="PowerSupply" snapshot={{ enabled: panel?.enabled, readings: panel?.readings, selected, tracking: settings.tracking, connected }}
     send={dispatch} slots={{ clock, error, leads, alerts: <MonitorAlerts monitors={panel?.monitors} />,
       setup: <SupplySetup key={selected} {...{ digital, selected, settings, panel, send }} /> }} />;
 }

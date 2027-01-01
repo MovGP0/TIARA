@@ -20,7 +20,7 @@ fn error(message: &str) -> JsValue {
     js_sys::Error::new(message).into()
 }
 
-trait Fields {
+pub(super) trait Fields {
     fn field(&self, key: &str) -> JsValue;
     fn put(&self, key: &str, value: impl Into<JsValue>);
     fn items(&self, key: &str) -> Array;

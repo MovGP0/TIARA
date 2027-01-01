@@ -5,15 +5,15 @@ use wasm_bindgen::prelude::*;
 use super::{Bounds, Reading};
 
 #[derive(Clone, Copy, Deserialize, Serialize)]
-struct Point {
-    x: usize,
-    y: usize,
+pub(super) struct Point {
+    pub(super) x: usize,
+    pub(super) y: usize,
 }
 
 #[derive(Clone, Copy, Deserialize, Serialize)]
-struct Wire {
-    a: Point,
-    b: Point,
+pub(super) struct Wire {
+    pub(super) a: Point,
+    pub(super) b: Point,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -43,20 +43,13 @@ impl Kind {
 }
 
 #[derive(Deserialize)]
-struct Detection {
+pub(super) struct Detection {
     kind: Kind,
-    a: Point,
-    b: Point,
+    pub(super) a: Point,
+    pub(super) b: Point,
     score: f64,
     #[serde(rename = "box")]
-    bounds: Bounds,
-}
-
-#[derive(Deserialize)]
-struct AssociationQuery {
-    symbols: Vec<Detection>,
-    wires: Vec<Wire>,
-    readings: Vec<Reading>,
+    pub(super) bounds: Bounds,
 }
 
 #[derive(Serialize)]
@@ -213,13 +206,11 @@ fn fill_missing(parts: &mut [Part], names: &mut HashSet<String>, warnings: &mut 
     }
 }
 
-#[wasm_bindgen]
-pub fn associate_schematic_labels(query: &str) -> Result<String, JsError> {
-    let AssociationQuery {
-        symbols,
-        wires,
-        mut readings,
-    } = serde_json::from_str(query)?;
+pub(super) fn associate_schematic_labels(
+    symbols: &[Detection],
+    wires: Vec<Wire>,
+    mut readings: Vec<Reading>,
+) -> Result<String, JsError> {
     let mut warnings = Vec::new();
     if symbols.is_empty() {
         warnings.push(
@@ -252,7 +243,7 @@ pub fn associate_schematic_labels(query: &str) -> Result<String, JsError> {
     for reading in readings {
         let range = reading.bounds.height() as f64 * 5.0;
         if let Some(mark) = parse_mark(&reading.text) {
-            if assign_mark(&mark, &reading, range, &symbols, &mut parts, &mut names) {
+            if assign_mark(&mark, &reading, range, symbols, &mut parts, &mut names) {
                 if reading.score < 0.75 {
                     warnings.push(format!("Check the reading “{}”.", reading.text));
                 }

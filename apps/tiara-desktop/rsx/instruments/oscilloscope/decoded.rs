@@ -81,3 +81,38 @@ mod tests {
         assert_eq!(event.describe("decimal"), "Data 7");
     }
 }
+
+#[cfg(target_arch = "wasm32")]
+pub(super) fn csv(events: &[Decoded]) -> String {
+    use std::fmt::Write as _;
+    let mut output = "start_s,end_s,event,id,extended,value,bytes,ack,error".to_owned();
+    let seconds = |n: f64| {
+        js_sys::Number::from(n)
+            .to_string_with_radix(10)
+            .ok()
+            .and_then(|v| v.as_string())
+            .unwrap_or_default()
+    };
+    for event in events {
+        let bytes = event
+            .bytes
+            .iter()
+            .map(u64::to_string)
+            .collect::<Vec<_>>()
+            .join(" ");
+        let _ = write!(
+            output,
+            "\r\n{},{},{},{},{},{},{},{},{}",
+            seconds(event.start_seconds),
+            seconds(event.end_seconds),
+            event.kind,
+            event.id.map_or_else(String::new, |v| v.to_string()),
+            event.extended,
+            event.value.map_or_else(String::new, |v| v.to_string()),
+            bytes,
+            event.ack.map_or_else(String::new, |v| v.to_string()),
+            event.error.as_deref().unwrap_or_default(),
+        );
+    }
+    output
+}

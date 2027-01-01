@@ -844,7 +844,7 @@ export function Workbench()
       setRulesReveal([]);
       if (warnings.length)
       {
-        setOutput(warnings.join("\n")); setOutputTab("Output"); changeResultsVisibility(true);
+        setOutput(warnings.join("\n")); setOutputTab("Output"); revealResults();
       }
     });
   }
@@ -884,7 +884,7 @@ export function Workbench()
       {
         setOutput(`Exported TINA circuit to ${path}`);
         setOutputTab("Output");
-        changeResultsVisibility(true);
+        revealResults();
       }
     }
     catch (why) { setTinaExport({ error: String(why) }); }
@@ -899,7 +899,7 @@ export function Workbench()
       {
         setOutput(`Exported schematic XML to ${path}`);
         setOutputTab("Output");
-        changeResultsVisibility(true);
+        revealResults();
       }
     });
   }
@@ -913,7 +913,7 @@ export function Workbench()
       {
         setOutput(`Exported Altium schematic to ${path}\nThe electrical sheet uses generic symbols and pin names as designators. Graphics and simulation settings are omitted.`);
         setOutputTab("Output");
-        changeResultsVisibility(true);
+        revealResults();
       }
     });
   }
@@ -927,7 +927,7 @@ export function Workbench()
       {
         setOutput(`PCB export complete\n${paths.join("\n")}`);
         setOutputTab("Output");
-        changeResultsVisibility(true);
+        revealResults();
       }
     });
   }
@@ -942,7 +942,7 @@ export function Workbench()
       const path = await bridge.exportSchematicPicture(document.pictureSource, image);
       if (path)
       {
-        setOutput(`Exported picture: ${path}`); setOutputTab("Output"); changeResultsVisibility(true);
+        setOutput(`Exported picture: ${path}`); setOutputTab("Output"); revealResults();
       }
     });
   }
@@ -953,7 +953,7 @@ export function Workbench()
       const path = await bridge.exportMacro();
       if (path)
       {
-        setOutput(`Exported macro: ${path}`); setOutputTab("Output"); changeResultsVisibility(true);
+        setOutput(`Exported macro: ${path}`); setOutputTab("Output"); revealResults();
       }
     });
   }
@@ -1103,7 +1103,7 @@ export function Workbench()
   function showAnalysisCurves(status: AnalysisStatus)
   {
     interactiveController.setPaused(true);
-    acceptAnalysisStatus(status); changeResultsVisibility(true); setResultsWindow(true); setOutputTab("Curves");
+    acceptAnalysisStatus(status); revealResults(); setResultsWindow(true); setOutputTab("Curves");
     if (status.result) { setOutput(runText(status.result)); }
     interactiveController.setPaused(false);
   }
@@ -1218,7 +1218,7 @@ export function Workbench()
     }
     if (next && ((firstVisible && next.id === status.page) || singleShot))
     {
-      changeResultsVisibility(true);
+      revealResults();
       setOutputTab(next.table.rows.length > 1 || next.plots ? "Curves" : "Table");
     }
   }
@@ -1355,11 +1355,11 @@ export function Workbench()
         if (status) { acceptAnalysisStatus(status); }
         if (issues.length)
         {
-          setOutput(issues.join("\n")); setOutputTab("Output"); changeResultsVisibility(true);
+          setOutput(issues.join("\n")); setOutputTab("Output"); revealResults();
         }
         else if (published && status?.result)
         {
-          setOutput(runText(status.result)); setOutputTab("Curves"); changeResultsVisibility(true);
+          setOutput(runText(status.result)); setOutputTab("Curves"); revealResults();
         }
         return;
       }
@@ -1494,7 +1494,7 @@ export function Workbench()
       {
         setDocument(reply.document);
         if (reply.changed) { setNetlist(""); }
-        setOutput(reply.message); setOutputTab("Output"); changeResultsVisibility(true);
+        setOutput(reply.message); setOutputTab("Output"); revealResults();
       }
     });
   }
@@ -1652,7 +1652,7 @@ export function Workbench()
       }
       setOutput(runText(result));
       setOutputTab(result.nodalTable ? "Table" : result.phasorDiagram ? "Curves" : result.plots?.length === 0 ? "Table" : result.table.rows.length > 1 || result.plots ? "Curves" : "Output");
-      changeResultsVisibility(true);
+      revealResults();
       if (result.phasorDiagram) { setResultsWindow(true); }
       return null;
     }
@@ -1714,11 +1714,11 @@ export function Workbench()
         if (issues.length)
         {
           setOutput(issues.map(({ analysis: kind, message }) => `${batchAnalyses[kind]} — ${message}`).join("\n"));
-          setOutputTab("Output"); changeResultsVisibility(true);
+          setOutputTab("Output"); revealResults();
         }
         else if (result && result.id !== analysis.result?.id)
         {
-          setOutput(runText(result)); setOutputTab(result.plots?.length === 0 ? "Table" : "Curves"); changeResultsVisibility(true);
+          setOutput(runText(result)); setOutputTab(result.plots?.length === 0 ? "Table" : "Curves"); revealResults();
         }
       }
       catch (reason) { setError(String(reason)); }
@@ -1732,7 +1732,7 @@ export function Workbench()
     acceptAnalysisStatus(status);
     if (result && result.id !== analysis.result?.id)
     {
-      setOutput(runText(result)); setOutputTab("Curves"); changeResultsVisibility(true); setResultsWindow(true);
+      setOutput(runText(result)); setOutputTab("Curves"); revealResults(); setResultsWindow(true);
     }
   }
   async function acceptNoise(session: string, settings: NoiseSettings)
@@ -1765,7 +1765,7 @@ export function Workbench()
       {
         if (destination === "Netlist") { setNetlist(result); }
         else { setOutput(result); }
-        setOutputTab(destination ?? "Output"); changeResultsVisibility(true);
+        setOutputTab(destination ?? "Output"); revealResults();
       }
       else
       {
@@ -2272,7 +2272,7 @@ export function Workbench()
         {
           throw new Error("The active circuit changed. Reopen AC Optimization.");
         }
-        setOutput(report.text); setOutputTab("Output"); changeResultsVisibility(true);
+        setOutput(report.text); setOutputTab("Output"); revealResults();
         setAcOptimization(null); schematic.current?.focus();
       });
       return null;
@@ -2928,10 +2928,15 @@ export function Workbench()
     if (change.properties && !change.library) { tools.show("properties"); }
     setLayout((current) => ({ ...current, ...change }));
   }
+  // Automatic output reveals the panel for this session only.
+  function revealResults() {
+    tools.show("results");
+    setResults(true);
+  }
   function changeResultsVisibility(visible: boolean)
   {
-    if (visible) { tools.show("results"); }
-    setResults(visible);
+    if (visible) revealResults();
+    else setResults(false);
     changeLayout({ results: visible });
   }
   function separator(side: PanelSide) {
@@ -3053,7 +3058,7 @@ export function Workbench()
       name: activePanel === "flowchart" ? charts.panel?.name : activePanel === "pcb" ? pcb?.name :
         activePanel === "gerber" ? gerberPreview?.layers[0]?.name : sources.panels.find(panel => panel.id === activePanel)?.name,
       wordmark, sun: paths.sun, opening: gerberOpening, preview: !!gerberPreview, disabled: !!actions.mnPCBWizard.disabled, native: bridge.native,
-    }} slots={{ menu: pythonActive ? <span className="py-slot" ref={setPythonMenu} /> : <MenuBar menus={menus} /> }}
+    }} slots={{ menu: pythonActive ? <span className="py-slot" ref={setPythonMenu} /> : <MenuBar menus={menus} onShortcut={keyDown} /> }}
       send={(command: "schematic" | "gerber" | "openGerber" | "pcb" | "toggleTheme") => {
         switch (command) {
           case "schematic": setActiveEditor(undefined); break;
@@ -3607,7 +3612,7 @@ export function Workbench()
       onClose={(report) =>
       {
         if (schematic.current?.documentId !== temperatureOptimization.documentId) { return; }
-        if (report) { setOutput(report); setOutputTab("Output"); changeResultsVisibility(true); }
+        if (report) { setOutput(report); setOutputTab("Output"); revealResults(); }
         setTemperatureOptimization(null);
         schematic.current?.focus();
       }} />}

@@ -49,7 +49,8 @@ enum Command {
     Normalize,
     PowerSweep,
 }
-crate::instrument_view!(SpectrumAnalyzer, Snapshot, Command, render);
+mod controller;
+mod model;
 
 fn choice<C: 'static>(
     label: &str,
@@ -65,7 +66,7 @@ fn choice<C: 'static>(
     }}
 }
 
-fn render(v: &Snapshot, send: Callback<Command>) -> Element {
+fn render(v: &Snapshot, send: Callback<Command>, parts: controller::Parts) -> Element {
     let state = if !v.ready {
         "disconnected"
     } else if v.running {
@@ -85,9 +86,9 @@ fn render(v: &Snapshot, send: Callback<Command>) -> Element {
     }
     if let Some(error)=v.error.as_ref().filter(|s| !s.is_empty()) {span {role:"alert","{error}"}}
     if v.retry { {key("Retry",None,false,send,Command::Retry)} }
-    if v.envelope { {slot("envelope")} } else {
+    if v.envelope { {parts.envelope} } else {
       div {class:"receiver",
-        {slot("plot")}
+        {parts.plot}
         fieldset {class:"receiver-bank",disabled:!v.connected,
           div {class:"bench-pair",
             for tab in ["Frequency","Amplitude","Trace","Markers","Limits","Measure"] {
@@ -95,7 +96,7 @@ fn render(v: &Snapshot, send: Callback<Command>) -> Element {
             }
           }
           if v.tab=="Trace" {
-           {slot("traces")}
+           {parts.traces}
            {choice("Detector",&v.detector,&[("sample","Sample"),("peak","Peak"),("negativePeak","Negative peak"),("normal","Normal"),("voltageAverage","Voltage average"),("rms","RMS")],send,Command::Detector)}
           }
           if v.tab=="Markers" {
@@ -104,14 +105,14 @@ fn render(v: &Snapshot, send: Callback<Command>) -> Element {
                for n in 1..=4 {option {value:"{n}",selected:n==v.pair,"{n}"}}
               }
             }
-            {slot("markers")}
+            {parts.markers}
             div {class:"bench-pair",
               for (name,search) in [("Peak left","left"),("Peak right","right"),("Next peak","next")]{
                 {key(name,None,!v.trace,send,Command::Search(search))}
               }
             }
           }
-          {slot("fields")}
+          {parts.fields}
           if v.tab=="Frequency" {small {"Minimum RBW for this stop frequency is {v.minimum}."}}
         }
       }
@@ -127,9 +128,9 @@ fn render(v: &Snapshot, send: Callback<Command>) -> Element {
         {key("Normalize",Some(v.normalized),!v.normalized&&(!v.trace||!v.stored),send,Command::Normalize)}
         small {if v.stored {"Through reference stored"} else {"Store a through sweep to normalize."}}
         if let Some(error)=&v.reference_error {span {role:"alert","{error}"}}
-        {slot("tracking")}
+        {parts.tracking}
         {key("Power sweep",Some(v.power_sweep),!v.connected,send,Command::PowerSweep)}
-        {slot("power")}
+        {parts.power}
         output {"TG readout {v.level} dBm"}
         small {"Offset changes the readout only. Applied power must stay between −20 and 0 dBm."}
       }

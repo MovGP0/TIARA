@@ -52,6 +52,22 @@ members = [
   "crates/tiara-runtime",
   "apps/tiara-desktop/src-tauri",
   "apps/tiara-desktop/rsx",
+  "apps/tiara-desktop/rsx/bridge",
+  "apps/tiara-desktop/rsx/bundle",
+  "apps/tiara-desktop/rsx/analysis_setup",
+  "apps/tiara-desktop/rsx/code_tools",
+  "apps/tiara-desktop/rsx/connection_editor",
+  "apps/tiara-desktop/rsx/file_dialogs",
+  "apps/tiara-desktop/rsx/footprint_tools",
+  "apps/tiara-desktop/rsx/imported_symbols",
+  "apps/tiara-desktop/rsx/lesson_results",
+  "apps/tiara-desktop/rsx/library_tools",
+  "apps/tiara-desktop/rsx/model_preview",
+  "apps/tiara-desktop/rsx/pcb_legends",
+  "apps/tiara-desktop/rsx/plot_widgets",
+  "apps/tiara-desktop/rsx/results_tables",
+  "apps/tiara-desktop/rsx/text_options",
+  "apps/tiara-desktop/rsx/training_tools",
 ]
 resolver = "3"
 
@@ -71,6 +87,22 @@ unwrap_used = "warn"
 expect_used = "warn"
 
 [workspace.dependencies]
+tiara-rsx = { path = "apps/tiara-desktop/rsx" }
+tiara-rsx-bridge = { path = "apps/tiara-desktop/rsx/bridge" }
+tiara-rsx-analysis-setup = { path = "apps/tiara-desktop/rsx/analysis_setup" }
+tiara-rsx-code-tools = { path = "apps/tiara-desktop/rsx/code_tools" }
+tiara-rsx-connection-editor = { path = "apps/tiara-desktop/rsx/connection_editor" }
+tiara-rsx-file-dialogs = { path = "apps/tiara-desktop/rsx/file_dialogs" }
+tiara-rsx-footprint-tools = { path = "apps/tiara-desktop/rsx/footprint_tools" }
+tiara-rsx-imported-symbols = { path = "apps/tiara-desktop/rsx/imported_symbols" }
+tiara-rsx-lesson-results = { path = "apps/tiara-desktop/rsx/lesson_results" }
+tiara-rsx-library-tools = { path = "apps/tiara-desktop/rsx/library_tools" }
+tiara-rsx-model-preview = { path = "apps/tiara-desktop/rsx/model_preview" }
+tiara-rsx-pcb-legends = { path = "apps/tiara-desktop/rsx/pcb_legends" }
+tiara-rsx-plot-widgets = { path = "apps/tiara-desktop/rsx/plot_widgets" }
+tiara-rsx-results-tables = { path = "apps/tiara-desktop/rsx/results_tables" }
+tiara-rsx-text-options = { path = "apps/tiara-desktop/rsx/text_options" }
+tiara-rsx-training-tools = { path = "apps/tiara-desktop/rsx/training_tools" }
 dioxus = { version = "0.7.10", default-features = false, features = ["macro", "html", "hooks", "signals"] }
 dioxus-web = { version = "0.7.10", default-features = false, features = ["mounted"] }
 wasm-bindgen = "=0.2.132"
@@ -246,5 +278,10 @@ lto = true
 codegen-units = 1
 
 # Keep the WebAssembly target features section for wasm-bindgen.
-[profile.release.package.tiara-rsx]
+[profile.release.package.tiara-rsx-bundle]
 strip = false
+
+# Fast webview iteration. Keep dev's incremental cache and runtime checks.
+[profile.dev-inc]
+inherits = "dev"
+debug = 0

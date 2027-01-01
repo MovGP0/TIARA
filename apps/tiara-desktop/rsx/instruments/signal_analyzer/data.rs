@@ -13,13 +13,13 @@ fn volts(value: f64) -> String {
     reading(value, "V")
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Record {
     pub capture: Option<Samples>,
     pub first_hz: Option<f64>,
 }
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Samples {
     pub start_ps: f64,
@@ -28,18 +28,24 @@ pub(super) struct Samples {
     pub volts: Vec<f64>,
     pub min_volts: f64,
     pub max_volts: f64,
+    #[cfg(target_arch = "wasm32")]
+    pub rms_volts: Option<f64>,
     pub mean_volts: f64,
     pub bin_hz: f64,
     pub spectrogram: Vec<Frame>,
 }
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Frame {
+    #[cfg(target_arch = "wasm32")]
+    pub duration_ps: Option<f64>,
+    #[cfg(target_arch = "wasm32")]
+    pub window_rms_volts: Option<f64>,
     pub at_ps: f64,
     pub rms_volts: Vec<f64>,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[allow(
     clippy::struct_field_names,
@@ -51,7 +57,7 @@ pub(super) struct Band {
     pub bin_hz: f64,
     pub rbw_hz: f64,
 }
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Mask {
     pub start_hz: f64,
@@ -59,7 +65,7 @@ pub(super) struct Mask {
     pub upper: Option<[f64; 2]>,
     pub lower: Option<[f64; 2]>,
 }
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 pub(super) struct Bins {
     pub band: Band,
     pub data: Option<Vec<f64>>,

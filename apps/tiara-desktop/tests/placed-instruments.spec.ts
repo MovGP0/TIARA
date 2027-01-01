@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { bench } from "./fixtures/bench";
 import { draftSymbols } from "../src/draftSymbols";
 import { Recording } from "../src/instruments/recording";
-import { DeviceRuntime } from "../src/instruments/deviceRuntime";
+import { DeviceBank, DeviceRuntime } from "../src/instruments/deviceRuntime";
 import type { InstrumentStream } from "../src/instruments/stream";
 import type { View } from "../src/instruments/types";
 import type { ScopeSettings } from "../src/instruments/scopeTypes";
@@ -266,4 +266,26 @@ test("meter CSV counts completed conversions once and identifies alternating rea
   expect(log.csv()).toContain("ps,0,1,5,V");
   expect(log.csv()).toContain("ps,10,2,1.5,V");
   expect(log.length).toBe(2);
+});
+
+test("placed devices keep stable preference slots until their part is replaced", () => {
+  const bank = new DeviceBank();
+  const first = bank.get(7, "Scope", "oscilloscope");
+  const second = bank.get(8, "Scope", "oscilloscope", 3);
+  const meter = bank.get(9, "Meter", "multimeter");
+  expect([first.slot, second.slot, meter.slot]).toEqual([3, 4, 3]);
+  expect(bank.get(7, "Scope", "oscilloscope", 5)).toBe(first);
+  first.toggle();
+  expect(bank.recordings()).toEqual([first]);
+  const hide = first.show();
+  expect(bank.recordings()).toHaveLength(0);
+  hide();
+  expect(bank.recordings()).toEqual([first]);
+
+  bank.reconcile([{ id: 7, kind: "Meter" }, { id: 8, kind: "Scope" }]);
+  expect(first.recording).toBe(false);
+  expect(bank.recordings()).toHaveLength(0);
+  expect(bank.get(8, "Scope", "oscilloscope")).toBe(second);
+  expect(bank.get(10, "Scope", "oscilloscope").slot).toBe(3);
+  bank.dispose();
 });

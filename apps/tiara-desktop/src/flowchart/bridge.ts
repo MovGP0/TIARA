@@ -72,10 +72,14 @@ export type FlowAction =
   | { type: "connect"; source: number; branch: number; destination: number }
   | { type: "disconnect"; source: number; branch: number };
 
-export function flowchart(view: FlowView | null, action: FlowAction) {
-  return invoke<FlowView | null>("flowchart", {
-    request: { session: view?.session ?? null, revision: view?.revision ?? 0, action },
-  });
+export interface FlowRequest {
+  session: string | null;
+  revision: number;
+  action: FlowAction;
+}
+
+export function flowchart(request: FlowRequest) {
+  return invoke<FlowView | null>("flowchart", { request });
 }
 
 export function setFlowchartDraft(session: string, dirty: boolean) {

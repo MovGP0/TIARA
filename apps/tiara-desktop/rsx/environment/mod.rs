@@ -1,3 +1,6 @@
+#[path = "../explorer_state/palette.rs"]
+mod palette;
+pub use palette::{SHAPES, default_options};
 mod colors;
 
 use dioxus::prelude::*;

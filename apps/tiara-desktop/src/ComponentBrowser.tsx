@@ -99,7 +99,7 @@ function Inventory({ editable, tool, onChoose, onChooseModel, onChooseComponent,
     const request = "Model" in query ? bridge.previewModel(query.Model) : bridge.previewComponent(query.Component);
     void request.then(data => {
       if (current) {
-        dispatch({ Drawing: { part: data.part, symbol: { available: data.symbol?.available, notices: data.symbol?.notices } } });
+        dispatch({ Drawing: { part: data.part ?? {}, symbol: { available: data.symbol?.available, notices: data.symbol?.notices } } });
         setDrawing(data);
       }
     }).catch(why => { if (current) dispatch({ DrawingFailed: String(why) }); });

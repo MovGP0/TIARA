@@ -3,15 +3,16 @@ use crate::instruments::controls::key;
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
-crate::instrument_view!(ScopeScreen, Editor, Command, render);
+crate::instrument_view!(ScopeScreen, Editor, ScreenResponse, controller);
 #[derive(Deserialize)]
 struct Editor {
+    height: f64,
     roll: bool,
     segments: bool,
     xy: Xy,
     screen: Screen,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct Xy {
     enabled: bool,
     x: i8,
@@ -23,7 +24,7 @@ struct Xy {
     clippy::struct_excessive_bools,
     reason = "Independent pane visibility and appearance flags"
 )]
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Screen {
     zoom: u8,
@@ -190,4 +191,50 @@ fn render(v: &Editor, send: Callback<Command>) -> Element {
             }
         }
     }
+}
+
+use super::merge_patch;
+use serde_json::{Value, json};
+
+#[derive(Serialize)]
+struct ScreenResponse {
+    clear: bool,
+    changes: Value,
+}
+
+fn controller(v: &Editor, send: Callback<ScreenResponse>) -> Element {
+    let model = use_context::<Signal<Editor>>();
+    let dispatch = use_callback(move |command| {
+        let current = model.peek();
+        let clear = matches!(command, Command::ClearTrailsCommand);
+        let mut changes = json!({});
+        match command {
+            Command::AxisCommand { patch } => {
+                let mut xy = json!(current.xy);
+                merge_patch(&mut xy, patch);
+                changes["xy"] = xy;
+            }
+            other => {
+                let mut screen = json!(current.screen);
+                match other {
+                    Command::ScreenCommand { patch } => {
+                        if matches!(patch, Edit::Anchor(_)) {
+                            screen["pan"] = 0.into();
+                        }
+                        merge_patch(&mut screen, patch);
+                    }
+                    Command::RestoreLayoutCommand => merge_patch(
+                        &mut screen,
+                        json!({
+                            "main":true,"sideXY":false,"mathPane":false,"table":false,"zoom":1,"height":current.height
+                        }),
+                    ),
+                    _ => {}
+                }
+                changes["screen"] = screen;
+            }
+        }
+        send.call(ScreenResponse { clear, changes });
+    });
+    render(v, dispatch)
 }

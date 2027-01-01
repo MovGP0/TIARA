@@ -1,16 +1,15 @@
+import { scope_analysis_command, scope_analysis_panel, scope_analysis_sources } from "../../wasm.ts";
+import { names } from "./measurements.ts";
 import { Rsx } from "../Rsx";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { ScopeControl, ScopeSettings, Vertical } from "../scopeTypes";
 import { useScopeSession } from "../scopeSession";
 import { useUnit } from "../DeviceContext";
 import { path } from "../scopeView";
-import { tools, results, signals, Session, type Input, type Tool } from "./session";
-import { Distribution, MaskTest } from "./Checks";
-import { Measurements, Tracking } from "./MeasurementControls";
-import { Monitor } from "./MonitorControls";
+import { tools, results, signals, Session, type Input } from "./session";
 import { track } from "./tracking";
 import { find } from "./search";
-import { SearchControls } from "./SearchControls";
+
 import "./analysis.css";
 
 const sessions = new WeakMap<object, Session>();
@@ -21,10 +20,7 @@ function useAnalysis(selected = 0)
   let model = sessions.get(owner);
   if (!model)
   {
-    model = new Session();
-    model.choice.a = model.tracking.cursors[0].source = model.maskSource = model.area.source = model.search.source =
-      model.counter.source = model.dvm.source = selected;
-    model.choice.b = model.tracking.cursors[1].source = (selected + 1) % 4;
+    model = new Session(selected);
     sessions.set(owner, model);
   }
   useSyncExternalStore(model.subscribe, model.snapshot);
@@ -52,8 +48,7 @@ export function ScopeAnalysis(props: Props)
   const { capture, monitor } = scope ?? {};
   const rows = results(model, traces, zoom);
   const stamp = capture?.timesSeconds?.at(-1) ?? capture?.startSeconds;
-  const enabled = Array.from({ length: 4 }, (_, i) =>
-    (model.useDvm && model.dvm.source === i) || (model.useCounter && model.counter.source === i));
+  const enabled = scope_analysis_sources(model);
   const sources = enabled.join();
   const actual = monitor?.sources.join() ?? "false,false,false,false";
   useEffect(() =>
@@ -85,17 +80,35 @@ export function ScopeAnalysis(props: Props)
   }, [stamp, replay, model, model.items.length, model.window, model.histogram, model.mask, region,
     JSON.stringify(model.levels)]);
 
-  const panels: Record<Tool, React.ReactNode> = {
-    Measurements: <Measurements model={model} traces={traces} rows={rows} zoom={!!zoom} stamp={stamp} />,
-    "Track cursors": <Tracking model={model} traces={traces} />,
-    "DVM & counter": <Monitor model={model} batch={monitor} />,
-    Histogram: <Distribution model={model} traces={traces} stamp={stamp} />,
-    "Mask test": <MaskTest model={model} traces={traces} stamp={stamp} />,
-    Search: <SearchControls model={model} traces={traces} change={props.change}
-      stopped={scope?.mode === "stop"} settings={props.settings} replay={replay} />,
-  };
-  return <Rsx view="ScopeAnalysis" snapshot={{ tools, tool: model.tool }} slots={{ panel: panels[model.tool] }}
-    send={({ tool }: { type: "ToolCommand"; tool: Tool }) => model.update(() => { model.tool = tool; })} />;
+  const panel: Panel = JSON.parse(scope_analysis_panel(model, props, traces, rows, names, stamp));
+  function dispatch(command: object, bank?: number)
+  {
+    let next: ScopeSettings | undefined;
+    model.update(() => {
+      next = scope_analysis_command(model, props, traces, stamp, bank, JSON.stringify(command));
+    });
+    if (next) props.change(next);
+  }
+  return <Rsx view="ScopeAnalysis" snapshot={{ tools, tool: model.tool }} slots={{ panel: mount(panel, dispatch) }}
+    send={dispatch} />;
+}
+
+interface Panel {
+  view: "AnalysisMeasurements" | "AnalysisThresholds" | "AnalysisMonitor" | "AnalysisTracking" |
+    "AnalysisSearch" | "AnalysisMask" | "AnalysisHistogram" | "AnalysisSource" | "AnalysisEntry";
+  snapshot: object;
+  source?: number;
+  field?: string;
+  slots?: Record<string, Panel | (Panel | null)[] | null>;
+}
+
+function mount(panel: Panel, send: (command: object, bank?: number) => void, bank = panel.source, key = ""): React.ReactNode
+{
+  const slots = panel.slots && Object.fromEntries(Object.entries(panel.slots).map(([name, child]) =>
+    [name, Array.isArray(child) ? child.map(item => item && mount(item, send, bank, item.field)) :
+      child && mount(child, send, child.source ?? bank)]));
+  return <Rsx key={panel.source ?? key} view={panel.view} snapshot={panel.snapshot} slots={slots}
+    send={(command: object) => send(panel.field ? { ...command, field: panel.field } : command, bank)} />;
 }
 
 interface Overlay extends Input

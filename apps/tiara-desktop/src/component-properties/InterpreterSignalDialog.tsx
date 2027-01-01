@@ -6,11 +6,7 @@ import { InterpreterSymbols, symbolText } from "../interpreter/InterpreterSymbol
 import { Rsx } from "../instruments/Rsx";
 import { Dialog } from "../shared/Dialog";
 
-export const initialSignalProgram = {
-  source: "Function Signal(t);\nBegin\n  Signal := sin(2*pi*1000*t);\nEnd;",
-  start: "0", end: "0.001", subdivisions: "100",
-};
-type Program = typeof initialSignalProgram;
+export interface Program { source: string; start: string; end: string; subdivisions: string }
 type Samples = [number, number][];
 type SignalCommand = { Error: string } | { Confirm: string } | { Accept: string }
   | { Test: { start: number; end: number; subdivisions: number } };

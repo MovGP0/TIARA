@@ -1,5 +1,4 @@
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { PointerEvent } from "react";
 import type { PhasorDiagram as Diagram } from "../analysis";
 import { Rsx } from "../instruments/Rsx";
 import type { ResultSession } from "./resultPlot";
@@ -98,16 +97,9 @@ export function PhasorDiagram({ diagram, session, penWidth = 0, tools, text }: {
 
   function layers({ width, height, scale }: NonNullable<typeof projection>)
   {
-    function project([x, y]: VectorPoint): VectorPoint { return [width / 2 + x * scale, height / 2 - y * scale]; }
-    function planePoint(event: PointerEvent<SVGElement>): VectorPoint | null {
-      const matrix = canvas()?.getScreenCTM();
-      if (!matrix) { return null; }
-      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-      return [(point.x - width / 2) / scale, (height / 2 - point.y) / scale];
-    }
     return <>
       <PhasorDrawings width={width} height={height} session={session} tool={tools?.drawing} labelsArmed={!!tools?.autoLabel}
-        project={project} pointFromEvent={planePoint} modelUnitsPerPixel={1 / (scale * pixels)}
+        scale={scale} modelUnitsPerPixel={1 / (scale * pixels)}
         host={() => host.current?.querySelector("figure") ?? null} helpAvailable={!!tools?.helpAvailable} finish={tools?.finishDrawing} />
       {text && <ResultTextLayer {...text} width={width} height={height} />}
     </>;

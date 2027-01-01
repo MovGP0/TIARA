@@ -1,22 +1,11 @@
 //! Project the measured and stored complex sweeps on a common scale. Segment
 //! boundaries and missing measurements deliberately interrupt the SVG path.
-use super::{Delta, Failure, LimitResult, Marker, Overlay, Plane, Response, Snapshot};
+use super::limits::Segment;
+use super::model::{Format, MarkerMode, MemoryView, Panel, Point, Settings, Sweep};
+use super::plot::{Delta, Failure, LimitResult, Marker, Overlay, Plane, Response, Snapshot};
 use crate::instruments::units::reading;
-use serde::{Deserialize, de::IgnoredAny};
 use std::fmt::Write as _;
 
-#[derive(Clone, Copy, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "lowercase")]
-enum Format {
-    Magnitude,
-    Phase,
-    Unwrapped,
-    Delay,
-    Swr,
-    Polar,
-    Smith,
-    Bode,
-}
 impl Format {
     const fn label(self) -> (&'static str, &'static str) {
         match self {
@@ -40,119 +29,20 @@ impl Format {
     }
 }
 
-#[derive(Deserialize)]
-struct Matching {
-    swr: Option<f64>,
-    impedance: Option<[f64; 2]>,
-    admittance: Option<[f64; 2]>,
-}
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Point {
-    frequency_hz: f64,
-    real: f64,
-    imaginary: f64,
-    magnitude: f64,
-    db: Option<f64>,
-    phase_degrees: Option<f64>,
-    unwrapped_degrees: Option<f64>,
-    delay_seconds: Option<f64>,
-    aperture_hz: Option<f64>,
-    band: Option<usize>,
-    matching: Option<Matching>,
-}
-#[derive(Deserialize)]
-struct Sweep {
-    points: Vec<Point>,
-    markers: [Option<Point>; 2],
-    calibrated: bool,
-}
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Segment {
-    axis: Format,
-    kind: String,
-    start_hz: f64,
-    stop_hz: f64,
-    start: f64,
-    stop: f64,
-}
-#[derive(Deserialize)]
-struct Violation {
-    axis: Format,
-    index: usize,
-}
-#[derive(Deserialize)]
-struct Config {
-    visible: bool,
-    segments: Vec<Segment>,
-}
-#[derive(Deserialize)]
-struct Limits {
-    config: Config,
-    status: String,
-    checked: usize,
-    violations: Vec<Violation>,
-}
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Settings {
-    parameter: String,
-    format: Format,
-    reference_ohms: f64,
-    reference_marker: Option<u8>,
-    fixture: Option<bool>,
-    logarithmic: bool,
-}
-#[derive(Deserialize)]
-#[serde(rename_all = "lowercase")]
-enum MarkerMode {
-    Normal,
-    Fixed(IgnoredAny),
-    Tracking(IgnoredAny),
+pub(super) struct Input<'a> {
+    pub(super) settings: &'a Settings,
+    pub(super) start: f64,
+    pub(super) stop: f64,
+    pub(super) panel: &'a Panel,
+    pub(super) memory_view: MemoryView,
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "lowercase")]
-enum MemoryView {
-    Data,
-    Memory,
-    Both,
-}
-
-#[derive(Deserialize)]
-struct Extension {
-    enabled: bool,
-}
-
-#[derive(Deserialize)]
-struct Processing {
-    memory: Option<Vec<Point>>,
-    math: String,
-    extensions: Vec<Extension>,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct Input {
-    settings: Settings,
-    start: f64,
-    stop: f64,
-    segmented: bool,
-    trace: Option<Sweep>,
-    limits: Option<Limits>,
-    calibration: Option<String>,
-    processing: Option<Processing>,
-    memory_view: MemoryView,
-    markers: Option<[MarkerMode; 2]>,
-}
-
-impl Input {
+impl Input<'_> {
     fn memory(&self) -> Option<&[Point]> {
         if matches!(self.memory_view, MemoryView::Data) {
             return None;
         }
-        self.processing.as_ref()?.memory.as_deref()
+        self.panel.processing.as_ref()?.memory.as_deref()
     }
 
     fn data(&self) -> bool {
@@ -160,7 +50,7 @@ impl Input {
     }
 
     fn processing_label(&self) -> Option<String> {
-        let processing = self.processing.as_ref()?;
+        let processing = self.panel.processing.as_ref()?;
         let mut info = String::new();
         if processing.math != "off" {
             let _ = write!(info, " · {}", processing.math);
@@ -302,7 +192,7 @@ fn path(points: &[Point], project: impl Fn(&Point) -> Option<(f64, f64)>) -> Str
     result
 }
 
-impl Input {
+impl Input<'_> {
     fn plane(&self, t: &Sweep) -> Plane {
         let scale = 106.
             * t.points
@@ -329,15 +219,16 @@ impl Input {
         let start = scale(self.start);
         1000. * (scale(hz) - start) / (scale(self.stop) - start)
     }
-    fn visible(&self, axis: Format) -> impl Iterator<Item = &Segment> {
-        self.limits
+    fn visible(&self, axis: Format) -> impl Iterator<Item = &Segment<f64>> {
+        self.panel
+            .limits
             .iter()
             .filter(|l| l.config.visible)
             .flat_map(|l| &l.config.segments)
-            .filter(move |s| s.axis == axis && s.kind != "off")
+            .filter(move |s| s.axis == axis.name() && s.kind != "off")
     }
     fn overlay(&self, t: &Sweep, axis: Format, y: impl Fn(f64) -> f64) -> Option<Overlay> {
-        let limits = self.limits.as_ref()?;
+        let limits = self.panel.limits.as_ref()?;
         let lines = self
             .visible(axis)
             .filter_map(|s| {
@@ -470,14 +361,14 @@ impl Input {
     }
 }
 
-impl From<Input> for Snapshot {
-    fn from(v: Input) -> Self {
-        let settings = &v.settings;
+impl From<Input<'_>> for Snapshot {
+    fn from(v: Input<'_>) -> Self {
+        let settings = v.settings;
         let mut plane = None;
         let mut responses = Vec::new();
         let mut markers = Vec::new();
         let mut delta = None;
-        if let Some(t) = &v.trace {
+        if let Some(t) = &v.panel.trace {
             match settings.format {
                 Format::Smith | Format::Polar => plane = Some(v.plane(t)),
                 Format::Bode => {
@@ -492,7 +383,7 @@ impl From<Input> for Snapshot {
                     .iter()
                     .enumerate()
                     .map(|(i, m)| {
-                        let (mode, message) = match v.markers.as_ref().map(|m| &m[i]) {
+                        let (mode, message) = match v.panel.markers.as_ref().map(|m| &m[i]) {
                             Some(MarkerMode::Tracking(_)) => (" Track", "No match"),
                             Some(MarkerMode::Fixed(_)) => (" Fixed", "Sweep gap"),
                             _ => ("", "Sweep gap"),
@@ -520,10 +411,10 @@ impl From<Input> for Snapshot {
                     });
             }
         }
-        let mut axis = if v.segmented {
-            "Segment · ".to_owned()
-        } else {
+        let mut axis = if settings.segments.is_empty() {
             String::new()
+        } else {
+            "Segment · ".to_owned()
         };
         axis.push_str(if settings.logarithmic {
             "Log"
@@ -535,7 +426,7 @@ impl From<Input> for Snapshot {
             memory: v.memory().is_some(),
             parameter: settings.parameter.to_uppercase(),
             reference: reading(settings.reference_ohms, "Ω"),
-            calibration: v.calibration.map_or_else(
+            calibration: v.panel.calibration.active.as_ref().map_or_else(
                 || {
                     if settings.fixture == Some(true) {
                         "Raw fixture".into()
@@ -545,9 +436,9 @@ impl From<Input> for Snapshot {
                 },
                 |s| s.to_uppercase(),
             ),
-            normalized: v.trace.is_some_and(|t| t.calibrated),
-            status: v.limits.map(|l| LimitResult {
-                status: l.status,
+            normalized: v.panel.trace.as_ref().is_some_and(|t| t.calibrated),
+            status: v.panel.limits.as_ref().map(|l| LimitResult {
+                status: l.status.clone(),
                 failed: l.violations.len(),
                 checked: l.checked,
             }),

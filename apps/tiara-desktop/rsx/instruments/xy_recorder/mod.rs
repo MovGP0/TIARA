@@ -6,83 +6,113 @@ use projection::{Graph, Trace};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::JsCast;
 
-#[derive(Clone, Serialize)]
-enum RecorderCommand {
-    Record,
-    Fit,
-    Follow,
-    Cursors,
-    Guide,
-    Clear,
-    Export,
-    Retry,
-    Axis(String),
-    Mode(String),
-    Window(u16),
-    Link(String),
-    Polar(String),
-    Ratio(String),
+mod controller;
+mod cursors;
+mod dials;
+mod guide;
+
+use controller::{Action, RecorderCommand, use_controls};
+use guide::{Hint, Legend, RATIOS};
+use projection::Point;
+
+#[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Axis {
+    Signal,
+    Time,
+}
+
+impl Axis {
+    const fn signal(self) -> bool {
+        matches!(self, Self::Signal)
+    }
+    const fn value(self) -> &'static str {
+        if self.signal() { "signal" } else { "time" }
+    }
+}
+
+#[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Mode {
+    Momentary,
+    Average,
+    Rms,
+}
+
+impl Mode {
+    const fn value(self) -> &'static str {
+        match self {
+            Self::Momentary => "momentary",
+            Self::Average => "average",
+            Self::Rms => "rms",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Settings {
+    axis: Axis,
+    mode: Mode,
+    window: u16,
+    sample_rate_hz: f64,
+    #[serde(flatten)]
+    trace: Trace,
 }
 
 #[derive(Deserialize)]
-struct Guide {
-    ratio: String,
-    ratios: Vec<String>,
-    legend: Vec<String>,
-    hint: Option<String>,
-    answer: Option<String>,
-}
-#[derive(Deserialize)]
-#[allow(
-    clippy::struct_excessive_bools,
-    reason = "Independent controls and connection flags"
-)]
 struct Recorder {
-    ready: bool,
-    recording: bool,
-    active: bool,
-    count: usize,
-    follow: bool,
+    id: String,
+    leads: usize,
+    paused: Option<bool>,
     time: bool,
-    axis: String,
-    mode: String,
-    window: u16,
-    guide: Option<Guide>,
-    linked: [bool; 2],
-    polar: Vec<String>,
+    settings: Settings,
+    points: Vec<Point>,
     error: Option<String>,
     retry: bool,
-    graph: Trace,
+}
+
+impl Recorder {
+    const fn recording(&self) -> bool {
+        matches!(self.paused, Some(false))
+    }
 }
 
 crate::instrument_view!(XyRecorder, Recorder, RecorderCommand, render);
 
-fn render(view: &Recorder, send: Callback<RecorderCommand>) -> Element {
-    use RecorderCommand::{
-        Axis, Clear, Cursors, Export, Fit, Follow, Guide, Mode, Record, Retry, Window,
-    };
-    let status = if !view.ready {
+fn render(view: &Recorder, output: Callback<RecorderCommand>) -> Element {
+    use Action::{Clear, Cursors, Export, Fit, Follow, Guide, Record, Retry, Window};
+    let (state, send) = use_controls(view.time, output);
+    let controls = state.read();
+    let disabled = view.paused.is_none();
+    let ready = !disabled && view.leads == if view.time { 1 } else { 2 };
+    let recording = view.recording();
+    let count = view.points.len();
+    let trace = view.displayed(controls.follow);
+    let dials = dials::Dials { view, trace, send };
+    let status = if !ready {
         "disconnected"
-    } else if view.recording {
+    } else if recording {
         "live"
     } else {
         "stopped"
     };
-    let disabled = !view.active;
-    let graph = view.graph.project(&view.axis, &view.polar);
+    let graph = trace.project(&view.points, view.settings.axis.value(), &controls.polar);
     let enabled = graph.cursors.is_some();
-    let signal = view.axis == "signal";
-    let window = view.window;
+    let signal = view.settings.axis.signal();
+    let axis = view.settings.axis.value();
+    let mode = view.settings.mode.value();
+    let window = view.settings.window;
     rsx! {
         div {class:"bench-keys vi-summary",
-            div {class:"vi-status",role:"status","data-state":status,strong{"{status}"}span{"{view.count} points"}}
-            {key(if view.recording {"Pause"}else{"Record"},None,!view.ready && !view.recording,send,Record)}
-            {key("Fit",None,view.count==0,send,Fit)}
-            if view.time { {key("Follow",Some(view.follow),disabled,send,Follow)} }
+            div {class:"vi-status",role:"status","data-state":status,strong{"{status}"}span{"{count} points"}}
+            {key(if recording {"Pause"}else{"Record"},None,!ready && !recording,send,Record)}
+            {key("Fit",None,count==0,send,Fit)}
+            if view.time { {key("Follow",Some(controls.follow),disabled,send,Follow)} }
             {key("Cursors",Some(enabled),disabled,send,Cursors)}
-            if signal { {key("Lissajous",Some(view.guide.is_some()),false,send,Guide)} }
+            if signal { {key("Lissajous",Some(controls.guide.is_some()),false,send,Guide)} }
             {key("Clear",None,disabled,send,Clear)}
-            {key("Export CSV",None,view.count==0,send,Export)}
+            {key("Export CSV",None,count==0,send,Export)}
         }
         if let Some(error)=&view.error { if !error.is_empty() { span {role:"alert","{error}"} } }
         if view.retry { {key("Retry",None,false,send,Retry)} }
@@ -90,14 +120,14 @@ fn render(view: &Recorder, send: Callback<RecorderCommand>) -> Element {
             {plot(&graph,view.time)}
             fieldset {class:"receiver-bank",disabled,
                 div {class:"bench-pair",
-                    label {"Horizontal" select {value:"{view.axis}",onchange:move |e| send.call(Axis(e.value())),
+                    label {"Horizontal" select {value:"{axis}",onchange:move |e| send.call(Action::Axis(if e.value()=="time" {Axis::Time} else {Axis::Signal})),
                         option {value:"signal","X signal"} option {value:"time","Time"}
                     }}
-                    label {"Mode" select {value:"{view.mode}",onchange:move |e|send.call(Mode(e.value())),
+                    label {"Mode" select {value:"{mode}",onchange:move |e|send.call(Action::Mode(match e.value().as_str() { "average"=>Mode::Average,"rms"=>Mode::Rms,_=>Mode::Momentary })),
                         option {value:"momentary","Momentary"} option {value:"average","Average"} option {value:"rms","RMS"}
                     }}
                 }
-                if view.mode!="momentary" {
+                if !matches!(view.settings.mode,Mode::Momentary) {
                     label {"Window (samples)" input {key:"{window}",r#type:"number",min:"1",max:"1024",value:"{window}",
                         onkeydown:move |e|{
                             if e.key()==Key::Enter && let Some(field)=e.as_web_event().target().and_then(|v|v.dyn_into::<web_sys::HtmlElement>().ok()){
@@ -112,7 +142,7 @@ fn render(view: &Recorder, send: Callback<RecorderCommand>) -> Element {
                         }
                     }}
                 }
-                {slot("scales")}
+                {dials.scales()}
             }
         }
         if enabled {
@@ -120,19 +150,19 @@ fn render(view: &Recorder, send: Callback<RecorderCommand>) -> Element {
                 div {class:"bench-keys",
                     div {class:"bench-keys",role:"group","aria-label":"Link cursors","Link"
                         for (i,label) in ["ABX","ABY"].into_iter().enumerate(){
-                            {key(label,Some(view.linked[i]),disabled,send,RecorderCommand::Link(if i==0{"xDiv"}else{"yDiv"}.into()))}
+                            {key(label,Some(controls.linked[i]),disabled,send,Action::Link(i))}
                         }
                     }
                     div {class:"bench-keys",role:"group","aria-label":"Polar crossings","Polar"
                         for name in ["AA","AB","BA","BB"] {
-                            {key(name,Some(view.polar.iter().any(|n|n==name)),disabled,send,RecorderCommand::Polar(name.into()))}
+                            {key(name,Some(controls.polar.iter().any(|n|n==name)),disabled,send,Action::Polar(name))}
                         }
                     }
                 }
             }
-            div {class:"bench-fields",{slot("cursors")}}
+            div {class:"bench-fields",{dials.cursors()}}
         }
-        if let Some(guide)=&view.guide { {legend(guide,send)} }
+        if signal && let Some(guide) = &controls.guide { {legend(guide,trace,send)} }
         div {class:"bench-fields",{slot("leads")}}
     }
 }
@@ -187,31 +217,32 @@ fn plot(graph: &Graph, time: bool) -> Element {
     }
 }
 
-fn legend(guide: &Guide, send: Callback<RecorderCommand>) -> Element {
+fn legend(guide: &Legend, trace: Trace, send: Callback<Action>) -> Element {
+    let result = trace.intercept(true, &guide.ratio);
     rsx! {
         section {class:"xy-guide","aria-label":"Lissajous guide",
             div {class:"receiver-row",b{"Lissajous · Y starting phase"}
-                label {"Frequency ratio Y:X " select {value:"{guide.ratio}",onchange:move |e|send.call(RecorderCommand::Ratio(e.value())),
-                    for ratio in &guide.ratios {option {selected:ratio==&guide.ratio,"{ratio}"}}
+                label {"Frequency ratio Y:X " select {value:"{guide.ratio}",onchange:move |e|send.call(Action::Ratio(e.value())),
+                    for ratio in RATIOS {option {selected:ratio==guide.ratio,"{ratio}"}}
                 }}
             }
             div {class:"xy-legend",
-                for (i,points) in guide.legend.iter().enumerate() {
+                for (i,points) in guide.paths.iter().enumerate() {
                     div {svg {view_box:"-50 -50 100 100",role:"img","aria-label":"{guide.ratio} at {i*45}°",
                         path {d:"M-50 0H50 M0 -50V50",stroke:"#536a79"}
                         polyline {fill:"none",stroke:"#ffda64",stroke_width:"2",points:"{points}"}
                     } "{i*45}°"}
                 }
             }
-            if guide.hint.as_deref()==Some("unequal") {
+            if matches!(result,Err(Hint::Unequal)) {
                 p {"For unequal frequencies the phase difference changes with time. Compare the lobes. The angles above set the starting phase of Y."}
             } else {
                 p {"For two zero-centered sinusoids, set " b{"X A"} " to 0 V and " b{"Y A"} " to the trace there. Set " b{"X B"} " and " b{"Y B"} " to the respective peaks."}
-                if let Some(answer)=&guide.answer {output {"aria-label":"Possible phase differences","{answer}"}}
-                else {p { {match guide.hint.as_deref(){
-                    Some("center")=>"Set X A to 0 V to read the vertical intercept.",
-                    Some("zero")=>"Both peak amplitudes must be nonzero. Check X B and Y B.",
-                    Some("range")=>"The intercept exceeds the peak. Check Y A and Y B.",
+                if let Ok(answer)=result {output {"aria-label":"Possible phase differences",{answer.answer()}}}
+                else {p { {match result{
+                    Err(Hint::Center)=>"Set X A to 0 V to read the vertical intercept.",
+                    Err(Hint::Zero)=>"Both peak amplitudes must be nonzero. Check X B and Y B.",
+                    Err(Hint::Range)=>"The intercept exceeds the peak. Check Y A and Y B.",
                     _=>"Turn on Cursors to try the intercept method.",
                 }} }}
                 p {"Rising tilt (quadrants I and III) gives 0° to 90°. Falling tilt (II and IV) gives 90° to 180°. Use a time trace to tell which signal leads."}

@@ -3,6 +3,8 @@ use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
+mod picker;
+
 crate::instrument_view!(PcbComponentWizard, Snapshot, WizardMessage, render);
 
 #[derive(Deserialize)]
@@ -129,6 +131,12 @@ impl Comparison {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Snapshot {
+    #[serde(default)]
+    shapes: picker::Results,
+    #[serde(default)]
+    footprints: picker::Results,
+    #[serde(default)]
+    imports: u64,
     libraries: Option<Vec<Library>>,
     imported: Option<u64>,
     refresh_failed: bool,
@@ -167,6 +175,16 @@ struct SaveRequest {
 #[derive(Serialize)]
 #[serde(tag = "type", rename_all_fields = "camelCase")]
 enum WizardMessage {
+    SearchQuery {
+        picker: picker::Kind,
+        query: String,
+        offset: usize,
+        reset: bool,
+    },
+    ChooseEvent {
+        picker: picker::Kind,
+        id: Option<u64>,
+    },
     ImportCommand,
     ImportedEvent {
         reset_shape: bool,
@@ -456,9 +474,14 @@ fn shape(form: &Form<'_>, Editor { mut draft, send }: Editor) -> Element {
                             "Import DDB…"
                         }
                     }
-                    if form.library.is_some() {
-                        div { "data-rsx-slot": "shape" }
-                    } else if loaded {
+                    for library in form.library.into_iter() {
+                        picker::Picker {
+                            key: "{library.revision}",
+                            kind: picker::Kind::Shape,
+                            send,
+                        }
+                    }
+                    if loaded && form.library.is_none() {
                         p { "Import a .ddb file to choose a shape." }
                     }
                 }
@@ -522,7 +545,13 @@ fn footprint(form: &Form<'_>, Editor { mut draft, send }: Editor) -> Element {
             if form.draft.assign {
                 div {
                     class: "pcw-grid",
-                    div { "data-rsx-slot": "footprint" }
+                    for generation in [snapshot.imports] {
+                        picker::Picker {
+                            key: "{generation}",
+                            kind: picker::Kind::Footprint,
+                            send,
+                        }
+                    }
                     div {
                         button {
                             r#type: "button",

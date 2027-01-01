@@ -16,12 +16,19 @@ test("two tones, frozen marker inspection, tracking leads and trace persistence"
     switch (action.type)
     {
       case "addSpectrum":
-        receiver = { settings: action.settings as SpectrumSettings, mode: "stop", trace: null };
-        status.devices.push({ instance: "1", channels: [], spectrum: receiver });
-        return "1";
       case "update":
-        status.devices[0].channels = action.channels.map(c => ({ number: c.number, kind: c.port.type, frequencyHz: null, units: [] }));
-        break;
+      {
+        // A lead selected during session startup travels with the initial add.
+        const channels = action.channels.map(c => ({ number: c.number, kind: c.port.type, frequencyHz: null, units: [] }));
+        if (action.type === "update")
+        {
+          status.devices[0].channels = channels;
+          break;
+        }
+        receiver = { settings: action.settings as SpectrumSettings, mode: "stop", trace: null };
+        status.devices.push({ instance: "1", channels, spectrum: receiver });
+        return "1";
+      }
       case "spectrum":
         if (typeof action.control === "object" && "settings" in action.control)
         {

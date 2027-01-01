@@ -8,7 +8,7 @@ use crate::instruments::controls::key;
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
-crate::instrument_view!(ScopeBus, Editor, Command, render);
+crate::instrument_view!(ScopeBus, Editor, BusCommand, controller);
 
 #[derive(Deserialize)]
 struct Editor {
@@ -16,8 +16,6 @@ struct Editor {
     units: Vec<String>,
     bus: Bus,
     on: Match,
-    radix: String,
-    offset: u32,
     decoded: Vec<Decoded>,
 }
 #[derive(Clone, Copy, Deserialize, Serialize)]
@@ -25,7 +23,7 @@ struct Input {
     channel: usize,
     threshold: f64,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(
     tag = "protocol",
     rename_all = "camelCase",
@@ -68,14 +66,20 @@ enum Bus {
         position: f64,
     },
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct Match {
     event: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     address: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     id: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     remote: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     extended: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     value: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     mask: Option<f64>,
 }
 
@@ -256,21 +260,21 @@ fn lines(v: &Editor, send: Callback<Command>) -> Element {
     }
 }
 
-fn table(v: &Editor, send: Callback<Command>) -> Element {
+fn table(v: &Editor, send: Callback<Command>, radix: &str, offset: u32) -> Element {
     let count = u32::try_from(v.decoded.len()).unwrap_or_default();
-    let n = v.offset.min(count.saturating_sub(1));
+    let n = offset.min(count.saturating_sub(1));
     let rows = v.decoded.iter().skip(n as usize).take(8).map(|event| {
         [
             crate::instruments::units::reading(event.start_seconds, "s"),
             crate::instruments::units::reading(event.end_seconds, "s"),
-            event.describe(&v.radix),
+            event.describe(radix),
         ]
     });
     rsx! {
         if count==0 {small {"No decoded events in this acquisition."}}
         else {
             div {class:"scope-bank",
-                {options("Radix",&v.radix,&["hex","decimal","binary"],move |radix|send.call(Command::RadixCommand{radix}))}
+                {options("Radix",radix,&["hex","decimal","binary"],move |radix|send.call(Command::RadixCommand{radix}))}
                 {number(&format!("Event of {count}"),f64::from(n+1),Some(1.0),Some(f64::from(count)),true,
                     move |value|send.call(Command::OffsetCommand{offset:value-1.0}))}
             }
@@ -287,7 +291,7 @@ fn table(v: &Editor, send: Callback<Command>) -> Element {
     }
 }
 
-fn render(v: &Editor, send: Callback<Command>) -> Element {
+fn render(v: &Editor, send: Callback<Command>, radix: &str, offset: u32) -> Element {
     let on = &v.on;
     let (protocol, width) = match &v.bus {
         Bus::Parallel { .. } => ("parallel", 4),
@@ -347,6 +351,109 @@ fn render(v: &Editor, send: Callback<Command>) -> Element {
                 if matches!(v.bus,Bus::Can{..}) {" The word uses up to the first four bytes, most significant first."}
             }
         }
-        {table(v,send)}
+        {table(v,send,radix,offset)}
     }
+}
+
+use super::merge_patch;
+use crate::instruments::wave_math::trigger::scope_new_bus;
+use serde_json::{Value, json};
+
+#[derive(Serialize)]
+#[serde(tag = "type")]
+enum BusCommand {
+    UpdateCommand { bus: Value, on: Value },
+    DownloadCommand { csv: String },
+}
+
+fn matcher(event: &str, width: u8) -> Value {
+    let mut on = json!({"event":event});
+    if event == "address" {
+        on["address"] = 0.into();
+    }
+    if event == "identifier" {
+        on["remote"] = false.into();
+    }
+    if matches!(event, "identifier" | "combined") {
+        on["id"] = 0.into();
+        on["extended"] = false.into();
+    }
+    if matches!(event, "data" | "combined") {
+        on["value"] = 0.into();
+        on["mask"] = ((1_u64 << width) - 1).into();
+    }
+    on
+}
+
+impl Editor {
+    fn apply(&self, command: Command) -> Option<BusCommand> {
+        use self::Command::{
+            EditCommand, EventCommand, ExportCommand, InputCommand, MatchCommand, OffsetCommand,
+            ProtocolCommand, RadixCommand, WidthCommand,
+        };
+        let mut bus = serde_json::to_value(&self.bus).ok()?;
+        let mut on = serde_json::to_value(&self.on).ok()?;
+        match command {
+            ProtocolCommand { protocol } => {
+                bus = serde_json::from_str(&scope_new_bus(&protocol).ok()?).ok()?;
+                on = json!({"event":"observe"});
+            }
+            EventCommand { event } => {
+                let width = match self.bus {
+                    Bus::Parallel { .. } => 4,
+                    Bus::Can { .. } => 32,
+                    Bus::I2c { .. } => 8,
+                    Bus::Spi { width, .. } | Bus::Uart { width, .. } => width,
+                };
+                on = matcher(&event, width);
+            }
+            EditCommand { patch } => merge_patch(&mut bus, patch),
+            MatchCommand { patch } => {
+                if matches!(patch, MatchEdit::Extended(_)) {
+                    on["id"] = 0.into();
+                }
+                merge_patch(&mut on, patch);
+            }
+            InputCommand { line, input } => {
+                let target = match line {
+                    Line::Bit { index } => &mut bus["bits"][index],
+                    Line::Clock => &mut bus["clock"],
+                    Line::Data => &mut bus["data"],
+                    Line::Select => &mut bus["select"],
+                    Line::Serial => &mut bus["input"],
+                };
+                *target = json!(input);
+            }
+            WidthCommand { width } => {
+                let bits = width.to_string().parse::<u8>().ok()?;
+                bus["width"] = bits.into();
+                on = matcher(&self.on.event, bits);
+            }
+            ExportCommand => {
+                return Some(BusCommand::DownloadCommand {
+                    csv: decoded::csv(&self.decoded),
+                });
+            }
+            RadixCommand { .. } | OffsetCommand { .. } => return None,
+        }
+        Some(BusCommand::UpdateCommand { bus, on })
+    }
+}
+
+fn controller(v: &Editor, send: Callback<BusCommand>) -> Element {
+    let mut radix = use_signal(|| "hex".to_owned());
+    let mut offset = use_signal(|| 0_u32);
+    let model = use_context::<Signal<Editor>>();
+    let dispatch = use_callback(move |command| match command {
+        Command::RadixCommand { radix: value } => radix.set(value),
+        Command::OffsetCommand { offset: value } => {
+            offset.set(value.to_string().parse().unwrap_or_default());
+        }
+        _ => {
+            if let Some(action) = model.peek().apply(command) {
+                send.call(action);
+            }
+        }
+    });
+    render(v, dispatch, &radix(), offset())
 }

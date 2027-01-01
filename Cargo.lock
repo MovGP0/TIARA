@@ -9754,8 +9754,221 @@ dependencies = [
  "serde",
  "serde_json",
  "tiara-artwork",
+ "tiara-rsx-bridge",
  "wasm-bindgen",
  "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
+name = "tiara-rsx-analysis-setup"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "js-sys",
+ "serde",
+ "tiara-rsx-bridge",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "tiara-rsx-bridge"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "dioxus-web",
+ "futures-util",
+ "js-sys",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
+name = "tiara-rsx-bundle"
+version = "0.1.0"
+dependencies = [
+ "tiara-rsx",
+ "tiara-rsx-analysis-setup",
+ "tiara-rsx-code-tools",
+ "tiara-rsx-connection-editor",
+ "tiara-rsx-file-dialogs",
+ "tiara-rsx-footprint-tools",
+ "tiara-rsx-imported-symbols",
+ "tiara-rsx-lesson-results",
+ "tiara-rsx-library-tools",
+ "tiara-rsx-model-preview",
+ "tiara-rsx-pcb-legends",
+ "tiara-rsx-plot-widgets",
+ "tiara-rsx-results-tables",
+ "tiara-rsx-text-options",
+ "tiara-rsx-training-tools",
+]
+
+[[package]]
+name = "tiara-rsx-code-tools"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "dioxus-web",
+ "js-sys",
+ "serde",
+ "tiara-rsx-bridge",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "tiara-rsx-connection-editor"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "js-sys",
+ "serde",
+ "tiara-rsx-bridge",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "tiara-rsx-file-dialogs"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "js-sys",
+ "serde",
+ "tiara-rsx-bridge",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "tiara-rsx-footprint-tools"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "dioxus-web",
+ "js-sys",
+ "serde",
+ "serde_json",
+ "tiara-rsx-bridge",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "tiara-rsx-imported-symbols"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "js-sys",
+ "serde",
+ "serde_json",
+ "tiara-rsx-bridge",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "tiara-rsx-lesson-results"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "js-sys",
+ "serde",
+ "tiara-rsx-bridge",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "tiara-rsx-library-tools"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "js-sys",
+ "serde",
+ "tiara-rsx-bridge",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "tiara-rsx-model-preview"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "dioxus-web",
+ "js-sys",
+ "serde",
+ "tiara-rsx-bridge",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "tiara-rsx-pcb-legends"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "dioxus-web",
+ "js-sys",
+ "serde",
+ "tiara-rsx-bridge",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "tiara-rsx-plot-widgets"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "dioxus-web",
+ "js-sys",
+ "serde",
+ "tiara-rsx-bridge",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "tiara-rsx-results-tables"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "dioxus-web",
+ "js-sys",
+ "serde",
+ "tiara-rsx-bridge",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "tiara-rsx-text-options"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "js-sys",
+ "serde",
+ "tiara-rsx-bridge",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "tiara-rsx-training-tools"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "js-sys",
+ "serde",
+ "tiara-rsx-bridge",
+ "wasm-bindgen",
  "web-sys",
 ]
 

@@ -4,21 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::fmt::Write as _;
 use wasm_bindgen::JsCast;
 
-#[derive(Clone, Copy, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-enum Mode {
-    Light,
-    Dark,
-}
-
-#[derive(Clone, Deserialize, Serialize)]
-struct Scheme {
-    id: String,
-    name: String,
-    mode: Mode,
-    colors: Vec<String>,
-    mappings: Vec<String>,
-}
+use super::palette::{Mode, ROLES, SOURCES, Scheme, defaults};
 
 #[derive(Deserialize)]
 struct Initial {
@@ -29,9 +15,8 @@ struct Initial {
 #[derive(Deserialize)]
 struct Snapshot {
     initial: Initial,
+    #[serde(skip, default = "defaults")]
     defaults: Vec<Scheme>,
-    roles: Vec<[String; 4]>,
-    sources: Vec<String>,
     request: Option<Request>,
 }
 
@@ -219,7 +204,7 @@ fn render(view: &Snapshot, send: Callback<SchemeCommand>) -> Element {
             class: "scheme-tools",
             {selector(&state, system, draft, send)}
             {mode_picker(scheme.mode, system, draft)}
-            {sample(scheme, &view.roles)}
+            {sample(scheme)}
             label {
                 input {
                     r#type: "checkbox",
@@ -254,12 +239,12 @@ fn render(view: &Snapshot, send: Callback<SchemeCommand>) -> Element {
                 key: "{mapped}",
                 class: "scheme-swatches",
                 if mapped {
-                    for (index, label) in view.sources.iter().enumerate() {
+                    for (index, label) in SOURCES.iter().enumerate() {
                         {swatch(label, &scheme.mappings[index], index, true, draft)}
                     }
                 } else {
-                    for (index, role) in view.roles.iter().enumerate() {
-                        {swatch(&role[0], &scheme.colors[index], index, false, draft)}
+                    for (index, role) in ROLES.iter().enumerate() {
+                        {swatch(role[0], &scheme.colors[index], index, false, draft)}
                     }
                 }
             }
@@ -371,12 +356,12 @@ fn swatch(
     }
 }
 
-fn sample(scheme: &Scheme, roles: &[[String; 4]]) -> Element {
+fn sample(scheme: &Scheme) -> Element {
     let mut css = match scheme.mode {
         Mode::Light => String::from("color-scheme:light;"),
         Mode::Dark => String::from("color-scheme:dark;"),
     };
-    for (role, color) in roles.iter().zip(&scheme.colors) {
+    for (role, color) in ROLES.iter().zip(&scheme.colors) {
         let _ = write!(css, "--{}:{color};", role[1]);
     }
     rsx! {

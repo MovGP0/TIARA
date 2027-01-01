@@ -1,10 +1,11 @@
 //! A timer and a delayer have the same sequencing, paging and enable rules.
-//! Only the visible rows cross the view boundary, even in a 2048-group sequence.
 use dioxus::prelude::*;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+mod draft;
+use draft::{Draft, Input, Program};
+
+#[derive(Clone)]
 struct Group {
     volts: Option<String>,
     current_limit: Option<String>,
@@ -12,8 +13,6 @@ struct Group {
     enabled: Option<bool>,
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
 #[allow(
     clippy::struct_excessive_bools,
     reason = "Independent control states supplied by the bench session"
@@ -45,8 +44,7 @@ struct Snapshot {
     unit: Option<String>,
 }
 
-#[derive(Serialize, Clone, Copy)]
-#[serde(rename_all = "camelCase")]
+#[derive(Clone, Copy)]
 enum Field {
     Volts,
     CurrentLimit,
@@ -54,8 +52,6 @@ enum Field {
     Enabled,
 }
 
-#[derive(Serialize)]
-#[serde(tag = "type")]
 enum Command {
     ResizeCommand {
         value: String,
@@ -90,7 +86,37 @@ enum Command {
     ToggleCommand,
 }
 
-crate::instrument_view!(SupplySchedule, Snapshot, Command, render);
+#[derive(Serialize)]
+#[serde(tag = "type")]
+enum ScheduleCommand {
+    ApplyTimerCommand { program: Program },
+    ApplyDelayCommand { delay: draft::Delay },
+    ToggleCommand { channel: usize, enabled: bool },
+}
+
+crate::instrument_view!(SupplySchedule, Input, ScheduleCommand, schedule);
+
+fn schedule(input: &Input, send: Callback<ScheduleCommand>) -> Element {
+    let mut draft = use_signal(|| Draft::new(input));
+    let (view, program) = draft.read().snapshot(input);
+    let channel = input.selected + 1;
+    let enabled = !view.active;
+    let delay = view.delay;
+    let edit = use_callback(move |command| match command {
+        Command::ToggleCommand => send.call(ScheduleCommand::ToggleCommand { channel, enabled }),
+        Command::ApplyCommand => send.call(if delay {
+            ScheduleCommand::ApplyDelayCommand {
+                delay: program.clone().into(),
+            }
+        } else {
+            ScheduleCommand::ApplyTimerCommand {
+                program: program.clone(),
+            }
+        }),
+        change => draft.write().edit(change),
+    });
+    render(&view, edit)
+}
 
 fn render(view: &Snapshot, send: Callback<Command>) -> Element {
     let delay = view.delay;

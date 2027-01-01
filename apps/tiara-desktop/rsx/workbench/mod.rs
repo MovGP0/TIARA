@@ -1,8 +1,10 @@
 //! Shared workbench navigation and document commands.
+mod bar;
 mod keys;
 mod menus;
 mod navigation;
 mod panels;
+mod syntax;
 
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;

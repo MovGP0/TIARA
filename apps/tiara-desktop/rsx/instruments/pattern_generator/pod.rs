@@ -94,3 +94,13 @@ pub(super) fn controls(pod: Pod, voltage: bool, serial: bool, send: Callback<Com
         }
     }
 }
+
+impl Pod {
+    pub(super) const fn enabled(self, serial: bool) -> bool {
+        if serial || matches!(self.bank, Bank::Analog) {
+            self.analog_on
+        } else {
+            self.digital_on
+        }
+    }
+}

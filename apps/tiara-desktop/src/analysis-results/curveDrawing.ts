@@ -1,3 +1,4 @@
+import { archive_drawing, drawing_geometry, drawing_shape, drawing_vertices, edit_drawing, translate_drawing } from "../wasm.ts";
 import type { SavedFigure } from "../analysis";
 import type { DrawingKind, PlotPen } from "./presentation";
 import type { PhasorDrawing, VectorPoint } from "./phasorGeometry";
@@ -21,65 +22,29 @@ export type DrawingEdit =
 
 export type LocalDrawing = SavedFigure & { pixels: readonly VectorPoint[] };
 
-export function vertices(drawing: PhasorDrawing): readonly VectorPoint[]
-{
-  return drawing.kind === "circle" ? [drawing.first, drawing.second] : drawing.points;
+export function vertices(drawing: PhasorDrawing): readonly VectorPoint[] {
+  return drawing_vertices(drawing);
 }
 
-export function asShape(kind: DrawingKind, pen: PlotPen, points: readonly VectorPoint[]): PhasorDrawing
-{
-  return kind === "circle" ? { kind, pen, first: points[0], second: points[1] } : { kind, pen, points };
+export function asShape(kind: DrawingKind, pen: PlotPen, points: readonly VectorPoint[]): PhasorDrawing {
+  return drawing_shape(kind, pen, points as VectorPoint[]);
 }
 
-export function archiveDrawing(figure: LocalDrawing): DrawingDraft
-{
-  const { kind, pen, anchor, pixels } = figure;
-  return { kind, pen, anchor, pixels, points: vertices(figure) };
+export function archiveDrawing(figure: LocalDrawing): DrawingDraft {
+  return archive_drawing(figure);
 }
 
-export function localEdit(items: LocalDrawing[], edit: DrawingEdit): LocalDrawing[]
-{
-  if (edit.type === "insert")
-  {
-    const { kind, pen, anchor, pixels, points } = edit.drawing;
-    const objectIndex = (items.at(-1)?.objectIndex ?? 0) + 1;
-    return [...items, { ...asShape(kind, pen, points), objectIndex, anchor, pixels }];
-  }
-  if (edit.type === "delete") { return items.filter((_, i) => i !== edit.index); }
-  return items.map((item, index) =>
-  {
-    if (edit.index !== index) { return item; }
-    if (edit.type === "pen") { return { ...item, pen: edit.pen }; }
-    return { ...asShape(item.kind, item.pen, edit.points), objectIndex: item.objectIndex, anchor: item.anchor, pixels: edit.pixels };
-  });
+export function localEdit(items: LocalDrawing[], edit: DrawingEdit): LocalDrawing[] {
+  const index = edit.type === "insert" ? undefined : edit.index;
+  return edit_drawing(items, JSON.stringify({ type: edit.type, index }), edit.type === "insert" ? edit.drawing : edit);
 }
 
-// Move in view coordinates before inverting each vertex separately. Adding
-// a constant data offset would stretch a drawing on a logarithmic axis.
-export function translate(points: readonly VectorPoint[], [dx, dy]: VectorPoint, vertex?: number): VectorPoint[]
-{
-  return points.map(([x, y], i) => vertex === undefined || vertex === i ? [x + dx, y + dy] : [x, y]);
+export function translate(points: readonly VectorPoint[], [dx, dy]: VectorPoint, vertex?: number): VectorPoint[] {
+  return translate_drawing(points as VectorPoint[], dx, dy, vertex);
 }
 
 export function geometry(screen: readonly VectorPoint[], anchor: number | undefined,
-  dataAt: (x: number, y: number) => VectorPoint, original?: SavedFigure, vertex?: number): Geometry
-{
+  dataAt: (x: number, y: number) => VectorPoint, original?: SavedFigure, vertex?: number): Geometry {
   const before = original && vertices(original);
-  const points = screen.map(([x, y], i): VectorPoint =>
-  {
-    if (before && vertex !== undefined && i !== vertex) { return before[i]; }
-    if (anchor !== undefined) { return dataAt(x, y); }
-    return [x / 880, y / 400];
-  });
-  const pixels = screen.map(([x, y]): VectorPoint => [Math.round(x), Math.round(y)]);
-  if (points.some(point => point.some(v => !Number.isFinite(v))) ||
-    pixels.some(point => point.some(v => !Number.isFinite(v) || v < -2147483648 || v > 2147483647)))
-  {
-    throw new Error("The drawing is outside the supported axis range.");
-  }
-  if (anchor === undefined && points.some(point => point.some(v => v < 0 || v > 1)))
-  {
-    throw new Error("Keep free drawings on the page.");
-  }
-  return { points, pixels };
+  return drawing_geometry(screen as VectorPoint[], anchor !== undefined, dataAt, before as VectorPoint[] | undefined, vertex);
 }

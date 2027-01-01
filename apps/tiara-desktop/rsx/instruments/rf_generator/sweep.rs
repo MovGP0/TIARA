@@ -1,6 +1,7 @@
-use super::{FileCommand, Modulation, choice, key, slot};
+use super::{FileCommand, Modulation, choice, key, scan};
 use crate::instruments::{
     controls::inputs::{Dial, DialCommand, RotaryDial, Scale},
+    rf_math::{Point, points},
     units::editable,
 };
 use dioxus::prelude::*;
@@ -11,10 +12,9 @@ use serde_json::{Value, json};
 struct Snapshot {
     id: String,
     settings: Settings,
-    blocked: bool,
-    revision: usize,
+    disabled: bool,
     point: Option<usize>,
-    error: String,
+    scan: Option<scan::Status>,
 }
 
 #[derive(Deserialize)]
@@ -26,7 +26,7 @@ struct Settings {
     modulation: Modulation,
     modulation_enabled: bool,
     program: Option<Program>,
-    scan: Option<Value>,
+    scan: Option<scan::Settings>,
 }
 
 impl Settings {
@@ -76,14 +76,6 @@ impl Default for Step {
     }
 }
 
-#[derive(Clone, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct Point {
-    frequency_hz: f64,
-    level_dbm: f64,
-    dwell_seconds: f64,
-}
-
 #[derive(Clone)]
 enum Command {
     File(FileCommand),
@@ -104,13 +96,12 @@ enum Command {
 
 #[derive(Serialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
-enum Reply {
+pub(super) enum SweepCommand {
     Change { value: Value },
-    Clear,
-    File { value: FileCommand, dwell: f64 },
+    Scan { value: scan::Command },
 }
 
-crate::instrument_view!(RfSweep, Snapshot, Reply, render);
+crate::instrument_view!(RfSweep, Snapshot, SweepCommand, render);
 
 fn edit(settings: &Settings, action: Command) -> Value {
     match action {
@@ -120,8 +111,8 @@ fn edit(settings: &Settings, action: Command) -> Value {
         Command::Mode(ref mode) if mode == "chirp" => {
             let mut patch = json!({"program":null});
             if let Some(mut scan) = settings.scan.clone() {
-                scan["point"] = json!("auto");
-                patch["scan"] = scan;
+                "auto".clone_into(&mut scan.point);
+                patch["scan"] = json!(scan);
             }
             return patch;
         }
@@ -160,44 +151,80 @@ fn edit(settings: &Settings, action: Command) -> Value {
     json!({"program":program})
 }
 
-fn render(v: &Snapshot, reply: Callback<Reply>) -> Element {
+fn import(settings: &Settings, text: &str) -> Result<Value, String> {
+    let rows = points(text)?;
+    let dwell = settings.dwell();
+    if rows.iter().any(|row| row.dwell_seconds < dwell) {
+        return Err(format!(
+            "Each point requires at least {} dwell with this modulation.",
+            editable(dwell, "s")
+        ));
+    }
+    let program = settings.program.as_ref();
+    Ok(json!({
+        "program":{
+            "manner":program.map_or("both",|p|p.manner.as_str()),
+            "down":program.is_some_and(|p|p.down),
+            "triangle":program.is_some_and(|p|p.triangle),
+            "sequence":Sequence::List{rows},
+        }
+    }))
+}
+
+fn render(v: &Snapshot, reply: Callback<SweepCommand>) -> Element {
     let snapshot = use_context::<Signal<Snapshot>>();
-    let mut cursor = use_signal(|| (0usize, 0usize));
-    let mut pending = use_signal(|| None);
-    let revision = v.revision;
-    let (loaded, index) = cursor();
-    let page = if loaded == revision { index } else { 0 };
+    let mut cursor = use_signal(|| 0usize);
+    let mut pending = use_signal(|| false);
+    let mut loading = use_signal(|| false);
+    let mut error = use_signal(String::new);
+    let page = cursor();
+    let scan_send = scan::use_scan(v.settings.scan.as_ref(), reply);
     let send = use_callback(move |action: Command| {
         let snapshot = snapshot.read();
         let settings = &snapshot.settings;
         match action {
-            Command::Previous => cursor.set((revision, page.saturating_sub(1))),
-            Command::Next => cursor.set((revision, page + 1)),
-            Command::File(value) => {
-                reply.call(Reply::File {
-                    value,
-                    dwell: settings.dwell(),
-                });
+            Command::Previous => cursor.set(page.saturating_sub(1)),
+            Command::Next => cursor.set(page + 1),
+            Command::File(file) => {
+                let reading = matches!(file, FileCommand::Reading);
+                loading.set(reading);
+                match file {
+                    FileCommand::Failed(reason) => error.set(reason),
+                    FileCommand::Loaded(text) if !snapshot.disabled => {
+                        match import(settings, &text) {
+                            Ok(value) => {
+                                cursor.set(0);
+                                pending.set(false);
+                                error.set(String::new());
+                                reply.call(SweepCommand::Change { value });
+                            }
+                            Err(reason) => error.set(reason),
+                        }
+                    }
+                    _ => {}
+                }
             }
             other => {
                 if let Command::Mode(mode) = &other {
-                    reply.call(Reply::Clear);
-                    pending.set((mode == "list").then_some(revision));
+                    error.set(String::new());
+                    pending.set(mode == "list");
                     if mode == "list" {
                         return;
                     }
                 }
-                reply.call(Reply::Change {
+                reply.call(SweepCommand::Change {
                     value: edit(settings, other),
                 });
             }
         }
     });
+    let blocked = v.disabled || loading();
+    let problem = error();
     let settings = &v.settings;
     let program = settings.program.as_ref();
     let (mode, step, rows) = match program.map(|p| &p.sequence) {
         Some(Sequence::List { rows }) => ("list", None, rows.as_slice()),
-        _ if pending() == Some(revision) => ("list", None, &[][..]),
+        _ if pending() => ("list", None, &[][..]),
         Some(Sequence::Step(step)) => ("step", Some(step), &[][..]),
         None => ("chirp", None, &[][..]),
     };
@@ -209,25 +236,25 @@ fn render(v: &Snapshot, reply: Callback<Reply>) -> Element {
     rsx! {
         section { class: "rf-group", aria_label: "RF sweep",
             div { class: "bench-keys",
-                {key("Sweep", v.blocked, Some(settings.sweep), send, Command::Sweep)}
-                {choice("Sweep type", mode, types, v.blocked, send, Command::Mode)}
-                if mode == "list" { {super::file_picker("list", v.blocked, send, Command::File)} }
+                {key("Sweep", blocked, Some(settings.sweep), send, Command::Sweep)}
+                {choice("Sweep type", mode, types, blocked, send, Command::Mode)}
+                if mode == "list" { {super::file_picker("list", blocked, send, Command::File)} }
             }
-            if !v.error.is_empty() { span { role: "alert", "{v.error}" } }
+            if !problem.is_empty() { span { role: "alert", "{problem}" } }
             if mode == "list" && rows.is_empty() {
                 small { "Load a text or CSV file with units, e.g. 1 MHz, −10 dBm, 200 ms. The current sweep stays unchanged until loaded." }
             }
             if let Some(p) = program.filter(|_| step.is_some() || !rows.is_empty()) {
-                {axes(p, v.blocked, step, send)}
+                {axes(p, blocked, step, send)}
             }
-            if step.is_some() || (settings.sweep && mode == "chirp") { {fields(v, step, send)} }
+            if step.is_some() || (settings.sweep && mode == "chirp") { {fields(v, step, blocked, send)} }
             if !rows.is_empty() { {list(rows, v.point, page.min((rows.len() - 1) / 8) * 8, send)} }
-            if settings.sweep { {slot("scan")} }
+            if settings.sweep { {scan::render(settings.scan.as_ref(),v.scan.as_ref(),blocked,program.is_some(),scan_send)} }
         }
     }
 }
 
-fn fields(v: &Snapshot, step: Option<&Step>, send: Callback<Command>) -> Element {
+fn fields(v: &Snapshot, step: Option<&Step>, blocked: bool, send: Callback<Command>) -> Element {
     let settings = &v.settings;
     let manner = settings.program.as_ref().map(|p| p.manner.as_str());
     let dial = |label: &str,
@@ -243,7 +270,7 @@ fn fields(v: &Snapshot, step: Option<&Step>, send: Callback<Command>) -> Element
             label: label.into(),
             unit: unit.into(),
             linked: false,
-            disabled: v.blocked,
+            disabled: blocked,
             scale: Scale {
                 value,
                 min,

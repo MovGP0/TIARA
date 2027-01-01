@@ -1,19 +1,19 @@
-use super::{choice, key, slot};
+use super::{choice, key};
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
-#[derive(Deserialize)]
-struct Trace {
-    index: u8,
-    count: Option<u16>,
-    mode: Option<String>,
-    math: String,
-    a: Option<u8>,
-    b: Option<u8>,
+#[derive(Clone, Deserialize)]
+pub(super) struct Trace {
+    pub index: u8,
+    pub count: Option<u16>,
+    pub mode: Option<String>,
+    pub math: String,
+    pub a: Option<u8>,
+    pub b: Option<u8>,
 }
 #[derive(Clone, Serialize)]
 #[serde(tag = "type", content = "value", rename_all = "camelCase")]
-enum TraceCommand {
+pub(super) enum TraceCommand {
     Select(u8),
     Mode(String),
     Count(f64),
@@ -21,9 +21,8 @@ enum TraceCommand {
     A(String),
     B(String),
 }
-crate::instrument_view!(SpectrumTrace, Trace, TraceCommand, traces);
 
-fn traces(v: &Trace, send: Callback<TraceCommand>) -> Element {
+pub(super) fn traces(v: &Trace, send: Callback<TraceCommand>, offset: Element) -> Element {
     const SOURCES: &[(&str, &str)] = &[("1", "T1"), ("2", "T2"), ("3", "T3")];
     let count = v.count.unwrap_or(100);
     let mode = v.mode.as_deref().unwrap_or_default();
@@ -41,7 +40,7 @@ fn traces(v: &Trace, send: Callback<TraceCommand>) -> Element {
           if let Some(b)=v.b { {choice("Trace B",&b.to_string(),SOURCES,send,TraceCommand::B)} }
         }
       }
-      if v.math=="offset" { {slot("offset")} }
+      if v.math=="offset" { {offset} }
       small {"Differences compare the same display positions in dB. Use a negative offset to subtract."}
     } else {
       {choice("Trace type",mode,&[("live","Live"),("maxHold","Max hold"),("minHold","Min hold"),("videoAverage","Video average"),("powerAverage","Power average"),("freeze","Freeze"),("blank","Blank")],send,TraceCommand::Mode)}
@@ -67,28 +66,27 @@ fn traces(v: &Trace, send: Callback<TraceCommand>) -> Element {
     }
 }
 
-#[derive(Deserialize)]
-struct Measurement {
-    kind: String,
-    center: String,
-    tracking: bool,
+#[derive(Clone, Deserialize)]
+pub(super) struct Measurement {
+    pub kind: String,
+    pub center: String,
+    pub tracking: bool,
 }
 #[derive(Clone, Serialize)]
 #[serde(tag = "type", content = "value", rename_all = "camelCase")]
-enum MeasureCommand {
+pub(super) enum MeasureCommand {
     Kind(String),
     Apply,
 }
-crate::instrument_view!(SpectrumMeasurement, Measurement, MeasureCommand, measure);
 
-fn measure(v: &Measurement, send: Callback<MeasureCommand>) -> Element {
+pub(super) fn measure(v: &Measurement, send: Callback<MeasureCommand>, dials: Element) -> Element {
     if v.tracking {
         return rsx! {small {"Turn off the tracking generator to measure FFT power."}};
     }
     rsx! {
     {choice("Measurement",&v.kind,&[("off","Off"),("channel","Channel power"),("adjacent","Adjacent channel power"),("occupied","Occupied bandwidth")],send,MeasureCommand::Kind)}
     if matches!(v.kind.as_str(),"channel"|"adjacent"){small {"Center {v.center}"}}
-    {slot("dials")}
+    {dials}
     if v.kind=="adjacent" {small {"Spacing runs from the main center to each adjacent center. Keep all three bands separate and inside the span."}}
     if v.kind=="occupied" {small {"Equal power is excluded from each end of the span, to the nearest available FFT bins."}}
     {key("Apply measurement",None,false,send,MeasureCommand::Apply)}
@@ -96,29 +94,28 @@ fn measure(v: &Measurement, send: Callback<MeasureCommand>) -> Element {
     }
 }
 
-#[derive(Deserialize)]
-struct Line {
-    enabled: bool,
-    text: String,
+#[derive(Clone, Deserialize)]
+pub(super) struct Line {
+    pub enabled: bool,
+    pub text: String,
 }
-#[derive(Deserialize)]
-struct Mask {
-    upper: Line,
-    lower: Line,
-    error: String,
-    unit: String,
+#[derive(Clone, Deserialize)]
+pub(super) struct Mask {
+    pub upper: Line,
+    pub lower: Line,
+    pub error: String,
+    pub unit: String,
 }
 #[derive(Clone, Serialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
-enum LimitCommand {
+pub(super) enum LimitCommand {
     Enable { side: &'static str, value: bool },
     Edit { side: &'static str, value: String },
     Apply,
     Clear,
 }
-crate::instrument_view!(SpectrumLimits, Mask, LimitCommand, limits);
 
-fn limits(v: &Mask, send: Callback<LimitCommand>) -> Element {
+pub(super) fn limits(v: &Mask, send: Callback<LimitCommand>) -> Element {
     rsx! {
     small {"Enter Hz and {v.unit} separated by a space, one point per line. Levels interpolate linearly in dB and stay constant beyond the endpoints. Missing levels fail the test."}
     for (side,label,line) in [("upper","Upper limit",&v.upper),("lower","Lower limit",&v.lower)]{
@@ -133,26 +130,29 @@ fn limits(v: &Mask, send: Callback<LimitCommand>) -> Element {
     {key("Clear statistics",None,false,send,LimitCommand::Clear)}
     }
 }
-#[derive(Deserialize)]
-struct Envelope {
-    detector: String,
-    video: bool,
+#[derive(Clone, Deserialize)]
+pub(super) struct Envelope {
+    pub detector: String,
+    pub video: bool,
 }
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-enum EnvelopeCommand {
+pub(super) enum EnvelopeCommand {
     Detector(String),
     VideoDbm(Option<i32>),
 }
-crate::instrument_view!(SpectrumEnvelope, Envelope, EnvelopeCommand, envelope);
 
-fn envelope(v: &Envelope, send: Callback<EnvelopeCommand>) -> Element {
+pub(super) fn envelope(
+    v: &Envelope,
+    send: Callback<EnvelopeCommand>,
+    parts: super::controller::EnvelopeParts,
+) -> Element {
     let averaging = matches!(v.detector.as_str(), "rms" | "voltageAverage");
     rsx! {
     div {class:"receiver",
-      {slot("plot")}
+      {parts.plot}
       fieldset {class:"receiver-bank",
-        {slot("setup")}
+        {parts.setup}
         label {"Detector"
           select {value:"{v.detector}",onchange:move |event| send.call(EnvelopeCommand::Detector(event.value())),
             for (id,name) in [("sample","Sample"),("peak","Peak"),("negativePeak","Negative peak"),("normal","Normal"),("voltageAverage","Voltage average"),("rms","RMS")]{
@@ -166,12 +166,12 @@ fn envelope(v: &Envelope, send: Callback<EnvelopeCommand>) -> Element {
             option {value:"video",selected:v.video,disabled:averaging,"Video"}
           }
         }
-        if v.video { {slot("trigger")} }
+        if v.video { {parts.trigger} }
         small {"Video waits for the carrier level to exceed the threshold. RMS and voltage average require free run."}
-        {slot("reference")}
+        {parts.reference}
       }
     }
-    div {class:"bench-fields", {slot("markers")} }
+    div {class:"bench-fields", {parts.markers} }
     small {"Each estimate fits eight samples near one carrier cycle. Choose a sweep of 2 to 131072 cycles. Press Zero span again to return to the swept analyzer."}
     }
 }

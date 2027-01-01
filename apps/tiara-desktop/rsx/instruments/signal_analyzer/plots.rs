@@ -3,7 +3,7 @@
 mod data;
 use self::data::{Bins, Record, Spectrogram, hz, time};
 #[cfg(target_arch = "wasm32")]
-use super::{data, slot};
+use super::data;
 use crate::instruments::units::reading;
 #[cfg(target_arch = "wasm32")]
 use dioxus::prelude::*;
@@ -21,16 +21,14 @@ struct Trace {
 }
 #[derive(Deserialize)]
 #[serde(from = "Record")]
-struct Capture {
+pub(super) struct Capture {
     trace: Option<Trace>,
     spectrogram: Option<Spectrogram>,
 }
 
 #[cfg(target_arch = "wasm32")]
-crate::instrument_view!(SignalCapture, Capture, (), capture);
-
 #[cfg(target_arch = "wasm32")]
-fn capture(view: &Capture, _: Callback<()>) -> Element {
+pub(super) fn capture(view: &Capture) -> Element {
     let Some(t) = &view.trace else {
         return rsx! {
             div { class: "receiver-screen",
@@ -115,7 +113,7 @@ fn capture(view: &Capture, _: Callback<()>) -> Element {
 
 #[derive(Deserialize)]
 #[serde(from = "Bins")]
-struct Spectrum {
+pub(super) struct Spectrum {
     density: bool,
     peak: Option<String>,
     points: Option<String>,
@@ -126,9 +124,7 @@ struct Spectrum {
     labels: [String; 3],
 }
 #[cfg(target_arch = "wasm32")]
-crate::instrument_view!(SignalSpectrum, Spectrum, (), spectrum);
-#[cfg(target_arch = "wasm32")]
-fn spectrum(view: &Spectrum, _: Callback<()>) -> Element {
+pub(super) fn spectrum(view: &Spectrum, canvas: Element) -> Element {
     let [first, info, last] = &view.labels;
     rsx! {
         div { class: "receiver-row",
@@ -145,7 +141,7 @@ fn spectrum(view: &Spectrum, _: Callback<()>) -> Element {
         }
         div { class: if view.density { "receiver-grid sa-spectrum sa-tall" } else { "receiver-grid sa-spectrum" },
             if view.density {
-                {slot("canvas")}
+                {canvas}
             }
             svg {
                 view_box: "0 0 1000 300",

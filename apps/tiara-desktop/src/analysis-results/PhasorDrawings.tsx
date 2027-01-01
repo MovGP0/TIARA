@@ -1,38 +1,91 @@
-import { useState, useSyncExternalStore } from "react";
-import type { KeyboardEvent, PointerEvent } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { DrawingPropertiesDialog, drawingName } from "./DrawingPropertiesDialog";
-import { ObjectMenu as ResultObjectMenu } from "../shared/ObjectMenu";
-import type { ObjectMenuPosition } from "../shared/ObjectMenu";
-import { DrawingShape } from "./DrawingShape";
+import { Rsx } from "../instruments/Rsx";
+import { ObjectMenu, type ObjectMenuPosition } from "../shared/ObjectMenu";
+import { DrawingPropertiesDialog } from "./DrawingPropertiesDialog";
+import { asShape, vertices } from "./curveDrawing";
 import type { DrawingKind, PlotPen } from "./presentation";
-import { moveDrawing, origin, subtract } from "./phasorGeometry";
-import type { PhasorDrawing, VectorPoint } from "./phasorGeometry";
+import type { VectorPoint } from "./phasorGeometry";
 import type { ResultSession } from "./resultPlot";
 
 export interface DrawingTool { kind: DrawingKind; pen: PlotPen }
 
-interface Placement { id: number; tool: DrawingTool; pointer?: number }
-interface Move
-{
-  id: number;
-  pointer: number;
-  drawing: PhasorDrawing;
-  start: VectorPoint;
-  delta: VectorPoint;
+type DrawingAction =
+  | { type: "start" | "reject" | "finish" }
+  | { type: "insert"; anchor: number | null; points: VectorPoint[] }
+  | { type: "write"; id: number; points: VectorPoint[] }
+  | { type: "move"; id: number; points: VectorPoint[]; vertex: number | null }
+  | { type: "delete"; id: number }
+  | { type: "pen"; id: number; pen: PlotPen };
+
+type DrawingCommand = DrawingAction
+  | { type: "edit"; id: number }
+  | { type: "focus"; id: number }
+  | { type: "blur"; id: number }
+  | { type: "menu"; id: number; point: VectorPoint | null };
+
+type Plane =
+  | { type: "curve"; anchor?: number; free: boolean }
+  | { type: "phasor"; width: number; height: number; scale: number; step: number; labelsArmed: boolean };
+
+let nextTool = 0;
+
+export function DrawingLayer({ items, tool, plane, host, helpAvailable, action }: {
+  items: (DrawingTool & { id: number; key: number; points: readonly VectorPoint[] })[];
+  tool?: DrawingTool;
+  plane: Plane;
+  host: () => HTMLElement | null;
+  helpAvailable: boolean;
+  action: (command: DrawingAction) => void;
+}) {
+  const root = useRef<SVGGElement>(null);
+  const [editing, edit] = useState<number>();
+  const [menu, setMenu] = useState<ObjectMenuPosition & { id: number }>();
+  const selected = items.find(item => item.id === editing);
+  const portal = menu || selected ? host() : null;
+  // Reselecting the same tool starts a fresh placement.
+  const epoch = useMemo(() => ++nextTool, [tool]);
+
+  function dispatch(command: DrawingCommand) {
+    switch (command.type) {
+      case "edit": return edit(command.id);
+      case "focus":
+      case "blur":
+      case "menu": {
+        const source = root.current?.querySelector<SVGGElement>(`[data-drawing-id="${command.id}"]`);
+        if (!source) return;
+        if (command.type === "focus") return source.focus();
+        if (command.type === "blur") return source.blur();
+        const rect = source.getBoundingClientRect();
+        const [x, y] = command.point ?? [rect.right, rect.top];
+        return setMenu({ id: command.id, source, x, y });
+      }
+      default: return action(command);
+    }
+  }
+
+  return <g ref={root}>
+    <Rsx svg key={epoch} view="ResultDrawings" snapshot={{ items, plane, tool }} send={dispatch} />
+    {portal && menu && createPortal(<ObjectMenu label="Annotation actions" position={menu}
+      onClose={() => setMenu(undefined)} actions={[
+        { label: "Properties...", run: () => edit(menu.id) },
+        { label: "Delete", run: () => action({ type: "delete", id: menu.id }) },
+      ]} />, portal)}
+    {portal && selected && createPortal(<DrawingPropertiesDialog kind={selected.kind} pen={selected.pen}
+      helpAvailable={helpAvailable} onCancel={() => edit(undefined)} onAccept={pen => {
+        action({ type: "pen", id: selected.id, pen });
+        edit(undefined);
+      }} />, portal)}
+  </g>;
 }
 
-let nextDrawing = 1;
-const step: Readonly<Partial<Record<string, VectorPoint>>> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
-
-export function PhasorDrawings({ width, height, session, tool, labelsArmed, project, pointFromEvent, modelUnitsPerPixel, host, helpAvailable, finish }: {
+export function PhasorDrawings({ width, height, session, tool, labelsArmed, scale, modelUnitsPerPixel, host, helpAvailable, finish }: {
   width: number;
   height: number;
   session: ResultSession;
   tool?: DrawingTool;
   labelsArmed: boolean;
-  project: (point: VectorPoint) => VectorPoint;
-  pointFromEvent: (event: PointerEvent<SVGElement>) => VectorPoint | null;
+  scale: number;
   modelUnitsPerPixel: number;
   host: () => HTMLElement | null;
   helpAvailable: boolean;
@@ -40,163 +93,22 @@ export function PhasorDrawings({ width, height, session, tool, labelsArmed, proj
 })
 {
   const { drawings } = useSyncExternalStore(session.subscribe, session.getPhasor);
-  const [placement, setPlacement] = useState<Placement | null>(null);
-  const [preview, setPreview] = useState<VectorPoint | null>(null);
-  const [move, setMove] = useState<Move | null>(null);
-  const [editing, edit] = useState<number | null>(null);
-  const [menu, setMenu] = useState<(ObjectMenuPosition & { id: number }) | null>(null);
-  const active = placement?.tool === tool ? placement : null;
-
-  function writeDrawing(id: number, drawing: PhasorDrawing)
-  {
-    const latest = session.getPhasor();
-    session.updatePhasor({ ...latest, drawings: { ...latest.drawings, [id]: drawing } });
-  }
-  function removeDrawing(id: number)
-  {
-    const latest = session.getPhasor();
-    const next = { ...latest.drawings };
-    delete next[id];
-    session.updatePhasor({ ...latest, drawings: next });
-  }
-  function finishDrawing()
-  {
-    setPlacement(null);
-    setPreview(null);
-    finish?.();
-  }
-  function place(event: PointerEvent<SVGRectElement>)
-  {
-    if (event.button !== 0 || event.shiftKey || !tool) { return; }
-    const point = pointFromEvent(event);
-    if (!point) { return; }
-    if (active)
-    {
-      const line = session.getPhasor().drawings[active.id];
-      if (line?.kind === "line")
-      {
-        const last = line.points.at(-1);
-        if (line.points.length >= 3 && last?.[0] === point[0] && last[1] === point[1]) { return; }
-        writeDrawing(active.id, { ...line, points: [...line.points, point] });
-        setPreview(point);
-      }
-      return;
-    }
-    const id = nextDrawing++;
-    if (tool.kind === "circle")
-    {
-      event.currentTarget.setPointerCapture(event.pointerId);
-      writeDrawing(id, { kind: "circle", first: point, second: point, pen: tool.pen });
-      setPlacement({ id, tool, pointer: event.pointerId });
-    }
-    else
-    {
-      writeDrawing(id, { kind: "line", points: [point], pen: tool.pen });
-      setPlacement({ id, tool });
-      setPreview(point);
-    }
-  }
-  function updatePlacement(event: PointerEvent<SVGRectElement>)
-  {
-    if (!active) { return; }
-    const point = pointFromEvent(event);
-    if (!point) { return; }
-    const drawing = session.getPhasor().drawings[active.id];
-    if (drawing?.kind === "circle" && event.pointerId === active.pointer)
-    {
-      writeDrawing(active.id, { ...drawing, second: point });
-    }
-    else if (drawing?.kind === "line") { setPreview(point); }
-  }
-  function startMove(event: PointerEvent<SVGGElement>, id: number, drawing: PhasorDrawing)
-  {
-    if (event.button !== 0 || tool || labelsArmed) { return; }
-    const start = pointFromEvent(event);
-    if (!start) { return; }
-    event.currentTarget.focus();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setMove({ id, pointer: event.pointerId, drawing, start, delta: origin });
-  }
-  function updateMove(event: PointerEvent<SVGGElement>, commit: boolean)
-  {
-    if (move?.pointer !== event.pointerId) { return; }
-    const point = pointFromEvent(event);
-    const delta = point ? subtract(point, move.start) : move.delta;
-    if (commit)
-    {
-      if (delta[0] !== 0 || delta[1] !== 0) { writeDrawing(move.id, moveDrawing(move.drawing, delta)); }
-      setMove(null);
-    }
-    else { setMove({ ...move, delta }); }
-  }
-  function keys(event: KeyboardEvent<SVGGElement>, id: number, drawing: PhasorDrawing)
-  {
-    if (tool || labelsArmed) { return; }
-    const direction = step[event.key];
-    if (direction)
-    {
-      event.preventDefault();
-      writeDrawing(id, moveDrawing(drawing, [direction[0] * modelUnitsPerPixel, direction[1] * modelUnitsPerPixel]));
-    }
-    else if (event.key === "Delete") { event.preventDefault(); removeDrawing(id); }
-    else if (event.key === "Enter") { event.preventDefault(); edit(id); }
-    else if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))
-    {
-      event.preventDefault();
-      const { right, top } = event.currentTarget.getBoundingClientRect();
-      setMenu({ id, source: event.currentTarget, x: right, y: top });
-    }
-  }
-
-  const currentLine = active ? drawings[active.id] : undefined;
-  const last = currentLine?.kind === "line" ? currentLine.points.at(-1) : undefined;
-  const previewDrawing = last && preview && currentLine?.kind === "line" ? { ...currentLine, points: [last, preview] } : null;
-  const selected = editing === null ? undefined : drawings[editing];
-  const portal = menu || selected ? host() : null;
-  return <g className={`phasor-drawings${labelsArmed ? " is-label-armed" : ""}`}>
-    {Object.entries(drawings).map(([key, stored]) =>
-    {
-      if (!stored) { return null; }
-      const id = Number(key);
-      const drawing = move?.id === id ? moveDrawing(move.drawing, move.delta) : stored;
-      return <g key={id} role="group" tabIndex={0} aria-label={`${drawingName[drawing.kind]} annotation`}
-        data-drawing-kind={drawing.kind} className="phasor-drawing color-0" style={{ color: drawing.pen.color ?? undefined }}
-        onPointerDown={(event) => startMove(event, id, drawing)} onPointerMove={(event) => updateMove(event, false)}
-        onPointerUp={(event) => updateMove(event, true)} onLostPointerCapture={() => setMove(null)}
-        onKeyDown={(event) => keys(event, id, drawing)} onDoubleClick={() => { if (!tool && !labelsArmed) { edit(id); } }}
-        onContextMenu={(event) =>
-        {
-          event.preventDefault(); event.stopPropagation();
-          setMenu({ id, source: event.currentTarget, x: event.clientX, y: event.clientY });
-        }}>
-        <DrawingShape drawing={drawing} project={project} hit />
-        <DrawingShape drawing={drawing} project={project} />
-      </g>;
-    })}
-    {previewDrawing && <g aria-hidden="true" className="phasor-drawing-preview color-0" style={{ color: previewDrawing.pen.color ?? undefined }}>
-      <DrawingShape drawing={previewDrawing} project={project} />
-    </g>}
-    {tool && <rect className="phasor-drawing-target" width={width} height={height} onPointerDown={place}
-      onPointerMove={updatePlacement} onPointerUp={(event) =>
-      {
-        if (active?.pointer === event.pointerId) { updatePlacement(event); finishDrawing(); }
-      }} onLostPointerCapture={(event) => { if (active?.pointer === event.pointerId) { finishDrawing(); } }}
-      onContextMenu={(event) =>
-      {
-        event.preventDefault(); event.stopPropagation();
-        if (active?.tool.kind === "line") { finishDrawing(); }
-      }} />}
-    {portal && menu && createPortal(<ResultObjectMenu label="Annotation actions" position={menu}
-      onClose={() => setMenu(null)} actions={[
-        { label: "Properties...", run: () => edit(menu.id) },
-        { label: "Delete", run: () => removeDrawing(menu.id) },
-      ]} />, portal)}
-    {portal && selected && editing !== null && createPortal(<DrawingPropertiesDialog kind={selected.kind} pen={selected.pen}
-      helpAvailable={helpAvailable} onCancel={() => edit(null)} onAccept={(pen) =>
-      {
-        const latest = session.getPhasor().drawings[editing];
-        if (latest) { writeDrawing(editing, { ...latest, pen }); }
-        edit(null);
-      }} />, portal)}
-  </g>;
+  const items = Object.entries(drawings).flatMap(([key, drawing]) => drawing ? [{
+    id: Number(key), key: Number(key), kind: drawing.kind, pen: drawing.pen, points: vertices(drawing),
+  }] : []);
+  return <DrawingLayer items={items} tool={tool} host={host} helpAvailable={helpAvailable}
+    plane={{ type: "phasor", width, height, scale, step: modelUnitsPerPixel, labelsArmed }}
+    action={command => {
+      if (command.type === "finish") return finish?.();
+      if (!("id" in command)) return;
+      const latest = session.getPhasor();
+      const next = { ...latest.drawings };
+      const current = next[command.id];
+      if (command.type === "delete") delete next[command.id];
+      else if (command.type === "write" && tool) next[command.id] = asShape(tool.kind, tool.pen, command.points);
+      else if (command.type === "move" && current) next[command.id] = asShape(current.kind, current.pen, command.points);
+      else if (command.type === "pen" && current) next[command.id] = { ...current, pen: command.pen };
+      else return;
+      session.updatePhasor({ ...latest, drawings: next });
+    }} />;
 }

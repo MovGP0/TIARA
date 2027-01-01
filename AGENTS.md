@@ -176,9 +176,79 @@ external analyses. `TIARA_EXAMPLES` controls the user's example directory
 at runtime. Cargo points `TIARA_TEST_FIXTURES` to the public fixtures during
 tests. Never substitute installed or extracted resources for those fixtures.
 
+### Fast development builds
+
+Run Cargo from the workspace root. Run frontend scripts in
+`apps/tiara-desktop` with Bun when available. The existing npm scripts
+and lockfile remain usable. Reuse installed dependencies between edits.
+
+| Purpose | Command | Cargo profile |
+| --- | --- | --- |
+| Iterate on Rust views | `bun run build:rsx` or `bun run dev` | `dev-inc` inherits incremental dev builds and omits debug info |
+| Debug Rust in the browser | `bun run build:rsx:debug` or `bun run dev:debug` | `dev` retains symbols and DWARF through wasm-bindgen |
+| Build for distribution | `bun run build` | `release` uses size optimization and LTO |
+
+- Keep the same profile, target directory, toolchain, features and flags
+  throughout a batch. Each profile warms its own cache. All three write
+  `rsx/pkg/`, so run only one binding generator at a time. Vite reloads
+  frontend edits. Rebuild bindings after Rust changes.
+- Preserve `target/`, Cargo registry and Git caches, and installed frontend
+  dependencies. Avoid routine `cargo clean` and lockfile rewrites. With
+  sccache installed, use `export RUSTC_WRAPPER=sccache` in the build shell
+  and check `sccache --show-stats`. It can reuse eligible dependency builds.
+  Incremental crates and final cdylib linking still rely on Cargo and rustc.
+- Use `cargo build --timings` with the relevant package, target and profile
+  to find expensive crates. Compare warm builds with one realistic edit.
+  Measure linking separately before changing linkers. Keep the WASM linker
+  for wasm32. Trial mold only for supported native targets with target-specific
+  flags. On macOS, compare experimental Mach-O support against Apple's linker
+  and run the resulting tests. Avoid global linker flags across targets.
+
+### Splitting crates to reduce rebuilds
+
+- Extract a cohesive, independently changing control or related control
+  family once rendering and behavior have moved to Rust. Check for remaining
+  TypeScript controllers, validation, calculations and state transitions.
+  A thin host adapter can remain. A Rust view alone does not finish a port.
+- Prefer a small public API and one-way dependencies. Group code that changes
+  together. Avoid a crate per helper, cross-crate source includes, cycles,
+  and broad shared dependencies that invalidate unrelated views.
+- Follow `apps/tiara-desktop/rsx/text_options` for a standalone control.
+  Register the package in the root workspace and workspace dependencies.
+  Inherit workspace metadata and lints. Declare only required dependencies
+  and gate browser dependencies on wasm32. Keep host-testable logic accessible
+  to native tests and domain crates independent of the UI.
+- Depend on `tiara-rsx-bridge` for the shared mount contract. Move the
+  existing module registration out of `tiara-rsx`. Add the leaf dependency
+  and a retention import in `rsx/bundle`. Keep that final cdylib small.
+  Preserve the JS exports, Serde message shapes, slots and event behavior.
+- Build twice in the same profile with one leaf edit between runs. Confirm
+  that Cargo rebuilds the leaf and the bundle while reusing independent
+  controls and the workbench. Check exported bindings and affected UI flows.
+  For reference, a warm macOS arm64 `dev-inc` build after editing text color
+  conversion compiled only `tiara-rsx-text-options` and `tiara-rsx-bundle`.
+  Cargo took 2.71 s and `bun run build:rsx` took 6.45 s including bindings.
+  Use the rebuilt package list as the portable check. Timings vary by host.
+
+### Batch changes and validation
+
+For parallel ports, follow `apps/tiara-desktop/AGENTS.md`. Assign disjoint
+component folders and give each owner the conversion checklist. The coordinator
+owns shared manifests, registrations, bindings and verification. Collect
+handoffs before formatting, then integrate and verify the batch together.
+Avoid competing Cargo builds in the same target directory.
+
+Use focused package checks during implementation. For a webview batch run
+`cargo test -p tiara-rsx` and
+`cargo clippy -p 'tiara-rsx*' --target wasm32-unknown-unknown --release -- -D warnings`.
+Host checks alone skip wasm32 code. Reuse one fresh binding build across
+TypeScript, domain and affected browser tests. Account for prebuild hooks
+that regenerate bindings. Group fixes by owner and rerun affected cases
+plus any tests interrupted by a failure limit. Record gaps in Beads.
+
 ### Quality gates
 
-All four must pass after every change:
+Run all four gates once for each integrated batch before committing.
 
 ```bash
 cargo fmt --all -- --check

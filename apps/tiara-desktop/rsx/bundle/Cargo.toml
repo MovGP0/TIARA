@@ -1,0 +1,31 @@
+[package]
+name = "tiara-rsx-bundle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "lib.rs"
+crate-type = ["cdylib"]
+
+[lints]
+workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+tiara-rsx.workspace = true
+tiara-rsx-analysis-setup.workspace = true
+tiara-rsx-code-tools.workspace = true
+tiara-rsx-connection-editor.workspace = true
+tiara-rsx-file-dialogs.workspace = true
+tiara-rsx-footprint-tools.workspace = true
+tiara-rsx-imported-symbols.workspace = true
+tiara-rsx-lesson-results.workspace = true
+tiara-rsx-library-tools.workspace = true
+tiara-rsx-model-preview.workspace = true
+tiara-rsx-pcb-legends.workspace = true
+tiara-rsx-plot-widgets.workspace = true
+tiara-rsx-results-tables.workspace = true
+tiara-rsx-text-options.workspace = true
+tiara-rsx-training-tools.workspace = true

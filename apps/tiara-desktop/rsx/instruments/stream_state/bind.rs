@@ -179,10 +179,7 @@ impl Stream {
                 "generator"
             } else {
                 if power.is_falsy()
-                    || self
-                        .helper("restoreOutput")
-                        .call2(&JsValue::UNDEFINED, &power, &(channel - 1).into())?
-                        .is_falsy()
+                    || !crate::instruments::power_math::power_restore_output(&power, channel - 1)
                     || (power.field("settings").field("remoteSense").is_truthy()
                         && !has(channels, 2))
                 {

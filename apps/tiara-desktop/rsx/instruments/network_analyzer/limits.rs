@@ -1,4 +1,4 @@
-use super::{choice, key};
+use super::{Control, NetworkCommand, choice, key};
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -14,21 +14,21 @@ const AXES: &[(&str, &str)] = &[
 
 #[derive(Deserialize, Serialize, Clone, PartialEq)]
 #[serde(rename_all = "camelCase")]
-struct Segment<T> {
-    axis: String,
-    kind: String,
-    start_hz: T,
-    stop_hz: T,
-    start: T,
-    stop: T,
+pub(super) struct Segment<T> {
+    pub(super) axis: String,
+    pub(super) kind: String,
+    pub(super) start_hz: T,
+    pub(super) stop_hz: T,
+    pub(super) start: T,
+    pub(super) stop: T,
 }
 type Row = Segment<String>;
 
-#[derive(Deserialize, Serialize)]
-struct Limits {
-    segments: Vec<Segment<f64>>,
-    enabled: bool,
-    visible: bool,
+#[derive(Clone, Default, Deserialize, Serialize)]
+pub(super) struct Limits {
+    pub(super) segments: Vec<Segment<f64>>,
+    pub(super) enabled: bool,
+    pub(super) visible: bool,
 }
 #[derive(Deserialize)]
 struct Snapshot {
@@ -105,12 +105,6 @@ impl Row {
     }
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-enum LimitCommand {
-    NetworkLimits(Limits),
-}
-
 #[derive(Clone, Serialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 enum Command {
@@ -143,9 +137,26 @@ enum Field {
     Stop,
 }
 
-crate::instrument_view!(NetworkLimits, Snapshot, LimitCommand, render);
+#[component]
+pub(super) fn LimitTable(send: Callback<NetworkCommand>) -> Element {
+    let source = use_context::<Signal<super::Snapshot>>();
+    let snapshot = source.read();
+    let span = snapshot.settings.bounds();
+    let config = snapshot
+        .panel
+        .as_ref()
+        .and_then(|panel| panel.limits.as_ref())
+        .map_or_else(Limits::default, |limits| limits.config.clone());
+    let view = Snapshot {
+        config,
+        format: snapshot.settings.format.name().into(),
+        start: span.start_hz,
+        stop: span.stop_hz,
+    };
+    render(&view, send)
+}
 
-fn render(v: &Snapshot, submit: Callback<LimitCommand>) -> Element {
+fn render(v: &Snapshot, submit: Callback<NetworkCommand>) -> Element {
     let original = v.config.segments.iter().map(Row::draft).collect::<Vec<_>>();
     let mut draft = use_signal(|| original.clone());
     let Some(&(axis, _)) = AXES.iter().find(|(axis, _)| v.applies(axis)) else {
@@ -197,11 +208,11 @@ fn render(v: &Snapshot, submit: Callback<LimitCommand>) -> Element {
             } else {
                 visible
             };
-            submit.call(LimitCommand::NetworkLimits(Limits {
+            submit.call(NetworkCommand::Control(Control::NetworkLimits(Limits {
                 segments,
                 enabled: active && enabled,
                 visible: active && visible,
-            }));
+            })));
         }
     });
     rsx! {

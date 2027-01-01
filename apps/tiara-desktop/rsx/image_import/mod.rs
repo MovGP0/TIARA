@@ -1,3 +1,5 @@
+mod overlay;
+mod review;
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
@@ -38,7 +40,7 @@ impl Section {
     }
 }
 
-#[derive(Clone, Copy, Default, Deserialize, Serialize)]
+#[derive(Clone, Copy, Default, PartialEq, Deserialize, Serialize)]
 struct Row {
     section: Section,
     index: usize,
@@ -151,20 +153,17 @@ struct Image {
     warnings: Vec<String>,
 }
 
-#[derive(Deserialize)]
 struct Problem {
-    #[serde(flatten)]
     row: Row,
     message: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Default)]
 struct Check {
     issues: Issues,
     problem: Option<Problem>,
     open: usize,
     junctions: BTreeMap<usize, Point>,
-    revision: usize,
 }
 
 #[derive(Clone, Deserialize)]
@@ -172,8 +171,6 @@ enum ImageEvent {
     File,
     Failed,
     Loaded { name: String, circuit: Circuit },
-    Select(Row),
-    Move { pin: usize, point: Point },
 }
 
 #[derive(Deserialize)]
@@ -181,7 +178,6 @@ struct Snapshot {
     id: usize,
     action: Option<ImageEvent>,
     image: Option<Image>,
-    check: Option<Check>,
     busy: bool,
 }
 
@@ -193,13 +189,14 @@ enum Source {
 
 #[derive(Clone, Serialize)]
 struct Preview {
+    selected: Row,
+    confirmed: Option<Submission>,
+}
+
+#[derive(Clone, Serialize)]
+struct Submission {
     name: String,
     circuit: Circuit,
-    selected: Row,
-    visible: bool,
-    zoom: u16,
-    confirmed: bool,
-    revision: usize,
 }
 
 #[derive(Clone, Serialize)]
@@ -261,19 +258,6 @@ impl Draft {
                     ..Self::default()
                 };
             }
-            ImageEvent::Select(row) => {
-                if row.index < self.circuit.count(row.section) {
-                    self.selected = row;
-                }
-            }
-            ImageEvent::Move { pin, point } => {
-                if self.selected.index < self.circuit.count(self.selected.section)
-                    && pin < self.pins().len()
-                {
-                    self.edit(send);
-                    self.move_pin(pin, point);
-                }
-            }
         }
     }
 
@@ -286,22 +270,11 @@ impl Draft {
     }
 
     fn pins(&self) -> Vec<Point> {
-        let Row { section, index } = self.selected;
-        match section {
-            Section::Parts => {
-                let part = &self.circuit.parts[index];
-                if part.kind == "GND" {
-                    vec![part.pins.a]
-                } else {
-                    vec![part.pins.a, part.pins.b]
-                }
-            }
-            Section::Wires => {
-                let wire = self.circuit.wires[index];
-                vec![wire.a, wire.b]
-            }
-            Section::Labels => vec![self.circuit.labels[index].at],
-        }
+        self.circuit
+            .get(self.selected)
+            .into_iter()
+            .flat_map(review::Item::pins)
+            .collect()
     }
 
     fn move_pin(&mut self, pin: usize, point: Point) {
@@ -415,18 +388,22 @@ fn render(snapshot: &Snapshot, send: Callback<ImageCommand>) -> Element {
         let draft = state.read();
         if draft.revision > 0 {
             send.call(ImageCommand::Preview(Preview {
-                name: draft.name.trim().into(),
-                circuit: draft.circuit.clone(),
                 selected: draft.selected,
-                visible: draft.visible,
-                zoom: draft.zoom,
-                confirmed: draft.reviewed && draft.replacement.is_none(),
-                revision: draft.revision,
+                confirmed: (draft.reviewed && draft.replacement.is_none()).then(|| Submission {
+                    name: draft.name.trim().into(),
+                    circuit: draft.circuit.clone(),
+                }),
             }));
         }
     });
     let draft = state.read();
     let loaded = draft.revision > 0;
+    let drag = use_signal(|| None::<overlay::Drag>);
+    let check = snapshot
+        .image
+        .as_ref()
+        .filter(|_| loaded)
+        .map(|image| draft.circuit.inspect(image));
     rsx! {
         div {
             class: "image-actions",
@@ -465,8 +442,8 @@ fn render(snapshot: &Snapshot, send: Callback<ImageCommand>) -> Element {
                 }
             }
         }
-        if let (Some(image), Some(check)) = (&snapshot.image, &snapshot.check) {
-            {workspace(&draft, image, check, editor)}
+        if let (Some(image), Some(check)) = (&snapshot.image, &check) {
+            {workspace(&draft, image, check, editor, drag)}
             {feedback(&draft, image, check, editor)}
         } else if snapshot.busy {
             p { "Reading the image…" }
@@ -525,7 +502,13 @@ fn toolbar(draft: &Draft, editor: Editor) -> Element {
     }
 }
 
-fn workspace(draft: &Draft, image: &Image, check: &Check, editor: Editor) -> Element {
+fn workspace(
+    draft: &Draft,
+    image: &Image,
+    check: &Check,
+    editor: Editor,
+    drag: Signal<Option<overlay::Drag>>,
+) -> Element {
     let (width, height) = (image.width, image.height);
     let Row { section, index } = draft.selected;
     let count = draft.circuit.count(section);
@@ -535,7 +518,7 @@ fn workspace(draft: &Draft, image: &Image, check: &Check, editor: Editor) -> Ele
             class: "image-workspace",
             div {
                 class: "image-preview",
-                div { "data-rsx-slot": "overlay" }
+                {overlay::render(draft,image,editor,drag)}
                 div {
                     class: "image-key",
                     span { "Components" }
@@ -653,7 +636,7 @@ fn entry(draft: &Draft, issues: &Issues, index: usize, editor: Editor) -> Elemen
 fn fields(draft: &Draft, image: &Image, check: &Check, editor: Editor) -> Element {
     let Row { section, index } = draft.selected;
     let voltage = section == Section::Parts && draft.circuit.parts[index].kind == "V";
-    let junction = if section == Section::Wires && check.revision == draft.revision {
+    let junction = if section == Section::Wires {
         check.junctions.get(&index).copied()
     } else {
         None
@@ -798,11 +781,7 @@ fn feedback(draft: &Draft, image: &Image, check: &Check, editor: Editor) -> Elem
     let mut state = editor.state;
     let valid_name = draft.valid_name();
     let empty = draft.circuit.parts.is_empty();
-    let valid = valid_name
-        && !empty
-        && draft.replacement.is_none()
-        && check.revision == draft.revision
-        && check.problem.is_none();
+    let valid = valid_name && !empty && draft.replacement.is_none() && check.problem.is_none();
     let suffix = if check.open > 1 { "s" } else { "" };
     rsx! {
         div {
@@ -819,9 +798,7 @@ fn feedback(draft: &Draft, image: &Image, check: &Check, editor: Editor) -> Elem
                     "Add a component before creating a draft."
                 }
             }
-            if check.revision == draft.revision {
-                if let Some(problem) = &check.problem { {problem_button(problem, editor)} }
-            }
+            if let Some(problem) = &check.problem { {problem_button(problem, editor)} }
             if check.open > 0 {
                 p { "{check.open} open endpoint{suffix}. Check for missed connections." }
             }

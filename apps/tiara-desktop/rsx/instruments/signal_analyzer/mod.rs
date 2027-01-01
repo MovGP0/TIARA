@@ -45,9 +45,15 @@ struct Panel {
     band: Option<[String; 3]>,
 }
 
-crate::instrument_view!(SignalAnalyzer, Panel, SignalCommand, render);
+mod controller;
 
-fn render(view: &Panel, send: Callback<SignalCommand>) -> Element {
+fn render(
+    view: &Panel,
+    send: Callback<SignalCommand>,
+    display: Element,
+    rate: Element,
+    trigger: Element,
+) -> Element {
     use SignalCommand::{Clear, Display, Export, Fft, Retry, Run, Samples, Single, Trigger};
     let status = if !view.ready {
         "disconnected"
@@ -93,10 +99,10 @@ fn render(view: &Panel, send: Callback<SignalCommand>) -> Element {
                         {key(name, Some(view.active == name), false, send, Display(name.into()))}
                     }
                 }
-                {slot("display")}
+                {display}
             }
             fieldset { class: "receiver-bank", disabled: !view.connected,
-                {slot("rate")}
+                {rate}
                 div { class: "bench-pair",
                     label {
                         "Samples"
@@ -142,7 +148,7 @@ fn render(view: &Panel, send: Callback<SignalCommand>) -> Element {
                         option { value: "mask", "Frequency mask" }
                     }
                 }
-                {slot("trigger")}
+                {trigger}
                 {slot("leads")}
             }
         }
@@ -248,7 +254,7 @@ fn band(view: &Panel, send: Callback<SignalCommand>) -> Element {
     }
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Mask {
     start_hz: f64,
@@ -257,7 +263,10 @@ struct Mask {
     lower: Option<[f64; 2]>,
     criterion: String,
 }
-crate::instrument_view!(FrequencyMask, Mask, Mask, mask);
+#[component]
+fn MaskEditor(view: Mask, send: Callback<Mask>) -> Element {
+    mask(&view, send)
+}
 
 fn mask(view: &Mask, send: Callback<Mask>) -> Element {
     let mut enabled = use_signal(|| [view.upper.is_some(), view.lower.is_some()]);

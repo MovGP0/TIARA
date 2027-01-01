@@ -4,7 +4,6 @@ mod drawing;
 mod fields;
 mod functions;
 mod names;
-mod picker;
 mod power;
 mod tree;
 

@@ -111,7 +111,7 @@ struct Panel {
     input: String,
     range: Option<String>,
 }
-#[derive(Serialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(tag = "type")]
 enum PanelCommand {
     ModeCommand { value: Mode },
@@ -288,7 +288,8 @@ fn live(view: &Live, send: Callback<HoldCommand>) -> Element {
     }
 }
 mod acquisition;
-mod math;
 mod plot;
-mod sensor;
 mod tracer;
+
+#[path = "../meter_math/mod.rs"]
+mod meter_math;

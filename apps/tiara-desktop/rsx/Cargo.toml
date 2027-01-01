@@ -6,9 +6,6 @@ rust-version.workspace = true
 license.workspace = true
 publish = false
 
-[lib]
-crate-type = ["cdylib", "rlib"]
-
 [lints]
 workspace = true
 
@@ -25,29 +22,35 @@ wasm-bindgen.workspace = true
 wasm-bindgen-futures.workspace = true
 tiara-artwork.workspace = true
 web-sys = { workspace = true, features = [
-    "Window",
-    "SvgsvgElement",
-    "SvgAnimatedRect",
-    "SvgRect",
-    "SvgGraphicsElement",
-    "SvgTextContentElement",
-    "WheelEvent",
-    "ScrollIntoViewOptions",
-    "ScrollLogicalPosition",
-    "DomStringMap",
     "Attr",
+    "AudioBuffer",
+    "AudioBufferSourceNode",
+    "AudioContext",
+    "AudioContextState",
+    "AudioDestinationNode",
+    "AudioNode",
+    "AudioScheduledSourceNode",
+    "BaseAudioContext",
+    "Blob",
+    "BlobPropertyBag",
     "CanvasWindingRule",
     "CssStyleDeclaration",
+    "DataTransfer",
     "Document",
+    "DomStringMap",
+    "DragEvent",
     "Event",
     "EventInit",
     "FocusEvent",
     "FocusEventInit",
+    "HtmlAnchorElement",
+    "HtmlDialogElement",
     "HtmlElement",
     "HtmlImageElement",
     "HtmlInputElement",
     "HtmlSelectElement",
     "HtmlTextAreaElement",
+    "ImageData",
     "KeyboardEvent",
     "KeyboardEventInit",
     "MouseEvent",
@@ -58,8 +61,17 @@ web-sys = { workspace = true, features = [
     "Path2d",
     "PointerEvent",
     "PointerEventInit",
+    "ScrollIntoViewOptions",
+    "ScrollLogicalPosition",
+    "SvgAnimatedRect",
     "SvgElement",
+    "SvgGraphicsElement",
+    "SvgRect",
+    "SvgTextContentElement",
+    "SvgsvgElement",
     "Text",
+    "Storage",
+    "Url",
     "WebGl2RenderingContext",
     "WebGlBuffer",
     "WebGlContextAttributes",
@@ -67,6 +79,10 @@ web-sys = { workspace = true, features = [
     "WebGlShader",
     "WebGlUniformLocation",
     "WebGlVertexArrayObject",
+    "WheelEvent",
+    "Window",
+    "XmlSerializer",
 ] }
 js-sys.workspace = true
 futures-util.workspace = true
+tiara-rsx-bridge.workspace = true

@@ -18,8 +18,8 @@ struct Preferences {
 #[derive(Deserialize)]
 struct Snapshot {
     initial: Preferences,
+    #[serde(skip, default = "crate::environment::default_options")]
     defaults: Value,
-    shapes: Vec<String>,
     headings: Vec<String>,
     request: Option<Request>,
 }
@@ -497,7 +497,7 @@ fn appearance(editor: Editor, model: &Snapshot, row: Row) -> Element {
                         colors["autoShape"] = json!(event.value().parse::<usize>().unwrap_or_default());
                         editor.edit(|p| p.options["colorSchemes"] = colors);
                     },
-                    for (index, name) in model.shapes.iter().enumerate() {
+                    for (index, [name, _, _]) in crate::environment::SHAPES.iter().enumerate() {
                         option { value: "{index}", "{name}" }
                     }
                 }

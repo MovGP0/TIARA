@@ -3,7 +3,7 @@ import type { Box, Raster, Reading } from "./types";
 
 let templates: SchematicLabelReader | undefined;
 
-function alphabet(): SchematicLabelReader | undefined {
+export function alphabet(): SchematicLabelReader {
   if (templates) return templates;
   const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZkmunpfhzegµΩ.+";
   const fonts = ["Consolas, monospace", "monospace", "Arial, sans-serif", "Segoe UI, sans-serif"];
@@ -13,7 +13,7 @@ function alphabet(): SchematicLabelReader | undefined {
   canvas.width = chars.length * cell;
   canvas.height = fonts.length * sizes.length * cell;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  if (!ctx) return undefined;
+  if (!ctx) return new SchematicLabelReader("", cell, new Uint8Array());
   ctx.textAlign = "center";
   const lines = fonts.flatMap(family => sizes.map(size => size + "px " + family));
   lines.forEach((font, row) => {
@@ -26,6 +26,5 @@ function alphabet(): SchematicLabelReader | undefined {
 }
 
 export function readLabels({ width, height, ink, stroke }: Raster, excluded: Box[]): Reading[] {
-  const reader = alphabet();
-  return reader ? JSON.parse(reader.read(width, height, stroke, ink, JSON.stringify(excluded))) : [];
+  return JSON.parse(alphabet().read(width, height, stroke, ink, JSON.stringify(excluded)));
 }

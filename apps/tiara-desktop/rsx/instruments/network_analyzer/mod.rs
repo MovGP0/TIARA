@@ -1,41 +1,39 @@
 use super::controls::{commit_on_enter, input_element};
 use super::controls::{key, slot};
 use dioxus::prelude::*;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
+
+mod commands;
+mod controls;
+mod geometry;
+mod knobs;
+mod limits;
+mod model;
+mod plot;
+
+use commands::{Control, NetworkCommand, Patch};
+use knobs::Knob;
+use model::{Format, MemoryView, Panel, Settings};
 
 #[derive(Deserialize)]
-#[allow(
-    clippy::struct_excessive_bools,
-    reason = "Independent panel control states"
-)]
 struct Snapshot {
-    state: String,
-    detail: String,
-    error: Option<String>,
+    id: String,
+    settings: Settings,
+    panel: Option<Panel>,
+    connected: bool,
+    busy: bool,
+    error: String,
     retry: bool,
-    disabled: bool,
-    normalize: bool,
-    tab: String,
-    parameter: String,
-    format: String,
-    aperture: Option<u32>,
-    points: u32,
-    logarithmic: bool,
-    segmented: bool,
 }
 
-#[derive(Clone, Serialize)]
-enum Command {
-    Sweep,
-    Normalize,
-    Reset,
-    Retry,
-    Tab(&'static str),
-    Parameter(String),
-    Format(String),
-    Aperture(f64),
-    Points(f64),
-    Log(bool),
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Tab {
+    Stimulus,
+    Bands,
+    Markers,
+    Calibration,
+    Trace,
+    Limits,
 }
 
 fn choice(
@@ -102,7 +100,9 @@ fn number(
     }
 }
 
-fn display_options(s: &Snapshot, send: Callback<Command>) -> Element {
+fn display_options(s: &Settings, send: Callback<NetworkCommand>) -> Element {
+    let format = s.format;
+    let fixture = s.fixture;
     let reflection = matches!(s.parameter.as_str(), "s11" | "s22");
     rsx! {
         div { class: "bench-pair",
@@ -119,13 +119,24 @@ fn display_options(s: &Snapshot, send: Callback<Command>) -> Element {
                     ],
                     false,
                     false,
-                    move |v| send.call(Command::Parameter(v)),
+                    move |parameter| {
+                        let format = if format == Format::Swr && !matches!(parameter.as_str(), "s11"|"s22") {
+                            Format::Magnitude
+                        } else {
+                            format
+                        };
+                        send.call(NetworkCommand::Change(Patch::Parameter {
+                            fixture: if parameter == "transfer" { Some(false) } else { fixture },
+                            parameter,
+                            format:format.name(),
+                        }));
+                    },
                 )
             }
             {
                 choice(
                     "Display",
-                    &s.format,
+                    s.format.name(),
                     &[
                         ("magnitude", "Magnitude"),
                         ("phase", "Phase"),
@@ -138,11 +149,11 @@ fn display_options(s: &Snapshot, send: Callback<Command>) -> Element {
                     ],
                     false,
                     !reflection,
-                    move |v| send.call(Command::Format(v)),
+                    move |v| send.call(NetworkCommand::Change(Patch::Format(v))),
                 )
             }
         }
-        if s.format == "delay" {
+        if s.format == Format::Delay {
             {
                 number(
                     "Aperture (points)",
@@ -150,81 +161,149 @@ fn display_options(s: &Snapshot, send: Callback<Command>) -> Element {
                     Some((2., 1601.)),
                     true,
                     false,
-                    move |v| send.call(Command::Aperture(v)),
+                    move |v| send.call(NetworkCommand::Change(Patch::Aperture(v))),
                 )
             }
         }
     }
 }
-fn render(s: &Snapshot, send: Callback<Command>) -> Element {
-    let busy = s.state == "live";
+fn summary(snapshot: &Snapshot, panel: &Panel, send: Callback<NetworkCommand>) -> Element {
+    let busy = snapshot.busy;
+    let state = if !snapshot.connected || snapshot.panel.is_none() {
+        "disconnected"
+    } else if busy {
+        "live"
+    } else {
+        "stopped"
+    };
+    let parameter = snapshot.settings.parameter.to_uppercase();
+    let detail = panel.trace.as_ref().map_or_else(
+        || parameter.clone(),
+        |trace| format!("{parameter} · {} points", trace.points.len()),
+    );
+    let normalize = !busy
+        && panel.trace.as_ref().is_some_and(|trace| !trace.calibrated)
+        && panel
+            .processing
+            .as_ref()
+            .is_none_or(|processing| processing.math == "off");
     rsx! {
-        div { class: "bench-keys vi-summary",
+        div {
+            class: "bench-keys vi-summary",
             div {
                 class: "vi-status",
                 role: "status",
-                "data-state": s.state.as_str(),
-                strong { "{s.state}" }
-                span { "{s.detail}" }
+                "data-state": state,
+                strong { "{state}" }
+                span { "{detail}" }
             }
             {
                 key(
                     if busy { "Sweeping" } else { "Sweep" },
                     None,
-                    s.state != "stopped",
+                    state != "stopped",
                     send,
-                    Command::Sweep,
+                    NetworkCommand::Sweep,
                 )
             }
-            {key("Normalize", None, !s.normalize, send, Command::Normalize)}
-            {key("Reset", None, s.disabled, send, Command::Reset)}
+            {key("Normalize", None, !normalize, send, NetworkCommand::Control(Control::Calibrate))}
+            {key("Reset", None, snapshot.panel.is_none() || busy, send, NetworkCommand::Control(Control::Reset))}
         }
-        if let Some(error) = &s.error {
-            span { role: "alert", "{error}" }
+        if !snapshot.error.is_empty() {
+            span { role: "alert", "{snapshot.error}" }
         }
-        if s.retry {
-            {key("Retry", None, false, send, Command::Retry)}
+        if snapshot.retry {
+            {key("Retry", None, false, send, NetworkCommand::Retry)}
         }
-        div { class: "receiver",
-            {slot("plot")}
-            fieldset { class: "receiver-bank", disabled: s.disabled,
-                {display_options(s, send)}
-                div { class: "bench-pair",
-                    for tab in ["Stimulus", "Bands", "Markers", "Calibration", "Trace", "Limits"] {
-                        {key(tab, Some(s.tab == tab), false, send, Command::Tab(tab))}
+    }
+}
+
+fn stimulus(snapshot: &Snapshot, send: Callback<NetworkCommand>) -> Element {
+    let settings = &snapshot.settings;
+    let segmented = !settings.segments.is_empty();
+    rsx! {
+        if segmented {
+            small { "Segmented sweep. Edit ranges and points in Bands." }
+        } else {
+            {Knob::Start.render(&snapshot.id,settings,send)}
+            {Knob::Stop.render(&snapshot.id,settings,send)}
+        }
+        div {
+            class:"bench-pair",
+            {
+                choice(
+                    "Spacing",
+                    if settings.logarithmic { "log" } else { "linear" },
+                    &[("log", "Log"), ("linear", "Linear")],
+                    false,
+                    false,
+                    move |v| send.call(NetworkCommand::Change(Patch::Logarithmic(v == "log"))),
+                )
+            }
+            {
+                number(
+                    "Points",
+                    settings.points,
+                    Some((2., 1601.)),
+                    true,
+                    segmented,
+                    move |v| send.call(NetworkCommand::Change(Patch::Points(v))),
+                )
+            }
+        }
+        {Knob::Reference.render(&snapshot.id,settings,send)}
+    }
+}
+
+fn render(snapshot: &Snapshot, send: Callback<NetworkCommand>) -> Element {
+    let mut tab = use_signal(|| Tab::Stimulus);
+    let select = use_callback(move |next| tab.set(next));
+    let memory = use_signal(MemoryView::default);
+    let settings = &snapshot.settings;
+    let empty = Panel::default();
+    let panel = snapshot.panel.as_ref().unwrap_or(&empty);
+    let span = settings.bounds();
+    let screen = plot::Snapshot::from(geometry::Input {
+        settings,
+        panel,
+        start: span.start_hz,
+        stop: span.stop_hz,
+        memory_view: memory(),
+    });
+    rsx! {
+        {summary(snapshot,panel,send)}
+        div {
+            class: "receiver",
+            {plot::render(&screen)}
+            fieldset {
+                class: "receiver-bank",
+                disabled: snapshot.panel.is_none() || snapshot.busy,
+                {display_options(settings, send)}
+                div {
+                    class: "bench-pair",
+                    for (id,label) in [
+                        (Tab::Stimulus,"Stimulus"),
+                        (Tab::Bands,"Bands"),
+                        (Tab::Markers,"Markers"),
+                        (Tab::Calibration,"Calibration"),
+                        (Tab::Trace,"Trace"),
+                        (Tab::Limits,"Limits"),
+                    ] {
+                        {key(label, Some(tab() == id), false, select, id)}
                     }
                 }
-                if s.tab == "Stimulus" {
-                    if s.segmented {
-                        small { "Segmented sweep. Edit ranges and points in Bands." }
-                    } else {
-                        {slot("span")}
+                match tab() {
+                    Tab::Stimulus => stimulus(snapshot,send),
+                    Tab::Bands => rsx! { controls::Bands { apply: send } },
+                    Tab::Markers => rsx! { controls::Markers { dispatch: send } },
+                    Tab::Calibration => controls::calibration(settings,panel,send),
+                    Tab::Trace => controls::trace(panel,memory,send),
+                    Tab::Limits => {
+                        // Only changing the committed table or display resets local edits.
+                        let config=panel.limits.as_ref().map(|status|&status.config);
+                        let revision=serde_json::to_string(&(settings.format.name(),config)).unwrap_or_default();
+                        rsx! { limits::LimitTable { key:"{revision}", send } }
                     }
-                    div { class: "bench-pair",
-                        {
-                            choice(
-                                "Spacing",
-                                if s.logarithmic { "log" } else { "linear" },
-                                &[("log", "Log"), ("linear", "Linear")],
-                                false,
-                                false,
-                                move |v| send.call(Command::Log(v == "log")),
-                            )
-                        }
-                        {
-                            number(
-                                "Points",
-                                s.points.into(),
-                                Some((2., 1601.)),
-                                true,
-                                s.segmented,
-                                move |v| send.call(Command::Points(v)),
-                            )
-                        }
-                    }
-                    {slot("reference")}
-                } else {
-                    {slot("controls")}
                 }
             }
         }
@@ -234,8 +313,5 @@ fn render(s: &Snapshot, send: Callback<Command>) -> Element {
         }
     }
 }
-crate::instrument_view!(NetworkPanel, Snapshot, Command, render);
-mod controls;
 
-mod limits;
-mod plot;
+crate::instrument_view!(NetworkPanel, Snapshot, NetworkCommand, render);

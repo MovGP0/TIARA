@@ -96,10 +96,7 @@ struct Origin {
 
 impl Origin {
     const fn world(&self, point: Point) -> Point {
-        Point {
-            x: (point.x - self.camera.x) / self.camera.scale / self.grid,
-            y: (point.y - self.camera.y) / self.camera.scale / self.grid,
-        }
+        self.camera.world(point, self.grid)
     }
 
     const fn region(&self, screen: Point) -> Rectangle {

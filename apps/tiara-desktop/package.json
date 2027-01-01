@@ -13,10 +13,12 @@
     }
   },
   "scripts": {
-    "pretest:domain": "npm run build:rsx",
+    "pretest:domain": "node rsx/build.mjs",
     "build:rsx": "node rsx/build.mjs",
-    "predev": "npm run build:rsx",
-    "prebuild": "npm run build:rsx",
+    "build:rsx:debug": "node rsx/build.mjs dev",
+    "dev:debug": "node rsx/build.mjs dev && vite --host 127.0.0.1 --port 1420 --strictPort",
+    "predev": "node rsx/build.mjs",
+    "prebuild": "node rsx/build.mjs release",
     "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
     "build": "tsc --noEmit && vite build",
     "test": "playwright test",

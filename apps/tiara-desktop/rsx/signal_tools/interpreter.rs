@@ -2,12 +2,41 @@ use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::fmt::Write as _;
 
-#[derive(Deserialize)]
-struct Program {
+#[derive(Clone, Deserialize, Serialize)]
+pub struct Program {
     source: String,
     start: String,
     end: String,
     subdivisions: String,
+}
+
+impl Default for Program {
+    fn default() -> Self {
+        Self {
+            source: "Function Signal(t);\nBegin\n  Signal := sin(2*pi*1000*t);\nEnd;".into(),
+            start: "0".into(),
+            end: "0.001".into(),
+            subdivisions: "100".into(),
+        }
+    }
+}
+
+impl Program {
+    pub fn from_values(values: &[String]) -> Self {
+        match values {
+            [source, end, subdivisions, ..] => Self {
+                source: source.clone(),
+                start: "0".into(),
+                end: end.clone(),
+                subdivisions: subdivisions.clone(),
+            },
+            _ => Self::default(),
+        }
+    }
+
+    pub fn into_values(self) -> Vec<String> {
+        vec![self.source, self.end, self.subdivisions]
+    }
 }
 
 #[derive(Deserialize)]

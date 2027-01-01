@@ -68,11 +68,11 @@ pub(super) struct Parallel {
     pub(super) tri_state: u16,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize, Clone)]
 pub(super) struct Memory {
-    words: BTreeMap<u32, u16>,
-    count: u32,
-    offset: u32,
+    pub(super) words: BTreeMap<u32, u16>,
+    pub(super) count: u32,
+    pub(super) offset: u32,
 }
 
 impl Protocol {

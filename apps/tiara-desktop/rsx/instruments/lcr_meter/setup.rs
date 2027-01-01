@@ -10,17 +10,17 @@ struct Run {
     saving: bool,
 }
 #[derive(Clone, Serialize)]
-enum RunCommand {
-    Toggle,
-    Reset,
+struct RunCommand {
+    stopped: bool,
+    reset: bool,
 }
 crate::instrument_view!(LcrSession, Run, RunCommand, session);
 fn session(view: &Run, send: Callback<RunCommand>) -> Element {
     rsx! {
         if view.stopped { {status("stopped")} } else { {slot("live")} }
         div {class:"lcr-row",
-            {key(if view.stopped {"Run"} else {"Stop"},None,false,send,RunCommand::Toggle)}
-            {key("Reset",None,view.saving,send,RunCommand::Reset)}
+            {key(if view.stopped {"Run"} else {"Stop"},None,false,send,RunCommand { stopped: !view.stopped, reset: false })}
+            {key("Reset",None,view.saving,send,RunCommand { stopped: true, reset: true })}
         }
     }
 }

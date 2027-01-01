@@ -12,7 +12,9 @@
 #![allow(clippy::float_cmp)]
 
 mod accumulate;
+pub(super) use accumulate::{ScopeHistogram, ScopeMask, ScopeStatistics};
 mod transitions;
+pub(super) use transitions::{scope_crosses, scope_measure};
 
 use js_sys::{Array, Float64Array, Object, Reflect};
 use wasm_bindgen::prelude::*;

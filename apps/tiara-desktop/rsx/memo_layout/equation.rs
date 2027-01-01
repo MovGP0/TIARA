@@ -1,3 +1,6 @@
+#[path = "../equation_math/mod.rs"]
+mod equation_math;
+
 use std::collections::{HashMap, HashSet};
 
 use js_sys::{Function, Reflect};
@@ -192,7 +195,7 @@ pub fn equation_strings(source: &str) -> Result<String, JsError> {
     Ok(serde_json::to_string(&strings)?)
 }
 
-#[derive(Clone, Copy, Serialize)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
 enum Font {
     Text,
     Symbol,
@@ -204,7 +207,7 @@ struct Typeface {
     scale: f64,
 }
 
-#[derive(Serialize)]
+#[derive(Deserialize, Serialize)]
 struct Run {
     x: f64,
     y: f64,
@@ -217,14 +220,14 @@ struct Run {
     underlined: Option<bool>,
 }
 
-#[derive(Serialize)]
+#[derive(Deserialize, Serialize)]
 struct Bar {
     x: f64,
     y: f64,
     width: f64,
 }
 
-#[derive(Serialize)]
+#[derive(Deserialize, Serialize)]
 struct Link {
     x: f64,
     y: f64,
@@ -234,7 +237,7 @@ struct Link {
     destination: String,
 }
 
-#[derive(Default, Serialize)]
+#[derive(Default, Deserialize, Serialize)]
 struct Drawing {
     width: f64,
     height: f64,
@@ -344,18 +347,27 @@ impl Drawing {
     }
 }
 
+enum Measure<'a> {
+    Callback(&'a Function),
+    Fonts(&'a equation_math::ScaledMetrics),
+}
+
 struct Layout<'a> {
     style: Style,
-    measure: &'a Function,
+    measure: Measure<'a>,
 }
 
 impl Layout<'_> {
     fn metric(&self, text: &str, face: Typeface) -> Result<(f64, f64), JsValue> {
+        let callback = match self.measure {
+            Measure::Callback(callback) => callback,
+            Measure::Fonts(fonts) => return Ok(fonts.dimensions(face, text)?),
+        };
         let family = match face.font {
             Font::Text => "Text",
             Font::Symbol => "Symbol",
         };
-        let size = self.measure.call3(
+        let size = callback.call3(
             &JsValue::UNDEFINED,
             &text.into(),
             &face.scale.into(),
@@ -474,28 +486,36 @@ impl Layout<'_> {
 pub fn layout_equation(style: &str, lines: &str, measure: &Function) -> Result<String, JsValue> {
     let layout = Layout {
         style: Style::parse(style)?,
-        measure,
+        measure: Measure::Callback(measure),
     };
-    let mut result = Drawing::default();
-    let mut y = 0.0;
-    for line in parse_lines(lines)? {
-        let row = layout.row(
-            &line,
-            Typeface {
-                font: Font::Text,
-                scale: 1.0,
-            },
-        )?;
-        result.width = result.width.max(row.width);
-        result.height = result.height.max(y + row.height);
-        let advance = row.height * layout.style.line_height;
-        result.append(row, 0.0, y);
-        y += advance;
-    }
-    if !result.finite() {
-        return Err(
-            JsError::new("The formatted text measurement exceeds the supported layout.").into(),
-        );
-    }
+    let result = layout.draw(parse_lines(lines)?)?;
     serde_json::to_string(&result).map_err(|error| JsError::new(&error.to_string()).into())
+}
+
+impl Layout<'_> {
+    fn draw(&self, lines: Vec<Vec<Node>>) -> Result<Drawing, JsValue> {
+        let mut result = Drawing::default();
+        let mut y = 0.0;
+        for line in lines {
+            let row = self.row(
+                &line,
+                Typeface {
+                    font: Font::Text,
+                    scale: 1.0,
+                },
+            )?;
+            result.width = result.width.max(row.width);
+            result.height = result.height.max(y + row.height);
+            let advance = row.height * self.style.line_height;
+            result.append(row, 0.0, y);
+            y += advance;
+        }
+        if !result.finite() {
+            return Err(JsError::new(
+                "The formatted text measurement exceeds the supported layout.",
+            )
+            .into());
+        }
+        Ok(result)
+    }
 }

@@ -11,7 +11,7 @@ import { Rsx } from "../instruments/Rsx";
 import { Icon } from "../Icon";
 import { EnvironmentDialog } from "./EnvironmentDialog";
 import { ColorSchemeDialog } from "./ColorSchemeDialog";
-import { defaults, shapes, type ColorSchemes } from "./colorSchemes";
+import type { ColorSchemes } from "./colorSchemes";
 import "./editor-options.css";
 
 export interface SchematicEditorOptions extends SheetPreferences
@@ -116,7 +116,7 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
     <div ref={host}>
       <Rsx<Command> view="EditorOptionsDialog" send={dispatch} snapshot={{
         initial: { options: initial, display, theme, blackSheet: sheet.black, blackPlot: plot.black },
-        request, defaults, shapes: shapes.map(([name]) => name), headings: parameterDefaults,
+        request, headings: parameterDefaults,
       }} slots={{
         search: <Icon name="search" />,
         font: <FontControls value={font} set={value => { editFont(value); dirty(); }} />,

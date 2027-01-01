@@ -1,6 +1,7 @@
 //! Acquisition controls, recorded-frame playback and segment previews.
 use super::fields::{choice, list, number};
 use crate::instruments::controls::{commit_on_enter, input_element, key};
+use crate::instruments::units::reading;
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::fmt::Write as _;
@@ -110,19 +111,13 @@ struct ScopeSettings {
 }
 
 #[derive(Deserialize)]
-struct Sample {
-    rate: String,
-    period: String,
-    span: String,
-}
-#[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Acquisition {
     settings: ScopeSettings,
     selected: u32,
     connected: bool,
     source_step_seconds: Option<f64>,
-    sample: Option<Sample>,
+    step_seconds: Option<f64>,
     depth: u32,
     averaged: u32,
     frames: Option<Frames>,
@@ -381,6 +376,12 @@ fn render(s: &Acquisition, send: Callback<ScopeCommand>) -> Element {
         let next = model.peek().apply(command);
         send.call(next);
     });
+    let sample = s.step_seconds.filter(|v| *v != 0.0).map(|step| {
+        let rate = reading(1.0 / step, "Sa/s");
+        let period = reading(step, "s");
+        let span = reading((f64::from(s.depth) - 1.0) * step, "s");
+        format!("{} points · {rate} · Δt {period} · {span} span", s.depth)
+    });
     let channel = s.selected + 1;
     let v = &s.settings.channels[s.selected as usize];
     let a = s.settings.acquisition.unwrap_or_default();
@@ -411,8 +412,8 @@ fn render(s: &Acquisition, send: Callback<ScopeCommand>) -> Element {
                 }
                 {acquisition_settings(&a, edit)}
             }
-            if let Some(sample) = &s.sample {
-                output { "{s.depth} points · {sample.rate} · Δt {sample.period} · {sample.span} span" }
+            if let Some(sample) = sample {
+                output { "{sample}" }
                 if a.mode != AcquisitionMode::Roll && s.depth < a.depth {
                     small { "Fewer samples available on the shared simulation clock." }
                 }
@@ -448,7 +449,7 @@ struct Frames {
     limit: u32,
     capacity: u32,
     reason: Option<String>,
-    time: Option<String>,
+    time: Option<f64>,
     previews: Vec<Option<Vec<f64>>>,
 }
 
@@ -656,9 +657,9 @@ fn playback_controls(
     use PlaybackCommand::{Exit, From, Loop, Play, Seek, To};
     let Bounds { start, end } = bounds;
     let current = f.selected;
-    let frame = current.zip(f.time.as_deref()).map_or_else(
+    let frame = current.zip(f.time).map_or_else(
         || "—".to_owned(),
-        |(index, time)| format!("{} · {time}", index + 1),
+        |(index, time)| format!("{} · {}", index + 1, reading(time, "s")),
     );
     rsx! {
         div { class: "scope-pair",

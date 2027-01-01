@@ -6,29 +6,22 @@ import type { AxisFont } from "../analysis-results/axes";
 import { Dialog } from "../shared/Dialog";
 import { ObjectMenu } from "../shared/ObjectMenu";
 import type { ObjectMenuPosition } from "../shared/ObjectMenu";
-import type { GeneratorPreview, GeneratorSignal, GeneratorSignalKind } from "../types";
+import type { GeneratorPreview, GeneratorSignal } from "../types";
 import { SignalFontDialog } from "./SignalFontDialog";
 import { PwlOptionsDialog } from "./PwlOptionsDialog";
-import { InterpreterSignalDialog, initialSignalProgram } from "./InterpreterSignalDialog";
+import { InterpreterSignalDialog, type Program } from "./InterpreterSignalDialog";
 import { WavSignalFields } from "./WavSignalFields";
 import "./signal-editor.css";
 
 import { Rsx } from "../instruments/Rsx";
 
-export const signalShapes: Record<GeneratorSignalKind, { label: string }> = {
-  pulse: { label: "Pulse" }, unitStep: { label: "Unit step" }, trapezoidal: { label: "General trapezoidal" },
-  sine: { label: "Sine" }, square: { label: "Square" }, triangle: { label: "Triangle" }, cosine: { label: "Cosine" },
-  program: { label: "Interpreter program" }, piecewiseLinear: { label: "Piecewise linear" },
-  wav: { label: "WAV file" }, noise: { label: "Noise" }
-};
-const shapes = Object.entries(signalShapes).map(([kind, { label }]) => [kind, label]);
-const { source, end, subdivisions } = initialSignalProgram;
-const programDefaults = [source, end, subdivisions];
+import { signal_shortcut } from "../wasm.ts";
 
-type EditorEvent = "New" | "Cancel" | { Replace: GeneratorSignal } | { Generated: string }
+type EditorEvent = "New" | "Open" | "Cancel" | { Replace: GeneratorSignal } | { Generated: [Program, string] }
+  | { CloseProgram: Program } | { UseProgram: Program }
   | { Loaded: [string, string] } | { Saved: [string, boolean] } | { Save: boolean };
 type EditorCommand = "Open" | "Options" | "Font" | "Focus" | { Draft: GeneratorSignal }
-  | { Program: boolean } | { Confirm: boolean } | { Save: { rename: boolean; reset: boolean; repeat: boolean } };
+  | { Program: { existing: boolean; seed: Program } } | { Confirm: boolean } | { Save: { rename: boolean; reset: boolean; repeat: boolean } };
 
 interface Props {
   session: string; bias: string; initial: GeneratorSignal; unit: "V" | "A"; helpAvailable: boolean;
@@ -51,8 +44,7 @@ function Editor({ session, bias, initial, unit, helpAvailable, onAccept, onCance
   const [fileBusy, setFileBusy] = useState(false);
   const [fileError, setFileError] = useState("");
   const [confirmNew, setConfirmNew] = useState(false);
-  const [editingProgram, setEditingProgram] = useState(false);
-  const [program, setProgram] = useState(initialSignalProgram);
+  const [program, setProgram] = useState<Program>();
   const [options, setOptions] = useState<PwlOptions>();
   const host = useRef<HTMLDivElement>(null);
   const editor = () => host.current?.querySelector("textarea");
@@ -145,12 +137,8 @@ function Editor({ session, bias, initial, unit, helpAvailable, onAccept, onCance
     else if ("Confirm" in command) { setConfirmNew(command.Confirm); }
     else if ("Draft" in command) { setFileError(""); setDraft(command.Draft); }
     else {
-      if (kind === "program") {
-        const [source, end, subdivisions] = values;
-        setProgram({ source, start: "0", end, subdivisions });
-      }
-      setExistingPwl(command.Program);
-      setEditingProgram(true);
+      setProgram(command.Program.seed);
+      setExistingPwl(command.Program.existing);
     }
   }
 
@@ -161,12 +149,8 @@ function Editor({ session, bias, initial, unit, helpAvailable, onAccept, onCance
     error={(["piecewiseLinear", "wav"].includes(kind) && fileError) || (current && "error" in current ? current.error : "")}
     onCancel={() => { if (confirmNew) { dispatch("Cancel"); } else { onCancel(); } }} onSubmit={() => onAccept(draft)}
     helpAvailable={helpAvailable} onHelp={onHelp} initialFocus="select" onKeyDown={(e) => {
-      if (kind !== "piecewiseLinear" || fileBusy || fontBusy || confirmNew || !(e.ctrlKey || e.metaKey)) { return; }
-      switch (e.key.toLowerCase()) {
-        case "n": dispatch("New"); break;
-        case "o": void loadPwl(); break;
-        case "s": dispatch({ Save: e.shiftKey }); break;
-      }
+      const action = signal_shortcut(e.nativeEvent, kind, fileBusy || fontBusy || confirmNew);
+      if (action) dispatch(JSON.parse(action) as EditorEvent);
     }}>
     <div ref={host} style={{ display: "contents" }} onContextMenu={e => {
       if (kind !== "piecewiseLinear" || !(e.target instanceof HTMLTextAreaElement)) { return; }
@@ -174,7 +158,7 @@ function Editor({ session, bias, initial, unit, helpAvailable, onAccept, onCance
       const rect = e.target.getBoundingClientRect();
       setMenu({ source: e.target, x: e.clientX || rect.left + 12, y: e.clientY || rect.top + 12 });
     }}>
-      <Rsx view="SignalEditor" snapshot={{ initial, shapes, program: programDefaults, event, unit, preview, pending: !current, font }}
+      <Rsx view="SignalEditor" snapshot={{ initial, event, unit, preview, pending: !current, font }}
         send={send} slots={{ wav: kind === "wav" && <WavSignalFields session={session} values={values} unit={unit}
           channels={preview?.wav_channels} setBusy={setFileBusy} setError={setFileError}
           onChange={values => dispatch({ Replace: { kind: "wav", values } })} /> }} />
@@ -182,14 +166,11 @@ function Editor({ session, bias, initial, unit, helpAvailable, onAccept, onCance
     {menu && <ObjectMenu position={menu} label="PWL text" onClose={() => setMenu(undefined)}
       actions={[{ label: "Set Font…", run: () => { void setFont(); } }, { label: "Options…", run: () => { void openOptions(); } }]} />}
   </Dialog>
-  {editingProgram && <InterpreterSignalDialog session={session} program={program} setProgram={setProgram}
-    existingPwl={existingPwl} onCancel={() => setEditingProgram(false)}
+  {program && <InterpreterSignalDialog session={session} program={program} setProgram={setProgram}
+    existingPwl={existingPwl} onCancel={() => { dispatch({ CloseProgram: program }); setProgram(undefined); }}
     renderPreview={points => <Rsx view="SignalPreview" snapshot={{ unit, points }} />}
-    onUseProgram={() => {
-      dispatch({ Replace: { kind: "program", values: [program.source, program.end, program.subdivisions] } });
-      setEditingProgram(false);
-    }}
-    onAccept={text => { dispatch({ Generated: text }); setEditingProgram(false); }} />}
+    onUseProgram={() => { dispatch({ UseProgram: program }); setProgram(undefined); }}
+    onAccept={text => { dispatch({ Generated: [program, text] }); setProgram(undefined); }} />}
   {options && <PwlOptionsDialog initial={options} repeat={values[1]} onCancel={() => setOptions(undefined)}
     onAccept={(text, repeat) =>
     {

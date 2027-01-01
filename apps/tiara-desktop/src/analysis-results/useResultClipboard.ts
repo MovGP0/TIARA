@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { ResultClipboard } from "../wasm.ts";
+import { useLayoutEffect, useState } from "react";
 import type { RefObject } from "react";
 import type { AnalysisRun, AnalysisPlot } from "../analysis";
 import * as bridge from "../bridge";
@@ -9,9 +10,8 @@ import type { ComparisonCurve } from "./clipboardData";
 import { phasorClipboardImage } from "./phasorImage";
 import type { PlotState, ResultSession } from "./resultPlot";
 
-// The OS owns the clipboard. Retain one typed selection only for comparison
-// inside this application, and check its native identity again at paste time.
-let clipboard: { token: string; curves: ComparisonCurve[] } | undefined;
+interface ClipboardResponse { canCopy: boolean; canCopyAll: boolean; canPaste: boolean }
+type ClipboardSource = { token: string; curves: ComparisonCurve[] };
 
 interface Options
 {
@@ -24,27 +24,25 @@ interface Options
 
 export function useResultClipboard({ dialog, session, run, pageName, plots, states, plotIndex, rowIndex, mode, busy, setError }: Options)
 {
-  const owner = useRef(0);
-  const pending = useRef(false);
+  const [owner] = useState(() => new ResultClipboard());
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState("");
   useLayoutEffect(() =>
   {
     setMessage("");
-    return () => { owner.current++; };
+    return () => owner.invalidate();
   }, [session, run?.id, run?.sampleRevision, pageName, plotIndex, rowIndex, mode, busy]);
   const plot = plots[plotIndex];
-  const available = !!run?.id && !busy && !working;
-  const canCopy = available && (run?.phasorDiagram ? mode === "Curves" : !!states[plotIndex]?.selected.size);
-  const canCopyAll = available && (!!run?.phasorDiagram || plots.some(p => (p.digital ?? p.curves).length));
-  const canPaste = available && mode === "Curves" && !!plot && !plot.digital && !plot.harmonicStems && !plot.smith && !!clipboard?.curves.length;
+  const { canCopy, canCopyAll, canPaste }: ClipboardResponse = owner.options({
+    run, busy, mode, plot, plots, selected: states[plotIndex]?.selected.size,
+  });
 
   async function perform(task: (current: () => boolean) => Promise<string>)
   {
-    if (pending.current || !dialog.current?.open || dialog.current.querySelector("dialog[open]")) { return; }
-    const version = owner.current;
-    const current = () => version === owner.current && !!dialog.current?.open;
-    pending.current = true;
+    if (!dialog.current?.open || dialog.current.querySelector("dialog[open]")) return;
+    const version = owner.begin();
+    if (version === undefined) return;
+    const current = () => owner.current(version) && !!dialog.current?.open;
     setWorking(true); setMessage(""); setError("");
     try
     {
@@ -52,7 +50,7 @@ export function useResultClipboard({ dialog, session, run, pageName, plots, stat
       if (current()) { setMessage(status); }
     }
     catch (reason) { if (current()) { setError(String(reason)); } }
-    finally { pending.current = false; setWorking(false); }
+    finally { owner.finish(); setWorking(false); }
   }
 
   function copy(all = false)
@@ -68,7 +66,7 @@ export function useResultClipboard({ dialog, session, run, pageName, plots, stat
         const image = await phasorClipboardImage(diagram);
         if (!current()) { return ""; }
         await bridge.copyResultImage(image);
-        clipboard = undefined;
+        ResultClipboard.remember(undefined);
       }
       else
       {
@@ -77,7 +75,7 @@ export function useResultClipboard({ dialog, session, run, pageName, plots, stat
         const image = mode === "Curves" ? await clipboardArtwork(entries.map(entry => ({ ...entry, plot: shiftedPlot(entry.plot, entry.state) }))) : undefined;
         if (!current()) { return ""; }
         const token = await bridge.copyResultSelection(id, pageName, run.sampleRevision, text, image);
-        clipboard = { token, curves: editableCurves(entries) };
+        ResultClipboard.remember({ token, curves: editableCurves(entries) });
       }
       return mode === "Curves" ? "Diagram copied to clipboard." : "Values copied to clipboard.";
     });
@@ -85,13 +83,13 @@ export function useResultClipboard({ dialog, session, run, pageName, plots, stat
 
   function paste()
   {
-    const source = clipboard;
+    const source: ClipboardSource | undefined = ResultClipboard.source();
     if (!canPaste || !source || !run) { return; }
     return perform(async current =>
     {
       const matches = await bridge.resultClipboardMatches(source.token);
       if (!current()) { return ""; }
-      if (!matches || source !== clipboard) { throw new Error("The clipboard changed. Copy the curves again before pasting."); }
+      ResultClipboard.validate(source, matches);
       session.compare(plotIndex, rowIndex, plot, run, source.curves);
       return "Curves pasted for comparison.";
     });

@@ -1,3 +1,4 @@
+import { pattern_default_pod, pattern_output } from "../wasm.ts";
 import type { Terminal } from "./types";
 import type { SerialEvent, SerialSettings } from "./serialTypes";
 
@@ -25,9 +26,7 @@ export interface Pod
   rs232V: number;
 }
 
-export const defaultPod: Pod = {
-  bank: "digital", digitalOn: true, analogOn: true, digitalV: 3.3, analogV: 3.3, rs232V: 3.3,
-};
+export const defaultPod: Pod = JSON.parse(pattern_default_pod());
 export type PatternSchedule = { kind: "auto"; intervalSeconds: number } | { kind: "burst"; source: "internal" | "external" | "manual" };
 
 export interface PatternSettings
@@ -42,17 +41,8 @@ export interface PatternSettings
   pod?: Pod;
 }
 
-export function activeOutput(settings: PatternSettings, i: number)
-{
-  const protocol = settings.protocol;
-  switch (protocol?.kind)
-  {
-    case "parallel": return i === 16 + protocol.clock || settings.lanes[i]?.enabled;
-    case "rs232": return i === protocol.tx;
-    case "spi": return i === protocol.cs || i === protocol.clock || i === protocol.data;
-    case "i2c": return i === protocol.clock || i === protocol.data;
-    default: return settings.lanes[i]?.enabled;
-  }
+export function activeOutput(settings: PatternSettings, i: number) {
+  return pattern_output(JSON.stringify(settings.protocol ?? { kind: "lanes" }), i, settings.lanes[i]?.enabled);
 }
 
 export interface LogicChannel

@@ -66,3 +66,27 @@ mod scope_math;
 
 #[cfg(target_arch = "wasm32")]
 mod stream_state;
+
+#[cfg(target_arch = "wasm32")]
+mod power_math;
+
+#[cfg(target_arch = "wasm32")]
+mod rf_math;
+
+#[cfg(target_arch = "wasm32")]
+mod wave_math;
+
+#[cfg(target_arch = "wasm32")]
+mod device_runtime;
+
+#[cfg(target_arch = "wasm32")]
+mod power_panel;
+
+#[cfg(target_arch = "wasm32")]
+mod preferences;
+
+#[cfg(target_arch = "wasm32")]
+mod provider;
+
+#[cfg(target_arch = "wasm32")]
+mod placement;

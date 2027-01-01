@@ -1,3 +1,5 @@
+mod connections;
+mod logic;
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -158,38 +160,4 @@ fn terminal(
             }
         }
     }
-}
-
-#[derive(Deserialize)]
-struct Logic {
-    index: usize,
-    fixed: bool,
-    output: bool,
-    current: String,
-    choices: Vec<(String, String)>,
-}
-#[derive(Serialize)]
-enum LogicCommand {
-    Connect(String),
-}
-crate::instrument_view!(LogicLead, Logic, LogicCommand, logic);
-fn logic(s: &Logic, send: Callback<LogicCommand>) -> Element {
-    let index = s.index;
-    let label = if index < 16 {
-        format!("D{index}")
-    } else {
-        format!("C{}", index - 16)
-    };
-    if s.fixed {
-        return port(&label, !s.current.is_empty());
-    }
-    let caption = format!("{label} {}", if s.output { "output" } else { "probe" });
-    terminal(
-        &caption,
-        &caption,
-        &s.current,
-        &s.choices,
-        "Unavailable",
-        move |id| send.call(LogicCommand::Connect(id)),
-    )
 }

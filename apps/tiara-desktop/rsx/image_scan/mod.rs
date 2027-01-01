@@ -8,6 +8,8 @@
 mod associate;
 mod letters;
 mod templates;
+#[path = "../scan_math/wires.rs"]
+mod wires;
 
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;

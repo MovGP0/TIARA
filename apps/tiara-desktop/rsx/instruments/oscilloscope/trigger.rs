@@ -3,7 +3,7 @@ use crate::instruments::controls::{key, slot};
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
-crate::instrument_view!(ScopeTrigger, Editor, Command, render);
+crate::instrument_view!(ScopeTrigger, TriggerQuery, Value, controller);
 
 #[derive(Deserialize)]
 struct Editor {
@@ -409,5 +409,144 @@ fn render(v: &Editor, send: Callback<Command>) -> Element {
             {specific(v,send)}
             small {"Use at least one sample per time limit. Trigger filters affect detection only. AC and low reject use 10 Hz and 75 kHz high-pass filters. High reject uses a 75 MHz low-pass. Noise reject weights each new sample by 25%. Signals above Nyquist may alias."}
         }
+    }
+}
+
+use super::merge_patch;
+use crate::instruments::wave_math::trigger::scope_new_condition;
+use serde_json::{Value, json};
+
+#[derive(Deserialize)]
+struct TriggerQuery {
+    trigger: Value,
+    seconds: f64,
+    channels: Vec<String>,
+    units: Vec<String>,
+    range: Option<[f64; 2]>,
+    running: bool,
+    rates: serde_json::Map<String, Value>,
+    standards: Vec<String>,
+    lines: Value,
+}
+
+fn controller(query: &TriggerQuery, send: Callback<Value>) -> Element {
+    let model = use_context::<Signal<TriggerQuery>>();
+    let dispatch = use_callback(move |command| {
+        if let Some(next) = model.peek().apply(command) {
+            send.call(next);
+        }
+    });
+    let Ok(trigger) = serde_json::from_value(query.trigger.clone()) else {
+        return rsx! {};
+    };
+    let condition =
+        serde_json::from_value(query.trigger["condition"].clone()).unwrap_or(Condition::Edge);
+    let standard = query.trigger["condition"]["standard"]
+        .as_str()
+        .unwrap_or_default();
+    let editor = Editor {
+        trigger,
+        condition,
+        channels: query.channels.clone(),
+        units: query.units.clone(),
+        running: query.running,
+        range: query.range,
+        standards: query.standards.clone(),
+        rates: query
+            .rates
+            .get(standard)
+            .and_then(|v| serde_json::from_value(v.clone()).ok())
+            .unwrap_or_default(),
+        lines: query.lines[standard].as_f64().unwrap_or_default(),
+    };
+    render(&editor, dispatch)
+}
+
+fn timing_rule(current: &Value, test: &str, time: f64) -> Value {
+    let mut next = json!({"test":test});
+    let upper = current["upper"].as_f64();
+    if test != "greater" {
+        next["upper"] = upper.unwrap_or(time * 2.0).into();
+    }
+    if test != "less" {
+        next["lower"] = current["lower"]
+            .as_f64()
+            .unwrap_or_else(|| time.min(upper.unwrap_or(time) / 2.0))
+            .into();
+    }
+    next
+}
+
+impl TriggerQuery {
+    #[allow(
+        clippy::suboptimal_flops,
+        reason = "Keep the two weighted endpoints independently rounded"
+    )]
+    fn apply(&self, command: Command) -> Option<Value> {
+        use self::Command::{
+            BandCommand, BitCommand, ConditionCommand, DurationCommand, EditCommand, ForceCommand,
+            KindCommand, LimitCommand, MidpointCommand, QualifyCommand, SourceCommand,
+            StandardCommand, ThresholdCommand, ViolationCommand,
+        };
+        let mut next = self.trigger.clone();
+        let ch = u32::try_from(next["source"].as_u64()?).ok()?;
+        let time = self.seconds.clamp(1e-9, 5.0);
+        let c = &mut next["condition"];
+        match command {
+            ForceCommand => return Some(Value::Null),
+            KindCommand { kind } => {
+                *c = serde_json::from_str(&scope_new_condition(&kind, ch, time).ok()?).ok()?;
+                next["slope"] = if kind == "video" { "falling" } else { "rising" }.into();
+            }
+            EditCommand { patch } => merge_patch(&mut next, patch),
+            ConditionCommand { patch } => merge_patch(c, patch),
+            SourceCommand { source } => {
+                if c["kind"] == "delay" && c["other"] == source {
+                    c["other"] = ch.into();
+                }
+                if c["kind"] == "setupHold" && c["data"] == source {
+                    c["data"] = ch.into();
+                }
+                next["source"] = source.into();
+            }
+            BandCommand => {
+                let [low, high] = self.range?;
+                c["low"] = (0.9 * low + 0.1 * high).into();
+                c["high"] = (0.1 * low + 0.9 * high).into();
+            }
+            MidpointCommand => {
+                let [low, high] = self.range?;
+                next["levelVolts"] = low.midpoint(high).into();
+            }
+            BitCommand { index, state } => c["bits"][index] = state.into(),
+            ThresholdCommand { index, value } => c["levels"][index] = value.into(),
+            QualifyCommand { enabled } => {
+                c["timing"] = if enabled {
+                    json!({"test":"less","upper":time})
+                } else {
+                    Value::Null
+                }
+            }
+            ViolationCommand { violation } => {
+                for (field, excluded) in [("setup", "hold"), ("hold", "setup")] {
+                    if violation == excluded {
+                        c[field] = Value::Null;
+                    } else if c[field].is_null() {
+                        c[field] = time.into();
+                    }
+                }
+            }
+            DurationCommand { test } => c["timing"] = timing_rule(&c["timing"], &test, time),
+            LimitCommand { lower, value } => {
+                c["timing"][if lower { "lower" } else { "upper" }] = value.into();
+            }
+            StandardCommand { standard } => {
+                c["rate"] = self.rates.get(&standard)?[0].clone();
+                c["standard"] = standard.into();
+                c["line"] = 1.into();
+                c["sync"] = "all".into();
+            }
+        }
+        Some(next)
     }
 }

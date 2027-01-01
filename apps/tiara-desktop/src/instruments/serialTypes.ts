@@ -1,3 +1,5 @@
+import { serial_bounds, serial_conditions, serial_details, serial_protocols, serial_qualifiers } from "../wasm.ts";
+
 export type Bus =
   | { protocol: "uart"; rx: number | null; tx: number | null; baud: number; width: number;
     lsb: boolean; inverted: boolean; parity: "none" | "even" | "odd"; stopHalves: number }
@@ -43,71 +45,24 @@ export interface SerialEvent
   error: SerialError | null;
 }
 
-export const names = { uart: "RS232", i2c: "I²C", spi: "SPI", can: "CAN", lin: "LIN", flexRay: "FlexRay", i2s: "I²S" };
-export const defaults: Record<Bus["protocol"], Bus> = {
-  uart: { protocol: "uart", rx: 0, tx: null, baud: 115200, width: 8, lsb: true, inverted: false, parity: "none", stopHalves: 2 },
-  i2c: { protocol: "i2c", clock: 0, data: 1 },
-  spi: { protocol: "spi", clock: 0, mosi: 1, miso: null, select: 2, activeLow: true, timeoutPs: 1000000,
-    falling: false, width: 8, lsb: false },
-  can: { protocol: "can", input: 0, baud: 500000, samplePercent: 75 },
-  lin: { protocol: "lin", input: 0, baud: 19200, length: 8, enhanced: true },
-  flexRay: { protocol: "flexRay", input: 0, baud: 10000000, channelB: false },
-  i2s: { protocol: "i2s", clock: 0, ws: 1, data: 2, falling: false, alignment: "i2s", width: 16 },
-};
+type Condition =
+  | "observe" | "error" | "data" | "identifier" | "frame" | "parity" | "framing" | "start" | "restart" | "stop"
+  | "missingAck" | "address" | "sync" | "symbol" | "rx" | "tx" | "mosi" | "miso" | "left" | "right";
+type Protocol = Bus["protocol"];
+const protocols: [Protocol, string, Bus][] = JSON.parse(serial_protocols());
+export const names = Object.fromEntries(protocols.map(([id, name]) => [id, name])) as Record<Protocol, string>;
+export const defaults = Object.fromEntries(protocols.map(([id, , bus]) => [id, bus])) as Record<Protocol, Bus>;
+export const conditions = Object.fromEntries(JSON.parse(serial_conditions())) as Record<Condition, string>;
 
-export const conditions = {
-  observe: "Decode only", error: "Error", data: "Data", identifier: "Identifier", frame: "Frame",
-  parity: "Parity error", framing: "Framing error", start: "Start", restart: "Repeated start", stop: "Stop",
-  missingAck: "Missing ACK", address: "Address", sync: "Sync", symbol: "CAS / MTS symbol",
-  rx: "RX value", tx: "TX value", mosi: "MOSI word", miso: "MISO word", left: "Left word", right: "Right word",
-};
-
-export function qualifiers(bus: Bus): SerialSettings["on"][]
-{
-  const result: SerialSettings["on"][] = ["observe", "error"];
-  switch (bus.protocol)
-  {
-    case "uart":
-      result.push("data", "framing");
-      if (bus.parity !== "none") { result.push("parity"); }
-      if (bus.rx !== null) { result.push("rx"); }
-      if (bus.tx !== null) { result.push("tx"); }
-      break;
-    case "i2c": result.push("address", "data", "start", "restart", "stop", "missingAck"); break;
-    case "spi":
-      result.push("data");
-      if (bus.mosi !== null) { result.push("mosi"); }
-      if (bus.miso !== null) { result.push("miso"); }
-      break;
-    case "can": result.push("frame", "identifier", "data", "missingAck"); break;
-    case "lin": result.push("frame", "sync", "identifier"); break;
-    case "flexRay": result.push("frame", "symbol", "identifier"); break;
-    case "i2s": result.push("left", "right"); break;
-  }
-  return result;
+export function qualifiers(bus: Bus): Condition[] {
+  return JSON.parse(serial_qualifiers(JSON.stringify(bus)));
 }
 
-export function bounds({ bus, on }: SerialSettings)
-{
-  const width = "width" in bus ? bus.width : bus.protocol === "lin" ? 6 : bus.protocol === "flexRay" ? 11 :
-    bus.protocol === "can" ? (on === "identifier" ? 29 : 32) : on === "address" ? 7 : 8;
-  const min = bus.protocol === "i2s" ? -(2 ** (width - 1)) : 0;
-  return { min, max: min + 2 ** width - 1 };
+export function bounds(settings: SerialSettings) {
+  const [min, max] = serial_bounds(JSON.stringify(settings));
+  return { min, max };
 }
 
-const hex = (n: number) => n.toString(16).padStart(2, "0").toUpperCase();
-
-export function details(e: SerialEvent)
-{
-  const audio = e.kind === "Left" || e.kind === "Right";
-  const char = e.kind === "RX" || e.kind === "TX";
-  return [
-    e.id !== null && "ID 0x" + hex(e.id),
-    e.cycle !== null && "Cycle " + e.cycle,
-    e.value !== null && !e.bytes.length && (audio ? String(e.value) : "0x" + hex(e.value)),
-    char && e.value !== null && e.value >= 32 && e.value < 127 && "‘" + String.fromCharCode(e.value) + "’",
-    e.bytes.map(hex).join(" "),
-    e.checksum !== null && "Checksum 0x" + hex(e.checksum),
-    e.ack !== null && (e.ack ? "ACK" : "NACK"),
-  ].filter(Boolean).join(" · ");
+export function details(event: SerialEvent) {
+  return serial_details(JSON.stringify(event));
 }

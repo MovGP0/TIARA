@@ -1,7 +1,11 @@
+import { instrument_probe, instrument_rack } from "../wasm.ts";
+import type { Device } from "./preferenceTypes";
+import type { QuickDevice } from "./QuickMeters";
+import type { DeviceRuntime } from "./deviceRuntime";
 import { Rsx } from "./Rsx";
 import { useSyncExternalStore } from "react";
 import type { Snapshot, Part } from "../types";
-import { instrumentDevice, benchPalette } from "../instrumentSymbols";
+import { instrumentDevices, benchPalette } from "../instrumentSymbols";
 import { Oscilloscope } from "./Oscilloscope";
 import { FunctionGenerator } from "./FunctionGenerator";
 import { Multimeters } from "./multimeter/Multimeters";
@@ -16,12 +20,16 @@ import { dispatchLog, logSnapshot, type LogCommand, UnitProvider, useDeviceBank 
 
 export type Request = { owner: string; id: number; kind: string };
 
-export function probeDevice(part?: Part)
+type BenchDevice = Exclude<Device, QuickDevice>;
+type RackResponse = {
+  snapshot: object;
+  open: Map<number, Request>;
+  rows: Map<string, { entry: DeviceRuntime; name: string }>;
+};
+
+export function probeDevice(part?: Part): BenchDevice | undefined
 {
-  if (!part || part.hidden || part.catalogue || part.registry) { return undefined; }
-  const device = instrumentDevice(part.kind);
-  return device === "voltmeter" || device === "ammeter" || device === "impedance" || device === "lcr"
-    ? undefined : device;
+  return instrument_probe(part, instrumentDevices);
 }
 
 /** Keep panel opening explicit so placing an instrument never covers the wiring canvas. */
@@ -31,36 +39,22 @@ export function InstrumentRack({ sheet, open }: {
 {
   const bank = useDeviceBank()!;
   useSyncExternalStore(bank.subscribe, bank.snapshot);
-  const picked = sheet.selected.length === 1 ? sheet.parts.find(p => p.id === sheet.selected[0]) : undefined;
-  const device = probeDevice(picked);
-  const logs = bank.recordings();
-  const owner = sheet.interactiveOwner;
-  if (!owner || (!device && !logs.length)) { return null; }
+  const rack: RackResponse | undefined = instrument_rack(sheet, bank.recordings(), instrumentDevices, benchPalette, logSnapshot);
+  if (!rack) return null;
   type RackCommand = { Open: number } | { Log: [string, LogCommand] };
-  const rows = logs.flatMap(entry => {
-    const part = sheet.parts.find(p => p.id === entry.id && p.kind === entry.kind);
-    return part ? [{ key: entry.device + "/" + entry.id, part, entry }] : [];
-  });
-  return <Rsx view="InstrumentRack" snapshot={{
-    picked: picked && device ? { id: picked.id, name: picked.label,
-      model: benchPalette.find(entry => entry.kind === picked.kind)?.name ?? picked.kind,
-      pins: sheet.instrumentTerminals?.[picked.id] } : null,
-    logs: rows.map(({ key, part, entry }) => ({ key, id: entry.id, log: logSnapshot(entry, part.label),
-      status: entry.scopeStatus || null, error: entry.view.state === "error" ? entry.view.message : null,
-      show: !!probeDevice(part) && part !== picked })),
-  }} send={(c: RackCommand) => {
-    if ("Open" in c) {
-      const part = sheet.parts.find(p => p.id === c.Open);
-      if (part) open({ owner, kind: part.kind, id: part.id });
+  return <Rsx view="InstrumentRack" snapshot={rack.snapshot} send={(command: RackCommand) => {
+    if ("Open" in command) {
+      const request = rack.open.get(command.Open);
+      if (request) open(request);
     } else {
-      const row = rows.find(row => row.key === c.Log[0]);
-      if (row) dispatchLog(row.entry, row.part.label, c.Log[1]);
+      const row = rack.rows.get(command.Log[0]);
+      if (row) dispatchLog(row.entry, row.name, command.Log[1]);
     }
   }} />;
 }
 
 export function BenchInstrument({ sheet, request, close, add }: {
-  sheet: Snapshot; request: { device: NonNullable<ReturnType<typeof probeDevice>>; id?: number; slot: number };
+  sheet: Snapshot; request: { device: BenchDevice; id?: number; slot: number };
   close: () => void; add?: () => void;
 })
 {

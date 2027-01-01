@@ -1,29 +1,36 @@
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Settings {
+struct Trigger {
+    #[serde(skip_serializing_if = "Option::is_none")]
     count: Option<u16>,
     speed: String,
     interval_ms: u16,
-    done: u32,
-    running: bool,
-    connected: bool,
+}
+
+#[derive(Deserialize)]
+struct Schedule {
+    armed: bool,
+    completed: u32,
+}
+
+#[derive(Deserialize)]
+struct Settings {
+    trigger: Option<Trigger>,
+    schedule: Option<Schedule>,
     held: bool,
 }
 
 #[derive(Serialize)]
 #[serde(tag = "type")]
-enum Command {
-    BurstCommand,
-    SpeedCommand { speed: String, interval: u16 },
-    IntervalCommand { value: u16 },
-    CountCommand { value: u16 },
-    SingleCommand { single: bool },
+enum AcquisitionCommand {
+    TriggerCommand { arm: bool },
+    ChangeCommand { trigger: Trigger },
 }
 
-crate::instrument_view!(MeterAcquisition, Settings, Command, acquisition);
+crate::instrument_view!(MeterAcquisition, Settings, AcquisitionCommand, acquisition);
 
 fn minimum(speed: &str) -> u16 {
     match speed {
@@ -32,41 +39,86 @@ fn minimum(speed: &str) -> u16 {
         _ => 400,
     }
 }
-fn acquisition(view: &Settings, send: Callback<Command>) -> Element {
-    let single = view.count.is_some();
-    let status = if view.running {
+fn acquisition(view: &Settings, send: Callback<AcquisitionCommand>) -> Element {
+    let trigger = view.trigger.clone().unwrap_or_else(|| Trigger {
+        count: None,
+        speed: "slow".into(),
+        interval_ms: 400,
+    });
+    let config = trigger.clone();
+    let change = use_callback(move |update: Trigger| {
+        send.call(AcquisitionCommand::ChangeCommand { trigger: update });
+    });
+    let single = trigger.count.is_some();
+    let running = single && view.schedule.as_ref().is_some_and(|s| s.armed);
+    let done = view.schedule.as_ref().map_or(0, |s| s.completed);
+    let set_count = use_callback(move |count| {
+        change.call(Trigger {
+            count,
+            ..config.clone()
+        });
+    });
+    let interval = trigger.clone();
+
+    let status = if running {
         "Running"
-    } else if Some(view.done) == view.count.map(u32::from) {
+    } else if Some(done) == trigger.count.map(u32::from) {
         "Complete"
-    } else if view.done > 0 {
+    } else if done > 0 {
         "Cancelled"
     } else {
         "Ready"
     };
     rsx! {
         details {class:"dmm-trigger",open:single,
-            summary {"Trigger · " if single {"Single"}else{"Auto"} " · {view.speed} · {view.interval_ms} ms"
-                if let Some(count)=view.count {" · {view.done}/{count}"}}
-            fieldset {class:"dmm-footer",disabled:view.held || view.running,
+            summary {"Trigger · " if single {"Single"}else{"Auto"} " · {trigger.speed} · {trigger.interval_ms} ms"
+                if let Some(count)=trigger.count {" · {done}/{count}"}}
+            fieldset {class:"dmm-footer",disabled:view.held || running,
                 label {"Trigger mode"
-                    select {value:if single {"single"}else{"auto"},onchange:move|e|send.call(Command::SingleCommand{single:e.value()=="single"}),
+                    select {value:if single {"single"}else{"auto"},onchange:move|e|set_count.call((e.value()=="single").then_some(1)),
                         option {value:"auto","Auto"} option {value:"single","Single"}
                     }
                 }
-                label {"Speed"
-                    select {value:"{view.speed}",onchange:move|e|send.call(Command::SpeedCommand{speed:e.value(),interval:minimum(&e.value())}),
-                        option {value:"fast","Fast"} option {value:"middle","Middle"} option {value:"slow","Slow"}
+                label {
+                    "Speed"
+                    select {
+                        value: "{trigger.speed}",
+                        onchange: move |event| {
+                            let speed = event.value();
+                            change.call(Trigger {
+                                interval_ms: minimum(&speed),
+                                speed,
+                                count: trigger.count,
+                            });
+                        },
+                        option { value: "fast", "Fast" }
+                        option { value: "middle", "Middle" }
+                        option { value: "slow", "Slow" }
                     }
                 }
-                {integer("Interval (ms)",minimum(&view.speed),view.interval_ms,false,move|value|send.call(Command::IntervalCommand{value}))}
-                if let Some(count)=view.count {{integer("Readings",1,count,false,move|value|send.call(Command::CountCommand{value}))}}
+                {integer(
+                    "Interval (ms)",
+                    minimum(&trigger.speed),
+                    trigger.interval_ms,
+                    false,
+                    move |interval_ms| change.call(Trigger { interval_ms, ..interval.clone() }),
+                )}
+                if let Some(count) = trigger.count {
+                    {integer(
+                        "Readings",
+                        1,
+                        count,
+                        false,
+                        move |value| set_count.call(Some(value)),
+                    )}
+                }
             }
-            if let Some(count)=view.count {
+            if let Some(count)=trigger.count {
                 div {class:"dmm-footer",
-                    small {aria_live:"polite",if view.connected {"{status} · {view.done} of {count}"}else{"Connect the meter"}}
-                    button {r#type:"button",class:"vi-key",disabled:!view.connected || (!view.running && view.held),
-                        onclick:move |_|send.call(Command::BurstCommand),
-                        if view.running {"Cancel burst"}else if view.done>0 {"Rearm"}else{"Trigger"}}
+                    small {aria_live:"polite",if view.schedule.is_some() {"{status} · {done} of {count}"}else{"Connect the meter"}}
+                    button {r#type:"button",class:"vi-key",disabled:view.schedule.is_none() || (!running && view.held),
+                        onclick:move |_|send.call(AcquisitionCommand::TriggerCommand { arm: !running }),
+                        if running {"Cancel burst"}else if done>0 {"Rearm"}else{"Trigger"}}
                 }
             }
         }

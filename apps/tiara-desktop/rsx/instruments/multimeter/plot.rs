@@ -27,6 +27,12 @@ enum Mode {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Sweep {
+    device: String,
+    saturation_a: f64,
+    emission: f64,
+    beta: f64,
+    beta_exponent: f64,
+    early_v: f64,
     mode: Mode,
     temperatures_c: Vec<f64>,
     biases: Vec<f64>,
@@ -209,7 +215,59 @@ struct Row {
 }
 #[derive(Serialize)]
 #[serde(tag = "type")]
-struct ExportCommand {}
+struct ExportCommand {
+    name: String,
+    header: String,
+    rows: Vec<Vec<serde_json::Value>>,
+}
+
+impl Capture {
+    fn export(&self) -> ExportCommand {
+        use serde_json::json;
+        let r = &self.request;
+        let mode = match r.mode {
+            Mode::Diode => "diode",
+            Mode::Input => "input",
+            Mode::Output => "output",
+            Mode::Transfer => "transfer",
+        };
+        let (x, y) = r.axes();
+        let diode = r.device == "diode";
+        let bias = if diode {
+            ""
+        } else if matches!(r.mode, Mode::Output) {
+            "IB_A,"
+        } else {
+            "VCE_V,"
+        };
+        let mut rows = Vec::new();
+        for curve in &self.curves {
+            for [voltage, current] in &curve.samples {
+                let mut row = vec![json!(r.device), json!(mode), json!(curve.temperature_c)];
+                if let Some(bias) = curve.bias {
+                    row.push(json!(bias));
+                }
+                row.extend([
+                    json!(voltage),
+                    json!(current),
+                    json!(r.saturation_a),
+                    json!(r.emission),
+                ]);
+                row.extend(if diode {
+                    [json!(""), json!(""), json!("")]
+                } else {
+                    [json!(r.beta), json!(r.beta_exponent), json!(r.early_v)]
+                });
+                rows.push(row);
+            }
+        }
+        ExportCommand {
+            name: format!("{}-{mode}.csv", r.device),
+            header: format!("device,mode,temperature_C,{bias}{x}_V,{y}_A,IS_A,N,BF,XTB,VAF_V"),
+            rows,
+        }
+    }
+}
 crate::instrument_view!(CharacteristicPlot, Capture, ExportCommand, plot);
 #[allow(
     clippy::cast_possible_truncation,
@@ -235,6 +293,7 @@ fn pointer_x(pointer: &web_sys::PointerEvent) -> Option<f64> {
 }
 
 fn plot(capture: &Capture, send: Callback<ExportCommand>) -> Element {
+    let source = use_context::<Signal<Capture>>();
     let request = &capture.request;
     let last = request.points.saturating_sub(1);
     let descending = request.stop_v < request.start_v;
@@ -279,7 +338,7 @@ fn plot(capture: &Capture, send: Callback<ExportCommand>) -> Element {
                 strong {if log {"|{current}|"}else{"{current}"} " vs {vx}"}
                 label {input {r#type:"checkbox",checked:log,
                     onchange:move|e|logarithmic.set(e.checked())} " Log |I|"}
-                button {r#type:"button",class:"vi-key",onclick:move |_|send.call(ExportCommand{}),"Export curves CSV"}
+                button {r#type:"button",class:"vi-key",onclick:move |_|send.call(source.peek().export()),"Export curves CSV"}
             }
             if let Some(graph)=graph {
                 svg {view_box:"0 0 612 265",role:"img","aria-label":"{graph.label}",

@@ -3,7 +3,7 @@ use crate::instruments::controls::key;
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
-crate::instrument_view!(ScopeMath, Editor, Command, render);
+crate::instrument_view!(ScopeMath, MathQuery, MathCommand, controller);
 
 #[derive(Deserialize)]
 struct Peaks {
@@ -37,7 +37,6 @@ struct Curve {
     scale: f64,
     offset: f64,
 }
-#[derive(Deserialize)]
 struct Editor {
     index: usize,
     curve: Curve,
@@ -53,7 +52,6 @@ struct Editor {
     error: Option<String>,
     available: bool,
 }
-#[derive(Deserialize)]
 enum Kind {
     Simple,
     Logic,
@@ -217,4 +215,92 @@ fn render(v: &Editor, send: Callback<Command>) -> Element {
         }
         if let Some(error)=&v.error {small {role:"status","{error}"}}
     }
+}
+
+use super::merge_patch;
+use serde_json::Value;
+
+#[derive(Deserialize)]
+struct Trace {
+    unit: String,
+    error: Option<String>,
+    available: bool,
+}
+
+#[derive(Deserialize)]
+struct MathQuery {
+    math: Vec<Value>,
+    results: Vec<Trace>,
+    palette: Vec<String>,
+    sources: Vec<String>,
+    references: Vec<Option<String>>,
+    operations: Vec<String>,
+    windows: Vec<String>,
+    binary: Vec<String>,
+    logic: Vec<String>,
+    filters: Vec<String>,
+}
+
+#[derive(Serialize)]
+#[serde(tag = "type")]
+enum MathCommand {
+    FitCommand { index: usize },
+    ChangeCommand { math: Vec<Value> },
+}
+
+impl MathQuery {
+    fn editor(&self, index: usize) -> Option<Editor> {
+        let curve: Curve = serde_json::from_value(self.math.get(index)?.clone()).ok()?;
+        let result = self.results.get(index)?;
+        let kind = match curve.operation.as_str() {
+            "AX + B" => Kind::Linear,
+            "Integral" => Kind::Integral,
+            "Derivative" => Kind::Derivative,
+            "FFT" => Kind::Fft,
+            _ if self.logic.contains(&curve.operation) => Kind::Logic,
+            op if self.filters.contains(&curve.operation) => {
+                if op.starts_with("Band") {
+                    Kind::Band
+                } else {
+                    Kind::Filter
+                }
+            }
+            _ => Kind::Simple,
+        };
+        Some(Editor {
+            index,
+            kind,
+            two: self.binary.contains(&curve.operation),
+            curve,
+            enabled: self.math.iter().map(|c| c["enabled"] == true).collect(),
+            sources: self.sources.iter().take(8 + index).cloned().collect(),
+            references: self.references.clone(),
+            palette: self.palette.clone(),
+            operations: self.operations.clone(),
+            windows: self.windows.clone(),
+            unit: result.unit.clone(),
+            error: result.error.clone(),
+            available: result.available,
+        })
+    }
+}
+
+fn controller(v: &MathQuery, send: Callback<MathCommand>) -> Element {
+    let model = use_context::<Signal<MathQuery>>();
+    let mut selected = use_signal(|| 0);
+    let dispatch = use_callback(move |command| {
+        let index = *selected.peek();
+        let mut math = model.peek().math.clone();
+        match command {
+            Command::SelectCurveCommand { index } => return selected.set(index),
+            Command::EditCurveCommand { patch } => merge_patch(&mut math[index], patch),
+            Command::EditPeaksCommand { patch } => merge_patch(&mut math[index]["peaks"], patch),
+            Command::FitCommand => return send.call(MathCommand::FitCommand { index }),
+        }
+        send.call(MathCommand::ChangeCommand { math });
+    });
+    let Some(editor) = v.editor(selected()) else {
+        return rsx! {};
+    };
+    render(&editor, dispatch)
 }

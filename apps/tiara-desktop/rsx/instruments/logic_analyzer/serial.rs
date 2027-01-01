@@ -2,7 +2,8 @@ use crate::instruments::digital::{DigitalKey, NumberField};
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
-crate::instrument_view!(SerialDecoder, Snapshot, Action, render);
+mod controller;
+pub(super) use controller::panel;
 
 #[derive(Deserialize)]
 struct Snapshot {

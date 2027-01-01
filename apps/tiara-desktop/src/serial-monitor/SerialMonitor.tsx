@@ -5,15 +5,16 @@ import { Rsx } from "../instruments/Rsx";
 import type { Action, MonitorInfo, Sequence } from "./types";
 import "./serial-monitor.css";
 
-const transcriptLimit = 256 * 1024;
+import { SerialMonitorSession } from "../wasm.ts";
 
-function headingPosition(left: number, top: number, pane: HTMLElement | null)
-{
-  const { width, height } = pane?.getBoundingClientRect() ?? { width: 560, height: 480 };
-  return {
-    left: Math.max(0, Math.min(window.innerWidth - width, left)),
-    top: Math.max(0, Math.min(window.innerHeight - height, top)),
-  };
+interface Snapshot {
+  editing: boolean;
+  sequence: Sequence;
+  connected: boolean;
+  busy: boolean;
+  received: string;
+  sent: number;
+  error: string;
 }
 
 type Request = Exclude<Action, { type: "poll" | "sequence" }>;
@@ -28,38 +29,28 @@ export function SerialMonitor({ info, onProjectChange, onClose }: Props)
   const title = useId();
   const host = useRef<HTMLDivElement>(null);
   const [pane, setPane] = useState<HTMLElement | null>(null);
-  const position = useRef(headingPosition(window.innerWidth - 608, 88, null));
-  const drag = useRef({ x: 0, y: 0 });
-  const [sent, acknowledge] = useState(0);
-  const [editing, setEditing] = useState(false);
-  const [sequence, setSequence] = useState(info.sequence);
-  const [received, setReceived] = useState("");
-  const [connected, setConnected] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [session] = useState(() => new SerialMonitorSession(JSON.stringify(info.sequence)));
+  const [view, setView] = useState<Snapshot>(() => JSON.parse(session.snapshot()));
+  const { sequence, editing, ...status } = view;
   const polling = useRef<Promise<void> | null>(null);
-  const pending = useRef(false);
   const mounted = useRef(true);
-  const online = useRef(false);
+  const interval = session.interval();
 
-  function move(left: number, top: number)
+  function publish()
   {
-    if (!pane) { return; }
-    position.current = headingPosition(left, top, pane);
-    pane.style.left = position.current.left + "px";
-    pane.style.top = position.current.top + "px";
+    if (mounted.current) { setView(JSON.parse(session.snapshot())); }
   }
 
   useLayoutEffect(() => {
     if (!pane) { return; }
-    const fit = () => move(position.current.left, position.current.top);
+    const fit = () => session.fit(pane);
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(pane);
     window.addEventListener("resize", fit);
     pane.focus();
     return () => { observer.disconnect(); window.removeEventListener("resize", fit); };
-  }, [pane]);
+  }, [pane, session]);
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
@@ -71,64 +62,47 @@ export function SerialMonitor({ info, onProjectChange, onClose }: Props)
       if (output) { output.scrollTop = output.scrollHeight; }
     });
     return () => cancelAnimationFrame(frame);
-  }, [received, pane]);
-
-  function connection(value: boolean)
-  {
-    online.current = value;
-    setConnected(value);
-  }
+  }, [view.received, pane]);
 
   useEffect(() => {
-    if (!connected || editing) { return; }
+    if (!interval) { return; }
     const timer = window.setInterval(() => {
-      if (!online.current || pending.current || polling.current) { return; }
+      if (polling.current || !session.can_poll()) { return; }
       polling.current = serialMonitor.action(info.session, { type: "poll" }).then(reply => {
-        if (reply.received) { setReceived(prev => (prev + reply.received).slice(-transcriptLimit)); }
-        if (!reply.connected || reply.issue) {
-          connection(false);
-          setError(reply.issue ?? "Serial connection lost. Connect again to resume.");
-        }
+        if (session.poll(JSON.stringify(reply))) { publish(); }
       }).catch(reason => {
-        connection(false);
-        setError(String(reason));
+        session.fail_poll(String(reason));
+        publish();
       }).finally(() => { polling.current = null; });
-    }, 150);
+    }, interval);
     return () => window.clearInterval(timer);
-  }, [connected, editing, info.session]);
+  }, [interval, session, info.session]);
 
   // A click can arrive while a poll owns the session. Wait for that reply
   // before making any more requests, including opening the file picker.
   async function run(action: Request | "edit")
   {
-    if (pending.current) { return; }
-    pending.current = true;
-    setBusy(true); setError("");
+    if (!session.begin(JSON.stringify(action === "edit" ? action : action.type))) { return; }
+    publish();
+    let failure: string | undefined;
     try {
       await polling.current;
-      if (!mounted.current) { return; }
-      if (action === "edit") { setEditing(true); return; }
-      if (action.type !== "connect" && !online.current) { return; }
+      if (!mounted.current || !session.ready() || action === "edit") { return; }
       const reply = await serialMonitor.action(info.session, action);
-      connection(reply.connected && !reply.issue);
-      if (reply.issue) { setError(reply.issue); return; }
-      if (action.type === "disconnect") { return; }
-      if (!reply.connected) { setError("Connection unavailable. Check the circuit and reconnect."); return; }
-      if (action.type === "send") { acknowledge(previous => previous + 1); }
-      if (action.type !== "advance") { document.getElementById(title + "-tx")?.focus(); }
+      if (session.accept(JSON.stringify(reply))) { document.getElementById(title + "-tx")?.focus(); }
     }
-    catch (reason) { setError(String(reason)); }
-    finally { pending.current = false; setBusy(false); }
+    catch (reason) { failure = String(reason); }
+    finally { session.finish(failure); publish(); }
   }
 
   async function apply(value: Sequence)
   {
     const reply = await serialMonitor.action(info.session, { type: "sequence", sequence: value });
-    connection(reply.connected && !reply.issue);
-    if (reply.issue) { throw reply.issue; }
-    setSequence(value);
+    const issue = session.apply_sequence(JSON.stringify(reply), JSON.stringify(value));
+    publish();
+    if (issue) { throw issue; }
     try { await onProjectChange(); }
-    catch (reason) { setError("Sequence applied, but refreshing the sheet failed. " + String(reason)); }
+    catch (reason) { session.refresh_failed(String(reason)); publish(); }
   }
 
   function dispatch(command: Command)
@@ -137,7 +111,7 @@ export function SerialMonitor({ info, onProjectChange, onClose }: Props)
       case "MountedEvent": return setPane(host.current?.querySelector<HTMLElement>(".serial-monitor") ?? null);
       case "CloseCommand": return onClose();
       case "EditCommand": return run("edit");
-      case "ClearCommand": return setReceived("");
+      case "ClearCommand": session.clear_received(); return publish();
       case "RunCommand": return run(command.action);
     }
   }
@@ -145,37 +119,15 @@ export function SerialMonitor({ info, onProjectChange, onClose }: Props)
   return <div ref={host} style={{ display: "contents" }}
     onKeyDown={event => {
       event.stopPropagation();
-      if (event.key === "Escape" && !pending.current) { event.preventDefault(); onClose(); }
-      if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && ["n", "s", "o"].includes(event.key.toLowerCase()))) {
-        event.preventDefault();
-      }
-      if (event.key === "Enter" && (event.repeat || event.nativeEvent.isComposing)
-        && (event.target as Element).id === title + "-tx") { event.preventDefault(); }
-      if (event.target !== pane?.querySelector("header")) { return; }
-      const offset = ({ ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] } as Record<string, number[]>)[event.key];
-      if (!offset) { return; }
-      event.preventDefault();
-      move(position.current.left + offset[0], position.current.top + offset[1]);
+      if (pane && session.key(pane, event.nativeEvent, title)) { onClose(); }
     }}
-    onPointerDown={event => {
-      const target = event.target as Element;
-      const header = pane?.querySelector("header");
-      if (event.button !== 0 || !event.isPrimary || !header?.contains(target) || target.closest("button")) { return; }
-      event.preventDefault();
-      header.focus();
-      drag.current = { x: event.clientX - position.current.left, y: event.clientY - position.current.top };
-      header.setPointerCapture(event.pointerId);
-    }}
-    onPointerMove={event => {
-      if (pane?.querySelector("header")?.hasPointerCapture(event.pointerId)) {
-        move(event.clientX - drag.current.x, event.clientY - drag.current.y);
-      }
-    }}>
+    onPointerDown={event => { if (pane) { session.pointer_down(pane, event.nativeEvent); } }}
+    onPointerMove={event => { if (pane) { session.pointer_move(pane, event.nativeEvent); } }}>
     <Rsx view="SerialMonitor" send={dispatch} snapshot={{
       title, inputs: info.inputs, outputs: info.outputs, issue: info.issue, sequenceIssue: info.sequenceIssue,
-      enabled: sequence.enabled, connected, busy, error, received, sent,
+      enabled: sequence.enabled, ...status,
     }} slots={{
-      sequence: editing && <SequenceDialog session={info.session} initial={sequence} onApply={apply} onClose={() => setEditing(false)} />,
+      sequence: editing && <SequenceDialog session={info.session} initial={sequence} onApply={apply} onClose={() => { session.close_sequence(); publish(); }} />,
     }} />
   </div>;
 }

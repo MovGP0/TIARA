@@ -1,5 +1,4 @@
 mod drawing;
-mod overlay;
 mod page;
 mod picture;
 mod title;

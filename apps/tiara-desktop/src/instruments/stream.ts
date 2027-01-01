@@ -3,13 +3,13 @@ import type { InstrumentPort, QuickControl, Settings, StatisticsControl, View } 
 import type { LcrControl, LcrPanel } from "./lcrTypes";
 import { scopeInputs, type Scope, type ScopeControl } from "./scopeTypes";
 import { defaultCounter, editGenerator, editSyncOutput, type Generator, type GeneratorKey } from "./generatorTypes";
-import { restoreOutput, type Power, type PowerControl } from "./powerTypes";
+import type { Power, PowerControl } from "./powerTypes";
 import { addCommand, needsAcquisition, running, type BenchControl, type Snapshot } from "./benchTypes";
 
 // These helpers are also used by the controls. Pass capture buffers and callbacks
 // by reference so subscriptions observe the native device object unchanged.
 const helpers = {
-  scopeInputs, restoreOutput, needsAcquisition, running, addCommand,
+  scopeInputs, needsAcquisition, running, addCommand,
   editGenerator, editSyncOutput, defaultCounter,
   describe: (error: unknown) => error instanceof Error ? error.message : String(error),
   delay: () => new Promise<void>(resolve => setTimeout(resolve, 100)),

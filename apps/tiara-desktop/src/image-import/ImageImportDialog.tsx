@@ -1,21 +1,18 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import example from "../../examples/image-import/Divider.png?url";
 import { Dialog } from "../shared/Dialog";
 import { Rsx } from "../instruments/Rsx";
 import { scan } from "./scan";
-import { Overlay } from "./Overlay";
-import { inspect, type Row } from "./review";
-import type { Candidate, Point, Scan } from "./types";
+import type { Candidate, Scan } from "./types";
 import "./image-import.css";
 
 interface Props { onClose: () => void; onImport: (name: string, circuit: Candidate) => Promise<void> }
 interface Preview {
-  circuit: Candidate; selected: Row; visible: boolean; zoom: number;
-  name: string; confirmed: boolean; revision: number;
+  selected: { section: keyof Candidate; index: number };
+  confirmed: { name: string; circuit: Candidate } | null;
 }
 type ImageCommand = "Choose" | "Example" | "Load" | "Focus" | "ClearError" | { Preview: Preview };
-type ImageEvent = "File" | "Failed" | { Loaded: { name: string; circuit: Candidate } }
-  | { Select: Row } | { Move: { pin: number; point: Point } };
+type ImageEvent = "File" | "Failed" | { Loaded: { name: string; circuit: Candidate } };
 
 // The desktop CSP permits bundled images via img-src, but restricts fetch to IPC.
 async function divider(): Promise<Blob>
@@ -45,12 +42,6 @@ export function ImageImportDialog({ onClose, onImport }: Props)
   const [error, setError] = useState("");
   const [event, setEvent] = useState<{ id: number; action?: ImageEvent }>({ id: 0 });
   function dispatch(action: ImageEvent) { setEvent(old => ({ id: old.id + 1, action })); }
-
-  const check = useMemo(() => {
-    if (!image || !preview) return;
-    const { issues, problem, open, junctions } = inspect(image, preview.circuit);
-    return { issues, problem, open, junctions: Object.fromEntries(junctions), revision: preview.revision };
-  }, [image, preview]);
 
   useLayoutEffect(() => {
     const dialog = file.current?.closest("dialog");
@@ -88,7 +79,7 @@ export function ImageImportDialog({ onClose, onImport }: Props)
 
   return <Dialog title="Import Schematic Image" className="image-import" busy={busy} error={error}
     initialFocus=".image-load" showHelp={false} helpAvailable={false} onCancel={onClose}
-    onSubmit={() => { if (preview?.confirmed) void run(() => onImport(preview.name, preview.circuit)); }}
+    onSubmit={() => { const draft = preview?.confirmed; if (draft) void run(() => onImport(draft.name, draft.circuit)); }}
     submitLabel="Create draft" submitDisabled={!preview?.confirmed}>
     <input hidden ref={file} type="file" aria-label="Schematic image file" accept="image/png,image/jpeg,image/webp"
       onChange={event => {
@@ -97,11 +88,9 @@ export function ImageImportDialog({ onClose, onImport }: Props)
         if (chosen) { pending.current = chosen; dispatch("File"); }
       }} />
     <Rsx view="ImageImportDialog" send={send} snapshot={{
-      ...event, busy, check, image: image && { width: image.width, height: image.height, warnings: image.warnings },
+      ...event, busy, image: image && { width: image.width, height: image.height, warnings: image.warnings },
     }} slots={{
-      overlay: image && preview && <Overlay image={image} circuit={preview.circuit} selected={preview.selected}
-        visible={preview.visible} zoom={preview.zoom} select={row => dispatch({ Select: row })}
-        move={(pin, point) => dispatch({ Move: { pin, point } })} />,
+      bitmap: image && <image href={image.preview} width={image.width} height={image.height} />,
     }} />
   </Dialog>;
 }

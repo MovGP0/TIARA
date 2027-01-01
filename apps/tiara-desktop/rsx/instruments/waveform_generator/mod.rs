@@ -42,7 +42,7 @@ struct Snapshot {
 }
 
 mod preview;
-#[derive(Serialize, Clone, Copy)]
+#[derive(Serialize, Deserialize, Clone, Copy)]
 #[serde(tag = "type", content = "value", rename_all = "camelCase")]
 enum Command {
     Select(usize),

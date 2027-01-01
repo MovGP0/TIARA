@@ -27,18 +27,8 @@ pub enum Parsed {
 }
 
 #[cfg(target_arch = "wasm32")]
-use dioxus::prelude::*;
-
-#[cfg(target_arch = "wasm32")]
-#[derive(serde::Deserialize)]
-struct Source(String);
-
-#[cfg(target_arch = "wasm32")]
-crate::instrument_view!(DraftSummary, Source, (), summary);
-
-#[cfg(target_arch = "wasm32")]
-fn summary(value: &Source, _: Callback<()>) -> Element {
-    let label = match parse(&value.0) {
+pub fn summary(value: &str) -> String {
+    match parse(value) {
         Parsed::Unsupported { .. } => "Custom text".to_owned(),
         Parsed::Supported { shape: None, .. } => "DC/AC only".to_owned(),
         Parsed::Supported {
@@ -47,8 +37,7 @@ fn summary(value: &Source, _: Callback<()>) -> Element {
             .into_iter()
             .find(|(key, _)| *key == name)
             .map_or_else(|| "Custom text".to_owned(), |(_, shape)| shape.label),
-    };
-    rsx! { "{label}" }
+    }
 }
 
 fn field(name: &str, unit: &str) -> Field {

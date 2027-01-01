@@ -61,7 +61,7 @@ export function useFlowchart(
     opening.current = true;
     setBusy(true);
     try {
-      const initial = await flowchart(null, action);
+      const initial = await flowchart({ session: null, revision: 0, action });
       if (initial) { setView(initial); activate(); }
     } catch (reason) { report(String(reason)); }
     finally { setBusy(false); opening.current = false; }

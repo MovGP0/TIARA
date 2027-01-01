@@ -3750,3 +3750,11 @@ In Standard Logic, choose **Alternate** for the DIN EN 60617 drawing. New IEC pl
 - On 14528 the two visible VSS pins are supply inputs. The [MC14528B block diagram](https://www.onsemi.com/download/data-sheet/pdf/mc14528b-d.pdf#page=2) also identifies pin 8 as VSS. Connect the returns as shown. The [CD74HC123](https://www.ti.com/lit/ds/symlink/cd74hc123.pdf#page=2) has a separate trigger path on reset release.
 - The CT values in the divider drawings count from zero. For example, Q4 carries bit 3. Both 4060 variants skip Q11. The [MC74HC4060A pin diagram](https://www.onsemi.com/download/data-sheet/pdf/mc74hc4060a-d.pdf#page=6) places OSC1 at 10 and OSC2 at 9. Both rail pairs on 4521 remain separate.
 - On [MC14536B](https://www.onsemi.com/download/data-sheet/pdf/mc14536b-d.pdf#page=5), the bypass flag changes the base stage by eight. On [SN74LS294](https://www.ti.com/lit/ds/symlink/sn74ls294.pdf#page=12), codes zero and one inhibit counting and TP is a test output.
+
+## CERN counters
+
+The Standard Logic keys 4017, 4018, 4029, 4029_a, 4516, 4520, 74390, 74393, 744040 and 7490 use KE for new IEC placements. Standard drawings retain IC. Select **Alternate** in KiCad 9.
+
+- The 4017 outputs decode decimal states. The 4018 exposes inverted register taps for [external feedback](https://www.ti.com/lit/ds/symlink/cd4018b.pdf). Its division ratio depends on the circuit.
+- On both 4029 variants, pin 4 carries the least significant preset bit and pin 6 carries the corresponding output. The manufacturer labels start at zero on 4029 and one on 4029_a. In the IEC drawings, G2 qualifies counting and carry. M3 selects up counting when high. M4 selects binary operation when high on 4029 devices.
+- The [74HC390](https://assets.nexperia.com/documents/data-sheet/74HC_HCT390.pdf) shares a reset between two independently clocked sections in each half. The [SN74LS90](https://www.ti.com/lit/ds/symlink/sn74ls90.pdf#page=2) also leaves the interstage connection external. Wire QA to CKB for BCD counting or QD to CKA for bi-quinary counting. On SN74LS90, driving both set-to-nine inputs high overrides the reset pair, as shown in the [reset/count function table](https://www.ti.com/lit/ds/symlink/sn74ls90.pdf#page=3).

@@ -562,3 +562,9 @@ On 2027-01-01 TIARA added IEC alternatives to 14528, 74123_b, 4060,
 744060, 4521, 4536 and 74294 in Standard Logic. The two styles retain
 the original external anchors. TIARA corrected the 14528 timing and
 VSS roles and classified the five unused 74294 contacts as no-connect.
+
+On 2027-01-01 TIARA added IEC alternatives to 4017, 4018, 4029,
+4029_a, 4516, 4520, 74390, 74393, 744040 and 7490 in Standard Logic.
+These changes distinguish counter weights, clock gating, preset modes
+and external cascade paths. Both styles correct the 744040 clock edge
+and 7490 no-connect types. Pin names, numbers and endpoints remain.

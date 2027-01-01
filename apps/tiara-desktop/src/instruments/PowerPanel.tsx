@@ -8,11 +8,9 @@ import { useUnit } from "./DeviceContext";
 import { useInstrumentPreferences } from "./useInstrumentPreferences";
 import { InstrumentPanel } from "./controls/InstrumentPanel";
 import { Indicator, PanelKey } from "./controls/PanelControls";
-import { readingText } from "./controls/units";
-import type { PowerControl, PowerDevice, PowerReading, PowerSettings } from "./powerTypes";
+import type { PowerControl, PowerDevice, PowerSettings } from "./powerTypes";
 import { advanceTicks, maxPs, tickPs, tickSeconds, type Tick } from "./powerClock";
-import { LoadControls } from "./LoadControls";
-import { LoadWaveform } from "./LoadWaveform";
+import { ElectronicLoad } from "./electronic_load/ElectronicLoad";
 import "./power.css";
 
 type Preferences = Extract<ReturnType<typeof useInstrumentPreferences<PowerDevice>>, { settings: PowerSettings }>;
@@ -32,19 +30,6 @@ export function PowerPanel({ sheet, focusRequest, onClose, device }: {
         <DevicePanel sheet={sheet} prefs={prefs} device={device} />}
     </InstrumentPanel>
   </div>;
-}
-
-function Readings({ reading, load }: { reading?: PowerReading; load: boolean })
-{
-  if (!reading) { return <small>—</small>; }
-  const show = !["off", "waiting", "open"].includes(reading.state);
-  return <>
-    <b data-trip={!!reading.trip}>{reading.trip ? reading.trip.toUpperCase() + " trip" : reading.state.toUpperCase()}</b>
-    <strong>{show ? readingText(reading.volts, "V") : "— V"}</strong>
-    <strong>{show ? readingText(reading.amperes, "A") : "— A"}</strong>
-    <strong>{show ? readingText(reading.watts, "W") : "— W"}</strong>
-    {load && <strong>{show && reading.ohms !== null ? readingText(reading.ohms, "Ω") : "— Ω"}</strong>}
-  </>;
 }
 
 function BenchClock({ last, paused, send }: {
@@ -112,7 +97,6 @@ function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Prefere
   const settings = draft ?? panel?.settings ?? prefs.settings;
   const missingSense = "mode" in settings && !!settings.remoteSense && !channels.some(c => c.number === 2);
   const connected = channels.some(c => c.number === 1) && !missingSense;
-  const short = !!panel?.short;
   const legacyPins = unit && unit.part.pins.length < 4;
 
   async function send(command: PowerControl)
@@ -140,35 +124,8 @@ function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Prefere
     return <>{status}<PowerSupply {...{ panel, settings, selected, select, send, digital, clock, leads }} error={alert}
       connected={probes.map((_, i) => channels.some(c => c.number === i + 1))} /></>;
   }
-  const enabled = !!panel?.enabled[0];
-  return <>
-    {status}
-    <div className="power-monitor vi-summary"><Readings reading={panel?.readings[0]} load /></div>
-    {clock}
-    {panel && <LoadWaveform waveform={panel.waveform} settings={settings} display={display => send({ display })} />}
-    {alert}
-    <LoadControls settings={settings} panel={panel} connected={connected} trigger={trigger => send({ trigger })}
-      change={patch => send({ settings: { ...settings, ...patch } })} />
-    <div className="power-leads">{leads}</div>
-    <fieldset className="load-sense" disabled={!panel || enabled}>
-      <label>Voltage sense<select value={settings.remoteSense ? "remote" : "local"}
-        onChange={event => send({ settings: { ...settings, remoteSense: event.target.value === "remote" } })}>
-        <option value="local">Local</option><option value="remote">Remote</option>
-      </select></label>
-      {!legacyPins && <div className="power-leads">
-        <InstrumentLeads nodes={nodes} probes={probes} selected={1} label="Sense positive" reference="Sense negative"
-          numbered={false} change={next => { report(""); connect(next); }} />
-      </div>}
-      {missingSense && <small role="alert">{legacyPins ? "Use a four-pin load for remote sense, or select Local." :
-        "Connect both sense terminals at the source, or select Local."}</small>}
-    </fieldset>
-    <div className="power-keys">
-      <PanelKey channel="ch1" pressed={enabled} disabled={!panel || (!enabled && !connected)}
-        onPress={() => send({ output: { channel: 1, enabled: !enabled } })}>Input</PanelKey>
-      <PanelKey pressed={short}
-        disabled={!enabled || !connected || settings.dynamic || !!settings.program?.list || !!settings.test}
-        onPress={() => send({ short: !short })}>Short</PanelKey>
-      <PanelKey disabled={!panel} onPress={() => send("reset")}>Reset trips</PanelKey>
-    </div>
-  </>;
+  const sense = !legacyPins && <InstrumentLeads nodes={nodes} probes={probes} selected={1}
+    label="Sense positive" reference="Sense negative" numbered={false} change={next => { report(""); connect(next); }} />;
+  return <>{status}<ElectronicLoad {...{ panel, settings, connected, clock, leads, sense, send, missingSense }}
+    legacy={!!legacyPins} error={alert} /></>;
 }

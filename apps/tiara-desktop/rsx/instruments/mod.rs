@@ -5,6 +5,8 @@ mod controls;
 #[cfg(target_arch = "wasm32")]
 mod digital;
 #[cfg(target_arch = "wasm32")]
+mod electronic_load;
+#[cfg(target_arch = "wasm32")]
 mod impedance_meter;
 #[cfg(target_arch = "wasm32")]
 mod lcr_meter;

@@ -3,7 +3,7 @@ import type { Tick } from "./powerClock";
 import type { Monitor, MonitorStatus } from "./power_supply/SupplyMonitor";
 import type { TriggerLine, TriggerStatus } from "./power_supply/SupplyTrigger";
 import type { LoadProgram, LoadTest, ProgramStatus, TestStatus, TriggerSource } from "./loadTypes";
-import type { WaveformControl, WaveformPanel } from "./LoadWaveform";
+import type { WaveformControl, WaveformPanel } from "./electronic_load/LoadWaveform";
 
 export interface SupplyChannel
 {

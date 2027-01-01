@@ -535,3 +535,9 @@ On 2027-01-01 TIARA reconciled all ten Jetson AGX Xavier units
 against the NVIDIA 699-position pin list, identified reserved
 contacts and added Standard and IEC assembly guides.
 See ../README.md for the source revision and attribution.
+
+On 2027-01-01 TIARA revised both units of 4013, 4027, 74109, 74109_a,
+74112, 74112_a, 7474 and 7474_a in Standard Logic. The revisions add
+IEC alternatives, correct falling-edge clocks and value placeholders,
+and align control labels and negation marks. Pin anchors, unit assignments
+and shared implicit supply names remain unchanged.

@@ -5,6 +5,13 @@ use super::Component;
 
 fn is_iec_style(component: &Component, style: &str) -> bool {
     style == "IEC 60617"
+        // KiCad 9 also uses Alternate for De Morgan views. Only the reviewed
+        // CERN database symbols in this table use it for the IEC drawing.
+        || (style == "Alternate"
+            && component.body_styles == ["Standard", "Alternate"]
+            && component.field("Value") == "${DEVICE}"
+            && matches!(component.field("Reference"), "IC" | "IC?")
+            && STANDARD_LOGIC.contains_key(component.name.as_str()))
         || (matches!(component.field("Reference"), "J" | "J?" | "SK" | "SK?")
             && include_str!("iec-connector-styles.txt")
                 .lines()
@@ -26,6 +33,8 @@ static DEVICES: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-de
 
 static MAGNETICS: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-magnetics.tsv")));
 static SOCKETS: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-sockets.tsv")));
+static STANDARD_LOGIC: LazyLock<Prefixes> =
+    LazyLock::new(|| index(include_str!("iec-standard-logic.tsv")));
 static MODULES: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-modules.tsv")));
 static RELAYS: LazyLock<Prefixes> = LazyLock::new(|| index(include_str!("iec-relays.tsv")));
 static TRANSISTORS: LazyLock<Prefixes> =
@@ -56,7 +65,11 @@ pub(super) fn iec_prefix(component: &Component) -> Option<&'static str> {
         "IC" | "IC?" if matches!(name, "LSK389A_SOIC_8L" | "QPD1013") => {
             TRANSISTORS.get(name).copied()
         }
-        "IC" | "IC?" | "PCBM" | "PCBM?" => MODULES.get(name).copied(),
+        "IC" | "IC?" => STANDARD_LOGIC
+            .get(name)
+            .or_else(|| MODULES.get(name))
+            .copied(),
+        "PCBM" | "PCBM?" => MODULES.get(name).copied(),
         "T" | "T?" => TRANSISTORS.get(name).copied(),
         "CORE" if matches!(name, "Core" | "Core_RM6" | "Core_RM7" | "Core_ETD54") => {
             MAGNETICS.get(name).copied()

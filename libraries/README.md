@@ -3699,3 +3699,17 @@ Unit 5 shows the four unnumbered holes in the CERN carrier footprint and the [re
 The ten units retain CERN's original grouping. Read each column downwards. The contact numbers identify the mating connector. Use a separate 699-contact connector for wiring. The carrier marker has four mounting locations and no electrical terminals. TIARA preserves the IC reference for Standard placement and uses KE for a new IEC placement.
 
 The guide follows [NVIDIA DS-09654-002 v1.6, section 3.3](https://openzeka.com/en/wp-content/uploads/2022/08/Jetson-AGX-Xavier-Series-Datasheet_DS09654002v1.6.pdf#page=43). RSVD marks reserved contacts. [L48](https://openzeka.com/en/wp-content/uploads/2022/08/Jetson-AGX-Xavier-Series-Datasheet_DS09654002v1.6.pdf#page=65) requires a 10 kΩ pull-down. [G59](https://openzeka.com/en/wp-content/uploads/2022/08/Jetson-AGX-Xavier-Series-Datasheet_DS09654002v1.6.pdf#page=57) carries the temperature sensor's open-drain output despite the NC_03 name. The ground ranges preserve the original section order. Each ground contact retains its own address.
+
+## CERN dual D and JK flip-flops
+
+Choose **Alternate** in the KiCad 9 Standard Logic library for the DIN EN 60617 drawing. TIARA assigns **CF** to new placements of these eight alternatives and keeps **IC** on Standard. A and B share the two implicit supply pins. Check the net names before connecting mixed-voltage logic. CERN uses VDD/VSS on 4013 and VCC/GND on the other seven symbols, including the [HEF4027B](https://assets.nexperia.com/documents/data-sheet/HEF4027B.pdf#page=3), whose data sheet calls them VDD/VSS.
+
+| Symbol including any listed variant | Sample edge | Asynchronous set and reset | Data inputs |
+| --- | --- | --- | --- |
+| [4013](https://www.ti.com/lit/ds/symlink/cd4013b.pdf) | Rising | High | D |
+| 4027 | Rising | High | J and K |
+| [74109](https://www.ti.com/lit/ds/symlink/cd74act109.pdf), 74109_a | Rising | Low | J and complemented K |
+| [74112](https://www.ti.com/lit/ds/symlink/sn74lvc112a.pdf), [74112_a](https://assets.nexperia.com/documents/data-sheet/74HC_HCT112.pdf) | Falling | Low | J and K |
+| [7474](https://www.ti.com/lit/ds/symlink/sn74lvc74a.pdf), 7474_a | Rising | Low | D |
+
+Older 74112 drawings could imply a rising edge or omit the clock wedge. Check pins 1 and 13 when updating a schematic. The new views use KiCad clock styles. In Alternate, C1 controls the inputs marked 1D or 1J and 1K. S and R act independently of C1. Consult the part's function table before driving both asynchronous inputs at once.

@@ -74,6 +74,7 @@ fn iec_reference_uses_the_selected_style_only_for_new_placements() -> Result<(),
 #[test]
 fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String> {
     for (table, codes) in [
+        (include_str!("../iec-standard-logic.tsv"), &["CF"][..]),
         (
             include_str!("../iec-modules.tsv"),
             &[

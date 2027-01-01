@@ -11,4 +11,6 @@ mod pattern_generator;
 #[cfg(any(test, target_arch = "wasm32"))]
 mod quick_meter;
 #[cfg(target_arch = "wasm32")]
+mod rf_generator;
+#[cfg(target_arch = "wasm32")]
 mod voltmeter;

@@ -33,6 +33,7 @@ test("placed RF generator waits for Single, sweep key and one bus trigger per po
   await expect(button("Key Trig")).toBeDisabled();
   await button("Bus *TRG").click();
   await expect(panel).toContainText("Point 1");
+  await expect(button("Modulation")).toHaveAttribute("aria-pressed", "false");
   await button("Bus *TRG").click();
   await expect(panel).toContainText("Point 2");
   await expect(panel).toContainText("1.5 MHz");

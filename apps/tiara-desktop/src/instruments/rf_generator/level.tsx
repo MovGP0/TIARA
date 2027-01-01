@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Dial } from "./controls/Dial";
-import { PanelKey } from "./controls/PanelControls";
-import { quantity } from "./controls/units";
-import type { RFLevelSettings, RFSettings } from "./rfTypes";
-import { readFlatness } from "./rfFlatness";
+import { Dial } from "../controls/Dial";
+import { Rsx } from "../Rsx";
+import { quantity } from "../controls/units";
+import type { RFLevelSettings, RFSettings } from "../rfTypes";
+import { readFlatness } from "../rfFlatness";
 
 interface Props
 {
@@ -75,53 +75,31 @@ export function RFLevel({ settings, disabled, change }: Props)
     finally { setLoading(false); }
   }
 
-  return <>
-    <Dial key={unit} label={"Level (" + labels[unit] + ")"} unit={linear ? labels[unit] : ""}
+  const offset = page * 6;
+  type LevelCommand = { type: "unit"; value: Unit } | { type: "flatness" | "previous" | "next" | "clear" };
+  function dispatch(command: LevelCommand) {
+    switch (command.type) {
+      case "unit": return update({ unit: command.value });
+      case "flatness": return update({ enabled: !enabled });
+      case "previous": return setPage(page - 1);
+      case "next": return setPage(page + 1);
+      case "clear": setError(""); setPage(0); update({ enabled: false, rows: [] });
+    }
+  }
+  return <Rsx view="RfLevel" send={dispatch} snapshot={{
+    unit, enabled, offset, count: rows.length, error, blocked: disabled || loading,
+    rows: rows.slice(offset, offset + 6).map(row => [quantity(row.frequencyHz, "Hz", 15), row.correctionDb]),
+  }} slots={{
+    level: <Dial key={unit} label={"Level (" + labels[unit] + ")"} unit={linear ? labels[unit] : ""}
       min={nominal(unit, -110)} max={nominal(unit, 20)} value={nominal(unit, settings.levelDbm)}
       disabled={disabled} logarithmic={linear} coarse={linear ? 2 : 1} fine={linear ? 1.01 : 0.1}
-      onChange={value => change({ levelDbm: toDbm(unit, value) })} />
-    <section className="rf-group" aria-label="RF level" style={{ flexBasis: "100%", minWidth: 0 }}>
-      <div className="bench-keys">
-        <label>Level unit<select value={unit} disabled={disabled || loading}
-          onChange={e => update({ unit: e.target.value as Unit })}>
-          <option value="dbm">dBm</option><option value="dbmv">dBmV</option><option value="dbuv">dBµV</option>
-          <option value="volts">Volts RMS</option><option value="watts">Watts</option>
-        </select></label>
-        <label className="rf-file">Load flatness<input type="file" accept=".csv,.txt" aria-label="Load flatness"
+      onChange={value => change({ levelDbm: toDbm(unit, value) })} />,
+    file: <label className="rf-file">Load flatness<input type="file" accept=".csv,.txt" aria-label="Load flatness"
           disabled={disabled || loading} onChange={e =>
           {
             const file = e.target.files?.[0];
             e.target.value = "";
             if (file) { void load(file); }
-          }} /></label>
-        <PanelKey pressed={enabled} disabled={disabled || loading || !rows.length}
-          onPress={() => update({ enabled: !enabled })}>Flatness</PanelKey>
-      </div>
-      {error && <span role="alert">{error}</span>}
-      {rows.length === 0 ? <small>Load frequency and correction pairs (Hz, dB) or a numbered RIGOL list.</small> : <>
-        <table aria-label="Flatness list">
-          <thead><tr><th>Point</th><th>Frequency</th><th>Correction</th></tr></thead>
-          <tbody>{rows.slice(page * 6, (page + 1) * 6).map((row, i) =>
-            <tr key={row.frequencyHz}>
-              <td>{page * 6 + i + 1}</td><td>{quantity(row.frequencyHz, "Hz", 15)}</td>
-              <td>{row.correctionDb > 0 && "+"}{row.correctionDb} dB</td>
-            </tr>)}</tbody>
-        </table>
-        {rows.length > 6 && <div className="bench-keys">
-          <PanelKey disabled={page === 0} onPress={() => setPage(page - 1)}>Previous points</PanelKey>
-          <small>{rows.length} points</small>
-          <PanelKey disabled={(page + 1) * 6 >= rows.length} onPress={() => setPage(page + 1)}>Next points</PanelKey>
-        </div>}
-        <div className="bench-keys">
-          <small>{enabled ? "UF on · Output corrected. Display stays nominal." : "UF off · List loaded."}</small>
-          <PanelKey disabled={disabled || loading} onPress={() =>
-          {
-            setError("");
-            setPage(0);
-            update({ enabled: false, rows: [] });
-          }}>Clear list</PanelKey>
-        </div>
-      </>}
-    </section>
-  </>;
+          }} /></label>,
+  }} />;
 }

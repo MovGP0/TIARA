@@ -3635,3 +3635,10 @@ Use a separate connector symbol for the board wiring. The contact numbers and da
 * TE0712 unit 3 is JM3. The original drawing repeated JM2.
 * Both TE0714 views use JM2 pin 13 for B15_L1_N and 15 for B15_L1_P. The [revision 04 schematic](https://www.trenz-electronic.de/trenzdownloads/Trenz_Electronic/Modules_and_Module_Carriers/3x4/TE0714/REV04/Documents/SCH-TE0714-04-52I-7-B.PDF#page=4) names the flash IO0 signal SPI-DQO. The [alternate CERN layout](https://gitlab.com/ohwr/cern-kicad-libs/-/tree/4fd4d5fefcf9755c4177e229bacf3c075b883a66) puts even numbers on the left. The contact assignments are identical.
 * TE0741 uses carrier-side JB numbering. Each adjacent odd/even pair swaps when looking up the corresponding module-side JM contacts. For example, JB1 position 27 mates with JM1 position 28 (EN1). Select the FPGA by the exact order. The 04-D2C module uses XC7K325T and 05-A2C uses XC7K70T.
+
+## Raspberry Pi assembly guides
+
+Wire the mating connectors separately. The CM5116064 and Zero 2 W placement guides preserve the board outlines and contact names without adding terminals to the netlist.
+
+* The wireless CM5116064 has 16 GB RAM and 64 GB eMMC. Its PCB measures 55 × 40 mm. The left table covers contacts 1–100 and the right table 101–200. Keep the 5 V inputs distinct from the 3.3 V and 1.8 V outputs. Check the carrier copper and enclosure against [CM5 sections 4.1.1 and 4.1.2](https://datasheets.raspberrypi.com/cm5/cm5-datasheet.pdf#page=17) before using the internal antenna.
+* The Zero 2 W shows the J8 schedule above a [board top view](https://datasheets.raspberrypi.com/rpizero2/raspberry-pi-zero-2-w-mechanical-drawing.pdf). The square at the lower left of the header marks pin 1. The two Micro USB ports have separate functions. The rightmost port supplies power.

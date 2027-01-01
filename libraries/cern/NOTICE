@@ -506,4 +506,8 @@ TE0741 and TE0807. The TE0714 alternate comes from CERN 4fd4d5fe.
 Corrected the JM3 title, JM2 differential pair and JB annotations.
 The electrical mounting pins remain passive. Contact guides are
 graphical and do not replace the mating connector symbols.
+On 2027-01-01 TIARA added IEC views for the Raspberry Pi CM5116064
+and Zero 2 W assembly guides. All 240 contact labels are graphical.
+The Zero 2 W includes a board top view. Use separate connector
+symbols for wiring and check carrier antenna clearance.
 See ../README.md for the source revision and attribution.

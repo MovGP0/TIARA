@@ -320,3 +320,232 @@ fn microchip_gate_driver_preserves_local_header_numbers_and_channel_order() -> R
     }
     Ok(())
 }
+
+fn pi_contact(body: &Drawing, number: i32, cm5: bool) -> Result<&str, String> {
+    let center = if number > 100 { 93000 } else { 31000 };
+    let side = if number % 2 == 0 { 1 } else { -1 };
+    let top = if cm5 { -13000 } else { -9600 };
+    let y = top - ((number - 1) % 100 / 2) * 2540;
+    assert_legend(body, center + side * 6600, y, &number.to_string());
+    let signal = [(center + side * 19400) * 1000, y * 1000];
+    body.artwork
+        .graphics
+        .iter()
+        .find_map(|g| match &g.geometry {
+            Geometry::Text { label } if label.at == signal => Some(label.value.as_str()),
+            _ => None,
+        })
+        .ok_or_else(|| format!("missing signal at contact {number}"))
+}
+
+#[test]
+fn raspberry_pi_cm5_guides_preserve_power_direction_and_high_speed_pairs() -> Result<(), String> {
+    let items = library("PCB Modules")?;
+    for body in drawings(find(&items, "PCBM_RASPBERRY_PI_CM5116064")?)? {
+        assert!(body.pins.is_empty());
+        for (number, expected) in (1..=200).zip(CM5_SIGNALS) {
+            assert_eq!(
+                pi_contact(&body, number, true)?,
+                expected,
+                "CM5 position {number}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn raspberry_pi_zero_j8_keeps_the_odd_row_below_the_even_row_on_the_board() -> Result<(), String> {
+    let items = library("PCB Modules")?;
+    let j8 = [
+        "3V3",
+        "5V",
+        "SDA1/GPIO2",
+        "5V",
+        "SCL1/GPIO3",
+        "GND",
+        "GPIO4",
+        "GPIO14",
+        "GND",
+        "GPIO15",
+        "GPIO17",
+        "GPIO18",
+        "GPIO27",
+        "GND",
+        "GPIO22",
+        "GPIO23",
+        "3V3",
+        "GPIO24",
+        "SPI_MOSI/GPIO10",
+        "GND",
+        "SPI_MISO/GPIO9",
+        "GPIO25",
+        "SPI_CLK/GPIO11",
+        "GPIO8",
+        "GND",
+        "GPIO7",
+        "ID_SD",
+        "ID_SC",
+        "GPIO5",
+        "GND",
+        "GPIO6",
+        "GPIO12",
+        "GPIO13",
+        "GND",
+        "GPIO19",
+        "GPIO16",
+        "GPIO26",
+        "GPIO20",
+        "GND",
+        "GPIO21",
+    ];
+    for body in drawings(find(&items, "PCBM_RASPBERRY_PI_ZERO_2W")?)? {
+        assert!(body.pins.is_empty());
+        for (number, signal) in (1..=40).zip(j8) {
+            assert_eq!(
+                pi_contact(&body, number, false)?,
+                signal,
+                "J8 position {number}"
+            );
+        }
+        let text = labels(&body);
+        for port in [
+            "Mini HDMI",
+            "USB OTG",
+            "PWR IN",
+            "Micro USB",
+            "CSI-2",
+            "microSD",
+        ] {
+            assert!(text.contains(&port), "{port}");
+        }
+        assert_legend(&body, 14920, -84000, "Mini HDMI");
+        assert_legend(&body, 38120, -84000, "USB OTG");
+        assert_legend(&body, 48200, -84000, "PWR IN");
+        assert_legend(&body, 49500, -77000, "CSI-2");
+        assert_legend(&body, 9500, -77300, "microSD");
+        // Top view, 80 percent scale. The square marks J8 pin 1.
+        assert!(body.artwork.graphics.iter().any(|g|matches!(&g.geometry,
+            Geometry::Rectangle{start,end} if *start==[11_236_000,-68_356_000]&& *end==[12_156_000,-69_276_000])));
+        for number in 2..=40 {
+            let x = 11_696_000 + ((number - 1) / 2) * 2_032_000;
+            let y = if number % 2 == 0 {
+                -66_784_000
+            } else {
+                -68_816_000
+            };
+            assert!(
+                body.artwork.graphics.iter().any(|g| matches!(
+                    &g.geometry, Geometry::Circle { center, .. } if *center == [x, y]
+                )),
+                "J8 contact {number}"
+            );
+        }
+    }
+    Ok(())
+}
+
+// CERN labels cross-checked against CM5 Table 4. Each row is an odd/even contact pair.
+#[rustfmt::skip]
+const CM5_SIGNALS: [&str; 200] = [
+    "GND", "GND", // 1–2
+    "Ethernet_Pair3_P", "Ethernet_Pair1_P", // 3–4
+    "Ethernet_Pair3_N", "Ethernet_Pair1_N", // 5–6
+    "GND", "GND", // 7–8
+    "Ethernet_Pair2_N", "Ethernet_Pair0_N", // 9–10
+    "Ethernet_Pair2_P", "Ethernet_Pair0_P", // 11–12
+    "GND", "GND", // 13–14
+    "Ethernet_nLED3", "Fan_Tacho", // 15–16
+    "Ethernet_nLED2", "Ethernet_SYNC_OUT", // 17–18
+    "Fan_PWM", "EEPROM_nWP", // 19–20
+    "LED_nACT", "GND", // 21–22
+    "GND", "GPIO26", // 23–24
+    "GPIO21", "GPIO19", // 25–26
+    "GPIO20", "GPIO13", // 27–28
+    "GPIO16", "GPIO6", // 29–30
+    "GPIO12", "GND", // 31–32
+    "GND", "GPIO5", // 33–34
+    "ID_SC", "ID_SD", // 35–36
+    "GPIO7", "GPIO11", // 37–38
+    "GPIO8", "GPIO9", // 39–40
+    "GPIO25", "GND", // 41–42
+    "GND", "GPIO10", // 43–44
+    "GPIO24", "GPIO22", // 45–46
+    "GPIO23", "GPIO27", // 47–48
+    "GPIO18", "GPIO17", // 49–50
+    "GPIO15", "GND", // 51–52
+    "GND", "GPIO4", // 53–54
+    "GPIO14", "GPIO3", // 55–56
+    "SD_CLK", "GPIO2", // 57–58
+    "GND", "GND", // 59–60
+    "SD_DAT3", "SD_CMD", // 61–62
+    "SD_DAT0", "SD_DAT5", // 63–64
+    "GND", "GND", // 65–66
+    "SD_DAT1", "SD_DAT4", // 67–68
+    "SD_DAT2", "SD_DAT7", // 69–70
+    "GND", "SD_DAT6", // 71–72
+    "SD_VDD_OVERRIDE", "GND", // 73–74
+    "SD_PWR_ON", "VBAT", // 75–76
+    "5V (Input)", "GPIO_VREF", // 77–78
+    "5V (Input)", "SCL0", // 79–80
+    "5V (Input)", "SDA0", // 81–82
+    "5V (Input)", "CM5_3.3V (Output)", // 83–84
+    "5V (Input)", "CM5_3.3V (Output)", // 85–86
+    "5V (Input)", "CM5_1.8V (Output)", // 87–88
+    "WL_nDisable", "CM5_1.8V (Output)", // 89–90
+    "BT_nDisable", "PWR_Button", // 91–92
+    "nRPIBOOT", "CC1", // 93–94
+    "LED_nPWR", "CC2", // 95–96
+    "CAM_GPIO0", "GND", // 97–98
+    "PMIC_Enable", "CAM_GPIO1", // 99–100
+    "USB_OTG_ID", "PCIe_CLK_nREQ", // 101–102
+    "USB_N", "PCIE_nWAKE", // 103–104
+    "USB_P", "PCIE_PWR_EN", // 105–106
+    "GND", "GND", // 107–108
+    "PCIe_nRST", "PCIe_CLK_P", // 109–110
+    "VBUS_EN", "PCIe_CLK_N", // 111–112
+    "GND", "GND", // 113–114
+    "MIPI0_D0_N", "PCIe_RX_P", // 115–116
+    "MIPI0_D0_P", "PCIe_RX_N", // 117–118
+    "GND", "GND", // 119–120
+    "MIPI0_D1_N", "PCIe_TX_P", // 121–122
+    "MIPI0_D1_P", "PCIe_TX_N", // 123–124
+    "GND", "GND", // 125–126
+    "MIPI0_C_N", "USB3-0-RX_N", // 127–128
+    "MIPI0_C_P", "USB3-0-RX_P", // 129–130
+    "GND", "GND", // 131–132
+    "MIPI0_D2_N", "USB3-0-DP", // 133–134
+    "MIPI0_D2_P", "USB3-0-DM", // 135–136
+    "GND", "GND", // 137–138
+    "MIPI0_D3_N", "USB3-0-TX_N", // 139–140
+    "MIPI0_D3_P", "USB3-0-TX_P", // 141–142
+    "HDMI1_HOTPLUG", "GND", // 143–144
+    "HDMI1_SDA", "HDMI1_TX2_P", // 145–146
+    "HDMI1_SCL", "HDMI1_TX2_N", // 147–148
+    "HDMI1_CEC", "GND", // 149–150
+    "HDMI0_CEC", "HDMI1_TX1_P", // 151–152
+    "HDMI0_HOTPLUG", "HDMI1_TX1_N", // 153–154
+    "GND", "GND", // 155–156
+    "USB3-1-RX_N", "HDMI1_TX0_P", // 157–158
+    "USB3-1-RX_P", "HDMI1_TX0_N", // 159–160
+    "GND", "GND", // 161–162
+    "USB3-1-DP", "HDMI1_CLK_P", // 163–164
+    "USB3-1-DM", "HDMI1_CLK_N", // 165–166
+    "GND", "GND", // 167–168
+    "USB3-1-TX_N", "HDMI0_TX2_P", // 169–170
+    "USB3-1-TX_P", "HDMI0_TX2_N", // 171–172
+    "GND", "GND", // 173–174
+    "MIPI1_D0_N", "HDMI0_TX1_P", // 175–176
+    "MIPI1_D0_P", "HDMI0_TX1_N", // 177–178
+    "GND", "GND", // 179–180
+    "MIPI1_D1_N", "HDMI0_TX0_P", // 181–182
+    "MIPI1_D1_P", "HDMI0_TX0_N", // 183–184
+    "GND", "GND", // 185–186
+    "MIPI1_C_N", "HDMI0_CLK_P", // 187–188
+    "MIPI1_C_P", "HDMI0_CLK_N", // 189–190
+    "GND", "GND", // 191–192
+    "MIPI1_D2_N", "MIPI1_D3_N", // 193–194
+    "MIPI1_D2_P", "MIPI1_D3_P", // 195–196
+    "GND", "GND", // 197–198
+    "HDMI0_SDA", "HDMI0_SCL", // 199–200
+];

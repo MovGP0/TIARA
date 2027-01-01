@@ -1,10 +1,10 @@
 import { useId, useState } from "react";
-import { PanelKey } from "./controls/PanelControls";
-import { parseQuantity, quantity, readingText } from "./controls/units";
+import { Rsx } from "../Rsx";
+import { parseQuantity, quantity, readingText } from "../controls/units";
 import {
   couplingActive, couplingCarrier, defaultCoupling,
-  type Axis, type GeneratorLink, type GeneratorSettings, type Relation, type Track,
-} from "./generatorTypes";
+  type Axis, type GeneratorLink, type GeneratorSettings, type Relation,
+} from "../generatorTypes";
 
 const axes = ["frequency", "amplitude", "phase"] as const;
 const labels = { frequency: "Frequency", amplitude: "Amplitude", phase: "Phase" };
@@ -67,38 +67,14 @@ export function GeneratorLinks({ settings, send, disabled }: {
   settings: GeneratorSettings; send: (control: GeneratorLink) => void; disabled: boolean;
 })
 {
-  const [open, setOpen] = useState(false);
   const region = useId();
   const { coupling = defaultCoupling, track = "off", channels } = settings;
   const coupled = couplingActive(coupling);
   const tracking = track !== "off";
   const supported = channels.every(couplingCarrier);
   const active = axes.filter(axis => coupling[axis].enabled).map(axis => labels[axis]);
-  return <div className="gen-links">
-    <div className="gen-link-summary">
-      <button type="button" className="vi-key" aria-expanded={open} aria-controls={region} onClick={() => setOpen(!open)}>
-        <span aria-hidden="true">{open ? "▾" : "▸"}</span> Channel links
-      </button>
-      <output aria-label="Channel relationship" data-active={coupled || tracking}>
-        {coupled ? "Coupled · " + active.join(", ") : track === "normal" ? "Track · CH2 follows CH1" :
-          track === "invert" ? "Track · CH2 inverted" : "Independent"}
-      </output>
-    </div>
-    <fieldset id={region} hidden={!open} disabled={disabled} aria-label="Channel links">
-      <div className="gen-link-actions">
-        <label>Track<select value={track} disabled={coupled}
-          onChange={event => send({ track: event.target.value as Track })}>
-          <option value="off">Off</option><option value="normal">Normal</option><option value="invert">Invert</option>
-        </select></label>
-        <PanelKey disabled={coupled || tracking} onPress={() => send({ copy: { from: 1 } })}>Copy CH1 to CH2</PanelKey>
-        <PanelKey disabled={coupled || tracking} onPress={() => send({ copy: { from: 2 } })}>Copy CH2 to CH1</PanelKey>
-      </div>
-      {axes.map(axis => <RelationRow key={axis} axis={axis} settings={settings}
-        disabled={tracking || (!supported && !coupling[axis].enabled)}
-        update={relation => send({ couple: { axis, relation } })} />)}
-      <small>{tracking ? "CH1 controls both signals. Each output switch and lead remains independent." :
-        !supported ? "Coupling needs continuous sine, square, ramp or frequency-clocked arbitrary signals on both channels." :
-        "Set CH2 = CH1 + deviation or CH1 × ratio, then check the axis. Edit either channel to adjust both."}</small>
-    </fieldset>
-  </div>;
+  return <Rsx view="WaveformLinks" snapshot={{ region, disabled, track, coupled, supported, active: active.join(", ") }} send={send}
+    slots={{ relations: axes.map(axis => <RelationRow key={axis} axis={axis} settings={settings}
+      disabled={tracking || (!supported && !coupling[axis].enabled)}
+      update={relation => send({ couple: { axis, relation } })} />) }} />;
 }

@@ -1,6 +1,7 @@
+import { Rsx } from "../Rsx";
 import { useId, useState } from "react";
-import { parseQuantity, quantity } from "./controls/units";
-import type { GeneratorEntry, GeneratorPatch, Harmonics, HarmonicOrder, Waveform } from "./generatorTypes";
+import { parseQuantity, quantity } from "../controls/units";
+import type { GeneratorEntry, GeneratorPatch, Harmonics, HarmonicOrder, Waveform } from "../generatorTypes";
 
 export type Change = (patch: GeneratorPatch) => void;
 export type Enter = (value: GeneratorEntry) => void;
@@ -59,9 +60,8 @@ export function Pulse({ wave, change, enter, hasPendingEdit }: {
   const period = 1 / frequencyHz;
   const width = dutyPercent / 100 / frequencyHz;
   const edgeMax = (other: number) => Math.min(0.625 * width, (period - width) / 0.625 - other);
-  return <div className="gen-section">
-    <div className="gen-compact gen-four">
-      <Field label="Duty" unit="%" min={0.001} max={99.999} value={dutyPercent}
+  return <>
+    <Field label="Duty" unit="%" min={0.001} max={99.999} value={dutyPercent}
         apply={dutyPercent => change({ dutyPercent })} />
       <Field label="Pulse width" hasPendingEdit={hasPendingEdit} unit="s" min={Math.max(16e-9, period * 0.00001)} max={period * 0.99999}
         check={t => t >= period - 32e-9 ? "Leave more than 32 ns before the next pulse." : undefined}
@@ -70,9 +70,7 @@ export function Pulse({ wave, change, enter, hasPendingEdit }: {
         apply={riseSeconds => change({ riseSeconds })} />
       <Field label="Fall time" unit="s" min={10e-9} max={edgeMax(riseSeconds)} value={fallSeconds}
         apply={fallSeconds => change({ fallSeconds })} />
-    </div>
-    <small>Width at 50% · Rise 10–90% · Fall 90–10% · Each edge ≤ 62.5% of width</small>
-  </div>;
+  </>;
 }
 
 const defaults: Harmonics = {
@@ -101,31 +99,23 @@ export function Orders({ wave, change }: { wave: Waveform; change: Change })
 {
   const settings = wave.harmonics ?? defaults;
   const { selection, orders } = settings;
-  return <div className="gen-section">
-    <div className="gen-harmonics">
-      <label>Harmonic selection<select value={selection} onChange={event =>
-        change({ harmonics: { ...settings, selection: event.target.value as Harmonics["selection"] } })}>
-        <option value="even">Even</option><option value="odd">Odd</option>
-        <option value="all">All</option><option value="custom">Custom</option>
-      </select></label>
-      <small>Amplitude and levels above set the fundamental. The highest active harmonic is limited to 25 MHz.</small>
-    </div>
-    <div className="gen-order gen-order-head"><span>Order</span><span>Frequency</span><span>Vpp</span><span>Phase</span></div>
-    {orders.map((order, i) =>
-    {
-      const active = selected(settings, i);
-      const name = "H" + (i + 2);
-      const edit = (patch: Partial<HarmonicOrder>) =>
-        change({ harmonics: { ...settings, orders: orders.map((o, n) => n === i ? { ...o, ...patch } : o) } });
-      return <div className="gen-order" key={name} data-active={active}>
-        <label><input type="checkbox" checked={active} disabled={selection !== "custom"} aria-label={name + " enabled"}
-          onChange={event => edit({ enabled: event.target.checked })} />{name}</label>
-        <span>{quantity(wave.frequencyHz * (i + 2), "Hz", 6)}</span>
-        <Field compact disabled={!active} label={name + " amplitude"} min={0} max={20} unit="V"
-          value={order.amplitudeVpp} apply={amplitudeVpp => edit({ amplitudeVpp })} />
-        <Field compact disabled={!active} label={name + " phase"} min={-360} max={360} unit="°"
-          value={order.phaseDegrees} apply={phaseDegrees => edit({ phaseDegrees })} />
-      </div>;
-    })}
-  </div>;
+  function edit(index: number, patch: Partial<HarmonicOrder>) {
+    change({ harmonics: { ...settings, orders: orders.map((o, n) => n === index ? { ...o, ...patch } : o) } });
+  }
+  type OrdersCommand = { type: "selection"; value: Harmonics["selection"] } | { type: "enable"; value: [number, boolean] };
+  return <Rsx view="WaveformOrders" snapshot={{
+    selection, orders: orders.map((_, i) => [selected(settings, i), quantity(wave.frequencyHz * (i + 2), "Hz", 6)]),
+  }} send={(command: OrdersCommand) => {
+    if (command.type === "selection") { change({ harmonics: { ...settings, selection: command.value } }); }
+    else { edit(command.value[0], { enabled: command.value[1] }); }
+  }} slots={Object.fromEntries(orders.map((order, i) => {
+    const active = selected(settings, i);
+    const name = "H" + (i + 2);
+    return ["order" + i, <>
+      <Field compact disabled={!active} label={name + " amplitude"} min={0} max={20} unit="V"
+        value={order.amplitudeVpp} apply={amplitudeVpp => edit(i, { amplitudeVpp })} />
+      <Field compact disabled={!active} label={name + " phase"} min={-360} max={360} unit="°"
+        value={order.phaseDegrees} apply={phaseDegrees => edit(i, { phaseDegrees })} />
+    </>];
+  }))} />;
 }

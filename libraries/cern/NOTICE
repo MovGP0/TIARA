@@ -487,4 +487,10 @@ terminals are electrical pins.
 On 2027-01-01 TIARA added IEC views for EDA-04670-V1 and V2 CIBF SFP
 carrier modules. The J4, J5 and J6 contact schedules are graphical.
 Only the V1-0 order has obsolete status in the CERN inventory.
+On 2027-01-01 TIARA added IEC views for the wideband switch, CCD HVPS
+controllers, InterOut and EP-DT current sources, topRF test assembly and
+two display carriers. All schematic terminal sites are retained. The CCD
+socket legends now cover all printed positions. The two display orders
+are non-washable and not recommended. Four InterOut footprint positions
+(2, 3, 22 and 23) remain unassigned pending evidence of their functions.
 See ../README.md for the source revision and attribution.

@@ -3742,3 +3742,11 @@ On the [HEF4047B](https://assets.nexperia.com/documents/data-sheet/HEF4047B.pdf#
 The dual CMOS timers have the opposite trigger gating to the 74LS123. On the [HEF4528B](https://assets.nexperia.com/documents/data-sheet/HEF4528B.pdf#page=3) and [HEF4538B](https://assets.nexperia.com/documents/data-sheet/HEF4538B.pdf#page=3), pin 4 rising requires 5 high, and pin 5 falling requires 4 low. The corresponding pins on the second half are 12 and 11. Reset 3 or 13 is active low. Connect capacitor returns 1 and 15 to ground as specified. On 4528 the timing pins are passive and VDD/VSS stay implicit.
 
 [CD4098B Figure 4](https://www.ti.com/lit/ds/symlink/cd4098b.pdf#page=2) identifies an internal connection among 1, 8 and 15. TIARA joins the selected half's return to VSS using `TIARA_Bonds`. The timing node on 2 or 14 stays independent. The unassigned 744538 is a generic symbol. Check the stock record when choosing among the five 4538 drawings.
+
+## CERN timers and dividers
+
+In Standard Logic, choose **Alternate** for the DIN EN 60617 drawing. New IEC placements use GFB for 14528 and 74123_b and KE for 4060, 744060, 4521, 4536 and 74294. Standard placements retain IC.
+
+- On 14528 the two visible VSS pins are supply inputs. The [MC14528B block diagram](https://www.onsemi.com/download/data-sheet/pdf/mc14528b-d.pdf#page=2) also identifies pin 8 as VSS. Connect the returns as shown. The [CD74HC123](https://www.ti.com/lit/ds/symlink/cd74hc123.pdf#page=2) has a separate trigger path on reset release.
+- The CT values in the divider drawings count from zero. For example, Q4 carries bit 3. Both 4060 variants skip Q11. The [MC74HC4060A pin diagram](https://www.onsemi.com/download/data-sheet/pdf/mc74hc4060a-d.pdf#page=6) places OSC1 at 10 and OSC2 at 9. Both rail pairs on 4521 remain separate.
+- On [MC14536B](https://www.onsemi.com/download/data-sheet/pdf/mc14536b-d.pdf#page=5), the bypass flag changes the base stage by eight. On [SN74LS294](https://www.ti.com/lit/ds/symlink/sn74ls294.pdf#page=12), codes zero and one inhibit counting and TP is a test output.

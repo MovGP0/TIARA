@@ -35,6 +35,7 @@ mod cern_custom_magnetics;
 mod cern_custom_power;
 mod cern_devices;
 mod cern_discrete;
+mod cern_dividers;
 mod cern_drive_transformers;
 mod cern_eda_boards;
 mod cern_eda_dc;

@@ -557,3 +557,8 @@ On 2027-01-01 TIARA added IEC alternatives to 4047, 4098, 4528, 4538,
 clarify trigger gating, shared supply legends and analog timing pins.
 TIARA also models the CD4098B internal VSS connection to pins 1 and 15.
 All original signal and supply positions are retained.
+
+On 2027-01-01 TIARA added IEC alternatives to 14528, 74123_b, 4060,
+744060, 4521, 4536 and 74294 in Standard Logic. The two styles retain
+the original external anchors. TIARA corrected the 14528 timing and
+VSS roles and classified the five unused 74294 contacts as no-connect.

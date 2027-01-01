@@ -480,4 +480,8 @@ On 2027-01-01 TIARA added IEC views for five CERN beam interlock
 modules. Connector schedules and signal paths are graphical legends.
 Only the original H-series terminals are pins. CIBSFP H1 uses the NC
 electrical type. CIBOB's board description is corrected.
+On 2027-01-01 TIARA added IEC 06-14-02 converter views for EDA-02878
+and EDA-03781. Corrected module power roles and NC. The inner REC5
+contact map on EDA-03781 follows the drawing. Only the five module
+terminals are electrical pins.
 See ../README.md for the source revision and attribution.

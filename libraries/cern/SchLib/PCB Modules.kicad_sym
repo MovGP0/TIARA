@@ -68840,6 +68840,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_EDA-02878-V2"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -68847,15 +68848,15 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 10.16 1.27 0)
+			(at 10.16 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 10.16 -26.67 0)
+		(property "Value" "EDA-02878-V2"
+			(at 10.16 -27.75 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -68880,7 +68881,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TPS40303 DC/DC Converter Module"
+		(property "Description" "CERN TPS40303 DC/DC converter module with inhibit and output adjustment"
 			(at 0 0 0)
 			(effects
 				(font
@@ -68890,19 +68891,7 @@
 			)
 		)
 		(symbol "PCBM_EDA-02878-V2_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -25.4)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "VI"
@@ -68956,7 +68945,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "VO"
@@ -68993,9 +68982,160 @@
 				)
 			)
 		)
+		(symbol "PCBM_EDA-02878-V2_1_1"
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 19.05 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -25.4) (xy 19.05 -25.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 0 -24.13)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 20.32 -1.27) (xy 20.32 -24.13)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0 -1.27) (mid 0.371974 -0.371974) (end 1.27 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 0 -24.13) (mid 0.371974 -25.028) (end 1.27 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 20.32 -1.27) (mid 19.948 -0.371974) (end 19.05 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 20.32 -24.13) (mid 19.948 -25.028) (end 19.05 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "DC/DC"
+				(at 10.16 -8 0)
+				(effects
+					(font
+						(size 1.4 1.4)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_EDA-02878-V2_1_2"
+			(rectangle (start 0 0) (end 20.32 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(rectangle (start 6.16 -8.7) (end 14.16 -16.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 6.16 -16.7) (xy 14.16 -8.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.96 -9.82) (xy 10.8 -9.82)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.96 -10.78) (xy 8.48 -10.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.28 -10.78) (xy 10.8 -10.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.52 -13.82) (xy 13.36 -13.82)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.52 -14.78) (xy 11.04 -14.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.84 -14.78) (xy 13.36 -14.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_EDA-02878-V3"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -69003,15 +69143,15 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 10.16 1.27 0)
+			(at 10.16 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 10.16 -26.67 0)
+		(property "Value" "EDA-02878-V3"
+			(at 10.16 -27.75 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -69036,7 +69176,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TPS40303 DC/DC Converter Module"
+		(property "Description" "CERN TPS40303 DC/DC converter module with inhibit and output adjustment"
 			(at 0 0 0)
 			(effects
 				(font
@@ -69046,19 +69186,7 @@
 			)
 		)
 		(symbol "PCBM_EDA-02878-V3_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -25.4)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "VI"
@@ -69112,7 +69240,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "VO"
@@ -69146,6 +69274,156 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "PCBM_EDA-02878-V3_1_1"
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 19.05 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -25.4) (xy 19.05 -25.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 0 -24.13)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 20.32 -1.27) (xy 20.32 -24.13)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0 -1.27) (mid 0.371974 -0.371974) (end 1.27 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 0 -24.13) (mid 0.371974 -25.028) (end 1.27 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 20.32 -1.27) (mid 19.948 -0.371974) (end 19.05 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 20.32 -24.13) (mid 19.948 -25.028) (end 19.05 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "DC/DC"
+				(at 10.16 -8 0)
+				(effects
+					(font
+						(size 1.4 1.4)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_EDA-02878-V3_1_2"
+			(rectangle (start 0 0) (end 20.32 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(rectangle (start 6.16 -8.7) (end 14.16 -16.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 6.16 -16.7) (xy 14.16 -8.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.96 -9.82) (xy 10.8 -9.82)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.96 -10.78) (xy 8.48 -10.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.28 -10.78) (xy 10.8 -10.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.52 -13.82) (xy 13.36 -13.82)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.52 -14.78) (xy 11.04 -14.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.84 -14.78) (xy 13.36 -14.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -79700,23 +79978,23 @@
 		(embedded_fonts no)
 	)
 	(symbol "PCBM_EDA-03781-V1-0"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
-			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "PCBM"
-			(at 15.24 1.27 0)
+			(at 15.24 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Value" "${DEVICE}"
-			(at 15.24 -26.67 0)
+		(property "Value" "EDA-03781-V1-0"
+			(at 15.24 -27.75 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -79741,7 +80019,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TPS40303 DC/DC Converter Module"
+		(property "Description" "CERN DC/DC converter module, Murata HB04U15S15QC replacement, REC5-2415SRWZ/H4/A shown in schematic"
 			(at 0 0 0)
 			(effects
 				(font
@@ -79751,354 +80029,6 @@
 			)
 		)
 		(symbol "PCBM_EDA-03781-V1-0_1_0"
-			(polyline
-				(pts
-					(xy 0 -7.62) (xy 5.08 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -17.78) (xy 5.08 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -5.08) (xy 5.08 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -5.08) (xy 2.54 -7.62) (xy 2.54 -6.35)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -17.78) (xy 2.54 -20.32) (xy 2.54 -19.05)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -20.32) (xy 5.08 -20.32)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 15.24 -3.81) (xy 15.24 -21.59)
-				)
-				(stroke
-					(width 0)
-					(type dot)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 25.4 -2.54)
-				(end 5.08 -22.86)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(polyline
-				(pts
-					(xy 25.4 -5.08) (xy 27.94 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 25.4 -10.16) (xy 27.94 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 25.4 -15.24) (xy 27.94 -15.24)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 25.4 -20.32) (xy 27.94 -20.32)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 27.94 -7.62) (xy 27.94 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 27.94 -7.62) (xy 30.48 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 27.94 -17.78) (xy 30.48 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 27.94 -20.32) (xy 27.94 -17.78)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 30.48 0)
-				(end 0 -25.4)
-				(stroke
-					(width 0)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(text "23"
-				(at 3.175 -3.81 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "22"
-				(at 3.175 -8.89 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "2"
-				(at 3.81 -16.51 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "3"
-				(at 3.81 -21.59 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "+Vin"
-				(at 8.255 -5.08 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "+Vin"
-				(at 8.255 -7.62 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "-Vin"
-				(at 8.255 -17.78 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "-Vin"
-				(at 8.255 -20.32 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(text "REC5-2415SRWZ/H4/A"
-				(at 15.24 -1.27 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
-			(text "+Vout"
-				(at 24.13 -5.08 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "NC"
-				(at 24.13 -10.16 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "NC"
-				(at 24.13 -15.24 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "-Vout"
-				(at 24.13 -20.32 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify right)
-				)
-			)
-			(text "14"
-				(at 26.035 -3.81 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "9"
-				(at 26.035 -8.89 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "11"
-				(at 26.035 -13.97 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
-			(text "16"
-				(at 26.035 -21.59 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-					(justify left)
-				)
-			)
 			(pin power_in line
 				(at -5.08 -7.62 0)
 				(length 5.08)
@@ -80135,7 +80065,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 35.56 -7.62 180)
 				(length 5.08)
 				(name "+Vout"
@@ -80153,7 +80083,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin no_connect line
 				(at 35.56 -12.7 180)
 				(length 5.08)
 				(name "NC"
@@ -80171,7 +80101,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin power_out line
 				(at 35.56 -17.78 180)
 				(length 5.08)
 				(name "-Vout"
@@ -80186,6 +80116,254 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_EDA-03781-V1-0_1_1"
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 29.21 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -25.4) (xy 29.21 -25.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -1.27) (xy 0 -24.13)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 30.48 -1.27) (xy 30.48 -24.13)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 0 -1.27) (mid 0.371974 -0.371974) (end 1.27 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 0 -24.13) (mid 0.371974 -25.028) (end 1.27 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 30.48 -1.27) (mid 30.108 -0.371974) (end 29.21 0) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(arc (start 30.48 -24.13) (mid 30.108 -25.028) (end 29.21 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "REC5-2415SRWZ/H4/A"
+				(at 15.24 -2.16 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "DC/DC"
+				(at 15.24 -12.7 0)
+				(effects
+					(font
+						(size 1.38 1.38)
+					)
+				)
+			)
+			(text "22,23"
+				(at 9 -7.62 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "2,3"
+				(at 9 -17.78 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "14"
+				(at 21 -7.62 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "16"
+				(at 21 -17.78 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(rectangle (start 6.25 -4.5) (end 22.7 -20.9) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "9,11 NC"
+				(at 15.24 -19.05 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+		)
+		(symbol "PCBM_EDA-03781-V1-0_1_2"
+			(rectangle (start 0 0) (end 30.48 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "REC5-2415SRWZ/H4/A"
+				(at 15.24 -2.16 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(rectangle (start 11.43 -8.89) (end 19.05 -16.51) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 11.43 -16.51) (xy 19.05 -8.89)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.192 -9.9568) (xy 15.8496 -9.9568)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.192 -10.8712) (xy 13.6398 -10.8712)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.4018 -10.8712) (xy 15.8496 -10.8712)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.6304 -13.7668) (xy 18.288 -13.7668)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.6304 -14.6812) (xy 16.0782 -14.6812)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 16.8402 -14.6812) (xy 18.288 -14.6812)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "22,23"
+				(at 9 -7.62 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "2,3"
+				(at 9 -17.78 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "14"
+				(at 21 -7.62 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "16"
+				(at 21 -17.78 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(rectangle (start 6.25 -4.5) (end 22.7 -20.9) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "9,11 NC"
+				(at 15.24 -19.05 0)
+				(effects
+					(font
+						(size 1 1)
 					)
 				)
 			)

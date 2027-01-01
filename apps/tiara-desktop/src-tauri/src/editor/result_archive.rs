@@ -300,17 +300,28 @@ pub(super) fn display_color(value: u32) -> Option<String> {
     Some(format!("#{r:02x}{g:02x}{b:02x}"))
 }
 
+#[cfg(not(windows))]
 pub(super) const fn colorref(value: u32) -> Option<u32> {
     if value <= 0x00ff_ffff {
-        return Some(value);
+        Some(value)
+    } else {
+        None
     }
-    #[cfg(windows)]
-    if let Some(index) = value.checked_sub(0x8000_0000).filter(|index| *index <= 30) {
-        use windows_sys::Win32::Graphics::Gdi::GetSysColor;
-        // GetSysColor reads the resolved Windows palette for the validated index.
-        return Some(unsafe { GetSysColor(i32::try_from(index).ok()?) });
+}
+
+#[cfg(windows)]
+pub(super) fn colorref(value: u32) -> Option<u32> {
+    use windows_sys::Win32::Graphics::Gdi::GetSysColor;
+
+    match value {
+        0..=0x00ff_ffff => Some(value),
+        0x8000_0000..=0x8000_001e => {
+            let index = i32::try_from(value - 0x8000_0000).ok()?;
+            // SAFETY: The range above restricts the index to the Windows system palette.
+            Some(unsafe { GetSysColor(index) })
+        }
+        _ => None,
     }
-    None
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]

@@ -20,6 +20,17 @@ pub(super) fn write_archive(bytes: &[u8]) -> std::io::Result<TestFile> {
 }
 
 #[test]
+fn archive_colors_distinguish_rgb_and_system_palette_indices() {
+    assert_eq!(display_color(0x0033_2211).as_deref(), Some("#112233"));
+    assert_eq!(colorref(0x00ff_ffff), Some(0x00ff_ffff));
+    assert_eq!(colorref(0x0100_0000), None);
+    assert_eq!(colorref(0x8000_001f), None);
+    for value in [0x8000_0000, 0x8000_001e] {
+        assert_eq!(colorref(value).is_some(), cfg!(windows));
+    }
+}
+
+#[test]
 fn shared_sweep_keeps_one_coordinate_id_and_all_native_axis_pairs() -> TestResult {
     let bytes = diagrams::annotated()?;
     let source = tdr::decode(&bytes)?;

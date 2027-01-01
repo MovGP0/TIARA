@@ -76,7 +76,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
     for (table, codes) in [
         (
             include_str!("../iec-modules.tsv"),
-            &["BRA", "BUA", "CFA", "KE", "KEB", "KEC", "TAB"][..],
+            &["BRA", "BUA", "CFA", "KE", "KEB", "KEC", "TAB", "XGC"][..],
         ),
         (
             include_str!("../iec-sockets.tsv"),
@@ -915,6 +915,10 @@ fn module_iec_references_distinguish_controllers_from_communication_modules() ->
         ("PCBM_FLEX_BMR450", "TAB"),
         ("PCBM_GY-302", "BRA"),
         ("PCBM_HC-05", "KEC"),
+        ("PCBM_HMS ANYBUS_AB6600-C", "KEC"),
+        ("PCBM_HMS ANYBUS_AB6605-C", "KEC"),
+        ("PCBM_HMS ANYBUS_AB6675-D_B40-1", "KEC"),
+        ("PCBM_HMS ANYBUS_AB6675-D_Copper Based Ethernet", "XGC"),
         ("PCBM_SILVERTEL_AG5800", "TAB"),
         ("PCBM_SILVERTEL_AG5810", "TAB"),
         ("PCBM_SYNQOR_IQ65033QMA10", "TAB"),

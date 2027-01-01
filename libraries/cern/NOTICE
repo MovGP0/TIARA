@@ -458,4 +458,10 @@ are graphical. Keep CLP cooling pad 1 isolated from the module and
 separate from header pin 1. Use the supplied header with the CERN
 FEAST_CLP numbering. The alternate drawing restores pins 19 to 22.
 The kit socket owns EP 13. Confirm the FPix mating part before use.
+On 2027-01-01 TIARA added IEC views for four HMS Anybus parts.
+The numbered tables show connector signals, including active-low
+functions. Wire only the original FE and GND lands. The B40 brick
+and the copper connector board are distinct. Confirm the board's
+order code before procurement. The B40 brick is excluded from
+simulation so its graphic-only host unit can be placed.
 See ../README.md for the source revision and attribution.

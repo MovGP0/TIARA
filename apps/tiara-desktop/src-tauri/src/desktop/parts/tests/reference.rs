@@ -973,6 +973,7 @@ const MODULE_REFERENCES: &[(&str, &str)] = &[
     ("PCBM_ST_NUCLEO-H723ZG", "KE"),
     ("PCBM_ST_STM32F407-DISC1", "KE"),
     ("PCBM_BEAGLEBONE_REVA6.0.0", "KE"),
+    ("PCBM_XILINX_SM-K26-XCL2G", "KE"),
     ("PCBM_FLEX_BMR450", "TAB"),
     ("PCBM_GY-302", "BRA"),
     ("PCBM_HC-05", "KEC"),

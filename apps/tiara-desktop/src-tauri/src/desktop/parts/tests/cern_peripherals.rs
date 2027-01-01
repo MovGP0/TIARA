@@ -1514,3 +1514,209 @@ fn beaglebone_headers_match_the_original_a6_board() -> Result<(), String> {
     }
     Ok(())
 }
+
+// AMD DS987 v1.6, SOM240_1 and SOM240_2 pinout tables, columns A to D.
+// The four contact units preserve the CERN split. Each displays two columns.
+const KRIA_CONTACTS: [[&str; 4]; 2] = [
+    [
+        "VCC_BATT GND HPA06_P HPA06_N GND \
+         HPA_CLK0_P HPA_CLK0_N GND HPA12_P HPA12_N \
+         GND HPA13_P HPA13_N GND HDA09 \
+         HDA10 HDA11 GND VCCOEN_PS_M2C VCCOEN_PL_M2C \
+         GND JTAG_TMS_C2M JTAG_TDO_M2C JTAG_TDI_C2M JTAG_TCK_C2M \
+         GND MODE0_C2M MODE1_C2M MODE2_C2M MODE3_C2M \
+         Reserved Reserved GND MIO41 MIO42 \
+         MIO43 GND MIO61 MIO62 MIO63 \
+         GND MIO73 MIO74 MIO75 GND \
+         GND GTR_DP1_M2C_P GTR_DP1_M2C_N GND GND \
+         GTR_REFCLK3_C2M_P GTR_REFCLK3_C2M_N GND GND GTR_DP0_C2M_P \
+         GTR_DP0_C2M_N GND GND VCC_SOM VCC_SOM",
+        "HPA05_CC_P HPA05_CC_N GND HPA04_P HPA04_N \
+         GND HPA07_P HPA07_N GND HPA11_P \
+         HPA11_N GND VCCO_HDA VCCO_HDA GND \
+         HDA03 HDA04 HDA05 GND HDA15 \
+         HDA16_CC HDA17 GND PS_ERROR_OUT_M2C PS_ERROR_STATUS_M2C \
+         PWROFF_C2M_L GND MIO35_PMU_GPO MIO36 MIO37 \
+         GND MIO38 MIO39 MIO40 GND \
+         MIO50 MIO51 Reserved GND MIO58 \
+         MIO59 MIO60 GND MIO70 MIO71 \
+         MIO72 GND GND GTR_REFCLK1_C2M_P GTR_REFCLK1_C2M_N \
+         GND GND GTR_DP2_C2M_P GTR_DP2_C2M_N GND \
+         GND GTR_DP0_M2C_P GTR_DP0_M2C_N GND VCC_SOM",
+        "GND GND HPA00_CC_P HPA00_CC_N GND \
+         HPA03_P HPA03_N GND HPA08_P HPA08_N \
+         GND HPA10_CC_P HPA10_CC_N GND PS_POR_L \
+         PS_SRST_C2M_L GND HDA06 HDA07 HDA08_CC \
+         GND HDA18 HDA19 HDA20 GND \
+         MIO24_I2C_SCK MIO25_I2C_SDA MIO12_FWUEN_C2M_L GND MIO29 \
+         MIO30 MIO31_PMU_GPI GND MIO47 MIO48 \
+         MIO49 GND MIO55 MIO56 MIO57 \
+         GND MIO67 MIO68 MIO69 Reserved \
+         GND GTR_REFCLK0_C2M_P GTR_REFCLK0_C2M_N GND GND \
+         GTR_DP3_M2C_P GTR_DP3_M2C_N GND GND GTR_DP1_C2M_P \
+         GTR_DP1_C2M_N GND GND VCC_SOM VCC_SOM",
+        "VCCO_HPA VCCO_HPA GND HPA02_P HPA02_N \
+         GND HPA01_P HPA01_N GND HPA09_P \
+         HPA09_N GND HPA14_P HPA14_N GND \
+         HDA00_CC HDA01 HDA02 GND HDA12 \
+         HDA13 HDA14 GND PWRGD_FPD_M2C PWRGD_LPD_M2C \
+         PWRGD_PL_M2C GND MIO26 MIO27 MIO28 \
+         GND MIO44 MIO45 MIO46 GND \
+         MIO52 MIO53 MIO54 GND MIO64 \
+         MIO65 MIO66 GND MIO76 MIO77 \
+         Reserved GND GND GTR_DP3_C2M_P GTR_DP3_C2M_N \
+         GND GND GTR_REFCLK2_C2M_P GTR_REFCLK2_C2M_N GND \
+         GND GTR_DP2_M2C_P GTR_DP2_M2C_N GND VCC_SOM",
+    ],
+    [
+        "GND GND GTH_DP3_M2C_P GTH_DP3_M2C_N GND \
+         GND GTH_REFCLK1_C2M_P GTH_REFCLK1_C2M_N GND GND \
+         HPB15_CC_P HPB15_CC_N GND HPB08_P HPB08_N \
+         GND HPB12_P HPB12_N GND HPB06_P \
+         HPB06_N GND HPB16_P HPB16_N GND \
+         HPB19_P HPB19_N GND HPC08_P HPC08_N \
+         GND HPC19_P HPC19_N GND HPC14_P \
+         HPC14_N GND HPC15_CC_P HPC15_CC_N GND \
+         HPC03_P HPC03_N GND VCCO_HPB GND \
+         HDB18 HDB19 HDB20 GND HDB21 \
+         HDB22 HDB23 GND HDC18 HDC19 \
+         HDC20 GND HDC21 HDC22 HDC23",
+        "GTH_DP2_C2M_P GTH_DP2_C2M_N GND GND GTH_DP2_M2C_P \
+         GTH_DP2_M2C_N GND GND GTH_DP0_C2M_P GTH_DP0_C2M_N \
+         GND HPB10_CC_P HPB10_CC_N GND HPB07_P \
+         HPB07_N GND HPB05_CC_P HPB05_CC_N GND \
+         HPB11_P HPB11_N GND HPB03_P HPB03_N \
+         GND HPC06_P HPC06_N GND HPC13_P \
+         HPC13_N GND HPC16_P HPC16_N GND \
+         HPC07_P HPC07_N GND HPC18_P HPC18_N \
+         GND VCCO_HPB GND HDB12 HDB13 \
+         HDB14 GND HDB15 HDB16_CC HDB17 \
+         GND HDC12 HDC13 HDC14 GND \
+         HDC15 HDC16_CC HDC17 VCCO_HDB VCCO_HDB",
+        "GND GND GTH_REFCLK0_C2M_P GTH_REFCLK0_C2M_N GND \
+         GND GTH_DP1_M2C_P GTH_DP1_M2C_N GND GND \
+         HPB09_P HPB09_N GND HPB14_P HPB14_N \
+         GND HPB02_P HPB02_N GND HPB13_P \
+         HPB13_N GND HPB18_P HPB18_N GND \
+         HPC17_P HPC17_N GND HPC10_CC_P HPC10_CC_N \
+         GND HPC11_P HPC11_N GND HPC12_P \
+         HPC12_N GND HPC05_CC_P HPC05_CC_N GND \
+         HPC_CLK0_P HPC_CLK0_N GND VCCO_HPC GND \
+         HDB06 HDB07 HDB08_CC GND HDB09 \
+         HDB10 HDB11 GND HDC06 HDC07 \
+         HDC08_CC GND HDC09 HDC10 HDC11",
+        "GTH_DP1_C2M_P GTH_DP1_C2M_N GND GND GTH_DP3_C2M_P \
+         GTH_DP3_C2M_N GND GND GTH_DP0_M2C_P GTH_DP0_M2C_N \
+         GND HPB01_P HPB01_N GND HPB00_CC_P \
+         HPB00_CC_N GND HPB_CLK0_P HPB_CLK0_N GND \
+         HPB04_P HPB04_N GND HPB17_P HPB17_N \
+         GND HPC09_P HPC09_N GND HPC01_P \
+         HPC01_N GND HPC00_CC_P HPC00_CC_N GND \
+         HPC02_P HPC02_N GND HPC04_P HPC04_N \
+         GND VCCO_HPC GND HDB00_CC HDB01 \
+         HDB02 GND HDB03 HDB04 HDB05 \
+         GND HDC00_CC HDC01 HDC02 GND \
+         HDC03 HDC04 HDC05 VCCO_HDC VCCO_HDC",
+    ],
+];
+
+fn kria_contacts(body: &Drawing, unit: u16) {
+    let connector = (unit - 1) / 2;
+    let first = 2 * usize::from((unit - 1) % 2);
+    assert_eq!(labels(body).len(), 247);
+    assert_legend(body, 68_000, -3500, &format!("SOM240_{}", connector + 1));
+    let letters = ['A', 'B', 'C', 'D'];
+    let title = format!("Columns {} and {}", letters[first], letters[first + 1]);
+    assert_legend(body, 119_000, -3500, &title);
+    for (column, offset) in [0, 68_000].into_iter().enumerate() {
+        let letter = letters[first + column];
+        let signals = KRIA_CONTACTS[usize::from(connector)][first + column];
+        assert_eq!(signals.split_ascii_whitespace().count(), 60);
+        for (start, x) in [(1, offset + 17_000), (31, offset + 51_000)] {
+            let end = start + 29;
+            assert_legend(
+                body,
+                x,
+                -10_500,
+                &format!("{letter}{start} - {letter}{end}"),
+            );
+        }
+        for (idx, signal) in (0_i32..).zip(signals.split_ascii_whitespace()) {
+            let x = offset + 34_000 * (idx / 30);
+            let y = -16_600 - 2880 * (idx % 30);
+            assert_legend(body, x + 3750, y, &format!("{letter}{}", idx + 1));
+            assert_legend(body, x + 20_750, y, signal);
+        }
+    }
+}
+
+fn kria_mounting(body: &Drawing) {
+    assert_eq!(labels(body).len(), 17);
+    for (x, y, text) in [
+        (68_000, -3500, "Carrier mounting"),
+        (119_000, -3500, "Unit 5"),
+        (46_500, -18_000, "70.65 mm"),
+        (93_000, -55_000, "53.65 mm"),
+        (46_500, -49_000, "K26C SOM"),
+        (46_500, -55_000, "77 x 60 mm"),
+        (46_500, -60_000, "10.9 mm without cooler"),
+        (118_500, -20_000, "4 standoffs"),
+        (118_500, -27_000, "Samtec"),
+        (118_500, -33_000, "JSOM-0515-01"),
+        (118_500, -40_000, "Press-fit"),
+        (118_500, -62_000, "2 connectors"),
+        (118_500, -69_000, "SOM240_1"),
+        (118_500, -75_000, "SOM240_2"),
+        (118_500, -82_000, "240 contacts each"),
+        (
+            68_000,
+            -98_500,
+            "Hole spacing on the CERN carrier footprint",
+        ),
+    ] {
+        assert_legend(body, x, y, text);
+    }
+    // CERN's unnumbered holes use offsets of 35.325 and 26.825 mm.
+    for x in [46_500_000 - 35_325_000, 46_500_000 + 35_325_000] {
+        for y in [-55_000_000 - 26_825_000, -55_000_000 + 26_825_000] {
+            assert_eq!(
+                body.artwork
+                    .graphics
+                    .iter()
+                    .filter(|g| matches!(
+                        g.geometry,Geometry::Circle{center,..} if center==[x,y]
+                    ))
+                    .count(),
+                2
+            );
+        }
+    }
+}
+
+#[test]
+fn kria_k26_preserves_all_five_pinless_units_in_both_styles() -> Result<(), String> {
+    let items = library("PCB Modules")?;
+    let item = find(&items, "PCBM_XILINX_SM-K26-XCL2G")?;
+    let Asset::Symbol(symbol) = &item.asset else {
+        return Err(item.name.clone());
+    };
+    assert_eq!(symbol.body_styles, ["Standard", "IEC 60617"]);
+    assert!(symbol.on_board && symbol.include_in_bom && symbol.exclude_from_sim);
+    assert!(symbol.pins.is_empty());
+    assert_eq!(symbol.field("Value"), "SM-K26-XCL2GC-ED");
+    let fixture = Fixture::new()?;
+    let saved = fixture.0.join("kria.tsm");
+    for unit in 1..=5 {
+        for style in 1..=2 {
+            let (_, body) = probe_unit(item, unit, style, &[], &saved)?;
+            assert!(body.pins.is_empty());
+            assert_legend(&body, 17_000, -3500, "Kria K26C");
+            if unit == 5 {
+                kria_mounting(&body);
+            } else {
+                kria_contacts(&body, unit);
+            }
+        }
+    }
+    Ok(())
+}

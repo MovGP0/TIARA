@@ -528,4 +528,7 @@ Morpho pin assignments and the displayed board identifiers.
 On 2027-01-01 TIARA added Standard and IEC assembly guides for
 the original BeagleBone Rev A6, corrected P6 to ten positions and
 identified P2 and the P8 boot signals.
+On 2027-01-01 TIARA updated the five Kria K26C units with
+Standard and IEC views, current DS987 labels, the historical
+commercial order code and a carrier mounting diagram.
 See ../README.md for the source revision and attribution.

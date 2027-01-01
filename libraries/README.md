@@ -3685,3 +3685,11 @@ Read these pin maps from the top of the board with the debug USB connector at th
 With Ethernet at the top, read P9 on the left and P8 on the right. Squares mark pin 1. The ten P6 contacts appear separately below P9. The BOOT labels identify the P8 signals sampled for boot configuration. Check the [Rev A6 manual, sections 6.13 and 7.2](https://old.beagleboard.org/static/Docs/Hardware/BONE_SRM.pdf#page=54) before assigning pin functions. The drawing follows the [C2 production nets](https://old.beagleboard.org/static/Docs/Hardware/BONE_MFG.zip) and [A6 BOM](https://old.beagleboard.org/static/Docs/Hardware/BONE_BOM.xls). P7 is unpopulated.
 
 Place separate mating connectors for wiring. The CERN assembly marker has no electrical pins. Its four plated carrier mounts remain unassigned. On the module itself, the mounting holes share GND_EARTH with the shields. R138 links that net to DGND. Verify the mounting hardware before relying on electrical contact.
+
+## Kria K26C carrier guide
+
+The CERN lookup key remains PCBM_XILINX_SM-K26-XCL2G. The catalogue description specifies the commercial model with encryption disabled, listed as SM-K26-XCL2GC-ED in [DS987 v1.3, table 1](https://www.amd.com/content/dam/xilinx/support/documents/data_sheets/ds987-k26-som.pdf#page=1). AMD removed those variants from the [ordering table in v1.4](https://docs.amd.com/r/en-US/ds987-k26-som/Revision-History).
+
+Units 1 and 2 cover [SOM240_1](https://docs.amd.com/r/en-US/ds987-k26-som/SOM240_1-Connector-Pinout). Units 3 and 4 cover [SOM240_2](https://docs.amd.com/r/en-US/ds987-k26-som/SOM240_2-Connector-Pinout). Within each connector the first unit shows columns A and B, the second C and D. The number ranges run down the page. B28 and C32 of SOM240_1 have optional PMU functions. The current names do not assume watchdog or shutdown configuration.
+
+Unit 5 shows the four unnumbered holes in the CERN carrier footprint and the [removable module standoff option](https://docs.amd.com/r/en-US/ug1091-carrier-card-design/Board-to-Board-Assembly-Guidelines-K26-SOM). Use separate mating connectors for wiring. All five units are assembly guides with no electrical terminals.

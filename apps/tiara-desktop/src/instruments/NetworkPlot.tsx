@@ -1,5 +1,6 @@
+import { Rsx } from "./Rsx";
 import { bounds, type Network, type NetworkPoint, type NetworkSettings, type NetworkTrace } from "./networkTypes";
-import { NetworkLimitOverlay, NetworkLimitStatus, limitRange } from "./NetworkLimits";
+import { limitOverlay, limitRange } from "./NetworkLimits";
 import type { MemoryView } from "./NetworkControls";
 import { readingText } from "./controls/units";
 
@@ -14,34 +15,15 @@ interface Layers {
   limits: Network["limits"];
 }
 
-function Plane({ trace, polar, data, memory }: Layers & { polar: boolean })
+function plane({ trace, polar, data, memory }: Layers & { polar: boolean })
 {
   const scale = 106 * Math.max(1, ...trace.points.map(point => point.magnitude), ...(memory ?? []).map(point => point.magnitude));
-  const grid = [0.2, 0.5, 1, 2, 5];
   const path = (points: NetworkPoint[]) => points.map((p, i) => (i === 0 || p.band !== points[i - 1].band ? "M" : "L")
     + p.real * 100 + " " + -p.imaginary * 100).join(" ");
-  return <svg className="network-smith" viewBox={[-scale, -scale, 2 * scale, 2 * scale].join(" ")}
-    role="img" aria-label={polar ? "Polar plot" : "Smith chart"}>
-    <circle r={100} />
-    <path d="M-100 0H100" />
-    {polar ? <>
-      {[25, 50, 75].map(r => <circle key={r} r={r} />)}
-      {[30, 60, 90, 120, 150].map(angle => <path key={angle} d="M-100 0H100" transform={"rotate(" + angle + ")"} />)}
-    </> : <>
-      {grid.map(r => <circle key={r} cx={100 * r / (r + 1)} r={100 / (r + 1)} />)}
-      {grid.flatMap(x => [x, -x]).map(x =>
-      {
-        const re = 100 * (x * x - 1) / (x * x + 1);
-        const im = -200 * x / (x * x + 1);
-        const radius = 100 / Math.abs(x);
-        return <path key={x} d={["M", re, im, "A", radius, radius, 0, 0, x < 0 ? 1 : 0, 100, 0].join(" ")} />;
-      })}
-    </>}
-    {memory && <path d={path(memory)} stroke="#96f2cc" strokeWidth={2} strokeDasharray="5 3" vectorEffect="non-scaling-stroke" />}
-    {data && <path d={path(trace.points)} stroke="#ffda64" strokeWidth={2} vectorEffect="non-scaling-stroke" />}
-    {data && trace.markers.map((p, i) => p && <circle key={i} cx={100 * p.real} cy={-100 * p.imaginary}
-      r={scale / 40} fill={i ? "#ebbaff" : "#72ddff"} />)}
-  </svg>;
+  return {
+    scale, polar, memory: memory && path(memory), data: data ? path(trace.points) : null,
+    markers: data ? trace.markers.map(p => p && [100 * p.real, -100 * p.imaginary]) : [],
+  };
 }
 
 const axes = {
@@ -52,7 +34,7 @@ const axes = {
   swr: ["SWR", "", (p: NetworkPoint) => p.matching?.swr],
 } as const;
 
-function Response({ settings, trace, mode, limits, data, memory }: Layers & { settings: NetworkSettings; mode: keyof typeof axes })
+function response({ settings, trace, mode, limits, data, memory }: Layers & { settings: NetworkSettings; mode: keyof typeof axes })
 {
   const { startHz, stopHz } = bounds(settings);
   const x = (p: NetworkPoint) => 1000 * (settings.logarithmic ?
@@ -82,17 +64,12 @@ function Response({ settings, trace, mode, limits, data, memory }: Layers & { se
     return d;
   }
   const label = (n: number) => unit === "s" ? seconds(n) : fixed(n) + unit;
-  return <>
-    <div className="receiver-row"><b>{title}</b><span>{finite.length ? label(min) + " to " + label(max) : "No finite values"}</span></div>
-    <div className="receiver-grid" data-dual={settings.format === "bode"}>
-      <svg viewBox="0 0 1000 400" preserveAspectRatio="none" role="img" aria-label={title}>
-        {memory && <path d={path(memory)} style={{ stroke: "#96f2cc", strokeDasharray: "5 3" }} />}
-        {data && <path d={path(trace.points)} />}
-        {data && <NetworkLimitOverlay limits={limits} settings={settings} mode={mode} trace={trace} min={min} max={max} />}
-        {data && trace.markers.map((p, i) => p && <line key={i} x1={x(p)} x2={x(p)} y1={0} y2={400} style={{ stroke: i ? "#ebbaff" : "#72ddff" }} />)}
-      </svg>
-    </div>
-  </>;
+  return {
+    title, range: finite.length ? label(min) + " to " + label(max) : "No finite values",
+    memory: memory && path(memory), data: data ? path(trace.points) : null,
+    limits: data ? limitOverlay({ limits, settings, mode, trace, min, max }) : null,
+    markers: data ? trace.markers.map(p => p && x(p)) : [],
+  };
 }
 
 function complex([r, x]: [number, number], unit: string)
@@ -104,14 +81,19 @@ function marker(point: NetworkPoint, format: NetworkSettings["format"])
 {
   const match = point.matching;
   const swr = match?.swr == null ? (Math.abs(point.magnitude - 1) < 1e-12 ? "∞" : "—") : fixed(match.swr);
-  return <>
-    {hz(point.frequencyHz)} · {fixed(point.db)} dB · {fixed(point.phaseDegrees)}°
-    {format === "smith" && <> · {fixed(point.real)} {point.imaginary < 0 ? "−" : "+"} j{fixed(Math.abs(point.imaginary))}</>}
-    {format === "polar" && <> · |S| {readingText(point.magnitude, "")}</>}
-    {format === "unwrapped" && <> · φ {fixed(point.unwrappedDegrees)}°</>}
-    {format === "delay" && <> · τ {seconds(point.delaySeconds)}{point.apertureHz != null && <> at Δf {hz(point.apertureHz)}</>}</>}
-    {match && <div>SWR {swr} · Z {match.impedance ? complex(match.impedance, "Ω") : "∞ (open)"} · Y {match.admittance ? complex(match.admittance, "S") : "∞ (short)"}</div>}
-  </>;
+  let reading = hz(point.frequencyHz) + " · " + fixed(point.db) + " dB · " + fixed(point.phaseDegrees) + "°";
+  switch (format) {
+    case "smith": reading += " · " + fixed(point.real) + (point.imaginary < 0 ? " − j" : " + j") + fixed(Math.abs(point.imaginary)); break;
+    case "polar": reading += " · |S| " + readingText(point.magnitude, ""); break;
+    case "unwrapped": reading += " · φ " + fixed(point.unwrappedDegrees) + "°"; break;
+    case "delay":
+      reading += " · τ " + seconds(point.delaySeconds);
+      if (point.apertureHz != null) { reading += " at Δf " + hz(point.apertureHz); }
+      break;
+  }
+  const matching = match && "SWR " + swr + " · Z " + (match.impedance ? complex(match.impedance, "Ω") : "∞ (open)") +
+    " · Y " + (match.admittance ? complex(match.admittance, "S") : "∞ (short)");
+  return { reading, matching };
 }
 
 function delta(points: NetworkTrace["markers"], { referenceMarker, format }: NetworkSettings)
@@ -119,14 +101,16 @@ function delta(points: NetworkTrace["markers"], { referenceMarker, format }: Net
   if (referenceMarker == null) { return null; }
   const a = points[referenceMarker];
   const b = points[1 - referenceMarker];
-  if (!a || !b) { return <div>Δ unavailable</div>; }
+  if (!a || !b) { return {reference: referenceMarker}; }
   const difference = (x?: number | null, y?: number | null) => x == null || y == null ? null : y - x;
-  return <div className="receiver-row"><b>Δ M{2 - referenceMarker} − M{referenceMarker + 1}</b>
-    <span>{hz(b.frequencyHz - a.frequencyHz)} · {fixed(difference(a.db, b.db))} dB · {fixed(difference(a.phaseDegrees, b.phaseDegrees))}°
-      {format === "delay" && <> · {seconds(difference(a.delaySeconds, b.delaySeconds))}</>}
-      {format === "unwrapped" && <> · φ {fixed(difference(a.unwrappedDegrees, b.unwrappedDegrees))}°</>}
-      {format === "swr" && <> · SWR {fixed(difference(a.matching?.swr, b.matching?.swr))}</>}
-    </span></div>;
+  let text = hz(b.frequencyHz - a.frequencyHz) + " · " + fixed(difference(a.db, b.db)) + " dB · " +
+    fixed(difference(a.phaseDegrees, b.phaseDegrees)) + "°";
+  switch (format) {
+    case "delay": text += " · " + seconds(difference(a.delaySeconds, b.delaySeconds)); break;
+    case "unwrapped": text += " · φ " + fixed(difference(a.unwrappedDegrees, b.unwrappedDegrees)) + "°"; break;
+    case "swr": text += " · SWR " + fixed(difference(a.matching?.swr, b.matching?.swr)); break;
+  }
+  return { reference: referenceMarker, text };
 }
 
 export function NetworkPlot({ panel, settings, memoryView }: { panel?: Network; settings: NetworkSettings; memoryView: MemoryView })
@@ -140,28 +124,27 @@ export function NetworkPlot({ panel, settings, memoryView }: { panel?: Network; 
   const math = panel?.processing?.math ?? "off";
   const extended = panel?.processing?.extensions.some(port => port.enabled);
   const layers = { data, memory, limits: panel?.limits };
-  return <div className="receiver-screen">
-    <div className="receiver-row"><b>{parameter.toUpperCase()} · {readingText(referenceOhms, "Ω")}</b>
-      <span>{active?.toUpperCase() ?? (settings.fixture ? "Raw fixture" : "Direct")}{trace?.calibrated && " · Normalized"}</span></div>
-    {(memory || extended || math !== "off") && <div className="receiver-row">
-      {data && <b>Data{math !== "off" && ` · ${math}`}{extended && " · Port extension"}</b>}
-      {memory && <span style={{ color: "#96f2cc" }}>Memory</span>}
-    </div>}
-    <NetworkLimitStatus limits={panel?.limits} />
-    {!trace ? <div className="receiver-grid" /> :
-      format === "smith" || format === "polar" ? <Plane {...layers} trace={trace} polar={format === "polar"} /> :
-        format === "bode" ? <><Response {...layers} trace={trace} settings={settings} mode="magnitude" />
-          <Response {...layers} trace={trace} settings={settings} mode="phase" /></> :
-          <Response {...layers} trace={trace} settings={settings} mode={format} />}
-    <div className="receiver-row"><span>{hz(startHz)}</span><b>{!!settings.segments?.length && "Segment · "}{settings.logarithmic ? "Log" : "Linear"}</b><span>{hz(stopHz)}</span></div>
-    {data && trace?.markers.map((point, i) =>
-    {
+  const limits = panel?.limits;
+  const modes: (keyof typeof axes)[] = !trace || format === "smith" || format === "polar" ? [] :
+    format === "bode" ? ["magnitude", "phase"] : [format];
+  return <Rsx view="NetworkPlot" snapshot={{
+    parameter: parameter.toUpperCase(), reference: readingText(referenceOhms, "Ω"),
+    calibration: active?.toUpperCase() ?? (settings.fixture ? "Raw fixture" : "Direct"), normalized: !!trace?.calibrated,
+    processing: data && (memory || extended || math !== "off")
+      ? (math !== "off" ? " · " + math : "") + (extended ? " · Port extension" : "") : null,
+    memory: !!memory, status: limits && { status: limits.status, failed: limits.violations.length, checked: limits.checked },
+    plane: trace && (format === "smith" || format === "polar") ? plane({...layers, trace, polar: format === "polar"}) : null,
+    responses: trace ? modes.map(mode => response({...layers, trace, settings, mode})) : [],
+    start: hz(startHz), stop: hz(stopHz),
+    axis: (settings.segments?.length ? "Segment · " : "") + (settings.logarithmic ? "Log" : "Linear"),
+    markers: data && trace ? trace.markers.map((point, i) => {
       const mode = panel?.markers?.[i];
       const tracking = typeof mode === "object" && "tracking" in mode;
-      return <div key={i} className="network-marker">
-        M{i + 1}{settings.referenceMarker === i && " Ref"}{tracking ? " Track" : typeof mode === "object" && " Fixed"} · {point ? marker(point, format) : tracking ? "No match" : "Sweep gap"}
-      </div>;
-    })}
-    {data && trace && delta(trace.markers, settings)}
-  </div>;
+      return {
+        mode: tracking ? " Track" : typeof mode === "object" ? " Fixed" : "",
+        ...(point ? marker(point, format) : {reading: tracking ? "No match" : "Sweep gap"}),
+      };
+    }) : [],
+    delta: data && trace ? delta(trace.markers, settings) : null,
+  }} />;
 }

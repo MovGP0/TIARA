@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PanelKey } from "./controls/PanelControls";
+import { Rsx } from "./Rsx";
 import { parseQuantity, readingText } from "./controls/units";
 import { bounds, type Network, type NetworkControl, type NetworkPoint, type NetworkSettings, type NetworkTrace } from "./networkTypes";
 import "./NetworkLimits.css";
@@ -35,17 +35,7 @@ export function limitRange(limits: LimitStatus | undefined, axis: Axis)
   return visibleRows(limits, axis).flatMap(s => [s.start, s.stop]);
 }
 
-export function NetworkLimitStatus({ limits }: { limits?: LimitStatus })
-{
-  if (!limits || limits.status === "off") { return null; }
-  return <div role="status" className="receiver-row network-limit-status" data-status={limits.status}>
-    <b>Limit test · {limits.status.toUpperCase()}</b>
-    <span>{limits.status === "pending" ? "Waiting for samples in each active limit"
-      : limits.violations.length + " failed · " + limits.checked + " checked"}</span>
-  </div>;
-}
-
-export function NetworkLimitOverlay({ limits, settings, mode, trace, min, max }: {
+export function limitOverlay({ limits, settings, mode, trace, min, max }: {
   limits?: LimitStatus; settings: NetworkSettings; mode: Axis; trace: NetworkTrace; min: number; max: number;
 })
 {
@@ -68,25 +58,18 @@ export function NetworkLimitOverlay({ limits, settings, mode, trace, min, max }:
       return x(hz) + "," + y(v);
     }).join(" ");
   }
-  return <g className="network-limit-overlay">
-    {visibleRows(limits, mode).map((s, i) =>
-    {
-      const points = line(s);
-      return points && <polyline key={i} data-limit={s.kind} points={points} />;
-    })}
-    {limits.violations.map(({ axis, index }) =>
-    {
-      const point = trace.points[index];
-      if (axis !== mode || !point) { return null; }
-      const [name, unit, value] = axes[mode];
-      const response = value(point);
-      if (response == null) { return null; }
-      const label = name + " failed at " + readingText(point.frequencyHz, "Hz") + " · " + readingText(response, unit);
-      return <circle key={index} data-limit-fail={index} cx={x(point.frequencyHz)} cy={y(response)} r={5} aria-label={label}>
-        <title>{label}</title>
-      </circle>;
-    })}
-  </g>;
+  const lines = visibleRows(limits, mode).map(s => [s.kind, line(s)]).filter(([, points]) => points);
+  const failures = limits.violations.flatMap(({ axis, index }) =>
+  {
+    const point = trace.points[index];
+    if (axis !== mode || !point) { return []; }
+    const [name, unit, value] = axes[mode];
+    const response = value(point);
+    if (response == null) { return []; }
+    const label = name + " failed at " + readingText(point.frequencyHz, "Hz") + " · " + readingText(response, unit);
+    return [{index, label, x: x(point.frequencyHz), y: y(response)}];
+  });
+  return { lines, failures };
 }
 
 function draft(s: Segment<number>): Segment<string>
@@ -123,11 +106,11 @@ function Editor({ settings, panel, send }: Props)
   const { format } = settings;
   const applies = (axis: Axis) => format === axis || (format === "bode" && (axis === "phase" || axis === "magnitude"));
   const selected = (Object.keys(axes) as Axis[]).find(applies);
-  if (!selected) { return <small>Limit testing is off. Select a rectangular display to edit limits.</small>; }
   const edit = (index: number, patch: Partial<Segment<string>>) =>
     setRows(prev => prev.map((row, i) => i === index ? { ...row, ...patch } : row));
   const add = () =>
   {
+    if (!selected) { return; }
     const { startHz, stopHz } = bounds(settings);
     const value = selected === "swr" ? 2 : 0;
     setRows(prev => [...prev, draft({ kind: "upper", axis: selected, startHz, stopHz, start: value, stop: value })]);
@@ -140,45 +123,27 @@ function Editor({ settings, panel, send }: Props)
   {
     if (valid) { void send({ networkLimits: { segments, enabled: active && enabled, visible: active && visible } }); }
   };
-  return <>
-    <div className="bench-pair">
-      <label><input type="checkbox" checked={config.enabled} disabled={dirty || (!active && !config.enabled)}
-        onChange={event => submit(event.target.checked, config.visible)} />Limit test</label>
-      <label><input type="checkbox" checked={config.visible} disabled={dirty || (!active && !config.visible)}
-        onChange={event => submit(config.enabled, event.target.checked)} />Show lines</label>
-    </div>
-    <div className="network-rows network-limit-rows">
-      {rows.map((row, i) =>
-      {
-        const unit = axes[row.axis][1];
-        const field = (label: string, key: "startHz" | "stopHz" | "start" | "stop") =>
-          <label>{label}<input type="text" value={row[key]} onChange={e => edit(i, { [key]: e.target.value })} /></label>;
-        return <div role="group" aria-label={"Limit " + (i + 1)} key={i}>
-          <div className="receiver-row"><b>Limit {i + 1}{!applies(row.axis) && " · Inactive"}</b>
-            <PanelKey onPress={() => setRows(prev => prev.filter((_, n) => n !== i))}>Remove</PanelKey>
-          </div>
-          <div className="bench-pair">
-            <label>Response<select value={row.axis} onChange={e => edit(i, { axis: e.target.value as Axis })}>
-              {Object.entries(axes).map(([id, [name]]) => <option key={id} value={id}>{name}</option>)}
-            </select></label>
-            <label>Bound<select value={row.kind} onChange={e => edit(i, { kind: e.target.value as Segment<string>["kind"] })}>
-              <option value="upper">Upper</option><option value="lower">Lower</option><option value="off">Off</option>
-            </select></label>
-            {field("Start Hz", "startHz")}{field("Stop Hz", "stopHz")}
-            {field(("Start " + unit).trim(), "start")}{field(("Stop " + unit).trim(), "stop")}
-          </div>
-          {!segments[i] && <small role="alert">Use increasing frequencies up to 4.5 GHz and finite limits.
-            {row.axis === "phase" && " Phase range is ±180°."}{row.axis === "swr" && " SWR must be at least one."}</small>}
-        </div>;
-      })}
-    </div>
-    <div className="bench-pair">
-      <PanelKey disabled={rows.length >= 64} onPress={add}>Add limit</PanelKey>
-      <PanelKey disabled={!dirty || !valid} onPress={() => submit(config.enabled, config.visible)}>Apply limits</PanelKey>
-    </div>
-    <small>{dirty ? "Apply edits to update the test." : !active ? "Add an upper or lower limit for this display." :
-      "Upper and lower bounds include both endpoints. Red dots mark failed samples."}</small>
-  </>;
+  type LimitCommand =
+    | {type: "enable" | "visible"; value: boolean}
+    | {type: "remove"; index: number}
+    | {type: "edit"; index: number; field: keyof Segment<string>; value: string}
+    | {type: "add" | "apply"};
+  function dispatch(command: LimitCommand)
+  {
+    switch (command.type) {
+      case "enable": return submit(command.value, config.visible);
+      case "visible": return submit(config.enabled, command.value);
+      case "edit": return edit(command.index, {[command.field]: command.value});
+      case "remove": return setRows(prev => prev.filter((_, n) => n !== command.index));
+      case "add": return add();
+      case "apply": return submit(config.enabled, config.visible);
+    }
+  }
+  return <Rsx view="NetworkLimits" snapshot={{
+    enabled: config.enabled, visible: config.visible, dirty,
+    axes: selected ? Object.entries(axes).map(([id, [label]]) => [id, label]) : [],
+    rows: rows.map((row, i) => ({...row, unit: axes[row.axis][1], active: applies(row.axis), valid: !!segments[i]})),
+  }} send={dispatch} />;
 }
 
 export function NetworkLimits(props: Props)

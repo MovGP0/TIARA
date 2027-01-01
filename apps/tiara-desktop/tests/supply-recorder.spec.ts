@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { placed } from "./fixtures/supply";
-import type { RecorderReport } from "../src/instruments/SupplyRecorder";
+import type { RecorderReport } from "../src/instruments/power_supply/SupplyRecorder";
 
 // The Rust tests own settling, timing and statistics. Supply known channel
 // snapshots here to verify the placed panel and the exact native commands.

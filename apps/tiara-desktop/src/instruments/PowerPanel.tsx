@@ -1,5 +1,5 @@
-import { MonitorAlerts } from "./SupplyMonitor";
-import { useDigitalLeads } from "./SupplyTrigger";
+import { PowerSupply } from "./power_supply/PowerSupply";
+import { useDigitalLeads } from "./power_supply/SupplyTrigger";
 import { useMemo, useRef, useState } from "react";
 import type { Snapshot } from "../types";
 import { connections, InstrumentLeads, voltageChannels, useLeads } from "./InstrumentLeads";
@@ -10,15 +10,13 @@ import { InstrumentPanel } from "./controls/InstrumentPanel";
 import { Indicator, PanelKey } from "./controls/PanelControls";
 import { readingText } from "./controls/units";
 import type { PowerControl, PowerDevice, PowerReading, PowerSettings } from "./powerTypes";
-import { follows } from "./powerTypes";
 import { advanceTicks, maxPs, tickPs, tickSeconds, type Tick } from "./powerClock";
 import { LoadControls } from "./LoadControls";
 import { LoadWaveform } from "./LoadWaveform";
-import { SupplySetup } from "./SupplySetup";
 import "./power.css";
 
 type Preferences = Extract<ReturnType<typeof useInstrumentPreferences<PowerDevice>>, { settings: PowerSettings }>;
-const colors = ["ch1", "ch2", "ch3"] as const;
+
 
 export function PowerPanel({ sheet, focusRequest, onClose, device }: {
   sheet: Snapshot; focusRequest: object; onClose: () => void; device: PowerDevice;
@@ -131,29 +129,28 @@ function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Prefere
     finally { if (edit && --pending.current === 0) { setDraft(undefined); } }
   }
 
+  const clock = panel && view.state === "live" && <BenchClock last={view.lastPs} paused={view.clockPaused} send={send} />;
+  const leads = <InstrumentLeads nodes={nodes} probes={probes} selected={selected} label="Positive" reference="Negative"
+    numbered={supply} change={next => { report(""); connect(next); }} />;
+  const alert = error && <span role="alert">{error}</span>;
+  const status = view.state === "error" ? <><span role="alert">{view.message}</span>
+    <PanelKey onPress={() => refresh(retry + 1)}>Retry</PanelKey></> :
+    !panel ? <Indicator state="connecting" /> : null;
+  if ("channels" in settings) {
+    return <>{status}<PowerSupply {...{ panel, settings, selected, select, send, digital, clock, leads }} error={alert}
+      connected={probes.map((_, i) => channels.some(c => c.number === i + 1))} /></>;
+  }
+  const enabled = !!panel?.enabled[0];
   return <>
-    {view.state === "error" ? <><span role="alert">{view.message}</span>
-      <PanelKey onPress={() => refresh(retry + 1)}>Retry</PanelKey></> :
-      !panel ? <Indicator state="connecting" /> : null}
-    <div className="power-monitor vi-summary">
-      {supply ? probes.map((_, i) => <PanelKey key={i} channel={colors[i]} pressed={selected === i} onPress={() => select(i)}>
-        CH{i + 1} <Readings reading={panel?.readings[i]} load={false} />
-      </PanelKey>) : <Readings reading={panel?.readings[0]} load />}
-    </div>
-    {supply && <MonitorAlerts monitors={panel?.monitors} />}
-    {panel && view.state === "live" && <BenchClock last={view.lastPs} paused={view.clockPaused} send={send} />}
-    {panel && "mode" in settings && <LoadWaveform waveform={panel.waveform} settings={settings}
-      display={display => send({ display })} />}
-    {error && <span role="alert">{error}</span>}
-    {"channels" in settings ?
-      <SupplySetup digital={digital} key={selected} selected={selected} settings={settings} panel={panel} send={send} /> :
-      <LoadControls settings={settings} panel={panel} connected={connected} trigger={trigger => send({ trigger })}
-        change={patch => send({ settings: { ...settings, ...patch } })} />}
-    <div className="power-leads">
-      <InstrumentLeads nodes={nodes} probes={probes} selected={selected} label="Positive" reference="Negative" numbered={supply}
-        change={next => { report(""); connect(next); }} />
-    </div>
-    {"mode" in settings && <fieldset className="load-sense" disabled={!panel || panel.enabled[0]}>
+    {status}
+    <div className="power-monitor vi-summary"><Readings reading={panel?.readings[0]} load /></div>
+    {clock}
+    {panel && <LoadWaveform waveform={panel.waveform} settings={settings} display={display => send({ display })} />}
+    {alert}
+    <LoadControls settings={settings} panel={panel} connected={connected} trigger={trigger => send({ trigger })}
+      change={patch => send({ settings: { ...settings, ...patch } })} />
+    <div className="power-leads">{leads}</div>
+    <fieldset className="load-sense" disabled={!panel || enabled}>
       <label>Voltage sense<select value={settings.remoteSense ? "remote" : "local"}
         onChange={event => send({ settings: { ...settings, remoteSense: event.target.value === "remote" } })}>
         <option value="local">Local</option><option value="remote">Remote</option>
@@ -164,26 +161,13 @@ function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Prefere
       </div>}
       {missingSense && <small role="alert">{legacyPins ? "Use a four-pin load for remote sense, or select Local." :
         "Connect both sense terminals at the source, or select Local."}</small>}
-    </fieldset>}
+    </fieldset>
     <div className="power-keys">
-      {probes.slice(0, supply ? 3 : 1).map((_, i) =>
-      {
-        const channel = i + 1;
-        const enabled = !!panel?.enabled[i];
-        const linked = "channels" in settings && settings.tracking?.output && follows(settings.tracking, i);
-        return <PanelKey key={i} channel={colors[i]} pressed={enabled}
-          disabled={!panel || linked || (!enabled && (missingSense || !channels.some(c => c.number === channel)))}
-          onPress={() => send({ output: { channel, enabled: !enabled } })}>
-          {supply ? "Out " + channel : "Input"}
-        </PanelKey>;
-      })}
-      {"mode" in settings && <PanelKey pressed={short}
-        disabled={!panel?.enabled[0] || !connected || settings.dynamic || !!settings.program?.list || !!settings.test}
-        onPress={() => send({ short: !short })}>Short</PanelKey>}
-      {supply && <>
-        <PanelKey disabled={!panel || !channels.some(c => c.number <= 3)} onPress={() => send({ all: true })}>All on</PanelKey>
-        <PanelKey disabled={!panel} onPress={() => send({ all: false })}>All off</PanelKey>
-      </>}
+      <PanelKey channel="ch1" pressed={enabled} disabled={!panel || (!enabled && !connected)}
+        onPress={() => send({ output: { channel: 1, enabled: !enabled } })}>Input</PanelKey>
+      <PanelKey pressed={short}
+        disabled={!enabled || !connected || settings.dynamic || !!settings.program?.list || !!settings.test}
+        onPress={() => send({ short: !short })}>Short</PanelKey>
       <PanelKey disabled={!panel} onPress={() => send("reset")}>Reset trips</PanelKey>
     </div>
   </>;

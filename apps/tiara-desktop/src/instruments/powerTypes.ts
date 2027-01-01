@@ -1,7 +1,7 @@
-import type { RecorderControl, RecorderReport } from "./SupplyRecorder";
+import type { RecorderControl, RecorderReport } from "./power_supply/SupplyRecorder";
 import type { Tick } from "./powerClock";
-import type { Monitor, MonitorStatus } from "./SupplyMonitor";
-import type { TriggerLine, TriggerStatus } from "./SupplyTrigger";
+import type { Monitor, MonitorStatus } from "./power_supply/SupplyMonitor";
+import type { TriggerLine, TriggerStatus } from "./power_supply/SupplyTrigger";
 import type { LoadProgram, LoadTest, ProgramStatus, TestStatus, TriggerSource } from "./loadTypes";
 import type { WaveformControl, WaveformPanel } from "./LoadWaveform";
 

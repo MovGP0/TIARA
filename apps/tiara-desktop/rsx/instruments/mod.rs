@@ -10,6 +10,8 @@ mod impedance_meter;
 mod lcr_meter;
 #[cfg(target_arch = "wasm32")]
 mod pattern_generator;
+#[cfg(target_arch = "wasm32")]
+mod power_supply;
 #[cfg(any(test, target_arch = "wasm32"))]
 mod quick_meter;
 #[cfg(target_arch = "wasm32")]

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { placed } from "./fixtures/supply";
-import type { MonitorStatus } from "../src/instruments/SupplyMonitor";
+import type { MonitorStatus } from "../src/instruments/power_supply/SupplyMonitor";
 
 const idle = (): MonitorStatus => ({ reading: null, outputOff: false, warning: false, beeper: false });
 
@@ -21,6 +21,7 @@ test("placed DP832 edits mixed monitor comparisons and preserves per-channel lim
   await expect(panel).toContainText("(Voltage > 4 V AND Current > 300 mA) OR Power < 3 W");
   await menu("After current").selectOption("and");
   await check("Output off").click();
+  await expect(panel.locator(".power-monitor").getByRole("button").first()).toHaveAttribute("aria-pressed", "true");
   await check("Beeper").click();
   await button("Monitor on").click();
   await expect(field("Voltage threshold")).toBeDisabled();

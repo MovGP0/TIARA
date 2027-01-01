@@ -3784,3 +3784,13 @@ The Standard Logic entries below offer a DIN EN 60617 drawing under **Alternate*
 - On 74174, 74175 and 74273, pin 1 clears all stages immediately when low. The clock captures each D input on the rising edge. Each [74175](https://www.ti.com/lit/ds/symlink/sn74hc175.pdf) stage has both a true and an inverted output.
 - On 74373, 74374, 74573 and their variants, low pin 1 enables the bus outputs. The [373 and 374](https://www.ti.com/lit/ds/symlink/sn74ls373.pdf) share a pinout. Pin 11 opens the 373 latch while high and clocks the 374 on a rising edge. The 573 also uses a transparent latch, with the data pins grouped on one side of the package.
 - On 74573_b the [RKS thermal pad](https://www.ti.com/lit/ds/symlink/sn74ac573-q1.pdf#page=3) is a separate passive contact. Pin 10 is ground. Pad 21 may connect to ground or float. Keep it off other nets.
+
+## CERN comparators, adder, encoders and display drivers
+
+Choose **Alternate** for the DIN EN 60617 drawings. TIARA assigns KE on new IEC placements and IC on Standard.
+
+- On 4585, P represents A and Q represents B. The cascade inputs and outputs have distinct names. On [74682](https://www.ti.com/lit/ds/symlink/sn74hc682.pdf) the Q inputs include pull-ups. The 74684 lacks those pull-ups. The [74688](https://www.ti.com/lit/ds/symlink/sn74hc688.pdf#page=7) compares for equality only. High pin 1 forces pin 19 high.
+- The [74283](https://www.ti.com/lit/ds/symlink/cd74hc283.pdf) interleaves its operands. P0 and Q0 are the least significant bits. Carry enters at pin 7 and leaves at pin 9.
+- On both priority encoders the highest numbered low input wins. When disabled or idle, [74148](https://www.ti.com/lit/ds/symlink/sn74ls148.pdf#page=3) drives the address high and [74348](https://www.ti.com/lit/ds/symlink/sn74ls348.pdf) releases the address bus. GS and EO remain driven.
+- The [7447](https://www.ti.com/lit/ds/symlink/sn74ls47.pdf#page=3) sinks segment current. Its shared blanking and ripple output overrides lamp test. On [744511](https://assets.nexperia.com/documents/data-sheet/74HC_HCT4511.pdf#page=5), lamp test overrides blanking and pin 4 is input only.
+- Pin 5 low makes 744511 transparent. On [4543](https://assets.nexperia.com/documents/data-sheet/HEF4543B.pdf#page=4), **pin 1 high** passes data through. Low holds the digit. The IEC control follows the function table. High PH reverses segment polarity, including the blank state.

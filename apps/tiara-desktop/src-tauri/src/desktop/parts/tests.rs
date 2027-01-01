@@ -12,6 +12,7 @@ mod ce_ldo;
 mod cern;
 mod cern_anybus;
 mod cern_arduino_modules;
+mod cern_arithmetic;
 mod cern_array_sockets;
 mod cern_arrays;
 mod cern_axicom_relays;

@@ -585,3 +585,9 @@ On 2027-01-01 TIARA added IEC alternatives to 74174, 74175, 74273,
 74373, 74373_a, 74374, 74374_a, 74573, 74573_a and 74573_b.
 In both styles of 74573_b, pad 21 is now a passive exposed pad.
 All external pin locations remain unchanged.
+
+On 2027-01-01 TIARA added IEC alternatives to 4585, 74682, 74684,
+74688, 74283, 74148, 74348, 744511, 7447 and 4543 in Standard Logic.
+Changes include cascade and enable names, descriptions, bus and
+segment output types, and the 744511 blanking input. Pin numbers and
+external connection points are unchanged.

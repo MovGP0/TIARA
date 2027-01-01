@@ -510,4 +510,7 @@ On 2027-01-01 TIARA added IEC views for the Raspberry Pi CM5116064
 and Zero 2 W assembly guides. All 240 contact labels are graphical.
 The Zero 2 W includes a board top view. Use separate connector
 symbols for wiring and check carrier antenna clearance.
+On 2027-01-01 TIARA added Intel Edison and MAX 10 kit IEC views,
+corrected the Edison 1.8 V contact and completed the MAX 10 Arduino
+legends. Only mounting pads appear as electrical pins.
 See ../README.md for the source revision and attribution.

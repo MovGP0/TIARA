@@ -549,3 +549,227 @@ const CM5_SIGNALS: [&str; 200] = [
     "GND", "GND", // 197–198
     "HDMI0_SDA", "HDMI0_SCL", // 199–200
 ];
+
+fn intel_schedule(body: &Drawing, name: &str, expected: &[&str]) {
+    let count = match name {
+        "Edison" => 70,
+        "J8" | "J9" => 40,
+        _ => 8,
+    };
+    assert_eq!(expected.len(), count, "{name}");
+    for (number, signal) in (1_i32..).zip(expected) {
+        let side = if number % 2 == 0 { 1 } else { -1 };
+        let row = (number - 1) / 2;
+        let (num_x, text_x, y) = match name {
+            // Intel Figure 25 looks through the PCB. Pin 1 is at lower right.
+            "Edison" => (
+                -8060 - side * 6300,
+                -8060 - side * 21_000,
+                -9000 - (34 - row) * 4950,
+            ),
+            "J8" | "J9" => {
+                let top = if name == "J9" { -8050 } else { -67_050 };
+                (2480 + side * 6300, 2480 + side * 17_400, top - row * 2620)
+            }
+            "J2" | "J3" | "J4" | "J5" => {
+                let x = if matches!(name, "J5" | "J3") {
+                    -11_520
+                } else {
+                    16_480
+                };
+                let top = if matches!(name, "J5" | "J4") {
+                    -127_100
+                } else {
+                    -148_600
+                };
+                assert_legend(body, x, top, name);
+                (x - 10_500, x + 2000, top - 2500 - (number - 1) * 2120)
+            }
+            _ => panic!("unexpected header {name}"),
+        };
+        assert_legend(body, num_x, y, &number.to_string());
+        assert_legend(body, text_x, y, signal);
+    }
+}
+
+#[test]
+fn intel_edison_top_view_preserves_the_two_voltage_rails() -> Result<(), String> {
+    let items = library("PCB Modules")?;
+    for body in drawings(find(&items, "PCBM_INTEL_EDISON")?)? {
+        assert_eq!(body.pins.len(), 2);
+        assert_eq!(labels(&body).len(), 143);
+        assert_legend(&body, -8_060, 1_250, "Intel Edison");
+        assert_legend(&body, -8_060, -4_250, "DF40    PCB top view");
+        assert_legend(&body, -32_060, -185_250, "Mounting");
+        for (id, y) in [("MTH1", -184_150_000), ("MTH2", -186_690_000)] {
+            check(&body, id, "Mounting_Hole", "passive")?;
+            assert_eq!(body.terminal(id).ok_or(id)?.position_nm, [33_020_000, y]);
+        }
+        // Intel Edison Hardware Guide, table 5. Contacts 8 and 10 supply 3.3 V, 12 supplies 1.8 V.
+        intel_schedule(&body, "Edison", &EDISON_CONTACTS);
+    }
+    Ok(())
+}
+
+#[test]
+fn intel_max10_keeps_arduino_and_gpio_guides_separate_from_ground_pads() -> Result<(), String> {
+    let items = library("PCB Modules")?;
+    for body in drawings(find(&items, "PCBM_INTEL_EK-10M08E144")?)? {
+        assert_eq!(body.pins.len(), 4);
+        assert_eq!(labels(&body).len(), 235);
+        assert_legend(&body, 2_480, 400, "MAX 10    10M08S");
+        assert_legend(&body, 2_480, -122_600, "Arduino");
+        assert_legend(&body, -11_220, -171_300, "J1    Mini USB-B");
+        assert_legend(&body, -11_220, -180_800, "Power");
+        assert_legend(&body, 16_280, -170_000, "Mounting");
+        for (id, y) in [
+            ("MECH1", -172_720_000),
+            ("MECH2", -175_260_000),
+            ("MECH3", -177_800_000),
+            ("MECH4", -180_340_000),
+        ] {
+            check(&body, id, "GND", "power_in")?;
+            assert_eq!(body.terminal(id).ok_or(id)?.position_nm, [35_560_000, y]);
+        }
+        assert_legend(&body, 2480, -4550, "J9    DNI");
+        assert_legend(&body, 2480, -63_550, "J8    DNI");
+        // Altera schematic 150-0991402-A1, sheets 4, 6 and 7.
+        intel_schedule(
+            &body,
+            "J2",
+            &[
+                "NC",
+                "IOREF/VCC_IO",
+                "RESET_N",
+                "3.3V",
+                "5V",
+                "GND",
+                "GND",
+                "NC",
+            ],
+        );
+        intel_schedule(
+            &body,
+            "J3",
+            &[
+                "ANALOG_VREF",
+                "GND",
+                "IO13",
+                "IO12",
+                "IO11",
+                "IO10",
+                "IO9",
+                "IO8",
+            ],
+        );
+        intel_schedule(
+            &body,
+            "J4",
+            &[
+                "A0/ADCIN1",
+                "A1/ADCIN2",
+                "A2/ADCIN3",
+                "A3/ADCIN4",
+                "A4/ADCIN5",
+                "A5/ADCIN6",
+                "A6/ADCIN7",
+                "A7/ADCIN8",
+            ],
+        );
+        intel_schedule(
+            &body,
+            "J5",
+            &["IO7", "IO6", "IO5", "IO4", "IO3", "IO2", "IO1", "IO0"],
+        );
+        intel_schedule(&body, "J8", &MAX10_J8);
+        intel_schedule(&body, "J9", &MAX10_J9);
+    }
+    Ok(())
+}
+
+#[rustfmt::skip]
+const EDISON_CONTACTS: [&str; 70] = [
+    "GND", "VSYS",
+    "USB_ID", "VSYS",
+    "GND", "VSYS",
+    "MSIC_SLP_CLK3", "3.3 V",
+    "GND", "3.3 V",
+    "GND", "1.8 V",
+    "GND", "DCIN",
+    "GND", "USB_DP",
+    "PWRBTN#", "USB_DN",
+    "FAULT", "USB_VBUS",
+    "PSW", "GP134/UART_2_RX",
+    "V_VBAT_BKUP", "GP44",
+    "GP165", "GP45",
+    "GP135/UART_2_TX", "GP46",
+    "NC", "GP47",
+    "RCVR_MODE", "GP48",
+    "GP13_PWM1/PWM_1", "GP49",
+    "GP12_PWM0/PWM_0", "RESET_OUT#",
+    "GP182_PWM2/PWM_2", "NC",
+    "GP183_PWM3/PWM_3", "NC",
+    "GP19/I2C_1_SCL", "GP15",
+    "GP20/I2C_1_SDA", "GP84/SD_0_CLK_FB",
+    "GP27/I2C_6_SCL", "GP131/UART_1_TX",
+    "GP28/I2C_6_SDA", "GP14",
+    "NC", "GP42/I2S_2_RXD",
+    "GP111/SPI_2_FS1", "GP40/I2S_2_CLK",
+    "GP110/SPI_2_FS0", "GP41/I2S_2_FS",
+    "GP109/SPI_2_CLK", "GP43/I2S_2_TXD",
+    "GP115/SPI_2_TXD", "GP78/SD_0_CLK",
+    "GP114/SPI_2_RXD", "GP77/SD_0_CD#",
+    "GP130/UART_1_RX", "GP79/SD_0_CMD",
+    "GP129/UART_1_RTS", "GP82/SD_0_DAT2",
+    "GP128/UART_1_CTS", "GP80/SD_0_DAT0",
+    "OSC_CLK_OUT_0", "GP83/SD_0_DAT3",
+    "FW_RCVR", "GP81/SD_0_DAT1",
+];
+
+#[rustfmt::skip]
+const MAX10_J8: [&str; 40] = [
+    "VCC_IO3", "48/VREFB3N0",
+    "GND", "GND",
+    "60/B16P", "58/B14P",
+    "59/B16N", "57/B14N",
+    "56/B12P", "52/B9P",
+    "55/B12N", "50/B9N",
+    "47/B7P", "45/B5P",
+    "46/B7N", "44/B5N",
+    "43/B3P", "39/B1P",
+    "41/B3N", "38/B1N",
+    "VCC_IO2", "30/VREFB2N0",
+    "GND", "GND",
+    "33/L27P", "29/L20P",
+    "32/L27N", "28/L20N",
+    "GND", "GND",
+    "VCC_IO4", "NC",
+    "61/VREFB4N0", "VCC_IO1B",
+    "GND", "GND",
+    "VCC_IO1A", "17/VREFB1N0",
+    "GND", "GND",
+];
+
+#[rustfmt::skip]
+const MAX10_J9: [&str; 40] = [
+    "VCC_IO6", "97/VREFB6N0",
+    "GND", "GND",
+    "88/R14P", "90/R16P",
+    "89/R14N", "91/R16N",
+    "92/R18P", "96/R26P",
+    "93/R18N", "98/R26N",
+    "99/R27P", "100/R28P",
+    "101/R27N", "102/R28N",
+    "105/R33P", "NC",
+    "106/R33N", "NC",
+    "VCC_IO7", "112/VREFB7N0",
+    "GND", "GND",
+    "110/T1P", "118/T10P",
+    "111/T1N", "119/T10N",
+    "GND", "GND",
+    "NC", "113/T4N",
+    "NC", "114/T6P",
+    "VCC_IO8", "VCC_IO5",
+    "123/VREFB8N0", "80/VREFB5N0",
+    "GND", "GND",
+];

@@ -3642,3 +3642,10 @@ Wire the mating connectors separately. The CM5116064 and Zero 2 W placement guid
 
 * The wireless CM5116064 has 16 GB RAM and 64 GB eMMC. Its PCB measures 55 × 40 mm. The left table covers contacts 1–100 and the right table 101–200. Keep the 5 V inputs distinct from the 3.3 V and 1.8 V outputs. Check the carrier copper and enclosure against [CM5 sections 4.1.1 and 4.1.2](https://datasheets.raspberrypi.com/cm5/cm5-datasheet.pdf#page=17) before using the internal antenna.
 * The Zero 2 W shows the J8 schedule above a [board top view](https://datasheets.raspberrypi.com/rpizero2/raspberry-pi-zero-2-w-mechanical-drawing.pdf). The square at the lower left of the header marks pin 1. The two Micro USB ports have separate functions. The rightmost port supplies power.
+
+## Intel module contact guides
+
+The Edison and MAX 10 symbols place the assembly on the board. Wire the mating connectors separately. Only the original plated mounting pads are terminals.
+
+* Read Edison from above through the PCB, as in [Intel Figure 25](https://dl.btc.pl/kamami_wa/edisonmodule_hg_331189004.pdf#page=42). The square at lower right marks contact 1. Contacts 8 and 10 supply 3.3 V. Contact 12 supplies 1.8 V. A trailing # marks active low.
+* [Altera's MAX 10 kit](https://community.altera.com/t5/s/jgyke29768/attachments/jgyke29768/fpga-device/53918/2/EK-10M08E144%20data%20sheet.pdf#page=19) uses J3 and J5 for digital I/O. J4 pairs each Arduino input with its ADC channel. The [board schematic](https://unagidojyou.com/document/2024/10/Altera_10M08S_E144_eval_schematic_REV_1_0.pdf#page=4) leaves J2 positions 1 and 8 unconnected. The tables for unfitted J8 and J9 follow sheets 6 and 7. In `60/B16P`, 60 is the FPGA package pin and B16P is the differential signal. VCC_IO names indicate bank supplies.

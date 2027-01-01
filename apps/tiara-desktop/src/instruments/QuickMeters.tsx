@@ -1,3 +1,4 @@
+import { Rsx } from "./Rsx";
 import { LcrMeter } from "./LcrMeter";
 import { UnitProvider } from "./DeviceContext";
 import { FixedLeads, InstrumentPanel } from "./controls/InstrumentPanel";
@@ -109,58 +110,38 @@ function Panel({ prefs, meter, original }: { prefs: Controls; meter: SchematicMe
     configure(next);
     prefs.save(() => next);
   }
-  return <>
-    {stopped ? <Screen state="stopped" /> :
-      <Live key={retry} id={meter.id} settings={settings} held={held} hold={hold} retry={() => refresh(retry + 1)} />}
-    {!dc && <Frequency hz={settings.frequencyHz} disabled={!!held}
-      change={frequencyHz => change({ mode: "impedance", frequencyHz })} />}
-    <div className="quick-keys">
-      {meter.supportsDc && <PanelKey pressed={dc} disabled={!!held}
-        onPress={() => change(dc ? original.mode === "impedance" ? original :
-          { mode: "impedance", frequencyHz: 1000 } : { mode: "resistance" })}>DC Ω</PanelKey>}
-      <PanelKey onPress={() => { hold(null); stop(!stopped); }}>{stopped ? "Run" : "Stop"}</PanelKey>
-      <PanelKey disabled={!!held} onPress={() => { configure({ mode: "impedance", frequencyHz: 1000 }); prefs.reset(); }}>Reset</PanelKey>
-    </div>
-    <button className="quick-origin" disabled={!!held || describe(settings) === describe(original)}
-      onClick={() => change(original)}>Use schematic ({describe(original)})</button>
-    {prefs.state === "saving" && <small>Saving settings…</small>}
-  </>;
-}
-
-function Frequency({ hz, change, disabled }: { hz: number; change: (hz: number) => void; disabled: boolean })
-{
   const [draft, setDraft] = useState<string | null>(null);
-  const [error, report] = useState(false);
-  function commit()
-  {
-    if (draft === null) { return; }
-    const value = parseQuantity(draft, "Hz");
-    if (value === undefined || value <= 0) { report(true); return; }
-    setDraft(null);
+  const [invalid, report] = useState(false);
+  const hz = dc ? null : settings.frequencyHz;
+  type SettingsCommand = "Dc" | "Toggle" | "Reset" | "Restore" | "Frequency" | "Commit" | "Revert" | { Draft: string };
+  function send(command: SettingsCommand) {
     report(false);
-    if (value !== hz) { change(value); }
+    if (typeof command === "object") { setDraft(command.Draft); return; }
+    setDraft(null);
+    switch (command) {
+      case "Dc": return change(dc ? original.mode === "impedance" ? original :
+        { mode: "impedance", frequencyHz: 1000 } : { mode: "resistance" });
+      case "Toggle": hold(null); return stop(!stopped);
+      case "Reset": configure({ mode: "impedance", frequencyHz: 1000 }); return prefs.reset();
+      case "Restore": return change(original);
+      case "Frequency": return change({ mode: "impedance",
+        frequencyHz: [100, 120, 1000, 10000, 100000].find(value => value > (hz ?? 0)) ?? 100 });
+      case "Commit": {
+        if (draft === null) { return; }
+        const value = parseQuantity(draft, "Hz");
+        if (value === undefined || value <= 0) { setDraft(draft); report(true); return; }
+        if (value !== hz) { change({ mode: "impedance", frequencyHz: value }); }
+        return;
+      }
+      case "Revert": return;
+    }
   }
-  return <>
-    <div className="quick-frequency">
-      <label>Test frequency<input value={draft ?? quantity(hz, "Hz")} aria-invalid={error} disabled={disabled}
-        onChange={event => { setDraft(event.target.value); report(false); }} onBlur={commit}
-        onFocus={event => event.currentTarget.select()} onKeyDown={event =>
-        {
-          if (event.key === "Escape") { setDraft(null); report(false); }
-          else if (event.key === "Enter") { commit(); }
-          else { return; }
-          event.preventDefault();
-          event.stopPropagation();
-        }} /></label>
-      <PanelKey disabled={disabled} onPress={() =>
-      {
-        setDraft(null);
-        report(false);
-        change([100, 120, 1000, 10000, 100000].find(value => value > hz) ?? 100);
-      }}>Freq</PanelKey>
-    </div>
-    {error && <small role="alert">Enter a positive frequency, such as 120 Hz or 1 kHz.</small>}
-  </>;
+  return <Rsx view="ImpedanceMeter" send={send} snapshot={{
+    frequency: hz === null ? null : draft ?? quantity(hz, "Hz"), invalid, supportsDc: !!meter.supportsDc, dc,
+    held: !!held, stopped, original: describe(original), unchanged: describe(settings) === describe(original),
+    saving: prefs.state === "saving",
+  }} slots={{ reading: stopped ? <Screen state="stopped" /> :
+    <Live key={retry} id={meter.id} settings={settings} held={held} hold={hold} retry={() => refresh(retry + 1)} /> }} />;
 }
 
 function validReading(item: Reading | undefined, dc: boolean): item is ImpedanceReading
@@ -229,15 +210,7 @@ function Screen({ state, reading, dc, onHold, waiting, error, onNext }: {
   const z = reading?.type === "finite" ? reading.impedance : null;
   const primary = z ? readingText(dc ? z.real : z.magnitude, "Ω") :
     reading?.type === "open" ? "Open" : reading?.type === "short" ? "Short" : "—";
-  return <div className="vi-screen">
-    <Indicator state={state} />
-    {onHold && <div className="quick-keys">
-      {onNext && <PanelKey disabled={waiting} onPress={onNext}>Next</PanelKey>}
-      <PanelKey onPress={onHold}>{state === "held" ? "Release" : "Hold"}</PanelKey>
-    </div>}
-    <output>{primary}</output>
-    <span>{dc ? "DC resistance" : z ? "Phase " + Number(z.phase.toFixed(3)) + "°" : "Phase —"}</span>
-    {waiting && <small role="status" className="quick-pending">Waiting for a stable reading…</small>}
-    {error && <small role="alert" className="quick-pending">{error}</small>}
-  </div>;
+  return <Rsx view="ImpedanceReading" snapshot={{ state, primary, dc: !!dc, waiting: !!waiting, error,
+    phase: z && !dc ? Number(z.phase.toFixed(3)) + "°" : null }}
+    send={(command: "Next" | "Hold") => command === "Next" ? onNext?.() : onHold?.()} />;
 }

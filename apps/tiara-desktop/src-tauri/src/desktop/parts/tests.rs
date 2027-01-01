@@ -52,6 +52,7 @@ mod cern_industrial_relays;
 mod cern_interface;
 mod cern_interface_modules;
 mod cern_isolation;
+mod cern_latches;
 mod cern_magnetics;
 mod cern_mechanical;
 mod cern_meder_relays;

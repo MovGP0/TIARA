@@ -541,3 +541,8 @@ On 2027-01-01 TIARA revised both units of 4013, 4027, 74109, 74109_a,
 IEC alternatives, correct falling-edge clocks and value placeholders,
 and align control labels and negation marks. Pin anchors, unit assignments
 and shared implicit supply names remain unchanged.
+
+On 2027-01-01 TIARA added IEC alternatives to 4043, 4043_under test,
+4044 and 74279. The CMOS 4043 and 4044 layouts now record the unused
+package lead and classify Q as three-state. All existing signal anchors,
+shared enable assignments and implicit supplies are retained.

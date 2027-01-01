@@ -34038,12 +34038,13 @@
 	(symbol "4043"
 		(pin_names
 			(offset 1.27)
+			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -34051,7 +34052,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -11.43 0)
+			(at 7.62 -12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -34076,7 +34077,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quad R-S Latches"
+		(property "Description" "Quad S-R latch, active-high inputs, common active-high enable, three-state outputs"
 			(at 0 0 0)
 			(effects
 				(font
@@ -34142,18 +34143,42 @@
 					)
 				)
 			)
-		)
-		(symbol "4043_1_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+			(pin no_connect line
+				(at 15.24 -10.16 180)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
-				(fill
-					(type background)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4043_1_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "E"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -34171,6 +34196,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -34192,7 +34225,15 @@
 					)
 				)
 			)
-			(pin output line
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Q"
@@ -34211,17 +34252,112 @@
 				)
 			)
 		)
-		(symbol "4043_2_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4043_1_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EN"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(polyline (pts (xy 9 -1.85) (xy 10.65 -1.85) (xy 9.825 -3.23) (xy 9 -1.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "R"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4043_2_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "E"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -34239,6 +34375,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -34260,7 +34404,15 @@
 					)
 				)
 			)
-			(pin output line
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Q"
@@ -34279,17 +34431,112 @@
 				)
 			)
 		)
-		(symbol "4043_3_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4043_2_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EN"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(polyline (pts (xy 9 -1.85) (xy 10.65 -1.85) (xy 9.825 -3.23) (xy 9 -1.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "R"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4043_3_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "E"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -34307,6 +34554,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -34328,7 +34583,15 @@
 					)
 				)
 			)
-			(pin output line
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Q"
@@ -34347,17 +34610,112 @@
 				)
 			)
 		)
-		(symbol "4043_4_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4043_3_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EN"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(polyline (pts (xy 9 -1.85) (xy 10.65 -1.85) (xy 9.825 -3.23) (xy 9 -1.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "R"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4043_4_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "E"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -34375,6 +34733,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -34396,7 +34762,15 @@
 					)
 				)
 			)
-			(pin output line
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Q"
@@ -34415,17 +34789,107 @@
 				)
 			)
 		)
-		(embedded_fonts no)
+		(symbol "4043_4_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EN"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(polyline (pts (xy 9 -1.85) (xy 10.65 -1.85) (xy 9.825 -3.23) (xy 9 -1.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "R"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 	)
 	(symbol "4043_under test"
 		(pin_names
 			(offset 1.27)
+			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -34433,7 +34897,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -11.43 0)
+			(at 7.62 -12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -34458,7 +34922,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quad R-S Latches"
+		(property "Description" "Quad S-R latch, active-high inputs, common active-high enable, three-state outputs (unassigned test symbol)"
 			(at 0 0 0)
 			(effects
 				(font
@@ -34524,18 +34988,42 @@
 					)
 				)
 			)
-		)
-		(symbol "4043_under test_1_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+			(pin no_connect line
+				(at 15.24 -10.16 180)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
-				(fill
-					(type background)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4043_under test_1_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "E"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -34553,6 +35041,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -34574,7 +35070,15 @@
 					)
 				)
 			)
-			(pin output line
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Q"
@@ -34593,17 +35097,112 @@
 				)
 			)
 		)
-		(symbol "4043_under test_2_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4043_under test_1_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EN"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(polyline (pts (xy 9 -1.85) (xy 10.65 -1.85) (xy 9.825 -3.23) (xy 9 -1.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "R"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4043_under test_2_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "E"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -34621,6 +35220,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -34642,7 +35249,15 @@
 					)
 				)
 			)
-			(pin output line
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Q"
@@ -34661,17 +35276,112 @@
 				)
 			)
 		)
-		(symbol "4043_under test_3_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4043_under test_2_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EN"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(polyline (pts (xy 9 -1.85) (xy 10.65 -1.85) (xy 9.825 -3.23) (xy 9 -1.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "R"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4043_under test_3_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "E"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -34689,6 +35399,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -34710,7 +35428,15 @@
 					)
 				)
 			)
-			(pin output line
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Q"
@@ -34729,17 +35455,112 @@
 				)
 			)
 		)
-		(symbol "4043_under test_4_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4043_under test_3_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EN"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(polyline (pts (xy 9 -1.85) (xy 10.65 -1.85) (xy 9.825 -3.23) (xy 9 -1.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "R"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4043_under test_4_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "E"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -34757,6 +35578,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -34778,7 +35607,15 @@
 					)
 				)
 			)
-			(pin output line
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Q"
@@ -34797,17 +35634,107 @@
 				)
 			)
 		)
-		(embedded_fonts no)
+		(symbol "4043_under test_4_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EN"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(polyline (pts (xy 9 -1.85) (xy 10.65 -1.85) (xy 9.825 -3.23) (xy 9 -1.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "R"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 	)
 	(symbol "4044"
 		(pin_names
 			(offset 1.27)
+			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -34815,7 +35742,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -11.43 0)
+			(at 7.62 -12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -34840,7 +35767,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quad R-S Latches"
+		(property "Description" "Quad S-R latch, active-low inputs, common active-high enable, three-state outputs"
 			(at 0 0 0)
 			(effects
 				(font
@@ -34906,18 +35833,42 @@
 					)
 				)
 			)
-		)
-		(symbol "4044_1_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+			(pin no_connect line
+				(at 15.24 -10.16 180)
+				(length 0)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
-				(fill
-					(type background)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4044_1_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "E"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "~{R}"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -34935,6 +35886,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{S}"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -34956,7 +35915,15 @@
 					)
 				)
 			)
-			(pin output line
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Q"
@@ -34975,17 +35942,112 @@
 				)
 			)
 		)
-		(symbol "4044_2_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4044_1_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EN"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(polyline (pts (xy 9 -1.85) (xy 10.65 -1.85) (xy 9.825 -3.23) (xy 9 -1.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "R"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "~{R}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "S"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "~{S}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4044_2_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "E"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "~{R}"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -35003,6 +36065,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{S}"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -35024,7 +36094,15 @@
 					)
 				)
 			)
-			(pin output line
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Q"
@@ -35043,17 +36121,112 @@
 				)
 			)
 		)
-		(symbol "4044_3_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4044_2_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EN"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(polyline (pts (xy 9 -1.85) (xy 10.65 -1.85) (xy 9.825 -3.23) (xy 9 -1.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "R"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "~{R}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "S"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "~{S}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4044_3_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "E"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "~{R}"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -35071,6 +36244,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{S}"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -35092,7 +36273,15 @@
 					)
 				)
 			)
-			(pin output line
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Q"
@@ -35111,17 +36300,112 @@
 				)
 			)
 		)
-		(symbol "4044_4_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "4044_3_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EN"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(polyline (pts (xy 9 -1.85) (xy 10.65 -1.85) (xy 9.825 -3.23) (xy 9 -1.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "R"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "~{R}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "S"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "~{S}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4044_4_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "E"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "~{R}"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -35139,6 +36423,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "~{S}"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -35160,7 +36452,15 @@
 					)
 				)
 			)
-			(pin output line
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Q"
@@ -35179,7 +36479,96 @@
 				)
 			)
 		)
-		(embedded_fonts no)
+		(symbol "4044_4_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EN"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(polyline (pts (xy 9 -1.85) (xy 10.65 -1.85) (xy 9.825 -3.23) (xy 9 -1.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "R"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "~{R}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "S"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "~{S}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 	)
 	(symbol "4047"
 		(pin_names
@@ -142783,12 +144172,13 @@
 	(symbol "74279"
 		(pin_names
 			(offset 1.27)
+			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -142796,7 +144186,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -11.43 0)
+			(at 7.62 -12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -142821,7 +144211,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quad S/-R/ Latch"
+		(property "Description" "Quad S-R latch, active-low inputs, two set inputs on channels 1 and 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -142870,17 +144260,14 @@
 				)
 			)
 		)
-		(symbol "74279_1_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
+		(symbol "74279_1_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "1~{S}1"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -142898,6 +144285,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "1~{S}2"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -142919,6 +144314,14 @@
 					)
 				)
 			)
+			(text "1~{R}"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
@@ -142934,6 +144337,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "1Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -142956,17 +144367,121 @@
 				)
 			)
 		)
-		(symbol "74279_2_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "74279_1_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "1~{S}1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "S"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "1~{S}2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "1~{R}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "1Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74279_2_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "2~{S}"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -142987,6 +144502,14 @@
 					)
 				)
 			)
+			(text "2~{R}"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
@@ -143002,6 +144525,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "2Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -143024,17 +144555,95 @@
 				)
 			)
 		)
-		(symbol "74279_3_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "74279_2_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "2~{S}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "2~{R}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "2Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74279_3_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "3~{S}1"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -143052,6 +144661,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "3~{S}2"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -143073,6 +144690,14 @@
 					)
 				)
 			)
+			(text "3~{R}"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
@@ -143088,6 +144713,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "3Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -143110,17 +144743,121 @@
 				)
 			)
 		)
-		(symbol "74279_4_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -10.16)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+		(symbol "74279_3_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
-				(fill
-					(type background)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "3~{S}1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "S"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "3~{S}2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "3~{R}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "3Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74279_4_1"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "4~{S}"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
 				)
 			)
 			(pin input line
@@ -143141,6 +144878,14 @@
 					)
 				)
 			)
+			(text "4~{R}"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
 			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
@@ -143156,6 +144901,14 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(text "4Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
@@ -143178,7 +144931,87 @@
 				)
 			)
 		)
-		(embedded_fonts no)
+		(symbol "74279_4_2"
+			(rectangle (start 0 0) (end 15.24 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "S"
+				(at 2.45 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "4~{S}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "R"
+				(at 2.45 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "4~{R}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 13 -2.54 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "4Q"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 	)
 	(symbol "74283"
 		(pin_names

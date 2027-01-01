@@ -3713,3 +3713,9 @@ Choose **Alternate** in the KiCad 9 Standard Logic library for the DIN EN 60617 
 | [7474](https://www.ti.com/lit/ds/symlink/sn74lvc74a.pdf), 7474_a | Rising | Low | D |
 
 Older 74112 drawings could imply a rising edge or omit the clock wedge. Check pins 1 and 13 when updating a schematic. The new views use KiCad clock styles. In Alternate, C1 controls the inputs marked 1D or 1J and 1K. S and R act independently of C1. Consult the part's function table before driving both asynchronous inputs at once.
+
+## CERN quad set/reset latches
+
+The [4043 and 4044](https://www.ti.com/lit/ds/symlink/cd4043b.pdf) have different pinouts. On the 4043, output A is pin 2 and pin 13 is unused. On the 4044, output A is pin 13 and pin 2 is unused. The 4043 sets and resets high. The 4044 sets and resets low. All four sections show the same enable pin 5. Low disconnects the outputs while the latches can still change state. The downward marker inside the Alternate view identifies a three-state output. VDD and VSS are implicit.
+
+The separate `4043_under test` entry duplicates CERN's 4043 pinout and has no assigned stock. For the [74279](https://www.ti.com/lit/ds/symlink/sn74ls279a.pdf), either active-low set input can set section A or C. Sections B and D each have one set input. Outputs have no enable. VCC and GND are implicit. TIARA uses CF for new placements of each IEC alternative.

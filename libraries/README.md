@@ -3847,3 +3847,12 @@ IEC placements use TFC. The X/Y marking indicates level translation. High DIR se
 - [742T45](https://www.ti.com/lit/ds/symlink/sn74avc2t45.pdf) has one direction control and no independent output disable. [742T245](https://www.ti.com/lit/ds/symlink/sn74avc2t245.pdf) has separate direction controls and a common enable. The two 744T245 layouts each control two pairs. The 16-bit and 20-bit devices control two banks of eight and ten respectively.
 - On [74AXC8T245](https://www.ti.com/lit/ds/symlink/sn74axc8t245-q1.pdf#page=22), DIR1 controls bits 1–4. A high DIR2 reverses bits 5–8 relative to DIR1. Pad 11 is DIR2 on this part and ground on 748T245. A low DIR2 selects the same direction for all eight bits.
 - Use 748T245_Schmitt for the [SN74LXCH8T245](https://www.ti.com/lit/ds/symlink/sn74lxch8t245.pdf#page=20). DIR and OE have Schmitt inputs with weak pull-downs. Data bus hold and power isolation differ between device families. Consult the specific order code before substituting a part.
+
+## CERN wide drivers, registers and transceivers
+
+IEC placements use KFC for the line drivers and bus transceivers, TFC for the dual-supply 164245 and CF for the storage devices. Standard placements retain IC. The split layouts keep the shared implicit power pins. For explicit power wiring use the single-body layout where one exists.
+
+- The 25244 drives two groups of four lines. The 16244 drives four groups of four. Low OE enables the associated group. The [25244 line rating](https://www.ti.com/lit/ds/symlink/sn74bct25244.pdf) describes the load. Series termination and bus hold depend on the exact order code.
+- On both [164245](https://www.ti.com/lit/ds/symlink/sn74alvc164245.pdf#page=3) layouts, VCCA uses pads 31 and 42 and VCCB uses 7 and 18. The 16245 layouts use one supply. High DIR or T selects A to B.
+- [162373](https://www.ti.com/lit/ds/symlink/sn74alvch162373.pdf) and [16373](https://www.ti.com/lit/ds/symlink/sn74auc16373.pdf) are transparent while LE is high. The [16374](https://www.ti.com/lit/ds/symlink/sn74alvch16374.pdf) samples on rising edges. All four supply pins are VCC. High OE releases the outputs without stopping storage.
+- On the [16646](https://www.ti.com/lit/ds/symlink/sn74alvch16646.pdf#page=2) each bank shows the full paths on its first bit. CLKAB captures A and CLKBA captures B on rising edges, even with both drivers disabled. SAB and SBA select stored data when high and live data when low.

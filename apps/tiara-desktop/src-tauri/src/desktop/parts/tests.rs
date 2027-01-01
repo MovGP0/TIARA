@@ -106,6 +106,7 @@ mod cern_transformer_layouts;
 mod cern_translators;
 mod cern_trenz;
 mod cern_triad;
+mod cern_wide_bus;
 mod cern_windings;
 mod cern_wireless_modules;
 mod common_pad;

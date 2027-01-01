@@ -626,3 +626,10 @@ On 2027-01-02 TIARA added IEC alternatives to Standard Logic 742T245,
 742T45, 744T245, 744T245_a, 748T245, 74AXC8T245, 7416T245 and
 7420T245ZQL, and derived 748T245_Schmitt from 748T245. TIARA clarified
 the descriptions and kept all pad numbers, names and electrical types.
+
+On 2027-01-02 TIARA added IEC alternatives to CERN Standard Logic
+6425244, 6425244_a, 7425244, 7416244, 7416244_a, 74162245, 7416245,
+7416245_a, 74164245, 74164245_a, 74162373, 7416373, 7416374 and
+7416646DL. TIARA clarified descriptions, corrected storage supply
+names, three-state output types and latch enable graphics, and kept
+original pin numbers, anchor locations and shared unit assignments.

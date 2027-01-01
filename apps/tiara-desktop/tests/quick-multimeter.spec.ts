@@ -1,3 +1,4 @@
+import tauriConfig from "../src-tauri/tauri.conf.json" with { type: "json" };
 import { moveSelectedTab } from "./fixtures/editorWindows";
 import { expect, test, type Page } from "@playwright/test";
 import { emptySnapshot } from "../src/types";
@@ -11,7 +12,7 @@ type Device = QuickMeter["device"];
 
 // Supply native replies, including the held sample. The IPC
 // tests exercise the solver and device models independently of the browser.
-async function open(page: Page, disconnected = false)
+async function open(page: Page, disconnected = false, url = "/")
 {
   const readings = new Map<number, MeterReading>([
     [1, { type: "value", volts: -0.375 }],
@@ -150,7 +151,7 @@ async function open(page: Page, disconnected = false)
       return structuredClone(sheet);
     } } });
   }, { empty: emptySnapshot, analysis: emptyAnalysis, disconnected });
-  await page.goto("/");
+  await page.goto(url);
   const launch = page.getByRole("button", { name: "Open voltmeter" });
   await launch.press("Enter");
   return {
@@ -459,4 +460,29 @@ test("detached meter controls and readings share the tab session and redock with
   await expect(second.getByRole("tab", { name: "Properties" })).toHaveAttribute("aria-selected", "true");
   await moveSelectedTab(second);
   await expect(page.getByRole("tab", { name: "Properties", exact: true })).toBeVisible();
+});
+
+test("packaged CSP permits the RSX meter, including long press to clear", async ({ page }) => {
+  const url = "http://127.0.0.1:1422/";
+  await page.route(url, async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, headers: { ...response.headers(), "content-security-policy": tauriConfig.app.security.csp } });
+  });
+  const { volts } = await open(page, false, url);
+  await expect(volts.locator("output")).toHaveText("-375 mV");
+  const cycle = volts.getByRole("button", { name: "MIN MAX", exact: true });
+  await cycle.click();
+  await expect(volts).toContainText("MAX · 4 readings");
+  await cycle.click({ delay: 1100 });
+  await expect(cycle).toHaveAttribute("aria-pressed", "false");
+  await expect(volts).not.toContainText("readings");
+});
+
+test("a missing WASM module leaves the workbench and meter close action usable", async ({ page }) => {
+  await page.route(/tiara_rsx_bg.*\.wasm/, route => route.abort());
+  const { volts, devices } = await open(page);
+  await expect(volts.getByRole("alert")).toContainText("Could not load the instrument display");
+  await volts.getByRole("button", { name: "Close meter VM1" }).click();
+  await expect.poll(() => devices.size).toBe(0);
+  await expect(page.getByRole("button", { name: "Open voltmeter" })).toBeEnabled();
 });

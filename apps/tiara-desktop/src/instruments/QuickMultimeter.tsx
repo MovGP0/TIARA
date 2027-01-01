@@ -1,3 +1,4 @@
+import MeterView from "./MeterView";
 import { useState } from "react";
 import { FixedLeads } from "./controls/InstrumentPanel";
 import { Indicator, PanelKey } from "./controls/PanelControls";
@@ -39,6 +40,11 @@ function Meter({ device, slot, id }: { device: QuickMeter["device"]; slot: numbe
   const port: Port = device === "voltmeter" && mode !== "totalRms"
     ? { type: "schematicVoltmeter", meter: id, settings: { ...settings, mode } }
     : { type: "schematicAmmeter", meter: id, settings: { mode } };
+  if (device === "voltmeter") {
+    return <MeterView key={attempt} device={device} port={port} mode={mode} saving={prefs.state === "saving"}
+      select={mode => save(previous => ({ ...previous, mode }))}
+      input={ideal => save(previous => ({ ...previous, ideal }))} retry={() => retry(attempt + 1)} />;
+  }
   const select = (mode: MeterSettings["mode"]) => save(previous => ({ ...previous, mode }));
   return <>
     <Live key={attempt} device={device} port={port} settings={settings} retry={() => retry(attempt + 1)} />

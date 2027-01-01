@@ -125,7 +125,7 @@ binary with the `desktop` feature enabled. Close the workbench before
 starting another development session. For a standalone build, use
 `npm run desktop:build` in this directory.
 
-Instrument controls and live readouts use Dioxus Web components in [rsx/src](rsx/src).
+Instrument controls and live readouts use Dioxus Web components in [rsx/instruments](rsx/instruments).
 [Rsx.tsx](src/instruments/Rsx.tsx) passes updates to a cancellable
 renderer and sends typed commands back to the existing instrument session.
 Moving a tab keeps acquisition in the original window.

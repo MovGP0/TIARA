@@ -8,3 +8,6 @@
 mod bridge;
 #[cfg(target_arch = "wasm32")]
 pub(crate) use bridge::instrument_view;
+#[cfg(any(test, target_arch = "wasm32"))]
+#[path = "../instruments/mod.rs"]
+mod instruments;

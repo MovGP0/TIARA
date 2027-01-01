@@ -3766,3 +3766,13 @@ In Standard Logic, choose **Alternate** in KiCad 9 for the IEC drawings of 74161
 - Pin 1 clears the [SN74HC161](https://www.ti.com/lit/ds/symlink/sn74hc161.pdf#page=2) immediately. The [74ACT163](https://www.mouser.com/datasheet/2/149/74ac163-289171.pdf#page=2) resets on the rising clock edge. Both count in binary.
 - The 74190 and 74193 have separate static and dynamic clock paths. The branch before each edge mark provides the clock level for carry or borrow. The 74269 counts up with U/D high and down with U/D low.
 - Use [MC100EP016A](https://www.onsemi.com/download/data-sheet/pdf/mc100ep016a-d.pdf) pin 12 for cascading. Pins 10 and 11 form the standalone differential output. Connect all VCC and VEE leads. The QFN drawing includes pad 33 on VEE. TIARA records that internal connection in the hidden `TIARA_Bonds` property.
+
+## CERN shift registers
+
+Select **Alternate** for the DIN EN 60617 drawing. TIARA assigns KE to new IEC placements and IC to Standard. Both drawings keep the same external pin positions.
+
+- For the 164 and 165 with Schmitt inputs, select [74LV165APW](https://assets.nexperia.com/documents/data-sheet/74LV165A.pdf), [SN74HCS164D](https://www.ti.com/lit/ds/symlink/sn74hcs164.pdf) or [SN74HCS165DYY](https://www.ti.com/lit/ds/symlink/sn74hcs165.pdf). For the 17-pad QFN use [SN74LV165ARGY](https://www.ti.com/lit/ds/symlink/sn74lv165a.pdf#page=3). The generic 74165_a has 16 contacts.
+- The 165 loads immediately when pin 1 goes low. The [166](https://www.ti.com/lit/ds/symlink/sn74lv166a.pdf#page=10) loads on the clock edge with pin 15 low. The two clock inputs share an OR stage. Raising either input while the other is low can clock the device.
+- The [4094](https://www.ti.com/lit/ds/symlink/cd74hc4094.pdf#page=10) strobe opens a transparent latch. QS1 changes on the rising edge and QS2 on the following falling edge. Only the eight parallel outputs have a high-impedance state.
+- On the [74LVC594](https://assets.nexperia.com/documents/data-sheet/74LVC594A.pdf), pin 13 clears the output register. On the [74LVC595](https://assets.nexperia.com/documents/data-sheet/74LVC595A.pdf) it enables the parallel outputs. Check the package instructions for exposed pads. Pad 17 on 74595_a and SN74LV165ARGY is a separate passive contact.
+- On the [TPIC6595](https://www.ti.com/lit/ds/symlink/tpic6595.pdf), wire **all four** PGND pins. TIARA records the internal connection between 1, 10, 11 and 20. LGND on pin 19 stays separate. With outputs enabled, a stored one makes the corresponding drain sink current.

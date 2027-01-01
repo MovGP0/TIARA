@@ -574,3 +574,9 @@ On 2027-01-01 TIARA added IEC alternatives to 74161, 74163, 74190,
 The drawings distinguish clock levels from transitions and preserve
 contact names, numbers, electrical types and positions. TIARA models
 the MC100EP016AMN exposed pad connection to VEE.
+
+On 2027-01-01 TIARA added IEC alternatives to 74164, 74165, 74165_a,
+74166, 744094, 74595, 74595_a, 74LVC594, 74LVC595 and TPIC6595.
+The Standard Logic library now includes 74LV165APW, SN74HCS164D, SN74HCS165DYY
+and SN74LV165ARGY variants. Changes include bus output types, passive
+thermal pads and the internal TPIC6595 power ground connection.

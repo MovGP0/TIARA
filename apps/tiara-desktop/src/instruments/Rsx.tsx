@@ -49,10 +49,28 @@ function Mount({ create, snapshot, send, slots }: Props<string, string> & { crea
     if (!hasSlots) { return; }
     const host = root.current!;
     let previous: HTMLElement[] = [];
+    // Each virtual DOM numbers its own nodes. A nested root's event must not
+    // be interpreted a second time using the outer root's element IDs.
+    const events = ["click", "dblclick", "input", "change", "submit", "keydown", "keyup", "pointerdown",
+      "pointerup", "pointermove", "pointercancel", "mousedown", "mouseup", "focusin", "focusout", "wheel"];
+    function isolate(event: Event) {
+      if (event.target instanceof Element && event.target.closest(".rsx-root") !== host) {
+        event.stopPropagation();
+      }
+    }
+    function detach() {
+      for (const slot of previous) {
+        for (const name of events) { slot.removeEventListener(name, isolate); }
+      }
+    }
     function sync() {
       const next = [...host.querySelectorAll<HTMLElement>("[data-rsx-slot]")]
         .filter(el => el.closest(".rsx-root") === host);
       if (next.length !== previous.length || next.some((el, i) => el !== previous[i])) {
+        detach();
+        for (const slot of next) {
+          for (const name of events) { slot.addEventListener(name, isolate); }
+        }
         previous = next;
         setTargets(next);
       }
@@ -60,7 +78,7 @@ function Mount({ create, snapshot, send, slots }: Props<string, string> & { crea
     const observer = new MutationObserver(sync);
     observer.observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-rsx-slot"] });
     sync();
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); detach(); };
   }, [hasSlots]);
   return <><div className="rsx-root" ref={root} />
     {slots && targets.map(target => {

@@ -803,3 +803,8 @@ On 2027-01-02 TIARA added IEC drawings for BS62LV1600EIP55, CAT22C10W,
 IS66WVE4M16BLL, K6R4016V1D-K, K6R4016V1D-T and K6R4016V1D-U. Changes
 include A20 and NC types, control polarity, byte and transfer functions,
 and order-specific descriptions. Pin positions and footprints are unchanged.
+
+On 2027-01-02 TIARA added IEC drawings for IS61WV51216EEBLL-8B2LI
+and IS61WV51216EEBLL-8T2LI. Both use tri-state ECC outputs, native
+control inversion, NC pin types and order-specific descriptions.
+Terminal positions and footprints are unchanged.

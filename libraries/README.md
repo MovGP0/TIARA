@@ -4079,3 +4079,19 @@ any net names derived from I/O labels when updating existing circuits.
 - [CAT22C10W](https://www.onsemi.com/download/data-sheet/pdf/cat22c10-d.pdf#page=3) transfers all 64 words between SRAM and EEPROM. RECALL takes precedence over STORE. The 16-pin SOIC uses IO1 through IO4. Confirm the body width against the exact order before PCB use. The [order table](https://www.onsemi.com/download/data-sheet/pdf/cat22c10-d.pdf#page=10) gives no outline dimensions.
 - [IS66WVE4M16BLL-70BLI](https://media.digikey.com/pdf/Data%20Sheets/ISSI%20PDFs/IS66WVE4M16BLL.pdf#page=6) uses ZZ for deep power-down, partial-array refresh or configuration. LB controls DQ0–7 and UB controls DQ8–15.
 - [K6R4016V1D](https://www.olimex.com/Products/_resources/ds_k6r4016v1d_rev40.pdf#page=4) uses IO1–8 and IO9–16 in all three packages. Pin 28 is NC. The SOJ [outline](https://www.olimex.com/Products/_resources/ds_k6r4016v1d_rev40.pdf#page=11) gives inconsistent nominal lengths in millimetres and inches. Verify that dimension before using the SOJ footprint.
+
+## CERN ISSI ECC SRAM
+
+Both 512K × 16 parts use the [pin diagrams with ERR1 and ERR2](https://datasheet.lcsc.com/datasheet/pdf/26a60e7041dc9ba1dd644c3ebfc67087.pdf#page=2).
+On the B2 mini BGA these outputs are E3 and G2. On the T2 TSOP I they are
+pins 6 and 19. The plain B package lacks the error outputs.
+
+[ERR1 and ERR2](https://datasheet.lcsc.com/datasheet/pdf/26a60e7041dc9ba1dd644c3ebfc67087.pdf#page=4) are active-high tri-state outputs.
+ERR1 reports a corrected single-bit error. ERR2 reports a multi-bit error
+and invalid read data, including when both flags are asserted. The outputs
+enter high impedance during writes and when output is disabled.
+
+Both [8 ns orders](https://datasheet.lcsc.com/datasheet/pdf/26a60e7041dc9ba1dd644c3ebfc67087.pdf#page=16) operate at 2.4–3.6 V. Standard drawings
+retain IC and new IEC placements use CFA. Terminal positions are unchanged.
+Allow 5.08 mm above the body for the IEC title and check net names derived
+from I/O labels when updating existing circuits.

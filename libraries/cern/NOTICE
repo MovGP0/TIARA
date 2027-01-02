@@ -847,3 +847,9 @@ On 2027-01-02 TIARA added IEC alternatives and revised descriptions,
 electrical types and pin graphics for M27C4002-12F1, R1EX24002A,
 SST39VF6401B-70-4C-EKE and PC28F256P30BFA. All 160 connection points
 retain their original numbers and positions.
+
+On 2027-01-02 TIARA added IEC alternatives and revised descriptions,
+electrical types and pin graphics for S29GL128P10TFI010,
+S29GL256S10DHIV10, S29GL256S10TFI020, S29WS256P and S29WS512P.
+The GL-P also provides alternate pin functions. All five symbols keep
+the CERN terminal numbers and connection points.

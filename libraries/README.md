@@ -4203,3 +4203,16 @@ against the revised electrical types before running ERC.
 - **PC28F256P30BFA** is an obsolete 256 Mbit parallel NOR. [Micron](https://media.digikey.com/pdf/Data%20Sheets/Micron%20Technology%20Inc%20PDFs/P30-65nm_Parallel_RevD_Sep2015.pdf#page=18) starts the address bus at A1. B6 may float or be driven at this density. Leave all five RFU balls open. WAIT is a three-state output with programmable polarity.
 
 These changes do not modify any footprints.
+
+### CERN Logic GL-P, GL-S and WS-P parallel NOR flash
+
+Both styles keep the same 344 connection points. The Standard view uses
+IC and the DIN EN 60617 alternative uses CFA. Allow space for the 8.89 mm
+IEC header and the fields above it. Check existing nets after the ERC type
+changes. These drawings do not modify any footprint.
+
+- **S29GL128P10TFI010** is [discontinued](https://www.infineon.com/part/S29GL128P10TFI010). In byte mode (BYTE low), pin 51 becomes the low address bit A−1. Pin 16 combines active-low write protection with high-voltage acceleration. Both shared pins offer separate KiCad functions for the [operating modes](https://media.digikey.com/pdf/Data%20Sheets/Cypress%20PDFs/S29GLyyyP_Dec-16-2015.pdf#page=6).
+- **S29GL256S10DHIV10** has [64 balls](https://doc.platan.ru/pdf/datasheets/sypress/S29GL01GS_S29GL512S_S29GL256S_S29GL128S_128_MB_256_MB_512_MB_1_GB_GL-S.pdf#page=102), including two VIO contacts. VCC takes 2.7–3.6 V and VIO takes 1.65 V to VCC. Leave E1 open. Low on WP protects the highest sector.
+- **S29GL256S10TFI020** has [56 leads](https://doc.platan.ru/pdf/datasheets/sypress/S29GL01GS_S29GL512S_S29GL256S_S29GL128S_128_MB_256_MB_512_MB_1_GB_GL-S.pdf#page=100). VIO equals VCC. Leave pin 28 open. Low on WP protects the lowest sector. On both GL-S parts, NC locations are available for routing. Keep RFU and DNU locations clear.
+- On **all three GL devices**, the open-drain ready/busy output needs a pull-up to indicate ready. The bar on BY applies only to busy.
+- **S29WS256P and S29WS512P** use [84 balls](https://www.infinite-electronics.net/datasheet/25-S29WS512P0PBFW000.pdf#page=6). G8 is reserved on the 256 Mbit part and A24 on the 512 Mbit part. Ramp all VCC contacts and VCCQ together. RDY has programmable polarity. It releases the bus when chip enable is high. Leave the corner balls and all reserved contacts open. The 512 Mbit drawing is for the single-enable version ([device ID word 0Eh = 223Dh](https://www.infineon.com/assets/row/public/documents/10/49/infineon-s29ws512p-s29ws256p-s29ws128p-512-256-128-mb-32-16-8-m-x-16-bit-1.8-v-simultaneous-read-write-flash-datasheet-en.pdf#page=30)). Verify the device ID before substituting a part. The dual-enable version has a different address bus.

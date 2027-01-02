@@ -707,3 +707,10 @@ FM25V20A and FM25W256-G. TIARA revised serial data and control pins,
 address groups, pad roles and capacities, added the FM25L04B exposed
 pad and annotated assembly and pin 7 restrictions in both styles.
 All original contact positions are unchanged.
+
+On 2027-01-02 TIARA added IEC alternatives to AS6C1008-55SIN,
+AS6C2016-55ZIN, FM18W08-SG, FM21L16, FM22L16, MR256A08BYS35,
+MR2A16AYS35 and MR4A16BYS35. TIARA corrected descriptions, address
+and reserved pin roles and control polarities. The drawings identify
+address ranges, three-state data buses and byte controls.
+The original terminal positions are unchanged.

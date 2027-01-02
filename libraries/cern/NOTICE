@@ -904,3 +904,9 @@ On 2027-01-02 TIARA added a three-unit IEC layout and selectable
 peripheral functions for PIC32CZ8110CA90208. Both styles use native
 reset inversion and updated USB electrical types. The original ball
 locations, unit assignments and PCB footprint remain unchanged.
+
+On 2027-01-02 TIARA added IEC layouts and pin functions for Ka-Ro
+QS93-5210 and QSMP-1530, including both _a variants. TIARA corrected
+interface directions, debug contacts and the MP153A pin availability.
+CERN symbol identifiers, pin coordinates and footprint assignments remain
+unchanged.

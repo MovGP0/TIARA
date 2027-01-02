@@ -4460,3 +4460,31 @@ positions. Use a 1.27 mm grid for those wires.
   Compare the CERN footprint's 0.40 mm copper pads with Microchip's
   [0.35 mm maximum recommendation](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/PIC32CZ-CA80-CA90-Family-Data-Sheet-DS60001749.pdf#page=2161) before
   fabrication. This symbol update leaves the footprint unchanged.
+
+### CERN Logic Ka-Ro modules
+
+Choose the footprint before placing the module. Each style keeps all
+100 perimeter contacts and ground pad 101 at their original coordinates.
+Both 3.3 V VIN contacts need power. The standard style uses IC and the
+IEC control unit uses KEB. The `_a` symbols omit the five JTAG lands.
+On the full symbols, leave the debug contacts unconnected in normal use,
+as Ka-Ro specifies.
+
+- [QS93-5210](https://www.karo-electronics.de/fileadmin/download/Datasheets/QS93.pdf#page=5) uses the i.MX 9352. Keep pins
+  15, 18 and 77 low during reset. Pin 52 controls the boot strap on
+  pin 90 through 10 kΩ. High selects serial download.
+- [QSMP-1530](https://static.chipdip.ru/lib/304/DOC038304408.pdf#page=2) here is the STM32MP153A
+  module with 256 MB DDR3L and 4 GB eMMC. Use parallel RGB. Pin 43
+  and pins 83–88 are unavailable. Pin 46 senses VBUS. Pin 51 combines
+  reset input with power enable output. On this model, high on pin 52
+  selects flash boot.
+- SPI defaults to host operation. Select the corresponding target
+  function to receive a clock. NSS is active low. The generic
+  [NXP LPSPI chip selects](https://mcuxpresso.nxp.com/api_doc/dev/1620/a00147.html)
+  allow programmable polarity. Check the firmware configuration for
+  shared pads before routing. Choosing a pin label does not configure
+  the module.
+- Check land sizes with the PCB assembler. The CERN perimeter copper
+  matches the dimensions of the [QSMP mask openings](https://static.chipdip.ru/lib/304/DOC038304408.pdf#page=4).
+  Those are larger than the recommended QSMP copper lands. This
+  symbol revision does not change board geometry.

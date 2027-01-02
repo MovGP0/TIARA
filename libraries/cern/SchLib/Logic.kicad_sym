@@ -1389668,27 +1389668,25 @@
 	)
 	(symbol "R7S721020VLFP"
 		(pin_names
-			(offset 1.27)
+			(offset 1.524)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 0 3.81 0)
+			(at 12.7 17 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 0 1.27 0)
+			(at 12.7 11.43 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -1389709,7 +1389707,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Microprocessor RZ Family / RZ/A Series"
+		(property "Description" "Renesas RZ/A1L, Cortex-A9 MPU, 400 MHz, 3 MB on-chip RAM, 176-pin LFQFP"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1389718,1909 +1389716,4925 @@
 				(hide yes)
 			)
 		)
-		(symbol "R7S721020VLFP_1_0"
-			(rectangle
-				(start 45.72 0)
-				(end 0 -12.7)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "R7S721020VLFP_1_1"
+			(rectangle (start 0 0) (end 30.48 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "P0_0/MD_BOOT0/RxD0/IRQ4"
+				(name "P0_0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "63"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "MD_BOOT0" input line)
+				(alternate "RxD0" input line)
+				(alternate "IRQ4" input line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "P0_1/MD_BOOT1/RxD2/SSIRxD3/~{ADTRG}"
+				(name "P0_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "64"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "MD_BOOT1" input line)
+				(alternate "RxD2" input line)
+				(alternate "SSIRxD3" input line)
+				(alternate "ADTRG" input inverted)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P0_2/MD_CLK/RxD1/IRQ7"
+				(name "P0_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "65"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "MD_CLK" input line)
+				(alternate "RxD1" input line)
+				(alternate "IRQ7" input line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "P0_3/MD_CLKS/RxD3/SPDIF_IN"
+				(name "P0_3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "66"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "MD_CLKS" input line)
+				(alternate "RxD3" input line)
+				(alternate "SPDIF_IN" input line)
 			)
 		)
-		(symbol "R7S721020VLFP_2_0"
-			(rectangle
-				(start 91.44 0)
-				(end 0 -43.18)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
+		(symbol "R7S721020VLFP_1_2"
+			(rectangle (start 0 8.89) (end 30.48 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "MPU"
+				(at 15.24 6.42 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
 				)
 			)
+			(text "RZ/A1L"
+				(at 15.24 3.55 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 30.48 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 15.35 -2.03) (xy 16 -2.03) (xy 16 -5.82) (xy 16.55 -6.35) (xy 16 -6.88) (xy 16 -10.67) (xy 15.35 -10.67)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "P0"
+				(at 22.86 -4.93 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "MODE"
+				(at 22.86 -7.85 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "P0_0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "63"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "MD_BOOT0" input line)
+				(alternate "RxD0" input line)
+				(alternate "IRQ4" input line)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "P0_1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "64"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "MD_BOOT1" input line)
+				(alternate "RxD2" input line)
+				(alternate "SSIRxD3" input line)
+				(alternate "ADTRG" input inverted)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "P0_2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "65"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "MD_CLK" input line)
+				(alternate "RxD1" input line)
+				(alternate "IRQ7" input line)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "P0_3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "66"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "MD_CLKS" input line)
+				(alternate "RxD3" input line)
+				(alternate "SPDIF_IN" input line)
+			)
+		)
+		(symbol "R7S721020VLFP_2_1"
+			(rectangle (start 0 0) (end 30.48 -43.18) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "P1_0/RIIC0SCL/IRQ4/ET_RXD0/DV0_DATA0"
+				(name "P1_0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "125"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RIIC0SCL" bidirectional line)
+				(alternate "IRQ4" input line)
+				(alternate "ET_RXD0" input line)
+				(alternate "DV0_DATA0" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "P1_1/RIIC0SDA/IRQ5/ET_RXD1/DV0_DATA1"
+				(name "P1_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "126"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RIIC0SDA" bidirectional line)
+				(alternate "IRQ5" input line)
+				(alternate "ET_RXD1" input line)
+				(alternate "DV0_DATA1" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P1_2/RIIC1SCL/IRQ6/ET_RXD2/DV0_DATA2"
+				(name "P1_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "127"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RIIC1SCL" bidirectional line)
+				(alternate "IRQ6" input line)
+				(alternate "ET_RXD2" input line)
+				(alternate "DV0_DATA2" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "P1_3/RIIC1SDA/IRQ7/ET_RXD3/DV0_DATA3"
+				(name "P1_3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "128"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RIIC1SDA" bidirectional line)
+				(alternate "IRQ7" input line)
+				(alternate "ET_RXD3" input line)
+				(alternate "DV0_DATA3" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "P1_4/RIIC2SCL/IRQ0/DREQ0/VIO_D0"
+				(name "P1_4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "129"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RIIC2SCL" bidirectional line)
+				(alternate "IRQ0" input line)
+				(alternate "DREQ0" input line)
+				(alternate "VIO_D0" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "P1_5/_RIIC2SDA/IRQ1/VIO_D1"
+				(name "P1_5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "130"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RIIC2SDA" bidirectional line)
+				(alternate "IRQ1" input line)
+				(alternate "VIO_D1" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "P1_6/RIIC3SCL/IRQ2/SSIRxD0/VIO_D2"
+				(name "P1_6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "131"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RIIC3SCL" bidirectional line)
+				(alternate "IRQ2" input line)
+				(alternate "SSIRxD0" input line)
+				(alternate "VIO_D2" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -20.32 0)
 				(length 5.08)
-				(name "P1_7/RIIC3SDA/IRQ3/RxD2/VIO_D3"
+				(name "P1_7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "132"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RIIC3SDA" bidirectional line)
+				(alternate "IRQ3" input line)
+				(alternate "RxD2" input line)
+				(alternate "VIO_D3" input line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -22.86 0)
 				(length 5.08)
-				(name "P1_8/AN0/IRQ0/RxD0/DV0_DATA4"
+				(name "P1_8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "78"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "AN0" input line)
+				(alternate "IRQ0" input line)
+				(alternate "RxD0" input line)
+				(alternate "DV0_DATA4" input line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -25.4 0)
 				(length 5.08)
-				(name "P1_9/AN1/IRQ1/RxD1/DV0_DATA5"
+				(name "P1_9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "79"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "AN1" input line)
+				(alternate "IRQ1" input line)
+				(alternate "RxD1" input line)
+				(alternate "DV0_DATA5" input line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -27.94 0)
 				(length 5.08)
-				(name "P1_10/AN2/IRQ2/RxD2/DV0_DATA"
+				(name "P1_10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "80"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "AN2" input line)
+				(alternate "IRQ2" input line)
+				(alternate "RxD2" input line)
+				(alternate "DV0_DATA6" input line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -30.48 0)
 				(length 5.08)
-				(name "P1_11/AN3/IRQ3/RxD3/DV0_DATA7"
+				(name "P1_11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "81"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "AN3" input line)
+				(alternate "IRQ3" input line)
+				(alternate "RxD3" input line)
+				(alternate "DV0_DATA7" input line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -33.02 0)
 				(length 5.08)
-				(name "P1_12/AN4/IRQ4/ET_RXD0/VIO_D4"
+				(name "P1_12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "82"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "AN4" input line)
+				(alternate "IRQ4" input line)
+				(alternate "ET_RXD0" input line)
+				(alternate "VIO_D4" input line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -35.56 0)
 				(length 5.08)
-				(name "P1_13/AN5/IRQ5/ET_RXD1/VIO_D5"
+				(name "P1_13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "83"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "AN5" input line)
+				(alternate "IRQ5" input line)
+				(alternate "ET_RXD1" input line)
+				(alternate "VIO_D5" input line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -38.1 0)
 				(length 5.08)
-				(name "P1_14/AN6/IRQ6/ET_RXD2/VIO_D6"
+				(name "P1_14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "84"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "AN6" input line)
+				(alternate "IRQ6" input line)
+				(alternate "ET_RXD2" input line)
+				(alternate "VIO_D6" input line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -40.64 0)
 				(length 5.08)
-				(name "P1_15/AN7/IRQ7/ET_RXD3/VIO_D7"
+				(name "P1_15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "85"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "AN7" input line)
+				(alternate "IRQ7" input line)
+				(alternate "ET_RXD3" input line)
+				(alternate "VIO_D7" input line)
 			)
 		)
-		(symbol "R7S721020VLFP_3_0"
-			(rectangle
-				(start 91.44 0)
-				(end 0 -27.94)
+		(symbol "R7S721020VLFP_2_2"
+			(rectangle (start 0 8.89) (end 30.48 -43.18) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "MPU"
+				(at 15.24 6.42 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
+				)
+			)
+			(text "RZ/A1L"
+				(at 15.24 3.55 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 30.48 1.27)
+				)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
-					(color 128 0 0 1)
 				)
 				(fill
-					(type background)
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -21.59) (xy 30.48 -21.59)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 15.35 -1.95) (xy 16 -1.95) (xy 16 -10.87) (xy 16.55 -11.4) (xy 16 -11.93) (xy 16 -20.85) (xy 15.35 -20.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "P1"
+				(at 22.86 -8.25 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "I²C"
+				(at 22.86 -11.43 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
+				)
+			)
+			(polyline (pts (xy 22.37 -14.18) (xy 21.88 -14.5) (xy 22.37 -14.82)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 21.88 -14.5) (xy 23.84 -14.5)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 23.35 -14.18) (xy 23.84 -14.5) (xy 23.35 -14.82)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 15.35 -22.3) (xy 16 -22.3) (xy 16 -31.19) (xy 16.55 -31.72) (xy 16 -32.25) (xy 16 -41.14) (xy 15.35 -41.14)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "P1"
+				(at 22.86 -30.08 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "AN 0…7"
+				(at 22.86 -33.43 0)
+				(effects
+					(font
+						(size 1.03 1.03)
+					)
 				)
 			)
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "P2_0/~{CS3}/RLIN30_RX/SPDIF_IN/IRQ7"
+				(name "P1_0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
+						)
+					)
+				)
+				(number "125"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RIIC0SCL" bidirectional line)
+				(alternate "IRQ4" input line)
+				(alternate "ET_RXD0" input line)
+				(alternate "DV0_DATA0" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "P1_1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "126"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RIIC0SDA" bidirectional line)
+				(alternate "IRQ5" input line)
+				(alternate "ET_RXD1" input line)
+				(alternate "DV0_DATA1" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "P1_2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "127"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RIIC1SCL" bidirectional line)
+				(alternate "IRQ6" input line)
+				(alternate "ET_RXD2" input line)
+				(alternate "DV0_DATA2" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "P1_3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "128"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RIIC1SDA" bidirectional line)
+				(alternate "IRQ7" input line)
+				(alternate "ET_RXD3" input line)
+				(alternate "DV0_DATA3" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "P1_4"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "129"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RIIC2SCL" bidirectional line)
+				(alternate "IRQ0" input line)
+				(alternate "DREQ0" input line)
+				(alternate "VIO_D0" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "P1_5"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "130"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RIIC2SDA" bidirectional line)
+				(alternate "IRQ1" input line)
+				(alternate "VIO_D1" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "P1_6"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "131"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RIIC3SCL" bidirectional line)
+				(alternate "IRQ2" input line)
+				(alternate "SSIRxD0" input line)
+				(alternate "VIO_D2" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "P1_7"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "132"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RIIC3SDA" bidirectional line)
+				(alternate "IRQ3" input line)
+				(alternate "RxD2" input line)
+				(alternate "VIO_D3" input line)
+			)
+			(pin input line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "P1_8"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "78"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "AN0" input line)
+				(alternate "IRQ0" input line)
+				(alternate "RxD0" input line)
+				(alternate "DV0_DATA4" input line)
+			)
+			(pin input line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "P1_9"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "79"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "AN1" input line)
+				(alternate "IRQ1" input line)
+				(alternate "RxD1" input line)
+				(alternate "DV0_DATA5" input line)
+			)
+			(pin input line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "P1_10"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "80"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "AN2" input line)
+				(alternate "IRQ2" input line)
+				(alternate "RxD2" input line)
+				(alternate "DV0_DATA6" input line)
+			)
+			(pin input line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "P1_11"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "81"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "AN3" input line)
+				(alternate "IRQ3" input line)
+				(alternate "RxD3" input line)
+				(alternate "DV0_DATA7" input line)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "P1_12"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "82"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "AN4" input line)
+				(alternate "IRQ4" input line)
+				(alternate "ET_RXD0" input line)
+				(alternate "VIO_D4" input line)
+			)
+			(pin input line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "P1_13"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "83"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "AN5" input line)
+				(alternate "IRQ5" input line)
+				(alternate "ET_RXD1" input line)
+				(alternate "VIO_D5" input line)
+			)
+			(pin input line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "P1_14"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "84"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "AN6" input line)
+				(alternate "IRQ6" input line)
+				(alternate "ET_RXD2" input line)
+				(alternate "VIO_D6" input line)
+			)
+			(pin input line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "P1_15"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "85"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "AN7" input line)
+				(alternate "IRQ7" input line)
+				(alternate "ET_RXD3" input line)
+				(alternate "VIO_D7" input line)
+			)
+		)
+		(symbol "R7S721020VLFP_3_1"
+			(rectangle (start 0 0) (end 30.48 -27.94) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "P2_0"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
 				(number "56"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CS3" output inverted)
+				(alternate "RLIN30RX" input line)
+				(alternate "SPDIF_IN" input line)
+				(alternate "IRQ7" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "P2_1/~{RAS}/RLIN30TX/SPDIF_OUT/IRQ6"
+				(name "P2_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "57"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RAS" output inverted)
+				(alternate "RLIN30TX" output line)
+				(alternate "SPDIF_OUT" output line)
+				(alternate "IRQ6" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P2_2/~{CAS}/CAN1RX/TIOC0C/IRQ5"
+				(name "P2_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "59"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CAS" output inverted)
+				(alternate "CAN1RX" input line)
+				(alternate "TIOC0C" bidirectional line)
+				(alternate "IRQ5" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "P2_3/CKE/CAN1TX/TIOC0D"
+				(name "P2_3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "60"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CKE" output line)
+				(alternate "CAN1TX" output line)
+				(alternate "TIOC0D" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "P2_4/~{WE0}/DQMLL/TIOC4A"
+				(name "P2_4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "94"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "WE0" output inverted)
+				(alternate "DQMLL" output line)
+				(alternate "TIOC4A" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "P2_5/~{WE1}/~{WE}/DQMLU/TIOC3A"
+				(name "P2_5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "96"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "WE1" output inverted)
+				(alternate "WE" output inverted)
+				(alternate "DQMLU" output line)
+				(alternate "TIOC3A" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "P2_6/RD/~{WR}SSIRxD~{3}TIOC2A"
+				(name "P2_6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "134"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RD_nWR" output line)
+				(alternate "SSIRxD3" input line)
+				(alternate "TIOC2A" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -20.32 0)
 				(length 5.08)
-				(name "P2_7/~{CS0}/SSISCK3/TIOC1A/IRQ2"
+				(name "P2_7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "135"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CS0" output inverted)
+				(alternate "SSISCK3" bidirectional line)
+				(alternate "TIOC1A" bidirectional line)
+				(alternate "IRQ2" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -22.86 0)
 				(length 5.08)
-				(name "P2_8/~{RD}/SSITxD3/TIOC0A/CAN0TX"
+				(name "P2_8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "136"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RD" output inverted)
+				(alternate "SSITxD3" output line)
+				(alternate "TIOC0A" bidirectional line)
+				(alternate "CAN0TX" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -25.4 0)
 				(length 5.08)
-				(name "P2_9/A0/SSIWS3/SCK0/IRQ1/CAN0RX"
+				(name "P2_9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "137"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A0" output line)
+				(alternate "SSIWS3" bidirectional line)
+				(alternate "SCK0" bidirectional line)
+				(alternate "IRQ1" input line)
+				(alternate "CAN0RX" input line)
 			)
 		)
-		(symbol "R7S721020VLFP_4_0"
-			(rectangle
-				(start 91.44 0)
-				(end 0 -43.18)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
+		(symbol "R7S721020VLFP_3_2"
+			(rectangle (start 0 8.89) (end 30.48 -27.94) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "MPU"
+				(at 15.24 6.42 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
 				)
 			)
+			(text "RZ/A1L"
+				(at 15.24 3.55 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 30.48 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 15.35 -2.03) (xy 16 -2.03) (xy 16 -13.44) (xy 16.55 -13.97) (xy 16 -14.5) (xy 16 -25.91) (xy 15.35 -25.91)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "P2"
+				(at 22.86 -12.55 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline (pts (xy 22.37 -15.19) (xy 21.88 -15.51) (xy 22.37 -15.83)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 21.88 -15.51) (xy 23.84 -15.51)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 23.35 -15.19) (xy 23.84 -15.51) (xy 23.35 -15.83)) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "P3_0/A1/SD_D2_0/LCD0_DATA0/ET_TXCLK"
+				(name "P2_0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
+						)
+					)
+				)
+				(number "56"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CS3" output inverted)
+				(alternate "RLIN30RX" input line)
+				(alternate "SPDIF_IN" input line)
+				(alternate "IRQ7" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "P2_1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "57"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RAS" output inverted)
+				(alternate "RLIN30TX" output line)
+				(alternate "SPDIF_OUT" output line)
+				(alternate "IRQ6" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "P2_2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "59"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CAS" output inverted)
+				(alternate "CAN1RX" input line)
+				(alternate "TIOC0C" bidirectional line)
+				(alternate "IRQ5" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "P2_3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "60"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CKE" output line)
+				(alternate "CAN1TX" output line)
+				(alternate "TIOC0D" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "P2_4"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "94"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "WE0" output inverted)
+				(alternate "DQMLL" output line)
+				(alternate "TIOC4A" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "P2_5"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "96"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "WE1" output inverted)
+				(alternate "WE" output inverted)
+				(alternate "DQMLU" output line)
+				(alternate "TIOC3A" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "P2_6"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "134"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RD_nWR" output line)
+				(alternate "SSIRxD3" input line)
+				(alternate "TIOC2A" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "P2_7"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "135"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CS0" output inverted)
+				(alternate "SSISCK3" bidirectional line)
+				(alternate "TIOC1A" bidirectional line)
+				(alternate "IRQ2" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "P2_8"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "136"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RD" output inverted)
+				(alternate "SSITxD3" output line)
+				(alternate "TIOC0A" bidirectional line)
+				(alternate "CAN0TX" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "P2_9"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "137"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A0" output line)
+				(alternate "SSIWS3" bidirectional line)
+				(alternate "SCK0" bidirectional line)
+				(alternate "IRQ1" input line)
+				(alternate "CAN0RX" input line)
+			)
+		)
+		(symbol "R7S721020VLFP_4_1"
+			(rectangle (start 0 0) (end 30.48 -43.18) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "P3_0"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
 				(number "103"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A1" output line)
+				(alternate "SD_D2_0" bidirectional line)
+				(alternate "LCD0_DATA0" output line)
+				(alternate "ET_TXCLK" input clock)
 			)
 			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "P3_1/A2/SD_D3_0/LCD0_DATA1/ET_TXER"
+				(name "P3_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "104"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A2" output line)
+				(alternate "SD_D3_0" bidirectional line)
+				(alternate "LCD0_DATA1" output line)
+				(alternate "ET_TXER" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P3_2/A3/SD_CMD_0/LCD0_DATA2/ET_TXEN"
+				(name "P3_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "106"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A3" output line)
+				(alternate "SD_CMD_0" bidirectional line)
+				(alternate "LCD0_DATA2" output line)
+				(alternate "ET_TXEN" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "P3_3/A4/SD_CLK_0/LCD0_DATA3/ET_RXCLK"
+				(name "P3_3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "108"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A4" output line)
+				(alternate "SD_CLK_0" output line)
+				(alternate "LCD0_DATA3" output line)
+				(alternate "ET_RXCLK" input clock)
 			)
 			(pin bidirectional line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "P3_4/A5/SD_D0_0/LCD0_DATA4/ET_RXER"
+				(name "P3_4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "110"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A5" output line)
+				(alternate "SD_D0_0" bidirectional line)
+				(alternate "LCD0_DATA4" output line)
+				(alternate "ET_RXER" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "P3_5/A6/SD_D1_0/LCD0_DATA5/ET_RXDV"
+				(name "P3_5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "111"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A6" output line)
+				(alternate "SD_D1_0" bidirectional line)
+				(alternate "LCD0_DATA5" output line)
+				(alternate "ET_RXDV" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "P3_6/A7/SD_WP_0/LCD0_DATA6/ET_COL"
+				(name "P3_6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "112"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A7" output line)
+				(alternate "SD_WP_0" input line)
+				(alternate "LCD0_DATA6" output line)
+				(alternate "ET_COL" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -20.32 0)
 				(length 5.08)
-				(name "P3_7/A8/SD_CD_0/LCD0_DATA7/ET_CRS"
+				(name "P3_7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "113"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A8" output line)
+				(alternate "SD_CD_0" input line)
+				(alternate "LCD0_DATA7" output line)
+				(alternate "ET_CRS" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -22.86 0)
 				(length 5.08)
-				(name "P3_8/A9/AUDIO_CLK/DV0_DATA8/SCK3"
+				(name "P3_8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "114"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A9" output line)
+				(alternate "AUDIO_CLK" input clock)
+				(alternate "DV0_DATA8" input line)
+				(alternate "SCK3" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -25.4 0)
 				(length 5.08)
-				(name "P3_9/A10/SPDIF_OUT/DV0_DATA9/TxD3"
+				(name "P3_9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "115"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A10" output line)
+				(alternate "SPDIF_OUT" output line)
+				(alternate "DV0_DATA9" input line)
+				(alternate "TxD3" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -27.94 0)
 				(length 5.08)
-				(name "P3_10/A11/SPBIO01_0/TIOC3B/DV0_DATA10/RxD3"
+				(name "P3_10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "117"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A11" output line)
+				(alternate "SPBIO01_0" bidirectional line)
+				(alternate "TIOC3B" bidirectional line)
+				(alternate "DV0_DATA10" input line)
+				(alternate "RxD3" input line)
+				(alternate "SPBMO1_0" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -30.48 0)
 				(length 5.08)
-				(name "P3_11/A12/SPBIO11_0/TIOC3A/DV0_DATA11"
+				(name "P3_11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "118"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A12" output line)
+				(alternate "SPBIO11_0" bidirectional line)
+				(alternate "TIOC3A" bidirectional line)
+				(alternate "DV0_DATA11" input line)
+				(alternate "SPBMI1_0" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -33.02 0)
 				(length 5.08)
-				(name "P3_12/A13/SPBIO21_0/TIOC3C/DV0_DATA12"
+				(name "P3_12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "120"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A13" output line)
+				(alternate "SPBIO21_0" bidirectional line)
+				(alternate "TIOC3C" bidirectional line)
+				(alternate "DV0_DATA12" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -35.56 0)
 				(length 5.08)
-				(name "P3_13/A14/SPBIO31_0/TIOC3D/DV0_DATA13"
+				(name "P3_13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "122"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A14" output line)
+				(alternate "SPBIO31_0" bidirectional line)
+				(alternate "TIOC3D" bidirectional line)
+				(alternate "DV0_DATA13" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -38.1 0)
 				(length 5.08)
-				(name "P3_14/A15/VIO_CLK_I(s)_SPDIF_IN/DV0_DATA14/SCK1/AUDIO_XOUT2"
+				(name "P3_14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "124"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A15" output line)
+				(alternate "VIO_CLK" input clock)
+				(alternate "SPDIF_IN" input line)
+				(alternate "DV0_DATA14" input line)
+				(alternate "SCK1" bidirectional line)
+				(alternate "AUDIO_XOUT2" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -40.64 0)
 				(length 5.08)
-				(name "P3_15/A16/VIO_FLD/DV0_DATA15/TxD1"
+				(name "P3_15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "133"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A16" output line)
+				(alternate "VIO_FLD" input line)
+				(alternate "DV0_DATA15" input line)
+				(alternate "TxD1" output line)
 			)
 		)
-		(symbol "R7S721020VLFP_5_0"
-			(rectangle
-				(start 91.44 0)
-				(end 0 -22.86)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
+		(symbol "R7S721020VLFP_4_2"
+			(rectangle (start 0 8.89) (end 30.48 -43.18) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "MPU"
+				(at 15.24 6.42 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
 				)
 			)
+			(text "RZ/A1L"
+				(at 15.24 3.55 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 30.48 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 15.35 -2.03) (xy 16 -2.03) (xy 16 -21.06) (xy 16.55 -21.59) (xy 16 -22.12) (xy 16 -41.15) (xy 15.35 -41.15)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "P3"
+				(at 22.86 -20.17 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline (pts (xy 22.37 -22.81) (xy 21.88 -23.13) (xy 22.37 -23.45)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 21.88 -23.13) (xy 23.84 -23.13)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 23.35 -22.81) (xy 23.84 -23.13) (xy 23.35 -23.45)) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "P4_0_I/A17/VIO_VD/TIOC1B/ET_MDC/~{CTS1}/"
+				(name "P3_0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
+						)
+					)
+				)
+				(number "103"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A1" output line)
+				(alternate "SD_D2_0" bidirectional line)
+				(alternate "LCD0_DATA0" output line)
+				(alternate "ET_TXCLK" input clock)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "P3_1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "104"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A2" output line)
+				(alternate "SD_D3_0" bidirectional line)
+				(alternate "LCD0_DATA1" output line)
+				(alternate "ET_TXER" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "P3_2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "106"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A3" output line)
+				(alternate "SD_CMD_0" bidirectional line)
+				(alternate "LCD0_DATA2" output line)
+				(alternate "ET_TXEN" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "P3_3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "108"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A4" output line)
+				(alternate "SD_CLK_0" output line)
+				(alternate "LCD0_DATA3" output line)
+				(alternate "ET_RXCLK" input clock)
+			)
+			(pin bidirectional line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "P3_4"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "110"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A5" output line)
+				(alternate "SD_D0_0" bidirectional line)
+				(alternate "LCD0_DATA4" output line)
+				(alternate "ET_RXER" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "P3_5"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "111"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A6" output line)
+				(alternate "SD_D1_0" bidirectional line)
+				(alternate "LCD0_DATA5" output line)
+				(alternate "ET_RXDV" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "P3_6"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "112"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A7" output line)
+				(alternate "SD_WP_0" input line)
+				(alternate "LCD0_DATA6" output line)
+				(alternate "ET_COL" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "P3_7"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "113"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A8" output line)
+				(alternate "SD_CD_0" input line)
+				(alternate "LCD0_DATA7" output line)
+				(alternate "ET_CRS" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "P3_8"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "114"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A9" output line)
+				(alternate "AUDIO_CLK" input clock)
+				(alternate "DV0_DATA8" input line)
+				(alternate "SCK3" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "P3_9"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "115"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A10" output line)
+				(alternate "SPDIF_OUT" output line)
+				(alternate "DV0_DATA9" input line)
+				(alternate "TxD3" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "P3_10"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "117"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A11" output line)
+				(alternate "SPBIO01_0" bidirectional line)
+				(alternate "TIOC3B" bidirectional line)
+				(alternate "DV0_DATA10" input line)
+				(alternate "RxD3" input line)
+				(alternate "SPBMO1_0" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "P3_11"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "118"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A12" output line)
+				(alternate "SPBIO11_0" bidirectional line)
+				(alternate "TIOC3A" bidirectional line)
+				(alternate "DV0_DATA11" input line)
+				(alternate "SPBMI1_0" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "P3_12"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "120"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A13" output line)
+				(alternate "SPBIO21_0" bidirectional line)
+				(alternate "TIOC3C" bidirectional line)
+				(alternate "DV0_DATA12" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "P3_13"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "122"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A14" output line)
+				(alternate "SPBIO31_0" bidirectional line)
+				(alternate "TIOC3D" bidirectional line)
+				(alternate "DV0_DATA13" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "P3_14"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "124"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A15" output line)
+				(alternate "VIO_CLK" input clock)
+				(alternate "SPDIF_IN" input line)
+				(alternate "DV0_DATA14" input line)
+				(alternate "SCK1" bidirectional line)
+				(alternate "AUDIO_XOUT2" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "P3_15"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "133"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A16" output line)
+				(alternate "VIO_FLD" input line)
+				(alternate "DV0_DATA15" input line)
+				(alternate "TxD1" output line)
+			)
+		)
+		(symbol "R7S721020VLFP_5_1"
+			(rectangle (start 0 0) (end 30.48 -22.86) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "P4_0"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
 				(number "164"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A17" output line)
+				(alternate "VIO_VD" input line)
+				(alternate "TIOC1B" bidirectional line)
+				(alternate "ET_MDC" output line)
+				(alternate "CTS1" bidirectional inverted)
 			)
 			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "P4_1/A18/VIO_HD/TIOC2B/ET_MDIO/~{RTS1}"
+				(name "P4_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "165"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A18" output line)
+				(alternate "VIO_HD" input line)
+				(alternate "TIOC2B" bidirectional line)
+				(alternate "ET_MDIO" bidirectional line)
+				(alternate "RTS1" bidirectional inverted)
 			)
 			(pin bidirectional line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P4_2/A19/SPBIO20_0/TRACEDATA2"
+				(name "P4_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "166"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A19" output line)
+				(alternate "SPBIO20_0" bidirectional line)
+				(alternate "TRACEDATA2" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "P4_3/A20/SPBIO30_0/TRACEDATA3"
+				(name "P4_3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "167"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A20" output line)
+				(alternate "SPBIO30_0" bidirectional line)
+				(alternate "TRACEDATA3" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "P4_4/A21/SPBCLK_0/TRACECLK"
+				(name "P4_4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "168"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A21" output line)
+				(alternate "SPBCLK_0" output line)
+				(alternate "TRACECLK" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "P4_5/A22/SPBSSL_0/TRACECTL"
+				(name "P4_5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "169"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A22" output line)
+				(alternate "SPBSSL_0" output line)
+				(alternate "TRACECTL" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "P4_6/A23/SPBIO00_0/TRACEDATA0"
+				(name "P4_6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "170"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A23" output line)
+				(alternate "SPBIO00_0" bidirectional line)
+				(alternate "TRACEDATA0" output line)
+				(alternate "SPBMO0_0" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -20.32 0)
 				(length 5.08)
-				(name "P4_7/A24/SPBIO10_0/TRACEDATA1"
+				(name "P4_7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "172"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A24" output line)
+				(alternate "SPBIO10_0" bidirectional line)
+				(alternate "TRACEDATA1" output line)
+				(alternate "SPBMI0_0" input line)
 			)
 		)
-		(symbol "R7S721020VLFP_6_0"
-			(rectangle
-				(start 91.44 0)
-				(end 0 -43.18)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
+		(symbol "R7S721020VLFP_5_2"
+			(rectangle (start 0 8.89) (end 30.48 -22.86) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "MPU"
+				(at 15.24 6.42 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
 				)
 			)
+			(text "RZ/A1L"
+				(at 15.24 3.55 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 30.48 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 15.35 -2.03) (xy 16 -2.03) (xy 16 -10.9) (xy 16.55 -11.43) (xy 16 -11.96) (xy 16 -20.83) (xy 15.35 -20.83)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "P4"
+				(at 22.86 -10.01 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline (pts (xy 22.37 -12.65) (xy 21.88 -12.97) (xy 22.37 -13.29)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 21.88 -12.97) (xy 23.84 -12.97)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 23.35 -12.65) (xy 23.84 -12.97) (xy 23.35 -13.29)) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "P5_0/D0/MMC_D4/ET_TXD0/DV0_DATA16/LCD0_TCON0"
+				(name "P4_0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
+						)
+					)
+				)
+				(number "164"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A17" output line)
+				(alternate "VIO_VD" input line)
+				(alternate "TIOC1B" bidirectional line)
+				(alternate "ET_MDC" output line)
+				(alternate "CTS1" bidirectional inverted)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "P4_1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "165"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A18" output line)
+				(alternate "VIO_HD" input line)
+				(alternate "TIOC2B" bidirectional line)
+				(alternate "ET_MDIO" bidirectional line)
+				(alternate "RTS1" bidirectional inverted)
+			)
+			(pin bidirectional line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "P4_2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "166"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A19" output line)
+				(alternate "SPBIO20_0" bidirectional line)
+				(alternate "TRACEDATA2" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "P4_3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "167"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A20" output line)
+				(alternate "SPBIO30_0" bidirectional line)
+				(alternate "TRACEDATA3" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "P4_4"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "168"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A21" output line)
+				(alternate "SPBCLK_0" output line)
+				(alternate "TRACECLK" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "P4_5"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "169"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A22" output line)
+				(alternate "SPBSSL_0" output line)
+				(alternate "TRACECTL" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "P4_6"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "170"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A23" output line)
+				(alternate "SPBIO00_0" bidirectional line)
+				(alternate "TRACEDATA0" output line)
+				(alternate "SPBMO0_0" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "P4_7"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "172"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A24" output line)
+				(alternate "SPBIO10_0" bidirectional line)
+				(alternate "TRACEDATA1" output line)
+				(alternate "SPBMI0_0" input line)
+			)
+		)
+		(symbol "R7S721020VLFP_6_1"
+			(rectangle (start 0 0) (end 30.48 -43.18) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "P5_0"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
 				(number "173"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D0" bidirectional line)
+				(alternate "MMC_D4" bidirectional line)
+				(alternate "ET_TXD0" output line)
+				(alternate "DV0_DATA16" input line)
+				(alternate "LCD0_TCON0" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "P5_1/D1/MMC_D5/ET_TXD1/DV0_DATA17/LCD0_TCON1"
+				(name "P5_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "175"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D1" bidirectional line)
+				(alternate "MMC_D5" bidirectional line)
+				(alternate "ET_TXD1" output line)
+				(alternate "DV0_DATA17" input line)
+				(alternate "LCD0_TCON1" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P5_2/D2/MMC_D6/ET_TXD2/DV0_DATA18/LCD0_TCON2"
+				(name "P5_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "176"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D2" bidirectional line)
+				(alternate "MMC_D6" bidirectional line)
+				(alternate "ET_TXD2" output line)
+				(alternate "DV0_DATA18" input line)
+				(alternate "LCD0_TCON2" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "P5_3/D3/MMC_D7/ET_TXD3/DV0_DATA19/LCD0_TCON3"
+				(name "P5_3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D3" bidirectional line)
+				(alternate "MMC_D7" bidirectional line)
+				(alternate "ET_TXD3" output line)
+				(alternate "DV0_DATA19" input line)
+				(alternate "LCD0_TCON3" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "P5_4/D4/RSPCK2/SSISCK1/DV0_DATA20"
+				(name "P5_4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D4" bidirectional line)
+				(alternate "RSPCK2" bidirectional line)
+				(alternate "SSISCK1" bidirectional line)
+				(alternate "DV0_DATA20" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "P5_5/D5/SSL20/SSIWS1/DV0_DATA21"
+				(name "P5_5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D5" bidirectional line)
+				(alternate "SSL20" bidirectional line)
+				(alternate "SSIWS1" bidirectional line)
+				(alternate "DV0_DATA21" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "P5_6/D6/MOSI2/SSITxD1/DV0_DATA22/_SCK2"
+				(name "P5_6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D6" bidirectional line)
+				(alternate "MOSI2" bidirectional line)
+				(alternate "SSITxD1" output line)
+				(alternate "DV0_DATA22" input line)
+				(alternate "SCK2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -20.32 0)
 				(length 5.08)
-				(name "P5_7/D7/MISO2/SSIRxD1/DV0_DATA23/TxD2"
+				(name "P5_7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D7" bidirectional line)
+				(alternate "MISO2" bidirectional line)
+				(alternate "SSIRxD1" input line)
+				(alternate "DV0_DATA23" input line)
+				(alternate "TxD2" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -22.86 0)
 				(length 5.08)
-				(name "P5_8/D8/CAN0RX/TIOC4A/IRQ3"
+				(name "P5_8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D8" bidirectional line)
+				(alternate "CAN0RX" input line)
+				(alternate "TIOC4A" bidirectional line)
+				(alternate "IRQ3" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -25.4 0)
 				(length 5.08)
-				(name "P5_9/D9/CAN0TX/TIOC4B/IRQ4"
+				(name "P5_9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D9" bidirectional line)
+				(alternate "CAN0TX" output line)
+				(alternate "TIOC4B" bidirectional line)
+				(alternate "IRQ4" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -27.94 0)
 				(length 5.08)
-				(name "P5_10_/D10/IERxD/TIOC4C/IRQ5"
+				(name "P5_10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D10" bidirectional line)
+				(alternate "IERxD" input line)
+				(alternate "TIOC4C" bidirectional line)
+				(alternate "IRQ5" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -30.48 0)
 				(length 5.08)
-				(name "P5_11/D11/IETxD/TIOC4D/IRQ6"
+				(name "P5_11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D11" bidirectional line)
+				(alternate "IETxD" output line)
+				(alternate "TIOC4D" bidirectional line)
+				(alternate "IRQ6" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -33.02 0)
 				(length 5.08)
-				(name "P5_12/D12/SSISCK2/SCK4/AUDIO_XOUT2"
+				(name "P5_12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D12" bidirectional line)
+				(alternate "SSISCK2" bidirectional line)
+				(alternate "SCK4" bidirectional line)
+				(alternate "AUDIO_XOUT2" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -35.56 0)
 				(length 5.08)
-				(name "P5_13/D13/SSIWS2/AUDIO_XOUT/AUDIO_XOUT3"
+				(name "P5_13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D13" bidirectional line)
+				(alternate "SSIWS2" bidirectional line)
+				(alternate "AUDIO_XOUT" output line)
+				(alternate "AUDIO_XOUT3" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -38.1 0)
 				(length 5.08)
-				(name "P5_14/D14/SSI_DATA2/RxD4/TIOC2A"
+				(name "P5_14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D14" bidirectional line)
+				(alternate "SSIDATA2" bidirectional line)
+				(alternate "RxD4" input line)
+				(alternate "TIOC2A" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -40.64 0)
 				(length 5.08)
-				(name "P5_15/D15/SD_WP_1/TxD4"
+				(name "P5_15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D15" bidirectional line)
+				(alternate "SD_WP_1" input line)
+				(alternate "TxD4" output line)
 			)
 		)
-		(symbol "R7S721020VLFP_7_0"
-			(rectangle
-				(start 91.44 0)
-				(end 0 -43.18)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
+		(symbol "R7S721020VLFP_6_2"
+			(rectangle (start 0 8.89) (end 30.48 -43.18) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "MPU"
+				(at 15.24 6.42 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
 				)
 			)
+			(text "RZ/A1L"
+				(at 15.24 3.55 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 30.48 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 15.35 -2.03) (xy 16 -2.03) (xy 16 -21.06) (xy 16.55 -21.59) (xy 16 -22.12) (xy 16 -41.15) (xy 15.35 -41.15)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "P5"
+				(at 22.86 -20.17 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline (pts (xy 22.37 -22.81) (xy 21.88 -23.13) (xy 22.37 -23.45)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 21.88 -23.13) (xy 23.84 -23.13)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 23.35 -22.81) (xy 23.84 -23.13) (xy 23.35 -23.45)) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "P6_0/D16/LCD0_DATA8/RSPCK0/TCLKA/~{WDTOVF}"
+				(name "P5_0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
+						)
+					)
+				)
+				(number "173"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D0" bidirectional line)
+				(alternate "MMC_D4" bidirectional line)
+				(alternate "ET_TXD0" output line)
+				(alternate "DV0_DATA16" input line)
+				(alternate "LCD0_TCON0" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "P5_1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "175"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D1" bidirectional line)
+				(alternate "MMC_D5" bidirectional line)
+				(alternate "ET_TXD1" output line)
+				(alternate "DV0_DATA17" input line)
+				(alternate "LCD0_TCON1" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "P5_2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "176"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D2" bidirectional line)
+				(alternate "MMC_D6" bidirectional line)
+				(alternate "ET_TXD2" output line)
+				(alternate "DV0_DATA18" input line)
+				(alternate "LCD0_TCON2" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "P5_3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D3" bidirectional line)
+				(alternate "MMC_D7" bidirectional line)
+				(alternate "ET_TXD3" output line)
+				(alternate "DV0_DATA19" input line)
+				(alternate "LCD0_TCON3" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "P5_4"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D4" bidirectional line)
+				(alternate "RSPCK2" bidirectional line)
+				(alternate "SSISCK1" bidirectional line)
+				(alternate "DV0_DATA20" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "P5_5"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D5" bidirectional line)
+				(alternate "SSL20" bidirectional line)
+				(alternate "SSIWS1" bidirectional line)
+				(alternate "DV0_DATA21" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "P5_6"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D6" bidirectional line)
+				(alternate "MOSI2" bidirectional line)
+				(alternate "SSITxD1" output line)
+				(alternate "DV0_DATA22" input line)
+				(alternate "SCK2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "P5_7"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D7" bidirectional line)
+				(alternate "MISO2" bidirectional line)
+				(alternate "SSIRxD1" input line)
+				(alternate "DV0_DATA23" input line)
+				(alternate "TxD2" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "P5_8"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D8" bidirectional line)
+				(alternate "CAN0RX" input line)
+				(alternate "TIOC4A" bidirectional line)
+				(alternate "IRQ3" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "P5_9"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D9" bidirectional line)
+				(alternate "CAN0TX" output line)
+				(alternate "TIOC4B" bidirectional line)
+				(alternate "IRQ4" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "P5_10"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D10" bidirectional line)
+				(alternate "IERxD" input line)
+				(alternate "TIOC4C" bidirectional line)
+				(alternate "IRQ5" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "P5_11"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D11" bidirectional line)
+				(alternate "IETxD" output line)
+				(alternate "TIOC4D" bidirectional line)
+				(alternate "IRQ6" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "P5_12"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D12" bidirectional line)
+				(alternate "SSISCK2" bidirectional line)
+				(alternate "SCK4" bidirectional line)
+				(alternate "AUDIO_XOUT2" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "P5_13"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D13" bidirectional line)
+				(alternate "SSIWS2" bidirectional line)
+				(alternate "AUDIO_XOUT" output line)
+				(alternate "AUDIO_XOUT3" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "P5_14"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D14" bidirectional line)
+				(alternate "SSIDATA2" bidirectional line)
+				(alternate "RxD4" input line)
+				(alternate "TIOC2A" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "P5_15"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D15" bidirectional line)
+				(alternate "SD_WP_1" input line)
+				(alternate "TxD4" output line)
+			)
+		)
+		(symbol "R7S721020VLFP_7_1"
+			(rectangle (start 0 0) (end 30.48 -43.18) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "P6_0"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D16" bidirectional line)
+				(alternate "LCD0_DATA8" output line)
+				(alternate "RSPCK0" bidirectional line)
+				(alternate "TCLKA" input clock)
+				(alternate "WDTOVF" output inverted)
 			)
 			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "P6_1/D17/LCD0_DATA9/SSL00/TCLKB"
+				(name "P6_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D17" bidirectional line)
+				(alternate "LCD0_DATA9" output line)
+				(alternate "SSL00" bidirectional line)
+				(alternate "TCLKB" input clock)
 			)
 			(pin bidirectional line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P6_2/D18/LCD0_DATA10/MOSI0/TCLKC"
+				(name "P6_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D18" bidirectional line)
+				(alternate "LCD0_DATA10" output line)
+				(alternate "MOSI0" bidirectional line)
+				(alternate "TCLKC" input clock)
 			)
 			(pin bidirectional line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "P6_3/D19/LCD0_DATA11/MISO0/TCLKD"
+				(name "P6_3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D19" bidirectional line)
+				(alternate "LCD0_DATA11" output line)
+				(alternate "MISO0" bidirectional line)
+				(alternate "TCLKD" input clock)
 			)
 			(pin bidirectional line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "P6_4/D20/LCD0_DATA12/SSISCK3/MLB_CLK"
+				(name "P6_4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D20" bidirectional line)
+				(alternate "LCD0_DATA12" output line)
+				(alternate "SSISCK3" bidirectional line)
+				(alternate "MLB_CLK" input clock)
 			)
 			(pin bidirectional line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "P6_5/D21/LCD0_DATA13/SSIWS3/MLB_SIG/"
+				(name "P6_5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D21" bidirectional line)
+				(alternate "LCD0_DATA13" output line)
+				(alternate "SSIWS3" bidirectional line)
+				(alternate "MLB_SIG" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "P6_6/D22/LCD0_DATA14/SSITxD3/MLB_DAT"
+				(name "P6_6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D22" bidirectional line)
+				(alternate "LCD0_DATA14" output line)
+				(alternate "SSITxD3" output line)
+				(alternate "MLB_DAT" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -20.32 0)
 				(length 5.08)
-				(name "P6_7/D23/LCD0_DATA15/SSIRxD3/IRQ0/TIOC3A/RLIN30RX"
+				(name "P6_7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D23" bidirectional line)
+				(alternate "LCD0_DATA15" output line)
+				(alternate "SSIRxD3" input line)
+				(alternate "IRQ0" input line)
+				(alternate "TIOC3A" bidirectional line)
+				(alternate "RLIN30RX" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -22.86 0)
 				(length 5.08)
-				(name "P6_8/D24/LCD0_DATA16/SSISCK0/IRQ1/TIOC3B/RLIN30TX"
+				(name "P6_8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D24" bidirectional line)
+				(alternate "LCD0_DATA16" output line)
+				(alternate "SSISCK0" bidirectional line)
+				(alternate "IRQ1" input line)
+				(alternate "TIOC3B" bidirectional line)
+				(alternate "RLIN30TX" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -25.4 0)
 				(length 5.08)
-				(name "P6_9/D25/LCD0_DATA17/SSIWS0/IRQ2/TIOC3C"
+				(name "P6_9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D25" bidirectional line)
+				(alternate "LCD0_DATA17" output line)
+				(alternate "SSIWS0" bidirectional line)
+				(alternate "IRQ2" input line)
+				(alternate "TIOC3C" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -27.94 0)
 				(length 5.08)
-				(name "P6_10/D26/LCD0_DATA18/SSITxD0/IRQ3/TIOC3D/CAN1TX"
+				(name "P6_10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D26" bidirectional line)
+				(alternate "LCD0_DATA18" output line)
+				(alternate "SSITxD0" output line)
+				(alternate "IRQ3" input line)
+				(alternate "TIOC3D" bidirectional line)
+				(alternate "CAN1TX" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -30.48 0)
 				(length 5.08)
-				(name "P6_11/D27/LCD0_DATA19/SSIRxD0/SSIDATA2/SCK0/CAN1RX"
+				(name "P6_11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "33"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D27" bidirectional line)
+				(alternate "LCD0_DATA19" output line)
+				(alternate "SSIRxD0" input line)
+				(alternate "SSIDATA2" bidirectional line)
+				(alternate "SCK0" bidirectional line)
+				(alternate "CAN1RX" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -33.02 0)
 				(length 5.08)
-				(name "P6_12/D28/LCD0_DATA20/RSPCK1/SSISCK2/~{RTS0}/DV0_DATA0"
+				(name "P6_12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "35"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D28" bidirectional line)
+				(alternate "LCD0_DATA20" output line)
+				(alternate "RSPCK1" bidirectional line)
+				(alternate "SSISCK2" bidirectional line)
+				(alternate "RTS0" bidirectional inverted)
+				(alternate "DV0_DATA0" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -35.56 0)
 				(length 5.08)
-				(name "P6_13/D29/LCD0_DATA21/SSL10/SSIWS2/I(s)/~{CTS0}/DV0_DATA1"
+				(name "P6_13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "38"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D29" bidirectional line)
+				(alternate "LCD0_DATA21" output line)
+				(alternate "SSL10" bidirectional line)
+				(alternate "SSIWS2" bidirectional line)
+				(alternate "CTS0" bidirectional inverted)
+				(alternate "DV0_DATA1" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -38.1 0)
 				(length 5.08)
-				(name "P6_14/D30/LCD0_DATA22/MOSI1/SSIDATA2/RxD0/DV0_DATA2"
+				(name "P6_14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "40"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D30" bidirectional line)
+				(alternate "LCD0_DATA22" output line)
+				(alternate "MOSI1" bidirectional line)
+				(alternate "SSIDATA2" bidirectional line)
+				(alternate "RxD0" input line)
+				(alternate "DV0_DATA2" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -40.64 0)
 				(length 5.08)
-				(name "P6_15/D31/LCD0_DATA23/MISO1/TxD0/DV0_DATA3"
+				(name "P6_15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "41"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "D31" bidirectional line)
+				(alternate "LCD0_DATA23" output line)
+				(alternate "MISO1" bidirectional line)
+				(alternate "TxD0" output line)
+				(alternate "DV0_DATA3" input line)
 			)
 		)
-		(symbol "R7S721020VLFP_8_0"
-			(rectangle
-				(start 91.44 0)
-				(end 0 -33.02)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
+		(symbol "R7S721020VLFP_7_2"
+			(rectangle (start 0 8.89) (end 30.48 -43.18) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "MPU"
+				(at 15.24 6.42 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
 				)
 			)
+			(text "RZ/A1L"
+				(at 15.24 3.55 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 30.48 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 15.35 -2.03) (xy 16 -2.03) (xy 16 -21.06) (xy 16.55 -21.59) (xy 16 -22.12) (xy 16 -41.15) (xy 15.35 -41.15)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "P6"
+				(at 22.86 -20.17 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline (pts (xy 22.37 -22.81) (xy 21.88 -23.13) (xy 22.37 -23.45)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 21.88 -23.13) (xy 23.84 -23.13)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 23.35 -22.81) (xy 23.84 -23.13) (xy 23.35 -23.45)) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "P7_0/LCD0_EXTCLK/MMC_CD/SD_CD_1/SPDIF_OUT/TIOC2A/DV0_DATA4/SCI_SCK0"
+				(name "P6_0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D16" bidirectional line)
+				(alternate "LCD0_DATA8" output line)
+				(alternate "RSPCK0" bidirectional line)
+				(alternate "TCLKA" input clock)
+				(alternate "WDTOVF" output inverted)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "P6_1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D17" bidirectional line)
+				(alternate "LCD0_DATA9" output line)
+				(alternate "SSL00" bidirectional line)
+				(alternate "TCLKB" input clock)
+			)
+			(pin bidirectional line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "P6_2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D18" bidirectional line)
+				(alternate "LCD0_DATA10" output line)
+				(alternate "MOSI0" bidirectional line)
+				(alternate "TCLKC" input clock)
+			)
+			(pin bidirectional line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "P6_3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D19" bidirectional line)
+				(alternate "LCD0_DATA11" output line)
+				(alternate "MISO0" bidirectional line)
+				(alternate "TCLKD" input clock)
+			)
+			(pin bidirectional line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "P6_4"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D20" bidirectional line)
+				(alternate "LCD0_DATA12" output line)
+				(alternate "SSISCK3" bidirectional line)
+				(alternate "MLB_CLK" input clock)
+			)
+			(pin bidirectional line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "P6_5"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D21" bidirectional line)
+				(alternate "LCD0_DATA13" output line)
+				(alternate "SSIWS3" bidirectional line)
+				(alternate "MLB_SIG" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "P6_6"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D22" bidirectional line)
+				(alternate "LCD0_DATA14" output line)
+				(alternate "SSITxD3" output line)
+				(alternate "MLB_DAT" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "P6_7"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D23" bidirectional line)
+				(alternate "LCD0_DATA15" output line)
+				(alternate "SSIRxD3" input line)
+				(alternate "IRQ0" input line)
+				(alternate "TIOC3A" bidirectional line)
+				(alternate "RLIN30RX" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "P6_8"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D24" bidirectional line)
+				(alternate "LCD0_DATA16" output line)
+				(alternate "SSISCK0" bidirectional line)
+				(alternate "IRQ1" input line)
+				(alternate "TIOC3B" bidirectional line)
+				(alternate "RLIN30TX" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "P6_9"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D25" bidirectional line)
+				(alternate "LCD0_DATA17" output line)
+				(alternate "SSIWS0" bidirectional line)
+				(alternate "IRQ2" input line)
+				(alternate "TIOC3C" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "P6_10"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D26" bidirectional line)
+				(alternate "LCD0_DATA18" output line)
+				(alternate "SSITxD0" output line)
+				(alternate "IRQ3" input line)
+				(alternate "TIOC3D" bidirectional line)
+				(alternate "CAN1TX" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "P6_11"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D27" bidirectional line)
+				(alternate "LCD0_DATA19" output line)
+				(alternate "SSIRxD0" input line)
+				(alternate "SSIDATA2" bidirectional line)
+				(alternate "SCK0" bidirectional line)
+				(alternate "CAN1RX" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "P6_12"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D28" bidirectional line)
+				(alternate "LCD0_DATA20" output line)
+				(alternate "RSPCK1" bidirectional line)
+				(alternate "SSISCK2" bidirectional line)
+				(alternate "RTS0" bidirectional inverted)
+				(alternate "DV0_DATA0" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "P6_13"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D29" bidirectional line)
+				(alternate "LCD0_DATA21" output line)
+				(alternate "SSL10" bidirectional line)
+				(alternate "SSIWS2" bidirectional line)
+				(alternate "CTS0" bidirectional inverted)
+				(alternate "DV0_DATA1" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "P6_14"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D30" bidirectional line)
+				(alternate "LCD0_DATA22" output line)
+				(alternate "MOSI1" bidirectional line)
+				(alternate "SSIDATA2" bidirectional line)
+				(alternate "RxD0" input line)
+				(alternate "DV0_DATA2" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "P6_15"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "D31" bidirectional line)
+				(alternate "LCD0_DATA23" output line)
+				(alternate "MISO1" bidirectional line)
+				(alternate "TxD0" output line)
+				(alternate "DV0_DATA3" input line)
+			)
+		)
+		(symbol "R7S721020VLFP_8_1"
+			(rectangle (start 0 0) (end 30.48 -33.02) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "P7_0"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
 				(number "42"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "LCD0_EXTCLK" input clock)
+				(alternate "MMC_CD" input line)
+				(alternate "SD_CD_1" input line)
+				(alternate "SPDIF_OUT" output line)
+				(alternate "TIOC2A" bidirectional line)
+				(alternate "DV0_DATA4" input line)
+				(alternate "SCI_SCK0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "P7_1/~{CS1}/AUDIO_XOUT/SD_WP_1/TxD2/DV0_DATA5/SCI_RXD0/IrRXD"
+				(name "P7_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "43"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CS1" output inverted)
+				(alternate "AUDIO_XOUT" output line)
+				(alternate "SD_WP_1" input line)
+				(alternate "TxD2" output line)
+				(alternate "DV0_DATA5" input line)
+				(alternate "SCI_RXD0" input line)
+				(alternate "IrRXD" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "P7_2/~{CS4}/MMC_D1/SD_D1_1/IRQ4/CAN0RX/DV0_DATA6/SCI_TXD0/IrTXD"
+				(name "P7_2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "44"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CS4" output inverted)
+				(alternate "MMC_D1" bidirectional line)
+				(alternate "SD_D1_1" bidirectional line)
+				(alternate "IRQ4" input line)
+				(alternate "CAN0RX" input line)
+				(alternate "DV0_DATA6" input line)
+				(alternate "SCI_TXD0" output line)
+				(alternate "IrTXD" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "P7_3/~{CS5}/MMC_D0/SD_D0_1/IRQ3/CAN0TX/DV0_DATA7/_~{SCI}_~{CTS0}/~{RTS0}"
+				(name "P7_3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "45"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CS5" output inverted)
+				(alternate "MMC_D0" bidirectional line)
+				(alternate "SD_D0_1" bidirectional line)
+				(alternate "IRQ3" input line)
+				(alternate "CAN0TX" output line)
+				(alternate "DV0_DATA7" input line)
+				(alternate "SCI_CTS0/RTS0" bidirectional inverted)
 			)
 			(pin bidirectional line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "P7_4/~{WAIT}/MMC_CLK/SD_CLK_1/IETxD/LCD0_CLK/SCI_SCK1"
+				(name "P7_4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "47"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "WAIT" input inverted)
+				(alternate "MMC_CLK" output line)
+				(alternate "SD_CLK_1" output line)
+				(alternate "IETxD" output line)
+				(alternate "LCD0_CLK" output line)
+				(alternate "SCI_SCK1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "P7_5/~{BS}/MMC_CMD/SD_CMD_1/TxD0/IERxD/LCD0_TCON4/SCI_RXD1"
+				(name "P7_5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "48"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "BS" output inverted)
+				(alternate "MMC_CMD" bidirectional line)
+				(alternate "SD_CMD_1" bidirectional line)
+				(alternate "TxD0" output line)
+				(alternate "IERxD" input line)
+				(alternate "LCD0_TCON4" output line)
+				(alternate "SCI_RXD1" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "P7_6/~{WE2}/DQMUL/MMC_D3/SD_D3_1/IRQ6/~{CTS2}/LCD0_TCON5/SCI_TXD1"
+				(name "P7_6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "49"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "WE2" output inverted)
+				(alternate "DQMUL" output line)
+				(alternate "MMC_D3" bidirectional line)
+				(alternate "SD_D3_1" bidirectional line)
+				(alternate "IRQ6" input line)
+				(alternate "CTS2" bidirectional inverted)
+				(alternate "LCD0_TCON5" output line)
+				(alternate "SCI_TXD1" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -20.32 0)
 				(length 5.08)
-				(name "P7_7/~{WE3}/DQMUU/~{AH}/MMC_D2/SD_D2_1/IRQ5/~{RTS2}/LCD0_TCON6/~{SCI}_~{CTS1}/~{RTS1}"
+				(name "P7_7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "51"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "WE3" output inverted)
+				(alternate "DQMUU" output line)
+				(alternate "AH" output inverted)
+				(alternate "MMC_D2" bidirectional line)
+				(alternate "SD_D2_1" bidirectional line)
+				(alternate "IRQ5" input line)
+				(alternate "RTS2" bidirectional inverted)
+				(alternate "LCD0_TCON6" output line)
+				(alternate "SCI_CTS1/RTS1" bidirectional inverted)
 			)
 			(pin bidirectional line
 				(at -5.08 -22.86 0)
 				(length 5.08)
-				(name "P7_8/~{CS2}/SSISCK1/DV0_CLK/IRQ3/TxD0"
+				(name "P7_8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "52"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CS2" output inverted)
+				(alternate "SSISCK1" bidirectional line)
+				(alternate "DV0_CLK" input clock)
+				(alternate "IRQ3" input line)
+				(alternate "TxD0" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -25.4 0)
 				(length 5.08)
-				(name "P7_9/A25/SSIWS1/DV0_VSYNC/IRQ5/SCK3/TIOC1A"
+				(name "P7_9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "53"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "A25" output line)
+				(alternate "SSIWS1" bidirectional line)
+				(alternate "DV0_VSYNC" input line)
+				(alternate "IRQ5" input line)
+				(alternate "SCK3" bidirectional line)
+				(alternate "TIOC1A" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -27.94 0)
 				(length 5.08)
-				(name "P7_10/TEND0/SSITxD1/DV0_HSYNC/RxD3"
+				(name "P7_10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "54"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "TEND0" output line)
+				(alternate "SSITxD1" output line)
+				(alternate "DV0_HSYNC" input line)
+				(alternate "RxD3" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -30.48 0)
 				(length 5.08)
-				(name "P7_11/DACK0/SSIRxD1/CAN_CLK/SCK2/TxD3/AUDIO_XOUT/AUDIO_XOUT3"
+				(name "P7_11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "55"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "DACK0" output line)
+				(alternate "SSIRxD1" input line)
+				(alternate "CAN_CLK" input clock)
+				(alternate "SCK2" bidirectional line)
+				(alternate "TxD3" output line)
+				(alternate "AUDIO_XOUT" output line)
+				(alternate "AUDIO_XOUT3" output line)
 			)
 		)
-		(symbol "R7S721020VLFP_9_0"
-			(rectangle
-				(start 30.48 0)
-				(end 0 -50.8)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
+		(symbol "R7S721020VLFP_8_2"
+			(rectangle (start 0 8.89) (end 30.48 -33.02) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "MPU"
+				(at 15.24 6.42 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
 				)
 			)
-			(pin input line
+			(text "RZ/A1L"
+				(at 15.24 3.55 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 30.48 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 15.35 -2.03) (xy 16 -2.03) (xy 16 -15.98) (xy 16.55 -16.51) (xy 16 -17.04) (xy 16 -30.99) (xy 15.35 -30.99)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "P7"
+				(at 22.86 -15.09 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(polyline (pts (xy 22.37 -17.73) (xy 21.88 -18.05) (xy 22.37 -18.37)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 21.88 -18.05) (xy 23.84 -18.05)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 23.35 -17.73) (xy 23.84 -18.05) (xy 23.35 -18.37)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "P7_0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "LCD0_EXTCLK" input clock)
+				(alternate "MMC_CD" input line)
+				(alternate "SD_CD_1" input line)
+				(alternate "SPDIF_OUT" output line)
+				(alternate "TIOC2A" bidirectional line)
+				(alternate "DV0_DATA4" input line)
+				(alternate "SCI_SCK0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "P7_1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CS1" output inverted)
+				(alternate "AUDIO_XOUT" output line)
+				(alternate "SD_WP_1" input line)
+				(alternate "TxD2" output line)
+				(alternate "DV0_DATA5" input line)
+				(alternate "SCI_RXD0" input line)
+				(alternate "IrRXD" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "P7_2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CS4" output inverted)
+				(alternate "MMC_D1" bidirectional line)
+				(alternate "SD_D1_1" bidirectional line)
+				(alternate "IRQ4" input line)
+				(alternate "CAN0RX" input line)
+				(alternate "DV0_DATA6" input line)
+				(alternate "SCI_TXD0" output line)
+				(alternate "IrTXD" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "P7_3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CS5" output inverted)
+				(alternate "MMC_D0" bidirectional line)
+				(alternate "SD_D0_1" bidirectional line)
+				(alternate "IRQ3" input line)
+				(alternate "CAN0TX" output line)
+				(alternate "DV0_DATA7" input line)
+				(alternate "SCI_CTS0/RTS0" bidirectional inverted)
+			)
+			(pin bidirectional line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "P7_4"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "WAIT" input inverted)
+				(alternate "MMC_CLK" output line)
+				(alternate "SD_CLK_1" output line)
+				(alternate "IETxD" output line)
+				(alternate "LCD0_CLK" output line)
+				(alternate "SCI_SCK1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "P7_5"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "BS" output inverted)
+				(alternate "MMC_CMD" bidirectional line)
+				(alternate "SD_CMD_1" bidirectional line)
+				(alternate "TxD0" output line)
+				(alternate "IERxD" input line)
+				(alternate "LCD0_TCON4" output line)
+				(alternate "SCI_RXD1" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "P7_6"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "49"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "WE2" output inverted)
+				(alternate "DQMUL" output line)
+				(alternate "MMC_D3" bidirectional line)
+				(alternate "SD_D3_1" bidirectional line)
+				(alternate "IRQ6" input line)
+				(alternate "CTS2" bidirectional inverted)
+				(alternate "LCD0_TCON5" output line)
+				(alternate "SCI_TXD1" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "P7_7"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "51"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "WE3" output inverted)
+				(alternate "DQMUU" output line)
+				(alternate "AH" output inverted)
+				(alternate "MMC_D2" bidirectional line)
+				(alternate "SD_D2_1" bidirectional line)
+				(alternate "IRQ5" input line)
+				(alternate "RTS2" bidirectional inverted)
+				(alternate "LCD0_TCON6" output line)
+				(alternate "SCI_CTS1/RTS1" bidirectional inverted)
+			)
+			(pin bidirectional line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "P7_8"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "52"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CS2" output inverted)
+				(alternate "SSISCK1" bidirectional line)
+				(alternate "DV0_CLK" input clock)
+				(alternate "IRQ3" input line)
+				(alternate "TxD0" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "P7_9"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "53"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "A25" output line)
+				(alternate "SSIWS1" bidirectional line)
+				(alternate "DV0_VSYNC" input line)
+				(alternate "IRQ5" input line)
+				(alternate "SCK3" bidirectional line)
+				(alternate "TIOC1A" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "P7_10"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "54"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "TEND0" output line)
+				(alternate "SSITxD1" output line)
+				(alternate "DV0_HSYNC" input line)
+				(alternate "RxD3" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "P7_11"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "55"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "DACK0" output line)
+				(alternate "SSIRxD1" input line)
+				(alternate "CAN_CLK" input clock)
+				(alternate "SCK2" bidirectional line)
+				(alternate "TxD3" output line)
+				(alternate "AUDIO_XOUT" output line)
+				(alternate "AUDIO_XOUT3" output line)
+			)
+		)
+		(symbol "R7S721020VLFP_9_1"
+			(rectangle (start 0 0) (end 30.48 -50.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input clock
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "EXTAL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "70"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1391631,32 +1394645,32 @@
 				(name "XTAL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "71"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "RTC_X1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "67"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1391667,32 +1394681,32 @@
 				(name "RTC_X2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "68"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "USB_X1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "139"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1391703,32 +1394717,32 @@
 				(name "USB_X2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "140"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -25.4 0)
 				(length 5.08)
 				(name "AUDIO_X1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "91"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1391739,14 +1394753,14 @@
 				(name "AUDIO_X2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "92"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1391757,14 +1394771,14 @@
 				(name "CKIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "37"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1391775,32 +1394789,32 @@
 				(name "NMI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "74"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -43.18 0)
 				(length 5.08)
-				(name "~{RES}"
+				(name "RES"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "76"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1391811,14 +1394825,14 @@
 				(name "BSCANP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "89"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1391829,14 +1394843,14 @@
 				(name "DP0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "151"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1391847,14 +1394861,14 @@
 				(name "DM0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "150"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1391862,17 +1394876,17 @@
 			(pin input line
 				(at 35.56 -7.62 180)
 				(length 5.08)
-				(name "VBUSIN0"
+				(name "VBUS0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "152"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1391883,14 +1394897,14 @@
 				(name "DP1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "144"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1391901,14 +1394915,14 @@
 				(name "DM1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "143"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1391916,38 +1394930,39 @@
 			(pin input line
 				(at 35.56 -27.94 180)
 				(length 5.08)
-				(name "VBUSIN1"
+				(name "VBUS1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "145"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at 35.56 -38.1 180)
 				(length 5.08)
 				(name "TCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "101"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "SWDCLK" input clock)
 			)
 			(pin input line
 				(at 35.56 -40.64 180)
@@ -1391955,100 +1394970,697 @@
 				(name "TMS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "100"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "SWDIO" bidirectional line)
 			)
 			(pin input line
 				(at 35.56 -43.18 180)
 				(length 5.08)
-				(name "JP0_0/TDI"
+				(name "JP0_0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "99"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "TDI" input line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at 35.56 -45.72 180)
 				(length 5.08)
-				(name "JP0_1/TDO"
+				(name "JP0_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "98"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "TDO" output line)
 			)
-			(pin input line
+			(pin input inverted
 				(at 35.56 -48.26 180)
 				(length 5.08)
-				(name "~{TRST}"
+				(name "TRST"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "97"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
 		)
-		(symbol "R7S721020VLFP_10_0"
-			(rectangle
-				(start 30.48 0)
-				(end 0 -119.38)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
+		(symbol "R7S721020VLFP_9_2"
+			(rectangle (start 0 8.89) (end 30.48 -50.8) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "MPU"
+				(at 15.24 6.42 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
 				)
 			)
+			(text "RZ/A1L"
+				(at 15.24 3.55 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 30.48 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 1.27) (xy 15.24 -50.8)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 15.24 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 15.24 -15.24)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 15.24 -22.86)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -30.48) (xy 15.24 -30.48)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -35.56) (xy 15.24 -35.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -15.24) (xy 30.48 -15.24)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -33.02) (xy 30.48 -33.02)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "USB 0"
+				(at 22.86 -11 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "USB 1"
+				(at 22.86 -18.75 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "JTAG/SWD"
+				(at 22.86 -35.53 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(polyline (pts (xy 9.1 -2.09) (xy 9.75 -2.09) (xy 9.75 -3.28) (xy 10.3 -3.81) (xy 9.75 -4.34) (xy 9.75 -5.53) (xy 9.1 -5.53)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "OSC"
+				(at 12.46 -3.81 0)
+				(effects
+					(font
+						(size 0.98 0.98)
+					)
+				)
+			)
+			(polyline (pts (xy 9.1 -9.71) (xy 9.75 -9.71) (xy 9.75 -10.9) (xy 10.3 -11.43) (xy 9.75 -11.96) (xy 9.75 -13.15) (xy 9.1 -13.15)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "OSC"
+				(at 12.46 -11.43 0)
+				(effects
+					(font
+						(size 0.98 0.98)
+					)
+				)
+			)
+			(polyline (pts (xy 9.1 -17.33) (xy 9.75 -17.33) (xy 9.75 -18.52) (xy 10.3 -19.05) (xy 9.75 -19.58) (xy 9.75 -20.77) (xy 9.1 -20.77)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "OSC"
+				(at 12.46 -19.05 0)
+				(effects
+					(font
+						(size 0.98 0.98)
+					)
+				)
+			)
+			(polyline (pts (xy 9.1 -24.95) (xy 9.75 -24.95) (xy 9.75 -26.14) (xy 10.3 -26.67) (xy 9.75 -27.2) (xy 9.75 -28.39) (xy 9.1 -28.39)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "OSC"
+				(at 12.46 -26.67 0)
+				(effects
+					(font
+						(size 0.98 0.98)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "EXTAL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "70"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "XTAL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "71"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "RTC_X1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "67"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "RTC_X2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "68"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "USB_X1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "139"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "USB_X2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "140"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "AUDIO_X1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "91"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "AUDIO_X2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "92"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "CKIO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "NMI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "74"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "RES"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "76"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -48.26 0)
+				(length 5.08)
+				(name "BSCANP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "89"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 35.56 -2.54 180)
+				(length 5.08)
+				(name "DP0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "151"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 35.56 -5.08 180)
+				(length 5.08)
+				(name "DM0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "150"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 35.56 -7.62 180)
+				(length 5.08)
+				(name "VBUS0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "152"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 35.56 -22.86 180)
+				(length 5.08)
+				(name "DP1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "144"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 35.56 -25.4 180)
+				(length 5.08)
+				(name "DM1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "143"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 35.56 -27.94 180)
+				(length 5.08)
+				(name "VBUS1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "145"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at 35.56 -38.1 180)
+				(length 5.08)
+				(name "TCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "101"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "SWDCLK" input clock)
+			)
+			(pin input line
+				(at 35.56 -40.64 180)
+				(length 5.08)
+				(name "TMS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "100"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "SWDIO" bidirectional line)
+			)
+			(pin input line
+				(at 35.56 -43.18 180)
+				(length 5.08)
+				(name "JP0_0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "99"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "TDI" input line)
+			)
+			(pin input line
+				(at 35.56 -45.72 180)
+				(length 5.08)
+				(name "JP0_1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "98"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "TDO" output line)
+			)
+			(pin input inverted
+				(at 35.56 -48.26 180)
+				(length 5.08)
+				(name "TRST"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "97"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+		)
+		(symbol "R7S721020VLFP_10_1"
+			(rectangle (start 0 0) (end 30.48 -119.38) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "AVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "86"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392059,14 +1395671,14 @@
 				(name "AVSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "87"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392077,14 +1395689,14 @@
 				(name "PVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392095,14 +1395707,14 @@
 				(name "PVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392113,14 +1395725,14 @@
 				(name "PVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "39"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392131,14 +1395743,14 @@
 				(name "PVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "50"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392149,14 +1395761,14 @@
 				(name "PVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "62"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392167,14 +1395779,14 @@
 				(name "PVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "77"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392185,14 +1395797,14 @@
 				(name "PVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "90"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392203,14 +1395815,14 @@
 				(name "PVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "109"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392221,14 +1395833,14 @@
 				(name "PVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "123"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392239,14 +1395851,14 @@
 				(name "PVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "174"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392257,14 +1395869,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392275,14 +1395887,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392293,14 +1395905,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "34"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392311,14 +1395923,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "58"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392329,14 +1395941,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "95"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392347,14 +1395959,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "105"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392365,14 +1395977,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "119"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392383,14 +1395995,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392401,14 +1396013,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392419,14 +1396031,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392437,14 +1396049,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392455,14 +1396067,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "36"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392473,14 +1396085,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "46"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392491,14 +1396103,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "61"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392509,14 +1396121,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "72"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392527,14 +1396139,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "73"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392545,14 +1396157,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "75"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392563,14 +1396175,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "93"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392581,14 +1396193,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "102"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392599,14 +1396211,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "107"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392617,14 +1396229,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "116"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392635,14 +1396247,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "121"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392653,14 +1396265,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "138"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392671,14 +1396283,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "162"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392689,14 +1396301,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "163"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392707,14 +1396319,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "171"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392725,14 +1396337,14 @@
 				(name "USBDVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "146"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392743,14 +1396355,14 @@
 				(name "USBDVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "153"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392761,14 +1396373,14 @@
 				(name "USBDVSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "147"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392779,14 +1396391,14 @@
 				(name "USBDVSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "154"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392797,14 +1396409,14 @@
 				(name "USBDPVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "141"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392815,14 +1396427,14 @@
 				(name "USBDPVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "148"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392833,14 +1396445,14 @@
 				(name "USBDPVSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "142"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392851,14 +1396463,14 @@
 				(name "USBDPVSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "149"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392869,14 +1396481,14 @@
 				(name "USBUVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "160"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392887,14 +1396499,14 @@
 				(name "USBUVSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "161"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392905,14 +1396517,14 @@
 				(name "USBAVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "158"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392923,14 +1396535,14 @@
 				(name "USBAVSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "159"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392941,14 +1396553,14 @@
 				(name "USBAPVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "157"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392959,14 +1396571,14 @@
 				(name "USBAPVSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "156"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392977,14 +1396589,14 @@
 				(name "REFRIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "155"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1392995,14 +1396607,14 @@
 				(name "AVREF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "88"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1393010,17 +1396622,1242 @@
 			(pin power_in line
 				(at 35.56 -116.84 180)
 				(length 5.08)
-				(name "PLLVcc"
+				(name "PLLVCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "69"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+		)
+		(symbol "R7S721020VLFP_10_2"
+			(rectangle (start 0 8.89) (end 30.48 -119.38) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "MPU"
+				(at 15.24 6.42 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
+				)
+			)
+			(text "RZ/A1L"
+				(at 15.24 3.55 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 30.48 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 1.27) (xy 15.24 -119.38)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -17.78) (xy 15.24 -17.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -46.99) (xy 15.24 -46.99)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -68.58) (xy 15.24 -68.58)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -17.78) (xy 30.48 -17.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -35.56) (xy 30.48 -35.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -53.34) (xy 30.48 -53.34)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -71.12) (xy 30.48 -71.12)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -88.9) (xy 30.48 -88.9)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -97.79) (xy 30.48 -97.79)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -110.49) (xy 30.48 -110.49)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "ANALOG"
+				(at 10.06 -8.89 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "I/O"
+				(at 10.06 -31.75 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "CORE"
+				(at 10.06 -58.42 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "GND"
+				(at 10.06 -93.98 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "USB D"
+				(at 22.86 -8.89 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "USB DP"
+				(at 22.86 -26.67 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "USB U"
+				(at 22.86 -44.45 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "USB A"
+				(at 22.86 -62.23 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "USB AP"
+				(at 22.86 -80.01 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "AVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "86"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "AVSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "87"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "PVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "PVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "PVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "PVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "50"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "PVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "62"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "PVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "77"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "PVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "90"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "PVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "109"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "PVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "123"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "PVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "174"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -50.8 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -53.34 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -55.88 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -58.42 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "58"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -60.96 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "95"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -63.5 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "105"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -66.04 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "119"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -71.12 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -73.66 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -76.2 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -78.74 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -81.28 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -83.82 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -86.36 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "61"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -88.9 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "72"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -91.44 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "73"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -93.98 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "75"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -96.52 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "93"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -99.06 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "102"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -101.6 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "107"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -104.14 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "116"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -106.68 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "121"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -109.22 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "138"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -111.76 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "162"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -114.3 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "163"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -116.84 0)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "171"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -2.54 180)
+				(length 5.08)
+				(name "USBDVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "146"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -5.08 180)
+				(length 5.08)
+				(name "USBDVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "153"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -12.7 180)
+				(length 5.08)
+				(name "USBDVSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "147"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -15.24 180)
+				(length 5.08)
+				(name "USBDVSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "154"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -20.32 180)
+				(length 5.08)
+				(name "USBDPVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "141"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -22.86 180)
+				(length 5.08)
+				(name "USBDPVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "148"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -30.48 180)
+				(length 5.08)
+				(name "USBDPVSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "142"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -33.02 180)
+				(length 5.08)
+				(name "USBDPVSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "149"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -38.1 180)
+				(length 5.08)
+				(name "USBUVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "160"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -50.8 180)
+				(length 5.08)
+				(name "USBUVSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "161"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -55.88 180)
+				(length 5.08)
+				(name "USBAVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "158"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -68.58 180)
+				(length 5.08)
+				(name "USBAVSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "159"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -73.66 180)
+				(length 5.08)
+				(name "USBAPVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "157"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -86.36 180)
+				(length 5.08)
+				(name "USBAPVSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "156"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 35.56 -91.44 180)
+				(length 5.08)
+				(name "REFRIN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "155"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 35.56 -104.14 180)
+				(length 5.08)
+				(name "AVREF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "88"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -116.84 180)
+				(length 5.08)
+				(name "PLLVCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "69"
+					(effects
+						(font
+							(size 0.82 0.82)
 						)
 					)
 				)

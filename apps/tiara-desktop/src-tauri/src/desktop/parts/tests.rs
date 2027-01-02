@@ -123,6 +123,7 @@ mod cern_rf;
 mod cern_rf_baluns;
 mod cern_rf_transformers;
 mod cern_rx610;
+mod cern_rza1l;
 mod cern_s25;
 mod cern_schrack_relays;
 mod cern_sdram;

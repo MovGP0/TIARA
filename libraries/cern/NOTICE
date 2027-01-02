@@ -915,3 +915,8 @@ On 2027-01-02 TIARA added IEC layouts and selectable peripheral
 functions to both RX610 packages. Both styles use corrected supply,
 port and clock roles. Pin positions, unit assignments and footprint
 links are unchanged.
+
+On 2027-01-02 TIARA added IEC layouts and selectable peripheral
+functions to all ten R7S721020VLFP units, corrected input-only ports,
+VBUS names and broken multiplexed labels, and retained the original
+pin numbering, wire positions and footprint assignment.

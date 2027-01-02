@@ -4513,3 +4513,25 @@ control unit uses KEB. Both preserve the original wire endpoints.
 - Check availability before starting a new design. Renesas lists
   [VNFP#V0](https://www.renesas.com/en/products/rx610/part-details/r5f56108vnfp-v0) and [WNBG#U0](https://www.renesas.com/en/products/rx610/part-details/r5f56108wnbg-u0) as
   not recommended for new designs. CERN stores the base part numbers.
+
+### CERN Logic Renesas R7S721020VLFP
+
+Use the [176-pin QFP drawing](https://www.renesas.com/en/document/dst/rza1l-group-rza1lu-group-rza1lc-group-datasheet#page=28) for this
+RZ/A1L. Place all ten units. A through H cover ports P0 through P7.
+Unit I includes oscillators, USB signals and debug. Unit J contains
+supplies and references. The standard style uses IC and the IEC style
+uses KEB.
+
+- P0 and P1_8 through P1_15 are input-only. P1_0 through P1_7
+  support bidirectional signals with open-drain outputs. See the
+  [port table](https://www.renesas.com/en/document/dst/rza1l-group-rza1lu-group-rza1lc-group-datasheet#page=18). Select the alternate
+  pin function to see its direction and graphic style. RD_nWR denotes
+  the combined read/write output on pin 134, with low for write.
+- On unit I select [SWDCLK and SWDIO](https://www.renesas.com/en/document/mah/rza1l-group-rza1lu-group-rza1lc-group-users-manual-hardware#page=2268)
+  for serial wire debug. JP0_1 is an input in port mode and drives
+  TDO in JTAG mode.
+- Check [power requirements](https://www.renesas.com/en/document/dst/rza1l-group-rza1lu-group-rza1lc-group-datasheet#page=7) for each domain.
+  The QFP needs a [5.6 kΩ ±1% resistor](https://www.renesas.com/en/document/dst/rza1l-group-rza1lu-group-rza1lc-group-datasheet#page=17)
+  between REFRIN (155) and USBAPVSS (156).
+- Renesas lists the [#AA1 order](https://www.renesas.com/en/products/rz-a1l/part-details/r7s721020vlfp-aa1) as
+  not recommended for new designs. CERN stores the base part number.

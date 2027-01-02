@@ -894,3 +894,8 @@ On 2027-01-02 TIARA added IEC layouts and updated descriptions
 for seven PIC16F727, PIC16F876A and PIC16F877A entries. Electrical
 symbols include selectable pin functions. PIC16F877A-I/L_a remains
 a four-unit, non-electrical drawing for a separate wired socket.
+
+On 2027-01-02 TIARA added IEC layouts, selectable pin functions
+and corrected descriptions for six PIC18 and PIC24 controllers.
+Review existing PIC24FJ1024GB610 USB, interrupt and I2C wiring
+and both PIC24FxxKA10x UART clock assignments before reuse.

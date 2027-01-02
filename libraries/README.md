@@ -4394,3 +4394,46 @@ Verify the assembly and bill of materials with the board owner.
 The _b stock key uses the same electrical symbol as the soldered
 version. Its 23.50 mm square socket needs more space than the chip.
 No footprint or assembly height was changed.
+
+### CERN Logic PIC18 and PIC24 controllers
+
+**Review existing PIC24FJ1024GB610-I/PT nets before reuse.** The CERN
+symbol mixed in assignments from the non-USB GA610. Microchip's
+[GB610 table](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU16/ProductDocuments/DataSheets/PIC24FJ1024GA610-GB610-Family-Data-Sheet-DS30010074G.pdf#page=11) and
+[connection requirements](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU16/ProductDocuments/DataSheets/PIC24FJ1024GA610-GB610-Family-Data-Sheet-DS30010074G.pdf#page=41) apply to this
+100-pin TQFP. The symbol update preserves wire coordinates and cannot
+reassign an existing net. Review the PCB as well as the schematic.
+
+| Pins | Check on the GB610 |
+| --- | --- |
+| 54 | VBUS sense or RF7, depending on configuration |
+| 55 | Supply VUSB3V3 even when USB is unused. Remove any INT0 or RF6 signal. |
+| 56 and 57 | D−/RG3 and D+/RG2 respectively |
+| 66 and 67 | SCL1 and SDA1 respectively |
+| 72 | INT0 on RD0 |
+
+Microchip lists [PIC24FJ1024GB610](https://www.microchip.com/en-us/product/pic24fj1024gb610)
+as not recommended for new designs. The PIC24FJ256GB110 has its
+own [pinout](https://ww1.microchip.com/downloads/en/DeviceDoc/39897c.pdf#page=7). Check regulator mode when
+selecting VCAP or VDDCORE on pin 85.
+
+- On the PIC24F08KA101 and PIC24F16KA102, use the [UART
+  correction](https://ww1.microchip.com/downloads/en/DeviceDoc/80473e.pdf#page=9). The baud clocks share RTS.
+  Check U2BCLK and U1BCLK on pins 9 and 13 of the SOIC20 or 11 and
+  18 of the SSOP28. Pins 5 and 6 retain the receive functions.
+  RA5 is input-only. For the SSOP28, PMD2 on pin 21 is a printed
+  alias whose direction is unconfirmed. Its passive selection makes
+  no drive claim. Confirm the pin mode before relying on it.
+- PIC18F6527 has [48 KiB of flash](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/39646c.pdf#page=11).
+  Confirm the exact ordering suffix. Both PIC18 parts have input-only
+  RG5. Check the PIC18F67K40 [routing tables](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/PIC18%28L%29F67K40-Data-Sheet-DS400001841.pdf#page=309)
+  before configuring firmware.
+- The IEC drawings use KEB and group GPIO by port. The arrows show
+  the digital port capability. The standard drawings use IC.
+  Leave 8.89 mm above the body for the IEC header. Pin menus include
+  functions omitted from long labels and use native clock and
+  inversion styles. Selecting functions does not program the chip.
+  Match both routes of a bidirectional peripheral and rerun ERC.
+- Check the shared [SOIC20](https://ww1.microchip.com/downloads/en/DeviceDoc/39927c.pdf#page=261) and
+  [SSOP28](https://ww1.microchip.com/downloads/en/DeviceDoc/39927c.pdf#page=258) lands against the recommended
+  pad lengths and row spacing before fabrication. No footprints changed.

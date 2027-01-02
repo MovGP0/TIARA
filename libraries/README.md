@@ -4299,3 +4299,31 @@ complementary strobes on A2 and A8. E2 and E8 carry VREF and CK.
   marks complementary signals. Clock markers and active-low bubbles use
   KiCad pin styles. DM/RDQS on B3 of the x8 device offers separate mask
   input and read-strobe output modes. Leave unused and reserved pins open.
+
+### CERN Logic Alliance, Samsung and Infineon memory
+
+**Replace and rewire any existing S27KS0642GABHV02 [alt] manually.**
+The old alternate was a 16-pin serial flash symbol. None of its pin
+numbers matches the [24-ball HyperRAM package](https://www.infineon.com/assets/row/public/documents/10/49/infineon-s27kl0642-s27ks0642-3.0-v-1.8-v-64-mb-8-mb-hyperram-self-refresh-dram-datasheet-en.pdf#page=49).
+Identify the intended chip before changing the sheet. For HyperRAM,
+place the corrected symbol, reconnect by function and check the PCB
+netlist, ERC and DRC. For serial flash, select the actual flash part.
+TIARA does not migrate those nets. Both HyperRAM layouts now share
+the same ball map and 1 mm pitch. The alternate puts data on the right.
+The CERN order stem omits the final [packing digit](https://www.infineon.com/assets/row/public/documents/10/49/infineon-s27kl0642-s27ks0642-3.0-v-1.8-v-64-mb-8-mb-hyperram-self-refresh-dram-datasheet-en.pdf#page=56).
+
+- **AS4C16M32MA** retains its CERN key. The available
+  [Alliance drawing](https://www.alliancememory.com/wp-content/uploads/20171206_AllianceMemory_512M_LPSDRAM_AS4C16M32MSA-6BINTR_rev1.0_Dec2017.pdf#page=4) is for AS4C16M32MSA-6BIN.
+  Its 90 balls match. Confirm the MA order and ratings before use.
+- **AS4C512M16D4B** stores 8 Gbit. The [x16 addressing table](https://www.alliancememory.com/wp-content/uploads/AllianceMemory_AS4C512M16D4B_AS4C1G8D4B_8Gb_DDR4_Datasheet_Rev1.0_Sep2024.pdf#page=2)
+  uses A0 through A15. L8 retains its shared A16/RAS name from the
+  [ball map](https://www.alliancememory.com/wp-content/uploads/AllianceMemory_AS4C512M16D4B_AS4C1G8D4B_8Gb_DDR4_Datasheet_Rev1.0_Sep2024.pdf#page=22). Use the 2.5 V VPP supply in
+  addition to 1.2 V VDD and VDDQ.
+- **K4B2G0446B** uses A14 on N7, as shown by the
+  [Samsung x4 diagram](https://datasheet.octopart.com/K4B2G0846B-HCH9-Samsung-datasheet-17924874.pdf#page=6) and
+  [address table](https://datasheet.octopart.com/K4B2G0846B-HCH9-Samsung-datasheet-17924874.pdf#page=12). Its body is rectangular.
+
+All five symbols use IC for the standard style and CFA for the IEC
+alternative. Allow 8.89 mm above the body for the IEC header. The
+styles share the same terminals within each symbol. Rerun ERC after
+updating existing sheets to pick up the corrected electrical types.

@@ -878,3 +878,9 @@ graphics and descriptions for MT46V256M4P-75:A, MT47H128M16RT,
 MT47H16M16BG, MT47H256M8EB, MT47H32M16HR and MT47H64M16HR.
 MT47H256M8EB now uses B8 for VSSQ and B9 for DQ7. Check PCB nets and
 the device revision before use. MT47H128M16RT requires a 9 mm wide body.
+
+On 2027-01-02 TIARA added IEC alternatives and corrected pin roles,
+graphics and descriptions for AS4C16M32MA, AS4C512M16D4B, K4B2G0446B
+and both S27KS0642GABHV02 layouts. The MA order is unconfirmed.
+The HyperRAM alternate replaces a misassigned 16-pin flash symbol
+with a 24-ball layout and requires manual rewiring.

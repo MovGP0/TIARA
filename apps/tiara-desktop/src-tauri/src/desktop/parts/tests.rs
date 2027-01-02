@@ -82,6 +82,7 @@ mod cern_magnetics;
 mod cern_mb85;
 mod cern_mechanical;
 mod cern_meder_relays;
+mod cern_memory_arrays;
 mod cern_memory_modules;
 mod cern_memory_sockets;
 mod cern_microchip_i2c;

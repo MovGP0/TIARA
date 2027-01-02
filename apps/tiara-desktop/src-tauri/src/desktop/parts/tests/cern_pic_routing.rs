@@ -37,6 +37,8 @@ fn verify_package(body: &Drawing, order: &str) -> Result<(), String> {
         check(body, &pad, &pin.name, role)?;
         assert_eq!(pin.shape, if key == "MCLR" { "inverted" } else { "line" });
         assert!(!pin.hidden);
+        let names: std::collections::BTreeSet<_> = pin.functions.iter().map(|f| &f.name).collect();
+        assert_eq!(names.len(), pin.functions.len(), "duplicate on {pad}");
         for (choice, mode) in pin.functions.iter().enumerate() {
             tiara_parts::select_function(
                 &mut pins,
@@ -72,6 +74,8 @@ fn choices(order: &str) -> &'static [Selection] {
             ("42", "ICSPCLK", "input", "clock"),
             ("48", "TX1", "output", "line"),
             ("11", "SS1", "input", "inverted"),
+            ("26", "ADCACT", "input", "line"),
+            ("34", "SCL1", "bidirectional", "line"),
         ],
         KA101 => &[
             ("5", "U2RX", "input", "line"),
@@ -214,6 +218,34 @@ fn cern_pic_routing_preserves_package_and_wire_positions() -> Result<(), String>
                 check(&active, pad, function, role)?;
                 assert_eq!(active.terminal(pad).ok_or(name)?.shape, shape);
             }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn cern_pic_k40_embedded_choices_keep_their_own_indices() -> Result<(), String> {
+    let items = library("Logic")?;
+    let item = find(&items, "PIC18F67K40")?;
+    let fixture = Fixture::new()?;
+    let saved = fixture.0.join("k40-embedded.tsm");
+    let mut previous = item.clone();
+    let Asset::Symbol(symbol) = &mut previous.asset else {
+        return Err("expected K40 symbol".into());
+    };
+    // Older drawings stored RH0 as both the default and the first alternate.
+    for pin in symbol.pins.iter_mut().filter(|pin| pin.number == "26") {
+        assert_eq!(pin.functions[0].name, "RH0");
+        assert_eq!(pin.functions[1].name, "ADCACT");
+        pin.functions.insert(1, pin.functions[0].clone());
+    }
+    for style in [1, 2] {
+        let (old_wires, legacy) = probe_unit(&previous, 1, style, &[("26".into(), 2)], &saved)?;
+        let (new_wires, current) = probe_unit(item, 1, style, &[("26".into(), 1)], &saved)?;
+        assert_eq!(old_wires, new_wires);
+        for (drawing, choice) in [(&legacy, 2), (&current, 1)] {
+            check(drawing, "26", "ADCACT", "input")?;
+            assert_eq!(drawing.terminal("26").ok_or("lost RH0")?.function, choice);
         }
     }
     Ok(())

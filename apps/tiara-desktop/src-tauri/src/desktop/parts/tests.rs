@@ -104,6 +104,7 @@ mod cern_parallel_nor;
 mod cern_parallel_registers;
 mod cern_passives;
 mod cern_peripherals;
+mod cern_pic_midrange;
 mod cern_pickering;
 mod cern_polarized_relays;
 mod cern_power;

@@ -4327,3 +4327,34 @@ All five symbols use IC for the standard style and CFA for the IEC
 alternative. Allow 8.89 mm above the body for the IEC header. The
 styles share the same terminals within each symbol. Rerun ERC after
 updating existing sheets to pick up the corrected electrical types.
+
+### CERN Logic Microchip PIC12 and PIC16 controllers
+
+The twelve standard and DIN EN 60617 layouts preserve 229 pin numbers
+and connection points. Standard uses IC. The IEC control unit uses KEB.
+Allow 8.89 mm above the body for the IEC header. The arrows show the
+default capabilities of each port bit. A pin shared with GPIO keeps a
+plain line. Select the corresponding KiCad alternate for a clock marker
+or an active-low reset bubble. Changing the schematic function does
+not program peripheral routing or configuration bits.
+
+- **PIC12F683-E/SN** pin 7 is [GP0](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/41211D_.pdf#page=4), including
+  ICSPDAT. Check designs using the old RA5 label. Pin 4 is input-only.
+  The device has 2048 program words.
+- **PIC16F1615** RC3 supports both directions per
+  [TRISC3](https://ww1.microchip.com/downloads/en/DeviceDoc/40001770D.pdf#page=173). RC4 and RC5 default to GPIO.
+  **PIC16F18855-I/SS** uses RA6 and RA7 as GPIO or oscillator pins.
+  Pin 1 also supports RE3 input. Verify the firmware's peripheral pin
+  selections against the [1615](https://ww1.microchip.com/downloads/en/DeviceDoc/40001770D.pdf#page=182) and
+  [18855](https://ww1.microchip.com/downloads/en/DeviceDoc/PIC16%28L%29F18855-75-Data-Sheet-40001802H.pdf#page=234) routing tables.
+- **PIC16F628A** RA4 has an open-drain output. On the ML package,
+  CERN uses 29 for the [exposed pad](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/40044G.pdf#page=168).
+  Microchip lists 28 perimeter terminals. The drawing does not assign
+  the pad a net. Confirm the connection before use. The passive type
+  leaves that decision to the designer.
+- **PIC16F690** uses bits 4 through 7 on port B. Check the I²C pull-ups
+  when using RB4 and RB6 for SDA and SCL.
+
+Rerun ERC on existing designs. No PCB footprint changes are included.
+Review the shared QFN28, SOIC20 and SSOP20 land patterns against
+the manufacturer's recommendations before fabrication.

@@ -884,3 +884,8 @@ graphics and descriptions for AS4C16M32MA, AS4C512M16D4B, K4B2G0446B
 and both S27KS0642GABHV02 layouts. The MA order is unconfirmed.
 The HyperRAM alternate replaces a misassigned 16-pin flash symbol
 with a 24-ball layout and requires manual rewiring.
+
+On 2027-01-02 TIARA added IEC layouts, KiCad pin functions and
+corrected metadata for twelve PIC12F683, PIC16F1615, PIC16F18855,
+PIC16F628A and PIC16F690 entries. PIC12F683 pin 7 is GP0. Verify
+the PIC16F628A QFN exposed pad connection separately.

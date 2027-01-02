@@ -17,6 +17,9 @@ const FLASH_SO8: &str = "/S Q /W VSS D C /HOLD VCC";
 const FLASH_SO16: &str = "/HOLD VCC DU DU DU DU /S Q ~{W}/VPP VSS DU DU DU DU D C";
 const DUAL: &str = "/S DQ1 ~{W}/VPP VSS DQ0 C /HOLD VCC";
 
+const FRAM_SPI: &str = "/CS SO /WP VSS SI SCK /HOLD VDD";
+const FRAM_DFN: &str = "/CS SO /WP VSS SI SCK /HOLD VDD NC";
+
 fn contacts(body: &Drawing, order: &str) -> Result<(), String> {
     for (i, entry) in order.split_ascii_whitespace().enumerate() {
         let sig = entry.trim_start_matches('/');
@@ -26,7 +29,7 @@ fn contacts(body: &Drawing, order: &str) -> Result<(), String> {
             // Microwire DU can be strapped. Flash SO16 DU must stay open.
             "DU" if order == FLASH_SO16 => "no_connect",
             "NC" => "no_connect",
-            "EP" | "DU" => "passive",
+            "EP" | "DU" | "DNU" => "passive",
             "DQ0" | "DQ1" | "SDA" | "SIO0" | "SIO1" | "SIO2" | "SIO3" => "bidirectional",
             _ => "input",
         };
@@ -48,7 +51,26 @@ fn contacts(body: &Drawing, order: &str) -> Result<(), String> {
     Ok(())
 }
 
-const DEVICES: [(&str, &str, &str, &str); 27] = [
+const DEVICES: [(&str, &str, &str, &str); 36] = [
+    ("CY15B104Q", FRAM_DFN, "512k×8", "SPI"),
+    (
+        "CY15B104QN-50SX",
+        "/CS SO /WP VSS SI SCK DNU VDD",
+        "512k×8",
+        "SPI",
+    ),
+    ("FM24CL04B-G", "NC A1 A2 VSS SDA SCL WP VDD", "512×8", "I²C"),
+    ("FM24W256", "A0 A1 A2 VSS SDA SCL WP VDD", "32k×8", "I²C"),
+    ("FM25L04B", FRAM_DFN, "512×8", "SPI"),
+    ("FM25V01-G", FRAM_SPI, "16k×8", "SPI"),
+    ("FM25V05-G", FRAM_SPI, "64k×8", "SPI"),
+    (
+        "FM25V20A",
+        "/CS SO /WP VSS SI SCK DNU VDD NC",
+        "256k×8",
+        "SPI",
+    ),
+    ("FM25W256-G", FRAM_SPI, "32k×8", "SPI"),
     ("M25P05-A", FLASH_SO8, "64k×8", "SPI"),
     (
         "M25P128-VME",
@@ -139,9 +161,25 @@ fn cern_serial_memory_preserves_package_order_polarity_and_width() -> Result<(),
         assert_eq!(wires, connections, "{name}");
         for body in [&standard, &iec] {
             contacts(body, order)?;
+            // These instructions must be visible even on the standard drawing.
+            let notes = labels(body);
+            assert_eq!(notes.contains(&"Tie to VDD"), name == "FM25V20A", "{name}");
+            assert_eq!(
+                notes.contains(&"Open or VDD"),
+                name == "CY15B104QN-50SX",
+                "{name}"
+            );
+            assert_eq!(notes.contains(&"Float"), name == "CY15B104Q", "{name}");
+            assert_eq!(
+                notes.contains(&"No solder"),
+                matches!(name, "FM25L04B" | "FM25V20A"),
+                "{name}"
+            );
         }
         let texts = labels(&iec);
-        let kind = if name.starts_with("M25") {
+        let kind = if name.starts_with("FM") || name.starts_with("CY15") {
+            "F-RAM"
+        } else if name.starts_with("M25") {
             "FLASH"
         } else if name.starts_with("23") {
             "SRAM"

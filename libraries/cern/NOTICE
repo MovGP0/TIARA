@@ -700,3 +700,10 @@ M25P128-VMF, M25P32-VMF, M25P80-VMN6P and both M25PX80-VMN6P layouts.
 TIARA restored the reserved SO16 leads and revised data roles, clock
 and inversion styles, exposed pad role and device descriptions.
 All original contact positions are unchanged.
+
+On 2027-01-02 TIARA added IEC alternatives to CY15B104Q,
+CY15B104QN-50SX, FM24CL04B-G, FM24W256, FM25L04B, FM25V01-G, FM25V05-G,
+FM25V20A and FM25W256-G. TIARA revised serial data and control pins,
+address groups, pad roles and capacities, added the FM25L04B exposed
+pad and annotated assembly and pin 7 restrictions in both styles.
+All original contact positions are unchanged.

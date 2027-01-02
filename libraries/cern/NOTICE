@@ -775,3 +775,9 @@ On 2027-01-02 TIARA added IEC drawings for EM004LXQBB, EM004LXQBDH,
 EM008LXQADG, IS62WVS5128FxLL-xxNL, MR10Q010 and MR25H40. Changes
 include pin functions and polarity, serial modes, package descriptions
 and three DFN exposed lands.
+
+On 2027-01-02 TIARA added IEC drawings for CY62147GE30-45ZSXI,
+CY62157EV30LL-45ZSXI, CY62167EV30LL-45Z, CY62167GE, CY62167GE30-45BVXI
+and CY62187G30-55BA. Changes include byte-mode functions on TSOP I,
+control polarity and pin types. TIARA restored CERN's IO2 on ball C6
+of CY62187G30-55BA.

@@ -4024,3 +4024,14 @@ regenerate the netlist when upgrading a schematic.
 - [IS62WVS5128FxLL-xxNL](https://resources.ampheo.com/static/datasheets/issi-integrated-silicon-solution-inc/is62wvs5128fbll-20nli-tr.pdf#page=4) uses SIO0 and SIO1 for SDI and all four lanes for SQI. Leave pin 3 unused except in SQI. End the transfer and address the other die explicitly at the 256 KiB boundary.
 - [MR10Q010](https://www.everspin.com/sites/default/files/MR10Q010_Datasheet.pdf#page=10) uses separate VDD and VDDQ rails. For quad operation select IO0 through IO3, including pin 1 in place of HOLD.
 - [MR25H40CDF](https://www.everspin.com/sites/default/files/EST00459_MR2xH40_Datasheet_Rev12.6_08092020.pdf#page=27) supports single SPI. Its exposed land 9 may connect to VSS or remain open. Check existing PCB copper on all newly exposed lands.
+
+## CERN CY621xx SRAM
+
+When updating existing schematics, check for renamed nets and regenerate the PCB netlist.
+Pin numbers and wire positions are unchanged. The IEC drawing adds 5.08 mm above the body.
+
+- [CY62187G30-55BA](https://www.infineon.cn/assets/row/public/documents/10/49/infineon-cy62187g30-mobl-64-mbit-4m-words--16-bit-static-ram-with-error-correcting-code-ecc-datasheet-en.pdf#page=5) uses **C6 for IO2**. A previous TIARA copy marked this data bit NC. Remove any no-connect flag there and check the IO2 connection. Figure 1 accounts for all 48 balls and shows no separate ERR pin.
+- On the 48-lead TSOP I parts, tie BYTE high for 16-bit words. For 8-bit bytes tie BYTE low, select A20 on pin 45 and select NU on IO8 through IO14. These upper data pins are unused in byte mode.
+- Both [automotive](https://www.infineon.cn/assets/row/public/documents/10/49/infineon-cy62167ev30-mobl-16-mbit-1m-x-16-2m-x-8-static-ram-datasheet-en.pdf#page=4) and [industrial](https://www.infineon.cn/assets/row/public/documents/10/49/infineon-cy62167ev30-industrial-mobl-16-mbit-1m-x-16-2m-x-8-static-ram-datasheet-en.pdf#page=6) CY62167EV30 grades require valid CMOS levels on BHE and BLE for the specified standby and retention currents, even in byte mode.
+- The [CY62167GE30 TSOP I](https://www.infineon.cn/assets/row/public/documents/10/49/infineon-cy62167g30-cy62167ge30-16-mbit-1m-words-x-16-bit-2m-words-x-8-bit-static-ram-with-error-correcting-code-ecc-datasheet-en.pdf#page=6) permits leaving BHE and BLE open in byte mode. Select NU on these pins if unused. The [BVXI ball grid](https://www.infineon.cn/assets/row/public/documents/10/49/infineon-cy62167g30-cy62167ge30-16-mbit-1m-words-x-16-bit-2m-words-x-8-bit-static-ram-with-error-correcting-code-ecc-datasheet-en.pdf#page=5) supports 16-bit words only. It uses two chip enables and has ERR on E3.
+- On CY62147GE and CY62167GE30, ERR is a three-state output. High during a read means a single-bit error was corrected. Leave ERR open if unused.

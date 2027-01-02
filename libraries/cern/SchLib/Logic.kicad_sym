@@ -1040736,7 +1040736,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1040744,7 +1040744,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -19.05 0)
+			(at 10.16 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1040769,7 +1040769,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "32Mb, 1.8V, Multiple I/O Serial Flash Memory"
+		(property "Description" "32-Mbit SPI serial NOR flash, single, dual and quad I/O, HOLD, 1.7 V to 2.0 V, exposed pad internally pulled to VSS"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1040778,26 +1040778,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "N25Q032A11EF840_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "N25Q032A11EF840_1_1"
+			(rectangle (start 0 0) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DQ0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1040815,7 +1040804,7 @@
 				(name "DQ1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1040827,13 +1040816,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1040845,13 +1040834,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{S}"
+				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1040863,13 +1040852,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{W}/Vpp/DQ2"
+				(name "W"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1040880,14 +1040869,16 @@
 						)
 					)
 				)
+				(alternate "DQ2" bidirectional line)
+				(alternate "VPP" power_in line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}/DQ3"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1040898,6 +1040889,7 @@
 						)
 					)
 				)
+				(alternate "DQ3" bidirectional line)
 			)
 			(pin power_in line
 				(at 25.4 -2.54 180)
@@ -1040905,7 +1040897,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1040923,11 +1040915,263 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N25Q032A11EF840_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "4M×8"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -2) (xy 7 -2) (xy 6.32 -3.15) (xy 5.64 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -2.22) (xy 7.38 -2.54) (xy 7.9 -2.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -2.54) (xy 9.72 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -2.22) (xy 9.72 -2.54) (xy 9.2 -2.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -4.76) (xy 7.38 -5.08) (xy 7.9 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -5.08) (xy 9.72 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -4.76) (xy 9.72 -5.08) (xy 9.2 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "DQ0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DQ1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "W"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DQ2" bidirectional line)
+				(alternate "VPP" power_in line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DQ3" bidirectional line)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1040946,7 +1041190,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1040954,7 +1041198,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -19.05 0)
+			(at 10.16 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1040979,7 +1041223,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "32Mb, 3V, Multiple I/O Serial Flash Memory"
+		(property "Description" "32-Mbit SPI serial NOR flash, single, dual and quad I/O, HOLD, 2.7 V to 3.6 V"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1040988,26 +1041232,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "N25Q032A13ESCA0_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "N25Q032A13ESCA0_1_1"
+			(rectangle (start 0 0) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DQ0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041025,7 +1041258,7 @@
 				(name "DQ1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041037,13 +1041270,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041055,13 +1041288,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{S}"
+				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041073,13 +1041306,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{W}/Vpp/DQ2"
+				(name "W"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041090,14 +1041323,16 @@
 						)
 					)
 				)
+				(alternate "DQ2" bidirectional line)
+				(alternate "VPP" power_in line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}/DQ3"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041108,6 +1041343,7 @@
 						)
 					)
 				)
+				(alternate "DQ3" bidirectional line)
 			)
 			(pin power_in line
 				(at 25.4 -2.54 180)
@@ -1041115,7 +1041351,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041133,7 +1041369,223 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N25Q032A13ESCA0_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "4M×8"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -2) (xy 7 -2) (xy 6.32 -3.15) (xy 5.64 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -2.22) (xy 7.38 -2.54) (xy 7.9 -2.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -2.54) (xy 9.72 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -2.22) (xy 9.72 -2.54) (xy 9.2 -2.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -4.76) (xy 7.38 -5.08) (xy 7.9 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -5.08) (xy 9.72 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -4.76) (xy 9.72 -5.08) (xy 9.2 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "DQ0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DQ1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "W"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DQ2" bidirectional line)
+				(alternate "VPP" power_in line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DQ3" bidirectional line)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -1041156,7 +1041608,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 11.43 1.27 0)
+			(at 11.43 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1041164,7 +1041616,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 11.43 -19.05 0)
+			(at 11.43 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1041189,7 +1041641,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "128Mb, 1.8V, Multiple I/O Serial NOR Flash Memory"
+		(property "Description" "128-Mbit SPI serial NOR flash, single, dual and quad I/O, HOLD, 1.7 V to 2.0 V"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1041198,26 +1041650,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "N25Q128A11ESE40_1_0"
-			(rectangle
-				(start 22.86 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "N25Q128A11ESE40_1_1"
+			(rectangle (start 0 0) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DQ0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041235,7 +1041676,7 @@
 				(name "DQ1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041247,13 +1041688,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041265,13 +1041706,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{S}"
+				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041283,13 +1041724,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{W}/Vpp/DQ2"
+				(name "W"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041300,14 +1041741,16 @@
 						)
 					)
 				)
+				(alternate "DQ2" bidirectional line)
+				(alternate "VPP" power_in line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{RESET}/~{HOLD}/DQ3"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041318,6 +1041761,7 @@
 						)
 					)
 				)
+				(alternate "DQ3" bidirectional line)
 			)
 			(pin power_in line
 				(at 27.94 -2.54 180)
@@ -1041325,7 +1041769,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041343,7 +1041787,223 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N25Q128A11ESE40_1_2"
+			(rectangle (start 0 10.16) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 22.86 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 11.43 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "16M×8"
+				(at 11.43 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 11.43 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -2) (xy 7 -2) (xy 6.32 -3.15) (xy 5.64 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -2.22) (xy 7.38 -2.54) (xy 7.9 -2.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -2.54) (xy 9.72 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -2.22) (xy 9.72 -2.54) (xy 9.2 -2.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -4.76) (xy 7.38 -5.08) (xy 7.9 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -5.08) (xy 9.72 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -4.76) (xy 9.72 -5.08) (xy 9.2 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "DQ0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DQ1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "W"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DQ2" bidirectional line)
+				(alternate "VPP" power_in line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DQ3" bidirectional line)
+			)
+			(pin power_in line
+				(at 27.94 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -5.08 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -1041366,7 +1042026,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1041374,7 +1042034,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -19.05 0)
+			(at 10.16 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1041399,7 +1042059,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "128Mb, 3V, Multiple I/O Serial NOR Flash Memory"
+		(property "Description" "128-Mbit SPI serial NOR flash, single, dual and quad I/O, HOLD, 2.7 V to 3.6 V, exposed pad internally pulled to VSS"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1041408,26 +1042068,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "N25Q128A13EF840_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "N25Q128A13EF840_1_1"
+			(rectangle (start 0 0) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DQ0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041445,7 +1042094,7 @@
 				(name "DQ1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041457,13 +1042106,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041475,13 +1042124,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{S}"
+				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041493,13 +1042142,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{W}/Vpp/DQ2"
+				(name "W"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041510,14 +1042159,16 @@
 						)
 					)
 				)
+				(alternate "DQ2" bidirectional line)
+				(alternate "VPP" power_in line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}/DQ3"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041528,6 +1042179,7 @@
 						)
 					)
 				)
+				(alternate "DQ3" bidirectional line)
 			)
 			(pin power_in line
 				(at 25.4 -2.54 180)
@@ -1041535,7 +1042187,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041553,11 +1042205,263 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N25Q128A13EF840_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "16M×8"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -2) (xy 7 -2) (xy 6.32 -3.15) (xy 5.64 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -2.22) (xy 7.38 -2.54) (xy 7.9 -2.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -2.54) (xy 9.72 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -2.22) (xy 9.72 -2.54) (xy 9.2 -2.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -4.76) (xy 7.38 -5.08) (xy 7.9 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -5.08) (xy 9.72 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -4.76) (xy 9.72 -5.08) (xy 9.2 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "DQ0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DQ1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "W"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DQ2" bidirectional line)
+				(alternate "VPP" power_in line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DQ3" bidirectional line)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1041576,7 +1042480,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1041584,7 +1042488,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -19.05 0)
+			(at 10.16 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1041609,7 +1042513,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "128Mb, 3V, Multiple I/O Serial NOR Flash Memory"
+		(property "Description" "128-Mbit SPI serial NOR flash, single, dual and quad I/O, HOLD, 2.7 V to 3.6 V"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1041618,26 +1042522,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "N25Q128A13ESE40_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "N25Q128A13ESE40_1_1"
+			(rectangle (start 0 0) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DQ0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041655,7 +1042548,7 @@
 				(name "DQ1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041667,13 +1042560,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041685,13 +1042578,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{S}"
+				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041703,13 +1042596,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{W}/Vpp/DQ2"
+				(name "W"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041720,14 +1042613,16 @@
 						)
 					)
 				)
+				(alternate "DQ2" bidirectional line)
+				(alternate "VPP" power_in line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}/DQ3"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041738,6 +1042633,7 @@
 						)
 					)
 				)
+				(alternate "DQ3" bidirectional line)
 			)
 			(pin power_in line
 				(at 25.4 -2.54 180)
@@ -1041745,7 +1042641,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041763,7 +1042659,223 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N25Q128A13ESE40_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "16M×8"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -2) (xy 7 -2) (xy 6.32 -3.15) (xy 5.64 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -2.22) (xy 7.38 -2.54) (xy 7.9 -2.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -2.54) (xy 9.72 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -2.22) (xy 9.72 -2.54) (xy 9.2 -2.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -4.76) (xy 7.38 -5.08) (xy 7.9 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -5.08) (xy 9.72 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -4.76) (xy 9.72 -5.08) (xy 9.2 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "DQ0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DQ1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "W"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DQ2" bidirectional line)
+				(alternate "VPP" power_in line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DQ3" bidirectional line)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -1041786,7 +1042898,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1041794,7 +1042906,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -19.05 0)
+			(at 10.16 -30.29 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1041819,7 +1042931,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "128Mb, 3V, Multiple I/O Serial NOR Flash Memory"
+		(property "Description" "128-Mbit SPI serial NOR flash, single, dual and quad I/O, HOLD, 2.7 V to 3.6 V"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1041828,26 +1042940,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "N25Q128A13ESF40_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "N25Q128A13ESF40_1_1"
+			(rectangle (start 0 0) (end 20.32 -27.94) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DQ0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041865,7 +1042966,7 @@
 				(name "DQ1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041877,13 +1042978,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041895,13 +1042996,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{S}"
+				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041913,13 +1043014,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{W}/Vpp/DQ2"
+				(name "W"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041930,14 +1043031,16 @@
 						)
 					)
 				)
+				(alternate "DQ2" bidirectional line)
+				(alternate "VPP" power_in line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}/DQ3"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041948,6 +1043051,7 @@
 						)
 					)
 				)
+				(alternate "DQ3" bidirectional line)
 			)
 			(pin power_in line
 				(at 25.4 -2.54 180)
@@ -1041955,7 +1043059,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1041973,11 +1043077,515 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -22.86 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -25.4 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N25Q128A13ESF40_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -27.94) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "16M×8"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -2) (xy 7 -2) (xy 6.32 -3.15) (xy 5.64 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -2.22) (xy 7.38 -2.54) (xy 7.9 -2.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -2.54) (xy 9.72 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -2.22) (xy 9.72 -2.54) (xy 9.2 -2.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -4.76) (xy 7.38 -5.08) (xy 7.9 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -5.08) (xy 9.72 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -4.76) (xy 9.72 -5.08) (xy 9.2 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "DQ0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DQ1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "W"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DQ2" bidirectional line)
+				(alternate "VPP" power_in line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DQ3" bidirectional line)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -22.86 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -25.4 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1041996,7 +1043604,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1042004,7 +1043612,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -19.05 0)
+			(at 10.16 -30.29 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1042029,7 +1043637,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "256Mb, 3V, Multiple I/O Serial Flash Memory"
+		(property "Description" "256-Mbit SPI serial NOR flash, single, dual and quad I/O, HOLD, 2.7 V to 3.6 V"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1042038,26 +1043646,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "N25Q256A13ESF40_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "N25Q256A13ESF40_1_1"
+			(rectangle (start 0 0) (end 20.32 -27.94) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DQ0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1042075,7 +1043672,7 @@
 				(name "DQ1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1042087,13 +1043684,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1042105,13 +1043702,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{S}"
+				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1042123,13 +1043720,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{W}/Vpp/DQ2"
+				(name "W"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1042140,14 +1043737,16 @@
 						)
 					)
 				)
+				(alternate "DQ2" bidirectional line)
+				(alternate "VPP" power_in line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}/DQ3"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1042158,6 +1043757,7 @@
 						)
 					)
 				)
+				(alternate "DQ3" bidirectional line)
 			)
 			(pin power_in line
 				(at 25.4 -2.54 180)
@@ -1042165,7 +1043765,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1042183,11 +1043783,515 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -22.86 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -25.4 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "N25Q256A13ESF40_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -27.94) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "32M×8"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -2) (xy 7 -2) (xy 6.32 -3.15) (xy 5.64 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -2.22) (xy 7.38 -2.54) (xy 7.9 -2.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -2.54) (xy 9.72 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -2.22) (xy 9.72 -2.54) (xy 9.2 -2.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -4.76) (xy 7.38 -5.08) (xy 7.9 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -5.08) (xy 9.72 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -4.76) (xy 9.72 -5.08) (xy 9.2 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "DQ0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DQ1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "W"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DQ2" bidirectional line)
+				(alternate "VPP" power_in line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DQ3" bidirectional line)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -22.86 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -25.4 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)

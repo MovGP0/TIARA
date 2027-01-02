@@ -723,3 +723,10 @@ W25Q128FVEIG, W25Q128FVSIG, W25Q128JVPIQ and W25Q64JVSFIQ. TIARA revised
 descriptions, control polarities, reset options and reserved leads,
 added two missing exposed lands and seven NC pins, and preserved the
 positions of all existing terminals.
+
+On 2027-01-02 TIARA added IEC alternatives and selectable data and
+programming functions to N25Q032A11EF840, N25Q032A13ESCA0, N25Q128A11ESE40,
+N25Q128A13EF840, N25Q128A13ESE40, N25Q128A13ESF40 and N25Q256A13ESF40.
+TIARA revised descriptions, control polarity and HOLD assignments, added
+two exposed pads and sixteen reserved leads, and kept all existing
+terminal positions.

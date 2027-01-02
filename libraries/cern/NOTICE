@@ -792,3 +792,9 @@ On 2027-01-02 TIARA added IEC drawings for R1LV1616RBG-7SI#B0,
 R1LV1616RSA-7SI#B0, R1LV1616RSD-7SI#B0, R1RW0416DSB, R1WV6416RSA
 and RMLV0816BGSA-4S2. Changes include byte-mode functions, data bus
 and control pin types, active-low graphics and order-specific status.
+
+On 2027-01-02 TIARA added IEC drawings for IS61LV25616-xxT,
+IS61LV51216-xxT, IS61LV5128AL-xxT, IS61WV102416BLL-xxM,
+IS61WV102416BLL-xxT, IS61WV204816BLL and IS61WV51216BLL-xxT.
+Changes include native control inversion, NC pin types, data labels,
+package identification and order-specific supply ranges.

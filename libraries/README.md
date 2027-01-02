@@ -4058,3 +4058,13 @@ heading. Review net labels derived from pin names when updating old designs.
 - A-1 is the least significant address input on pin 47 of the 52-pin package and pin 45 of the 48-pin packages. Z means a high-impedance terminal. The pins remain physically connected to the chip.
 - Drive LB and UB low for byte access. [R1LV1616R](https://www.renesas.com/en/document/dst/r1lv1616r-series?r=507036#page=5) and R1WV6416R require it. This also satisfies the RMLV0816BGSA write condition in [note 11](https://www.renesas.com/en/document/dst/rmlv0816bgsa-4s2-datasheet#page=7), though its byte-mode table allows either logic level.
 - The [R1RW0416DSB](https://www.renesas.com/en/document/dst/r1rw0416di-series-datasheet#page=2) uses IO1 through IO16 and a single active-low CS. Check the exact order when reading lifecycle notes. Renesas marks [the D0 order](https://www.renesas.com/en/products/r1rw0416d-i/part-details/r1rw0416dsb-0pi-d0) obsolete.
+
+## CERN ISSI parallel SRAM
+
+The two styles retain terminal positions. Standard drawings use IC and new IEC
+placements use CFA. Leave room for the IEC title 5.08 mm above the body.
+Check any net names derived from the I/O labels when updating existing circuits.
+
+- On 44-lead word-wide TSOP II parts, pin 28 is NC on [IS61LV25616AL](https://datasheet.lcsc.com/datasheet/pdf/c8bb8bb7ffa5076e98a2b4de1c5a6632.pdf?productCode=C427061#page=2) and A18 on [IS61LV51216](https://www.eng.auburn.edu/~nelson/courses/elec5260_6260/61LV51216%20SRAM.pdf#page=2) and [IS61WV51216BLL](https://datasheet.lcsc.com/datasheet/pdf/e932d706fdc9e10724e4fd49ee89aeb9.pdf?productCode=C2065351#page=3). The 44-pin [IS61LV5128AL](https://media.digikey.com/pdf/Data%20Sheets/ISSI%20PDFs/IS61LV5128AL.pdf#page=2) has an eight-bit bus and no byte selects.
+- [IS61WV102416BLL](https://datasheet.lcsc.com/datasheet/pdf/3278ac3b12e1c19d123e7e8205622449.pdf?productCode=C2065453#page=18) uses a 9 × 11 mm mini BGA for the MLI order and a 48-lead TSOP I for TLI. On the TSOP, pin 31 is NC. The larger [IS61WV204816BLL](https://datasheet.lcsc.com/datasheet/pdf/6aefa3b693580c615cbd56ec8df4e888.pdf?productCode=C5741494#page=2) uses it for A20.
+- **Check the supply on IS61WV204816BLL-10TLI.** The [industrial operating range](https://datasheet.lcsc.com/datasheet/pdf/6aefa3b693580c615cbd56ec8df4e888.pdf?productCode=C5741494#page=5) and [electrical specifications](https://datasheet.lcsc.com/datasheet/pdf/6aefa3b693580c615cbd56ec8df4e888.pdf?productCode=C5741494#page=8) give 2.4–3.6 V. The 1.8 V option belongs to the ALL variant. The ordering heading on page 16 gives a conflicting lower bound of 2.2 V.

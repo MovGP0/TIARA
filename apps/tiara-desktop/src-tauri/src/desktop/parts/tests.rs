@@ -69,6 +69,7 @@ mod cern_industrial_relays;
 mod cern_interface;
 mod cern_interface_modules;
 mod cern_isolation;
+mod cern_issi_sram;
 mod cern_latches;
 mod cern_logic_interfaces;
 mod cern_magnetics;

@@ -4579,3 +4579,25 @@ Choose GPIOx for quasi-bidirectional, GPIOx_IN for input-only,
 GPIOx_PP for push-pull or GPIOx_OD for open-drain. The pin function
 controls the drawing and electrical checks. Configure the hardware
 separately.
+
+### CERN Logic TI RM48L950DPGET
+
+Place all five units for the [144-pin PGE package](https://www.ti.com/lit/ds/symlink/rm48l950.pdf#page=9).
+A groups ADC inputs and references. B covers the timer and multiplexed
+signals. C groups GPIOs and communications. D contains debug, reset and
+clock pins. E contains power and flash test pads. IC is the standard
+reference and KEB identifies the IEC control unit.
+
+- Choose the pin function for the current hardware configuration.
+  _HOST and _DEV distinguish [SPI controller and peripheral
+  directions](https://www.ti.com/lit/ug/spnu503c/spnu503c.pdf#page=1120). _IO denotes general-purpose
+  use through the selected peripheral. The [MII clocks](https://www.ti.com/lit/ug/spnu503c/spnu503c.pdf#page=1414)
+  come from the PHY. The AVCLK4 choices drive clocks out.
+- Pin 142 is the default GIOB[2] input path. [PINMMR29 bit 16](https://www.ti.com/lit/ug/spnu503c/spnu503c.pdf#page=231)
+  selects the alternative input on pin 55. That path has a
+  [fixed pull-up and no output](https://www.ti.com/lit/ds/symlink/rm48l950.pdf#page=14).
+  N2HET1 and N2HET2 disable inputs use 14 and 55 respectively.
+- Ground [TEST at 34](https://www.ti.com/lit/ds/symlink/rm48l950.pdf#page=20) directly or through a
+  pull-down. Keep the oscillator Kelvin return distinct from VSS. Leave
+  [FLTP1 and FLTP2](https://www.ti.com/lit/ds/symlink/rm48l950.pdf#page=21) unconnected or route them
+  only to test pads. Use the 1.2 V core and 3.3 V I/O and pump supplies.

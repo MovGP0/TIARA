@@ -930,3 +930,8 @@ On 2027-01-02 TIARA added IEC layouts and selectable GPIO modes to
 SC18IM700IPW and SC18IS602B. The symbols correct serial directions,
 address and interrupt types, use native polarity and clock graphics
 and record NXP discontinuation. Pin positions and numbers are unchanged.
+
+On 2027-01-02 TIARA added five RM48L950DPGET IEC units with selectable
+PGE functions, corrected the primary signal order and separated SPI
+directions, GPIO choices and native clock and inversion markings.
+Wire positions, contact numbers and unit membership are unchanged.

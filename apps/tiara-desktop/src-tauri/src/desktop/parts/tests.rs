@@ -123,6 +123,7 @@ mod cern_renesas_sram;
 mod cern_rf;
 mod cern_rf_baluns;
 mod cern_rf_transformers;
+mod cern_rm48l950;
 mod cern_rx610;
 mod cern_rza1l;
 mod cern_s25;

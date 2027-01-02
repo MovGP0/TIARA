@@ -22,6 +22,11 @@ fn contacts(body: &Drawing, unit: u16, units: u16, order: &str) -> Result<(), St
             "VCC" | "VEE" | "GND" => "power_in",
             "NC" => "no_connect",
             "VBB" => "output",
+            _ if sig.starts_with('Q')
+                && matches!(order, TX | TWO_TX | "VEE D NC NC GND /Q Q VCC") =>
+            {
+                "open_emitter"
+            }
             _ if sig.starts_with('Q') => "output",
             _ => "input",
         };

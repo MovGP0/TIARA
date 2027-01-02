@@ -645,3 +645,10 @@ On 2027-01-02 TIARA added IEC alternatives to CERN Standard Logic
 SN65LVELT23. TIARA derived SY100EPT21L from 100EPT21D with the Micrel
 bias network. Changes include pin roles, channel names, polarity
 graphics, level markings and descriptions. Pin anchors are retained.
+
+On 2027-01-02 TIARA added IEC alternatives to CERN Standard Logic
+100EL05, 100EP05, 100EP08, 100EP01, 10EL01, 100EL13, 100EL14, 100EP11,
+100EP14, 10EP89, 100EL90 and 100EL91. TIARA revised gate artwork, names,
+descriptions and terminal roles without moving connections. TIARA also
+marked open-emitter outputs on 100ELT20, 100ELT22, 100ELT24, 100LVELT22
+and 10EPT20D in both styles.

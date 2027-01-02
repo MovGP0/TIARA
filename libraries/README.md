@@ -3872,3 +3872,10 @@ Standard placements keep IC. IEC placements use TFC. Read the level marking from
 - For [SY100EPT21LZG](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/sy100ept21l.pdf), select SY100EPT21L. Its D input has a pull-down and its complementary input has a divider. Keep 100EPT21D for [MC100EPT21](https://www.onsemi.com/download/data-sheet/pdf/mc100ept21-d.pdf#page=2), with dividers on both inputs. Standard drawings show the bias networks. VBB on 4 is a reference output on the 21 and 25 receivers.
 - Use 100EPT23D_a for [SY100EPT23LZG](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/sy100ept23l.pdf). Its data sheet specifies LVPECL to LVTTL. Check the exact part before using another interface standard.
 - ELT24 and ELT25 need a separate negative VEE on 1. Keep no-connect terminals open.
+
+## CERN ECL gates and clock drivers
+
+- In 100EL05, 100EP05 and 100EP08 the brackets group the true and complementary inputs. 100EP01 and 10EL01 have four independent OR inputs. These two symbols retain CERN's hidden VCC (8) and VEE (5). Check the corresponding supply nets when placing them.
+- [100EL14](https://www.onsemi.com/download/data-sheet/pdf/mc100lvel14-d.pdf#page=2) selects CLK or SCLK. [100EP14](https://www.onsemi.com/download/data-sheet/pdf/mc100lvep14-d.pdf#page=2) selects CLK0 or CLK1. SEL high chooses the second source. The register samples active-low enable on the falling edge of the selected clock. Disabled outputs hold Q low and its complement high.
+- The bar above the diamond marks an open-emitter output. This also applies to the ECL outputs of 100ELT20, 100ELT22, 100ELT24, 100LVELT22 and 10EPT20D. Check termination for the specific driver. The [10EP89 coax driver](https://www.onsemi.com/download/data-sheet/pdf/mc10ep89-d.pdf) specifies a 50 Ω DC test load to VCC minus 3 V.
+- For 100EL90 and 100EL91, connect every supply and ground pin, including all three VCC pins. The two VBB terminals are reference outputs. 100EL90 translates ECL to LVPECL. 100EL91 accepts PECL or LVPECL and drives negative ECL.

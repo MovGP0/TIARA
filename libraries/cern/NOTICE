@@ -670,3 +670,9 @@ On 2027-01-02 TIARA revised Standard Logic 744046, 747046, 747046_a,
 Changes include IEC alternatives, descriptions, pin labels and electrical
 roles, inversion and clock styles, and visible ground labels. Original
 terminal numbers, coordinates and unit assignments are retained.
+
+On 2027-01-02 TIARA added IEC alternatives to fifteen Logic serial
+EEPROM symbols in the Microchip 24AA, 24FC and 24LC families. Changes
+include write protection, optional pad and unused terminal roles, memory
+organisation, supply limits and address groups. Terminal numbers and
+coordinates are unchanged.

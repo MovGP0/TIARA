@@ -4358,3 +4358,39 @@ not program peripheral routing or configuration bits.
 Rerun ERC on existing designs. No PCB footprint changes are included.
 Review the shared QFN28, SOIC20 and SSOP20 land patterns against
 the manufacturer's recommendations before fabrication.
+
+### CERN Logic PIC16F727 and PIC16F87xA
+
+The standard and DIN EN 60617 layouts preserve 240 electrical terminals
+on six controllers and the 44 labels of a four-unit plug-in drawing.
+IC is the standard reference. KEB identifies the IEC control unit.
+Leave 8.89 mm above the original body for the IEC header.
+
+- [PIC16F727](https://ww1.microchip.com/downloads/en/DeviceDoc/40001341F.pdf#page=8) has an input-only RE3 on
+  pin 18. The default locations of SS and CCP2 are RA5 and RC1.
+  Select RA0 and RB3 respectively through APFCON. Configure one
+  [VCAP pin](https://ww1.microchip.com/downloads/en/DeviceDoc/40001341F.pdf#page=49) for the regulator capacitor.
+  Do not power an external load from it.
+- [PIC16F876A](https://www.microchip.com/en-us/product/pic16f876a)
+  is not recommended for new designs. It and the PIC16F877A have
+  an [open-drain RA4 output](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/39582C.pdf#page=43).
+  Check pull-ups and rerun ERC after selecting functions. The PLCC
+  timer input on pin 16 is [T1CKI](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/39582C.pdf#page=12).
+- The PIC16F877A PLCC has three CERN stock records. Pick the
+  connection method before placing it. Only one component should
+  supply electrical contacts and PCB lands.
+
+| Logic stock key | Where to connect wires | PCB lands |
+| --- | --- | --- |
+| PIC16F877A-I/L | Controller pins | Soldered PLCC |
+| PIC16F877A-I/L_a | Separate PLCCS44_a socket pins | Through-hole socket |
+| PIC16F877A-I/L_b | Controller pins | Through-hole socket |
+
+**PIC16F877A-I/L_a is a drawing only.** Its four groups of eleven
+dashed lines align with PLCCS44_a at a common symbol origin. Match
+unit and pin numbers before wiring. Its labels cannot carry nets.
+The socket pairing follows the matching geometry in the CERN files.
+Verify the assembly and bill of materials with the board owner.
+The _b stock key uses the same electrical symbol as the soldered
+version. Its 23.50 mm square socket needs more space than the chip.
+No footprint or assembly height was changed.

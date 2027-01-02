@@ -889,3 +889,8 @@ On 2027-01-02 TIARA added IEC layouts, KiCad pin functions and
 corrected metadata for twelve PIC12F683, PIC16F1615, PIC16F18855,
 PIC16F628A and PIC16F690 entries. PIC12F683 pin 7 is GP0. Verify
 the PIC16F628A QFN exposed pad connection separately.
+
+On 2027-01-02 TIARA added IEC layouts and updated descriptions
+for seven PIC16F727, PIC16F876A and PIC16F877A entries. Electrical
+symbols include selectable pin functions. PIC16F877A-I/L_a remains
+a four-unit, non-electrical drawing for a separate wired socket.

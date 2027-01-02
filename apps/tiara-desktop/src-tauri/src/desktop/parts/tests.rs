@@ -16,6 +16,7 @@ mod cern_arduino_modules;
 mod cern_arithmetic;
 mod cern_array_sockets;
 mod cern_arrays;
+mod cern_async_memory;
 mod cern_atmel_flash;
 mod cern_axicom_relays;
 mod cern_bias;

@@ -798,3 +798,8 @@ IS61LV51216-xxT, IS61LV5128AL-xxT, IS61WV102416BLL-xxM,
 IS61WV102416BLL-xxT, IS61WV204816BLL and IS61WV51216BLL-xxT.
 Changes include native control inversion, NC pin types, data labels,
 package identification and order-specific supply ranges.
+
+On 2027-01-02 TIARA added IEC drawings for BS62LV1600EIP55, CAT22C10W,
+IS66WVE4M16BLL, K6R4016V1D-K, K6R4016V1D-T and K6R4016V1D-U. Changes
+include A20 and NC types, control polarity, byte and transfer functions,
+and order-specific descriptions. Pin positions and footprints are unchanged.

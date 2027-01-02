@@ -682,3 +682,9 @@ in the Microchip 23LCV, 25AA, 93C and 93LC families. Changes include
 serial I/O functions, electrical types, pin graphics, memory descriptions
 and the optional centre pad on 25AA160DT-I/MNY. All original numbered
 contacts retain their connection coordinates.
+
+On 2027-01-02 TIARA added IEC alternatives to AT24C01BN-SH,
+AT24C16C-STUM, AT24C32E-XHM, AT24C64AN-10SU, AT24C64D-SSH,
+AT24CS32-MAHM, AT24MAC402-XHM, AT24MAC602-XHM and CAT24C08YI-GT3.
+Changes include capacity and identifier descriptions, no-connect roles
+and address groups. All original terminal positions are unchanged.

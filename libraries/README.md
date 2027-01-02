@@ -3961,3 +3961,9 @@ The IEC alternatives show the byte organization and supported SPI bus widths. Fo
 All seven N25Q orders use the HOLD option. Select DQ2 and DQ3 on the W and HOLD contacts for quad I/O. Select VPP on W only for the enhanced program supply. The two SO16 symbols leave leads 3 through 6 and 11 through 14 unused, including [pin 3 on N25Q256A13ESF40](https://www.part-elec.com/datasheet/micron/N25Q256A13ESF40F.pdf#page=8).
 
 The F8 exposed pad is internally pulled to VSS. Only VSS may connect to pad 9. The [32 Mbit A11](https://media.digikey.com/pdf/Data%20Sheets/Micron%20Technology%20Inc%20PDFs/N25Q032A.pdf#page=79) and [128 Mbit A13](https://media.digikey.com/pdf/Data%20Sheets/Micron%20Technology%20Inc%20PDFs/N25Q128A.pdf#page=79) parts share the 8 × 6 mm outline but require different supplies. Use 1.7 to 2.0 V for A11 and 2.7 to 3.6 V for A13.
+
+## CERN Micron MT25Q flash
+
+**Check existing boards before replacing MT25QxxxxxBx8E12 [alt].** The old alternate used SO16 numbers that could not match the BGA footprint. The new [24-ball map](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6592/PdfFile_112620.pdf#page=11) keeps the nine signal and power endpoints in place. Verify each net by function after updating. A1 is vacant. A2 has no internal connection. Micron recommends leaving the fourteen RFU balls open. Leave all SO16 DNU leads open.
+
+Select DQ2 and DQ3 on W and HOLD for quad transfers. Drive HOLD high or pull it up during single and dual I/O. Option 8 has a separate reset. The [W9](https://media.digikey.com/pdf/Data%20Sheets/Micron%20Technology%20Inc%20PDFs/MT25QL01GBBB.pdf#page=13) orders use option 1 with HOLD only. Their centre pad 9 may float or connect to VSS. Choose the supply by [order code](https://media.digikey.com/pdf/Data%20Sheets/Micron%20Technology%20Inc%20PDFs/MT25QL128ABA_RevK_Apr2019.pdf#page=2). L uses 2.7 to 3.6 V and U uses 1.7 to 2.0 V. BA and BB distinguish die revisions.

@@ -55,6 +55,7 @@ mod cern_eeprom;
 mod cern_encapsulated_and_coupled;
 mod cern_epc;
 mod cern_external;
+mod cern_fast_sram;
 mod cern_fasteners;
 mod cern_feast;
 mod cern_ferrite_beads;

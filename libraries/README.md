@@ -4035,3 +4035,14 @@ Pin numbers and wire positions are unchanged. The IEC drawing adds 5.08 mm above
 - Both [automotive](https://www.infineon.cn/assets/row/public/documents/10/49/infineon-cy62167ev30-mobl-16-mbit-1m-x-16-2m-x-8-static-ram-datasheet-en.pdf#page=4) and [industrial](https://www.infineon.cn/assets/row/public/documents/10/49/infineon-cy62167ev30-industrial-mobl-16-mbit-1m-x-16-2m-x-8-static-ram-datasheet-en.pdf#page=6) CY62167EV30 grades require valid CMOS levels on BHE and BLE for the specified standby and retention currents, even in byte mode.
 - The [CY62167GE30 TSOP I](https://www.infineon.cn/assets/row/public/documents/10/49/infineon-cy62167g30-cy62167ge30-16-mbit-1m-words-x-16-bit-2m-words-x-8-bit-static-ram-with-error-correcting-code-ecc-datasheet-en.pdf#page=6) permits leaving BHE and BLE open in byte mode. Select NU on these pins if unused. The [BVXI ball grid](https://www.infineon.cn/assets/row/public/documents/10/49/infineon-cy62167g30-cy62167ge30-16-mbit-1m-words-x-16-bit-2m-words-x-8-bit-static-ram-with-error-correcting-code-ecc-datasheet-en.pdf#page=5) supports 16-bit words only. It uses two chip enables and has ERR on E3.
 - On CY62147GE and CY62167GE30, ERR is a three-state output. High during a read means a single-bit error was corrected. Leave ERR open if unused.
+
+## CERN fast asynchronous SRAM
+
+The two styles keep the existing wire positions. The standard style uses IC.
+TIARA uses CFA for new IEC placements. Check clearance above the symbol for
+the 5.08 mm header and review net names derived from pin labels.
+
+- On [AS7C34098A](https://docs.rs-online.com/1004/0900766b80ff6c0a.pdf#page=1), LB selects IO1 through IO8 and UB selects IO9 through IO16. The Cypress 16-bit parts start at IO0.
+- On [CYRS1049DV33](https://www.infineon.cn/assets/row/public/documents/10/49/infineon-cyrs1049dv33-4-mbit-512k-x-8-static-ram-with-radstop-technology-datasheet-en.pdf#page=5), check the newly visible lead 19 for stray wires and leave it open. It is DNU, distinct from NC 36. Only IO0 through IO7 are bidirectional. Verify the formed leads against the 36-pad footprint before fabrication.
+- [CY7C1061AV33](https://media.digikey.com/pdf/Data%20Sheets/Cypress%20PDFs/CY7C1061AV33.pdf#page=2) and [CY7C1069AV33](https://datasheet.octopart.com/CY7C1069AV33-10ZXI-Cypress-Semiconductor-datasheet-10217198.pdf#page=3) allow DNU 40 to float or tie to VSS. KiCad treats that pin as passive. [CY7C1061DV18](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/3941/CY7C1061DV18.pdf#page=3) has NC on 40.
+- Infineon lists [CY7C1011DV33-10ZSXIT](https://www.infineon.com/part/CY7C1011DV33-10ZSXIT) as discontinued. [PCN153902](https://www.mouser.com/PCN/Cypress_Semiconductor_PCN153902.pdf#page=2) lists CY7C1061AV33-10ZXI, CY7C1061DV18-15ZSXI and CY7C1069AV33-10ZXC as obsolete. It does not establish the status of CY7C1061AV33-12ZXC.

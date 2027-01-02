@@ -92,6 +92,7 @@ mod cern_oscillators;
 mod cern_pairs;
 mod cern_panasonic;
 mod cern_parallel_memory;
+mod cern_parallel_nand;
 mod cern_parallel_registers;
 mod cern_passives;
 mod cern_peripherals;

@@ -813,3 +813,10 @@ On 2027-01-02 TIARA added IEC drawings for AS4C16M32MS, IS42S32160F-7TL,
 IS42S32800B-7TL and MT48LC4M32B2TG-6. Changes include native clock and
 inversion graphics, mask and reserved-pin types, multiplexed addresses,
 package details and lifecycle descriptions. Pin positions are unchanged.
+
+On 2027-01-02 TIARA added IEC variants for MT29F2G08ABAEAH4-IT:E,
+MT29F4G16ABBDAHC:D, MT29F8G08ABBCAH4-IT:C, MT29F8G08ADBDAH4-IT:D
+and S34ML02G100BHI000. Both styles correct the supply, LOCK and
+ready/busy types, active-low graphics and reserved balls. Seven
+previously omitted DNU balls were added across three parts. Existing
+pin positions, lookup keys and PCB footprints are unchanged.

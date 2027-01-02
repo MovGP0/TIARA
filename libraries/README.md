@@ -4110,3 +4110,29 @@ DQ0–7 to DQ24–31. The symbols show byte assignments without modeling latency
 Standard drawings retain IC and new IEC placements use CFA. Keep 5.08 mm
 free above the body for the IEC title. Terminal positions are unchanged.
 Review any net names derived from A10, which now shows both functions.
+
+## CERN parallel NAND flash
+
+The five 63-ball SLC parts in `Logic` share a footprint grid. Check the
+voltage, G5 assignment and page geometry before substituting a device.
+Only I/O0 through I/O7 carry commands and addresses, even on the ×16 part.
+The open-drain ready/busy output at C8 needs a pull-up.
+
+| Order and supplier pin diagram | Supply | Data + spare per page | Blocks | G5 |
+| --- | --- | --- | --- | --- |
+| [MT29F2G08ABAEAH4-IT:E](https://datasheet.octopart.com/MT29F2G08ABAEAWP-IT%3AE-Micron-datasheet-180657179.pdf#page=10) | 2.7–3.6 V | 2048 + 64 bytes | 2048 | DNU |
+| [MT29F4G16ABBDAHC:D](https://datasheet.lcsc.com/datasheet/pdf/b26e34462d967221e61e1c1474041e34.pdf?productCode=C401001#page=12) | 1.7–1.95 V | 1024 + 32 words | 4096 | LOCK |
+| [MT29F8G08ABBCAH4-IT:C](https://community.nxp.com/pwmxy87654/attachments/pwmxy87654/imx-processors/117855/1/MT29F8G08ABACAH4.pdf#page=10) | 1.7–1.95 V | 4096 + 224 bytes | 4096 | LOCK |
+| [MT29F8G08ADBDAH4-IT:D](https://datasheet.lcsc.com/datasheet/pdf/b26e34462d967221e61e1c1474041e34.pdf?productCode=C401001#page=11) | 1.7–1.95 V | 2048 + 64 bytes | 2 × 4096 | LOCK |
+| [S34ML02G100BHI000](https://www.skyhighmemory.com/download/dataSheet/002-00676.pdf#page=6) | 2.7–3.6 V | 2048 + 64 bytes | 2048 | NC |
+
+Micron requires G3 and G8 to stay open on all four parts. Its NC balls
+may be driven or left open, so KiCad uses `free` for NC and `no_connect`
+for DNU. On the Cypress part, leave G3, G5 and G8 open. Remove any
+connection made to the old LOCK label at G5. Update existing instances
+with care. Check for wires at the seven newly represented DNU balls and
+review connections to G4 (VCC). The existing terminals have not moved.
+
+Standard uses IC. New IEC placements use CFA and need 8.89 mm above the
+body for the title. Micron lists the [2 Gbit order at end of life](https://in.micron.com/products/storage/nand-flash/slc-nand/part-catalog)
+and the [dual-die 8 Gbit order as obsolete](https://www.micron.com/products/obsolete/obsolete-slc-nand/part-catalog/part-detail/mt29f8g08adbdah4-it-d).

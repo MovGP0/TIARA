@@ -899,3 +899,8 @@ On 2027-01-02 TIARA added IEC layouts, selectable pin functions
 and corrected descriptions for six PIC18 and PIC24 controllers.
 Review existing PIC24FJ1024GB610 USB, interrupt and I2C wiring
 and both PIC24FxxKA10x UART clock assignments before reuse.
+
+On 2027-01-02 TIARA added a three-unit IEC layout and selectable
+peripheral functions for PIC32CZ8110CA90208. Both styles use native
+reset inversion and updated USB electrical types. The original ball
+locations, unit assignments and PCB footprint remain unchanged.

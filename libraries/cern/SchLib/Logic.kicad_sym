@@ -1330536,13 +1330536,13 @@
 	)
 	(symbol "PIC32CZ8110CA90208"
 		(pin_names
-			(offset 1.27)
+			(offset 1.524)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 2.54 3.81 0)
+			(at 15.24 13.78 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1330550,7 +1330550,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 3.81 1.27 0)
+			(at 15.24 11.43 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1330575,7 +1330575,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "High Performance Cortex-M7 MCU 8 MB Flash/1MB SRAM and HSM"
+		(property "Description" "PIC32CZ8110CA90208, Cortex-M7 MCU with HSM, 8 MiB flash, 1 MiB SRAM, 208-ball TFBGA, confirm order suffix"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1330584,36 +1330584,27 @@
 				(hide yes)
 			)
 		)
-		(symbol "PIC32CZ8110CA90208_1_0"
-			(rectangle
-				(start 35.56 0)
-				(end 0 -167.64)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "PIC32CZ8110CA90208_1_1"
+			(rectangle (start 0 0) (end 35.56 -167.64) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "PA0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "E4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "GMAC_GTX1" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -5.08 0)
@@ -1330621,17 +1330612,19 @@
 				(name "PA1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "C2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "GMAC_GTX0" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -7.62 0)
@@ -1330639,17 +1330632,20 @@
 				(name "PA2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "C1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "TCC2_WO5" bidirectional line)
+				(alternate "GMAC_GTXEN" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -10.16 0)
@@ -1330657,17 +1330653,21 @@
 				(name "PA3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "D2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "SERCOM2_PAD3" bidirectional line)
+				(alternate "TCC2_WO4" bidirectional line)
+				(alternate "GMAC_GMDC" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -12.7 0)
@@ -1330675,17 +1330675,21 @@
 				(name "PA4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "D1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "SERCOM2_PAD2" bidirectional line)
+				(alternate "TCC2_WO3" bidirectional line)
+				(alternate "GMAC_GMDIO" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -15.24 0)
@@ -1330693,17 +1330697,21 @@
 				(name "PA5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "E2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "TCC3_WO0" bidirectional line)
+				(alternate "GMAC_GRXDV" input line)
+				(alternate "GMAC_GCRS_DV" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -17.78 0)
@@ -1330711,17 +1330719,20 @@
 				(name "PA6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "E1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "TCC3_WO1" bidirectional line)
+				(alternate "GMAC_GRXER" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -20.32 0)
@@ -1330729,17 +1330740,19 @@
 				(name "PA7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "K1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "ADC3_AIN3" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -22.86 0)
@@ -1330747,17 +1330760,19 @@
 				(name "PA8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "K2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "ADC3_AIN2" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -25.4 0)
@@ -1330765,17 +1330780,19 @@
 				(name "PA9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "L1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "ADC3_AIN1" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -27.94 0)
@@ -1330783,17 +1330800,19 @@
 				(name "PA10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "L2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "ADC3_AIN0" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -30.48 0)
@@ -1330801,17 +1330820,19 @@
 				(name "PA11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "P1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "ADC2_AIN3" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -33.02 0)
@@ -1330819,17 +1330840,19 @@
 				(name "PA12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "P2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "ADC2_AIN2" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -35.56 0)
@@ -1330837,17 +1330860,19 @@
 				(name "PA13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "R1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT13" input line)
+				(alternate "ADC2_AIN1" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -38.1 0)
@@ -1330855,17 +1330880,19 @@
 				(name "PA14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "R2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT14" input line)
+				(alternate "ADC2_AIN0" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -40.64 0)
@@ -1330873,17 +1330900,19 @@
 				(name "PA15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT15" input line)
+				(alternate "ADC1_AIN3" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -43.18 0)
@@ -1330891,17 +1330920,19 @@
 				(name "PA16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "ADC1_AIN2" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -45.72 0)
@@ -1330909,17 +1330940,19 @@
 				(name "PA17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "ADC1_AIN1" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -48.26 0)
@@ -1330927,17 +1330960,19 @@
 				(name "PA18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "ADC1_AIN0" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -50.8 0)
@@ -1330945,17 +1330980,20 @@
 				(name "PA19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "N4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "ADC0_AIN5" input line)
+				(alternate "AC_AIN3" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -53.34 0)
@@ -1330963,17 +1331001,20 @@
 				(name "PA20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "P4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "ADC0_AIN4" input line)
+				(alternate "AC_AIN2" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -55.88 0)
@@ -1330981,17 +1331022,21 @@
 				(name "PA21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "F1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "TCC8_WO0" bidirectional line)
+				(alternate "CAN5_TX" output line)
+				(alternate "GMAC_TXCK" input clock)
 			)
 			(pin bidirectional line
 				(at -5.08 -58.42 0)
@@ -1330999,17 +1331044,20 @@
 				(name "PA22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "G4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "TCC7_WO0" bidirectional line)
+				(alternate "GMAC_TSUCOMP" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -60.96 0)
@@ -1331017,17 +1331065,19 @@
 				(name "PA23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "G1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "TCC7_WO1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -63.5 0)
@@ -1331035,17 +1331085,19 @@
 				(name "PA24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "M1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "ADC3_AIN5" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -66.04 0)
@@ -1331053,17 +1331105,19 @@
 				(name "PA25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "M2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "ADC3_AIN4" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -68.58 0)
@@ -1331071,17 +1331125,19 @@
 				(name "PA26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "N1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "ADC2_AIN5" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -71.12 0)
@@ -1331089,17 +1331145,19 @@
 				(name "PA27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "N2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "ADC2_AIN4" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -73.66 0)
@@ -1331107,17 +1331165,19 @@
 				(name "PA28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "T1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "ADC1_AIN5" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -76.2 0)
@@ -1331125,17 +1331185,19 @@
 				(name "PA29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "T2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT13" input line)
+				(alternate "ADC1_AIN4" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -78.74 0)
@@ -1331143,17 +1331205,20 @@
 				(name "PA30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "F2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT14" input line)
+				(alternate "CAN4_RX" input line)
+				(alternate "SPI_IXS1_FSYNC" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -81.28 0)
@@ -1331161,17 +1331226,20 @@
 				(name "PA31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "G2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT15" input line)
+				(alternate "CAN4_TX" output line)
+				(alternate "SPI_IXS1_MCLK" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -86.36 0)
@@ -1331179,17 +1331247,22 @@
 				(name "PC0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "P15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "SERCOM0_PAD0" bidirectional line)
+				(alternate "TCC0_WO0" bidirectional line)
+				(alternate "SPI_IXS0_FSYNC" bidirectional line)
+				(alternate "GCLK_IO4" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -88.9 0)
@@ -1331197,17 +1331270,22 @@
 				(name "PC1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "T17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "SERCOM0_PAD1" bidirectional line)
+				(alternate "TCC0_WO1" bidirectional line)
+				(alternate "SPI_IXS0_SCK" bidirectional line)
+				(alternate "GCLK_IO5" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -91.44 0)
@@ -1331215,17 +1331293,23 @@
 				(name "PC2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "T18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "SERCOM0_PAD2" bidirectional line)
+				(alternate "TCC0_WO2" bidirectional line)
+				(alternate "SPI_IXS0_SDI" input line)
+				(alternate "GCLK_IO6" bidirectional line)
+				(alternate "PTC_EIC0" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -93.98 0)
@@ -1331233,17 +1331317,23 @@
 				(name "PC3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "R17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "SERCOM0_PAD3" bidirectional line)
+				(alternate "TCC0_WO3" bidirectional line)
+				(alternate "SPI_IXS0_SDO" output line)
+				(alternate "GCLK_IO7" bidirectional line)
+				(alternate "PTC_EIC1" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -96.52 0)
@@ -1331251,17 +1331341,24 @@
 				(name "PC4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "R18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "SERCOM1_PAD0" bidirectional line)
+				(alternate "EBI_NWE" output inverted)
+				(alternate "EBI_NWR0" output inverted)
+				(alternate "TCC0_WO4" bidirectional line)
+				(alternate "CAN0_RX" input line)
+				(alternate "SPI_IXS0_MCLK" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -99.06 0)
@@ -1331269,17 +1331366,23 @@
 				(name "PC5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "N15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "SERCOM1_PAD1" bidirectional line)
+				(alternate "EBI_NRD" output inverted)
+				(alternate "TCC0_WO5" bidirectional line)
+				(alternate "CAN0_TX" output line)
+				(alternate "GMAC_TSUCOMP" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -101.6 0)
@@ -1331287,17 +1331390,24 @@
 				(name "PC6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "N17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "AC_CMP1" output line)
+				(alternate "SERCOM1_PAD2" bidirectional line)
+				(alternate "EBI_NBS1" output inverted)
+				(alternate "EBI_NWR1" output inverted)
+				(alternate "TCC0_WO6" bidirectional line)
+				(alternate "CAN1_RX" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -104.14 0)
@@ -1331305,17 +1331415,23 @@
 				(name "PC7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "N18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "AC_CMP0" output line)
+				(alternate "SERCOM1_PAD3" bidirectional line)
+				(alternate "EBI_NCS1" output inverted)
+				(alternate "TCC0_WO7" bidirectional line)
+				(alternate "CAN1_TX" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -106.68 0)
@@ -1331323,17 +1331439,23 @@
 				(name "PC8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "M13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "SERCOM2_PAD0" bidirectional line)
+				(alternate "EBI_NCS0" output inverted)
+				(alternate "TCC5_WO0" bidirectional line)
+				(alternate "SQI0_CLK" output line)
+				(alternate "SDHC0_SDCK" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -109.22 0)
@@ -1331341,17 +1331463,23 @@
 				(name "PC9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "M18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "SERCOM2_PAD1" bidirectional line)
+				(alternate "EBI_A22" output line)
+				(alternate "TCC5_WO1" bidirectional line)
+				(alternate "SQI0_D0" bidirectional line)
+				(alternate "SDHC0_SDDAT0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -111.76 0)
@@ -1331359,17 +1331487,23 @@
 				(name "PC10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "H17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "SERCOM2_PAD2" bidirectional line)
+				(alternate "EBI_A14" output line)
+				(alternate "TCC6_WO0" bidirectional line)
+				(alternate "SQI0_D1" bidirectional line)
+				(alternate "SDHC0_SDDAT1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -114.3 0)
@@ -1331377,17 +1331511,23 @@
 				(name "PC11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "H15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "SERCOM2_PAD3" bidirectional line)
+				(alternate "EBI_A13" output line)
+				(alternate "TCC6_WO1" bidirectional line)
+				(alternate "SQI0_D2" bidirectional line)
+				(alternate "SDHC0_SDDAT2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -116.84 0)
@@ -1331395,17 +1331535,23 @@
 				(name "PC12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "F18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "SERCOM3_PAD0" bidirectional line)
+				(alternate "EBI_A9" output line)
+				(alternate "TCC4_WO0" bidirectional line)
+				(alternate "SQI0_D3" bidirectional line)
+				(alternate "SDHC0_SDDAT3" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -119.38 0)
@@ -1331413,17 +1331559,23 @@
 				(name "PC13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "F17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT13" input line)
+				(alternate "SERCOM3_PAD1" bidirectional line)
+				(alternate "EBI_A8" output line)
+				(alternate "TCC4_WO1" bidirectional line)
+				(alternate "SQI0_CS0" output inverted)
+				(alternate "SDHC0_SDCMD" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -121.92 0)
@@ -1331431,17 +1331583,22 @@
 				(name "PC14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "E17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT14" input line)
+				(alternate "SERCOM3_PAD2" bidirectional line)
+				(alternate "EBI_A6" output line)
+				(alternate "TCC8_WO0" bidirectional line)
+				(alternate "SDHC0_SDWP" input inverted)
 			)
 			(pin bidirectional line
 				(at -5.08 -124.46 0)
@@ -1331449,17 +1331606,23 @@
 				(name "PC15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "G12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT15" input line)
+				(alternate "SERCOM3_PAD3" bidirectional line)
+				(alternate "EBI_A5" output line)
+				(alternate "TCC8_WO1" bidirectional line)
+				(alternate "SQI0_CS1" output inverted)
+				(alternate "SDHC0_SDCD" input inverted)
 			)
 			(pin bidirectional line
 				(at -5.08 -129.54 0)
@@ -1331467,17 +1331630,22 @@
 				(name "PC17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "D17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "SERCOM1_PAD3" bidirectional line)
+				(alternate "EBI_A4" output line)
+				(alternate "TDI" input line)
+				(alternate "GMAC_TSUCOMP" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -132.08 0)
@@ -1331485,17 +1331653,22 @@
 				(name "PC18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "C18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "SERCOM1_PAD2" bidirectional line)
+				(alternate "EBI_A3" output line)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "TMS" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -134.62 0)
@@ -1331503,17 +1331676,24 @@
 				(name "PC19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "C17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "SERCOM1_PAD1" bidirectional line)
+				(alternate "EBI_A2" output line)
+				(alternate "CAN0_RX" input line)
+				(alternate "SWO" output line)
+				(alternate "TDO" output line)
+				(alternate "GCLK_IO1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -137.16 0)
@@ -1331521,17 +1331701,25 @@
 				(name "PC20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "D14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_NMI" input line)
+				(alternate "SERCOM1_PAD0" bidirectional line)
+				(alternate "EBI_A1" output line)
+				(alternate "TCC9_WO5" bidirectional line)
+				(alternate "CAN0_TX" output line)
+				(alternate "TCK" input clock)
+				(alternate "SWCLK" input clock)
+				(alternate "GCLK_IO0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -139.7 0)
@@ -1331539,17 +1331727,21 @@
 				(name "PC21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "P17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "SERCOM4_PAD0" bidirectional line)
+				(alternate "EBI_NCS3" output inverted)
+				(alternate "TCC6_WO0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -142.24 0)
@@ -1331557,17 +1331749,21 @@
 				(name "PC22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "P18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "SERCOM4_PAD1" bidirectional line)
+				(alternate "EBI_NCS2" output inverted)
+				(alternate "TCC6_WO1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -144.78 0)
@@ -1331575,17 +1331771,22 @@
 				(name "PC23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "M15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "SERCOM4_PAD2" bidirectional line)
+				(alternate "EBI_NBS0" output inverted)
+				(alternate "EBI_A0" output line)
+				(alternate "TCC5_WO0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -147.32 0)
@@ -1331593,17 +1331794,21 @@
 				(name "PC24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "M17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "SERCOM4_PAD3" bidirectional line)
+				(alternate "EBI_A23" output line)
+				(alternate "TCC5_WO1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -149.86 0)
@@ -1331611,17 +1331816,21 @@
 				(name "PC25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "K17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "SERCOM5_PAD0" bidirectional line)
+				(alternate "EBI_A21" output line)
+				(alternate "CAN2_RX" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -152.4 0)
@@ -1331629,17 +1331838,21 @@
 				(name "PC26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "K18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "SERCOM5_PAD1" bidirectional line)
+				(alternate "EBI_A18" output line)
+				(alternate "CAN2_TX" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -154.94 0)
@@ -1331647,17 +1331860,21 @@
 				(name "PC27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "G15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "SERCOM5_PAD2" bidirectional line)
+				(alternate "EBI_A12" output line)
+				(alternate "SDHC1_SDWP" input inverted)
 			)
 			(pin bidirectional line
 				(at -5.08 -157.48 0)
@@ -1331665,17 +1331882,22 @@
 				(name "PC28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "G18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "SERCOM5_PAD3" bidirectional line)
+				(alternate "EBI_A10" output line)
+				(alternate "SQI1_CS1" output inverted)
+				(alternate "SDHC1_SDCD" input inverted)
 			)
 			(pin bidirectional line
 				(at -5.08 -160.02 0)
@@ -1331683,17 +1331905,21 @@
 				(name "PC29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "E18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT13" input line)
+				(alternate "EBI_A7" output line)
+				(alternate "TCC4_WO0" bidirectional line)
+				(alternate "CAN3_RX" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -162.56 0)
@@ -1331701,17 +1331927,22 @@
 				(name "PC30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "K15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT14" input line)
+				(alternate "SERCOM6_PAD0" bidirectional line)
+				(alternate "EBI_A20" output line)
+				(alternate "SQI1_CLK" output line)
+				(alternate "SDHC1_SDCK" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -165.1 0)
@@ -1331719,17 +1331950,22 @@
 				(name "PC31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "L18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT15" input line)
+				(alternate "SERCOM6_PAD1" bidirectional line)
+				(alternate "EBI_A19" output line)
+				(alternate "SQI1_D0" bidirectional line)
+				(alternate "SDHC1_SDDAT0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -2.54 180)
@@ -1331737,17 +1331973,21 @@
 				(name "PB0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "M7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_OUT1" output line)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "ADC0_AIN3" input line)
+				(alternate "AC_AIN1" input line)
 			)
 			(pin bidirectional line
 				(at 40.64 -5.08 180)
@@ -1331755,17 +1331995,21 @@
 				(name "PB1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "N7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_IN4" input line)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "ADC0_AIN2" input line)
+				(alternate "AC_AIN0" input line)
 			)
 			(pin bidirectional line
 				(at 40.64 -7.62 180)
@@ -1331773,17 +1332017,21 @@
 				(name "PB2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "R5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_OUT2" output line)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "ADC_VREFH" input line)
+				(alternate "ADC0_AIN1" input line)
 			)
 			(pin bidirectional line
 				(at 40.64 -10.16 180)
@@ -1331791,17 +1332039,20 @@
 				(name "PB3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_OUT3" output line)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "ADC0_AIN0" input line)
 			)
 			(pin bidirectional line
 				(at 40.64 -12.7 180)
@@ -1331809,17 +1332060,19 @@
 				(name "PB4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "XOUT32" output line)
 			)
 			(pin bidirectional line
 				(at 40.64 -15.24 180)
@@ -1331827,17 +1332080,19 @@
 				(name "PB5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "XIN32" input clock)
 			)
 			(pin bidirectional line
 				(at 40.64 -17.78 180)
@@ -1331845,53 +1332100,63 @@
 				(name "PB6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "PTCXY11" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -20.32 180)
 				(length 5.08)
-				(name "PB7/SUPC_OUT0"
+				(name "PB7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_OUT0" output line)
+				(alternate "SUPC_OUT0" output line)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "PTCXY10" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -22.86 180)
 				(length 5.08)
-				(name "PB8/SUPC_OUT1"
+				(name "PB8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_IN1" input line)
+				(alternate "SUPC_OUT1" output line)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "PTCXY9" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -25.4 180)
@@ -1331899,17 +1332164,20 @@
 				(name "PB9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_IN0" input line)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "PTCXY8" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -27.94 180)
@@ -1331917,17 +1332185,21 @@
 				(name "PB10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_IN2" input line)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "TCC1_WO0" bidirectional line)
+				(alternate "PTCXY7" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -30.48 180)
@@ -1331935,17 +1332207,21 @@
 				(name "PB11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_IN3" input line)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "TCC1_WO1" bidirectional line)
+				(alternate "PTCXY6" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -33.02 180)
@@ -1331953,17 +1332229,20 @@
 				(name "PB12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "R13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "TCC1_WO2" bidirectional line)
+				(alternate "PTCXY5" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -35.56 180)
@@ -1331971,17 +1332250,21 @@
 				(name "PB13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT13" input line)
+				(alternate "TCC1_WO3" bidirectional line)
+				(alternate "TRACE_CLK" output line)
+				(alternate "PTCXY4" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -38.1 180)
@@ -1331989,17 +1332272,21 @@
 				(name "PB14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT14" input line)
+				(alternate "TCC1_WO4" bidirectional line)
+				(alternate "TRACE_DATA3" output line)
+				(alternate "PTCXY3" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -40.64 180)
@@ -1332007,17 +1332294,21 @@
 				(name "PB15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT15" input line)
+				(alternate "TCC1_WO5" bidirectional line)
+				(alternate "TRACE_DATA2" output line)
+				(alternate "PTCXY2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -43.18 180)
@@ -1332025,17 +1332316,21 @@
 				(name "PB16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "TCC1_WO6" bidirectional line)
+				(alternate "TRACE_DATA1" output line)
+				(alternate "PTCXY1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -45.72 180)
@@ -1332043,17 +1332338,21 @@
 				(name "PB17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "N12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "TCC1_WO7" bidirectional line)
+				(alternate "TRACE_DATA0" output line)
+				(alternate "PTCXY0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -48.26 180)
@@ -1332061,17 +1332360,20 @@
 				(name "PB18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_OUT5" output line)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "ADC0_AIN6" input line)
 			)
 			(pin bidirectional line
 				(at 40.64 -50.8 180)
@@ -1332079,17 +1332381,20 @@
 				(name "PB19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_IN5" input line)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "ADC0_AIN7" input line)
 			)
 			(pin bidirectional line
 				(at 40.64 -53.34 180)
@@ -1332097,17 +1332402,19 @@
 				(name "PB20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "ADC0_AIN8" input line)
 			)
 			(pin bidirectional line
 				(at 40.64 -55.88 180)
@@ -1332115,17 +1332422,20 @@
 				(name "PB21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_OUT6" output line)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "PTCXY17" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -58.42 180)
@@ -1332133,17 +1332443,20 @@
 				(name "PB22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_IN6" input line)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "PTCXY16" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -60.96 180)
@@ -1332151,17 +1332464,20 @@
 				(name "PB23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_OUT7" output line)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "PTCXY15" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -63.5 180)
@@ -1332169,17 +1332485,20 @@
 				(name "PB24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_IN7" input line)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "PTCXY14" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -66.04 180)
@@ -1332187,17 +1332506,19 @@
 				(name "PB25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "PTCXY13" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -68.58 180)
@@ -1332205,17 +1332526,20 @@
 				(name "PB26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "R11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "RTC_OUT4" output line)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "PTCXY12" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -71.12 180)
@@ -1332223,17 +1332547,19 @@
 				(name "PB27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "PTCXY23" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -73.66 180)
@@ -1332241,17 +1332567,19 @@
 				(name "PB28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "PTCXY22" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -76.2 180)
@@ -1332259,17 +1332587,19 @@
 				(name "PB29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT13" input line)
+				(alternate "PTCXY20" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -78.74 180)
@@ -1332277,17 +1332607,19 @@
 				(name "PB30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT14" input line)
+				(alternate "PTCXY19" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -81.28 180)
@@ -1332295,17 +1332627,19 @@
 				(name "PB31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT15" input line)
+				(alternate "PTCXY18" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -86.36 180)
@@ -1332313,17 +1332647,20 @@
 				(name "PD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "A12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "XOUT" output line)
+				(alternate "GCLK_IO2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -88.9 180)
@@ -1332331,17 +1332668,20 @@
 				(name "PD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "A11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "XIN" input clock)
+				(alternate "GCLK_IO3" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -91.44 180)
@@ -1332349,17 +1332689,22 @@
 				(name "PD2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "B10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "EBI_D3" bidirectional line)
+				(alternate "TCC9_WO4" bidirectional line)
+				(alternate "SPI_IXS0_FSYNC" bidirectional line)
+				(alternate "GMAC_GTXER" output line)
 			)
 			(pin bidirectional line
 				(at 40.64 -93.98 180)
@@ -1332367,17 +1332712,23 @@
 				(name "PD3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "A9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "SERCOM3_PAD0" bidirectional line)
+				(alternate "EBI_D5" bidirectional line)
+				(alternate "TCC9_WO3" bidirectional line)
+				(alternate "SPI_IXS0_SDI" input line)
+				(alternate "GMAC_GTX3" output line)
 			)
 			(pin bidirectional line
 				(at 40.64 -96.52 180)
@@ -1332385,17 +1332736,23 @@
 				(name "PD4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "A6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "SERCOM3_PAD1" bidirectional line)
+				(alternate "EBI_D8" bidirectional line)
+				(alternate "TCC9_WO0" bidirectional line)
+				(alternate "SPI_IXS0_SCK" bidirectional line)
+				(alternate "GMAC_GTX2" output line)
 			)
 			(pin bidirectional line
 				(at 40.64 -99.06 180)
@@ -1332403,17 +1332760,24 @@
 				(name "PD5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "B5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "SERCOM3_PAD2" bidirectional line)
+				(alternate "EBI_D11" bidirectional line)
+				(alternate "TCC9_WO1" bidirectional line)
+				(alternate "SPI_IXS0_SDO" output line)
+				(alternate "GMAC_TXCK" input clock)
+				(alternate "GMAC_GTXCK" output line)
 			)
 			(pin bidirectional line
 				(at 40.64 -101.6 180)
@@ -1332421,17 +1332785,23 @@
 				(name "PD6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "A4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "SERCOM3_PAD3" bidirectional line)
+				(alternate "EBI_D12" bidirectional line)
+				(alternate "TCC9_WO2" bidirectional line)
+				(alternate "SPI_IXS0_MCLK" bidirectional line)
+				(alternate "GMAC_GRX3" input line)
 			)
 			(pin bidirectional line
 				(at 40.64 -104.14 180)
@@ -1332439,17 +1332809,22 @@
 				(name "PD7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "F7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "EBI_D15" bidirectional line)
+				(alternate "TCC7_WO1" bidirectional line)
+				(alternate "MLBCLK" input clock)
+				(alternate "GMAC_GRX2" input line)
 			)
 			(pin bidirectional line
 				(at 40.64 -106.68 180)
@@ -1332457,17 +1332832,23 @@
 				(name "PD8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "A3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "EBI_NWAIT" input inverted)
+				(alternate "TCC7_WO0" bidirectional line)
+				(alternate "MLBSIG" bidirectional line)
+				(alternate "CAN1_RX" input line)
+				(alternate "GMAC_GCOL" input line)
 			)
 			(pin bidirectional line
 				(at 40.64 -109.22 180)
@@ -1332475,17 +1332856,21 @@
 				(name "PD9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "B3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "MLBDAT" bidirectional line)
+				(alternate "CAN1_TX" output line)
+				(alternate "GMAC_GCRS" input line)
 			)
 			(pin bidirectional line
 				(at 40.64 -111.76 180)
@@ -1332493,17 +1332878,20 @@
 				(name "PD10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "A2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "TCC2_WO0" bidirectional line)
+				(alternate "GMAC_GRX1" input line)
 			)
 			(pin bidirectional line
 				(at 40.64 -114.3 180)
@@ -1332511,17 +1332899,21 @@
 				(name "PD11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "B2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "SERCOM2_PAD0" bidirectional line)
+				(alternate "TCC2_WO1" bidirectional line)
+				(alternate "GMAC_GRX0" input line)
 			)
 			(pin bidirectional line
 				(at 40.64 -116.84 180)
@@ -1332529,17 +1332921,22 @@
 				(name "PD12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "B1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "SERCOM2_PAD1" bidirectional line)
+				(alternate "TCC2_WO2" bidirectional line)
+				(alternate "GMAC_GREFCK" input clock)
+				(alternate "GMAC_GRXCK" input clock)
 			)
 			(pin bidirectional line
 				(at 40.64 -119.38 180)
@@ -1332547,17 +1332944,21 @@
 				(name "PD13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "B11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT14" input line)
+				(alternate "EBI_D0" bidirectional line)
+				(alternate "TCC4_WO1" bidirectional line)
+				(alternate "CAN3_TX" output line)
 			)
 			(pin bidirectional line
 				(at 40.64 -121.92 180)
@@ -1332565,17 +1332966,21 @@
 				(name "PD14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "A10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT15" input line)
+				(alternate "SERCOM7_PAD0" bidirectional line)
+				(alternate "EBI_D2" bidirectional line)
+				(alternate "GMAC_GTX7" output line)
 			)
 			(pin bidirectional line
 				(at 40.64 -124.46 180)
@@ -1332583,17 +1332988,21 @@
 				(name "PD15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "D8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "SERCOM7_PAD1" bidirectional line)
+				(alternate "EBI_D4" bidirectional line)
+				(alternate "GMAC_GTX6" output line)
 			)
 			(pin bidirectional line
 				(at 40.64 -127 180)
@@ -1332601,17 +1333010,21 @@
 				(name "PD16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "A7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "SERCOM7_PAD2" bidirectional line)
+				(alternate "EBI_D6" bidirectional line)
+				(alternate "GMAC_GTX5" output line)
 			)
 			(pin bidirectional line
 				(at 40.64 -129.54 180)
@@ -1332619,17 +1333032,21 @@
 				(name "PD17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "B7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "SERCOM7_PAD3" bidirectional line)
+				(alternate "EBI_D7" bidirectional line)
+				(alternate "GMAC_GTX4" output line)
 			)
 			(pin bidirectional line
 				(at 40.64 -132.08 180)
@@ -1332637,17 +1333054,21 @@
 				(name "PD18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "B6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "EBI_D9" bidirectional line)
+				(alternate "GMAC_GRX7" input line)
+				(alternate "GCLK_IO4" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -134.62 180)
@@ -1332655,17 +1333076,21 @@
 				(name "PD19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "A5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "EBI_D10" bidirectional line)
+				(alternate "GMAC_GRX6" input line)
+				(alternate "GCLK_IO5" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -137.16 180)
@@ -1332673,17 +1333098,21 @@
 				(name "PD20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "B4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "EBI_D13" bidirectional line)
+				(alternate "GMAC_GRX4" input line)
+				(alternate "GCLK_IO6" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -139.7 180)
@@ -1332691,17 +1333120,21 @@
 				(name "PD21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "D6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "EBI_D14" bidirectional line)
+				(alternate "GMAC_GRX5" input line)
+				(alternate "GCLK_IO7" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -143.51 180)
@@ -1332709,17 +1333142,21 @@
 				(name "PD23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "D10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "EBI_D1" bidirectional line)
+				(alternate "TCC8_WO1" bidirectional line)
+				(alternate "CAN5_RX" input line)
 			)
 			(pin bidirectional line
 				(at 40.64 -146.05 180)
@@ -1332727,17 +1333164,19 @@
 				(name "PD24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "D11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "SERCOM8_PAD0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -148.59 180)
@@ -1332745,17 +1333184,19 @@
 				(name "PD25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "D5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "SERCOM8_PAD1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -151.13 180)
@@ -1332763,17 +1333204,20 @@
 				(name "PD26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "B9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "SERCOM8_PAD2" bidirectional line)
+				(alternate "TCC2_WO0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -153.67 180)
@@ -1332781,17 +1333225,20 @@
 				(name "PD27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "A8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "SERCOM8_PAD3" bidirectional line)
+				(alternate "TCC2_WO1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -156.21 180)
@@ -1332799,17 +1333246,20 @@
 				(name "PD28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "B8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "SERCOM9_PAD0" bidirectional line)
+				(alternate "TCC2_WO2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -158.75 180)
@@ -1332817,49 +1333267,2898 @@
 				(name "PD29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "D9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT13" input line)
+				(alternate "SERCOM9_PAD1" bidirectional line)
+				(alternate "TCC2_WO3" bidirectional line)
 			)
 		)
-		(symbol "PIC32CZ8110CA90208_2_0"
-			(rectangle
-				(start 35.56 0)
-				(end 0 -66.04)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
+		(symbol "PIC32CZ8110CA90208_1_2"
+			(rectangle (start 0 8.89) (end 35.56 -167.64) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "MCU"
+				(at 17.78 6.42 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
 				)
 			)
+			(text "PIC32CZ8110CA90208"
+				(at 17.78 3.55 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 35.56 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 17.78 1.27) (xy 17.78 -167.64)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PA"
+				(at 15.89 -40.69 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(polyline (pts (xy 15.4 -42.81) (xy 14.91 -43.13) (xy 15.4 -43.45)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 14.91 -43.13) (xy 16.87 -43.13)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 16.38 -42.81) (xy 16.87 -43.13) (xy 16.38 -43.45)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 13.69 -2.03) (xy 14.07 -2.03) (xy 14.07 -41.39) (xy 14.63 -41.91) (xy 14.07 -42.43) (xy 14.07 -81.79) (xy 13.69 -81.79)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 17.78 -83.82) (xy 0 -83.82)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PC"
+				(at 15.89 -124.51 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(polyline (pts (xy 15.4 -126.63) (xy 14.91 -126.95) (xy 15.4 -127.27)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 14.91 -126.95) (xy 16.87 -126.95)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 16.38 -126.63) (xy 16.87 -126.95) (xy 16.38 -127.27)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 13.69 -85.85) (xy 14.07 -85.85) (xy 14.07 -125.21) (xy 14.63 -125.73) (xy 14.07 -126.25) (xy 14.07 -165.61) (xy 13.69 -165.61)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "PB"
+				(at 19.67 -40.69 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(polyline (pts (xy 19.18 -42.81) (xy 18.69 -43.13) (xy 19.18 -43.45)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 18.69 -43.13) (xy 20.65 -43.13)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 20.16 -42.81) (xy 20.65 -43.13) (xy 20.16 -43.45)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.87 -2.03) (xy 21.49 -2.03) (xy 21.49 -41.39) (xy 20.93 -41.91) (xy 21.49 -42.43) (xy 21.49 -81.79) (xy 21.87 -81.79)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 17.78 -83.82) (xy 35.56 -83.82)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PD"
+				(at 19.67 -121.335 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(polyline (pts (xy 19.18 -123.455) (xy 18.69 -123.775) (xy 19.18 -124.095)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 18.69 -123.775) (xy 20.65 -123.775)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 20.16 -123.455) (xy 20.65 -123.775) (xy 20.16 -124.095)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.87 -85.85) (xy 21.49 -85.85) (xy 21.49 -122.035) (xy 20.93 -122.555) (xy 21.49 -123.075) (xy 21.49 -159.26) (xy 21.87 -159.26)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "PA0"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "E4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "GMAC_GTX1" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "PA1"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "C2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "GMAC_GTX0" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "PA2"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "C1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "TCC2_WO5" bidirectional line)
+				(alternate "GMAC_GTXEN" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "PA3"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "D2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "SERCOM2_PAD3" bidirectional line)
+				(alternate "TCC2_WO4" bidirectional line)
+				(alternate "GMAC_GMDC" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "PA4"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "D1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "SERCOM2_PAD2" bidirectional line)
+				(alternate "TCC2_WO3" bidirectional line)
+				(alternate "GMAC_GMDIO" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "PA5"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "E2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "TCC3_WO0" bidirectional line)
+				(alternate "GMAC_GRXDV" input line)
+				(alternate "GMAC_GCRS_DV" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "PA6"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "E1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "TCC3_WO1" bidirectional line)
+				(alternate "GMAC_GRXER" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "PA7"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "K1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "ADC3_AIN3" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "PA8"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "K2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "ADC3_AIN2" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "PA9"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "L1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "ADC3_AIN1" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "PA10"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "L2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "ADC3_AIN0" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "PA11"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "P1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "ADC2_AIN3" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "PA12"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "P2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "ADC2_AIN2" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "PA13"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "R1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT13" input line)
+				(alternate "ADC2_AIN1" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "PA14"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "R2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT14" input line)
+				(alternate "ADC2_AIN0" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "PA15"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT15" input line)
+				(alternate "ADC1_AIN3" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "PA16"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "ADC1_AIN2" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "PA17"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V3"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "ADC1_AIN1" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -48.26 0)
+				(length 5.08)
+				(name "PA18"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U3"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "ADC1_AIN0" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -50.8 0)
+				(length 5.08)
+				(name "PA19"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "N4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "ADC0_AIN5" input line)
+				(alternate "AC_AIN3" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -53.34 0)
+				(length 5.08)
+				(name "PA20"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "P4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "ADC0_AIN4" input line)
+				(alternate "AC_AIN2" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -55.88 0)
+				(length 5.08)
+				(name "PA21"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "F1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "TCC8_WO0" bidirectional line)
+				(alternate "CAN5_TX" output line)
+				(alternate "GMAC_TXCK" input clock)
+			)
+			(pin bidirectional line
+				(at -5.08 -58.42 0)
+				(length 5.08)
+				(name "PA22"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "G4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "TCC7_WO0" bidirectional line)
+				(alternate "GMAC_TSUCOMP" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -60.96 0)
+				(length 5.08)
+				(name "PA23"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "G1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "TCC7_WO1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -63.5 0)
+				(length 5.08)
+				(name "PA24"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "M1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "ADC3_AIN5" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -66.04 0)
+				(length 5.08)
+				(name "PA25"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "M2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "ADC3_AIN4" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -68.58 0)
+				(length 5.08)
+				(name "PA26"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "N1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "ADC2_AIN5" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -71.12 0)
+				(length 5.08)
+				(name "PA27"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "N2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "ADC2_AIN4" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -73.66 0)
+				(length 5.08)
+				(name "PA28"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "T1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "ADC1_AIN5" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -76.2 0)
+				(length 5.08)
+				(name "PA29"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "T2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT13" input line)
+				(alternate "ADC1_AIN4" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -78.74 0)
+				(length 5.08)
+				(name "PA30"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "F2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT14" input line)
+				(alternate "CAN4_RX" input line)
+				(alternate "SPI_IXS1_FSYNC" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -81.28 0)
+				(length 5.08)
+				(name "PA31"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "G2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT15" input line)
+				(alternate "CAN4_TX" output line)
+				(alternate "SPI_IXS1_MCLK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -86.36 0)
+				(length 5.08)
+				(name "PC0"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "P15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "SERCOM0_PAD0" bidirectional line)
+				(alternate "TCC0_WO0" bidirectional line)
+				(alternate "SPI_IXS0_FSYNC" bidirectional line)
+				(alternate "GCLK_IO4" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -88.9 0)
+				(length 5.08)
+				(name "PC1"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "T17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "SERCOM0_PAD1" bidirectional line)
+				(alternate "TCC0_WO1" bidirectional line)
+				(alternate "SPI_IXS0_SCK" bidirectional line)
+				(alternate "GCLK_IO5" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -91.44 0)
+				(length 5.08)
+				(name "PC2"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "T18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "SERCOM0_PAD2" bidirectional line)
+				(alternate "TCC0_WO2" bidirectional line)
+				(alternate "SPI_IXS0_SDI" input line)
+				(alternate "GCLK_IO6" bidirectional line)
+				(alternate "PTC_EIC0" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -93.98 0)
+				(length 5.08)
+				(name "PC3"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "R17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "SERCOM0_PAD3" bidirectional line)
+				(alternate "TCC0_WO3" bidirectional line)
+				(alternate "SPI_IXS0_SDO" output line)
+				(alternate "GCLK_IO7" bidirectional line)
+				(alternate "PTC_EIC1" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -96.52 0)
+				(length 5.08)
+				(name "PC4"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "R18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "SERCOM1_PAD0" bidirectional line)
+				(alternate "EBI_NWE" output inverted)
+				(alternate "EBI_NWR0" output inverted)
+				(alternate "TCC0_WO4" bidirectional line)
+				(alternate "CAN0_RX" input line)
+				(alternate "SPI_IXS0_MCLK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -99.06 0)
+				(length 5.08)
+				(name "PC5"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "N15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "SERCOM1_PAD1" bidirectional line)
+				(alternate "EBI_NRD" output inverted)
+				(alternate "TCC0_WO5" bidirectional line)
+				(alternate "CAN0_TX" output line)
+				(alternate "GMAC_TSUCOMP" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -101.6 0)
+				(length 5.08)
+				(name "PC6"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "N17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "AC_CMP1" output line)
+				(alternate "SERCOM1_PAD2" bidirectional line)
+				(alternate "EBI_NBS1" output inverted)
+				(alternate "EBI_NWR1" output inverted)
+				(alternate "TCC0_WO6" bidirectional line)
+				(alternate "CAN1_RX" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -104.14 0)
+				(length 5.08)
+				(name "PC7"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "N18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "AC_CMP0" output line)
+				(alternate "SERCOM1_PAD3" bidirectional line)
+				(alternate "EBI_NCS1" output inverted)
+				(alternate "TCC0_WO7" bidirectional line)
+				(alternate "CAN1_TX" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -106.68 0)
+				(length 5.08)
+				(name "PC8"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "M13"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "SERCOM2_PAD0" bidirectional line)
+				(alternate "EBI_NCS0" output inverted)
+				(alternate "TCC5_WO0" bidirectional line)
+				(alternate "SQI0_CLK" output line)
+				(alternate "SDHC0_SDCK" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -109.22 0)
+				(length 5.08)
+				(name "PC9"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "M18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "SERCOM2_PAD1" bidirectional line)
+				(alternate "EBI_A22" output line)
+				(alternate "TCC5_WO1" bidirectional line)
+				(alternate "SQI0_D0" bidirectional line)
+				(alternate "SDHC0_SDDAT0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -111.76 0)
+				(length 5.08)
+				(name "PC10"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "H17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "SERCOM2_PAD2" bidirectional line)
+				(alternate "EBI_A14" output line)
+				(alternate "TCC6_WO0" bidirectional line)
+				(alternate "SQI0_D1" bidirectional line)
+				(alternate "SDHC0_SDDAT1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -114.3 0)
+				(length 5.08)
+				(name "PC11"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "H15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "SERCOM2_PAD3" bidirectional line)
+				(alternate "EBI_A13" output line)
+				(alternate "TCC6_WO1" bidirectional line)
+				(alternate "SQI0_D2" bidirectional line)
+				(alternate "SDHC0_SDDAT2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -116.84 0)
+				(length 5.08)
+				(name "PC12"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "F18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "SERCOM3_PAD0" bidirectional line)
+				(alternate "EBI_A9" output line)
+				(alternate "TCC4_WO0" bidirectional line)
+				(alternate "SQI0_D3" bidirectional line)
+				(alternate "SDHC0_SDDAT3" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -119.38 0)
+				(length 5.08)
+				(name "PC13"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "F17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT13" input line)
+				(alternate "SERCOM3_PAD1" bidirectional line)
+				(alternate "EBI_A8" output line)
+				(alternate "TCC4_WO1" bidirectional line)
+				(alternate "SQI0_CS0" output inverted)
+				(alternate "SDHC0_SDCMD" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -121.92 0)
+				(length 5.08)
+				(name "PC14"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "E17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT14" input line)
+				(alternate "SERCOM3_PAD2" bidirectional line)
+				(alternate "EBI_A6" output line)
+				(alternate "TCC8_WO0" bidirectional line)
+				(alternate "SDHC0_SDWP" input inverted)
+			)
+			(pin bidirectional line
+				(at -5.08 -124.46 0)
+				(length 5.08)
+				(name "PC15"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "G12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT15" input line)
+				(alternate "SERCOM3_PAD3" bidirectional line)
+				(alternate "EBI_A5" output line)
+				(alternate "TCC8_WO1" bidirectional line)
+				(alternate "SQI0_CS1" output inverted)
+				(alternate "SDHC0_SDCD" input inverted)
+			)
+			(pin bidirectional line
+				(at -5.08 -129.54 0)
+				(length 5.08)
+				(name "PC17"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "D17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "SERCOM1_PAD3" bidirectional line)
+				(alternate "EBI_A4" output line)
+				(alternate "TDI" input line)
+				(alternate "GMAC_TSUCOMP" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -132.08 0)
+				(length 5.08)
+				(name "PC18"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "C18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "SERCOM1_PAD2" bidirectional line)
+				(alternate "EBI_A3" output line)
+				(alternate "SWDIO" bidirectional line)
+				(alternate "TMS" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -134.62 0)
+				(length 5.08)
+				(name "PC19"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "C17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "SERCOM1_PAD1" bidirectional line)
+				(alternate "EBI_A2" output line)
+				(alternate "CAN0_RX" input line)
+				(alternate "SWO" output line)
+				(alternate "TDO" output line)
+				(alternate "GCLK_IO1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -137.16 0)
+				(length 5.08)
+				(name "PC20"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "D14"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_NMI" input line)
+				(alternate "SERCOM1_PAD0" bidirectional line)
+				(alternate "EBI_A1" output line)
+				(alternate "TCC9_WO5" bidirectional line)
+				(alternate "CAN0_TX" output line)
+				(alternate "TCK" input clock)
+				(alternate "SWCLK" input clock)
+				(alternate "GCLK_IO0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -139.7 0)
+				(length 5.08)
+				(name "PC21"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "P17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "SERCOM4_PAD0" bidirectional line)
+				(alternate "EBI_NCS3" output inverted)
+				(alternate "TCC6_WO0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -142.24 0)
+				(length 5.08)
+				(name "PC22"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "P18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "SERCOM4_PAD1" bidirectional line)
+				(alternate "EBI_NCS2" output inverted)
+				(alternate "TCC6_WO1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -144.78 0)
+				(length 5.08)
+				(name "PC23"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "M15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "SERCOM4_PAD2" bidirectional line)
+				(alternate "EBI_NBS0" output inverted)
+				(alternate "EBI_A0" output line)
+				(alternate "TCC5_WO0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -147.32 0)
+				(length 5.08)
+				(name "PC24"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "M17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "SERCOM4_PAD3" bidirectional line)
+				(alternate "EBI_A23" output line)
+				(alternate "TCC5_WO1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -149.86 0)
+				(length 5.08)
+				(name "PC25"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "K17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "SERCOM5_PAD0" bidirectional line)
+				(alternate "EBI_A21" output line)
+				(alternate "CAN2_RX" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -152.4 0)
+				(length 5.08)
+				(name "PC26"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "K18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "SERCOM5_PAD1" bidirectional line)
+				(alternate "EBI_A18" output line)
+				(alternate "CAN2_TX" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -154.94 0)
+				(length 5.08)
+				(name "PC27"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "G15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "SERCOM5_PAD2" bidirectional line)
+				(alternate "EBI_A12" output line)
+				(alternate "SDHC1_SDWP" input inverted)
+			)
+			(pin bidirectional line
+				(at -5.08 -157.48 0)
+				(length 5.08)
+				(name "PC28"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "G18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "SERCOM5_PAD3" bidirectional line)
+				(alternate "EBI_A10" output line)
+				(alternate "SQI1_CS1" output inverted)
+				(alternate "SDHC1_SDCD" input inverted)
+			)
+			(pin bidirectional line
+				(at -5.08 -160.02 0)
+				(length 5.08)
+				(name "PC29"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "E18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT13" input line)
+				(alternate "EBI_A7" output line)
+				(alternate "TCC4_WO0" bidirectional line)
+				(alternate "CAN3_RX" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -162.56 0)
+				(length 5.08)
+				(name "PC30"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "K15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT14" input line)
+				(alternate "SERCOM6_PAD0" bidirectional line)
+				(alternate "EBI_A20" output line)
+				(alternate "SQI1_CLK" output line)
+				(alternate "SDHC1_SDCK" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -165.1 0)
+				(length 5.08)
+				(name "PC31"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "L18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT15" input line)
+				(alternate "SERCOM6_PAD1" bidirectional line)
+				(alternate "EBI_A19" output line)
+				(alternate "SQI1_D0" bidirectional line)
+				(alternate "SDHC1_SDDAT0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -2.54 180)
+				(length 5.08)
+				(name "PB0"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "M7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_OUT1" output line)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "ADC0_AIN3" input line)
+				(alternate "AC_AIN1" input line)
+			)
+			(pin bidirectional line
+				(at 40.64 -5.08 180)
+				(length 5.08)
+				(name "PB1"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "N7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_IN4" input line)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "ADC0_AIN2" input line)
+				(alternate "AC_AIN0" input line)
+			)
+			(pin bidirectional line
+				(at 40.64 -7.62 180)
+				(length 5.08)
+				(name "PB2"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "R5"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_OUT2" output line)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "ADC_VREFH" input line)
+				(alternate "ADC0_AIN1" input line)
+			)
+			(pin bidirectional line
+				(at 40.64 -10.16 180)
+				(length 5.08)
+				(name "PB3"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_OUT3" output line)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "ADC0_AIN0" input line)
+			)
+			(pin bidirectional line
+				(at 40.64 -12.7 180)
+				(length 5.08)
+				(name "PB4"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U6"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "XOUT32" output line)
+			)
+			(pin bidirectional line
+				(at 40.64 -15.24 180)
+				(length 5.08)
+				(name "PB5"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V5"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "XIN32" input clock)
+			)
+			(pin bidirectional line
+				(at 40.64 -17.78 180)
+				(length 5.08)
+				(name "PB6"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "PTCXY11" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -20.32 180)
+				(length 5.08)
+				(name "PB7"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_OUT0" output line)
+				(alternate "SUPC_OUT0" output line)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "PTCXY10" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -22.86 180)
+				(length 5.08)
+				(name "PB8"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_IN1" input line)
+				(alternate "SUPC_OUT1" output line)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "PTCXY9" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -25.4 180)
+				(length 5.08)
+				(name "PB9"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_IN0" input line)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "PTCXY8" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -27.94 180)
+				(length 5.08)
+				(name "PB10"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V13"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_IN2" input line)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "TCC1_WO0" bidirectional line)
+				(alternate "PTCXY7" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -30.48 180)
+				(length 5.08)
+				(name "PB11"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V14"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_IN3" input line)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "TCC1_WO1" bidirectional line)
+				(alternate "PTCXY6" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -33.02 180)
+				(length 5.08)
+				(name "PB12"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "R13"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "TCC1_WO2" bidirectional line)
+				(alternate "PTCXY5" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -35.56 180)
+				(length 5.08)
+				(name "PB13"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U16"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT13" input line)
+				(alternate "TCC1_WO3" bidirectional line)
+				(alternate "TRACE_CLK" output line)
+				(alternate "PTCXY4" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -38.1 180)
+				(length 5.08)
+				(name "PB14"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT14" input line)
+				(alternate "TCC1_WO4" bidirectional line)
+				(alternate "TRACE_DATA3" output line)
+				(alternate "PTCXY3" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -40.64 180)
+				(length 5.08)
+				(name "PB15"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT15" input line)
+				(alternate "TCC1_WO5" bidirectional line)
+				(alternate "TRACE_DATA2" output line)
+				(alternate "PTCXY2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -43.18 180)
+				(length 5.08)
+				(name "PB16"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "TCC1_WO6" bidirectional line)
+				(alternate "TRACE_DATA1" output line)
+				(alternate "PTCXY1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -45.72 180)
+				(length 5.08)
+				(name "PB17"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "N12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "TCC1_WO7" bidirectional line)
+				(alternate "TRACE_DATA0" output line)
+				(alternate "PTCXY0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -48.26 180)
+				(length 5.08)
+				(name "PB18"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_OUT5" output line)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "ADC0_AIN6" input line)
+			)
+			(pin bidirectional line
+				(at 40.64 -50.8 180)
+				(length 5.08)
+				(name "PB19"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U5"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_IN5" input line)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "ADC0_AIN7" input line)
+			)
+			(pin bidirectional line
+				(at 40.64 -53.34 180)
+				(length 5.08)
+				(name "PB20"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "ADC0_AIN8" input line)
+			)
+			(pin bidirectional line
+				(at 40.64 -55.88 180)
+				(length 5.08)
+				(name "PB21"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V6"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_OUT6" output line)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "PTCXY17" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -58.42 180)
+				(length 5.08)
+				(name "PB22"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_IN6" input line)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "PTCXY16" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -60.96 180)
+				(length 5.08)
+				(name "PB23"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_OUT7" output line)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "PTCXY15" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -63.5 180)
+				(length 5.08)
+				(name "PB24"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_IN7" input line)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "PTCXY14" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -66.04 180)
+				(length 5.08)
+				(name "PB25"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V16"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "PTCXY13" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -68.58 180)
+				(length 5.08)
+				(name "PB26"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "R11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "RTC_OUT4" output line)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "PTCXY12" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -71.12 180)
+				(length 5.08)
+				(name "PB27"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "PTCXY23" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -73.66 180)
+				(length 5.08)
+				(name "PB28"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "PTCXY22" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -76.2 180)
+				(length 5.08)
+				(name "PB29"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U13"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT13" input line)
+				(alternate "PTCXY20" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -78.74 180)
+				(length 5.08)
+				(name "PB30"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U14"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT14" input line)
+				(alternate "PTCXY19" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -81.28 180)
+				(length 5.08)
+				(name "PB31"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT15" input line)
+				(alternate "PTCXY18" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -86.36 180)
+				(length 5.08)
+				(name "PD0"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "A12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "XOUT" output line)
+				(alternate "GCLK_IO2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -88.9 180)
+				(length 5.08)
+				(name "PD1"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "A11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "XIN" input clock)
+				(alternate "GCLK_IO3" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -91.44 180)
+				(length 5.08)
+				(name "PD2"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "B10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "EBI_D3" bidirectional line)
+				(alternate "TCC9_WO4" bidirectional line)
+				(alternate "SPI_IXS0_FSYNC" bidirectional line)
+				(alternate "GMAC_GTXER" output line)
+			)
+			(pin bidirectional line
+				(at 40.64 -93.98 180)
+				(length 5.08)
+				(name "PD3"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "A9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "SERCOM3_PAD0" bidirectional line)
+				(alternate "EBI_D5" bidirectional line)
+				(alternate "TCC9_WO3" bidirectional line)
+				(alternate "SPI_IXS0_SDI" input line)
+				(alternate "GMAC_GTX3" output line)
+			)
+			(pin bidirectional line
+				(at 40.64 -96.52 180)
+				(length 5.08)
+				(name "PD4"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "A6"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "SERCOM3_PAD1" bidirectional line)
+				(alternate "EBI_D8" bidirectional line)
+				(alternate "TCC9_WO0" bidirectional line)
+				(alternate "SPI_IXS0_SCK" bidirectional line)
+				(alternate "GMAC_GTX2" output line)
+			)
+			(pin bidirectional line
+				(at 40.64 -99.06 180)
+				(length 5.08)
+				(name "PD5"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "B5"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "SERCOM3_PAD2" bidirectional line)
+				(alternate "EBI_D11" bidirectional line)
+				(alternate "TCC9_WO1" bidirectional line)
+				(alternate "SPI_IXS0_SDO" output line)
+				(alternate "GMAC_TXCK" input clock)
+				(alternate "GMAC_GTXCK" output line)
+			)
+			(pin bidirectional line
+				(at 40.64 -101.6 180)
+				(length 5.08)
+				(name "PD6"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "A4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "SERCOM3_PAD3" bidirectional line)
+				(alternate "EBI_D12" bidirectional line)
+				(alternate "TCC9_WO2" bidirectional line)
+				(alternate "SPI_IXS0_MCLK" bidirectional line)
+				(alternate "GMAC_GRX3" input line)
+			)
+			(pin bidirectional line
+				(at 40.64 -104.14 180)
+				(length 5.08)
+				(name "PD7"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "F7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "EBI_D15" bidirectional line)
+				(alternate "TCC7_WO1" bidirectional line)
+				(alternate "MLBCLK" input clock)
+				(alternate "GMAC_GRX2" input line)
+			)
+			(pin bidirectional line
+				(at 40.64 -106.68 180)
+				(length 5.08)
+				(name "PD8"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "A3"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "EBI_NWAIT" input inverted)
+				(alternate "TCC7_WO0" bidirectional line)
+				(alternate "MLBSIG" bidirectional line)
+				(alternate "CAN1_RX" input line)
+				(alternate "GMAC_GCOL" input line)
+			)
+			(pin bidirectional line
+				(at 40.64 -109.22 180)
+				(length 5.08)
+				(name "PD9"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "B3"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "MLBDAT" bidirectional line)
+				(alternate "CAN1_TX" output line)
+				(alternate "GMAC_GCRS" input line)
+			)
+			(pin bidirectional line
+				(at 40.64 -111.76 180)
+				(length 5.08)
+				(name "PD10"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "TCC2_WO0" bidirectional line)
+				(alternate "GMAC_GRX1" input line)
+			)
+			(pin bidirectional line
+				(at 40.64 -114.3 180)
+				(length 5.08)
+				(name "PD11"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "B2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "SERCOM2_PAD0" bidirectional line)
+				(alternate "TCC2_WO1" bidirectional line)
+				(alternate "GMAC_GRX0" input line)
+			)
+			(pin bidirectional line
+				(at 40.64 -116.84 180)
+				(length 5.08)
+				(name "PD12"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "B1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "SERCOM2_PAD1" bidirectional line)
+				(alternate "TCC2_WO2" bidirectional line)
+				(alternate "GMAC_GREFCK" input clock)
+				(alternate "GMAC_GRXCK" input clock)
+			)
+			(pin bidirectional line
+				(at 40.64 -119.38 180)
+				(length 5.08)
+				(name "PD13"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "B11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT14" input line)
+				(alternate "EBI_D0" bidirectional line)
+				(alternate "TCC4_WO1" bidirectional line)
+				(alternate "CAN3_TX" output line)
+			)
+			(pin bidirectional line
+				(at 40.64 -121.92 180)
+				(length 5.08)
+				(name "PD14"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "A10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT15" input line)
+				(alternate "SERCOM7_PAD0" bidirectional line)
+				(alternate "EBI_D2" bidirectional line)
+				(alternate "GMAC_GTX7" output line)
+			)
+			(pin bidirectional line
+				(at 40.64 -124.46 180)
+				(length 5.08)
+				(name "PD15"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "D8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "SERCOM7_PAD1" bidirectional line)
+				(alternate "EBI_D4" bidirectional line)
+				(alternate "GMAC_GTX6" output line)
+			)
+			(pin bidirectional line
+				(at 40.64 -127 180)
+				(length 5.08)
+				(name "PD16"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "A7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "SERCOM7_PAD2" bidirectional line)
+				(alternate "EBI_D6" bidirectional line)
+				(alternate "GMAC_GTX5" output line)
+			)
+			(pin bidirectional line
+				(at 40.64 -129.54 180)
+				(length 5.08)
+				(name "PD17"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "B7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "SERCOM7_PAD3" bidirectional line)
+				(alternate "EBI_D7" bidirectional line)
+				(alternate "GMAC_GTX4" output line)
+			)
+			(pin bidirectional line
+				(at 40.64 -132.08 180)
+				(length 5.08)
+				(name "PD18"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "B6"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "EBI_D9" bidirectional line)
+				(alternate "GMAC_GRX7" input line)
+				(alternate "GCLK_IO4" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -134.62 180)
+				(length 5.08)
+				(name "PD19"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "A5"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "EBI_D10" bidirectional line)
+				(alternate "GMAC_GRX6" input line)
+				(alternate "GCLK_IO5" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -137.16 180)
+				(length 5.08)
+				(name "PD20"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "B4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "EBI_D13" bidirectional line)
+				(alternate "GMAC_GRX4" input line)
+				(alternate "GCLK_IO6" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -139.7 180)
+				(length 5.08)
+				(name "PD21"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "D6"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "EBI_D14" bidirectional line)
+				(alternate "GMAC_GRX5" input line)
+				(alternate "GCLK_IO7" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -143.51 180)
+				(length 5.08)
+				(name "PD23"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "D10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "EBI_D1" bidirectional line)
+				(alternate "TCC8_WO1" bidirectional line)
+				(alternate "CAN5_RX" input line)
+			)
+			(pin bidirectional line
+				(at 40.64 -146.05 180)
+				(length 5.08)
+				(name "PD24"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "D11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "SERCOM8_PAD0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -148.59 180)
+				(length 5.08)
+				(name "PD25"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "D5"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "SERCOM8_PAD1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -151.13 180)
+				(length 5.08)
+				(name "PD26"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "B9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "SERCOM8_PAD2" bidirectional line)
+				(alternate "TCC2_WO0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -153.67 180)
+				(length 5.08)
+				(name "PD27"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "A8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "SERCOM8_PAD3" bidirectional line)
+				(alternate "TCC2_WO1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -156.21 180)
+				(length 5.08)
+				(name "PD28"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "B8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT12" input line)
+				(alternate "SERCOM9_PAD0" bidirectional line)
+				(alternate "TCC2_WO2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -158.75 180)
+				(length 5.08)
+				(name "PD29"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "D9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT13" input line)
+				(alternate "SERCOM9_PAD1" bidirectional line)
+				(alternate "TCC2_WO3" bidirectional line)
+			)
+		)
+		(symbol "PIC32CZ8110CA90208_2_1"
+			(rectangle (start 0 0) (end 35.56 -66.04) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "PE0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "H1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "SPI_IXS1_SDO" output line)
 			)
 			(pin bidirectional line
 				(at -5.08 -5.08 0)
@@ -1332867,17 +1336166,19 @@
 				(name "PE1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "H2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "SPI_IXS1_SCK" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -7.62 0)
@@ -1332885,17 +1336186,19 @@
 				(name "PE2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "J1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "SPI_IXS1_SDI" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -10.16 0)
@@ -1332903,17 +1336206,19 @@
 				(name "PE3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "M4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "ADC0_AIN9" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -12.7 0)
@@ -1332921,17 +1336226,20 @@
 				(name "PE4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "F4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "SERCOM9_PAD2" bidirectional line)
+				(alternate "TCC2_WO4" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -15.24 0)
@@ -1332939,17 +1336247,20 @@
 				(name "PE5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "G6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "SERCOM9_PAD3" bidirectional line)
+				(alternate "TCC2_WO5" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -17.78 0)
@@ -1332957,17 +1336268,19 @@
 				(name "PE6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "H4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "ADC0_AIN10" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -20.32 0)
@@ -1332975,17 +1336288,19 @@
 				(name "PE7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "J2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "ADC0_AIN11" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -22.86 0)
@@ -1332993,17 +1336308,19 @@
 				(name "PE8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "J4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "ADC0_AIN12" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -25.4 0)
@@ -1333011,17 +1336328,19 @@
 				(name "PE9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "K4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "ADC0_AIN13" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -27.94 0)
@@ -1333029,17 +1336348,19 @@
 				(name "PE10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "L4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "ADC0_AIN14" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -30.48 0)
@@ -1333047,17 +1336368,19 @@
 				(name "PE11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "M6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "ADC0_AIN15" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -35.56 0)
@@ -1333065,17 +1336388,22 @@
 				(name "PG0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "J18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "SERCOM6_PAD2" bidirectional line)
+				(alternate "EBI_A17" output line)
+				(alternate "SQI1_D1" bidirectional line)
+				(alternate "SDHC1_SDDAT1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -38.1 0)
@@ -1333083,17 +1336411,22 @@
 				(name "PG1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "J15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "SERCOM6_PAD3" bidirectional line)
+				(alternate "EBI_A16" output line)
+				(alternate "SQI1_D2" bidirectional line)
+				(alternate "SDHC1_SDDAT2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -40.64 0)
@@ -1333101,17 +1336434,21 @@
 				(name "PG2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "H18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "EBI_A15" output line)
+				(alternate "SQI1_D3" bidirectional line)
+				(alternate "SDHC1_SDDAT3" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -43.18 0)
@@ -1333119,17 +1336456,21 @@
 				(name "PG3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "G17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "EBI_A11" output line)
+				(alternate "SQI1_CS0" output inverted)
+				(alternate "SDHC1_SDCMD" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -45.72 0)
@@ -1333137,17 +1336478,20 @@
 				(name "PG4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "R14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "EBI_NWE" output inverted)
+				(alternate "EBI_NWR0" output inverted)
 			)
 			(pin bidirectional line
 				(at -5.08 -48.26 0)
@@ -1333155,17 +1336499,19 @@
 				(name "PG5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "J17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "TCC9_WO0" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -50.8 0)
@@ -1333173,17 +1336519,19 @@
 				(name "PG6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "L15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "TCC9_WO1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -53.34 0)
@@ -1333191,17 +1336539,19 @@
 				(name "PG7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "L12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "TCC9_WO2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -55.88 0)
@@ -1333209,17 +1336559,18 @@
 				(name "PG8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "L17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT8" input line)
 			)
 			(pin bidirectional line
 				(at -5.08 -58.42 0)
@@ -1333227,17 +1336578,19 @@
 				(name "PG9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "K12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "TCC9_WO3" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -60.96 0)
@@ -1333245,17 +1336598,19 @@
 				(name "PG10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "G13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "TCC9_WO4" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -63.5 0)
@@ -1333263,17 +1336618,19 @@
 				(name "PG11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "G11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "TCC9_WO5" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -2.54 180)
@@ -1333281,17 +1336638,19 @@
 				(name "PF0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "PTCXY30" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -5.08 180)
@@ -1333299,17 +1336658,19 @@
 				(name "PF1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "R8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "PTCXY31" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -7.62 180)
@@ -1333317,17 +1336678,19 @@
 				(name "PF2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "R9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "PTCXY29" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -10.16 180)
@@ -1333335,17 +1336698,19 @@
 				(name "PF3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "PTCXY28" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -12.7 180)
@@ -1333353,17 +1336718,19 @@
 				(name "PF4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "U10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "PTCXY27" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -15.24 180)
@@ -1333371,17 +1336738,19 @@
 				(name "PF5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "V12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "PTCXY21" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -17.78 180)
@@ -1333389,17 +1336758,19 @@
 				(name "PF6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "R10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "PTCXY26" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -20.32 180)
@@ -1333407,17 +1336778,19 @@
 				(name "PF7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "M11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "PTCXY25" bidirectional line)
 			)
 			(pin bidirectional line
 				(at 40.64 -22.86 180)
@@ -1333425,46 +1336798,833 @@
 				(name "PF8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
 						)
 					)
 				)
 				(number "M12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "PTCXY24" bidirectional line)
 			)
 		)
-		(symbol "PIC32CZ8110CA90208_3_0"
-			(rectangle
-				(start 25.4 0)
-				(end 0 -96.52)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
+		(symbol "PIC32CZ8110CA90208_2_2"
+			(rectangle (start 0 8.89) (end 35.56 -66.04) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "MCU"
+				(at 17.78 6.42 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
 				)
 			)
-			(pin input line
+			(text "PIC32CZ8110CA90208"
+				(at 17.78 3.55 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 35.56 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 17.78 1.27) (xy 17.78 -66.04)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PE"
+				(at 15.89 -15.29 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(polyline (pts (xy 15.4 -17.41) (xy 14.91 -17.73) (xy 15.4 -18.05)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 14.91 -17.73) (xy 16.87 -17.73)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 16.38 -17.41) (xy 16.87 -17.73) (xy 16.38 -18.05)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 13.69 -2.03) (xy 14.07 -2.03) (xy 14.07 -15.99) (xy 14.63 -16.51) (xy 14.07 -17.03) (xy 14.07 -30.99) (xy 13.69 -30.99)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 17.78 -33.02) (xy 0 -33.02)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PG"
+				(at 15.89 -48.31 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(polyline (pts (xy 15.4 -50.43) (xy 14.91 -50.75) (xy 15.4 -51.07)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 14.91 -50.75) (xy 16.87 -50.75)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 16.38 -50.43) (xy 16.87 -50.75) (xy 16.38 -51.07)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 13.69 -35.05) (xy 14.07 -35.05) (xy 14.07 -49.01) (xy 14.63 -49.53) (xy 14.07 -50.05) (xy 14.07 -64.01) (xy 13.69 -64.01)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "PF"
+				(at 19.67 -11.48 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(polyline (pts (xy 19.18 -13.6) (xy 18.69 -13.92) (xy 19.18 -14.24)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 18.69 -13.92) (xy 20.65 -13.92)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 20.16 -13.6) (xy 20.65 -13.92) (xy 20.16 -14.24)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.87 -2.03) (xy 21.49 -2.03) (xy 21.49 -12.18) (xy 20.93 -12.7) (xy 21.49 -13.22) (xy 21.49 -23.37) (xy 21.87 -23.37)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "~{RESET}"
+				(name "PE0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "H1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "SPI_IXS1_SDO" output line)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "PE1"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "H2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "SPI_IXS1_SCK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "PE2"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "J1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "SPI_IXS1_SDI" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "PE3"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "M4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "ADC0_AIN9" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "PE4"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "F4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "SERCOM9_PAD2" bidirectional line)
+				(alternate "TCC2_WO4" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "PE5"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "G6"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "SERCOM9_PAD3" bidirectional line)
+				(alternate "TCC2_WO5" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "PE6"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "H4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "ADC0_AIN10" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "PE7"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "J2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "ADC0_AIN11" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "PE8"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "J4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "ADC0_AIN12" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "PE9"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "K4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "ADC0_AIN13" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "PE10"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "L4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "ADC0_AIN14" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "PE11"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "M6"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "ADC0_AIN15" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "PG0"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "J18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT0" input line)
+				(alternate "SERCOM6_PAD2" bidirectional line)
+				(alternate "EBI_A17" output line)
+				(alternate "SQI1_D1" bidirectional line)
+				(alternate "SDHC1_SDDAT1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "PG1"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "J15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "SERCOM6_PAD3" bidirectional line)
+				(alternate "EBI_A16" output line)
+				(alternate "SQI1_D2" bidirectional line)
+				(alternate "SDHC1_SDDAT2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "PG2"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "H18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "EBI_A15" output line)
+				(alternate "SQI1_D3" bidirectional line)
+				(alternate "SDHC1_SDDAT3" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "PG3"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "G17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "EBI_A11" output line)
+				(alternate "SQI1_CS0" output inverted)
+				(alternate "SDHC1_SDCMD" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "PG4"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "R14"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "EBI_NWE" output inverted)
+				(alternate "EBI_NWR0" output inverted)
+			)
+			(pin bidirectional line
+				(at -5.08 -48.26 0)
+				(length 5.08)
+				(name "PG5"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "J17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "TCC9_WO0" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -50.8 0)
+				(length 5.08)
+				(name "PG6"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "L15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "TCC9_WO1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -53.34 0)
+				(length 5.08)
+				(name "PG7"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "L12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "TCC9_WO2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -55.88 0)
+				(length 5.08)
+				(name "PG8"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "L17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT8" input line)
+			)
+			(pin bidirectional line
+				(at -5.08 -58.42 0)
+				(length 5.08)
+				(name "PG9"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "K12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT9" input line)
+				(alternate "TCC9_WO3" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -60.96 0)
+				(length 5.08)
+				(name "PG10"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "G13"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT10" input line)
+				(alternate "TCC9_WO4" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -63.5 0)
+				(length 5.08)
+				(name "PG11"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "G11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT11" input line)
+				(alternate "TCC9_WO5" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -2.54 180)
+				(length 5.08)
+				(name "PF0"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "PTCXY30" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -5.08 180)
+				(length 5.08)
+				(name "PF1"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "R8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT1" input line)
+				(alternate "PTCXY31" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -7.62 180)
+				(length 5.08)
+				(name "PF2"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "R9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT2" input line)
+				(alternate "PTCXY29" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -10.16 180)
+				(length 5.08)
+				(name "PF3"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT3" input line)
+				(alternate "PTCXY28" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -12.7 180)
+				(length 5.08)
+				(name "PF4"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "U10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT4" input line)
+				(alternate "PTCXY27" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -15.24 180)
+				(length 5.08)
+				(name "PF5"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "V12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT5" input line)
+				(alternate "PTCXY21" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -17.78 180)
+				(length 5.08)
+				(name "PF6"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "R10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT6" input line)
+				(alternate "PTCXY26" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -20.32 180)
+				(length 5.08)
+				(name "PF7"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "M11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT7" input line)
+				(alternate "PTCXY25" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 40.64 -22.86 180)
+				(length 5.08)
+				(name "PF8"
+					(effects
+						(font
+							(size 0.95 0.95)
+						)
+					)
+				)
+				(number "M12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "EIC_EXTINT8" input line)
+				(alternate "PTCXY24" bidirectional line)
+			)
+		)
+		(symbol "PIC32CZ8110CA90208_3_1"
+			(rectangle (start 0 0) (end 25.4 -96.52) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "RESET"
+					(effects
+						(font
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "D18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333475,86 +1337635,86 @@
 				(name "VUSB3V3_0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "B16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "D0-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "B18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "D0+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "B17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "VBUS0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "B15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "USBID0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "A17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333565,14 +1337725,14 @@
 				(name "USBRBIAS0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "A15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333583,86 +1337743,86 @@
 				(name "VUSB3V3_1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "B13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -27.94 0)
 				(length 5.08)
 				(name "D1-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "B14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -30.48 0)
 				(length 5.08)
 				(name "D1+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "A14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -33.02 0)
 				(length 5.08)
 				(name "VBUS1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "F12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at -5.08 -35.56 0)
 				(length 5.08)
 				(name "USBID1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "D12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333673,14 +1337833,14 @@
 				(name "USBRBIAS1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "B12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333691,14 +1337851,14 @@
 				(name "VDDREG"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "D7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333709,14 +1337869,14 @@
 				(name "VDDREG"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "D13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333727,14 +1337887,14 @@
 				(name "VDDREG"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "R12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333745,14 +1337905,14 @@
 				(name "AVDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "R7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333763,14 +1337923,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "F15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333781,14 +1337941,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "G7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333799,14 +1337959,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "G9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333817,14 +1337977,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "G10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333835,14 +1337995,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "H7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333853,14 +1338013,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "H9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333871,14 +1338031,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "H11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333889,14 +1338049,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "J9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333907,14 +1338067,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "J11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333925,14 +1338085,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "K7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333943,14 +1338103,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "K10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333961,14 +1338121,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "L7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333979,14 +1338139,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "L10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1333997,14 +1338157,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "M8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334015,14 +1338175,14 @@
 				(name "VDDIO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "M10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334033,14 +1338193,14 @@
 				(name "AVSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "R6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334051,14 +1338211,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "A13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334069,14 +1338229,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "A16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334087,14 +1338247,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "E15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334105,14 +1338265,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "G8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334123,14 +1338283,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "H8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334141,14 +1338301,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "H10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334159,14 +1338319,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "H12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334177,14 +1338337,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "J7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334195,14 +1338355,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "J8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334213,14 +1338373,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "J10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334231,14 +1338391,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "J12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334249,14 +1338409,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "K8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334267,14 +1338427,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "K9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334285,14 +1338445,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "K11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334303,14 +1338463,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "L8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334321,14 +1338481,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "L9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334339,14 +1338499,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "L11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1334357,14 +1338517,1093 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.04 1.04)
 						)
 					)
 				)
 				(number "M9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PIC32CZ8110CA90208_3_2"
+			(rectangle (start 0 8.89) (end 25.4 -96.52) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "MCU"
+				(at 12.7 6.42 0)
+				(effects
+					(font
+						(size 1.36 1.36)
+					)
+				)
+			)
+			(text "PIC32CZ8110CA90208"
+				(at 12.7 3.55 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 25.4 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 25.4 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 25.4 -22.86)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -40.64) (xy 25.4 -40.64)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "USB0"
+				(at 19.05 -13.97 0)
+				(effects
+					(font
+						(size 1.35 1.35)
+					)
+				)
+			)
+			(polyline (pts (xy 5.9 -10.16) (xy 6.6 -10.16) (xy 6.6 -10.99) (xy 7.05 -11.43) (xy 6.6 -11.87) (xy 6.6 -12.7) (xy 5.9 -12.7)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 8.16 -11.11) (xy 7.67 -11.43) (xy 8.16 -11.75)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.67 -11.43) (xy 9.63 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.14 -11.11) (xy 9.63 -11.43) (xy 9.14 -11.75)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "USB1"
+				(at 19.05 -31.75 0)
+				(effects
+					(font
+						(size 1.35 1.35)
+					)
+				)
+			)
+			(polyline (pts (xy 5.9 -27.94) (xy 6.6 -27.94) (xy 6.6 -28.77) (xy 7.05 -29.21) (xy 6.6 -29.65) (xy 6.6 -30.48) (xy 5.9 -30.48)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 8.16 -28.89) (xy 7.67 -29.21) (xy 8.16 -29.53)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.67 -29.21) (xy 9.63 -29.21)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.14 -28.89) (xy 9.63 -29.21) (xy 9.14 -29.53)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 12.7 -40.64) (xy 12.7 -96.52)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -50.8) (xy 12.7 -50.8)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -55.88) (xy 12.7 -55.88)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -48.26) (xy 25.4 -48.26)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "RESET"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "D18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "VUSB3V3_0"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "B16"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "D0-"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "B18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "D0+"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "B17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VBUS0"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "B15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "USBID0"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "A17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "USBRBIAS0"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "A15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "VUSB3V3_1"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "B13"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "D1-"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "B14"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "D1+"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "A14"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "VBUS1"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "F12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "USBID1"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "D12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "USBRBIAS1"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "B12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "VDDREG"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "D7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "VDDREG"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "D13"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -48.26 0)
+				(length 5.08)
+				(name "VDDREG"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "R12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -53.34 0)
+				(length 5.08)
+				(name "AVDD"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "R7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -58.42 0)
+				(length 5.08)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "F15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -60.96 0)
+				(length 5.08)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "G7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -63.5 0)
+				(length 5.08)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "G9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -66.04 0)
+				(length 5.08)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "G10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -68.58 0)
+				(length 5.08)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "H7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -71.12 0)
+				(length 5.08)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "H9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -73.66 0)
+				(length 5.08)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "H11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -76.2 0)
+				(length 5.08)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "J9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -78.74 0)
+				(length 5.08)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "J11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -81.28 0)
+				(length 5.08)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "K7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -83.82 0)
+				(length 5.08)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "K10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -86.36 0)
+				(length 5.08)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "L7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -88.9 0)
+				(length 5.08)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "L10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -91.44 0)
+				(length 5.08)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "M8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -93.98 0)
+				(length 5.08)
+				(name "VDDIO"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "M10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -45.72 180)
+				(length 5.08)
+				(name "AVSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "R6"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -50.8 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "A13"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -53.34 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "A16"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -55.88 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "E15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -58.42 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "G8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -60.96 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "H8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -63.5 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "H10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -66.04 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "H12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -68.58 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "J7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -71.12 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "J8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -73.66 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "J10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -76.2 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "J12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -78.74 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "K8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -81.28 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "K9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -83.82 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "K11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -86.36 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "L8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -88.9 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "L9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -91.44 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "L11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -93.98 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.04 1.04)
+						)
+					)
+				)
+				(number "M9"
+					(effects
+						(font
+							(size 0.82 0.82)
 						)
 					)
 				)

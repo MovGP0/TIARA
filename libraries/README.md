@@ -4437,3 +4437,26 @@ selecting VCAP or VDDCORE on pin 85.
 - Check the shared [SOIC20](https://ww1.microchip.com/downloads/en/DeviceDoc/39927c.pdf#page=261) and
   [SSOP28](https://ww1.microchip.com/downloads/en/DeviceDoc/39927c.pdf#page=258) lands against the recommended
   pad lengths and row spacing before fabrication. No footprints changed.
+
+### CERN Logic PIC32CZ8110CA90208
+
+The [208-ball TFBGA](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/PIC32CZ-CA80-CA90-Family-Data-Sheet-DS60001749.pdf#page=47) uses three units.
+Place A for ports A through D, B for ports E through G and C for
+reset, both USB interfaces and all supplies. Choose IC for the standard
+style or KEB for the IEC style. Allow 8.89 mm above the body for the
+IEC header. The seven PD23–PD29 terminals retain CERN's half-step
+positions. Use a 1.27 mm grid for those wires.
+
+- Select a pin function to set its name, electrical type and graphic
+  style. Port B's RTC tamper signals and both supply controller outputs
+  remain accessible in the menu. Configure firmware separately.
+- Check [USB wiring](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/PIC32CZ-CA80-CA90-Family-Data-Sheet-DS60001749.pdf#page=1342) before reusing a board.
+  USB0 D+ is B17 and D− is B18. The package table and the
+  [Microchip device pack](https://packs.download.microchip.com/Microchip.PIC32CZ-CA90_DFP.1.9.239.atpack)
+  agree on these balls. The signal names in table 6-9 conflict with
+  that table's descriptions. USBID and VBUS are inputs. USBRBIAS
+  connects to an external resistor.
+- Confirm the [order suffix](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/PIC32CZ-CA80-CA90-Family-Data-Sheet-DS60001749.pdf#page=29) before purchase.
+  Compare the CERN footprint's 0.40 mm copper pads with Microchip's
+  [0.35 mm maximum recommendation](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/PIC32CZ-CA80-CA90-Family-Data-Sheet-DS60001749.pdf#page=2161) before
+  fabrication. This symbol update leaves the footprint unchanged.

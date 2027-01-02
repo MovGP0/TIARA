@@ -104,6 +104,7 @@ mod cern_parallel_nor;
 mod cern_parallel_registers;
 mod cern_passives;
 mod cern_peripherals;
+mod cern_pic32cz;
 mod cern_pic_midrange;
 mod cern_pic_routing;
 mod cern_pic_socket_family;

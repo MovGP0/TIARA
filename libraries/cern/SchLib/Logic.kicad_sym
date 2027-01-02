@@ -1282456,7 +1282456,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 12.7 1.27 0)
+			(at 12.7 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1282464,7 +1282464,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 12.7 -44.45 0)
+			(at 12.7 -45.53 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1282489,7 +1282489,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "XC18V00 Series, In-System Programmable Configuration 3.3V PROM, 20-Pin PLCC, 1-Megabit, Commercial Grade"
+		(property "Description" "Obsolete, XC18V01PCG20C, 1 Mbit, 3.3 V core configuration PROM, serial or parallel, open-drain OE/RESET, -40 to +85 °C, select NC on pin 20 for IDCODE 0503x093h, D4 optionally routes CF in serial mode"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1282498,26 +1282498,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "XC18V01PCG20C_1_0"
-			(rectangle
-				(start 25.4 0)
-				(end 0 -43.18)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "XC18V01PCG20C_1_1"
+			(rectangle (start 0 0) (end 25.4 -43.18) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282535,7 +1282524,7 @@
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282546,6 +1282535,7 @@
 						)
 					)
 				)
+				(alternate "NC" no_connect line)
 			)
 			(pin power_in line
 				(at -5.08 -7.62 0)
@@ -1282553,7 +1282543,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282571,7 +1282561,7 @@
 				(name "TDI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282589,7 +1282579,7 @@
 				(name "TMS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282607,7 +1282597,7 @@
 				(name "TCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282625,7 +1282615,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282643,7 +1282633,7 @@
 				(name "D0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282661,7 +1282651,7 @@
 				(name "D1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282679,7 +1282669,7 @@
 				(name "D2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282697,7 +1282687,7 @@
 				(name "D3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282712,10 +1282702,10 @@
 			(pin tri_state line
 				(at 30.48 -12.7 180)
 				(length 5.08)
-				(name "D4/~{CF}"
+				(name "D4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282726,6 +1282716,7 @@
 						)
 					)
 				)
+				(alternate "CF" open_collector inverted)
 			)
 			(pin tri_state line
 				(at 30.48 -15.24 180)
@@ -1282733,7 +1282724,7 @@
 				(name "D5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282751,7 +1282742,7 @@
 				(name "D6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282769,7 +1282760,7 @@
 				(name "D7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282787,7 +1282778,7 @@
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282799,13 +1282790,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at 30.48 -27.94 180)
 				(length 5.08)
-				(name "~{CE}"
+				(name "CE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282817,13 +1282808,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 30.48 -30.48 180)
 				(length 5.08)
-				(name "~{CEO}"
+				(name "CEO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282841,7 +1282832,7 @@
 				(name "OE/~{RESET}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282853,13 +1282844,449 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 30.48 -40.64 180)
 				(length 5.08)
 				(name "TDO"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XC18V01PCG20C_1_2"
+			(rectangle (start 0 10.16) (end 25.4 -43.18) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 25.4 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONFIG PROM"
+				(at 12.7 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "1 Mbit"
+				(at 12.7 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SERIAL / PARALLEL"
+				(at 12.7 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 16.57 -2) (xy 17.93 -2) (xy 17.25 -3.15) (xy 16.57 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 16.57 -4.54) (xy 17.93 -4.54) (xy 17.25 -5.69) (xy 16.57 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 16.57 -7.08) (xy 17.93 -7.08) (xy 17.25 -8.23) (xy 16.57 -7.08)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 16.57 -9.62) (xy 17.93 -9.62) (xy 17.25 -10.77) (xy 16.57 -9.62)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 16.57 -14.7) (xy 17.93 -14.7) (xy 17.25 -15.85) (xy 16.57 -14.7)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 16.57 -17.24) (xy 17.93 -17.24) (xy 17.25 -18.39) (xy 16.57 -17.24)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 16.57 -19.78) (xy 17.93 -19.78) (xy 17.25 -20.93) (xy 16.57 -19.78)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 14.7 -35.56) (xy 15.4 -34.86) (xy 16.1 -35.56) (xy 15.4 -36.26) (xy 14.7 -35.56)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 14.7 -36.26) (xy 16.1 -36.26)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 12.05 -35.24) (xy 11.53 -35.56) (xy 12.05 -35.88)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 11.53 -35.56) (xy 13.87 -35.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 13.35 -35.24) (xy 13.87 -35.56) (xy 13.35 -35.88)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 16.57 -40.1) (xy 17.93 -40.1) (xy 17.25 -41.25) (xy 16.57 -40.1)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC" no_connect line)
+			)
+			(pin power_in line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "TDI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "TMS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "TCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -2.54 180)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -5.08 180)
+				(length 5.08)
+				(name "D1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -7.62 180)
+				(length 5.08)
+				(name "D2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -10.16 180)
+				(length 5.08)
+				(name "D3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -12.7 180)
+				(length 5.08)
+				(name "D4"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CF" open_collector inverted)
+			)
+			(pin tri_state line
+				(at 30.48 -15.24 180)
+				(length 5.08)
+				(name "D5"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -17.78 180)
+				(length 5.08)
+				(name "D6"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -20.32 180)
+				(length 5.08)
+				(name "D7"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at 30.48 -25.4 180)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at 30.48 -27.94 180)
+				(length 5.08)
+				(name "CE"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 30.48 -30.48 180)
+				(length 5.08)
+				(name "CEO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 30.48 -35.56 180)
+				(length 5.08)
+				(name "OE/~{RESET}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -40.64 180)
+				(length 5.08)
+				(name "TDO"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -1282882,7 +1283309,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 12.7 1.27 0)
+			(at 12.7 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1282890,7 +1283317,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 11.43 -72.39 0)
+			(at 12.7 -73.47 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1282915,7 +1283342,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "XC18V00 Series, In-System Programmable Configuration 3.3V PROM, 44-Pin VQFP, 4-Megabit, Commercial Grade, Pb-Free"
+		(property "Description" "Obsolete, XC18V04VQG44C, 4 Mbit, 3.3 V core configuration PROM, serial or parallel, open-drain OE/RESET, -40 to +85 °C, select NC on pin 38 for IDCODE 0503x093h"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1282924,26 +1283351,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "XC18V04VQG44C_1_0"
-			(rectangle
-				(start 25.4 0)
-				(end 0 -71.12)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "XC18V04VQG44C_1_1"
+			(rectangle (start 0 0) (end 25.4 -71.12) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282961,7 +1283377,7 @@
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282979,7 +1283395,7 @@
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1282990,6 +1283406,7 @@
 						)
 					)
 				)
+				(alternate "NC" no_connect line)
 			)
 			(pin power_in line
 				(at -5.08 -10.16 0)
@@ -1282997,7 +1283414,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283015,7 +1283432,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283033,7 +1283450,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283051,7 +1283468,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283069,7 +1283486,7 @@
 				(name "TDI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283087,7 +1283504,7 @@
 				(name "TMS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283105,7 +1283522,7 @@
 				(name "TCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283123,7 +1283540,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283141,7 +1283558,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283159,7 +1283576,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283177,7 +1283594,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283189,13 +1283606,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -50.8 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283207,13 +1283624,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -53.34 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283225,13 +1283642,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -55.88 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283243,13 +1283660,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -58.42 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283261,13 +1283678,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -60.96 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283279,13 +1283696,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -63.5 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283297,13 +1283714,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -66.04 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283315,13 +1283732,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -68.58 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283339,7 +1283756,7 @@
 				(name "D0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283357,7 +1283774,7 @@
 				(name "D1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283375,7 +1283792,7 @@
 				(name "D2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283393,7 +1283810,7 @@
 				(name "D3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283411,7 +1283828,7 @@
 				(name "D4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283429,7 +1283846,7 @@
 				(name "D5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283447,7 +1283864,7 @@
 				(name "D6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283465,7 +1283882,7 @@
 				(name "D7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283483,7 +1283900,7 @@
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283495,13 +1283912,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at 30.48 -27.94 180)
 				(length 5.08)
-				(name "~{CE}"
+				(name "CE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283513,13 +1283930,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 30.48 -30.48 180)
 				(length 5.08)
-				(name "~{CEO}"
+				(name "CEO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283537,7 +1283954,7 @@
 				(name "OE/~{RESET}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283549,13 +1283966,13 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin open_collector inverted
 				(at 30.48 -40.64 180)
 				(length 5.08)
-				(name "~{CF}"
+				(name "CF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283567,13 +1283984,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 30.48 -45.72 180)
 				(length 5.08)
 				(name "TDO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283585,13 +1284002,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -50.8 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283603,13 +1284020,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -53.34 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283621,13 +1284038,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -55.88 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283639,13 +1284056,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -58.42 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283657,13 +1284074,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -60.96 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283675,13 +1284092,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -63.5 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283693,13 +1284110,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -66.04 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1283711,13 +1284128,894 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -68.58 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XC18V04VQG44C_1_2"
+			(rectangle (start 0 10.16) (end 25.4 -71.12) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 25.4 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONFIG PROM"
+				(at 12.7 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "4 Mbit"
+				(at 12.7 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SERIAL / PARALLEL"
+				(at 12.7 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 16.57 -2) (xy 17.93 -2) (xy 17.25 -3.15) (xy 16.57 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 16.57 -4.54) (xy 17.93 -4.54) (xy 17.25 -5.69) (xy 16.57 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 16.57 -7.08) (xy 17.93 -7.08) (xy 17.25 -8.23) (xy 16.57 -7.08)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 16.57 -9.62) (xy 17.93 -9.62) (xy 17.25 -10.77) (xy 16.57 -9.62)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 16.57 -12.16) (xy 17.93 -12.16) (xy 17.25 -13.31) (xy 16.57 -12.16)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 16.57 -14.7) (xy 17.93 -14.7) (xy 17.25 -15.85) (xy 16.57 -14.7)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 16.57 -17.24) (xy 17.93 -17.24) (xy 17.25 -18.39) (xy 16.57 -17.24)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 16.57 -19.78) (xy 17.93 -19.78) (xy 17.25 -20.93) (xy 16.57 -19.78)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 14.7 -35.56) (xy 15.4 -34.86) (xy 16.1 -35.56) (xy 15.4 -36.26) (xy 14.7 -35.56)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 14.7 -36.26) (xy 16.1 -36.26)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 12.05 -35.24) (xy 11.53 -35.56) (xy 12.05 -35.88)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 11.53 -35.56) (xy 13.87 -35.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 13.35 -35.24) (xy 13.87 -35.56) (xy 13.35 -35.88)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 18.85 -40.64) (xy 19.55 -39.94) (xy 20.25 -40.64) (xy 19.55 -41.34) (xy 18.85 -40.64)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 18.85 -41.34) (xy 20.25 -41.34)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 16.57 -45.18) (xy 17.93 -45.18) (xy 17.25 -46.33) (xy 16.57 -45.18)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC" no_connect line)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "TDI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "TMS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "TCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -50.8 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -53.34 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -55.88 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -58.42 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -60.96 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -63.5 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -66.04 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -68.58 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -2.54 180)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -5.08 180)
+				(length 5.08)
+				(name "D1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -7.62 180)
+				(length 5.08)
+				(name "D2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -10.16 180)
+				(length 5.08)
+				(name "D3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -12.7 180)
+				(length 5.08)
+				(name "D4"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -15.24 180)
+				(length 5.08)
+				(name "D5"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -17.78 180)
+				(length 5.08)
+				(name "D6"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -20.32 180)
+				(length 5.08)
+				(name "D7"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at 30.48 -25.4 180)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at 30.48 -27.94 180)
+				(length 5.08)
+				(name "CE"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 30.48 -30.48 180)
+				(length 5.08)
+				(name "CEO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 30.48 -35.56 180)
+				(length 5.08)
+				(name "OE/~{RESET}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 30.48 -40.64 180)
+				(length 5.08)
+				(name "CF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -45.72 180)
+				(length 5.08)
+				(name "TDO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -50.8 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -53.34 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -55.88 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -58.42 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -60.96 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -63.5 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -66.04 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -68.58 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -2040411,7 +2041709,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 12.7 1.27 0)
+			(at 12.7 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -2040419,7 +2041717,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 12.7 -44.45 0)
+			(at 12.7 -45.53 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -2040444,7 +2041742,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "XCF00S Series, Platform Flash In-System Programmable Configuration 3.3V PROM, 20-Pin TSOP, 4-Megabit, Commercial Grade"
+		(property "Description" "Obsolete, XCF04SVO20C, 4 Mbit, 3.3 V core configuration PROM, serial, open-drain OE/RESET, -40 to +85 °C"
 			(at 0 0 0)
 			(effects
 				(font
@@ -2040453,26 +2041751,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "XCF04SVO20C_1_0"
-			(rectangle
-				(start 25.4 0)
-				(end 0 -43.18)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "XCF04SVO20C_1_1"
+			(rectangle (start 0 0) (end 25.4 -43.18) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "VCCJ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040490,7 +2041777,7 @@
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040508,7 +2041795,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040526,7 +2041813,7 @@
 				(name "OE/~{RESET}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040538,13 +2041825,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "~{CE}"
+				(name "CE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040556,13 +2041843,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -22.86 0)
 				(length 5.08)
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040580,7 +2041867,7 @@
 				(name "TDI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040598,7 +2041885,7 @@
 				(name "TCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040616,7 +2041903,7 @@
 				(name "TMS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040634,7 +2041921,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040646,13 +2041933,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -2.54 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040664,13 +2041951,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -5.08 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040682,13 +2041969,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -7.62 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040706,7 +2041993,7 @@
 				(name "D0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040718,13 +2042005,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 30.48 -17.78 180)
 				(length 5.08)
-				(name "~{CEO}"
+				(name "CEO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040736,13 +2042023,13 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin open_collector inverted
 				(at 30.48 -22.86 180)
 				(length 5.08)
-				(name "~{CF}"
+				(name "CF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040754,13 +2042041,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 30.48 -30.48 180)
 				(length 5.08)
 				(name "TDO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040772,13 +2042059,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -35.56 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040790,13 +2042077,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -38.1 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040808,13 +2042095,454 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -40.64 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XCF04SVO20C_1_2"
+			(rectangle (start 0 10.16) (end 25.4 -43.18) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 25.4 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONFIG PROM"
+				(at 12.7 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "4 Mbit"
+				(at 12.7 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SERIAL"
+				(at 12.7 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 9.3 -12.7) (xy 10 -12) (xy 10.7 -12.7) (xy 10 -13.4) (xy 9.3 -12.7)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 9.3 -13.4) (xy 10.7 -13.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 12.05 -12.38) (xy 11.53 -12.7) (xy 12.05 -13.02)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 11.53 -12.7) (xy 13.87 -12.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 13.35 -12.38) (xy 13.87 -12.7) (xy 13.35 -13.02)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 16.57 -12.16) (xy 17.93 -12.16) (xy 17.25 -13.31) (xy 16.57 -12.16)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 18.85 -22.86) (xy 19.55 -22.16) (xy 20.25 -22.86) (xy 19.55 -23.56) (xy 18.85 -22.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 18.85 -23.56) (xy 20.25 -23.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 16.57 -29.94) (xy 17.93 -29.94) (xy 17.25 -31.09) (xy 16.57 -29.94)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VCCJ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "OE/~{RESET}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "CE"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "TDI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "TCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "TMS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -2.54 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -5.08 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -7.62 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -12.7 180)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 30.48 -17.78 180)
+				(length 5.08)
+				(name "CEO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 30.48 -22.86 180)
+				(length 5.08)
+				(name "CF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 30.48 -30.48 180)
+				(length 5.08)
+				(name "TDO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -35.56 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -38.1 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -40.64 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -2040837,7 +2042565,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 15.24 1.27 0)
+			(at 15.24 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -2040845,7 +2042573,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 15.24 -80.01 0)
+			(at 15.24 -81.09 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -2040870,7 +2042598,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "XCF00P Series, Platform Flash In-System Programmable Configuration 1.8V PROM, 48-Pin TSSOP, 8-Megabit, Commercial Grade"
+		(property "Description" "Obsolete, XCF08PVO48C, 8 Mbit, 1.8 V core configuration PROM, serial or parallel, open-drain OE/RESET and CF, -40 to +85 °C"
 			(at 0 0 0)
 			(effects
 				(font
@@ -2040879,26 +2042607,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "XCF08PVO48C_1_0"
-			(rectangle
-				(start 30.48 0)
-				(end 0 -78.74)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "XCF08PVO48C_1_1"
+			(rectangle (start 0 0) (end 30.48 -78.74) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040916,7 +2042633,7 @@
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040934,7 +2042651,7 @@
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040952,7 +2042669,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040970,7 +2042687,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2040988,7 +2042705,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041006,7 +2042723,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041024,7 +2042741,7 @@
 				(name "VCCJ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041036,13 +2042753,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -25.4 0)
 				(length 5.08)
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041054,13 +2042771,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -27.94 0)
 				(length 5.08)
-				(name "~{CE}"
+				(name "CE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041078,7 +2042795,7 @@
 				(name "TMS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041096,7 +2042813,7 @@
 				(name "TDI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041108,13 +2042825,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -38.1 0)
 				(length 5.08)
 				(name "TCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041132,7 +2042849,7 @@
 				(name "BUSY"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041144,13 +2042861,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -45.72 0)
 				(length 5.08)
-				(name "~{EN_EXT_SEL}"
+				(name "EN_EXT_SEL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041168,7 +2042885,7 @@
 				(name "REV_SEL0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041186,7 +2042903,7 @@
 				(name "REV_SEL1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041204,7 +2042921,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041222,7 +2042939,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041240,7 +2042957,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041258,7 +2042975,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041276,7 +2042993,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041294,7 +2043011,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041312,7 +2043029,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041330,7 +2043047,7 @@
 				(name "D0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041348,7 +2043065,7 @@
 				(name "D1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041366,7 +2043083,7 @@
 				(name "D2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041384,7 +2043101,7 @@
 				(name "D3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041402,7 +2043119,7 @@
 				(name "D4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041420,7 +2043137,7 @@
 				(name "D5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041438,7 +2043155,7 @@
 				(name "D6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041456,7 +2043173,7 @@
 				(name "D7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041468,13 +2043185,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 35.56 -25.4 180)
 				(length 5.08)
 				(name "CLKOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041486,13 +2043203,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 35.56 -27.94 180)
 				(length 5.08)
-				(name "~{CEO}"
+				(name "CEO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041504,13 +2043221,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 35.56 -33.02 180)
 				(length 5.08)
 				(name "TDO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041522,13 +2043239,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin bidirectional inverted
 				(at 35.56 -43.18 180)
 				(length 5.08)
-				(name "~{CF}"
+				(name "CF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041546,7 +2043263,7 @@
 				(name "OE/~{RESET}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041558,13 +2043275,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -50.8 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041576,13 +2043293,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -53.34 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041594,13 +2043311,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -55.88 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041612,13 +2043329,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -58.42 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041630,13 +2043347,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -60.96 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041648,13 +2043365,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -63.5 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041666,13 +2043383,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -66.04 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041684,13 +2043401,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -68.58 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041702,13 +2043419,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -71.12 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041720,13 +2043437,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -73.66 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041738,13 +2043455,980 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -76.2 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XCF08PVO48C_1_2"
+			(rectangle (start 0 10.16) (end 30.48 -78.74) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 30.48 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONFIG PROM"
+				(at 15.24 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "8 Mbit"
+				(at 15.24 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SERIAL / PARALLEL"
+				(at 15.24 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 21.65 -2) (xy 23.01 -2) (xy 22.33 -3.15) (xy 21.65 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -4.54) (xy 23.01 -4.54) (xy 22.33 -5.69) (xy 21.65 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -7.08) (xy 23.01 -7.08) (xy 22.33 -8.23) (xy 21.65 -7.08)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -9.62) (xy 23.01 -9.62) (xy 22.33 -10.77) (xy 21.65 -9.62)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -12.16) (xy 23.01 -12.16) (xy 22.33 -13.31) (xy 21.65 -12.16)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -14.7) (xy 23.01 -14.7) (xy 22.33 -15.85) (xy 21.65 -14.7)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -17.24) (xy 23.01 -17.24) (xy 22.33 -18.39) (xy 21.65 -17.24)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -19.78) (xy 23.01 -19.78) (xy 22.33 -20.93) (xy 21.65 -19.78)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -24.86) (xy 23.01 -24.86) (xy 22.33 -26.01) (xy 21.65 -24.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -32.48) (xy 23.01 -32.48) (xy 22.33 -33.63) (xy 21.65 -32.48)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 23.93 -43.18) (xy 24.63 -42.48) (xy 25.33 -43.18) (xy 24.63 -43.88) (xy 23.93 -43.18)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 23.93 -43.88) (xy 25.33 -43.88)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 21.28 -42.86) (xy 20.76 -43.18) (xy 21.28 -43.5)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 20.76 -43.18) (xy 23.1 -43.18)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 22.58 -42.86) (xy 23.1 -43.18) (xy 22.58 -43.5)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 19.78 -45.72) (xy 20.48 -45.02) (xy 21.18 -45.72) (xy 20.48 -46.42) (xy 19.78 -45.72)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 19.78 -46.42) (xy 21.18 -46.42)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 17.13 -45.4) (xy 16.61 -45.72) (xy 17.13 -46.04)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 16.61 -45.72) (xy 18.95 -45.72)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 18.43 -45.4) (xy 18.95 -45.72) (xy 18.43 -46.04)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "VCCJ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "CE"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "TMS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "TDI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "TCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "BUSY"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "EN_EXT_SEL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -50.8 0)
+				(length 5.08)
+				(name "REV_SEL0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -53.34 0)
+				(length 5.08)
+				(name "REV_SEL1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -60.96 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -63.5 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -66.04 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -68.58 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -71.12 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -73.66 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -76.2 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -2.54 180)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -5.08 180)
+				(length 5.08)
+				(name "D1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -7.62 180)
+				(length 5.08)
+				(name "D2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -10.16 180)
+				(length 5.08)
+				(name "D3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -12.7 180)
+				(length 5.08)
+				(name "D4"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -15.24 180)
+				(length 5.08)
+				(name "D5"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -17.78 180)
+				(length 5.08)
+				(name "D6"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -20.32 180)
+				(length 5.08)
+				(name "D7"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -25.4 180)
+				(length 5.08)
+				(name "CLKOUT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 35.56 -27.94 180)
+				(length 5.08)
+				(name "CEO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -33.02 180)
+				(length 5.08)
+				(name "TDO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional inverted
+				(at 35.56 -43.18 180)
+				(length 5.08)
+				(name "CF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 35.56 -45.72 180)
+				(length 5.08)
+				(name "OE/~{RESET}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -50.8 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -53.34 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -55.88 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -58.42 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -60.96 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -63.5 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -66.04 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -68.58 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -71.12 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -73.66 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -76.2 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -2041767,7 +2044451,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 15.24 1.27 0)
+			(at 15.24 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -2041775,7 +2044459,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 15.24 -80.01 0)
+			(at 15.24 -81.09 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -2041800,7 +2044484,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "XCF00P Series, Platform Flash In-System Programmable Configuration 1.8V PROM, 48-Pin TSSOP, 8-Megabit, Commercial Grade"
+		(property "Description" "Obsolete, XCF08PVOG48C, 8 Mbit, 1.8 V core configuration PROM, serial or parallel, open-drain OE/RESET and CF, -40 to +85 °C"
 			(at 0 0 0)
 			(effects
 				(font
@@ -2041809,26 +2044493,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "XCF08PVOG48C_1_0"
-			(rectangle
-				(start 30.48 0)
-				(end 0 -78.74)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "XCF08PVOG48C_1_1"
+			(rectangle (start 0 0) (end 30.48 -78.74) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041846,7 +2044519,7 @@
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041864,7 +2044537,7 @@
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041882,7 +2044555,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041900,7 +2044573,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041918,7 +2044591,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041936,7 +2044609,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041954,7 +2044627,7 @@
 				(name "VCCJ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041966,13 +2044639,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -25.4 0)
 				(length 5.08)
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2041984,13 +2044657,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -27.94 0)
 				(length 5.08)
-				(name "~{CE}"
+				(name "CE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042008,7 +2044681,7 @@
 				(name "TMS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042026,7 +2044699,7 @@
 				(name "TDI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042038,13 +2044711,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -38.1 0)
 				(length 5.08)
 				(name "TCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042062,7 +2044735,7 @@
 				(name "BUSY"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042074,13 +2044747,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -45.72 0)
 				(length 5.08)
-				(name "~{EN_EXT_SEL}"
+				(name "EN_EXT_SEL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042098,7 +2044771,7 @@
 				(name "REV_SEL0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042116,7 +2044789,7 @@
 				(name "REV_SEL1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042134,7 +2044807,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042152,7 +2044825,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042170,7 +2044843,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042188,7 +2044861,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042206,7 +2044879,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042224,7 +2044897,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042242,7 +2044915,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042260,7 +2044933,7 @@
 				(name "D0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042278,7 +2044951,7 @@
 				(name "D1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042296,7 +2044969,7 @@
 				(name "D2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042314,7 +2044987,7 @@
 				(name "D3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042332,7 +2045005,7 @@
 				(name "D4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042350,7 +2045023,7 @@
 				(name "D5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042368,7 +2045041,7 @@
 				(name "D6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042386,7 +2045059,7 @@
 				(name "D7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042398,13 +2045071,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 35.56 -25.4 180)
 				(length 5.08)
 				(name "CLKOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042416,13 +2045089,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 35.56 -27.94 180)
 				(length 5.08)
-				(name "~{CEO}"
+				(name "CEO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042434,13 +2045107,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 35.56 -33.02 180)
 				(length 5.08)
 				(name "TDO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042452,13 +2045125,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin bidirectional inverted
 				(at 35.56 -43.18 180)
 				(length 5.08)
-				(name "~{CF}"
+				(name "CF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042476,7 +2045149,7 @@
 				(name "OE/~{RESET}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042488,13 +2045161,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -50.8 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042506,13 +2045179,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -53.34 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042524,13 +2045197,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -55.88 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042542,13 +2045215,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -58.42 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042560,13 +2045233,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -60.96 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042578,13 +2045251,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -63.5 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042596,13 +2045269,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -66.04 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042614,13 +2045287,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -68.58 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042632,13 +2045305,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -71.12 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042650,13 +2045323,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -73.66 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042668,13 +2045341,980 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -76.2 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XCF08PVOG48C_1_2"
+			(rectangle (start 0 10.16) (end 30.48 -78.74) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 30.48 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONFIG PROM"
+				(at 15.24 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "8 Mbit"
+				(at 15.24 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SERIAL / PARALLEL"
+				(at 15.24 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 21.65 -2) (xy 23.01 -2) (xy 22.33 -3.15) (xy 21.65 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -4.54) (xy 23.01 -4.54) (xy 22.33 -5.69) (xy 21.65 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -7.08) (xy 23.01 -7.08) (xy 22.33 -8.23) (xy 21.65 -7.08)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -9.62) (xy 23.01 -9.62) (xy 22.33 -10.77) (xy 21.65 -9.62)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -12.16) (xy 23.01 -12.16) (xy 22.33 -13.31) (xy 21.65 -12.16)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -14.7) (xy 23.01 -14.7) (xy 22.33 -15.85) (xy 21.65 -14.7)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -17.24) (xy 23.01 -17.24) (xy 22.33 -18.39) (xy 21.65 -17.24)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -19.78) (xy 23.01 -19.78) (xy 22.33 -20.93) (xy 21.65 -19.78)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -24.86) (xy 23.01 -24.86) (xy 22.33 -26.01) (xy 21.65 -24.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -32.48) (xy 23.01 -32.48) (xy 22.33 -33.63) (xy 21.65 -32.48)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 23.93 -43.18) (xy 24.63 -42.48) (xy 25.33 -43.18) (xy 24.63 -43.88) (xy 23.93 -43.18)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 23.93 -43.88) (xy 25.33 -43.88)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 21.28 -42.86) (xy 20.76 -43.18) (xy 21.28 -43.5)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 20.76 -43.18) (xy 23.1 -43.18)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 22.58 -42.86) (xy 23.1 -43.18) (xy 22.58 -43.5)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 19.78 -45.72) (xy 20.48 -45.02) (xy 21.18 -45.72) (xy 20.48 -46.42) (xy 19.78 -45.72)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 19.78 -46.42) (xy 21.18 -46.42)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 17.13 -45.4) (xy 16.61 -45.72) (xy 17.13 -46.04)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 16.61 -45.72) (xy 18.95 -45.72)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 18.43 -45.4) (xy 18.95 -45.72) (xy 18.43 -46.04)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "VCCJ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "CE"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "TMS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "TDI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "TCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "BUSY"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "EN_EXT_SEL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -50.8 0)
+				(length 5.08)
+				(name "REV_SEL0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -53.34 0)
+				(length 5.08)
+				(name "REV_SEL1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -60.96 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -63.5 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -66.04 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -68.58 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -71.12 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -73.66 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -76.2 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -2.54 180)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -5.08 180)
+				(length 5.08)
+				(name "D1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -7.62 180)
+				(length 5.08)
+				(name "D2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -10.16 180)
+				(length 5.08)
+				(name "D3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -12.7 180)
+				(length 5.08)
+				(name "D4"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -15.24 180)
+				(length 5.08)
+				(name "D5"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -17.78 180)
+				(length 5.08)
+				(name "D6"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -20.32 180)
+				(length 5.08)
+				(name "D7"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -25.4 180)
+				(length 5.08)
+				(name "CLKOUT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 35.56 -27.94 180)
+				(length 5.08)
+				(name "CEO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -33.02 180)
+				(length 5.08)
+				(name "TDO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional inverted
+				(at 35.56 -43.18 180)
+				(length 5.08)
+				(name "CF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 35.56 -45.72 180)
+				(length 5.08)
+				(name "OE/~{RESET}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -50.8 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -53.34 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -55.88 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -58.42 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -60.96 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -63.5 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -66.04 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -68.58 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -71.12 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -73.66 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -76.2 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -2042697,7 +2046337,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 15.24 1.27 0)
+			(at 15.24 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -2042705,7 +2046345,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 15.24 -80.01 0)
+			(at 15.24 -81.09 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -2042730,7 +2046370,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "XCF00P Series, Platform Flash In-System Programmable Configuration 1.8V PROM, 48-Pin TSSOP, 16-Megabit, Commercial Grade, Pb-Free"
+		(property "Description" "Obsolete, XCF16PVOG48C, 16 Mbit, 1.8 V core configuration PROM, serial or parallel, open-drain OE/RESET and CF, -40 to +85 °C"
 			(at 0 0 0)
 			(effects
 				(font
@@ -2042739,26 +2046379,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "XCF16PVOG48C_1_0"
-			(rectangle
-				(start 30.48 0)
-				(end 0 -78.74)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "XCF16PVOG48C_1_1"
+			(rectangle (start 0 0) (end 30.48 -78.74) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042776,7 +2046405,7 @@
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042794,7 +2046423,7 @@
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042812,7 +2046441,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042830,7 +2046459,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042848,7 +2046477,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042866,7 +2046495,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042884,7 +2046513,7 @@
 				(name "VCCJ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042896,13 +2046525,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -25.4 0)
 				(length 5.08)
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042914,13 +2046543,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -27.94 0)
 				(length 5.08)
-				(name "~{CE}"
+				(name "CE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042938,7 +2046567,7 @@
 				(name "TMS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042956,7 +2046585,7 @@
 				(name "TDI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042968,13 +2046597,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -38.1 0)
 				(length 5.08)
 				(name "TCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2042992,7 +2046621,7 @@
 				(name "BUSY"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043004,13 +2046633,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -45.72 0)
 				(length 5.08)
-				(name "~{EN_EXT_SEL}"
+				(name "EN_EXT_SEL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043028,7 +2046657,7 @@
 				(name "REV_SEL0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043046,7 +2046675,7 @@
 				(name "REV_SEL1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043064,7 +2046693,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043082,7 +2046711,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043100,7 +2046729,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043118,7 +2046747,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043136,7 +2046765,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043154,7 +2046783,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043172,7 +2046801,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043190,7 +2046819,7 @@
 				(name "D0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043208,7 +2046837,7 @@
 				(name "D1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043226,7 +2046855,7 @@
 				(name "D2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043244,7 +2046873,7 @@
 				(name "D3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043262,7 +2046891,7 @@
 				(name "D4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043280,7 +2046909,7 @@
 				(name "D5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043298,7 +2046927,7 @@
 				(name "D6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043316,7 +2046945,7 @@
 				(name "D7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043328,13 +2046957,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 35.56 -25.4 180)
 				(length 5.08)
 				(name "CLKOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043346,13 +2046975,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 35.56 -27.94 180)
 				(length 5.08)
-				(name "~{CEO}"
+				(name "CEO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043364,13 +2046993,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 35.56 -33.02 180)
 				(length 5.08)
 				(name "TDO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043382,13 +2047011,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin bidirectional inverted
 				(at 35.56 -43.18 180)
 				(length 5.08)
-				(name "~{CF}"
+				(name "CF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043406,7 +2047035,7 @@
 				(name "OE/~{RESET}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043418,13 +2047047,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -50.8 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043436,13 +2047065,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -53.34 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043454,13 +2047083,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -55.88 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043472,13 +2047101,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -58.42 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043490,13 +2047119,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -60.96 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043508,13 +2047137,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -63.5 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043526,13 +2047155,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -66.04 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043544,13 +2047173,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -68.58 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043562,13 +2047191,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -71.12 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043580,13 +2047209,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -73.66 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043598,13 +2047227,980 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -76.2 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XCF16PVOG48C_1_2"
+			(rectangle (start 0 10.16) (end 30.48 -78.74) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 30.48 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONFIG PROM"
+				(at 15.24 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "16 Mbit"
+				(at 15.24 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SERIAL / PARALLEL"
+				(at 15.24 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 21.65 -2) (xy 23.01 -2) (xy 22.33 -3.15) (xy 21.65 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -4.54) (xy 23.01 -4.54) (xy 22.33 -5.69) (xy 21.65 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -7.08) (xy 23.01 -7.08) (xy 22.33 -8.23) (xy 21.65 -7.08)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -9.62) (xy 23.01 -9.62) (xy 22.33 -10.77) (xy 21.65 -9.62)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -12.16) (xy 23.01 -12.16) (xy 22.33 -13.31) (xy 21.65 -12.16)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -14.7) (xy 23.01 -14.7) (xy 22.33 -15.85) (xy 21.65 -14.7)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -17.24) (xy 23.01 -17.24) (xy 22.33 -18.39) (xy 21.65 -17.24)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -19.78) (xy 23.01 -19.78) (xy 22.33 -20.93) (xy 21.65 -19.78)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -24.86) (xy 23.01 -24.86) (xy 22.33 -26.01) (xy 21.65 -24.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -32.48) (xy 23.01 -32.48) (xy 22.33 -33.63) (xy 21.65 -32.48)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 23.93 -43.18) (xy 24.63 -42.48) (xy 25.33 -43.18) (xy 24.63 -43.88) (xy 23.93 -43.18)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 23.93 -43.88) (xy 25.33 -43.88)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 21.28 -42.86) (xy 20.76 -43.18) (xy 21.28 -43.5)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 20.76 -43.18) (xy 23.1 -43.18)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 22.58 -42.86) (xy 23.1 -43.18) (xy 22.58 -43.5)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 19.78 -45.72) (xy 20.48 -45.02) (xy 21.18 -45.72) (xy 20.48 -46.42) (xy 19.78 -45.72)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 19.78 -46.42) (xy 21.18 -46.42)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 17.13 -45.4) (xy 16.61 -45.72) (xy 17.13 -46.04)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 16.61 -45.72) (xy 18.95 -45.72)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 18.43 -45.4) (xy 18.95 -45.72) (xy 18.43 -46.04)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "VCCJ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "CE"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "TMS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "TDI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "TCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "BUSY"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "EN_EXT_SEL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -50.8 0)
+				(length 5.08)
+				(name "REV_SEL0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -53.34 0)
+				(length 5.08)
+				(name "REV_SEL1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -60.96 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -63.5 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -66.04 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -68.58 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -71.12 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -73.66 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -76.2 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -2.54 180)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -5.08 180)
+				(length 5.08)
+				(name "D1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -7.62 180)
+				(length 5.08)
+				(name "D2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -10.16 180)
+				(length 5.08)
+				(name "D3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -12.7 180)
+				(length 5.08)
+				(name "D4"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -15.24 180)
+				(length 5.08)
+				(name "D5"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -17.78 180)
+				(length 5.08)
+				(name "D6"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -20.32 180)
+				(length 5.08)
+				(name "D7"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -25.4 180)
+				(length 5.08)
+				(name "CLKOUT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 35.56 -27.94 180)
+				(length 5.08)
+				(name "CEO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -33.02 180)
+				(length 5.08)
+				(name "TDO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional inverted
+				(at 35.56 -43.18 180)
+				(length 5.08)
+				(name "CF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 35.56 -45.72 180)
+				(length 5.08)
+				(name "OE/~{RESET}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -50.8 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -53.34 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -55.88 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -58.42 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -60.96 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -63.5 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -66.04 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -68.58 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -71.12 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -73.66 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -76.2 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -2043627,7 +2048223,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 15.24 1.27 0)
+			(at 15.24 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -2043635,7 +2048231,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 15.24 -80.01 0)
+			(at 15.24 -81.09 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -2043660,7 +2048256,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "XCF00P Series, Platform Flash In-System Programmable Configuration 1.8V PROM, 48-Pin TSSOP, 32-Megabit, Commercial Grade, Pb-Free"
+		(property "Description" "Obsolete, XCF32PVOG48C, 32 Mbit, 1.8 V core configuration PROM, serial or parallel, open-drain OE/RESET and CF, -40 to +85 °C"
 			(at 0 0 0)
 			(effects
 				(font
@@ -2043669,26 +2048265,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "XCF32PVOG48C_1_0"
-			(rectangle
-				(start 30.48 0)
-				(end 0 -78.74)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "XCF32PVOG48C_1_1"
+			(rectangle (start 0 0) (end 30.48 -78.74) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043706,7 +2048291,7 @@
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043724,7 +2048309,7 @@
 				(name "VCCINT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043742,7 +2048327,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043760,7 +2048345,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043778,7 +2048363,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043796,7 +2048381,7 @@
 				(name "VCCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043814,7 +2048399,7 @@
 				(name "VCCJ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043826,13 +2048411,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -25.4 0)
 				(length 5.08)
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043844,13 +2048429,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -27.94 0)
 				(length 5.08)
-				(name "~{CE}"
+				(name "CE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043868,7 +2048453,7 @@
 				(name "TMS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043886,7 +2048471,7 @@
 				(name "TDI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043898,13 +2048483,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -38.1 0)
 				(length 5.08)
 				(name "TCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043922,7 +2048507,7 @@
 				(name "BUSY"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043934,13 +2048519,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -45.72 0)
 				(length 5.08)
-				(name "~{EN_EXT_SEL}"
+				(name "EN_EXT_SEL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043958,7 +2048543,7 @@
 				(name "REV_SEL0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043976,7 +2048561,7 @@
 				(name "REV_SEL1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2043994,7 +2048579,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044012,7 +2048597,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044030,7 +2048615,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044048,7 +2048633,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044066,7 +2048651,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044084,7 +2048669,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044102,7 +2048687,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044120,7 +2048705,7 @@
 				(name "D0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044138,7 +2048723,7 @@
 				(name "D1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044156,7 +2048741,7 @@
 				(name "D2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044174,7 +2048759,7 @@
 				(name "D3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044192,7 +2048777,7 @@
 				(name "D4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044210,7 +2048795,7 @@
 				(name "D5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044228,7 +2048813,7 @@
 				(name "D6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044246,7 +2048831,7 @@
 				(name "D7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044258,13 +2048843,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 35.56 -25.4 180)
 				(length 5.08)
 				(name "CLKOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044276,13 +2048861,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 35.56 -27.94 180)
 				(length 5.08)
-				(name "~{CEO}"
+				(name "CEO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044294,13 +2048879,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 35.56 -33.02 180)
 				(length 5.08)
 				(name "TDO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044312,13 +2048897,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin bidirectional inverted
 				(at 35.56 -43.18 180)
 				(length 5.08)
-				(name "~{CF}"
+				(name "CF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044336,7 +2048921,7 @@
 				(name "OE/~{RESET}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044348,13 +2048933,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -50.8 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044366,13 +2048951,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -53.34 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044384,13 +2048969,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -55.88 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044402,13 +2048987,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -58.42 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044420,13 +2049005,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -60.96 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044438,13 +2049023,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -63.5 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044456,13 +2049041,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -66.04 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044474,13 +2049059,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -68.58 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044492,13 +2049077,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -71.12 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044510,13 +2049095,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -73.66 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -2044528,13 +2049113,980 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 35.56 -76.2 180)
 				(length 5.08)
 				(name "DNC"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "XCF32PVOG48C_1_2"
+			(rectangle (start 0 10.16) (end 30.48 -78.74) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 30.48 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONFIG PROM"
+				(at 15.24 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "32 Mbit"
+				(at 15.24 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SERIAL / PARALLEL"
+				(at 15.24 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 21.65 -2) (xy 23.01 -2) (xy 22.33 -3.15) (xy 21.65 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -4.54) (xy 23.01 -4.54) (xy 22.33 -5.69) (xy 21.65 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -7.08) (xy 23.01 -7.08) (xy 22.33 -8.23) (xy 21.65 -7.08)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -9.62) (xy 23.01 -9.62) (xy 22.33 -10.77) (xy 21.65 -9.62)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -12.16) (xy 23.01 -12.16) (xy 22.33 -13.31) (xy 21.65 -12.16)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -14.7) (xy 23.01 -14.7) (xy 22.33 -15.85) (xy 21.65 -14.7)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -17.24) (xy 23.01 -17.24) (xy 22.33 -18.39) (xy 21.65 -17.24)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -19.78) (xy 23.01 -19.78) (xy 22.33 -20.93) (xy 21.65 -19.78)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -24.86) (xy 23.01 -24.86) (xy 22.33 -26.01) (xy 21.65 -24.86)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 21.65 -32.48) (xy 23.01 -32.48) (xy 22.33 -33.63) (xy 21.65 -32.48)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 23.93 -43.18) (xy 24.63 -42.48) (xy 25.33 -43.18) (xy 24.63 -43.88) (xy 23.93 -43.18)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 23.93 -43.88) (xy 25.33 -43.88)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 21.28 -42.86) (xy 20.76 -43.18) (xy 21.28 -43.5)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 20.76 -43.18) (xy 23.1 -43.18)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 22.58 -42.86) (xy 23.1 -43.18) (xy 22.58 -43.5)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 19.78 -45.72) (xy 20.48 -45.02) (xy 21.18 -45.72) (xy 20.48 -46.42) (xy 19.78 -45.72)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 19.78 -46.42) (xy 21.18 -46.42)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 17.13 -45.4) (xy 16.61 -45.72) (xy 17.13 -46.04)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 16.61 -45.72) (xy 18.95 -45.72)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 18.43 -45.4) (xy 18.95 -45.72) (xy 18.43 -46.04)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "VCCINT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "VCCO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "VCCJ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "CE"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "TMS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "TDI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "TCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "BUSY"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "EN_EXT_SEL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -50.8 0)
+				(length 5.08)
+				(name "REV_SEL0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -53.34 0)
+				(length 5.08)
+				(name "REV_SEL1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -60.96 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -63.5 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -66.04 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -68.58 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -71.12 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -73.66 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -76.2 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -2.54 180)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -5.08 180)
+				(length 5.08)
+				(name "D1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -7.62 180)
+				(length 5.08)
+				(name "D2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -10.16 180)
+				(length 5.08)
+				(name "D3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -12.7 180)
+				(length 5.08)
+				(name "D4"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -15.24 180)
+				(length 5.08)
+				(name "D5"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -17.78 180)
+				(length 5.08)
+				(name "D6"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -20.32 180)
+				(length 5.08)
+				(name "D7"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -25.4 180)
+				(length 5.08)
+				(name "CLKOUT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 35.56 -27.94 180)
+				(length 5.08)
+				(name "CEO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 35.56 -33.02 180)
+				(length 5.08)
+				(name "TDO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional inverted
+				(at 35.56 -43.18 180)
+				(length 5.08)
+				(name "CF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 35.56 -45.72 180)
+				(length 5.08)
+				(name "OE/~{RESET}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -50.8 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -53.34 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -55.88 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -58.42 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -60.96 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -63.5 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -66.04 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -68.58 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -71.12 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -73.66 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 35.56 -76.2 180)
+				(length 5.08)
+				(name "DNC"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)

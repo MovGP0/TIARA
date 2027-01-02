@@ -124,6 +124,7 @@ mod cern_triad;
 mod cern_wide_bus;
 mod cern_windings;
 mod cern_wireless_modules;
+mod cern_xilinx_prom;
 mod common_pad;
 mod connector_catalogue;
 mod contacts;

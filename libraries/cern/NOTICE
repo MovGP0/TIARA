@@ -754,3 +754,9 @@ On 2027-01-02 TIARA added IEC drawings for the eleven CERN Logic
 EPCQ-A, EPCQ and EPCS configuration memory entries. TIARA distinguished
 AS x1 supply straps from AS x4 data pins and corrected data directions,
 chip select, clock, reset, unused terminal roles and descriptions.
+
+On 2027-01-02 TIARA added IEC drawings for XC18V01PCG20C,
+XC18V04VQG44C, XCF04SVO20C, XCF08PVO48C, XCF08PVOG48C,
+XCF16PVOG48C and XCF32PVOG48C. TIARA updated clock, polarity,
+high-impedance and unused terminal roles, added IDCODE and serial
+CF selections, and marked the seven discontinued PROMs obsolete.

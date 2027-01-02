@@ -1243514,21 +1243514,19 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 0 3.81 0)
+			(at 12.7 13.78 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 0 1.27 0)
+			(at 12.7 11.24 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -1243549,7 +1243547,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "4GB, 3.3V, eMMC Flash with eMMC 5.1 Interface"
+		(property "Description" "S40FC004C1B2C00000, 4 GB eMMC 5.1, VCC 2.7-3.6 V, VCCQ 1.7-1.95 V or 2.7-3.6 V, -25 to +85 °C, VFBGA153, tray, VDDI capacitor only"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1243558,33 +1243556,22 @@
 				(hide yes)
 			)
 		)
-		(symbol "S40FC004C1B2_1_0"
-			(rectangle
-				(start 25.4 0)
-				(end 0 -53.34)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "S40FC004C1B2_1_1"
+			(rectangle (start 0 0) (end 25.4 -53.34) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DAT7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243595,14 +1243582,14 @@
 				(name "DAT6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243613,14 +1243600,14 @@
 				(name "DAT5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243631,14 +1243618,14 @@
 				(name "DAT4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243649,14 +1243636,14 @@
 				(name "DAT3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243667,14 +1243654,14 @@
 				(name "DAT2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "A5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243685,14 +1243672,14 @@
 				(name "DAT1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "A4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243703,14 +1243690,14 @@
 				(name "DAT0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "A3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243721,14 +1243708,14 @@
 				(name "CMD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243739,14 +1243726,14 @@
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243757,50 +1243744,50 @@
 				(name "DS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -33.02 0)
 				(length 5.08)
-				(name "RST_n"
+				(name "RST"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -38.1 0)
 				(length 5.08)
 				(name "VDDI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243811,14 +1243798,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243829,14 +1243816,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243847,14 +1243834,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243865,14 +1243852,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243883,14 +1243870,14 @@
 				(name "VCCQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243901,14 +1243888,14 @@
 				(name "VCCQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243919,14 +1243906,14 @@
 				(name "VCCQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243937,14 +1243924,14 @@
 				(name "VCCQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243955,14 +1243942,14 @@
 				(name "VCCQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243973,14 +1243960,14 @@
 				(name "VSSQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1243991,14 +1243978,14 @@
 				(name "VSSQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1244009,14 +1243996,14 @@
 				(name "VSSQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1244027,14 +1244014,14 @@
 				(name "VSSQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1244045,14 +1244032,14 @@
 				(name "VSSQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1244063,14 +1244050,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "A6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1244081,32 +1244068,32 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at 30.48 -43.18 180)
 				(length 5.08)
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1244117,14 +1244104,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1244135,14 +1244122,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1244153,262 +1244140,410 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
 		)
-		(symbol "S40FC004C1B2_2_0"
-			(rectangle
-				(start 25.4 0)
-				(end 0 -172.72)
+		(symbol "S40FC004C1B2_1_2"
+			(rectangle (start 0 8.89) (end 25.4 -53.34) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "eMMC 5.1"
+				(at 12.7 6.35 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "4 GB NAND"
+				(at 12.7 3.55 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 25.4 1.27)
+				)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
-					(color 128 0 0 1)
 				)
 				(fill
-					(type background)
+					(type none)
 				)
 			)
-			(pin passive line
+			(polyline (pts (xy 6.56 -2.54) (xy 7.21 -2.54) (xy 7.21 -10.9) (xy 7.76 -11.43) (xy 7.21 -11.96) (xy 7.21 -20.32) (xy 6.56 -20.32)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 9.15 -11.11) (xy 8.63 -11.43) (xy 9.15 -11.75)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 8.63 -11.43) (xy 10.97 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 10.45 -11.11) (xy 10.97 -11.43) (xy 10.45 -11.75)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "D"
+				(at 12.46 -11.43 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 14.4 -22.86)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.4 1.27) (xy 14.4 -35.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.15 -25.08) (xy 8.63 -25.4) (xy 9.15 -25.72)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 8.63 -25.4) (xy 10.97 -25.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 10.45 -25.08) (xy 10.97 -25.4) (xy 10.45 -25.72)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "STROBE"
+				(at 10 -30.48 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "RESET"
+				(at 10 -33.02 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -35.56) (xy 25.4 -35.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CAP ONLY"
+				(at 11.74 -38.1 0)
+				(effects
+					(font
+						(size 0.97 0.97)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -40.64) (xy 17.78 -40.64)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 17.78 -35.56) (xy 17.78 -53.34)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CORE"
+				(at 11 -46.99 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(text "I/O"
+				(at 17.12 -7.62 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.4 -16.51) (xy 25.4 -16.51)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A1"
+				(number "B6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A2"
+				(number "B5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A8"
+				(number "B4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A9"
+				(number "B3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A10"
+				(number "B2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A11"
+				(number "A5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A12"
+				(number "A4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -20.32 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A13"
+				(number "A3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -22.86 0)
+			(pin bidirectional line
+				(at -5.08 -25.4 0)
 				(length 5.08)
-				(name "NC"
+				(name "CMD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A14"
+				(number "M5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin input clock
 				(at -5.08 -27.94 0)
 				(length 5.08)
-				(name "NC"
+				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "B1"
+				(number "M6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at -5.08 -30.48 0)
 				(length 5.08)
-				(name "NC"
+				(name "DS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "B7"
+				(number "H5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin input inverted
 				(at -5.08 -33.02 0)
 				(length 5.08)
-				(name "NC"
+				(name "RST"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "B8"
+				(number "K5"
 					(effects
 						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -35.56 0)
-				(length 5.08)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "B9"
-					(effects
-						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1244416,1925 +1244551,4740 @@
 			(pin passive line
 				(at -5.08 -38.1 0)
 				(length 5.08)
+				(name "VDDI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E6"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F5"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -48.26 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -50.8 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -2.54 180)
+				(length 5.08)
+				(name "VCCQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C6"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -5.08 180)
+				(length 5.08)
+				(name "VCCQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M4"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -7.62 180)
+				(length 5.08)
+				(name "VCCQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N4"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -10.16 180)
+				(length 5.08)
+				(name "VCCQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -12.7 180)
+				(length 5.08)
+				(name "VCCQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P5"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -20.32 180)
+				(length 5.08)
+				(name "VSSQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C4"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -22.86 180)
+				(length 5.08)
+				(name "VSSQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -25.4 180)
+				(length 5.08)
+				(name "VSSQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N5"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -27.94 180)
+				(length 5.08)
+				(name "VSSQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P4"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -30.48 180)
+				(length 5.08)
+				(name "VSSQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P6"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -38.1 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A6"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -40.64 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -43.18 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G5"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -45.72 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "H10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -48.26 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J5"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -50.8 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+		)
+		(symbol "S40FC004C1B2_2_1"
+			(rectangle (start 0 0) (end 25.4 -172.72) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin no_connect line
+				(at -5.08 -2.54 0)
+				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A11"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
 				(number "B10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -40.64 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -43.18 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -45.72 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -48.26 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -53.34 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -55.88 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -58.42 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -60.96 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -63.5 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -66.04 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -68.58 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -71.12 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -73.66 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -76.2 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -78.74 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -83.82 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "D1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -86.36 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "D2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -88.9 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "D3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -91.44 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "D4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -93.98 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "D12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -96.52 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "D13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -99.06 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "D14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -104.14 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -106.68 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -109.22 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -111.76 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -114.3 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -116.84 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -121.92 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -124.46 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -127 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -129.54 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -132.08 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -134.62 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -139.7 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -142.24 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -144.78 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -147.32 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -149.86 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -154.94 0)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "A7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -157.48 0)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -160.02 0)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -162.56 0)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -165.1 0)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -167.64 0)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -170.18 0)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -2.54 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -5.08 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -7.62 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -10.16 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -12.7 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -15.24 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -20.32 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -22.86 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -25.4 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -27.94 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -30.48 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -33.02 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -38.1 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -40.64 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -43.18 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -45.72 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -48.26 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -50.8 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -55.88 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "L1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -58.42 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "L2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -60.96 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "L3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -63.5 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "L12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -66.04 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "L13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -68.58 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "L14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -73.66 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -76.2 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -78.74 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -81.28 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -83.82 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -86.36 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -88.9 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -91.44 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -93.98 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -96.52 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -99.06 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -104.14 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -106.68 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -109.22 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -111.76 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -114.3 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -116.84 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -119.38 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -121.92 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -124.46 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -127 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -129.54 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -134.62 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -137.16 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -139.7 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -142.24 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -144.78 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -147.32 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -149.86 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -152.4 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -157.48 180)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin power_in line
+			(pin no_connect line
 				(at 30.48 -160.02 180)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -162.56 180)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -165.1 180)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -167.64 180)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -170.18 180)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+		)
+		(symbol "S40FC004C1B2_2_2"
+			(rectangle (start 0 8.89) (end 25.4 -172.72) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "BGA153"
+				(at 12.7 6.35 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "UNUSED BALLS"
+				(at 12.7 3.55 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 25.4 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 0 -152.4) (xy 12.7 -152.4) (xy 12.7 -154.94) (xy 25.4 -154.94)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "KEEP OPEN"
+				(at 12.7 -162.56 0)
+				(effects
+					(font
+						(size 0.98 0.98)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A11"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B11"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -48.26 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -53.34 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -55.88 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -58.42 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C5"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -60.96 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -63.5 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -66.04 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -68.58 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -71.12 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C11"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -73.66 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -76.2 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -78.74 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -83.82 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -86.36 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -88.9 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -91.44 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D4"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -93.98 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -96.52 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -99.06 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -104.14 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -106.68 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -109.22 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -111.76 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -114.3 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -116.84 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -121.92 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -124.46 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -127 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -129.54 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -132.08 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -134.62 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -139.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -142.24 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -144.78 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -147.32 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -149.86 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -154.94 0)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -157.48 0)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E5"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -160.02 0)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -162.56 0)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K6"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -165.1 0)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -167.64 0)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -170.18 0)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -2.54 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "H1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -5.08 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "H2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -7.62 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "H3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "H12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "H13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -15.24 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "H14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -20.32 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -22.86 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -25.4 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -27.94 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -30.48 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -33.02 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -38.1 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -40.64 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -43.18 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -45.72 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -48.26 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -50.8 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -55.88 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "L1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -58.42 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "L2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -60.96 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "L3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -63.5 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "L12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -66.04 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "L13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -68.58 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "L14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -73.66 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -76.2 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -78.74 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -81.28 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -83.82 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -86.36 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -88.9 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -91.44 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M11"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -93.98 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -96.52 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -99.06 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -104.14 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -106.68 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -109.22 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N6"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -111.76 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -114.3 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -116.84 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -119.38 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -121.92 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N11"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -124.46 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -127 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -129.54 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -134.62 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -137.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -139.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -142.24 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -144.78 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P11"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -147.32 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -149.86 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -152.4 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -157.48 180)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -160.02 180)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -162.56 180)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -165.1 180)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -167.64 180)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -170.18 180)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K10"
+					(effects
+						(font
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1247736,21 +1250686,19 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 0 3.81 0)
+			(at 12.7 13.78 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 0 1.27 0)
+			(at 12.7 11.24 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -1247771,7 +1250719,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "EM-20 Industrial e•MMC Memory 16GB"
+		(property "Description" "Not recommended, SFEM016GB1EA1TO-I-GE-121-STD, 16 GB industrial eMMC, EM-20 series, -40 to +85 °C, BGA153, end of life, verify pinout before use"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1247780,33 +1250728,22 @@
 				(hide yes)
 			)
 		)
-		(symbol "SFEM016GB1EA1TO-I-GE_1_0"
-			(rectangle
-				(start 25.4 0)
-				(end 0 -53.34)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "SFEM016GB1EA1TO-I-GE_1_1"
+			(rectangle (start 0 0) (end 25.4 -53.34) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DAT7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1247817,14 +1250754,14 @@
 				(name "DAT6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1247835,14 +1250772,14 @@
 				(name "DAT5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1247853,14 +1250790,14 @@
 				(name "DAT4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1247871,14 +1250808,14 @@
 				(name "DAT3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1247889,14 +1250826,14 @@
 				(name "DAT2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "A5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1247907,14 +1250844,14 @@
 				(name "DAT1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "A4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1247925,14 +1250862,14 @@
 				(name "DAT0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "A3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1247943,32 +1250880,32 @@
 				(name "CMD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -27.94 0)
 				(length 5.08)
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1247979,50 +1250916,50 @@
 				(name "DS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -33.02 0)
 				(length 5.08)
-				(name "RST_n"
+				(name "RST"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -5.08 -38.1 0)
 				(length 5.08)
 				(name "VDDI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248033,14 +1250970,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248051,14 +1250988,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248069,14 +1251006,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248087,14 +1251024,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248105,14 +1251042,14 @@
 				(name "VCCQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248123,14 +1251060,14 @@
 				(name "VCCQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248141,14 +1251078,14 @@
 				(name "VCCQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248159,14 +1251096,14 @@
 				(name "VCCQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248177,14 +1251114,14 @@
 				(name "VCCQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248195,14 +1251132,14 @@
 				(name "VSSQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248213,14 +1251150,14 @@
 				(name "VSSQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248231,14 +1251168,14 @@
 				(name "VSSQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248249,14 +1251186,14 @@
 				(name "VSSQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248267,14 +1251204,14 @@
 				(name "VSSQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248285,14 +1251222,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "A6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248303,32 +1251240,32 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at 30.48 -43.18 180)
 				(length 5.08)
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248339,14 +1251276,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248357,14 +1251294,14 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248375,262 +1251312,402 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
 		)
-		(symbol "SFEM016GB1EA1TO-I-GE_2_0"
-			(rectangle
-				(start 25.4 0)
-				(end 0 -172.72)
+		(symbol "SFEM016GB1EA1TO-I-GE_1_2"
+			(rectangle (start 0 8.89) (end 25.4 -53.34) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EM-20"
+				(at 12.7 6.35 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "16 GB NAND"
+				(at 12.7 3.55 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 25.4 1.27)
+				)
 				(stroke
-					(width 0.0254)
+					(width 0.16)
 					(type solid)
-					(color 128 0 0 1)
 				)
 				(fill
-					(type background)
+					(type none)
 				)
 			)
-			(pin passive line
+			(polyline (pts (xy 6.56 -2.54) (xy 7.21 -2.54) (xy 7.21 -10.9) (xy 7.76 -11.43) (xy 7.21 -11.96) (xy 7.21 -20.32) (xy 6.56 -20.32)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 9.15 -11.11) (xy 8.63 -11.43) (xy 9.15 -11.75)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 8.63 -11.43) (xy 10.97 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 10.45 -11.11) (xy 10.97 -11.43) (xy 10.45 -11.75)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "D"
+				(at 12.46 -11.43 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 14.4 -22.86)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.4 1.27) (xy 14.4 -35.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.15 -25.08) (xy 8.63 -25.4) (xy 9.15 -25.72)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 8.63 -25.4) (xy 10.97 -25.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 10.45 -25.08) (xy 10.97 -25.4) (xy 10.45 -25.72)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "STROBE"
+				(at 10 -30.48 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "RESET"
+				(at 10 -33.02 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -35.56) (xy 25.4 -35.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -40.64) (xy 17.78 -40.64)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 17.78 -35.56) (xy 17.78 -53.34)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CORE"
+				(at 11 -46.99 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(text "I/O"
+				(at 17.12 -7.62 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.4 -16.51) (xy 25.4 -16.51)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A1"
+				(number "B6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A2"
+				(number "B5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A8"
+				(number "B4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A9"
+				(number "B3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A10"
+				(number "B2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A11"
+				(number "A5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A12"
+				(number "A4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at -5.08 -20.32 0)
 				(length 5.08)
-				(name "NC"
+				(name "DAT0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A13"
+				(number "A3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -22.86 0)
+			(pin bidirectional line
+				(at -5.08 -25.4 0)
 				(length 5.08)
-				(name "NC"
+				(name "CMD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "A14"
+				(number "M5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin input clock
 				(at -5.08 -27.94 0)
 				(length 5.08)
-				(name "NC"
+				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "B1"
+				(number "M6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at -5.08 -30.48 0)
 				(length 5.08)
-				(name "NC"
+				(name "DS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "B7"
+				(number "H5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin input inverted
 				(at -5.08 -33.02 0)
 				(length 5.08)
-				(name "NC"
+				(name "RST"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
-				(number "B8"
+				(number "K5"
 					(effects
 						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -35.56 0)
-				(length 5.08)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "B9"
-					(effects
-						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
@@ -1248638,1925 +1251715,4740 @@
 			(pin passive line
 				(at -5.08 -38.1 0)
 				(length 5.08)
+				(name "VDDI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E6"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F5"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -48.26 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -50.8 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -2.54 180)
+				(length 5.08)
+				(name "VCCQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C6"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -5.08 180)
+				(length 5.08)
+				(name "VCCQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M4"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -7.62 180)
+				(length 5.08)
+				(name "VCCQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N4"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -10.16 180)
+				(length 5.08)
+				(name "VCCQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -12.7 180)
+				(length 5.08)
+				(name "VCCQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P5"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -20.32 180)
+				(length 5.08)
+				(name "VSSQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C4"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -22.86 180)
+				(length 5.08)
+				(name "VSSQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -25.4 180)
+				(length 5.08)
+				(name "VSSQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N5"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -27.94 180)
+				(length 5.08)
+				(name "VSSQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P4"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -30.48 180)
+				(length 5.08)
+				(name "VSSQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P6"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -38.1 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A6"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -40.64 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -43.18 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G5"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -45.72 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "H10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -48.26 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J5"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -50.8 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SFEM016GB1EA1TO-I-GE_2_1"
+			(rectangle (start 0 0) (end 25.4 -172.72) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin no_connect line
+				(at -5.08 -2.54 0)
+				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A11"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
 				(number "B10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -40.64 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -43.18 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -45.72 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -48.26 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "B14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -53.34 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -55.88 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -58.42 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -60.96 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -63.5 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -66.04 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -68.58 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -71.12 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -73.66 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -76.2 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -78.74 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "C14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -83.82 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "D1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -86.36 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "D2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -88.9 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "D3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -91.44 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "D4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -93.98 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "D12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -96.52 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "D13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -99.06 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "D14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -104.14 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -106.68 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -109.22 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -111.76 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -114.3 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -116.84 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -121.92 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -124.46 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -127 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -129.54 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -132.08 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -134.62 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -139.7 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -142.24 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -144.78 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -147.32 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -149.86 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -154.94 0)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -157.48 0)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -160.02 0)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -162.56 0)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -165.1 0)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -167.64 0)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "A7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -170.18 0)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -2.54 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -5.08 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -7.62 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -10.16 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -12.7 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -15.24 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "H14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -20.32 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -22.86 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -25.4 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -27.94 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -30.48 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -33.02 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "J14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -38.1 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -40.64 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -43.18 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -45.72 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -48.26 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -50.8 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -55.88 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "L1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -58.42 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "L2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -60.96 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "L3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -63.5 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "L12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -66.04 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "L13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -68.58 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "L14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -71.12 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -73.66 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -76.2 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -81.28 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -83.82 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -86.36 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -88.9 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -91.44 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -93.98 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -96.52 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -99.06 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "M14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -104.14 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -106.68 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -109.22 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -111.76 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -114.3 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -116.84 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -119.38 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -121.92 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -124.46 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -127 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -129.54 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "N14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -134.62 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -137.16 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -139.7 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -142.24 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -144.78 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -147.32 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -149.86 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -152.4 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "P14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -157.48 180)
 				(length 5.08)
 				(name "VSF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin power_in line
+			(pin no_connect line
 				(at 30.48 -160.02 180)
 				(length 5.08)
 				(name "VSF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -162.56 180)
 				(length 5.08)
 				(name "VSF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "E10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -165.1 180)
 				(length 5.08)
 				(name "VSF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "F10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -167.64 180)
 				(length 5.08)
 				(name "VSF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "G10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -170.18 180)
 				(length 5.08)
 				(name "VSF"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "K10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SFEM016GB1EA1TO-I-GE_2_2"
+			(rectangle (start 0 8.89) (end 25.4 -172.72) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "BGA153"
+				(at 12.7 6.35 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "UNUSED BALLS"
+				(at 12.7 3.55 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 25.4 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 0 -152.4) (xy 12.7 -152.4) (xy 12.7 -154.94) (xy 25.4 -154.94)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "KEEP OPEN"
+				(at 12.7 -162.56 0)
+				(effects
+					(font
+						(size 0.98 0.98)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A11"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B11"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -48.26 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -53.34 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -55.88 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -58.42 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C5"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -60.96 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -63.5 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -66.04 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -68.58 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -71.12 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C11"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -73.66 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -76.2 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -78.74 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -83.82 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -86.36 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -88.9 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -91.44 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D4"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -93.98 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -96.52 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -99.06 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -104.14 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -106.68 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -109.22 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -111.76 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -114.3 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -116.84 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -121.92 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -124.46 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -127 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -129.54 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -132.08 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -134.62 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -139.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -142.24 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -144.78 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -147.32 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -149.86 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -154.94 0)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -157.48 0)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K6"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -160.02 0)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -162.56 0)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -165.1 0)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -167.64 0)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -170.18 0)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E5"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -2.54 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "H1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -5.08 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "H2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -7.62 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "H3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "H12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "H13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -15.24 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "H14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -20.32 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -22.86 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -25.4 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -27.94 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -30.48 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -33.02 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "J14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -38.1 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -40.64 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -43.18 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -45.72 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -48.26 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -50.8 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -55.88 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "L1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -58.42 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "L2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -60.96 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "L3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -63.5 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "L12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -66.04 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "L13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -68.58 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "L14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -71.12 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -73.66 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -76.2 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -81.28 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -83.82 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -86.36 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -88.9 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -91.44 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M11"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -93.98 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -96.52 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -99.06 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "M14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -104.14 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -106.68 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N3"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -109.22 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N6"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -111.76 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N7"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -114.3 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -116.84 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -119.38 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -121.92 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N11"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -124.46 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -127 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -129.54 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "N14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -134.62 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P1"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -137.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P2"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -139.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -142.24 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -144.78 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P11"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -147.32 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P12"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -149.86 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P13"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -152.4 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "P14"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -157.48 180)
+				(length 5.08)
+				(name "VSF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E8"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -160.02 180)
+				(length 5.08)
+				(name "VSF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E9"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -162.56 180)
+				(length 5.08)
+				(name "VSF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -165.1 180)
+				(length 5.08)
+				(name "VSF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "F10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -167.64 180)
+				(length 5.08)
+				(name "VSF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "G10"
+					(effects
+						(font
+							(size 1.1 1.1)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -170.18 180)
+				(length 5.08)
+				(name "VSF"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "K10"
+					(effects
+						(font
+							(size 1.1 1.1)
 						)
 					)
 				)

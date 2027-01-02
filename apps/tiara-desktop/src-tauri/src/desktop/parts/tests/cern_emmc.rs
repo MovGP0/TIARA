@@ -4,8 +4,11 @@ use super::wiring::probe_groups;
 use super::{Asset, Fixture};
 use tiara_parts::drawing::Drawing;
 
-// Top views in Kingston Table 8 and ISSI section 2. D4 is populated,
-// L4 is absent. The two packages differ in height, not ball coordinates.
+// Kingston Table 8, ISSI section 2 and SkyHigh figure 3.1 all populate D4
+// and omit L4. For Swissbit this checks CERN wiring continuity only.
+// The public EM-20 ordering table lists -111-STD, not -121-STD.
+const SKYHIGH: &str = "S40FC004C1B2";
+const SWISSBIT: &str = "SFEM016GB1EA1TO-I-GE";
 const ACTIVE: &[(&str, &str, &str, &str)] = &[
     ("DAT0", "bidirectional", "line", "A3"),
     ("DAT1", "bidirectional", "line", "A4"),
@@ -26,9 +29,14 @@ const ACTIVE: &[(&str, &str, &str, &str)] = &[
     ("VSSQ", "power_in", "line", "C4 N2 N5 P4 P6"),
 ];
 
-fn verify_controller(body: &Drawing) -> Result<(), String> {
+fn verify_controller(body: &Drawing, name: &str) -> Result<(), String> {
     assert_eq!(body.pins.len(), 33);
     for &(signal, role, shape, balls) in ACTIVE {
+        let role = if signal == "VDDI" && matches!(name, SKYHIGH | SWISSBIT) {
+            "passive"
+        } else {
+            role
+        };
         for pad in balls.split_whitespace() {
             check(body, pad, signal, role)?;
             let terminal = body.terminal(pad).ok_or("lost controller ball")?;
@@ -41,20 +49,23 @@ fn verify_controller(body: &Drawing) -> Result<(), String> {
 }
 
 fn unused(name: &str, pad: &str) -> (&'static str, &'static str) {
-    match pad {
-        "A7" | "E5" | "G3" | "K6" | "K7" | "P7" | "P10" if name.starts_with("EMMC") => {
-            ("RFU", "no_connect")
+    let reserved = matches!(pad, "A7" | "E5" | "G3" | "K6" | "K7" | "P7" | "P10");
+    let vendor = matches!(pad, "E8" | "E9" | "E10" | "F10" | "G10" | "K10");
+    if name.starts_with("EMMC") || name == SWISSBIT {
+        if vendor {
+            return ("VSF", "no_connect");
         }
-        "E8" | "E9" | "E10" | "F10" | "G10" | "K10" if name.starts_with("EMMC") => {
-            ("VSF", "no_connect")
+        if reserved {
+            return ("RFU", "no_connect");
         }
-        "A7" | "E5" | "G3" | "K6" | "K7" | "P7" | "P10" | "E8" | "E9" | "E10" | "F10" | "G10"
-        | "K10"
-            if name == "IS21ES08GA-JCLI" =>
-        {
-            ("RFU", "no_connect")
-        }
-        _ => ("NC", "free"),
+    }
+    if matches!(name, "IS21ES08GA-JCLI" | SKYHIGH) && (vendor || reserved) {
+        return ("RFU", "no_connect");
+    }
+    if matches!(name, SKYHIGH | SWISSBIT) {
+        ("NC", "no_connect")
+    } else {
+        ("NC", "free")
     }
 }
 
@@ -99,6 +110,8 @@ fn cern_emmc_preserves_153_ball_maps_and_control_functions() -> Result<(), Strin
         ("IS21ES04G-JCLI", "eMMC 5.0", "4 GB NAND"),
         ("IS21ES08G-JCLI", "eMMC 5.0", "8 GB NAND"),
         ("IS21ES08GA-JCLI", "eMMC 5.0", "8 GB NAND"),
+        (SKYHIGH, "eMMC 5.1", "4 GB NAND"),
+        (SWISSBIT, "EM-20", "16 GB NAND"),
     ] {
         let item = find(&items, name)?;
         let Asset::Symbol(symbol) = &item.asset else {
@@ -108,15 +121,20 @@ fn cern_emmc_preserves_153_ball_maps_and_control_functions() -> Result<(), Strin
         let desc = symbol.field("Description");
         assert!(desc.contains(version) && desc.contains(name));
         assert_eq!(desc.starts_with("Obsolete,"), name == "EMMC64G-M525-X01U");
+        if name == SWISSBIT {
+            assert!(desc.contains("-121-STD"));
+            assert!(desc.contains("end of life") && desc.contains("verify pinout"));
+        }
         for unit in [1, 2] {
             let (wires, standard) = probe_groups(item, unit, 1, &[], &saved, &[])?;
             let (connections, iec) = probe_groups(item, unit, 2, &[], &saved, &[])?;
             assert_eq!(wires, connections, "{name} unit {unit}");
             let marks = labels(&iec);
             if unit == 1 {
-                verify_controller(&standard)?;
-                verify_controller(&iec)?;
-                for mark in [version, storage, "D", "RESET", "STROBE", "CAP ONLY"] {
+                verify_controller(&standard, name)?;
+                verify_controller(&iec, name)?;
+                assert_eq!(marks.contains(&"CAP ONLY"), name != SWISSBIT);
+                for mark in [version, storage, "D", "RESET", "STROBE"] {
                     assert!(marks.contains(&mark), "{name} {mark}");
                 }
             } else {

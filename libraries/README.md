@@ -4175,3 +4175,17 @@ contacts. Unit B keeps each of the 120 remaining balls individually visible.
 - K5 is active-low reset. M6 is the clock input. H5 is the device-driven HS400 strobe. The command line switches from open-drain to push-pull. For Kingston, check the [I/O supply limits in the high-speed modes](https://media.digikey.com/pdf/Data%20Sheets/Kingston%20Technology%20PDFs/EMMC16G-TB29-70H01.pdf#page=7).
 - [EMMC64G-M525-X01U](https://datasheet.octopart.com/EMMC08G-M325-X01U-Kingston-datasheet-180528621.pdf#page=1) is the obsolete eMMC 5.0 order. EMMC16G-TB29-70H01 uses 5.1. The ISSI 5.0 orders contain [32 Gbit for 4 GB](https://www.zlgmcu.com/data/upload/file/powernfc/IS21-22ES04G.pdf#page=39) or [64 Gbit for 8 GB](https://issi.com.cn/WW/pdf/IS21_22ES08G.pdf#page=39).
 - Keep exposed copper and solder away from the [IS21ES08GA test pads](https://issi.com.cn/WW/pdf/21ES08GA.pdf#page=37). Both CERN footprints match the ball positions. Confirm land diameter, mask and stencil separately.
+
+### CERN Logic SkyHigh and Swissbit eMMC
+
+Both packages keep CERN’s two units and all 153 connection points. The
+Standard view uses IC. The DIN EN 60617 alternative uses CFA. Allow space
+for the 8.89 mm header and the reference and value above it. K5 uses a
+native inversion bubble and M6 a native clock marker. Check existing wires
+on G5 (VSS), E9 (reserved or vendor-specific) and C2 (VDDI).
+
+- **SkyHigh S40FC004C1B2C00000** is the 4 GB, 9.0 × 7.5 mm B2 package. [SkyHigh, pp. 5–6](https://www.skyhighmemory.com/download/eMMC_4GB_SML_PKG_S40FC004_002_01112.pdf#page=5) identifies E9 as RFU. Leave all RFU balls open. C2 takes a capacitor to ground. VCCQ supports 1.7–1.95 V or 2.7–3.6 V. The [C grade](https://www.skyhighmemory.com/download/eMMC_4GB_SML_PKG_S40FC004_002_01112.pdf#page=31) covers −25 to +85 °C.
+- **Swissbit SFEM016GB1EA1TO-I-GE-121-STD** is at end of life. [Swissbit PDN26-0053](https://www.farnell.com/datasheets/4772508.pdf#page=3) names this order. The [EM-20 family sheet](https://www.swissbit.com/data/EM-20/EM-20_fact_sheet.pdf#page=3) lists a different suffix. **Confirm the exact pinout before use.** Both drawings preserve CERN’s ball assignments. E9 is labelled VSF. Leave unused and reserved contacts open pending confirmation of the vendor rules. Verify C2 with Swissbit before wiring it.
+
+These symbols use passive for C2 and no-connect for unused contacts.
+Neither footprint was changed.

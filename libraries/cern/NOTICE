@@ -837,3 +837,8 @@ EMMC64G-M525-X01U, IS21ES04G-JCLI, IS21ES08G-JCLI and IS21ES08GA-JCLI.
 Both views distinguish the capacitor node, supplies, unused and reserved
 contacts, clock and active-low reset. Capacity and interface descriptions
 were corrected. The two-unit layout and ball positions are preserved.
+
+On 2027-01-02 TIARA added IEC alternatives and revised pin attributes
+for S40FC004C1B2 and SFEM016GB1EA1TO-I-GE. Both retain the CERN ball
+coordinates. Swissbit's description flags end of life and pending
+confirmation of the exact 121-STD pinout.

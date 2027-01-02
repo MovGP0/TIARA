@@ -64053,7 +64053,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -64061,7 +64061,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -24.13 0)
+			(at 10.16 -25.21 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -64086,7 +64086,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "4-Mbit (512K words × 8-bit) SPI/SDI/SQI 143 Mhz Serial RAM with Optional Battery Backup (-40°C to +85°C)"
+		(property "Description" "4-Mbit (512K words × 8-bit) SPI/SDI/SQI 143 MHz Serial RAM with Optional Battery Backup (-40°C to +85°C)"
 			(at 0 0 0)
 			(effects
 				(font
@@ -64095,26 +64095,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "23LCV04M-I/SL_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -22.86)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "23LCV04M-I/SL_1_1"
+			(rectangle (start 0 0) (end 20.32 -22.86) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI/SIO0"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64125,14 +64114,15 @@
 						)
 					)
 				)
+				(alternate "SIO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO/SIO1"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64143,6 +64133,7 @@
 						)
 					)
 				)
+				(alternate "SIO1" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -7.62 0)
@@ -64150,7 +64141,7 @@
 				(name "SIO2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64162,13 +64153,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{HOLD}/SIO3"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64179,6 +64170,7 @@
 						)
 					)
 				)
+				(alternate "SIO3" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -12.7 0)
@@ -64186,7 +64178,7 @@
 				(name "SCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64198,13 +64190,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64216,13 +64208,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "VBAT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64234,13 +64226,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64252,13 +64244,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64270,13 +64262,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64288,13 +64280,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64306,13 +64298,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64330,7 +64322,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64348,7 +64340,314 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "23LCV04M-I/SL_1_2"
+			(rectangle (start 0 7.62) (end 20.32 -22.86) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SRAM"
+				(at 10.16 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "512k×8"
+				(at 10.16 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI/SDI/SQI"
+				(at 10.16 -12.7 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline (pts (xy 6.32 -4.54) (xy 7.68 -4.54) (xy 7 -5.69) (xy 6.32 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -16.51) (xy 20.32 -16.51)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SIO2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO3" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "SCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "VBAT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -64371,7 +64670,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -64379,7 +64678,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -19.05 0)
+			(at 10.16 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -64404,7 +64703,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "4-Mbit (512K words × 8-bit) SPI/SDI/SQI 143 Mhz Serial RAM with Optional Battery Backup (-40°C to +85°C)"
+		(property "Description" "1-Mbit (128K × 8) SPI/SDI 20 MHz serial SRAM with optional battery backup"
 			(at 0 0 0)
 			(effects
 				(font
@@ -64413,26 +64712,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "23LCV1024-I/SN_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "23LCV1024-I/SN_1_1"
+			(rectangle (start 0 0) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI/SIO0"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64443,14 +64731,15 @@
 						)
 					)
 				)
+				(alternate "SIO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO/SIO1"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64461,6 +64750,7 @@
 						)
 					)
 				)
+				(alternate "SIO1" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -7.62 0)
@@ -64468,7 +64758,7 @@
 				(name "SCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64480,13 +64770,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64498,13 +64788,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin power_in line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "VBAT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64516,13 +64806,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64540,7 +64830,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -64558,7 +64848,205 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "23LCV1024-I/SN_1_2"
+			(rectangle (start 0 7.62) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SRAM"
+				(at 10.16 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "128k×8"
+				(at 10.16 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI/SDI"
+				(at 10.16 -7.62 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline (pts (xy 6.32 -4.54) (xy 7.68 -4.54) (xy 7 -5.69) (xy 6.32 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -11.43) (xy 20.32 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VBAT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -70856,7 +71344,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 8.89 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -70864,7 +71352,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -21.59 0)
+			(at 8.89 -22.67 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -70898,26 +71386,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "25AA02E48-I/SN_1_0"
-			(rectangle
-				(start 17.78 0)
-				(end 0 -20.32)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "25AA02E48-I/SN_1_1"
+			(rectangle (start 0 0) (end 17.78 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -70935,7 +71412,7 @@
 				(name "SCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -70947,13 +71424,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -70965,13 +71442,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{WP}"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -70983,13 +71460,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "~{HOLD}"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71001,13 +71478,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -2.54 180)
 				(length 5.08)
 				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71025,7 +71502,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71043,7 +71520,199 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "25AA02E48-I/SN_1_2"
+			(rectangle (start 0 7.62) (end 17.78 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 17.78 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EEPROM"
+				(at 8.89 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "256×8"
+				(at 8.89 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI"
+				(at 8.89 -2.54 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline (pts (xy 11.8 -2) (xy 13.16 -2) (xy 12.48 -3.15) (xy 11.8 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EUI-48"
+				(at 8.89 -5.08 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -15.24 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -17.78 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -71066,7 +71735,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -71074,7 +71743,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -16.51 0)
+			(at 7.62 -17.59 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -71108,26 +71777,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "25AA02E48T-I/OT_1_0"
-			(rectangle
-				(start 15.24 0)
-				(end 0 -15.24)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "25AA02E48T-I/OT_1_1"
+			(rectangle (start 0 0) (end 15.24 -15.24) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71139,13 +71797,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71163,7 +71821,7 @@
 				(name "SCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71175,13 +71833,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71199,7 +71857,7 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71217,7 +71875,175 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "25AA02E48T-I/OT_1_2"
+			(rectangle (start 0 7.62) (end 15.24 -15.24) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 15.24 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EEPROM"
+				(at 7.62 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "256×8"
+				(at 7.62 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI"
+				(at 7.62 -2.54 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline (pts (xy 4.62 -4.54) (xy 5.98 -4.54) (xy 5.3 -5.69) (xy 4.62 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EUI-48"
+				(at 9.29 -5.08 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -11.43) (xy 15.24 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -71240,7 +72066,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 8.89 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -71248,7 +72074,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -21.59 0)
+			(at 8.89 -22.67 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -71282,26 +72108,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "25AA02E64-I/SN_1_0"
-			(rectangle
-				(start 17.78 0)
-				(end 0 -20.32)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "25AA02E64-I/SN_1_1"
+			(rectangle (start 0 0) (end 17.78 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71319,7 +72134,7 @@
 				(name "SCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71331,13 +72146,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71349,13 +72164,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{WP}"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71367,13 +72182,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "~{HOLD}"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71385,13 +72200,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -2.54 180)
 				(length 5.08)
 				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71409,7 +72224,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71427,7 +72242,199 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "25AA02E64-I/SN_1_2"
+			(rectangle (start 0 7.62) (end 17.78 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 17.78 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EEPROM"
+				(at 8.89 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "256×8"
+				(at 8.89 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI"
+				(at 8.89 -2.54 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline (pts (xy 11.8 -2) (xy 13.16 -2) (xy 12.48 -3.15) (xy 11.8 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "EUI-64"
+				(at 8.89 -5.08 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -15.24 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -17.78 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -71450,7 +72457,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 8.89 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -71458,7 +72465,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -21.59 0)
+			(at 8.89 -22.67 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -71492,26 +72499,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "25AA160DT-I/MNY_1_0"
-			(rectangle
-				(start 17.78 0)
-				(end 0 -20.32)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "25AA160DT-I/MNY_1_1"
+			(rectangle (start 0 0) (end 17.78 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71529,7 +72525,7 @@
 				(name "SCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71541,13 +72537,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71559,13 +72555,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{WP}"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71577,13 +72573,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "~{HOLD}"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71595,13 +72591,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -2.54 180)
 				(length 5.08)
 				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71619,7 +72615,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -71637,11 +72633,231 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 22.86 -12.7 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "25AA160DT-I/MNY_1_2"
+			(rectangle (start 0 7.62) (end 17.78 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 17.78 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EEPROM"
+				(at 8.89 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "2k×8"
+				(at 8.89 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI"
+				(at 8.89 -2.54 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline (pts (xy 11.8 -2) (xy 13.16 -2) (xy 12.48 -3.15) (xy 11.8 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -15.24 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -17.78 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 22.86 -12.7 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -210431,7 +211647,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 8.89 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -210439,7 +211655,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -19.05 0)
+			(at 8.89 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -210473,26 +211689,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "93C46B-SN_1_0"
-			(rectangle
-				(start 17.78 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "93C46B-SN_1_1"
+			(rectangle (start 0 0) (end 17.78 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210510,7 +211715,7 @@
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210528,7 +211733,7 @@
 				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210540,13 +211745,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210564,7 +211769,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210576,13 +211781,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -2.54 180)
 				(length 5.08)
 				(name "DO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210594,13 +211799,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 22.86 -10.16 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210618,7 +211823,203 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "93C46B-SN_1_2"
+			(rectangle (start 0 7.62) (end 17.78 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 17.78 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EEPROM"
+				(at 8.89 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "64×16"
+				(at 8.89 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "MICROWIRE"
+				(at 8.89 -7.62 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline (pts (xy 11.8 -2) (xy 13.16 -2) (xy 12.48 -3.15) (xy 11.8 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -12.7) (xy 17.78 -12.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "DI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "DO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -15.24 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -210641,7 +212042,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 8.89 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -210649,7 +212050,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -13.97 0)
+			(at 8.89 -15.05 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -210683,26 +212084,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "93LC56B-I/OT_1_0"
-			(rectangle
-				(start 17.78 0)
-				(end 0 -12.7)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "93LC56B-I/OT_1_1"
+			(rectangle (start 0 0) (end 17.78 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210714,13 +212104,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "DO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210738,7 +212128,7 @@
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210756,7 +212146,7 @@
 				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210774,7 +212164,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210792,7 +212182,155 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "93LC56B-I/OT_1_2"
+			(rectangle (start 0 7.62) (end 17.78 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 17.78 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EEPROM"
+				(at 8.89 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "128×16"
+				(at 8.89 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "MICROWIRE"
+				(at 8.89 -2.54 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline (pts (xy 4.62 -4.54) (xy 5.98 -4.54) (xy 5.3 -5.69) (xy 4.62 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "DI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -7.62 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -210815,7 +212353,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -210823,7 +212361,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -16.51 0)
+			(at 10.16 -17.59 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -210857,38 +212395,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "93LC56BT-E/MN_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -15.24)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(rectangle
-				(start 20.32 -11.43)
-				(end 19.812 -13.716)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
+		(symbol "93LC56BT-E/MN_1_1"
+			(rectangle (start 0 0) (end 20.32 -15.24) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210900,13 +212415,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "DO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210924,7 +212439,7 @@
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210942,7 +212457,7 @@
 				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210954,13 +212469,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210972,13 +212487,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -210996,7 +212511,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211014,7 +212529,7 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211032,7 +212547,209 @@
 				(name "EP"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "93LC56BT-E/MN_1_2"
+			(rectangle (start 0 7.62) (end 20.32 -15.24) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EEPROM"
+				(at 10.16 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "128×16"
+				(at 10.16 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "MICROWIRE"
+				(at 10.16 -2.54 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline (pts (xy 4.62 -4.54) (xy 5.98 -4.54) (xy 5.3 -5.69) (xy 4.62 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "DI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -211055,7 +212772,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -211063,7 +212780,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -13.97 0)
+			(at 10.16 -15.05 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -211088,7 +212805,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "2K Microwire Compatible Serial EEPROM"
+		(property "Description" "2-Kbit Microwire serial EEPROM with ORG-selectable 256 × 8 or 128 × 16 organisation"
 			(at 0 0 0)
 			(effects
 				(font
@@ -211097,26 +212814,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "93LC56C-SN_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -12.7)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "93LC56C-SN_1_1"
+			(rectangle (start 0 0) (end 20.32 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211128,13 +212834,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "DO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211152,7 +212858,7 @@
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211170,7 +212876,7 @@
 				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211182,13 +212888,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "ORG"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211200,13 +212906,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211224,7 +212930,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211242,7 +212948,207 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "93LC56C-SN_1_2"
+			(rectangle (start 0 7.62) (end 20.32 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EEPROM"
+				(at 10.16 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "256×8 / 128×16"
+				(at 10.16 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "MICROWIRE"
+				(at 10.16 -2.54 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline (pts (xy 4.62 -4.54) (xy 5.98 -4.54) (xy 5.3 -5.69) (xy 4.62 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "ORG 0 ×8"
+				(at 11 -5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "ORG 1 ×16"
+				(at 11 -7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "DI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "ORG"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -211265,7 +213171,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 8.89 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -211273,7 +213179,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -13.97 0)
+			(at 8.89 -15.05 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -211307,26 +213213,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "93LC66B-I/P_1_0"
-			(rectangle
-				(start 17.78 0)
-				(end 0 -12.7)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "93LC66B-I/P_1_1"
+			(rectangle (start 0 0) (end 17.78 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211338,13 +213233,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "DO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211362,7 +213257,7 @@
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211380,7 +213275,7 @@
 				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211392,13 +213287,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 22.86 -2.54 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211410,13 +213305,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 22.86 -5.08 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211434,7 +213329,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -211452,7 +213347,191 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "93LC66B-I/P_1_2"
+			(rectangle (start 0 7.62) (end 17.78 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 17.78 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EEPROM"
+				(at 8.89 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "256×16"
+				(at 8.89 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "MICROWIRE"
+				(at 8.89 -2.54 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline (pts (xy 4.62 -4.54) (xy 5.98 -4.54) (xy 5.3 -5.69) (xy 4.62 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "DI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -5.08 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -7.62 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)

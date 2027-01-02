@@ -676,3 +676,9 @@ EEPROM symbols in the Microchip 24AA, 24FC and 24LC families. Changes
 include write protection, optional pad and unused terminal roles, memory
 organisation, supply limits and address groups. Terminal numbers and
 coordinates are unchanged.
+
+On 2027-01-02 TIARA added IEC alternatives to eleven Logic symbols
+in the Microchip 23LCV, 25AA, 93C and 93LC families. Changes include
+serial I/O functions, electrical types, pin graphics, memory descriptions
+and the optional centre pad on 25AA160DT-I/MNY. All original numbered
+contacts retain their connection coordinates.

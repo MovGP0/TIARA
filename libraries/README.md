@@ -3974,3 +3974,11 @@ Check nets before updating older schematics. All 195 existing wire endpoints sta
 
 - On [FL-S SO16](https://s3.amazonaws.com/snapeda/datasheet/S25FL128SAGBHI200_Cypress_Semiconductor.pdf#page=141), model 00 reserves both 3 and 14. Do not feed pin 14 on this model. R0 and R1 use RESET and VIO. The [older grade N BGA](https://pdf.voron.ua/files/pdf/ms-prod/cypress___spansion/001-98283_S25FL128S_S25FL256S_128_MBIT_16_MBYTE_25-775474.pdf#page=141) uses the A0 ball map with both RESET and VIO. C1 reserves E4. Leave RFU unused. DNU can float or connect to VSS only. Do not route signals through it.
 - WSON EP is footprint pad 9. On FL-L, solder it to a floating land or VSS per [Infineon guidance](https://community.infineon.com/t5/Knowledge-Base-Articles/Exposed-Pad-Connection-in-WSON-Package-of-Cypress-Flash-Devices/ta-p/248461). For [FS512S, note 40](https://img.eecart.com/dev/null/S25FS512SAGNFV010-Cypress%20Semiconductor.pdf#page=39), leave it electrically isolated unless the potential difference to pin 4 is exactly zero. The two 6 × 8 mm packages use different exposed pad sizes.
+
+## CERN AT25, AT26 and AT45 serial memories
+
+[AT25DF321-S3U](https://media.digikey.com/pdf/Data%20Sheets/Atmel%20PDFs/AT25DF321.pdf#page=4) is the original SO16 part. Leave pins 3 through 6 and 11 through 14 open. The [321A in UBGA9](https://s3.amazonaws.com/snapeda/datasheet/AT25DF321A-SH-B_Adesto_Technologies.pdf#page=4) has a different pinout. Use SIO and SOI there for dual operation.
+
+[AT25DF041B-SSHN](https://www.renesas.com/en/document/dst/at25df041b-datasheet?language=en#page=57) runs from 1.65 to 3.6 V. The stocked 041A without the F suffix requires 2.7 V minimum. Select IO0 and IO1 on 041B for dual read and program. On [AT25DN512C](https://www.renesas.com/en/document/dst/at25dn512c-datasheet?r=1608516#page=6) dual mode is read only and IO1 remains a three-state output.
+
+[AT45DB642D-CNU](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/4844/DS_1265_AT45DB642D.pdf#page=4) exposes only the serial interface. Its eight CASON contacts include RESET on 3. The standard part ships with 1056-byte pages. [Conversion to 1024-byte pages is permanent](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/4844/DS_1265_AT45DB642D.pdf#page=24).

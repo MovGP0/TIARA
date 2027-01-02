@@ -743,3 +743,9 @@ On 2027-01-02 TIARA added IEC drawings and selectable SPI functions
 to the 17 CERN Logic S25FL and S25FS entries, including alternate layouts.
 TIARA corrected package-specific control and supply functions and descriptions,
 added missing DNU and exposed pads, and preserved all existing endpoints.
+
+On 2027-01-02 TIARA added IEC drawings for AT25DF041A-SSH,
+AT25DF041B-SSHN, AT25DF321-S3U, AT25DF321A-CC, AT25DN512C,
+AT25F512B-SSH, AT26DF081A and AT45DB642D-CNU. TIARA restored eight
+SO16 NC leads, corrected output and control pin styles, provided
+device-specific dual functions and updated package and supply text.

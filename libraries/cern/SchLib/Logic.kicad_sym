@@ -714213,7 +714213,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 8.89 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -714221,7 +714221,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -16.51 0)
+			(at 8.89 -17.59 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -714246,7 +714246,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "512-Kbit, Serial Flash Memory, 50 MHz SPI Bus Interface"
+		(property "Description" "512-Kbit (64K × 8) SPI serial flash memory"
 			(at 0 0 0)
 			(effects
 				(font
@@ -714255,26 +714255,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "M25P05-A_1_0"
-			(rectangle
-				(start 17.78 0)
-				(end 0 -15.24)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "M25P05-A_1_1"
+			(rectangle (start 0 0) (end 17.78 -15.24) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714286,13 +714275,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714304,13 +714293,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "~{S}"
+				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714322,13 +714311,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{W}"
+				(name "W"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714340,13 +714329,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{HOLD}"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714358,13 +714347,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -2.54 180)
 				(length 5.08)
 				(name "Q"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714382,7 +714371,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714400,7 +714389,191 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "M25P05-A_1_2"
+			(rectangle (start 0 7.62) (end 17.78 -15.24) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 17.78 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 8.89 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "64k×8"
+				(at 8.89 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(polyline (pts (xy 11.8 -2) (xy 13.16 -2) (xy 12.48 -3.15) (xy 11.8 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "SPI"
+				(at 8.89 -5.08 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "W"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -7.62 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -714423,7 +714596,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 8.89 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -714431,7 +714604,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -16.51 0)
+			(at 8.89 -17.59 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -714456,7 +714629,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "128 Mbit (Multilevel), low-voltage, Serial Flash memory with 50-MHz SPI bus interface"
+		(property "Description" "128-Mbit (16M × 8) SPI serial flash memory, VDFPN8 with exposed pad for VSS only"
 			(at 0 0 0)
 			(effects
 				(font
@@ -714465,38 +714638,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "M25P128-VME_1_0"
-			(rectangle
-				(start 17.78 0)
-				(end 0 -15.24)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(rectangle
-				(start 17.78 -11.684)
-				(end 17.272 -13.97)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
+		(symbol "M25P128-VME_1_1"
+			(rectangle (start 0 0) (end 17.78 -15.24) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714508,13 +714658,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714526,13 +714676,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "~{S}"
+				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714547,10 +714697,10 @@
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{W}/Vpp"
+				(name "~{W}/VPP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714562,13 +714712,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{HOLD}"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714580,13 +714730,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -2.54 180)
 				(length 5.08)
 				(name "Q"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714604,7 +714754,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714622,7 +714772,7 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714634,13 +714784,215 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 22.86 -12.7 180)
 				(length 5.08)
 				(name "EP"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "M25P128-VME_1_2"
+			(rectangle (start 0 7.62) (end 17.78 -15.24) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 17.78 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 8.89 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "16M×8"
+				(at 8.89 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(polyline (pts (xy 11.8 -2) (xy 13.16 -2) (xy 12.48 -3.15) (xy 11.8 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "SPI"
+				(at 8.89 -5.08 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{W}/VPP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -7.62 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 22.86 -12.7 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -714663,7 +715015,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 8.89 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -714671,7 +715023,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -16.51 0)
+			(at 8.89 -30.29 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -714696,7 +715048,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "128 Mbit (Multilevel), low-voltage, Serial Flash memory with 50-MHz SPI bus interface"
+		(property "Description" "128-Mbit (16M × 8) SPI serial flash memory, SO16"
 			(at 0 0 0)
 			(effects
 				(font
@@ -714705,26 +715057,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "M25P128-VMF_1_0"
-			(rectangle
-				(start 17.78 0)
-				(end 0 -15.24)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "M25P128-VMF_1_1"
+			(rectangle (start 0 0) (end 17.78 -27.94) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714736,13 +715077,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714754,13 +715095,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "~{S}"
+				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714775,10 +715116,10 @@
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{W}/Vpp"
+				(name "~{W}/VPP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714790,13 +715131,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{HOLD}"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714808,13 +715149,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -2.54 180)
 				(length 5.08)
 				(name "Q"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714832,7 +715173,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714850,11 +715191,495 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -17.78 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -20.32 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -22.86 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -25.4 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "M25P128-VMF_1_2"
+			(rectangle (start 0 7.62) (end 17.78 -27.94) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 17.78 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 8.89 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "16M×8"
+				(at 8.89 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(polyline (pts (xy 11.8 -2) (xy 13.16 -2) (xy 12.48 -3.15) (xy 11.8 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "SPI"
+				(at 8.89 -5.08 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 17.78 -15.24)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{W}/VPP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -7.62 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -17.78 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -20.32 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -22.86 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -25.4 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -714873,7 +715698,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 8.89 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -714881,7 +715706,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -16.51 0)
+			(at 8.89 -30.29 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -714906,7 +715731,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "32 Mbit, low-voltage, Serial Flash memory with 75-MHz SPI bus interface"
+		(property "Description" "32-Mbit (4M × 8) SPI serial flash memory, SO16"
 			(at 0 0 0)
 			(effects
 				(font
@@ -714915,26 +715740,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "M25P32-VMF_1_0"
-			(rectangle
-				(start 17.78 0)
-				(end 0 -15.24)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "M25P32-VMF_1_1"
+			(rectangle (start 0 0) (end 17.78 -27.94) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714946,13 +715760,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714964,13 +715778,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "~{S}"
+				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -714985,10 +715799,10 @@
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{W}/Vpp"
+				(name "~{W}/VPP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715000,13 +715814,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{HOLD}"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715018,13 +715832,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -2.54 180)
 				(length 5.08)
 				(name "Q"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715042,7 +715856,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715060,11 +715874,495 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -17.78 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -20.32 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -22.86 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -25.4 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "M25P32-VMF_1_2"
+			(rectangle (start 0 7.62) (end 17.78 -27.94) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 17.78 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 8.89 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "4M×8"
+				(at 8.89 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(polyline (pts (xy 11.8 -2) (xy 13.16 -2) (xy 12.48 -3.15) (xy 11.8 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "SPI"
+				(at 8.89 -5.08 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 17.78 -15.24)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{W}/VPP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -7.62 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -17.78 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -20.32 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -22.86 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 22.86 -25.4 180)
+				(length 5.08)
+				(name "DU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -715083,7 +716381,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 8.89 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -715091,7 +716389,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -16.51 0)
+			(at 8.89 -17.59 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -715116,7 +716414,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "8 Mbit, 2.7V to 3.6V Serial Flash Embedded Memory"
+		(property "Description" "8-Mbit (1M × 8) SPI serial flash memory, 2.7 V to 3.6 V"
 			(at 0 0 0)
 			(effects
 				(font
@@ -715125,26 +716423,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "M25P80-VMN6P_1_0"
-			(rectangle
-				(start 17.78 0)
-				(end 0 -15.24)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "M25P80-VMN6P_1_1"
+			(rectangle (start 0 0) (end 17.78 -15.24) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "DQ0"
+				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715156,13 +716443,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715174,13 +716461,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "~{S}"
+				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715192,13 +716479,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{W}"
+				(name "W"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715210,13 +716497,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{HOLD}"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715228,13 +716515,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 22.86 -2.54 180)
 				(length 5.08)
-				(name "DQ1"
+				(name "Q"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715252,7 +716539,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715270,7 +716557,191 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "M25P80-VMN6P_1_2"
+			(rectangle (start 0 7.62) (end 17.78 -15.24) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 17.78 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 8.89 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "1M×8"
+				(at 8.89 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(polyline (pts (xy 11.8 -2) (xy 13.16 -2) (xy 12.48 -3.15) (xy 11.8 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "SPI"
+				(at 8.89 -5.08 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "W"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -12.7 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -715293,7 +716764,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 8.89 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -715301,7 +716772,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -19.05 0)
+			(at 8.89 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -715326,7 +716797,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "8Mb, 2.7V to 3.6V, Dual I/O, 4KB Subsector Erase, 3V Serial Flash Memory"
+		(property "Description" "8-Mbit (1M × 8) dual I/O SPI serial flash memory with 64-byte OTP, 2.3 V to 3.6 V"
 			(at 0 0 0)
 			(effects
 				(font
@@ -715335,26 +716806,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "M25PX80-VMN6P_1_0"
-			(rectangle
-				(start 17.78 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin input line
+		(symbol "M25PX80-VMN6P_1_1"
+			(rectangle (start 0 0) (end 17.78 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DQ0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715366,13 +716826,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "DQ1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715384,13 +716844,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715402,13 +716862,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{S}"
+				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715426,7 +716886,7 @@
 				(name "~{W}/VPP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715438,13 +716898,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715462,7 +716922,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715480,7 +716940,228 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "M25PX80-VMN6P_1_2"
+			(rectangle (start 0 7.62) (end 17.78 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 17.78 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 8.89 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "1M×8"
+				(at 8.89 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(polyline (pts (xy 4.67 -2) (xy 6.03 -2) (xy 5.35 -3.15) (xy 4.67 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 6.96 -2.23) (xy 6.5 -2.54) (xy 6.96 -2.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 6.5 -2.54) (xy 8.26 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 7.8 -2.23) (xy 8.26 -2.54) (xy 7.8 -2.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 4.67 -4.54) (xy 6.03 -4.54) (xy 5.35 -5.69) (xy 4.67 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 6.96 -4.77) (xy 6.5 -5.08) (xy 6.96 -5.39)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 6.5 -5.08) (xy 8.26 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 7.8 -4.77) (xy 8.26 -5.08) (xy 7.8 -5.39)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "SPI ×1/×2"
+				(at 9 -7.62 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "OTP 64×8"
+				(at 11 -10.16 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "DQ0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DQ1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "~{W}/VPP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -12.7 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -15.24 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -715503,7 +717184,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 8.89 9.97 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -715511,7 +717192,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -19.05 0)
+			(at 8.89 -17.59 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -715536,7 +717217,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "8Mb, 2.7V to 3.6V, Dual I/O, 4KB Subsector Erase, 3V Serial Flash Memory"
+		(property "Description" "8-Mbit (1M × 8) dual I/O SPI serial flash memory with 64-byte OTP, 2.3 V to 3.6 V"
 			(at 0 0 0)
 			(effects
 				(font
@@ -715545,26 +717226,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "M25PX80-VMN6P [alt]_1_0"
-			(rectangle
-				(start 17.78 0)
-				(end 0 -15.24)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin input line
+		(symbol "M25PX80-VMN6P [alt]_1_1"
+			(rectangle (start 0 0) (end 17.78 -15.24) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "DQ0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715576,13 +717246,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715594,13 +717264,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "~{S}"
+				(name "S"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715618,7 +717288,7 @@
 				(name "~{W}/VPP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715630,13 +717300,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{HOLD}"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715648,13 +717318,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin bidirectional line
 				(at 22.86 -2.54 180)
 				(length 5.08)
 				(name "DQ1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715672,7 +717342,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -715690,7 +717360,228 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "M25PX80-VMN6P [alt]_1_2"
+			(rectangle (start 0 7.62) (end 17.78 -15.24) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 17.78 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 8.89 4.95 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "1M×8"
+				(at 8.89 2.38 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(polyline (pts (xy 4.67 -2) (xy 6.03 -2) (xy 5.35 -3.15) (xy 4.67 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 6.96 -2.23) (xy 6.5 -2.54) (xy 6.96 -2.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 6.5 -2.54) (xy 8.26 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 7.8 -2.23) (xy 8.26 -2.54) (xy 7.8 -2.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 11.75 -2) (xy 13.11 -2) (xy 12.43 -3.15) (xy 11.75 -2)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 9.98 -2.23) (xy 9.52 -2.54) (xy 9.98 -2.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 9.52 -2.54) (xy 11.28 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 10.82 -2.23) (xy 11.28 -2.54) (xy 10.82 -2.85)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "SPI ×1/×2"
+				(at 9 -5.08 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "OTP 64×8"
+				(at 11 -7.62 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "DQ0"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "S"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{W}/VPP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "DQ1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -12.7 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)

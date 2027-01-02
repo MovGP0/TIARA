@@ -694,3 +694,9 @@ M24256-BRDW6P, M24C02-RMC, M24C02‐RDW, M24M01E-FMC6TG, M93C46-MN,
 M93C46-WMN6TP, M93C66-WMN6TP and M95080. TIARA updated memory
 descriptions, select names, control polarity graphics, pad roles
 and three-state outputs without moving any terminals.
+
+On 2027-01-02 TIARA added IEC alternatives to M25P05-A, M25P128-VME,
+M25P128-VMF, M25P32-VMF, M25P80-VMN6P and both M25PX80-VMN6P layouts.
+TIARA restored the reserved SO16 leads and revised data roles, clock
+and inversion styles, exposed pad role and device descriptions.
+All original contact positions are unchanged.

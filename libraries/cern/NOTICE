@@ -664,3 +664,9 @@ On 2027-01-02 TIARA added IEC alternatives to CERN Standard Logic
 and MC10H124P. Changes include native pin styles, bias and cascade
 outputs, the EP195 no-connect pin, package details, channel graphics
 and descriptions. All original connection coordinates are retained.
+
+On 2027-01-02 TIARA revised Standard Logic 744046, 747046, 747046_a,
+4490, 4504, 741071, 741073, 74VMEH22501, 75437 and UCC27531DBV.
+Changes include IEC alternatives, descriptions, pin labels and electrical
+roles, inversion and clock styles, and visible ground labels. Original
+terminal numbers, coordinates and unit assignments are retained.

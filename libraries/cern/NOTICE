@@ -787,3 +787,8 @@ CY7C1011DV33-10ZSXIT, CY7C1049G30-10ZSXI, CY7C1061AV33-xxZ,
 CY7C1061DV18-15ZSXI, CY7C1069AV33-xxZ and CYRS1049DV33. Changes
 include data bit names, polarity, pin types, order-specific lifecycle
 notes and the missing DNU lead 19 on CYRS1049DV33.
+
+On 2027-01-02 TIARA added IEC drawings for R1LV1616RBG-7SI#B0,
+R1LV1616RSA-7SI#B0, R1LV1616RSD-7SI#B0, R1RW0416DSB, R1WV6416RSA
+and RMLV0816BGSA-4S2. Changes include byte-mode functions, data bus
+and control pin types, active-low graphics and order-specific status.

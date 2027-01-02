@@ -4046,3 +4046,15 @@ the 5.08 mm header and review net names derived from pin labels.
 - On [CYRS1049DV33](https://www.infineon.cn/assets/row/public/documents/10/49/infineon-cyrs1049dv33-4-mbit-512k-x-8-static-ram-with-radstop-technology-datasheet-en.pdf#page=5), check the newly visible lead 19 for stray wires and leave it open. It is DNU, distinct from NC 36. Only IO0 through IO7 are bidirectional. Verify the formed leads against the 36-pad footprint before fabrication.
 - [CY7C1061AV33](https://media.digikey.com/pdf/Data%20Sheets/Cypress%20PDFs/CY7C1061AV33.pdf#page=2) and [CY7C1069AV33](https://datasheet.octopart.com/CY7C1069AV33-10ZXI-Cypress-Semiconductor-datasheet-10217198.pdf#page=3) allow DNU 40 to float or tie to VSS. KiCad treats that pin as passive. [CY7C1061DV18](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/3941/CY7C1061DV18.pdf#page=3) has NC on 40.
 - Infineon lists [CY7C1011DV33-10ZSXIT](https://www.infineon.com/part/CY7C1011DV33-10ZSXIT) as discontinued. [PCN153902](https://www.mouser.com/PCN/Cypress_Semiconductor_PCN153902.pdf#page=2) lists CY7C1061AV33-10ZXI, CY7C1061DV18-15ZSXI and CY7C1069AV33-10ZXC as obsolete. It does not establish the status of CY7C1061AV33-12ZXC.
+
+## CERN Renesas parallel SRAM
+
+The standard and IEC styles retain the existing terminal positions. TIARA
+uses CFA for new IEC placements. Allow 5.08 mm above the body for the IEC
+heading. Review net labels derived from pin names when updating old designs.
+
+- The [R1LV1616RBG](https://www.renesas.com/en/document/dst/r1lv1616r-series?r=507036#page=3) has a fixed 16-bit bus. Its two byte enables select lanes. Ball B1 is DQ15, E3 can connect to VSS or stay open and H6 is NC.
+- On the R1LV1616RSA, R1LV1616RSD, [R1WV6416RSA](https://www.renesas.com/en/document/dst/r1wv6416r-datasheet?r=507201#page=5) and [RMLV0816BGSA](https://www.renesas.com/en/document/dst/rmlv0816bgsa-4s2-datasheet#page=4), drive BYTE high for a 16-bit bus. For an 8-bit bus drive it low, select A-1 on DQ15 and select Z on DQ8 through DQ14. DQ0 through DQ7 carry data in both modes.
+- A-1 is the least significant address input on pin 47 of the 52-pin package and pin 45 of the 48-pin packages. Z means a high-impedance terminal. The pins remain physically connected to the chip.
+- Drive LB and UB low for byte access. [R1LV1616R](https://www.renesas.com/en/document/dst/r1lv1616r-series?r=507036#page=5) and R1WV6416R require it. This also satisfies the RMLV0816BGSA write condition in [note 11](https://www.renesas.com/en/document/dst/rmlv0816bgsa-4s2-datasheet#page=7), though its byte-mode table allows either logic level.
+- The [R1RW0416DSB](https://www.renesas.com/en/document/dst/r1rw0416di-series-datasheet#page=2) uses IO1 through IO16 and a single active-low CS. Check the exact order when reading lifecycle notes. Renesas marks [the D0 order](https://www.renesas.com/en/products/r1rw0416d-i/part-details/r1rw0416dsb-0pi-d0) obsolete.

@@ -688,3 +688,9 @@ AT24C16C-STUM, AT24C32E-XHM, AT24C64AN-10SU, AT24C64D-SSH,
 AT24CS32-MAHM, AT24MAC402-XHM, AT24MAC602-XHM and CAT24C08YI-GT3.
 Changes include capacity and identifier descriptions, no-connect roles
 and address groups. All original terminal positions are unchanged.
+
+On 2027-01-02 TIARA added IEC alternatives to M24128-DFMN6,
+M24256-BRDW6P, M24C02-RMC, M24C02‐RDW, M24M01E-FMC6TG, M93C46-MN,
+M93C46-WMN6TP, M93C66-WMN6TP and M95080. TIARA updated memory
+descriptions, select names, control polarity graphics, pad roles
+and three-state outputs without moving any terminals.

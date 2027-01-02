@@ -24,6 +24,7 @@ mod cern_bpol_modules;
 mod cern_bus_buffers;
 mod cern_cib;
 mod cern_cibf;
+mod cern_cmos_gates;
 mod cern_cmos_timing;
 mod cern_coil_formers;
 mod cern_coilcraft;

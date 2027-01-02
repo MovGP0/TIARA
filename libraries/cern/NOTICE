@@ -633,3 +633,8 @@ On 2027-01-02 TIARA added IEC alternatives to CERN Standard Logic
 7416646DL. TIARA clarified descriptions, corrected storage supply
 names, three-state output types and latch enable graphics, and kept
 original pin numbers, anchor locations and shared unit assignments.
+
+On 2027-01-02 TIARA added IEC alternatives to CERN Standard Logic 4048,
+4068 and 4078. TIARA clarified descriptions, corrected the three-state
+output on 4048 and added no-connect contacts 6 and 8 on 4068 and 4078.
+Both styles preserve the original signal and power pin locations.

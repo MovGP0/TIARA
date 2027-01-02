@@ -3856,3 +3856,10 @@ IEC placements use KFC for the line drivers and bus transceivers, TFC for the du
 - On both [164245](https://www.ti.com/lit/ds/symlink/sn74alvc164245.pdf#page=3) layouts, VCCA uses pads 31 and 42 and VCCB uses 7 and 18. The 16245 layouts use one supply. High DIR or T selects A to B.
 - [162373](https://www.ti.com/lit/ds/symlink/sn74alvch162373.pdf) and [16373](https://www.ti.com/lit/ds/symlink/sn74auc16373.pdf) are transparent while LE is high. The [16374](https://www.ti.com/lit/ds/symlink/sn74alvch16374.pdf) samples on rising edges. All four supply pins are VCC. High OE releases the outputs without stopping storage.
 - On the [16646](https://www.ti.com/lit/ds/symlink/sn74alvch16646.pdf#page=2) each bank shows the full paths on its first bit. CLKAB captures A and CLKBA captures B on rising edges, even with both drivers disabled. SAB and SBA select stored data when high and live data when low.
+
+## CERN eight-input CMOS gates
+
+The IEC view uses KE. Standard placements retain IC. Both styles preserve functional pin locations.
+
+- [CD4068B](https://www.ti.com/lit/ds/symlink/cd4068b.pdf) and [CD4078B](https://www.ti.com/lit/ds/symlink/cd4078b.pdf) provide complementary outputs. Pad 1 gives AND or OR respectively. Pad 13 gives NAND or NOR with a native inverted pin. Pads 6 and 8 are hidden no-connects. Supply pins remain implicit.
+- [CD4048B](https://www.ti.com/lit/ds/symlink/cd4048b.pdf#page=2) has two groups of four inputs. Ka inverts individual inputs when high and Kb inverts each group result when high. EXPAND joins both results at the final OR. Kc low inverts that result. Kd low releases the output. Tie unused EXPAND to VSS.

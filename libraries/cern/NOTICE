@@ -925,3 +925,8 @@ On 2027-01-02 TIARA added an IEC clock generator layout for RC32312A,
 corrected VDDO2, VDDO4 and VDDO9, distinguished pair polarity from
 active-low controls and separated I²C and SPI pin functions. Both
 styles preserve all 65 contact numbers and connection positions.
+
+On 2027-01-02 TIARA added IEC layouts and selectable GPIO modes to
+SC18IM700IPW and SC18IS602B. The symbols correct serial directions,
+address and interrupt types, use native polarity and clock graphics
+and record NXP discontinuation. Pin positions and numbers are unchanged.

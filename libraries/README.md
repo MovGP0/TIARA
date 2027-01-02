@@ -4556,3 +4556,26 @@ Ground the exposed pad (65). Power VDDO0 for master reset and
 [VDDO10_FOD2 for any fractional output divider](https://clocks.sitime.com/sites/default/files/gated/REN_RC32312-RC32308_DST_20260508.pdf#page=9).
 CERN uses an IPC medium-density footprint. Check it against the
 [NLG64P2 land pattern](https://clocks.sitime.com/sites/default/files/products/packages/NLG64/REN_PSC-4147-02-en_PSC_20180221.pdf) before layout.
+
+### CERN Logic NXP SC18 serial bridges
+
+NXP has discontinued both the [SC18IM700IPW](https://www.nxp.com/part/SC18IM700IPW)
+and the [SC18IS602BIPW](https://www.nxp.com/part/SC18IS602BIPW). Both use a TSSOP16.
+Use IC for the standard drawing and TFC for the IEC signal converter.
+
+- The [SC18IM700](https://www.nxp.com/docs/en/data-sheet/SC18IM700.pdf#page=3) drives SCL and TX.
+  SDA is bidirectional. Connect a 1 kΩ pull-up to VDD on WAKEUP.
+  All eight GPIOs support the four modes in
+  [Table 6](https://www.nxp.com/docs/en/data-sheet/SC18IM700.pdf#page=10), including GPIO4 and GPIO7.
+  Choose the input-only function to represent the reset state
+  (PortConf1 and PortConf2 both 0x55).
+- The [SC18IS602B](https://www.nxp.com/docs/en/data-sheet/SC18IS602B.pdf#page=3) receives SCL and drives
+  SPICLK. Set A0 through A2 before reset. INT is active-low and
+  open-drain. Each SS pin can instead be a GPIO. Enabling GPIO with
+  [F6h](https://www.nxp.com/docs/en/data-sheet/SC18IS602B.pdf#page=9) selects quasi-bidirectional mode.
+  Use F7h to configure each enabled GPIO.
+
+Choose GPIOx for quasi-bidirectional, GPIOx_IN for input-only,
+GPIOx_PP for push-pull or GPIOx_OD for open-drain. The pin function
+controls the drawing and electrical checks. Configure the hardware
+separately.

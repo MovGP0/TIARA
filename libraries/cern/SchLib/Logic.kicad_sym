@@ -1443762,13 +1443762,13 @@
 	)
 	(symbol "SC18IM700IPW"
 		(pin_names
-			(offset 1.27)
+			(offset 1.524)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 11.43 1.27 0)
+			(at 11.43 8.7 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1443776,7 +1443776,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 11.43 -29.21 0)
+			(at 11.43 -30.29 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1443801,7 +1443801,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Master I2C-Bus Controller With UART Interface"
+		(property "Description" "UART to I2C controller with 8 programmable GPIOs, TSSOP16, obsolete"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1443810,51 +1443810,40 @@
 				(hide yes)
 			)
 		)
-		(symbol "SC18IM700IPW_1_0"
-			(rectangle
-				(start 22.86 0)
-				(end 0 -27.94)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin input line
+		(symbol "SC18IM700IPW_1_1"
+			(rectangle (start 0 0) (end 22.86 -27.94) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin input clock
+			(pin output line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1443865,68 +1443854,68 @@
 				(name "RX"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin output line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "TX"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "~{RESET}"
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin input inverted
 				(at -5.08 -20.32 0)
 				(length 5.08)
-				(name "~{WAKEUP}"
+				(name "WAKEUP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1443937,14 +1443926,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1443955,17 +1443944,20 @@
 				(name "GPIO7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "GPIO7_IN" input line)
+				(alternate "GPIO7_PP" output line)
+				(alternate "GPIO7_OD" open_collector line)
 			)
 			(pin bidirectional line
 				(at 27.94 -5.08 180)
@@ -1443973,17 +1443965,20 @@
 				(name "GPIO6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "GPIO6_IN" input line)
+				(alternate "GPIO6_PP" output line)
+				(alternate "GPIO6_OD" open_collector line)
 			)
 			(pin bidirectional line
 				(at 27.94 -7.62 180)
@@ -1443991,17 +1443986,20 @@
 				(name "GPIO5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "GPIO5_IN" input line)
+				(alternate "GPIO5_PP" output line)
+				(alternate "GPIO5_OD" open_collector line)
 			)
 			(pin bidirectional line
 				(at 27.94 -10.16 180)
@@ -1444009,17 +1444007,20 @@
 				(name "GPIO4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "GPIO4_IN" input line)
+				(alternate "GPIO4_PP" output line)
+				(alternate "GPIO4_OD" open_collector line)
 			)
 			(pin bidirectional line
 				(at 27.94 -12.7 180)
@@ -1444027,17 +1444028,20 @@
 				(name "GPIO3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "GPIO3_IN" input line)
+				(alternate "GPIO3_PP" output line)
+				(alternate "GPIO3_OD" open_collector line)
 			)
 			(pin bidirectional line
 				(at 27.94 -15.24 180)
@@ -1444045,17 +1444049,20 @@
 				(name "GPIO2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "GPIO2_IN" input line)
+				(alternate "GPIO2_PP" output line)
+				(alternate "GPIO2_OD" open_collector line)
 			)
 			(pin bidirectional line
 				(at 27.94 -17.78 180)
@@ -1444063,17 +1444070,20 @@
 				(name "GPIO1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "GPIO1_IN" input line)
+				(alternate "GPIO1_PP" output line)
+				(alternate "GPIO1_OD" open_collector line)
 			)
 			(pin bidirectional line
 				(at 27.94 -20.32 180)
@@ -1444081,17 +1444091,20 @@
 				(name "GPIO0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "GPIO0_IN" input line)
+				(alternate "GPIO0_PP" output line)
+				(alternate "GPIO0_OD" open_collector line)
 			)
 			(pin power_in line
 				(at 27.94 -25.4 180)
@@ -1444099,14 +1444112,397 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SC18IM700IPW_1_2"
+			(rectangle (start 0 6.35) (end 22.86 -27.94) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "UART / I²C"
+				(at 11.43 4.14 0)
+				(effects
+					(font
+						(size 1.4 1.4)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 22.86 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.43 1.27) (xy 11.43 -22.86)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -22.86) (xy 22.86 -22.86)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 11.43 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 11.43 -15.24)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SDA"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SCL"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "RX"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "TX"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "RESET"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "WAKEUP"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 27.94 -2.54 180)
+				(length 5.08)
+				(name "GPIO7"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "GPIO7_IN" input line)
+				(alternate "GPIO7_PP" output line)
+				(alternate "GPIO7_OD" open_collector line)
+			)
+			(pin bidirectional line
+				(at 27.94 -5.08 180)
+				(length 5.08)
+				(name "GPIO6"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "GPIO6_IN" input line)
+				(alternate "GPIO6_PP" output line)
+				(alternate "GPIO6_OD" open_collector line)
+			)
+			(pin bidirectional line
+				(at 27.94 -7.62 180)
+				(length 5.08)
+				(name "GPIO5"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "GPIO5_IN" input line)
+				(alternate "GPIO5_PP" output line)
+				(alternate "GPIO5_OD" open_collector line)
+			)
+			(pin bidirectional line
+				(at 27.94 -10.16 180)
+				(length 5.08)
+				(name "GPIO4"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "GPIO4_IN" input line)
+				(alternate "GPIO4_PP" output line)
+				(alternate "GPIO4_OD" open_collector line)
+			)
+			(pin bidirectional line
+				(at 27.94 -12.7 180)
+				(length 5.08)
+				(name "GPIO3"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "GPIO3_IN" input line)
+				(alternate "GPIO3_PP" output line)
+				(alternate "GPIO3_OD" open_collector line)
+			)
+			(pin bidirectional line
+				(at 27.94 -15.24 180)
+				(length 5.08)
+				(name "GPIO2"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "GPIO2_IN" input line)
+				(alternate "GPIO2_PP" output line)
+				(alternate "GPIO2_OD" open_collector line)
+			)
+			(pin bidirectional line
+				(at 27.94 -17.78 180)
+				(length 5.08)
+				(name "GPIO1"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "GPIO1_IN" input line)
+				(alternate "GPIO1_PP" output line)
+				(alternate "GPIO1_OD" open_collector line)
+			)
+			(pin bidirectional line
+				(at 27.94 -20.32 180)
+				(length 5.08)
+				(name "GPIO0"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "GPIO0_IN" input line)
+				(alternate "GPIO0_PP" output line)
+				(alternate "GPIO0_OD" open_collector line)
+			)
+			(pin power_in line
+				(at 27.94 -25.4 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1444116,13 +1444512,13 @@
 	)
 	(symbol "SC18IS602B"
 		(pin_names
-			(offset 1.27)
+			(offset 1.524)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 12.7 1.27 0)
+			(at 12.7 8.7 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1444130,7 +1444526,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 12.7 -31.75 0)
+			(at 12.7 -32.83 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1444155,7 +1444551,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "I2C-bus to SPI bridge"
+		(property "Description" "I2C to SPI bridge with 4 selectable SS or GPIO pins, TSSOP16, obsolete"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1444164,33 +1444560,22 @@
 				(hide yes)
 			)
 		)
-		(symbol "SC18IS602B_1_0"
-			(rectangle
-				(start 25.4 0)
-				(end 0 -30.48)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "SC18IS602B_1_1"
+			(rectangle (start 0 0) (end 25.4 -30.48) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1444201,50 +1444586,50 @@
 				(name "SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{INT}"
+				(name "INT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{RESET}"
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1444255,14 +1444640,14 @@
 				(name "A0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1444273,32 +1444658,32 @@
 				(name "A1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -22.86 0)
 				(length 5.08)
 				(name "A2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1444309,14 +1444694,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1444327,14 +1444712,14 @@
 				(name "MOSI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1444345,14 +1444730,14 @@
 				(name "MISO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1444363,89 +1444748,105 @@
 				(name "SPICLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin output inverted
 				(at 30.48 -12.7 180)
 				(length 5.08)
-				(name "~{SS0}/GPIO0"
+				(name "SS0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "GPIO0" bidirectional line)
+				(alternate "GPIO0_IN" input line)
+				(alternate "GPIO0_PP" output line)
+				(alternate "GPIO0_OD" open_collector line)
 			)
-			(pin bidirectional line
+			(pin output inverted
 				(at 30.48 -15.24 180)
 				(length 5.08)
-				(name "~{SS1}/GPIO1"
+				(name "SS1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "GPIO1" bidirectional line)
+				(alternate "GPIO1_IN" input line)
+				(alternate "GPIO1_PP" output line)
+				(alternate "GPIO1_OD" open_collector line)
 			)
-			(pin bidirectional line
+			(pin output inverted
 				(at 30.48 -17.78 180)
 				(length 5.08)
-				(name "~{SS2}/GPIO2"
+				(name "SS2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "GPIO2" bidirectional line)
+				(alternate "GPIO2_IN" input line)
+				(alternate "GPIO2_PP" output line)
+				(alternate "GPIO2_OD" open_collector line)
 			)
-			(pin bidirectional line
+			(pin output inverted
 				(at 30.48 -20.32 180)
 				(length 5.08)
-				(name "~{SS3}/GPIO3"
+				(name "SS3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "GPIO3" bidirectional line)
+				(alternate "GPIO3_IN" input line)
+				(alternate "GPIO3_PP" output line)
+				(alternate "GPIO3_OD" open_collector line)
 			)
 			(pin power_in line
 				(at 30.48 -27.94 180)
@@ -1444453,14 +1444854,422 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SC18IS602B_1_2"
+			(rectangle (start 0 6.35) (end 25.4 -30.48) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "I²C / SPI"
+				(at 12.7 4.14 0)
+				(effects
+					(font
+						(size 1.4 1.4)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 25.4 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 1.27) (xy 12.7 -25.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -25.4) (xy 25.4 -25.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 12.7 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 12.7 -15.24)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -10.16) (xy 25.4 -10.16)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SS / GPIO"
+				(at 19.05 -22.86 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 6.54 -10.16) (xy 7.24 -9.46) (xy 7.94 -10.16) (xy 7.24 -10.86) (xy 6.54 -10.16)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 6.54 -10.86) (xy 7.94 -10.86)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SDA"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SCL"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "INT"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "RESET"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "A0"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "A1"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "A2"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 30.48 -2.54 180)
+				(length 5.08)
+				(name "MOSI"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 30.48 -5.08 180)
+				(length 5.08)
+				(name "MISO"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 30.48 -7.62 180)
+				(length 5.08)
+				(name "SPICLK"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 30.48 -12.7 180)
+				(length 5.08)
+				(name "SS0"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "GPIO0" bidirectional line)
+				(alternate "GPIO0_IN" input line)
+				(alternate "GPIO0_PP" output line)
+				(alternate "GPIO0_OD" open_collector line)
+			)
+			(pin output inverted
+				(at 30.48 -15.24 180)
+				(length 5.08)
+				(name "SS1"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "GPIO1" bidirectional line)
+				(alternate "GPIO1_IN" input line)
+				(alternate "GPIO1_PP" output line)
+				(alternate "GPIO1_OD" open_collector line)
+			)
+			(pin output inverted
+				(at 30.48 -17.78 180)
+				(length 5.08)
+				(name "SS2"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "GPIO2" bidirectional line)
+				(alternate "GPIO2_IN" input line)
+				(alternate "GPIO2_PP" output line)
+				(alternate "GPIO2_OD" open_collector line)
+			)
+			(pin output inverted
+				(at 30.48 -20.32 180)
+				(length 5.08)
+				(name "SS3"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "GPIO3" bidirectional line)
+				(alternate "GPIO3_IN" input line)
+				(alternate "GPIO3_PP" output line)
+				(alternate "GPIO3_OD" open_collector line)
+			)
+			(pin power_in line
+				(at 30.48 -27.94 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.82 0.82)
 						)
 					)
 				)

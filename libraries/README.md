@@ -4251,3 +4251,27 @@ the body. Check saved nets and run ERC again after updating a design.
   uses the 13.3 mm maximum. Check the PCB lands separately, particularly
   when moving between TB and TD. The 7.5 × 13.5 mm LY and 7.5 × 13 mm TD
   also differ in body size. The symbols do not change PCB footprints.
+
+### CERN Logic Micron MT41J and MT41K DDR3 SDRAM
+
+The seven standard symbols (IC) and IEC alternatives (CFA) keep the same
+654 connection points. Allow an extra 8.89 mm above the body for the IEC
+header. Rerun ERC on existing sheets after the pin-type corrections.
+
+- **MT41K512M16HA-125:E** retains the CERN lookup key. The 8 Gbit
+  [Micron HA ordering table](https://media.digikey.com/pdf/Data%20Sheets/Micron%20Technology%20Inc%20PDFs/MT41K_2G4%2C1G8%2C512M16_8Gb_DDR3L.pdf#page=2) lists die revision
+  A. The E in the document footer identifies the document revision.
+  Confirm the actual order and die revision before procurement or layout.
+  The drawing represents the 8 Gbit HA ball map.
+- **MT41J128M16JT** has a [1.20 mm maximum height](https://np.ic-components.com/files/92/MT41J128M16HA-125-D.pdf#page=25).
+  The CERN footprint name ends in X145. Check the 3D model, land pattern
+  and assembly clearances. TIARA does not update existing boards.
+- **MT41K256M16HA** uses T7 as an address input in both grades.
+  On **MT41K512M8DA**, J2 and K8 are bank inputs. B7 selects DM or
+  termination under MR1 bit 11. A7 is unused with termination disabled.
+  [Micron describes TDQS](https://media.digikey.com/pdf/Data%20Sheets/Micron%20Technology%20Inc%20PDFs/MT41K_DDR3L_4Gb_Rev.Q_Dec2017_DS.pdf#page=146) as a termination
+  function. The output type in the pin table does not imply a driven
+  data strobe. The overbar on CK and the strobes denotes the complementary
+  signal. Leave NC balls open.
+- MT41J uses 1.5 V. The [MT41K256M16TW-107:P catalogue](https://in.micron.com/products/memory/dram-components/ddr3-sdram/part-catalog/part-detail/mt41k256m16tw-107-p)
+  specifies 1.35 V. MT41K also supports 1.5 V operation.

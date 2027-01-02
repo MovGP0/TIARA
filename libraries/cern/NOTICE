@@ -865,3 +865,10 @@ MT40A1G16TB, MT40A1G8PM, MT40A1G8SA, MT40A1G8WE, MT40A256M16GE,
 MT40A2G8NRE, MT40A512M16HA, MT40A512M16JY, MT40A512M16LY,
 MT40A512M16TB, MT40A512M16TD and MT40A512M8RH. Terminal numbers and
 positions are unchanged. A1 on MT40A512M8RH is now labelled VDD.
+
+On 2027-01-02 TIARA added IEC alternatives and corrected pin types,
+pin graphics and descriptions for MT41J128M16HA, MT41J128M16JT,
+MT41K256M16HA-125IT:E, MT41K256M16HA-125:E, MT41K256M16TW-107:P,
+MT41K512M16HA-125:E and MT41K512M8DA-107:P. A7 on the x8 symbol now
+shows the inactive mode. All CERN terminal numbers and positions remain.
+The 8 Gbit HA die revision is unconfirmed.

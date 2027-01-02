@@ -4670,3 +4670,30 @@ for revision A on 15 August 2013.
   Review the [recommended centre land and vias](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5338.pdf#page=40)
   before layout. CERN uses a 2.65 mm square land, 0.05 mm over the
   recommended maximum.
+
+### CERN Logic Si5395A clock multiplier
+
+The [Si5395A-A-GM](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/si5395-94-92-a-datasheet.pdf#page=5) uses an external reference
+and a 64-pin QFN with a ground pad. IC is the standard reference.
+The IEC drawing uses TFC. Leave reserved pin 5 open and connect the
+ground pad at 65. The following pin choices describe the hardware
+configuration. They do not program the chip.
+
+- For a crystal, connect X1 and X2 to the crystal shields and isolate
+  them from PCB ground. For [external clock drive](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/si5395-94-92-a-datasheet.pdf#page=13)
+  choose NC on X1 and X2. Figure 5 routes the differential complement
+  REFCLKb to XA and REFCLK to XB. Single-ended drive uses REF_SE on
+  XA and REF_ACG on XB. Skyworks recommends the crystal configuration.
+- Each IN pair defaults to differential. For an [AC-coupled single-ended
+  input](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/reference-manuals/si5395-94-92-family.pdf#page=21), select _SE and _ACG. The latter requires a
+  capacitor to ground. For DC-coupled CMOS use _DC and _NC to leave
+  the negative leg open. In zero-delay mode select the FB functions
+  on pins 61 and 62. IN3 then leaves the input selector. Always
+  [AC-couple and terminate feedback](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/reference-manuals/si5395-94-92-family.pdf#page=48). A differential
+  connection gives the best performance.
+- For I²C choose A1, SDA and A0 on pins 17 to 19. For four-wire SPI
+  choose SDO, SDI and CS. For three-wire SPI choose UNUSED, SDIO and
+  CS. Only CS adds an inversion bubble on pin 19.
+- For [LVCMOS](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/reference-manuals/si5395-94-92-family.pdf#page=43), select _SE for each normal output
+  and _SEI for each inverted output. OUT0A and OUT0 share VDDO0.
+  OUT9A and OUT9 share VDDO9. Each driver has its own output settings.

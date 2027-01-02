@@ -951,3 +951,8 @@ On 2027-01-02 TIARA added IEC layouts and selectable crystal, clock,
 feedback and output modes for Si5338A and Si5338N. TIARA distinguished
 the single-ended inputs and ground contacts and corrected the open-drain
 interrupt and tri-state output types. Contact positions remain unchanged.
+
+On 2027-01-02 TIARA added an IEC layout for Si5395A, restored
+reserved pin 5 and corrected clock, control and status pin styles.
+Selectable input, feedback, output and serial functions preserve
+the original 64 connection points. The footprint remains unchanged.

@@ -3863,3 +3863,12 @@ The IEC view uses KE. Standard placements retain IC. Both styles preserve functi
 
 - [CD4068B](https://www.ti.com/lit/ds/symlink/cd4068b.pdf) and [CD4078B](https://www.ti.com/lit/ds/symlink/cd4078b.pdf) provide complementary outputs. Pad 1 gives AND or OR respectively. Pad 13 gives NAND or NOR with a native inverted pin. Pads 6 and 8 are hidden no-connects. Supply pins remain implicit.
 - [CD4048B](https://www.ti.com/lit/ds/symlink/cd4048b.pdf#page=2) has two groups of four inputs. Ka inverts individual inputs when high and Kb inverts each group result when high. EXPAND joins both results at the final OR. Kc low inverts that result. Kd low releases the output. Tie unused EXPAND to VSS.
+
+## CERN ECL translators
+
+Standard placements keep IC. IEC placements use TFC. Read the level marking from input to output. A native inverted pin identifies the complementary side of a pair. The two signals form one channel.
+
+- [MC100LVELT22](https://www.onsemi.com/download/data-sheet/pdf/mc100lvelt22-d.pdf#page=2) accepts D0 on 7 and D1 on 6. The positive outputs use 1 and 3. On [MC100EPT23](https://www.onsemi.com/download/data-sheet/pdf/mc100ept23-d.pdf#page=2) the second receiver uses 4 for D1, 3 for its complement and 6 for Q1.
+- For [SY100EPT21LZG](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/sy100ept21l.pdf), select SY100EPT21L. Its D input has a pull-down and its complementary input has a divider. Keep 100EPT21D for [MC100EPT21](https://www.onsemi.com/download/data-sheet/pdf/mc100ept21-d.pdf#page=2), with dividers on both inputs. Standard drawings show the bias networks. VBB on 4 is a reference output on the 21 and 25 receivers.
+- Use 100EPT23D_a for [SY100EPT23LZG](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/sy100ept23l.pdf). Its data sheet specifies LVPECL to LVTTL. Check the exact part before using another interface standard.
+- ELT24 and ELT25 need a separate negative VEE on 1. Keep no-connect terminals open.

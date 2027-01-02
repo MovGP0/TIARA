@@ -43,6 +43,7 @@ mod cern_devices;
 mod cern_discrete;
 mod cern_dividers;
 mod cern_drive_transformers;
+mod cern_ecl;
 mod cern_eda_boards;
 mod cern_eda_dc;
 mod cern_encapsulated_and_coupled;

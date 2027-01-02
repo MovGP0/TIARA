@@ -4568,7 +4568,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -4576,7 +4576,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+			(at 7.62 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -4601,7 +4601,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TTL to Differential PECL Translator"
+		(property "Description" "TTL to differential PECL translator"
 			(at 0 0 0)
 			(effects
 				(font
@@ -4610,7 +4610,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "100ELT20_1_0"
+		(symbol "100ELT20_1_1"
 			(polyline
 				(pts
 					(xy 6.35 -5.08) (xy 0 -5.08)
@@ -4764,7 +4764,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "NC"
@@ -4782,7 +4782,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "NC"
@@ -4800,7 +4800,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "NC"
@@ -4891,6 +4891,205 @@
 				)
 			)
 		)
+		(symbol "100ELT20_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -8.94) (xy 15.24 -8.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "TTL/PECL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -5.08 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D"
+				(at 2.85 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 12.39 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 12.39 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "100ELT21"
@@ -4901,7 +5100,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -4909,7 +5108,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+			(at 7.62 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -4934,7 +5133,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Differential PECL to TTL Translator"
+		(property "Description" "differential PECL to TTL translator with VBB reference output"
 			(at 0 0 0)
 			(effects
 				(font
@@ -4943,7 +5142,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "100ELT21_1_0"
+		(symbol "100ELT21_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 2.54 -2.54)
@@ -5115,7 +5314,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "NC"
@@ -5133,7 +5332,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin output line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "VBB"
@@ -5169,7 +5368,206 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
+				(at 20.32 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "100ELT21_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -8.94) (xy 15.24 -8.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PECL/TTL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -5.08 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "~{D0}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VBB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q0"
+				(at 12.39 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -5.08 180)
+				(length 5.08)
+				(name "Q0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
 				(at 20.32 -10.16 180)
 				(length 5.08)
 				(name "NC"
@@ -5234,7 +5632,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -5242,7 +5640,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -13.97 0)
+			(at 7.62 -15.05 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -5267,7 +5665,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual TTL to Differential PECL Translator"
+		(property "Description" "Dual TTL to differential PECL translator"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5314,7 +5712,7 @@
 				)
 			)
 		)
-		(symbol "100ELT22_1_0"
+		(symbol "100ELT22_1_1"
 			(polyline
 				(pts
 					(xy 6.35 -5.08) (xy 0 -5.08)
@@ -5505,7 +5903,116 @@
 				)
 			)
 		)
-		(symbol "100ELT22_2_0"
+		(symbol "100ELT22_1_2"
+			(rectangle (start 0 0) (end 15.24 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -8.94) (xy 15.24 -8.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "TTL/PECL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -5.08 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q0"
+				(at 12.39 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q0"
+				(at 12.39 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q0}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "100ELT22_2_1"
 			(polyline
 				(pts
 					(xy 6.35 -5.08) (xy 0 -5.08)
@@ -5696,6 +6203,115 @@
 				)
 			)
 		)
+		(symbol "100ELT22_2_2"
+			(rectangle (start 0 0) (end 15.24 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -8.94) (xy 15.24 -8.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "TTL/PECL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -5.08 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D1"
+				(at 2.85 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q1"
+				(at 12.39 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q1"
+				(at 12.39 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q1}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "100ELT23"
@@ -5706,7 +6322,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -5714,7 +6330,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -13.97 0)
+			(at 7.62 -15.05 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -5739,7 +6355,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual Differential PECL to TTL Translator"
+		(property "Description" "Dual differential PECL to TTL translator"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5786,7 +6402,7 @@
 				)
 			)
 		)
-		(symbol "100ELT23_1_0"
+		(symbol "100ELT23_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 2.54 -2.54)
@@ -5977,7 +6593,116 @@
 				)
 			)
 		)
-		(symbol "100ELT23_2_0"
+		(symbol "100ELT23_1_2"
+			(rectangle (start 0 0) (end 15.24 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -8.94) (xy 15.24 -8.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PECL/TTL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -5.08 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "~{D0}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q0"
+				(at 12.39 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -5.08 180)
+				(length 5.08)
+				(name "Q0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "100ELT23_2_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 2.54 -2.54)
@@ -6116,7 +6841,7 @@
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "D0"
+				(name "D1"
 					(effects
 						(font
 							(size 0 0)
@@ -6134,7 +6859,7 @@
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "~{D0}"
+				(name "~{D1}"
 					(effects
 						(font
 							(size 0 0)
@@ -6152,7 +6877,116 @@
 			(pin output line
 				(at 20.32 -5.08 180)
 				(length 5.08)
-				(name "Q0"
+				(name "Q1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "100ELT23_2_2"
+			(rectangle (start 0 0) (end 15.24 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -8.94) (xy 15.24 -8.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PECL/TTL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -5.08 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D1"
+				(at 2.85 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "D1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D1"
+				(at 2.85 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "~{D1}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q1"
+				(at 12.39 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -5.08 180)
+				(length 5.08)
+				(name "Q1"
 					(effects
 						(font
 							(size 0 0)
@@ -6178,7 +7012,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -6186,7 +7020,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+			(at 7.62 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -6211,7 +7045,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "5V TTL to Differential ECL Translator"
+		(property "Description" "TTL to differential ECL translator"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6220,7 +7054,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "100ELT24_1_0"
+		(symbol "100ELT24_1_1"
 			(polyline
 				(pts
 					(xy 6.35 -5.08) (xy 0 -5.08)
@@ -6392,7 +7226,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "NC"
@@ -6410,7 +7244,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "NC"
@@ -6447,6 +7281,205 @@
 				)
 			)
 			(pin output line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "100ELT24_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -8.94) (xy 15.24 -8.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "TTL/ECL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -5.08 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D"
+				(at 2.85 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "VEE"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 12.39 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 12.39 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output inverted
 				(at 20.32 -7.62 180)
 				(length 5.08)
 				(name "~{Q}"
@@ -14393,7 +15426,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -14401,7 +15434,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -21.59 0)
+			(at 7.62 -22.67 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -14426,7 +15459,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "3.3V Differential LVPECL/LVDS/CML  to LVTTL/LVCMOS Translator"
+		(property "Description" "differential LVPECL/LVDS/CML to LVTTL/LVCMOS translator with VBB reference output"
 			(at 0 0 0)
 			(effects
 				(font
@@ -14435,7 +15468,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "100EPT21D_1_0"
+		(symbol "100EPT21D_1_1"
 			(polyline
 				(pts
 					(xy 0 -5.08) (xy 2.54 -5.08)
@@ -14836,7 +15869,7 @@
 			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "D0"
+				(name "D"
 					(effects
 						(font
 							(size 0 0)
@@ -14854,7 +15887,7 @@
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{D0}"
+				(name "~{D}"
 					(effects
 						(font
 							(size 0 0)
@@ -14869,7 +15902,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "NC"
@@ -14887,7 +15920,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin output line
 				(at -5.08 -17.78 0)
 				(length 5.08)
 				(name "VBB"
@@ -14908,7 +15941,7 @@
 			(pin output line
 				(at 20.32 -7.62 180)
 				(length 5.08)
-				(name "Q0"
+				(name "Q"
 					(effects
 						(font
 							(size 0 0)
@@ -14923,7 +15956,934 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -15.24 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -17.78 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "100EPT21D_1_2"
+			(rectangle (start 0 0) (end 15.24 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -11.43) (xy 15.24 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LVPECL/LVTTL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -7.62 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D"
+				(at 2.85 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D"
+				(at 2.85 -10.16 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{D}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "VBB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 12.39 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -15.24 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -17.78 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "SY100EPT21L"
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "IC"
+			(at 7.62 2.35 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 7.62 -22.67 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "differential LVPECL to LVTTL translator with VBB reference output"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "SY100EPT21L_1_1"
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 2.54 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 2.54 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -6.35) (xy 2.54 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -10.16) (xy 2.54 -8.89)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+
+
+
+
+
+			(polyline
+				(pts
+					(xy 4.064 -6.35) (xy 4.064 -9.652)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 4.064 -6.35)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.064 -11.176) (xy 4.064 -11.938)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.318 -11.176) (xy 4.318 -9.652) (xy 3.81 -9.652) (xy 3.81 -11.176) (xy 4.318 -11.176)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+
+			(polyline
+				(pts
+					(xy 4.572 -11.938) (xy 3.556 -11.938)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -3.302) (xy 5.588 -2.794)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -3.302) (xy 6.096 -3.302)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.334 -4.064) (xy 5.334 -5.588) (xy 5.842 -5.588) (xy 5.842 -4.064) (xy 5.334 -4.064)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.588 -4.064) (xy 5.588 -3.302)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.588 -8.89) (xy 5.588 -5.588)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.588 -8.89) (xy 5.588 -9.652)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 5.588 -8.89)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.588 -11.176) (xy 5.588 -11.938)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -11.176) (xy 5.842 -9.652) (xy 5.334 -9.652) (xy 5.334 -11.176) (xy 5.842 -11.176)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.096 -3.302) (xy 5.588 -2.794)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.096 -11.938) (xy 5.08 -11.938)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.604 -8.89) (xy 2.54 -8.89)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 7.112 -8.89)
+				(radius 0.508)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -6.35) (xy 2.54 -6.35)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -7.62) (xy 15.24 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -7.62) (xy 7.62 -5.08) (xy 7.62 -10.16) (xy 10.16 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 15.24 0)
+				(end 0 -20.32)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "LVPECL"
+				(at 5.334 -1.27 0)
+				(effects
+					(font
+						(size 1.0668 1.0668)
+					)
+				)
+			)
+			(text "LVTTL"
+				(at 11.938 -4.572 0)
+				(effects
+					(font
+						(size 1.2192 1.2192)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{D}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "VBB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -15.24 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -17.78 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SY100EPT21L_1_2"
+			(rectangle (start 0 0) (end 15.24 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -11.43) (xy 15.24 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LVPECL/LVTTL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -7.62 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D"
+				(at 2.85 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D"
+				(at 2.85 -10.16 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{D}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "VBB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 12.39 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
 				(at 20.32 -12.7 180)
 				(length 5.08)
 				(name "NC"
@@ -14988,7 +16948,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -14996,7 +16956,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+			(at 7.62 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -15021,7 +16981,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "3.3V Dual Differential LVPECL/LVDS/CML  to LVTTL/LVCMOS Translator"
+		(property "Description" "Dual differential LVPECL/LVDS/CML to LVTTL/LVCMOS translator"
 			(at 0 0 0)
 			(effects
 				(font
@@ -15068,7 +17028,7 @@
 				)
 			)
 		)
-		(symbol "100EPT23D_1_0"
+		(symbol "100EPT23D_1_1"
 			(polyline
 				(pts
 					(xy 0 -5.08) (xy 2.54 -5.08)
@@ -15529,7 +17489,116 @@
 				)
 			)
 		)
-		(symbol "100EPT23D_2_0"
+		(symbol "100EPT23D_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -13.49) (xy 15.24 -13.49)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LVPECL/LVTTL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -7.62 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -10.16 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{D0}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q0"
+				(at 12.39 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "Q0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "100EPT23D_2_1"
 			(polyline
 				(pts
 					(xy 0 -5.08) (xy 2.54 -5.08)
@@ -15938,7 +18007,7 @@
 			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "D0"
+				(name "D1"
 					(effects
 						(font
 							(size 0 0)
@@ -15956,7 +18025,7 @@
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{D0}"
+				(name "~{D1}"
 					(effects
 						(font
 							(size 0 0)
@@ -15974,7 +18043,116 @@
 			(pin output line
 				(at 20.32 -7.62 180)
 				(length 5.08)
-				(name "Q0"
+				(name "Q1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "100EPT23D_2_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -13.49) (xy 15.24 -13.49)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LVPECL/LVTTL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -7.62 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D1"
+				(at 2.85 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D1"
+				(at 2.85 -10.16 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{D1}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q1"
+				(at 12.39 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "Q1"
 					(effects
 						(font
 							(size 0 0)
@@ -16000,7 +18178,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -16008,7 +18186,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+			(at 7.62 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -16033,7 +18211,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "3.3V Dual Differential LVPECL/LVDS/CML  to LVTTL/LVCMOS Translator"
+		(property "Description" "Dual differential LVPECL to LVTTL translator"
 			(at 0 0 0)
 			(effects
 				(font
@@ -16080,7 +18258,7 @@
 				)
 			)
 		)
-		(symbol "100EPT23D_a_1_0"
+		(symbol "100EPT23D_a_1_1"
 			(polyline
 				(pts
 					(xy 0 -5.08) (xy 2.54 -5.08)
@@ -16390,16 +18568,8 @@
 					(type background)
 				)
 			)
-			(text "LVPECL/LVDS"
+			(text "LVPECL"
 				(at 5.08 -1.27 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-				)
-			)
-			(text "LVCMOS"
-				(at 11.938 -4.572 0)
 				(effects
 					(font
 						(size 0.9144 0.9144)
@@ -16469,7 +18639,116 @@
 				)
 			)
 		)
-		(symbol "100EPT23D_a_2_0"
+		(symbol "100EPT23D_a_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -13.49) (xy 15.24 -13.49)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LVPECL/LVTTL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -7.62 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -10.16 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{D0}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q0"
+				(at 12.39 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "Q0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "100EPT23D_a_2_1"
 			(polyline
 				(pts
 					(xy 0 -5.08) (xy 2.54 -5.08)
@@ -16779,16 +19058,8 @@
 					(type background)
 				)
 			)
-			(text "LVPECL/LVDS"
+			(text "LVPECL"
 				(at 5.08 -1.27 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-				)
-			)
-			(text "LVCMOS"
-				(at 11.938 -4.572 0)
 				(effects
 					(font
 						(size 0.9144 0.9144)
@@ -16806,7 +19077,7 @@
 			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "D0"
+				(name "D1"
 					(effects
 						(font
 							(size 0 0)
@@ -16824,7 +19095,7 @@
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{D0}"
+				(name "~{D1}"
 					(effects
 						(font
 							(size 0 0)
@@ -16842,7 +19113,116 @@
 			(pin output line
 				(at 20.32 -7.62 180)
 				(length 5.08)
-				(name "Q0"
+				(name "Q1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "100EPT23D_a_2_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -13.49) (xy 15.24 -13.49)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LVPECL/LVTTL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -7.62 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D1"
+				(at 2.85 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D1"
+				(at 2.85 -10.16 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{D1}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q1"
+				(at 12.39 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "Q1"
 					(effects
 						(font
 							(size 0 0)
@@ -17868,7 +20248,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -17876,7 +20256,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -13.97 0)
+			(at 7.62 -15.05 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -17901,7 +20281,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "3.3V Dual LVTTL/LVCMOS to Differential LVPECL Translator"
+		(property "Description" "Dual LVTTL/LVCMOS to differential LVPECL translator"
 			(at 0 0 0)
 			(effects
 				(font
@@ -17948,7 +20328,7 @@
 				)
 			)
 		)
-		(symbol "100LVELT22_1_0"
+		(symbol "100LVELT22_1_1"
 			(polyline
 				(pts
 					(xy 6.35 -5.08) (xy 0 -5.08)
@@ -18092,7 +20472,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "D0"
@@ -18147,7 +20527,116 @@
 				)
 			)
 		)
-		(symbol "100LVELT22_2_0"
+		(symbol "100LVELT22_1_2"
+			(rectangle (start 0 0) (end 15.24 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -8.94) (xy 15.24 -8.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LVTTL/LVPECL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -5.08 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q0"
+				(at 12.39 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q0"
+				(at 12.39 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q0}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "100LVELT22_2_1"
 			(polyline
 				(pts
 					(xy 6.35 -5.08) (xy 0 -5.08)
@@ -18346,6 +20835,115 @@
 				)
 			)
 		)
+		(symbol "100LVELT22_2_2"
+			(rectangle (start 0 0) (end 15.24 -12.7) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -8.94) (xy 15.24 -8.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LVTTL/LVPECL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -5.08 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D1"
+				(at 2.85 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q1"
+				(at 12.39 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q1"
+				(at 12.39 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output inverted
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q1}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "100LVELT23"
@@ -18356,7 +20954,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -18364,7 +20962,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+			(at 7.62 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -18389,7 +20987,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "3.3V Dual Differential LVPECL/LVDS to LVTTL Translator"
+		(property "Description" "Dual differential LVPECL/LVDS to LVTTL translator"
 			(at 0 0 0)
 			(effects
 				(font
@@ -18436,7 +21034,7 @@
 				)
 			)
 		)
-		(symbol "100LVELT23_1_0"
+		(symbol "100LVELT23_1_1"
 			(polyline
 				(pts
 					(xy 0 -5.08) (xy 2.54 -5.08)
@@ -18889,7 +21487,116 @@
 				)
 			)
 		)
-		(symbol "100LVELT23_2_0"
+		(symbol "100LVELT23_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -13.49) (xy 15.24 -13.49)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LVPECL/LVTTL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -7.62 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -10.16 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{D0}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q0"
+				(at 12.39 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "Q0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "100LVELT23_2_1"
 			(polyline
 				(pts
 					(xy 0 -5.08) (xy 2.54 -5.08)
@@ -19290,7 +21997,7 @@
 			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "D0"
+				(name "D1"
 					(effects
 						(font
 							(size 0 0)
@@ -19308,7 +22015,7 @@
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{D0}"
+				(name "~{D1}"
 					(effects
 						(font
 							(size 0 0)
@@ -19326,7 +22033,116 @@
 			(pin output line
 				(at 20.32 -7.62 180)
 				(length 5.08)
-				(name "Q0"
+				(name "Q1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "100LVELT23_2_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -13.49) (xy 15.24 -13.49)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LVPECL/LVTTL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -7.62 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D1"
+				(at 2.85 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D1"
+				(at 2.85 -10.16 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "~{D1}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q1"
+				(at 12.39 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "Q1"
 					(effects
 						(font
 							(size 0 0)
@@ -19722,7 +22538,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -19730,7 +22546,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+			(at 7.62 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -19755,7 +22571,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Differential ECL to TTL Translator"
+		(property "Description" "differential ECL to TTL translator with VBB reference output"
 			(at 0 0 0)
 			(effects
 				(font
@@ -19764,7 +22580,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "10ELT25_1_0"
+		(symbol "10ELT25_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 2.54 -2.54) (xy 2.54 -3.81) (xy 3.81 -3.81)
@@ -19997,7 +22813,7 @@
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "D0"
+				(name "D"
 					(effects
 						(font
 							(size 0 0)
@@ -20015,7 +22831,7 @@
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "~{D}0"
+				(name "~{D}"
 					(effects
 						(font
 							(size 0 0)
@@ -20069,7 +22885,7 @@
 			(pin output line
 				(at 20.32 -5.08 180)
 				(length 5.08)
-				(name "Q0"
+				(name "Q"
 					(effects
 						(font
 							(size 0 0)
@@ -20084,7 +22900,206 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
+				(at 20.32 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "10ELT25_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -8.94) (xy 15.24 -8.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "ECL/TTL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -5.08 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D"
+				(at 2.85 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D"
+				(at 2.85 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "~{D}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "VEE"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VBB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 12.39 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -5.08 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
 				(at 20.32 -10.16 180)
 				(length 5.08)
 				(name "NC"
@@ -21410,7 +24425,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -21418,7 +24433,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+			(at 7.62 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -21443,7 +24458,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "3.3V LVTTL/LVCMOS to Differential LVPECL Translator"
+		(property "Description" "LVTTL/LVCMOS to differential LVPECL translator"
 			(at 0 0 0)
 			(effects
 				(font
@@ -21452,7 +24467,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "10EPT20D_1_0"
+		(symbol "10EPT20D_1_1"
 			(polyline
 				(pts
 					(xy 6.35 -5.08) (xy 0 -5.08)
@@ -21606,7 +24621,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "NC"
@@ -21624,7 +24639,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "NC"
@@ -21642,7 +24657,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "NC"
@@ -21679,6 +24694,205 @@
 				)
 			)
 			(pin output line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "10EPT20D_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -8.94) (xy 15.24 -8.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LVTTL/LVPECL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -5.08 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D"
+				(at 2.85 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 12.39 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 12.39 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output inverted
 				(at 20.32 -7.62 180)
 				(length 5.08)
 				(name "~{Q}"
@@ -343427,7 +346641,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 7.62 1.27 0)
+			(at 7.62 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -343435,7 +346649,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -19.05 0)
+			(at 7.62 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -343460,7 +346674,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "5V PECL to TTL Translator"
+		(property "Description" "differential PECL to TTL translator with VBB reference output"
 			(at 0 0 0)
 			(effects
 				(font
@@ -343469,7 +346683,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "SN65ELT21_1_0"
+		(symbol "SN65ELT21_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 2.54 -2.54)
@@ -343608,7 +346822,7 @@
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "D0"
+				(name "D"
 					(effects
 						(font
 							(size 0 0)
@@ -343626,7 +346840,7 @@
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "~{D0}"
+				(name "~{D}"
 					(effects
 						(font
 							(size 0 0)
@@ -343641,7 +346855,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "NC"
@@ -343659,7 +346873,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin output line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "VBB"
@@ -343680,7 +346894,7 @@
 			(pin output line
 				(at 20.32 -5.08 180)
 				(length 5.08)
-				(name "Q0"
+				(name "Q"
 					(effects
 						(font
 							(size 0 0)
@@ -343695,7 +346909,206 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
+				(at 20.32 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -12.7 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -15.24 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SN65ELT21_1_2"
+			(rectangle (start 0 0) (end 15.24 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -8.94) (xy 15.24 -8.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "PECL/TTL"
+				(at 7.62 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 7.62 -5.08 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D"
+				(at 2.85 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D"
+				(at 2.85 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "~{D}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "VBB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q"
+				(at 12.39 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -5.08 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
 				(at 20.32 -10.16 180)
 				(length 5.08)
 				(name "NC"
@@ -343760,7 +347173,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -343768,7 +347181,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -26.67 0)
+			(at 10.16 -27.75 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -343793,7 +347206,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "5V PECL to TTL Translator"
+		(property "Description" "Dual differential LVPECL/LVDS to LVTTL/LVCMOS translator"
 			(at 0 0 0)
 			(effects
 				(font
@@ -343802,7 +347215,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "SN65EPT23_1_0"
+		(symbol "SN65EPT23_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 2.54 -2.54)
@@ -344190,6 +347603,257 @@
 				)
 			)
 		)
+		(symbol "SN65EPT23_1_2"
+			(rectangle (start 0 0) (end 20.32 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 20.32 -10.16)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -20.32) (xy 20.32 -20.32)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LVPECL/LVTTL"
+				(at 10.16 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 10.16 -5.08 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "LVPECL/LVTTL"
+				(at 10.16 -11.19 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 10.16 -15.24 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "~{D0}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D1"
+				(at 2.85 -12.7 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "~{D1}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D1"
+				(at 2.85 -17.78 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "D1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q0"
+				(at 17.47 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "Q0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q1"
+				(at 17.47 -15.24 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "Q1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -22.86 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "SN65LVELT23"
@@ -344200,7 +347864,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 2.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -344208,7 +347872,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -26.67 0)
+			(at 10.16 -27.75 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -344233,7 +347897,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "5V PECL to TTL Translator"
+		(property "Description" "Dual differential LVPECL/LVDS to LVTTL translator"
 			(at 0 0 0)
 			(effects
 				(font
@@ -344242,7 +347906,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "SN65LVELT23_1_0"
+		(symbol "SN65LVELT23_1_1"
 			(polyline
 				(pts
 					(xy 0 -2.54) (xy 2.54 -2.54)
@@ -344590,6 +348254,257 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "Q1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -22.86 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SN65LVELT23_1_2"
+			(rectangle (start 0 0) (end 20.32 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 20.32 -10.16)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -20.32) (xy 20.32 -20.32)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LVPECL/LVTTL"
+				(at 10.16 -1.03 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 10.16 -5.08 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "LVPECL/LVTTL"
+				(at 10.16 -11.19 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1"
+				(at 10.16 -15.24 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D0"
+				(at 2.85 -7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "~{D0}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D1"
+				(at 2.85 -12.7 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "~{D1}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "D1"
+				(at 2.85 -17.78 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "D1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q0"
+				(at 17.47 -5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "Q0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(text "Q1"
+				(at 17.47 -15.24 0)
+				(effects
+					(font
+						(size 1.08 1.08)
 					)
 				)
 			)

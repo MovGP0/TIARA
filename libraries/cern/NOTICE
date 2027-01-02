@@ -638,3 +638,10 @@ On 2027-01-02 TIARA added IEC alternatives to CERN Standard Logic 4048,
 4068 and 4078. TIARA clarified descriptions, corrected the three-state
 output on 4048 and added no-connect contacts 6 and 8 on 4068 and 4078.
 Both styles preserve the original signal and power pin locations.
+
+On 2027-01-02 TIARA added IEC alternatives to CERN Standard Logic
+100ELT20 through 100ELT24, 100EPT21D, 100EPT23D, 100EPT23D_a,
+100LVELT22, 100LVELT23, 10ELT25, 10EPT20D, SN65ELT21, SN65EPT23 and
+SN65LVELT23. TIARA derived SY100EPT21L from 100EPT21D with the Micrel
+bias network. Changes include pin roles, channel names, polarity
+graphics, level markings and descriptions. Pin anchors are retained.

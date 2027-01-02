@@ -99,6 +99,7 @@ mod cern_relay_sockets;
 mod cern_rf;
 mod cern_rf_baluns;
 mod cern_rf_transformers;
+mod cern_s25;
 mod cern_schrack_relays;
 mod cern_selectors;
 mod cern_sensing_and_flyback;

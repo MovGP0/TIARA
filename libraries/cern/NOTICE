@@ -738,3 +738,8 @@ pair from CERN commit 4fd4d5fefcf9755c4177e229bacf3c075b883a66 and
 applied the same changes. TIARA corrected voltage and control descriptions,
 added two exposed lands and replaced the Bx8E12 alternate's SO16 numbers
 with the 24-ball assignments while retaining its signal locations.
+
+On 2027-01-02 TIARA added IEC drawings and selectable SPI functions
+to the 17 CERN Logic S25FL and S25FS entries, including alternate layouts.
+TIARA corrected package-specific control and supply functions and descriptions,
+added missing DNU and exposed pads, and preserved all existing endpoints.

@@ -107,6 +107,7 @@ mod cern_selectors;
 mod cern_sensing_and_flyback;
 mod cern_sensor_power_modules;
 mod cern_serial_memory;
+mod cern_serial_ram;
 mod cern_shift_registers;
 mod cern_signal_power_relays;
 mod cern_single_inductors;

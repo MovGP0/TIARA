@@ -4013,3 +4013,14 @@ Both body styles preserve the original wire positions. The IEC drawing follows D
 - [MB85R256H](https://fs.gongkong.com/files/technicalData/201204/2012041914333500012.pdf#page=4) writes require OE high. G4 denotes asserted OE. Allow at least 80 ns of precharge between accesses and observe the address latch timing. Matching lead positions alone do not make a drop-in SRAM replacement.
 - [71124S15YGI](https://www.renesas.com/en/products/71124/part-details/71124s15ygi) is obsolete. Connect both centre power and ground pairs.
 - For IS62C256AL-45UL and IS62LV256AL-45ULI, check board clearance against the 330-mil [SOP drawing](https://resources.ampheo.com/static/datasheets/issi-integrated-silicon-solution-inc/is62lv256al-45tli.pdf#page=13). The maximum body length is 18.62 mm and maximum height is 3.05 mm. The shared CERN footprint's 18.50 mm courtyard does not cover that length.
+
+## CERN serial MRAM and SRAM
+
+The standard and IEC drawings use the single-bit SPI pin functions initially.
+Choose alternate functions to match the actual bus. Check net names and
+regenerate the netlist when upgrading a schematic.
+
+- [EM004LXQBB and EM004LXQBDH](https://www.everspin.com/sites/default/files/EMxxLXB%20Datasheet%20v1.6_0.pdf#page=8) and [EM008LXQADG](https://www.everspin.com/sites/default/files/EMxxLX%20Datasheet%20v3.2.pdf#page=9) use SI and SO for IO0 and IO1 in single SPI. Select IO0 and IO1 for dual transfers. For quad, also use IO2 and IO3. BGA D4 is always IO3 and A4 remains RESET. Leave RFU open. Drive WP and follow the reset timing on DFN pin 7. Both DFNs expose land 9. Confirm its connection with Everspin before layout. The [S1 discontinuation](https://www.everspin.com/system/files/2026-10/PCN%20-3534%20Everspin_EOL_EMxxxLX_S1.pdf) applies to the three catalogue orders, not every version of these symbols.
+- [IS62WVS5128FxLL-xxNL](https://resources.ampheo.com/static/datasheets/issi-integrated-silicon-solution-inc/is62wvs5128fbll-20nli-tr.pdf#page=4) uses SIO0 and SIO1 for SDI and all four lanes for SQI. Leave pin 3 unused except in SQI. End the transfer and address the other die explicitly at the 256 KiB boundary.
+- [MR10Q010](https://www.everspin.com/sites/default/files/MR10Q010_Datasheet.pdf#page=10) uses separate VDD and VDDQ rails. For quad operation select IO0 through IO3, including pin 1 in place of HOLD.
+- [MR25H40CDF](https://www.everspin.com/sites/default/files/EST00459_MR2xH40_Datasheet_Rev12.6_08092020.pdf#page=27) supports single SPI. Its exposed land 9 may connect to VSS or remain open. Check existing PCB copper on all newly exposed lands.

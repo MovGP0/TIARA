@@ -770,3 +770,8 @@ On 2027-01-02 TIARA added IEC address, control and data markings
 for IDT71124S15YGI, IS62C256AL-xxU, IS62LV256AL-xxU, MB85R256H,
 P4C1024L-xxSxx and TC554001AF-70L. TIARA updated active-low pin
 styles, the P4C unused lead and Toshiba A18 and write roles.
+
+On 2027-01-02 TIARA added IEC drawings for EM004LXQBB, EM004LXQBDH,
+EM008LXQADG, IS62WVS5128FxLL-xxNL, MR10Q010 and MR25H40. Changes
+include pin functions and polarity, serial modes, package descriptions
+and three DFN exposed lands.

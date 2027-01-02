@@ -480236,13 +480236,13 @@
 	)
 	(symbol "EM004LXQBB"
 		(pin_names
-			(offset 1.27)
+			(offset 1.65)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 11.43 1.27 0)
+			(at 11.43 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -480250,7 +480250,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 11.43 -39.37 0)
+			(at 11.43 -40.45 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -480275,7 +480275,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "(Commercial Grade, Temp Range -40 to 85°C) 4Mb xSPI Interface MRAM EM004LXQBB Serie"
+		(property "Description" "4 Mbit xSPI MRAM, 24-ball BGA, leave RFU open, S1 obsolete"
 			(at 0 0 0)
 			(effects
 				(font
@@ -480284,26 +480284,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "EM004LXQBB_1_0"
-			(rectangle
-				(start 22.86 0)
-				(end 0 -38.1)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "EM004LXQBB_1_1"
+			(rectangle (start 0 0) (end 22.86 -38.1) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "IO0"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480314,14 +480303,15 @@
 						)
 					)
 				)
+				(alternate "IO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "IO1"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480332,14 +480322,15 @@
 						)
 					)
 				)
+				(alternate "IO1" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "IO2/~{WP}"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480350,6 +480341,7 @@
 						)
 					)
 				)
+				(alternate "IO2" bidirectional line)
 			)
 			(pin bidirectional line
 				(at -5.08 -10.16 0)
@@ -480357,7 +480349,7 @@
 				(name "IO3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480375,7 +480367,7 @@
 				(name "CK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480387,13 +480379,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480405,13 +480397,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector inverted
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "~{INT}"
+				(name "INT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480423,13 +480415,13 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "DS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480441,13 +480433,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -22.86 0)
 				(length 5.08)
-				(name "~{RESET}"
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480465,7 +480457,7 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480483,7 +480475,7 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480501,7 +480493,7 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480513,13 +480505,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 27.94 -2.54 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480531,13 +480523,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 27.94 -5.08 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480549,13 +480541,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 27.94 -7.62 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480567,13 +480559,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 27.94 -10.16 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480585,13 +480577,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 27.94 -12.7 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480603,13 +480595,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 27.94 -17.78 180)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480621,13 +480613,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 27.94 -20.32 180)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480639,13 +480631,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 27.94 -22.86 180)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480657,13 +480649,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 27.94 -25.4 180)
 				(length 5.08)
 				(name "RFU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480681,7 +480673,7 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480699,7 +480691,7 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480717,7 +480709,495 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E5"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "EM004LXQBB_1_2"
+			(rectangle (start 0 10.16) (end 22.86 -38.1) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 22.86 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RAM 512k × 8"
+				(at 11.43 7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "[MRAM]"
+				(at 11.43 5.08 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "xSPI ×1/×2/×4"
+				(at 11.43 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.62 -17.78) (xy 6.32 -17.08) (xy 7.02 -17.78) (xy 6.32 -18.48) (xy 5.62 -17.78)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 5.62 -18.48) (xy 7.02 -18.48)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 5.64 -19.78) (xy 7 -19.78) (xy 6.32 -20.93) (xy 5.64 -19.78)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO1" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO2" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "IO3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "CK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "INT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "DS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "RESET"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 27.94 -2.54 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 27.94 -5.08 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "D5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 27.94 -7.62 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 27.94 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 27.94 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "E3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 27.94 -17.78 180)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "A3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 27.94 -20.32 180)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 27.94 -22.86 180)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 27.94 -25.4 180)
+				(length 5.08)
+				(name "RFU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -30.48 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "B3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -33.02 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "C1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -35.56 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -480734,13 +481214,13 @@
 	)
 	(symbol "EM004LXQBDH"
 		(pin_names
-			(offset 1.27)
+			(offset 1.65)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 11.43 1.27 0)
+			(at 11.43 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -480748,7 +481228,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 11.43 -19.05 0)
+			(at 11.43 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -480773,7 +481253,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "(Industrial Grade, Temp Range -40 to 85°C) 4Mb xSPI Interface MRAM EM004LXQBDH Serie"
+		(property "Description" "4 Mbit xSPI MRAM, 5 x 6 mm DFN, S1 obsolete, check EP connection with Everspin"
 			(at 0 0 0)
 			(effects
 				(font
@@ -480782,26 +481262,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "EM004LXQBDH_1_0"
-			(rectangle
-				(start 22.86 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "EM004LXQBDH_1_1"
+			(rectangle (start 0 0) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "IO0"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480812,14 +481281,15 @@
 						)
 					)
 				)
+				(alternate "IO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "IO1"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480830,6 +481300,7 @@
 						)
 					)
 				)
+				(alternate "IO1" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -7.62 0)
@@ -480837,7 +481308,7 @@
 				(name "CK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480849,13 +481320,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480867,13 +481338,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}/IO2"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480884,14 +481355,15 @@
 						)
 					)
 				)
+				(alternate "IO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "IO3/~{RST}"
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480902,6 +481374,7 @@
 						)
 					)
 				)
+				(alternate "IO3" bidirectional line)
 			)
 			(pin power_in line
 				(at 27.94 -2.54 180)
@@ -480909,7 +481382,7 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -480927,11 +481400,234 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 27.94 -10.16 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "EM004LXQBDH_1_2"
+			(rectangle (start 0 10.16) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 22.86 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RAM 512k × 8"
+				(at 11.43 7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "[MRAM]"
+				(at 11.43 5.08 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "xSPI ×1/×2/×4"
+				(at 11.43 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "CK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RESET"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO3" bidirectional line)
+			)
+			(pin power_in line
+				(at 27.94 -2.54 180)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -5.08 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 27.94 -10.16 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -480944,13 +481640,13 @@
 	)
 	(symbol "EM008LXQADG"
 		(pin_names
-			(offset 1.27)
+			(offset 1.65)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 11.43 1.27 0)
+			(at 11.43 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -480958,7 +481654,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 11.43 -19.05 0)
+			(at 11.43 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -480983,7 +481679,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "(Industrial Grade, Temp Range -40 to 85°C) 4Mb xSPI Interface MRAM EM008LXQADG Serie"
+		(property "Description" "8 Mbit xSPI MRAM, 6 x 8 mm DFN, S1 obsolete, check EP connection with Everspin"
 			(at 0 0 0)
 			(effects
 				(font
@@ -480992,26 +481688,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "EM008LXQADG_1_0"
-			(rectangle
-				(start 22.86 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "EM008LXQADG_1_1"
+			(rectangle (start 0 0) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "IO0"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -481022,14 +481707,15 @@
 						)
 					)
 				)
+				(alternate "IO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "IO1"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -481040,6 +481726,7 @@
 						)
 					)
 				)
+				(alternate "IO1" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -7.62 0)
@@ -481047,7 +481734,7 @@
 				(name "CK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -481059,13 +481746,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -481077,13 +481764,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}/IO2"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -481094,14 +481781,15 @@
 						)
 					)
 				)
+				(alternate "IO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "IO3/~{RST}"
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -481112,6 +481800,7 @@
 						)
 					)
 				)
+				(alternate "IO3" bidirectional line)
 			)
 			(pin power_in line
 				(at 27.94 -2.54 180)
@@ -481119,7 +481808,7 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -481137,11 +481826,234 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 27.94 -10.16 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "EM008LXQADG_1_2"
+			(rectangle (start 0 10.16) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 22.86 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RAM 1M × 8"
+				(at 11.43 7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "[MRAM]"
+				(at 11.43 5.08 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "xSPI ×1/×2/×4"
+				(at 11.43 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "CK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RESET"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO3" bidirectional line)
+			)
+			(pin power_in line
+				(at 27.94 -2.54 180)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -5.08 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 27.94 -10.16 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -645944,13 +646856,13 @@
 	)
 	(symbol "IS62WVS5128FxLL-xxNL"
 		(pin_names
-			(offset 1.27)
+			(offset 1.65)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -645958,7 +646870,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -19.05 0)
+			(at 10.16 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -645983,7 +646895,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "512k x 8 Low Voltage, Serial SRAM with SPI, SDI and SQI Interface"
+		(property "Description" "4 Mbit serial SRAM, two stacked 2 Mbit dies, restart access at the die boundary"
 			(at 0 0 0)
 			(effects
 				(font
@@ -645992,26 +646904,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "IS62WVS5128FxLL-xxNL_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "IS62WVS5128FxLL-xxNL_1_1"
+			(rectangle (start 0 0) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI(SIO0)"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -646022,14 +646923,15 @@
 						)
 					)
 				)
+				(alternate "SIO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO(SIO1)"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -646040,6 +646942,7 @@
 						)
 					)
 				)
+				(alternate "SIO1" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -7.62 0)
@@ -646047,7 +646950,7 @@
 				(name "SCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -646059,13 +646962,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -646077,13 +646980,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin no_connect line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "DNU(SIO2)"
+				(name "DNU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -646094,14 +646997,15 @@
 						)
 					)
 				)
+				(alternate "SIO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}(SIO3)"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -646112,6 +647016,7 @@
 						)
 					)
 				)
+				(alternate "SIO3" bidirectional line)
 			)
 			(pin power_in line
 				(at 25.4 -2.54 180)
@@ -646119,7 +647024,7 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -646137,7 +647042,194 @@
 				(name "VSS"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IS62WVS5128FxLL-xxNL_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RAM 2×256k × 8"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "[SRAM]"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "SPI / SDI / SQI"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO3" bidirectional line)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -971451,13 +972543,13 @@
 	)
 	(symbol "MR10Q010"
 		(pin_names
-			(offset 1.27)
+			(offset 1.65)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -971465,7 +972557,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -31.75 0)
+			(at 10.16 -32.83 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -971490,7 +972582,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "104MHz Quad SPI Family (Industrial, Extended and AEC-Q100 Grade 1 Temp Range) 1Mb High Speed Quad SPI Interface MRAM"
+		(property "Description" "1 Mbit quad SPI MRAM, separate VDD and VDDQ supplies, SOIC16"
 			(at 0 0 0)
 			(effects
 				(font
@@ -971499,26 +972591,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "MR10Q010_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -30.48)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "MR10Q010_1_1"
+			(rectangle (start 0 0) (end 20.32 -30.48) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI(I/O0)"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -971529,14 +972610,15 @@
 						)
 					)
 				)
+				(alternate "IO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO(I/O1)"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -971547,14 +972629,15 @@
 						)
 					)
 				)
+				(alternate "IO1" bidirectional line)
 			)
-			(pin input line
+			(pin input clock
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "SCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -971566,13 +972649,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -971584,13 +972667,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}(I/O2)"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -971601,14 +972684,15 @@
 						)
 					)
 				)
+				(alternate "IO2" bidirectional line)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOL}D(I/O3)"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -971619,6 +972703,7 @@
 						)
 					)
 				)
+				(alternate "IO3" bidirectional line)
 			)
 			(pin power_in line
 				(at -5.08 -20.32 0)
@@ -971626,7 +972711,7 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -971644,7 +972729,7 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -971662,7 +972747,7 @@
 				(name "VDDQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -971674,13 +972759,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -971692,13 +972777,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -971710,13 +972795,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -7.62 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -971728,13 +972813,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -971752,7 +972837,7 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -971770,7 +972855,7 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -971788,7 +972873,338 @@
 				(name "VSSQ"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MR10Q010_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -30.48) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RAM 128k × 8"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "[MRAM]"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "SPI / QPI"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO3" bidirectional line)
+			)
+			(pin power_in line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "VDDQ"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -22.86 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -27.94 180)
+				(length 5.08)
+				(name "VSSQ"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -973625,13 +975041,13 @@
 	)
 	(symbol "MR25H40"
 		(pin_names
-			(offset 1.27)
+			(offset 1.65)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 11.43 1.27 0)
+			(at 11.43 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -973639,7 +975055,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 11.43 -19.05 0)
+			(at 11.43 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -973664,7 +975080,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "40MHz/25ns tSCK (Industrial, Extended and AEC-Q100 Grade 1 Temp Range) 4Mb SPI Interface MRAM"
+		(property "Description" "4 Mbit SPI MRAM, 8-DFN small flag, EP may be grounded or left open"
 			(at 0 0 0)
 			(effects
 				(font
@@ -973673,26 +975089,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "MR25H40_1_0"
-			(rectangle
-				(start 22.86 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "MR25H40_1_1"
+			(rectangle (start 0 0) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -973704,13 +975109,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -973728,7 +975133,7 @@
 				(name "SCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -973740,13 +975145,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -973758,13 +975163,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -973776,13 +975181,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -973800,7 +975205,7 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -973818,11 +975223,231 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 27.94 -10.16 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MR25H40_1_2"
+			(rectangle (start 0 10.16) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 22.86 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RAM 512k × 8"
+				(at 11.43 7.62 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "[MRAM]"
+				(at 11.43 5.08 0)
+				(effects
+					(font
+						(size 1.02 1.02)
+					)
+				)
+			)
+			(text "SPI"
+				(at 11.43 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -2.54 180)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -5.08 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 27.94 -10.16 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
 					(effects
 						(font
 							(size 1.27 1.27)

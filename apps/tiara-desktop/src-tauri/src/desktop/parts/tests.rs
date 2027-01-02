@@ -115,6 +115,7 @@ mod cern_power;
 mod cern_programmable_memory;
 mod cern_pulse_and_delay;
 mod cern_quad_flash;
+mod cern_rc32312a;
 mod cern_reed_relays;
 mod cern_relay_examples;
 mod cern_relay_sockets;

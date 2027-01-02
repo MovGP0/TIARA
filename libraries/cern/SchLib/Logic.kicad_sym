@@ -1397867,13 +1397867,13 @@
 	)
 	(symbol "RC32312A"
 		(pin_names
-			(offset 1.27)
+			(offset 1.524)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 15.24 1.27 0)
+			(at 15.24 11.8 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1397881,7 +1397881,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 15.24 -128.27 0)
+			(at 15.24 -129.35 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1397906,7 +1397906,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "FemtoClockTM 3 Jitter Attenuator and Multi-Frequency Clock Synthesizer"
+		(property "Description" "FemtoClock 3 jitter attenuator and clock synthesizer, 4 input pairs, 12 output pairs, 64-VFQFPN with grounded exposed pad"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1397915,45 +1397915,22 @@
 				(hide yes)
 			)
 		)
-		(symbol "RC32312A_1_0"
-			(rectangle
-				(start 30.48 0)
-				(end 0 -127)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(rectangle
-				(start 30.48 -123.444)
-				(end 29.972 -125.73)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
+		(symbol "RC32312A_1_1"
+			(rectangle (start 0 0) (end 30.48 -127) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin bidirectional line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "GPIO0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "62"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1397964,14 +1397941,14 @@
 				(name "GPIO1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "41"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1397982,14 +1397959,14 @@
 				(name "GPIO2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "40"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398000,14 +1397977,14 @@
 				(name "GPIO3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "36"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398018,14 +1397995,14 @@
 				(name "GPIO4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "63"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398036,14 +1398013,14 @@
 				(name "GPIO5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "49"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398054,14 +1398031,14 @@
 				(name "GPIO6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "45"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398069,17 +1398046,17 @@
 			(pin input clock
 				(at -5.08 -22.86 0)
 				(length 5.08)
-				(name "CLKIN0"
+				(name "CLKIN0_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398087,17 +1398064,17 @@
 			(pin input clock
 				(at -5.08 -25.4 0)
 				(length 5.08)
-				(name "~{CLKIN0}"
+				(name "CLKIN0_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398105,17 +1398082,17 @@
 			(pin input clock
 				(at -5.08 -30.48 0)
 				(length 5.08)
-				(name "CLKIN1"
+				(name "CLKIN1_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398123,17 +1398100,17 @@
 			(pin input clock
 				(at -5.08 -33.02 0)
 				(length 5.08)
-				(name "~{CLKIN1}"
+				(name "CLKIN1_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398141,17 +1398118,17 @@
 			(pin input clock
 				(at -5.08 -38.1 0)
 				(length 5.08)
-				(name "CLKIN2"
+				(name "CLKIN2_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398159,17 +1398136,17 @@
 			(pin input clock
 				(at -5.08 -40.64 0)
 				(length 5.08)
-				(name "~{CLKIN2}"
+				(name "CLKIN2_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398177,17 +1398154,17 @@
 			(pin input clock
 				(at -5.08 -45.72 0)
 				(length 5.08)
-				(name "CLKIN3"
+				(name "CLKIN3_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398195,17 +1398172,17 @@
 			(pin input clock
 				(at -5.08 -48.26 0)
 				(length 5.08)
-				(name "~{CLKIN3}"
+				(name "CLKIN3_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398216,14 +1398193,14 @@
 				(name "XIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398234,14 +1398211,14 @@
 				(name "XOUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398249,89 +1398226,95 @@
 			(pin bidirectional line
 				(at -5.08 -60.96 0)
 				(length 5.08)
-				(name "SDA_SDIO"
+				(name "SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "SDIO" bidirectional line)
+				(alternate "SDI" input line)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -63.5 0)
 				(length 5.08)
-				(name "SDO_A1"
+				(name "A1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "SDO" output line)
+				(alternate "UNUSED" no_connect line)
 			)
-			(pin bidirectional line
+			(pin bidirectional clock
 				(at -5.08 -66.04 0)
 				(length 5.08)
-				(name "SCL_SCLK"
+				(name "SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "SCLK" input clock)
 			)
 			(pin input line
 				(at -5.08 -68.58 0)
 				(length 5.08)
-				(name "~{CS_A0}"
+				(name "A0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CS" input inverted)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -72.39 0)
 				(length 5.08)
-				(name "~{MR}"
+				(name "MR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "64"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398342,14 +1398325,14 @@
 				(name "LOCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398360,14 +1398343,14 @@
 				(name "VDD_VCO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398378,14 +1398361,14 @@
 				(name "VDDXO_DCD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398396,14 +1398379,14 @@
 				(name "VDDD33_SERIAL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398414,14 +1398397,14 @@
 				(name "VDDD33_DIA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398432,14 +1398415,14 @@
 				(name "VDD_CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398450,14 +1398433,14 @@
 				(name "VDDO0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "61"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398465,17 +1398448,17 @@
 			(pin output line
 				(at 35.56 -5.08 180)
 				(length 5.08)
-				(name "OUT0"
+				(name "OUT0_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "60"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398483,17 +1398466,17 @@
 			(pin output line
 				(at 35.56 -7.62 180)
 				(length 5.08)
-				(name "~{OUT0}"
+				(name "OUT0_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "59"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398504,14 +1398487,14 @@
 				(name "VDDO1_FOD0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "56"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398519,17 +1398502,17 @@
 			(pin output line
 				(at 35.56 -15.24 180)
 				(length 5.08)
-				(name "OUT1"
+				(name "OUT1_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "58"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398537,17 +1398520,17 @@
 			(pin output line
 				(at 35.56 -17.78 180)
 				(length 5.08)
-				(name "~{OUT1}"
+				(name "OUT1_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "57"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398555,17 +1398538,17 @@
 			(pin power_in line
 				(at 35.56 -22.86 180)
 				(length 5.08)
-				(name "VDD02"
+				(name "VDDO2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "55"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398573,17 +1398556,17 @@
 			(pin output line
 				(at 35.56 -25.4 180)
 				(length 5.08)
-				(name "OUT2"
+				(name "OUT2_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "54"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398591,17 +1398574,17 @@
 			(pin output line
 				(at 35.56 -27.94 180)
 				(length 5.08)
-				(name "~{OUT2}"
+				(name "OUT2_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "53"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398612,14 +1398595,14 @@
 				(name "VDDO3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "50"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398627,17 +1398610,17 @@
 			(pin output line
 				(at 35.56 -35.56 180)
 				(length 5.08)
-				(name "OUT3"
+				(name "OUT3_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "52"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398645,17 +1398628,17 @@
 			(pin output line
 				(at 35.56 -38.1 180)
 				(length 5.08)
-				(name "~{OUT3}"
+				(name "OUT3_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "51"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398663,17 +1398646,17 @@
 			(pin power_in line
 				(at 35.56 -43.18 180)
 				(length 5.08)
-				(name "VDD04"
+				(name "VDDO4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "48"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398681,17 +1398664,17 @@
 			(pin output line
 				(at 35.56 -45.72 180)
 				(length 5.08)
-				(name "OUT4"
+				(name "OUT4_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "47"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398699,17 +1398682,17 @@
 			(pin output line
 				(at 35.56 -48.26 180)
 				(length 5.08)
-				(name "~{OUT4}"
+				(name "OUT4_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "46"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398720,14 +1398703,14 @@
 				(name "VDDO5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "44"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398735,17 +1398718,17 @@
 			(pin output line
 				(at 35.56 -55.88 180)
 				(length 5.08)
-				(name "OUT5"
+				(name "OUT5_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "43"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398753,17 +1398736,17 @@
 			(pin output line
 				(at 35.56 -58.42 180)
 				(length 5.08)
-				(name "~{OUT5}"
+				(name "OUT5_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "42"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398774,14 +1398757,14 @@
 				(name "VDDO6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "37"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398789,17 +1398772,17 @@
 			(pin output line
 				(at 35.56 -66.04 180)
 				(length 5.08)
-				(name "OUT6"
+				(name "OUT6_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "38"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398807,17 +1398790,17 @@
 			(pin output line
 				(at 35.56 -68.58 180)
 				(length 5.08)
-				(name "~{OUT6}"
+				(name "OUT6_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "39"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398828,14 +1398811,14 @@
 				(name "VDDO7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "33"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398843,17 +1398826,17 @@
 			(pin output line
 				(at 35.56 -76.2 180)
 				(length 5.08)
-				(name "OUT7"
+				(name "OUT7_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "34"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398861,17 +1398844,17 @@
 			(pin output line
 				(at 35.56 -78.74 180)
 				(length 5.08)
-				(name "~{OUT7}"
+				(name "OUT7_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "35"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398882,14 +1398865,14 @@
 				(name "VDDO8_FOD1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "32"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398897,17 +1398880,17 @@
 			(pin output line
 				(at 35.56 -86.36 180)
 				(length 5.08)
-				(name "OUT8"
+				(name "OUT8_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "31"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398915,17 +1398898,17 @@
 			(pin output line
 				(at 35.56 -88.9 180)
 				(length 5.08)
-				(name "~{OUT8}"
+				(name "OUT8_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "30"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398933,17 +1398916,17 @@
 			(pin power_in line
 				(at 35.56 -93.98 180)
 				(length 5.08)
-				(name "VDD09"
+				(name "VDDO9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "27"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398951,17 +1398934,17 @@
 			(pin output line
 				(at 35.56 -96.52 180)
 				(length 5.08)
-				(name "OUT9"
+				(name "OUT9_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "29"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398969,17 +1398952,17 @@
 			(pin output line
 				(at 35.56 -99.06 180)
 				(length 5.08)
-				(name "~{OUT9}"
+				(name "OUT9_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "28"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1398990,14 +1398973,14 @@
 				(name "VDDO10_FOD2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "26"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1399005,17 +1398988,17 @@
 			(pin output line
 				(at 35.56 -106.68 180)
 				(length 5.08)
-				(name "OUT10"
+				(name "OUT10_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1399023,17 +1399006,17 @@
 			(pin output line
 				(at 35.56 -109.22 180)
 				(length 5.08)
-				(name "~{OUT10}"
+				(name "OUT10_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1399044,14 +1399027,14 @@
 				(name "VDDO11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1399059,17 +1399042,17 @@
 			(pin output line
 				(at 35.56 -116.84 180)
 				(length 5.08)
-				(name "OUT11"
+				(name "OUT11_P"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1399077,17 +1399060,17 @@
 			(pin output line
 				(at 35.56 -119.38 180)
 				(length 5.08)
-				(name "~{OUT11}"
+				(name "OUT11_N"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1399095,17 +1399078,1514 @@
 			(pin power_in line
 				(at 35.56 -124.46 180)
 				(length 5.08)
-				(name "VSS"
+				(name "VSS_EP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "65"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+		)
+		(symbol "RC32312A_1_2"
+			(rectangle (start 0 8.89) (end 30.48 -127) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "PLL"
+				(at 17.8 6.57 0)
+				(effects
+					(font
+						(size 1.52 1.52)
+					)
+				)
+			)
+			(polyline (pts (xy 10.09 5.89) (xy 10.91 5.89) (xy 10.91 7.25) (xy 12.51 7.25) (xy 12.51 5.89) (xy 13.33 5.89)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "4 IN   /   12 OUT"
+				(at 15.24 3.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 30.48 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 1.27) (xy 15.24 -127)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -10.16) (xy 30.48 -10.16)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -20.32) (xy 30.48 -20.32)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -30.48) (xy 30.48 -30.48)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -40.64) (xy 30.48 -40.64)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -50.8) (xy 30.48 -50.8)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -60.96) (xy 30.48 -60.96)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -71.12) (xy 30.48 -71.12)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -81.28) (xy 30.48 -81.28)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -91.44) (xy 30.48 -91.44)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -101.6) (xy 30.48 -101.6)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -111.76) (xy 30.48 -111.76)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -121.92) (xy 30.48 -121.92)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -20.32) (xy 15.24 -20.32)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -27.94) (xy 15.24 -27.94)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -35.56) (xy 15.24 -35.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -43.18) (xy 15.24 -43.18)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -50.8) (xy 15.24 -50.8)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -58.42) (xy 15.24 -58.42)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -70.48) (xy 15.24 -70.48)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -78.74) (xy 15.24 -78.74)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -111.76) (xy 15.24 -111.76)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "REF"
+				(at 7.62 -83.82 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "APLL"
+				(at 7.62 -91.44 0)
+				(effects
+					(font
+						(size 1.24 1.24)
+					)
+				)
+			)
+			(text "FOD"
+				(at 7.62 -99.06 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(polyline (pts (xy 6 -107.36) (xy 6.82 -107.36) (xy 6.82 -106) (xy 8.42 -106) (xy 8.42 -107.36) (xy 9.24 -107.36)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin bidirectional line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "GPIO0"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "62"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "GPIO1"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "GPIO2"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "GPIO3"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "GPIO4"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "63"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "GPIO5"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "49"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "GPIO6"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "CLKIN0_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "CLKIN0_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "CLKIN1_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "CLKIN1_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "CLKIN2_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "CLKIN2_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "CLKIN3_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -48.26 0)
+				(length 5.08)
+				(name "CLKIN3_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -53.34 0)
+				(length 5.08)
+				(name "XIN"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -55.88 0)
+				(length 5.08)
+				(name "XOUT"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -60.96 0)
+				(length 5.08)
+				(name "SDA"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "SDIO" bidirectional line)
+				(alternate "SDI" input line)
+			)
+			(pin input line
+				(at -5.08 -63.5 0)
+				(length 5.08)
+				(name "A1"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "SDO" output line)
+				(alternate "UNUSED" no_connect line)
+			)
+			(pin bidirectional clock
+				(at -5.08 -66.04 0)
+				(length 5.08)
+				(name "SCL"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "SCLK" input clock)
+			)
+			(pin input line
+				(at -5.08 -68.58 0)
+				(length 5.08)
+				(name "A0"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CS" input inverted)
+			)
+			(pin input inverted
+				(at -5.08 -72.39 0)
+				(length 5.08)
+				(name "MR"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "64"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -76.2 0)
+				(length 5.08)
+				(name "LOCK"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -114.3 0)
+				(length 5.08)
+				(name "VDD_VCO"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -116.84 0)
+				(length 5.08)
+				(name "VDDXO_DCD"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -119.38 0)
+				(length 5.08)
+				(name "VDDD33_SERIAL"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -121.92 0)
+				(length 5.08)
+				(name "VDDD33_DIA"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -124.46 0)
+				(length 5.08)
+				(name "VDD_CLK"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -2.54 180)
+				(length 5.08)
+				(name "VDDO0"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "61"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -5.08 180)
+				(length 5.08)
+				(name "OUT0_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "60"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -7.62 180)
+				(length 5.08)
+				(name "OUT0_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "59"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -12.7 180)
+				(length 5.08)
+				(name "VDDO1_FOD0"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "56"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -15.24 180)
+				(length 5.08)
+				(name "OUT1_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "58"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -17.78 180)
+				(length 5.08)
+				(name "OUT1_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "57"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -22.86 180)
+				(length 5.08)
+				(name "VDDO2"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "55"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -25.4 180)
+				(length 5.08)
+				(name "OUT2_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "54"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -27.94 180)
+				(length 5.08)
+				(name "OUT2_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "53"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -33.02 180)
+				(length 5.08)
+				(name "VDDO3"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "50"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -35.56 180)
+				(length 5.08)
+				(name "OUT3_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "52"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -38.1 180)
+				(length 5.08)
+				(name "OUT3_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "51"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -43.18 180)
+				(length 5.08)
+				(name "VDDO4"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -45.72 180)
+				(length 5.08)
+				(name "OUT4_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -48.26 180)
+				(length 5.08)
+				(name "OUT4_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -53.34 180)
+				(length 5.08)
+				(name "VDDO5"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -55.88 180)
+				(length 5.08)
+				(name "OUT5_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -58.42 180)
+				(length 5.08)
+				(name "OUT5_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -63.5 180)
+				(length 5.08)
+				(name "VDDO6"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -66.04 180)
+				(length 5.08)
+				(name "OUT6_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -68.58 180)
+				(length 5.08)
+				(name "OUT6_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -73.66 180)
+				(length 5.08)
+				(name "VDDO7"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -76.2 180)
+				(length 5.08)
+				(name "OUT7_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -78.74 180)
+				(length 5.08)
+				(name "OUT7_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -83.82 180)
+				(length 5.08)
+				(name "VDDO8_FOD1"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -86.36 180)
+				(length 5.08)
+				(name "OUT8_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -88.9 180)
+				(length 5.08)
+				(name "OUT8_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -93.98 180)
+				(length 5.08)
+				(name "VDDO9"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -96.52 180)
+				(length 5.08)
+				(name "OUT9_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -99.06 180)
+				(length 5.08)
+				(name "OUT9_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -104.14 180)
+				(length 5.08)
+				(name "VDDO10_FOD2"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -106.68 180)
+				(length 5.08)
+				(name "OUT10_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -109.22 180)
+				(length 5.08)
+				(name "OUT10_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -114.3 180)
+				(length 5.08)
+				(name "VDDO11"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -116.84 180)
+				(length 5.08)
+				(name "OUT11_P"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 35.56 -119.38 180)
+				(length 5.08)
+				(name "OUT11_N"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 35.56 -124.46 180)
+				(length 5.08)
+				(name "VSS_EP"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "65"
+					(effects
+						(font
+							(size 0.82 0.82)
 						)
 					)
 				)

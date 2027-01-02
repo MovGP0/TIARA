@@ -920,3 +920,8 @@ On 2027-01-02 TIARA added IEC layouts and selectable peripheral
 functions to all ten R7S721020VLFP units, corrected input-only ports,
 VBUS names and broken multiplexed labels, and retained the original
 pin numbering, wire positions and footprint assignment.
+
+On 2027-01-02 TIARA added an IEC clock generator layout for RC32312A,
+corrected VDDO2, VDDO4 and VDDO9, distinguished pair polarity from
+active-low controls and separated I²C and SPI pin functions. Both
+styles preserve all 65 contact numbers and connection positions.

@@ -4535,3 +4535,24 @@ uses KEB.
   between REFRIN (155) and USBAPVSS (156).
 - Renesas lists the [#AA1 order](https://www.renesas.com/en/products/rz-a1l/part-details/r7s721020vlfp-aa1) as
   not recommended for new designs. CERN stores the base part number.
+
+### CERN Logic RC32312A
+
+The [RC32312A000GN1](https://clocks.sitime.com/support/resource-library/datasheets/rc32312rc32308-datasheet) has four reference pairs
+and twelve output pairs. IC is the standard reference and GFB identifies
+the IEC signal generator. The _P and _N suffixes indicate pair polarity.
+The MR input and SPI chip select use the native inversion style.
+
+Select the four serial pin functions together according to
+[Table 1](https://clocks.sitime.com/sites/default/files/gated/REN_RC32312-RC32308_DST_20260508.pdf#page=8).
+
+| Interface | 6 | 7 | 17 | 18 |
+| --- | --- | --- | --- | --- |
+| I²C | A0 | A1 | SCL | SDA |
+| Three-wire SPI | CS | UNUSED | SCLK | SDIO |
+| Four-wire SPI | CS | SDO | SCLK | SDI |
+
+Ground the exposed pad (65). Power VDDO0 for master reset and
+[VDDO10_FOD2 for any fractional output divider](https://clocks.sitime.com/sites/default/files/gated/REN_RC32312-RC32308_DST_20260508.pdf#page=9).
+CERN uses an IPC medium-density footprint. Check it against the
+[NLG64P2 land pattern](https://clocks.sitime.com/sites/default/files/products/packages/NLG64/REN_PSC-4147-02-en_PSC_20180221.pdf) before layout.

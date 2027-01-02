@@ -3982,3 +3982,9 @@ Check nets before updating older schematics. All 195 existing wire endpoints sta
 [AT25DF041B-SSHN](https://www.renesas.com/en/document/dst/at25df041b-datasheet?language=en#page=57) runs from 1.65 to 3.6 V. The stocked 041A without the F suffix requires 2.7 V minimum. Select IO0 and IO1 on 041B for dual read and program. On [AT25DN512C](https://www.renesas.com/en/document/dst/at25dn512c-datasheet?r=1608516#page=6) dual mode is read only and IO1 remains a three-state output.
 
 [AT45DB642D-CNU](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/4844/DS_1265_AT45DB642D.pdf#page=4) exposes only the serial interface. Its eight CASON contacts include RESET on 3. The standard part ships with 1056-byte pages. [Conversion to 1024-byte pages is permanent](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/4844/DS_1265_AT45DB642D.pdf#page=24).
+
+## CERN serial configuration memories
+
+Use the base EPCQ or EPCQ-A key for Active Serial ×1 and the matching _a key for Active Serial ×4. The key selects the wiring. Switching between standard and IEC drawings retains that wiring. In ×1 mode, tie leads 1 and 9 to VCC. In ×4 mode these carry DATA3 and DATA2, and all four data pins work in both directions. Check both nets before changing modes.
+
+On [EPCQ-A](https://media.pneda.com/datasheetfiles/epcq128asi16n.pdf#page=8) pin 3 is an active-low reset with a pull-up. Leave unused reset open or tie it to VCC. Leave all NC leads open. On the [earlier EPCQ](https://datasheet.octopart.com/EPCQ64SI16N-Altera-datasheet-76197368.pdf#page=39) and [EPCS SO16](https://media.digikey.com/PDF/Data%20Sheets/Altera%20PDFs/EPCS1%2C%204%2C%2016%2C%2064.pdf#page=33), pin 3 is NC. Unused NC leads may float or connect to VCC or GND. On EPCS SO8, pin 3 is VCC. EPCS supports only the serial wiring.

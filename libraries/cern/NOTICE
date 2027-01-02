@@ -749,3 +749,8 @@ AT25DF041B-SSHN, AT25DF321-S3U, AT25DF321A-CC, AT25DN512C,
 AT25F512B-SSH, AT26DF081A and AT45DB642D-CNU. TIARA restored eight
 SO16 NC leads, corrected output and control pin styles, provided
 device-specific dual functions and updated package and supply text.
+
+On 2027-01-02 TIARA added IEC drawings for the eleven CERN Logic
+EPCQ-A, EPCQ and EPCS configuration memory entries. TIARA distinguished
+AS x1 supply straps from AS x4 data pins and corrected data directions,
+chip select, clock, reset, unused terminal roles and descriptions.

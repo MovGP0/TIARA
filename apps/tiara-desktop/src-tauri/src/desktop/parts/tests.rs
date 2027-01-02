@@ -128,6 +128,7 @@ mod cern_sockets;
 mod cern_special_sockets;
 mod cern_special_windings;
 mod cern_specialty_relays;
+mod cern_sram;
 mod cern_synchronous;
 mod cern_test_sockets;
 mod cern_timing;

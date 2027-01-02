@@ -4216,3 +4216,15 @@ changes. These drawings do not modify any footprint.
 - **S29GL256S10TFI020** has [56 leads](https://doc.platan.ru/pdf/datasheets/sypress/S29GL01GS_S29GL512S_S29GL256S_S29GL128S_128_MB_256_MB_512_MB_1_GB_GL-S.pdf#page=100). VIO equals VCC. Leave pin 28 open. Low on WP protects the lowest sector. On both GL-S parts, NC locations are available for routing. Keep RFU and DNU locations clear.
 - On **all three GL devices**, the open-drain ready/busy output needs a pull-up to indicate ready. The bar on BY applies only to busy.
 - **S29WS256P and S29WS512P** use [84 balls](https://www.infinite-electronics.net/datasheet/25-S29WS512P0PBFW000.pdf#page=6). G8 is reserved on the 256 Mbit part and A24 on the 512 Mbit part. Ramp all VCC contacts and VCCQ together. RDY has programmable polarity. It releases the bus when chip enable is high. Leave the corner balls and all reserved contacts open. The 512 Mbit drawing is for the single-enable version ([device ID word 0Eh = 223Dh](https://www.infineon.com/assets/row/public/documents/10/49/infineon-s29ws512p-s29ws256p-s29ws128p-512-256-128-mb-32-16-8-m-x-16-bit-1.8-v-simultaneous-read-write-flash-datasheet-en.pdf#page=30)). Verify the device ID before substituting a part. The dual-enable version has a different address bus.
+
+### CERN Logic synchronous and QDR SRAM
+
+These eight parts keep their CERN connections. Unit A carries the address,
+data, timing and control pins. Unit B carries supplies, reference inputs
+and unused package positions. The Standard view uses IC. The DIN EN 60617
+alternative uses CFA. Leave room for the 8.89 mm header and both fields
+above the symbol. Check existing nets against the corrected ERC types.
+
+- **CY7C1460AV25, CY7C1470BV25/BV33 and CY7C1472BV33** use a shared read/write bus. CEN, CE1 and CE3 are active low. CE2 is active high. Only the load half of ADV/LD is active low. The [CY7C1470BV25 revision history](https://datasheet.octopart.com/CY7C1472BV25-200AXC-Cypress-Semiconductor-datasheet-14152386.pdf#page=28) lists the exact commercial order CY7C1470BV25-167BZXC as inactive.
+- **CY7C1314KV18, CY7C1512KV18, CY7C1543KV18 and CY7C2663KV18** use separate D inputs and three-state Q outputs. Both phases of a clock pair use rising edges. Bars distinguish complementary signals. CQ and its complement are echo outputs. Check the [ZQ termination requirements](https://datasheet.lcsc.com/datasheet/pdf/dbf2f133ac8958dfb9fa4966423af933.pdf#page=6) for the selected order. Keep spare contacts clear for future densities.
+- **CY7C2663KV18-550BZI** requires a **15 × 17 mm** body, per [Cypress 51-85195](https://datasheet.lcsc.com/datasheet/pdf/dbf2f133ac8958dfb9fa4966423af933.pdf#page=28). CERN row 195 references a 13 × 15 mm footprint. Check the PCB footprint, courtyard, 3D model and surrounding clearance before use. The larger CERN footprint has identical pad positions but needs an extra 1 mm on each side. The symbol update cannot migrate an existing board.

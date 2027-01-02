@@ -853,3 +853,8 @@ electrical types and pin graphics for S29GL128P10TFI010,
 S29GL256S10DHIV10, S29GL256S10TFI020, S29WS256P and S29WS512P.
 The GL-P also provides alternate pin functions. All five symbols keep
 the CERN terminal numbers and connection points.
+
+On 2027-01-02 TIARA added IEC alternatives and revised pin graphics,
+electrical types, labels and descriptions for CY7C1314KV18, CY7C1460AV25,
+CY7C1470BV25, CY7C1470BV33, CY7C1472BV33, CY7C1512KV18, CY7C1543KV18 and
+CY7C2663KV18. Both units retain their original connection points.

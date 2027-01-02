@@ -41,6 +41,7 @@ mod cern_custom_chokes;
 mod cern_custom_magnetics;
 mod cern_custom_power;
 mod cern_cy621_sram;
+mod cern_ddr;
 mod cern_ddr3;
 mod cern_ddr4;
 mod cern_decoders;

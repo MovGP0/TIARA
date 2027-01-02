@@ -4275,3 +4275,27 @@ header. Rerun ERC on existing sheets after the pin-type corrections.
   signal. Leave NC balls open.
 - MT41J uses 1.5 V. The [MT41K256M16TW-107:P catalogue](https://in.micron.com/products/memory/dram-components/ddr3-sdram/part-catalog/part-detail/mt41k256m16tw-107-p)
   specifies 1.35 V. MT41K also supports 1.5 V operation.
+
+### CERN Logic Micron MT46V DDR and MT47H DDR2 SDRAM
+
+**Check existing MT47H256M8EB designs before updating.** CERN had DQ7
+and VSSQ exchanged. [Micron's x8 top view](https://media.digikey.com/pdf/Data%20Sheets/Micron%20Technology%20Inc%20PDFs/MT47H512M4_256M8_128M16_RevJ_2018.pdf#page=15)
+places **VSSQ on B8 and DQ7 on B9**. The correction keeps the wire
+ends in place by signal. Compare the updated netlist with the PCB,
+verify both balls and rerun ERC and DRC before fabrication. TIARA does
+not migrate saved designs. The CERN order ends in :A, but the
+[ordering table](https://media.digikey.com/pdf/Data%20Sheets/Micron%20Technology%20Inc%20PDFs/MT47H512M4_256M8_128M16_RevJ_2018.pdf#page=1) lists EB as :C. Confirm the
+actual device and revision before use. The x8 figure puts the optional
+complementary strobes on A2 and A8. E2 and E8 carry VREF and CK.
+
+- **MT47H128M16RT** needs a [9 × 12.5 mm body](https://media.digikey.com/pdf/Data%20Sheets/Micron%20Technology%20Inc%20PDFs/MT47H512M4_256M8_128M16_RevJ_2018.pdf#page=20).
+  The shared CERN footprint fits the 8 mm HR body. Check fabrication,
+  silkscreen, courtyard and 3D geometry before assigning a footprint.
+  On [MT47H64M16HR](https://www.allelcoelec.es/datasheets.d6/MT47H64M16HR-187E-H.pdf#page=19), keep the exposed pad
+  at the unpopulated M1 position clear of exposed board copper.
+- Both styles share 462 terminals across six symbols. The standard
+  reference is IC. The IEC reference is CFA. Allow 8.89 mm above the
+  standard body for the IEC header. The overbar on CK and the strobes
+  marks complementary signals. Clock markers and active-low bubbles use
+  KiCad pin styles. DM/RDQS on B3 of the x8 device offers separate mask
+  input and read-strobe output modes. Leave unused and reserved pins open.

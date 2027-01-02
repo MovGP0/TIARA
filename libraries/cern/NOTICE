@@ -652,3 +652,9 @@ On 2027-01-02 TIARA added IEC alternatives to CERN Standard Logic
 descriptions and terminal roles without moving connections. TIARA also
 marked open-emitter outputs on 100ELT20, 100ELT22, 100ELT24, 100LVELT22
 and 10EPT20D in both styles.
+
+On 2027-01-02 TIARA added IEC alternatives to CERN Standard Logic
+100EP29D, 100EP31, 100EP51, 100EP52, 100LVEL29, 100LVEL30, 10EP51,
+NB7V52M and NBSG53AMN. TIARA revised clock and polarity styles,
+channel labels, output and termination roles and exposed-pad handling.
+The EP29 and LVEL29 reference outputs are explicit on unit A.

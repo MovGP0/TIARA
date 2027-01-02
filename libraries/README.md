@@ -3879,3 +3879,11 @@ Standard placements keep IC. IEC placements use TFC. Read the level marking from
 - [100EL14](https://www.onsemi.com/download/data-sheet/pdf/mc100lvel14-d.pdf#page=2) selects CLK or SCLK. [100EP14](https://www.onsemi.com/download/data-sheet/pdf/mc100lvep14-d.pdf#page=2) selects CLK0 or CLK1. SEL high chooses the second source. The register samples active-low enable on the falling edge of the selected clock. Disabled outputs hold Q low and its complement high.
 - The bar above the diamond marks an open-emitter output. This also applies to the ECL outputs of 100ELT20, 100ELT22, 100ELT24, 100LVELT22 and 10EPT20D. Check termination for the specific driver. The [10EP89 coax driver](https://www.onsemi.com/download/data-sheet/pdf/mc10ep89-d.pdf) specifies a 50 Ω DC test load to VCC minus 3 V.
 - For 100EL90 and 100EL91, connect every supply and ground pin, including all three VCC pins. The two VBB terminals are reference outputs. 100EL90 translates ECL to LVPECL. 100EL91 accepts PECL or LVPECL and drives negative ECL.
+
+## CERN ECL and CML flip-flops
+
+Use the positive clock terminal for the rising edge. A differential clock pair shares one edge indicator. On the IEC view, C1 clocks the 1D data input. S and R act asynchronously. In 100LVEL30, pad 1 sets all three sections and each section has a separate reset.
+
+- When migrating [100EP29D](https://www.onsemi.com/download/data-sheet/pdf/mc10ep29-d.pdf#page=2) or [100LVEL29](https://www.onsemi.com/download/data-sheet/pdf/mc100lvel29-d.pdf#page=2), place unit A and check any previous VBB net. VBB (pad 3 or 5 respectively) is now a visible reference output on A. Do not tie separate reference outputs together. The original hidden supply pins remain implicit.
+- On [NB7V52M](https://www.onsemi.com/download/data-sheet/pdf/nb7v52m-d.pdf#page=2), connect the exposed pad to VEE. Its CML outputs have internal termination. On [NBSG53AMN](https://www.mouser.com/datasheet/2/308/NBSG53A-D-86305.pdf#page=2), the exposed pad needs a thermal connection and may connect to VEE. VT pins are termination connections. Use the data sheet for the required bias network.
+- NBSG53AMN selects the D flip-flop with SEL high and the divide-by-two path with SEL low. Reset affects both paths. OLS sets the output swing.

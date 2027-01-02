@@ -136,6 +136,7 @@ mod cern_sensor_power_modules;
 mod cern_serial_memory;
 mod cern_serial_ram;
 mod cern_shift_registers;
+mod cern_si5338;
 mod cern_si533xx;
 mod cern_si53xx_jitter;
 mod cern_signal_power_relays;

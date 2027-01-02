@@ -1493619,13 +1493619,13 @@
 	)
 	(symbol "Si5338A"
 		(pin_names
-			(offset 1.27)
+			(offset 1.524)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 12.7 1.27 0)
+			(at 12.7 11.8 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1493633,7 +1493633,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 12.7 -49.53 0)
+			(at 12.7 -50.61 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1493658,7 +1493658,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "I2C-Programmable Any-Frequency, Any-Output Quad Clock Generator"
+		(property "Description" "Programmable quad clock generator, selectable I2C address, QFN24"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1493667,81 +1493667,60 @@
 				(hide yes)
 			)
 		)
-		(symbol "Si5338A_1_0"
-			(rectangle
-				(start 0.508 -44.704)
-				(end 0 -46.99)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 25.4 0)
-				(end 0 -48.26)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "Si5338A_1_1"
+			(rectangle (start 0 0) (end 25.4 -48.26) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "CLKIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "XTAL1" passive line)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "CLKINB"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "XTAL2" passive line)
 			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "CLKIN"
+				(name "CLKIN_SE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1493752,14 +1493731,14 @@
 				(name "I2C_LSB"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1493770,35 +1493749,37 @@
 				(name "FDBK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "REF" input line)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -22.86 0)
 				(length 5.08)
 				(name "FDBKB"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "REFB" input inverted)
 			)
 			(pin input clock
 				(at -5.08 -27.94 0)
@@ -1493806,14 +1493787,14 @@
 				(name "SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1493824,32 +1493805,32 @@
 				(name "SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at -5.08 -33.02 0)
 				(length 5.08)
 				(name "INTR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1493860,14 +1493841,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1493878,14 +1493859,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1493893,17 +1493874,17 @@
 			(pin power_in line
 				(at -5.08 -43.18 0)
 				(length 5.08)
-				(name "GND"
+				(name "RSVD_GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1493911,164 +1493892,188 @@
 			(pin power_in line
 				(at -5.08 -45.72 0)
 				(length 5.08)
-				(name "GND"
+				(name "GND_EP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state inverted
 				(at 30.48 -2.54 180)
 				(length 5.08)
 				(name "CLK0B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK0B_SE" tri_state line)
+				(alternate "CLK0B_SEI" tri_state inverted)
+				(alternate "CLK0B_REV" tri_state line)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 30.48 -5.08 180)
 				(length 5.08)
 				(name "CLK0A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK0A_SE" tri_state line)
+				(alternate "CLK0A_SEI" tri_state inverted)
+				(alternate "CLK0A_REV" tri_state inverted)
 			)
-			(pin output line
+			(pin tri_state inverted
 				(at 30.48 -10.16 180)
 				(length 5.08)
 				(name "CLK1B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK1B_SE" tri_state line)
+				(alternate "CLK1B_SEI" tri_state inverted)
+				(alternate "CLK1B_REV" tri_state line)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 30.48 -12.7 180)
 				(length 5.08)
 				(name "CLK1A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK1A_SE" tri_state line)
+				(alternate "CLK1A_SEI" tri_state inverted)
+				(alternate "CLK1A_REV" tri_state inverted)
 			)
-			(pin output line
+			(pin tri_state inverted
 				(at 30.48 -17.78 180)
 				(length 5.08)
 				(name "CLK2B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK2B_SE" tri_state line)
+				(alternate "CLK2B_SEI" tri_state inverted)
+				(alternate "CLK2B_REV" tri_state line)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 30.48 -20.32 180)
 				(length 5.08)
 				(name "CLK2A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK2A_SE" tri_state line)
+				(alternate "CLK2A_SEI" tri_state inverted)
+				(alternate "CLK2A_REV" tri_state inverted)
 			)
-			(pin output line
+			(pin tri_state inverted
 				(at 30.48 -25.4 180)
 				(length 5.08)
 				(name "CLK3B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK3B_SE" tri_state line)
+				(alternate "CLK3B_SEI" tri_state inverted)
+				(alternate "CLK3B_REV" tri_state line)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 30.48 -27.94 180)
 				(length 5.08)
 				(name "CLK3A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK3A_SE" tri_state line)
+				(alternate "CLK3A_SEI" tri_state inverted)
+				(alternate "CLK3A_REV" tri_state inverted)
 			)
 			(pin power_in line
 				(at 30.48 -38.1 180)
@@ -1494076,14 +1494081,14 @@
 				(name "VDDO0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1494094,14 +1494099,14 @@
 				(name "VDDO1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1494112,14 +1494117,14 @@
 				(name "VDDO2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1494130,14 +1494135,632 @@
 				(name "VDDO3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Si5338A_1_2"
+			(rectangle (start 0 8.89) (end 25.4 -48.26) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "PLL"
+				(at 12.7 6.42 0)
+				(effects
+					(font
+						(size 1.3 1.3)
+					)
+				)
+			)
+			(text "4 × DIV"
+				(at 12.7 3.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 25.4 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 1.27) (xy 12.7 -48.26)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -35.56) (xy 25.4 -35.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -7.62) (xy 25.4 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -15.24) (xy 25.4 -15.24)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -22.86) (xy 25.4 -22.86)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -12.7) (xy 12.7 -12.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -17.78) (xy 12.7 -17.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -25.4) (xy 12.7 -25.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 7.45 -33.02) (xy 8.15 -32.32) (xy 8.85 -33.02) (xy 8.15 -33.72) (xy 7.45 -33.02)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.45 -33.72) (xy 8.85 -33.72)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "CLKIN"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "XTAL1" passive line)
+			)
+			(pin input inverted
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "CLKINB"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "XTAL2" passive line)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CLKIN_SE"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "I2C_LSB"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "FDBK"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "REF" input line)
+			)
+			(pin input inverted
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "FDBKB"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "REFB" input inverted)
+			)
+			(pin input clock
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "SCL"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "SDA"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "INTR"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "RSVD_GND"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "GND_EP"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 30.48 -2.54 180)
+				(length 5.08)
+				(name "CLK0B"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK0B_SE" tri_state line)
+				(alternate "CLK0B_SEI" tri_state inverted)
+				(alternate "CLK0B_REV" tri_state line)
+			)
+			(pin tri_state line
+				(at 30.48 -5.08 180)
+				(length 5.08)
+				(name "CLK0A"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK0A_SE" tri_state line)
+				(alternate "CLK0A_SEI" tri_state inverted)
+				(alternate "CLK0A_REV" tri_state inverted)
+			)
+			(pin tri_state inverted
+				(at 30.48 -10.16 180)
+				(length 5.08)
+				(name "CLK1B"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK1B_SE" tri_state line)
+				(alternate "CLK1B_SEI" tri_state inverted)
+				(alternate "CLK1B_REV" tri_state line)
+			)
+			(pin tri_state line
+				(at 30.48 -12.7 180)
+				(length 5.08)
+				(name "CLK1A"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK1A_SE" tri_state line)
+				(alternate "CLK1A_SEI" tri_state inverted)
+				(alternate "CLK1A_REV" tri_state inverted)
+			)
+			(pin tri_state inverted
+				(at 30.48 -17.78 180)
+				(length 5.08)
+				(name "CLK2B"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK2B_SE" tri_state line)
+				(alternate "CLK2B_SEI" tri_state inverted)
+				(alternate "CLK2B_REV" tri_state line)
+			)
+			(pin tri_state line
+				(at 30.48 -20.32 180)
+				(length 5.08)
+				(name "CLK2A"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK2A_SE" tri_state line)
+				(alternate "CLK2A_SEI" tri_state inverted)
+				(alternate "CLK2A_REV" tri_state inverted)
+			)
+			(pin tri_state inverted
+				(at 30.48 -25.4 180)
+				(length 5.08)
+				(name "CLK3B"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK3B_SE" tri_state line)
+				(alternate "CLK3B_SEI" tri_state inverted)
+				(alternate "CLK3B_REV" tri_state line)
+			)
+			(pin tri_state line
+				(at 30.48 -27.94 180)
+				(length 5.08)
+				(name "CLK3A"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK3A_SE" tri_state line)
+				(alternate "CLK3A_SEI" tri_state inverted)
+				(alternate "CLK3A_REV" tri_state inverted)
+			)
+			(pin power_in line
+				(at 30.48 -38.1 180)
+				(length 5.08)
+				(name "VDDO0"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -40.64 180)
+				(length 5.08)
+				(name "VDDO1"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -43.18 180)
+				(length 5.08)
+				(name "VDDO2"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -45.72 180)
+				(length 5.08)
+				(name "VDDO3"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1494147,13 +1494770,13 @@
 	)
 	(symbol "Si5338N"
 		(pin_names
-			(offset 1.27)
+			(offset 1.524)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 12.7 1.27 0)
+			(at 12.7 11.8 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1494161,7 +1494784,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 12.7 -49.53 0)
+			(at 12.7 -50.61 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1494186,7 +1494809,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "I2C-Programmable Any-Frequency, Any-Output Quad Clock Generator"
+		(property "Description" "Programmable quad clock generator, four clock inputs, QFN24"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1494195,81 +1494818,60 @@
 				(hide yes)
 			)
 		)
-		(symbol "Si5338N_1_0"
-			(rectangle
-				(start 0.508 -44.704)
-				(end 0 -46.99)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(rectangle
-				(start 25.4 0)
-				(end 0 -48.26)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "Si5338N_1_1"
+			(rectangle (start 0 0) (end 25.4 -48.26) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "CLKIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "XTAL1" passive line)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "CLKINB"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "XTAL2" passive line)
 			)
 			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "CLKIN"
+				(name "CLKIN_SE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1494277,20 +1494879,21 @@
 			(pin input line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "FDBK"
+				(name "FDBK_SE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "REF_SE" input line)
 			)
 			(pin input line
 				(at -5.08 -20.32 0)
@@ -1494298,35 +1494901,37 @@
 				(name "FDBK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "REF" input line)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -22.86 0)
 				(length 5.08)
 				(name "FDBKB"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "REFB" input inverted)
 			)
 			(pin input clock
 				(at -5.08 -27.94 0)
@@ -1494334,14 +1494939,14 @@
 				(name "SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1494352,32 +1494957,32 @@
 				(name "SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at -5.08 -33.02 0)
 				(length 5.08)
 				(name "INTR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1494388,14 +1494993,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1494406,14 +1495011,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1494421,17 +1495026,17 @@
 			(pin power_in line
 				(at -5.08 -43.18 0)
 				(length 5.08)
-				(name "GND"
+				(name "RSVD_GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1494439,164 +1495044,188 @@
 			(pin power_in line
 				(at -5.08 -45.72 0)
 				(length 5.08)
-				(name "GND"
+				(name "GND_EP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "25"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state inverted
 				(at 30.48 -2.54 180)
 				(length 5.08)
 				(name "CLK0B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK0B_SE" tri_state line)
+				(alternate "CLK0B_SEI" tri_state inverted)
+				(alternate "CLK0B_REV" tri_state line)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 30.48 -5.08 180)
 				(length 5.08)
 				(name "CLK0A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK0A_SE" tri_state line)
+				(alternate "CLK0A_SEI" tri_state inverted)
+				(alternate "CLK0A_REV" tri_state inverted)
 			)
-			(pin output line
+			(pin tri_state inverted
 				(at 30.48 -10.16 180)
 				(length 5.08)
 				(name "CLK1B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK1B_SE" tri_state line)
+				(alternate "CLK1B_SEI" tri_state inverted)
+				(alternate "CLK1B_REV" tri_state line)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 30.48 -12.7 180)
 				(length 5.08)
 				(name "CLK1A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK1A_SE" tri_state line)
+				(alternate "CLK1A_SEI" tri_state inverted)
+				(alternate "CLK1A_REV" tri_state inverted)
 			)
-			(pin output line
+			(pin tri_state inverted
 				(at 30.48 -17.78 180)
 				(length 5.08)
 				(name "CLK2B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK2B_SE" tri_state line)
+				(alternate "CLK2B_SEI" tri_state inverted)
+				(alternate "CLK2B_REV" tri_state line)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 30.48 -20.32 180)
 				(length 5.08)
 				(name "CLK2A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK2A_SE" tri_state line)
+				(alternate "CLK2A_SEI" tri_state inverted)
+				(alternate "CLK2A_REV" tri_state inverted)
 			)
-			(pin output line
+			(pin tri_state inverted
 				(at 30.48 -25.4 180)
 				(length 5.08)
 				(name "CLK3B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK3B_SE" tri_state line)
+				(alternate "CLK3B_SEI" tri_state inverted)
+				(alternate "CLK3B_REV" tri_state line)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 30.48 -27.94 180)
 				(length 5.08)
 				(name "CLK3A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
+				(alternate "CLK3A_SE" tri_state line)
+				(alternate "CLK3A_SEI" tri_state inverted)
+				(alternate "CLK3A_REV" tri_state inverted)
 			)
 			(pin power_in line
 				(at 30.48 -38.1 180)
@@ -1494604,14 +1495233,14 @@
 				(name "VDDO0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1494622,14 +1495251,14 @@
 				(name "VDDO1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1494640,14 +1495269,14 @@
 				(name "VDDO2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
@@ -1494658,14 +1495287,621 @@
 				(name "VDDO3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.02 1.02)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Si5338N_1_2"
+			(rectangle (start 0 8.89) (end 25.4 -48.26) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "PLL"
+				(at 12.7 6.42 0)
+				(effects
+					(font
+						(size 1.3 1.3)
+					)
+				)
+			)
+			(text "4 × DIV"
+				(at 12.7 3.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 25.4 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 1.27) (xy 12.7 -48.26)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -35.56) (xy 25.4 -35.56)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -7.62) (xy 25.4 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -15.24) (xy 25.4 -15.24)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -22.86) (xy 25.4 -22.86)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -12.7) (xy 12.7 -12.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -25.4) (xy 12.7 -25.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 7.45 -33.02) (xy 8.15 -32.32) (xy 8.85 -33.02) (xy 8.15 -33.72) (xy 7.45 -33.02)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.45 -33.72) (xy 8.85 -33.72)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "CLKIN"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "XTAL1" passive line)
+			)
+			(pin input inverted
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "CLKINB"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "XTAL2" passive line)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CLKIN_SE"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "FDBK_SE"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "REF_SE" input line)
+			)
+			(pin input line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "FDBK"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "REF" input line)
+			)
+			(pin input inverted
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "FDBKB"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "REFB" input inverted)
+			)
+			(pin input clock
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "SCL"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "SDA"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "INTR"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "RSVD_GND"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "GND_EP"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin tri_state inverted
+				(at 30.48 -2.54 180)
+				(length 5.08)
+				(name "CLK0B"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK0B_SE" tri_state line)
+				(alternate "CLK0B_SEI" tri_state inverted)
+				(alternate "CLK0B_REV" tri_state line)
+			)
+			(pin tri_state line
+				(at 30.48 -5.08 180)
+				(length 5.08)
+				(name "CLK0A"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK0A_SE" tri_state line)
+				(alternate "CLK0A_SEI" tri_state inverted)
+				(alternate "CLK0A_REV" tri_state inverted)
+			)
+			(pin tri_state inverted
+				(at 30.48 -10.16 180)
+				(length 5.08)
+				(name "CLK1B"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK1B_SE" tri_state line)
+				(alternate "CLK1B_SEI" tri_state inverted)
+				(alternate "CLK1B_REV" tri_state line)
+			)
+			(pin tri_state line
+				(at 30.48 -12.7 180)
+				(length 5.08)
+				(name "CLK1A"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK1A_SE" tri_state line)
+				(alternate "CLK1A_SEI" tri_state inverted)
+				(alternate "CLK1A_REV" tri_state inverted)
+			)
+			(pin tri_state inverted
+				(at 30.48 -17.78 180)
+				(length 5.08)
+				(name "CLK2B"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK2B_SE" tri_state line)
+				(alternate "CLK2B_SEI" tri_state inverted)
+				(alternate "CLK2B_REV" tri_state line)
+			)
+			(pin tri_state line
+				(at 30.48 -20.32 180)
+				(length 5.08)
+				(name "CLK2A"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK2A_SE" tri_state line)
+				(alternate "CLK2A_SEI" tri_state inverted)
+				(alternate "CLK2A_REV" tri_state inverted)
+			)
+			(pin tri_state inverted
+				(at 30.48 -25.4 180)
+				(length 5.08)
+				(name "CLK3B"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK3B_SE" tri_state line)
+				(alternate "CLK3B_SEI" tri_state inverted)
+				(alternate "CLK3B_REV" tri_state line)
+			)
+			(pin tri_state line
+				(at 30.48 -27.94 180)
+				(length 5.08)
+				(name "CLK3A"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(alternate "CLK3A_SE" tri_state line)
+				(alternate "CLK3A_SEI" tri_state inverted)
+				(alternate "CLK3A_REV" tri_state inverted)
+			)
+			(pin power_in line
+				(at 30.48 -38.1 180)
+				(length 5.08)
+				(name "VDDO0"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -40.64 180)
+				(length 5.08)
+				(name "VDDO1"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -43.18 180)
+				(length 5.08)
+				(name "VDDO2"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -45.72 180)
+				(length 5.08)
+				(name "VDDO3"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.82 0.82)
 						)
 					)
 				)

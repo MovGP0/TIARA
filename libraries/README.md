@@ -4648,3 +4648,25 @@ Connect pad 37 to ground on all four parts.
 - The shared CERN footprint has a larger pad span and ground land than
   the [recommended pattern](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5317.pdf#page=43). Review the PCB
   lands and stencil before fabrication.
+
+### CERN Logic Si5338A and Si5338N clock generators
+
+Standard references use IC. The IEC drawing uses GFB for a wired signal
+generator. The [device option](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5338.pdf#page=37) determines pin 4.
+Si5338A selects the I²C address. Si5338N accepts single-ended feedback
+or an additional clock. The letter after the first hyphen identifies
+the silicon revision. [PCN 1301151](https://www.mouser.com/PCN/Silicon_Laboratories_1301151.pdf#page=3) ended orders
+for revision A on 15 August 2013.
+
+- Select XTAL1 and XTAL2 together for a crystal on pins 1 and 2.
+  Pins 5 and 6 can serve as REF and REFB with internal feedback.
+  On the N option, REF_SE selects the [additional input](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/reference-manuals/Si5338-RM.pdf#page=14).
+- Keep the default pair for differential drive. Use _REV on both legs
+  to reverse the pair. For CMOS, SSTL or HSTL select _SE for each
+  normal leg and _SEI for each inverted leg. The [driver controls](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/reference-manuals/Si5338-RM.pdf#page=25)
+  operate independently for each channel.
+- INTR is active high and open drain. Use an external pull-up. Ground
+  both pin 23 and pad 25 and connect unused VDDO supplies to VDD.
+  Review the [recommended centre land and vias](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5338.pdf#page=40)
+  before layout. CERN uses a 2.65 mm square land, 0.05 mm over the
+  recommended maximum.

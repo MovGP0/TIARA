@@ -941,3 +941,8 @@ choices for SI53301, Si53302, SI53308 and Si53340. TIARA corrected
 enable and supply types, marked unused pins, added Si53340 contact 8
 and aligned the three off-grid Q1b contacts. The Si5330x parts also
 support in-phase LVCMOS output choices. Footprints remain unchanged.
+
+On 2027-01-02 TIARA added IEC layouts for Si5317, Si5324, Si5326
+and Si5328, corrected unused contacts, ground pad names, reset and
+clock styles, and added selectable CMOS and serial functions.
+Pin locations and shared footprints remain unchanged.

@@ -4622,3 +4622,29 @@ pairs. Leave pin 8 disconnected and ground the exposed pad at 17.
   and Si53308 if necessary. Its endpoint moved by 0.254 mm on each
   axis to meet the 2.54 mm grid. Check the existing 32-pin footprint
   against [Table 7.2](https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/si5330x-datasheet.pdf#page=63) before board layout.
+
+### CERN Logic Si53xx jitter attenuators
+
+Standard drawings retain IC. The IEC reference is RF for the
+[Si5317](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5317.pdf#page=1) 1:1 jitter cleaner and TFC for the
+[Si5324](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5324.pdf#page=1), [Si5326](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5326.pdf#page=1)
+and [Si5328](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5328.pdf#page=1) clock multipliers.
+Connect pad 37 to ground on all four parts.
+
+- Pins 19 and 20 are DEC and INC on Si5317 and Si5326. Si5317 specifies
+  [rising edges](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5317.pdf#page=15). Si5326 supports a separate
+  [both-high mode](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5326.pdf#page=60). Ground both pins on
+  [Si5324](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5324.pdf#page=61). Leave both floating on
+  [Si5328](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5328.pdf#page=58).
+- On the multipliers, strap CMODE low for I²C or high for SPI.
+  For I²C select A2 and SDA with SCL. SDI is ignored. For SPI select
+  SS, SDO and SCLK with SDI. A0 and A1 are ignored. Only SS inverts
+  the shared A2 pin. Select CS or CA and INT or C1B independently.
+- For CMOS select both _SE1 and _SE2 on the same pair. See
+  [Si5317 §4.2](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5317.pdf#page=27) and
+  [the family manual §6.9](https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/reference-manuals/si53xx-reference-manual.pdf#page=83)
+  for in-phase drive and loading. Disabled multiplier outputs retain a
+  200 Ω path across the pair.
+- The shared CERN footprint has a larger pad span and ground land than
+  the [recommended pattern](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5317.pdf#page=43). Review the PCB
+  lands and stencil before fabrication.

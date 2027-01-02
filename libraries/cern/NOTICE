@@ -760,3 +760,8 @@ XC18V04VQG44C, XCF04SVO20C, XCF08PVO48C, XCF08PVOG48C,
 XCF16PVOG48C and XCF32PVOG48C. TIARA updated clock, polarity,
 high-impedance and unused terminal roles, added IDCODE and serial
 CF selections, and marked the seven discontinued PROMs obsolete.
+
+On 2027-01-02 TIARA corrected S70FL01GSAGM chip select and reserved
+pins, removed the unsupported SST26VF016BEUI-104I/SN exposed pad and
+added IEC drawings and dual and quad selections for both devices and
+the SST26VF064B-104I/SM and SST26VF064B-104V/SM.

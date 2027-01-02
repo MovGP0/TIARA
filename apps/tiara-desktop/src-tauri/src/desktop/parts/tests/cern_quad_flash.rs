@@ -6,6 +6,10 @@ use tiara_parts::drawing::Drawing;
 
 // Package pin order. A slash denotes active low. The optional WSON land
 // is pad 9 in CERN's footprints. The manufacturers do not number it.
+// Infineon 001-98295 figure 1 and Microchip DS20006153C / DS20005119J figure 2-1.
+// The asterisk denotes an internally unconnected pad that permits limited routing.
+const STACKED: &str = "/HOLD VCC /RESET DNU DNU /CS2 /CS1 SO /WP VSS DNU DNU *NC RFU SI SCK";
+const SST: &str = "/CE SO /WP VSS SI SCK /HOLD VDD";
 const ISSI: &str = "/CE SO /WP GND SI SCK /HOLD VCC";
 const ISSI_J: &str = "/HOLD VCC NC NC NC NC /CE SO /WP GND NC NC NC NC SI SCK";
 const ISSI_R: &str = "/HOLD VCC /RESET NC NC NC /CE SO /WP GND NC NC NC NC SI SCK";
@@ -19,12 +23,13 @@ const JV_16: &str = "IO3 VCC /RESET NC NC NC /CS DO IO2 GND NC NC NC NC DI CLK";
 
 fn contacts(body: &Drawing, order: &str) -> Result<(), String> {
     for (i, entry) in order.split_ascii_whitespace().enumerate() {
-        let sig = entry.trim_start_matches('/');
+        let sig = entry.trim_start_matches(['/', '*']);
         let role = match sig {
-            "VCC" | "GND" => "power_in",
+            "VCC" | "GND" | "VDD" | "VSS" => "power_in",
             "DO" | "SO" => "tri_state",
-            "NC" => "no_connect",
-            "EP" => "passive",
+            "NC" if entry == "*NC" => "free",
+            "NC" | "RFU" => "no_connect",
+            "EP" | "DNU" => "passive",
             "SIO0" | "SIO1" | "SIO2" | "SIO3" | "IO0" | "IO1" | "IO2" | "IO3" => "bidirectional",
             _ => "input",
         };
@@ -114,6 +119,49 @@ fn cern_quad_flash_preserves_package_and_io_modes() -> Result<(), String> {
                 };
                 let (_, reset) = probe_groups(item, 1, style, &reset_choices, &saved, &[])?;
                 contacts(&reset, &reset_order.replace("/HOLD", "/RESET"))?;
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn cern_quad_flash_keeps_stacked_die_selects_and_eight_lead_sst_packages() -> Result<(), String> {
+    let items = library("Logic")?;
+    let fixture = Fixture::new()?;
+    let saved = fixture.0.join("stacked-sqi.tsm");
+    for (name, order, size) in [
+        ("S70FL01GSAGM", STACKED, "2×64M×8"),
+        ("SST26VF016BEUI-104I/SN", SST, "2M×8"),
+        ("SST26VF064B-104I/SM", SST, "8M×8"),
+        ("SST26VF064B-104V/SM", SST, "8M×8"),
+    ] {
+        let item = find(&items, name)?;
+        let Asset::Symbol(symbol) = &item.asset else {
+            return Err(name.into());
+        };
+        assert_eq!(iec_prefix(symbol), Some("CFA"), "{name}");
+        let (mode, pads, signals) = if order == STACKED {
+            ("SPI ×1/×2/×4", [15, 8, 9, 1], ["IO0", "IO1", "IO2", "IO3"])
+        } else {
+            ("SPI / SQI", [5, 2, 3, 7], ["SIO0", "SIO1", "SIO2", "SIO3"])
+        };
+        for width in [0, 2, 4] {
+            let mut selected = Vec::new();
+            let mut map: Vec<_> = order.split_ascii_whitespace().collect();
+            for (pad, signal) in pads.into_iter().zip(signals).take(width) {
+                map[pad - 1] = signal;
+                selected.push((pad.to_string(), 1));
+            }
+            let (wires, standard) = probe_groups(item, 1, 1, &selected, &saved, &[])?;
+            let (connections, iec) = probe_groups(item, 1, 2, &selected, &saved, &[])?;
+            assert_eq!(wires, connections, "{name}");
+            let expected = map.join(" ");
+            contacts(&standard, &expected)?;
+            contacts(&iec, &expected)?;
+            let texts = labels(&iec);
+            for text in ["NOR FLASH", mode, size] {
+                assert!(texts.contains(&text), "{name} {text}");
             }
         }
     }

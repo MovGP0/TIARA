@@ -4488,3 +4488,28 @@ as Ka-Ro specifies.
   matches the dimensions of the [QSMP mask openings](https://static.chipdip.ru/lib/304/DOC038304408.pdf#page=4).
   Those are larger than the recommended QSMP copper lands. This
   symbol revision does not change board geometry.
+
+### CERN Logic Renesas RX610
+
+R5F56108VNFP is a 144-pin LQFP. R5F56108WNBG is a 176-ball LFBGA.
+Both are [32-bit RX microcontrollers](https://www.renesas.com/en/document/dst/rx610-group-datasheet-rev120#page=5).
+Place all three units. Unit A includes the external bus and clock
+pins, B includes the analog channels and debug signals, and C carries
+power, references and VCL. The standard style uses IC and the IEC
+control unit uses KEB. Both preserve the original wire endpoints.
+
+- Select a pin function to see its direction and graphic style.
+  P53 accepts input only as a port. BCLK drives the external bus clock
+  on the same pin. PC4 can read or drive a signal and A20 is an output.
+  Configure the peripheral and port registers separately.
+- Connect VCL to VSS through a [0.1 µF capacitor](https://www.renesas.com/en/document/dst/rx610-group-datasheet-rev120#page=22)
+  close to the pin. The CAP section separates VCL from the supply pins.
+  Provide power and ground to AVCC and AVSS even when the converters
+  are idle. Follow the [reference supply guidance](https://www.renesas.com/en/document/dst/rx610-group-datasheet-rev120#page=26).
+- For external clock input, use [EXTAL](https://www.renesas.com/en/document/mah/rx610-group-users-manual-hardware-rev120#page=165).
+  The [P81 port description](https://www.renesas.com/en/document/mah/rx610-group-users-manual-hardware-rev120#page=417) and
+  [debug connection guide](https://www.renesas.com/en/document/apn/rx610-rx62n-rx621-group-quick-design-guide-rev140#page=28) identify TRSYNC#
+  as active low. The alternate function uses a native inversion bubble.
+- Check availability before starting a new design. Renesas lists
+  [VNFP#V0](https://www.renesas.com/en/products/rx610/part-details/r5f56108vnfp-v0) and [WNBG#U0](https://www.renesas.com/en/products/rx610/part-details/r5f56108wnbg-u0) as
+  not recommended for new designs. CERN stores the base part numbers.

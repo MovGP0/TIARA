@@ -910,3 +910,8 @@ QS93-5210 and QSMP-1530, including both _a variants. TIARA corrected
 interface directions, debug contacts and the MP153A pin availability.
 CERN symbol identifiers, pin coordinates and footprint assignments remain
 unchanged.
+
+On 2027-01-02 TIARA added IEC layouts and selectable peripheral
+functions to both RX610 packages. Both styles use corrected supply,
+port and clock roles. Pin positions, unit assignments and footprint
+links are unchanged.

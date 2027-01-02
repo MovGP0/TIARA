@@ -858,3 +858,10 @@ On 2027-01-02 TIARA added IEC alternatives and revised pin graphics,
 electrical types, labels and descriptions for CY7C1314KV18, CY7C1460AV25,
 CY7C1470BV25, CY7C1470BV33, CY7C1472BV33, CY7C1512KV18, CY7C1543KV18 and
 CY7C2663KV18. Both units retain their original connection points.
+
+On 2027-01-02 TIARA added IEC alternatives and revised pin names,
+electrical types, native graphics and descriptions for MT40A1G16RC,
+MT40A1G16TB, MT40A1G8PM, MT40A1G8SA, MT40A1G8WE, MT40A256M16GE,
+MT40A2G8NRE, MT40A512M16HA, MT40A512M16JY, MT40A512M16LY,
+MT40A512M16TB, MT40A512M16TD and MT40A512M8RH. Terminal numbers and
+positions are unchanged. A1 on MT40A512M8RH is now labelled VDD.

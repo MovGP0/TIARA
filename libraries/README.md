@@ -4228,3 +4228,26 @@ above the symbol. Check existing nets against the corrected ERC types.
 - **CY7C1460AV25, CY7C1470BV25/BV33 and CY7C1472BV33** use a shared read/write bus. CEN, CE1 and CE3 are active low. CE2 is active high. Only the load half of ADV/LD is active low. The [CY7C1470BV25 revision history](https://datasheet.octopart.com/CY7C1472BV25-200AXC-Cypress-Semiconductor-datasheet-14152386.pdf#page=28) lists the exact commercial order CY7C1470BV25-167BZXC as inactive.
 - **CY7C1314KV18, CY7C1512KV18, CY7C1543KV18 and CY7C2663KV18** use separate D inputs and three-state Q outputs. Both phases of a clock pair use rising edges. Bars distinguish complementary signals. CQ and its complement are echo outputs. Check the [ZQ termination requirements](https://datasheet.lcsc.com/datasheet/pdf/dbf2f133ac8958dfb9fa4966423af933.pdf#page=6) for the selected order. Keep spare contacts clear for future densities.
 - **CY7C2663KV18-550BZI** requires a **15 × 17 mm** body, per [Cypress 51-85195](https://datasheet.lcsc.com/datasheet/pdf/dbf2f133ac8958dfb9fa4966423af933.pdf#page=28). CERN row 195 references a 13 × 15 mm footprint. Check the PCB footprint, courtyard, 3D model and surrounding clearance before use. The larger CERN footprint has identical pad positions but needs an extra 1 mm on each side. The symbol update cannot migrate an existing board.
+
+### CERN Logic Micron MT40A DDR4 SDRAM
+
+The 13 standard symbols (IC) and IEC alternatives (CFA) share 1,158
+connection points. The IEC headers need 8.89 mm of extra space above
+the body. Check saved nets and run ERC again after updating a design.
+
+- **MT40A512M8RH** has **VDD on A1**. Check any connection to VDDQ against
+  [Micron's 4 Gbit ball map](https://www.mouser.com/datasheet/2/671/4gb_ddr4_dram-1649488.pdf#page=24).
+  The [TwinDie MT40A2G8NRE](https://www.micron-electronic.com/pdf-78/mt40a4g4fse-083e-a.pdf#page=4) uses VSSQ on A9 and
+  CKE1, CS1 and ODT1 for the second rank. Leave G2, G8 and F2 open on
+  the single-rank x8 parts. Leave NF/NC contacts open.
+- Each address bracket shows the row bits implemented by that organisation.
+  Shared pins offer individual KiCad functions. The clock pair uses native
+  clock graphics. The complementary input is CK_c. DM is an input and DBI
+  can also drive the bus. The normal ALERT output is open drain and needs
+  a pull-up when used. In connectivity test mode ALERT becomes an input.
+  See [Micron TN-40-40](https://www.mouser.com/pdfDocs/Micron_DDR4_Design_Guide.pdf#page=30).
+- Review the [PM body drawing](https://atta.szlcsc.com/upload/public/pdf/source/20210802/C2064663_E13195151825724263E16CB4BD6FDC49.pdf#page=29) before board
+  release. The nominal length is 13.2 mm and the CERN fabrication outline
+  uses the 13.3 mm maximum. Check the PCB lands separately, particularly
+  when moving between TB and TD. The 7.5 × 13.5 mm LY and 7.5 × 13 mm TD
+  also differ in body size. The symbols do not change PCB footprints.

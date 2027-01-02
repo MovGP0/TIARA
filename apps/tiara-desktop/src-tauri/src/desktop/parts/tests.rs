@@ -53,6 +53,7 @@ mod cern_ecl_timing;
 mod cern_eda_boards;
 mod cern_eda_dc;
 mod cern_eeprom;
+mod cern_emmc;
 mod cern_encapsulated_and_coupled;
 mod cern_epc;
 mod cern_external;

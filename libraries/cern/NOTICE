@@ -831,3 +831,9 @@ On 2027-01-02 TIARA added IEC variants for MCP4728 and MCP79410.
 Both styles distinguish the quad DAC from the clock and its blank
 protected EEPROM. MCP4728 pin 4 is an active-low LDAC input with
 native inversion. Terminal positions and PCB footprints are unchanged.
+
+On 2027-01-02 TIARA added IEC views to EMMC16G-TB29-70H01,
+EMMC64G-M525-X01U, IS21ES04G-JCLI, IS21ES08G-JCLI and IS21ES08GA-JCLI.
+Both views distinguish the capacitor node, supplies, unused and reserved
+contacts, clock and active-low reset. Capacity and interface descriptions
+were corrected. The two-unit layout and ball positions are preserved.

@@ -4162,3 +4162,16 @@ The DAC uses MSOP-10. CERN’s shared footprint uses 1.50 mm pads
 along the lead axis. [Microchip’s UN drawing](https://ww1.microchip.com/downloads/aemDocuments/documents/package-outline-drawings/c04-00021f.pdf#page=6)
 recommends at most 1.40 mm. Check the land pattern before fabrication.
 The symbol update leaves PCB footprints unchanged.
+
+### CERN Logic eMMC storage
+
+These five two-unit BGA153 symbols keep the original connection points.
+The IEC view uses CFA and needs 8.89 mm above the body. Allow room for
+the reference and value above both units. Unit A has the 33 functional
+contacts. Unit B keeps each of the 120 remaining balls individually visible.
+
+- Check **C2** on existing boards. VDDI is a capacitor node. Never connect it directly to a supply or ground. [Kingston](https://media.digikey.com/pdf/Data%20Sheets/Kingston%20Technology%20PDFs/EMMC16G-TB29-70H01.pdf#page=9) calls for Creg at the internal regulator output. [ISSI](https://issi.com.cn/WW/pdf/IS21_22ES08G.pdf#page=9) specifies at least 0.1 µF to ground and recommends 1 µF.
+- **E9** was marked as a supply on four orders. It is VSF on both Kingston devices, NC on IS21ES04G and IS21ES08G, and RFU on IS21ES08GA. Leave reserved and vendor-specific contacts open. VSS at G5 is a ground on all five.
+- K5 is active-low reset. M6 is the clock input. H5 is the device-driven HS400 strobe. The command line switches from open-drain to push-pull. For Kingston, check the [I/O supply limits in the high-speed modes](https://media.digikey.com/pdf/Data%20Sheets/Kingston%20Technology%20PDFs/EMMC16G-TB29-70H01.pdf#page=7).
+- [EMMC64G-M525-X01U](https://datasheet.octopart.com/EMMC08G-M325-X01U-Kingston-datasheet-180528621.pdf#page=1) is the obsolete eMMC 5.0 order. EMMC16G-TB29-70H01 uses 5.1. The ISSI 5.0 orders contain [32 Gbit for 4 GB](https://www.zlgmcu.com/data/upload/file/powernfc/IS21-22ES04G.pdf#page=39) or [64 Gbit for 8 GB](https://issi.com.cn/WW/pdf/IS21_22ES08G.pdf#page=39).
+- Keep exposed copper and solder away from the [IS21ES08GA test pads](https://issi.com.cn/WW/pdf/21ES08GA.pdf#page=37). Both CERN footprints match the ball positions. Confirm land diameter, mask and stencil separately.

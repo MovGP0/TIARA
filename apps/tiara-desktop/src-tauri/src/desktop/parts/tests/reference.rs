@@ -76,7 +76,8 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
     for (table, codes) in [
         (
             include_str!("../iec-standard-logic.tsv"),
-            &["CF", "GFB", "KE", "KFA", "KFC", "TFC"][..],
+            // KFB denotes delayed forwarding in the EP195 family.
+            &["CF", "GFB", "KE", "KFA", "KFB", "KFC", "TFC"][..],
         ),
         (
             include_str!("../iec-modules.tsv"),
@@ -123,7 +124,7 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
         let mut names = std::collections::BTreeSet::new();
         for line in table.lines() {
             let (prefix, name) = line.split_once('\t').ok_or("missing column")?;
-            assert!(codes.contains(&prefix));
+            assert!(codes.contains(&prefix), "{name} uses {prefix}");
             assert!(!name.trim().is_empty() && names.insert(name), "{name}");
         }
     }

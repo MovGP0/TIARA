@@ -658,3 +658,9 @@ On 2027-01-02 TIARA added IEC alternatives to CERN Standard Logic
 NB7V52M and NBSG53AMN. TIARA revised clock and polarity styles,
 channel labels, output and termination roles and exposed-pad handling.
 The EP29 and LVEL29 reference outputs are explicit on unit A.
+
+On 2027-01-02 TIARA added IEC alternatives to CERN Standard Logic
+100EP56, 100EP56MN, 100EP140, MC100EP195BMNG, MC100EP195FA, MC100EPT622
+and MC10H124P. Changes include native pin styles, bias and cascade
+outputs, the EP195 no-connect pin, package details, channel graphics
+and descriptions. All original connection coordinates are retained.

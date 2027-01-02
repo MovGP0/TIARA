@@ -4189,3 +4189,17 @@ on G5 (VSS), E9 (reserved or vendor-specific) and C2 (VDDI).
 
 These symbols use passive for C2 and no-connect for unused contacts.
 Neither footprint was changed.
+
+### CERN Logic EPROM, serial EEPROM and parallel NOR
+
+These four parts keep the original connection points. The Standard view
+uses IC and the DIN EN 60617 alternative uses CFA. Leave room for the
+8.89 mm header and the reference and value above it. Check existing nets
+against the revised electrical types before running ERC.
+
+- **M27C4002-12F1** is a windowed 4 Mbit UV EPROM. [ST’s operating modes](https://datasheet.octopart.com/M27C4002-10F1-STMicroelectronics-datasheet-7276758.pdf#page=12) explain why Q0–Q15 are bidirectional. Programming drives data into them. Pin 1 takes the programming supply. E and G are active low.
+- **R1EX24002A** is a 2 Kbit (256 × 8), 1.8–5.5 V EEPROM. [Renesas](https://www.renesas.com/en/document/dst/r1ex24002asas0ir1ex24002atas0i-datasheet-two-wire-serial-interface-2k-eeprom-256-word-x-8-bit?r=504006#page=2) lists two SOP packing options. Both are obsolete. Use a pull-up on the open-drain SDA line. High on WP protects the array.
+- **SST39VF6401B-70-4C-EKE** uses a 48-lead TSOP. Leave pins 15 and 47 open. WP# protects the bottom boot block. See [Microchip revision D](https://ww1.microchip.com/downloads/aemDocuments/documents/MPD/ProductDocuments/DataSheets/SST39VF6401B-SST39VF6402B-64-Mbit-x16-Multi-Purpose-Flash-Plus-20005008.pdf#page=4) for the pinout and the withdrawal of the earlier design warning on p. 33.
+- **PC28F256P30BFA** is an obsolete 256 Mbit parallel NOR. [Micron](https://media.digikey.com/pdf/Data%20Sheets/Micron%20Technology%20Inc%20PDFs/P30-65nm_Parallel_RevD_Sep2015.pdf#page=18) starts the address bus at A1. B6 may float or be driven at this density. Leave all five RFU balls open. WAIT is a three-state output with programmable polarity.
+
+These changes do not modify any footprints.

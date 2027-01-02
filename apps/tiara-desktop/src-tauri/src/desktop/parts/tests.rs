@@ -102,6 +102,7 @@ mod cern_peripherals;
 mod cern_pickering;
 mod cern_polarized_relays;
 mod cern_power;
+mod cern_programmable_memory;
 mod cern_pulse_and_delay;
 mod cern_quad_flash;
 mod cern_reed_relays;

@@ -842,3 +842,8 @@ On 2027-01-02 TIARA added IEC alternatives and revised pin attributes
 for S40FC004C1B2 and SFEM016GB1EA1TO-I-GE. Both retain the CERN ball
 coordinates. Swissbit's description flags end of life and pending
 confirmation of the exact 121-STD pinout.
+
+On 2027-01-02 TIARA added IEC alternatives and revised descriptions,
+electrical types and pin graphics for M27C4002-12F1, R1EX24002A,
+SST39VF6401B-70-4C-EKE and PC28F256P30BFA. All 160 connection points
+retain their original numbers and positions.

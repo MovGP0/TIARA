@@ -820,3 +820,9 @@ and S34ML02G100BHI000. Both styles correct the supply, LOCK and
 ready/busy types, active-low graphics and reserved balls. Seven
 previously omitted DNU balls were added across three parts. Existing
 pin positions, lookup keys and PCB footprints are unchanged.
+
+On 2027-01-02 TIARA added IEC variants for MB85AS8MTPW-G-KBAERE1,
+MB85R1001A, MB85R4001A and MB85RC64TAPNF. Both styles use revised
+descriptions, native control inversion and corrected electrical roles.
+Pins 30 through 32 of MB85R4001A now indicate the required VSS tie.
+Existing terminal positions, lookup keys and PCB footprints are unchanged.

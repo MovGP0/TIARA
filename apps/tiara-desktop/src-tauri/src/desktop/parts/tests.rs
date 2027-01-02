@@ -75,6 +75,7 @@ mod cern_issi_sram;
 mod cern_latches;
 mod cern_logic_interfaces;
 mod cern_magnetics;
+mod cern_mb85;
 mod cern_mechanical;
 mod cern_meder_relays;
 mod cern_memory_modules;

@@ -4136,3 +4136,14 @@ review connections to G4 (VCC). The existing terminals have not moved.
 Standard uses IC. New IEC placements use CFA and need 8.89 mm above the
 body for the title. Micron lists the [2 Gbit order at end of life](https://in.micron.com/products/storage/nand-flash/slc-nand/part-catalog)
 and the [dual-die 8 Gbit order as obsolete](https://www.micron.com/products/obsolete/obsolete-slc-nand/part-catalog/part-detail/mt29f8g08adbdah4-it-d).
+
+## CERN MB85 ReRAM and FRAM
+
+The serial devices use native clock pins. The parallel memories use
+asynchronous controls. Standard drawings retain IC and new IEC placements
+use CFA. Allow 8.89 mm above the body for the IEC title. All 115 original
+terminal positions are preserved.
+
+- [MB85AS8MTPW-G-KBAERE1](https://www.ramxeed.com/assets/images/products/datasheet/ReRAM/MB85AS8MT-DS2v2-E.pdf#page=2) is the 11-ball Type A WLP. Its SPI data line shares B3 for input and output and goes high impedance in standby. Types B and C have separate lines. The supplier shows the underside without ball IDs. The mapping assumes CERN’s top-view numbering. Confirm orientation before assembly. CERN marks this part as not recommended.
+- [MB85R1001ANC-GE1](https://www.ramxeed.com/assets/images/products/datasheet/FeRAM/MB85R1001A-DS6v1-E.pdf#page=2) and [MB85R4001ANC-GE1](https://www.mouser.com/datasheet/2/1113/MB85R4001A_DS501_00005_5v1_E-2515466.pdf#page=2) each require CE1 low and CE2 high for selection. Pin 44 is an input. An NC pin may float or connect to VDD or VSS. **On the 4 Mbit part, connect pins 30–32 to VSS.** They now read DNU/VSS. Those same pins are NC on the 1 Mbit part. Check existing nets before substitution.
+- [MB85RC64TAPNF-G-BDE1](https://www.ramxeed.com/assets/images/products/datasheet/FeRAM/i1/MB85RC64TA-DS5v0-E.pdf#page=2) uses A0–A2 to select its I²C device address. Strap them to the intended levels. SDA is bidirectional with an open-drain output and needs a pull-up. A high level on WP protects the entire array.

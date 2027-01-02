@@ -623563,21 +623563,19 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 0 3.81 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 0 1.27 0)
+			(at 10.16 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -623598,7 +623596,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "64Mbit, 3V Serial Flash Memory with 133Mhz Multi I/O SPI & QUAD/I/O QPI DTR Interface, -40°C to +105°C"
+		(property "Description" "64-Mbit SPI serial NOR flash, single, dual and quad I/O"
 			(at 0 0 0)
 			(effects
 				(font
@@ -623607,26 +623605,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "IS25LP064A-JBLE_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "IS25LP064A-JBLE_1_1"
+			(rectangle (start 0 0) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI(IO0)"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -623637,14 +623624,15 @@
 						)
 					)
 				)
+				(alternate "IO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO(IO1)"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -623655,6 +623643,7 @@
 						)
 					)
 				)
+				(alternate "IO1" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -7.62 0)
@@ -623662,7 +623651,7 @@
 				(name "SCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -623674,13 +623663,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CE}"
+				(name "CE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -623692,13 +623681,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}(IO2)"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -623709,14 +623698,15 @@
 						)
 					)
 				)
+				(alternate "IO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}(IO3)"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -623727,6 +623717,7 @@
 						)
 					)
 				)
+				(alternate "IO3" bidirectional line)
 			)
 			(pin power_in line
 				(at 25.4 -2.54 180)
@@ -623734,7 +623725,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -623752,7 +623743,195 @@
 				(name "GND"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IS25LP064A-JBLE_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "8M×8"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CE"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO3" bidirectional line)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -623775,21 +623954,19 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 0 3.81 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 0 1.27 0)
+			(at 10.16 -22.67 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
-				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -623810,7 +623987,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "64Mbit, 3V Serial Flash Memory with 133Mhz Multi I/O SPI & QUAD/I/O QPI DTR Interface, -40°C to +105°C"
+		(property "Description" "64-Mbit SPI serial NOR flash, single, dual and quad I/O"
 			(at 0 0 0)
 			(effects
 				(font
@@ -623819,26 +623996,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "IS25LP064A-JBLE [alt]_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -20.32)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "IS25LP064A-JBLE [alt]_1_1"
+			(rectangle (start 0 0) (end 20.32 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI(IO0)"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -623849,14 +624015,15 @@
 						)
 					)
 				)
+				(alternate "IO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO(IO1)"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -623867,14 +624034,15 @@
 						)
 					)
 				)
+				(alternate "IO1" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "~{WP}(IO2)"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -623885,14 +624053,15 @@
 						)
 					)
 				)
+				(alternate "IO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{HOLD}(IO3)"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -623903,14 +624072,15 @@
 						)
 					)
 				)
+				(alternate "IO3" bidirectional line)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{CE}"
+				(name "CE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -623928,7 +624098,7 @@
 				(name "SCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -623946,7 +624116,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -623964,7 +624134,195 @@
 				(name "GND"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IS25LP064A-JBLE [alt]_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "8M×8"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO1" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO3" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "CE"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "SCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -623987,7 +624345,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -623995,7 +624353,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -19.05 0)
+			(at 10.16 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -624020,7 +624378,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "128M-bit Serial Flash Memory with 133MHz Multi I/O SPI & Quad I/O QPI DTR Interface"
+		(property "Description" "128-Mbit SPI serial NOR flash, single, dual and quad I/O"
 			(at 0 0 0)
 			(effects
 				(font
@@ -624029,26 +624387,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "IS25LP128-JBLE_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "IS25LP128-JBLE_1_1"
+			(rectangle (start 0 0) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI(IO0)"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624059,14 +624406,15 @@
 						)
 					)
 				)
+				(alternate "IO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO(IO1)"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624077,6 +624425,7 @@
 						)
 					)
 				)
+				(alternate "IO1" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -7.62 0)
@@ -624084,7 +624433,7 @@
 				(name "SCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624096,13 +624445,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CE}"
+				(name "CE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624114,13 +624463,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}(IO2)"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624131,14 +624480,15 @@
 						)
 					)
 				)
+				(alternate "IO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}(IO3)"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624149,6 +624499,7 @@
 						)
 					)
 				)
+				(alternate "IO3" bidirectional line)
 			)
 			(pin power_in line
 				(at 25.4 -2.54 180)
@@ -624156,7 +624507,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624174,7 +624525,195 @@
 				(name "GND"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IS25LP128-JBLE_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "16M×8"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CE"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO3" bidirectional line)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -624197,7 +624736,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 12.7 1.27 0)
+			(at 12.7 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -624205,7 +624744,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 12.7 -26.67 0)
+			(at 12.7 -27.75 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -624230,7 +624769,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "256Mbit, Serial Flash Memory 166MHz Multi I/O SPI & Quad I/O QPI DTR Interface"
+		(property "Description" "256-Mbit SPI serial NOR flash, single, dual and quad I/O"
 			(at 0 0 0)
 			(effects
 				(font
@@ -624239,26 +624778,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "IS25LP256D-JM_1_0"
-			(rectangle
-				(start 25.4 0)
-				(end 0 -25.4)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "IS25LP256D-JM_1_1"
+			(rectangle (start 0 0) (end 25.4 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI(IO0)"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624269,14 +624797,15 @@
 						)
 					)
 				)
+				(alternate "IO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO(IO1)"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624287,6 +624816,7 @@
 						)
 					)
 				)
+				(alternate "IO1" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -7.62 0)
@@ -624294,7 +624824,7 @@
 				(name "SCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624306,13 +624836,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CE}"
+				(name "CE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624324,13 +624854,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}(IO2)"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624341,14 +624871,15 @@
 						)
 					)
 				)
+				(alternate "IO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HLD}/~{RST}(IO3)"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624359,14 +624890,16 @@
 						)
 					)
 				)
+				(alternate "IO3" bidirectional line)
+				(alternate "RESET" input inverted)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624378,13 +624911,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -22.86 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624402,7 +624935,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624420,7 +624953,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624432,13 +624965,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -10.16 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624450,13 +624983,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -12.7 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624468,13 +625001,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -15.24 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624486,13 +625019,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -17.78 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624504,13 +625037,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -20.32 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624522,13 +625055,346 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 30.48 -22.86 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IS25LP256D-JM_1_2"
+			(rectangle (start 0 10.16) (end 25.4 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 25.4 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 12.7 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "32M×8"
+				(at 12.7 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 12.7 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CE"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO3" bidirectional line)
+				(alternate "RESET" input inverted)
+			)
+			(pin no_connect line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 30.48 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -15.24 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -17.78 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -20.32 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 30.48 -22.86 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -624551,7 +625417,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -624559,7 +625425,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -26.67 0)
+			(at 10.16 -27.75 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -624584,7 +625450,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "256Mbit, Serial Flash Memory 166MHz Multi I/O SPI & Quad I/O QPI DTR Interface"
+		(property "Description" "256-Mbit SPI serial NOR flash, single, dual and quad I/O, dedicated active-low reset on pin 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -624593,26 +625459,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "IS25LP256E-RM_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -25.4)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "IS25LP256E-RM_1_1"
+			(rectangle (start 0 0) (end 20.32 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI(IO0)"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624623,14 +625478,15 @@
 						)
 					)
 				)
+				(alternate "IO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO(IO1)"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624641,6 +625497,7 @@
 						)
 					)
 				)
+				(alternate "IO1" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -7.62 0)
@@ -624648,7 +625505,7 @@
 				(name "SCK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624660,13 +625517,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CE}"
+				(name "CE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624678,13 +625535,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}(IO2)"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624695,14 +625552,15 @@
 						)
 					)
 				)
+				(alternate "IO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{RESET}(IO3)"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624713,14 +625571,16 @@
 						)
 					)
 				)
+				(alternate "IO3" bidirectional line)
+				(alternate "RESET" input inverted)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -20.32 0)
 				(length 5.08)
-				(name "~{RESET}/NC"
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624731,14 +625591,15 @@
 						)
 					)
 				)
+				(alternate "NC" no_connect line)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -22.86 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624756,7 +625617,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624774,7 +625635,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624786,13 +625647,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -10.16 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624804,13 +625665,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -12.7 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624822,13 +625683,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -15.24 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624840,13 +625701,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -17.78 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624858,13 +625719,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -20.32 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -624876,13 +625737,347 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -22.86 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IS25LP256E-RM_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "32M×8"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CE"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO3" bidirectional line)
+				(alternate "RESET" input inverted)
+			)
+			(pin input inverted
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "RESET"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "NC" no_connect line)
+			)
+			(pin no_connect line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -22.86 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -1036372,7 +1037567,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 11.43 1.27 0)
+			(at 11.43 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1036380,7 +1037575,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 11.43 -19.05 0)
+			(at 11.43 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1036405,7 +1037600,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "128Mb, 3V, Serial Multi I/O Flash Memory"
+		(property "Description" "128-Mbit SPI serial NOR flash, single, dual and quad I/O, exposed pad may float or connect to GND"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1036414,38 +1037609,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "MX25L12833FZ2I-10G_1_0"
-			(rectangle
-				(start 22.86 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(rectangle
-				(start 22.86 -13.97)
-				(end 22.352 -16.51)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(pin bidirectional line
+		(symbol "MX25L12833FZ2I-10G_1_1"
+			(rectangle (start 0 0) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI/SIO0"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036456,14 +1037628,15 @@
 						)
 					)
 				)
+				(alternate "SIO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO/SIO1"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036474,6 +1037647,7 @@
 						)
 					)
 				)
+				(alternate "SIO1" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -7.62 0)
@@ -1036481,7 +1037655,7 @@
 				(name "SCLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036493,13 +1037667,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036511,13 +1037685,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}/SIO2"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036528,14 +1037702,15 @@
 						)
 					)
 				)
+				(alternate "SIO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{RESET}/SIO3"
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036546,6 +1037721,7 @@
 						)
 					)
 				)
+				(alternate "SIO3" bidirectional line)
 			)
 			(pin power_in line
 				(at 27.94 -2.54 180)
@@ -1036553,7 +1037729,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036571,7 +1037747,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036583,13 +1037759,219 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 27.94 -15.24 180)
 				(length 5.08)
 				(name "EP"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MX25L12833FZ2I-10G_1_2"
+			(rectangle (start 0 10.16) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 22.86 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 11.43 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "16M×8"
+				(at 11.43 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 11.43 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RESET"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO3" bidirectional line)
+			)
+			(pin power_in line
+				(at 27.94 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 27.94 -15.24 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -1036612,7 +1037994,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 11.43 1.27 0)
+			(at 11.43 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1036620,7 +1038002,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 11.43 -19.05 0)
+			(at 11.43 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1036645,7 +1038027,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "128Mb, 3V, Serial Multi I/O Flash Memory"
+		(property "Description" "128-Mbit SPI serial NOR flash, single, dual and quad I/O"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1036654,26 +1038036,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "MX25L12835FM2I-10G_1_0"
-			(rectangle
-				(start 22.86 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "MX25L12835FM2I-10G_1_1"
+			(rectangle (start 0 0) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI/SIO0"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036684,14 +1038055,15 @@
 						)
 					)
 				)
+				(alternate "SIO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO/SIO1"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036702,6 +1038074,7 @@
 						)
 					)
 				)
+				(alternate "SIO1" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -7.62 0)
@@ -1036709,7 +1038082,7 @@
 				(name "SCLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036721,13 +1038094,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036739,13 +1038112,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}/SIO2"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036756,14 +1038129,15 @@
 						)
 					)
 				)
+				(alternate "SIO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{RESET}/SIO3"
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036774,6 +1038148,7 @@
 						)
 					)
 				)
+				(alternate "SIO3" bidirectional line)
 			)
 			(pin power_in line
 				(at 27.94 -2.54 180)
@@ -1036781,7 +1038156,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036799,7 +1038174,195 @@
 				(name "GND"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MX25L12835FM2I-10G_1_2"
+			(rectangle (start 0 10.16) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 22.86 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 11.43 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "16M×8"
+				(at 11.43 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 11.43 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RESET"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO3" bidirectional line)
+			)
+			(pin power_in line
+				(at 27.94 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -1036822,7 +1038385,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 11.43 1.27 0)
+			(at 11.43 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1036830,7 +1038393,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 11.43 -19.05 0)
+			(at 11.43 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1036855,7 +1038418,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "128Mb, 3V, Serial Multi I/O Flash Memory"
+		(property "Description" "128-Mbit SPI serial NOR flash, single, dual and quad I/O, exposed pad may float or connect to GND"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1036864,38 +1038427,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "MX25L12835FZNI-10G_1_0"
-			(rectangle
-				(start 22.86 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(rectangle
-				(start 22.86 -13.97)
-				(end 22.352 -16.51)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(pin bidirectional line
+		(symbol "MX25L12835FZNI-10G_1_1"
+			(rectangle (start 0 0) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI/SIO0"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036906,14 +1038446,15 @@
 						)
 					)
 				)
+				(alternate "SIO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO/SIO1"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036924,6 +1038465,7 @@
 						)
 					)
 				)
+				(alternate "SIO1" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -7.62 0)
@@ -1036931,7 +1038473,7 @@
 				(name "SCLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036943,13 +1038485,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036961,13 +1038503,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}/SIO2"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036978,14 +1038520,15 @@
 						)
 					)
 				)
+				(alternate "SIO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{RESET}/SIO3"
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1036996,6 +1038539,7 @@
 						)
 					)
 				)
+				(alternate "SIO3" bidirectional line)
 			)
 			(pin power_in line
 				(at 27.94 -2.54 180)
@@ -1037003,7 +1038547,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037021,7 +1038565,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037033,13 +1038577,219 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 27.94 -15.24 180)
 				(length 5.08)
 				(name "EP"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MX25L12835FZNI-10G_1_2"
+			(rectangle (start 0 10.16) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 22.86 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 11.43 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "16M×8"
+				(at 11.43 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 11.43 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RESET"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO3" bidirectional line)
+			)
+			(pin power_in line
+				(at 27.94 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 27.94 -15.24 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -1037062,7 +1038812,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 11.43 1.27 0)
+			(at 11.43 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1037070,7 +1038820,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 11.43 -26.67 0)
+			(at 11.43 -27.75 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1037095,7 +1038845,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "32Mb (x1/x2/x4), 3V, CMOS MXSMIO® Serial Multi I/O Flash Memory"
+		(property "Description" "32-Mbit SPI serial NOR flash, single, dual and quad I/O"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1037104,26 +1038854,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "MX25L3233FMI-08G_1_0"
-			(rectangle
-				(start 22.86 0)
-				(end 0 -25.4)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "MX25L3233FMI-08G_1_1"
+			(rectangle (start 0 0) (end 22.86 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI/SIO0"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037134,14 +1038873,15 @@
 						)
 					)
 				)
+				(alternate "SIO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO/SIO1"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037152,6 +1038892,7 @@
 						)
 					)
 				)
+				(alternate "SIO1" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -7.62 0)
@@ -1037159,7 +1038900,7 @@
 				(name "SCLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037171,13 +1038912,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037189,13 +1038930,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}/SIO2"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037206,14 +1038947,15 @@
 						)
 					)
 				)
+				(alternate "SIO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}/SIO3"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037224,14 +1038966,15 @@
 						)
 					)
 				)
+				(alternate "SIO3" bidirectional line)
 			)
-			(pin input line
+			(pin no_connect line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037243,13 +1038986,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin no_connect line
 				(at -5.08 -22.86 0)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037267,7 +1039010,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037285,7 +1039028,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037297,13 +1039040,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin no_connect line
 				(at 27.94 -10.16 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037315,13 +1039058,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin no_connect line
 				(at 27.94 -12.7 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037333,13 +1039076,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin no_connect line
 				(at 27.94 -15.24 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037351,13 +1039094,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin no_connect line
 				(at 27.94 -17.78 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037369,13 +1039112,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin no_connect line
 				(at 27.94 -20.32 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037387,13 +1039130,345 @@
 					)
 				)
 			)
-			(pin input line
+			(pin no_connect line
 				(at 27.94 -22.86 180)
 				(length 5.08)
 				(name "NC"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MX25L3233FMI-08G_1_2"
+			(rectangle (start 0 10.16) (end 22.86 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 22.86 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 11.43 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "4M×8"
+				(at 11.43 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 11.43 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO3" bidirectional line)
+			)
+			(pin no_connect line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 27.94 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 27.94 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 27.94 -15.24 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 27.94 -17.78 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 27.94 -20.32 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 27.94 -22.86 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -1037416,7 +1039491,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 11.43 1.27 0)
+			(at 11.43 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1037424,7 +1039499,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 11.43 -19.05 0)
+			(at 11.43 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1037449,7 +1039524,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "128Mb, 3V, Serial Multi I/O Flash Memory"
+		(property "Description" "128-Mbit SPI serial NOR flash, single, dual and quad I/O, exposed pad may float or connect to GND, 1.8 V class"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1037458,38 +1039533,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "MX25U12835FZ2I-10G_1_0"
-			(rectangle
-				(start 22.86 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(rectangle
-				(start 22.86 -13.97)
-				(end 22.352 -16.51)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(pin bidirectional line
+		(symbol "MX25U12835FZ2I-10G_1_1"
+			(rectangle (start 0 0) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI/SIO0"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037500,14 +1039552,15 @@
 						)
 					)
 				)
+				(alternate "SIO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO/SIO1"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037518,6 +1039571,7 @@
 						)
 					)
 				)
+				(alternate "SIO1" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -7.62 0)
@@ -1037525,7 +1039579,7 @@
 				(name "SCLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037537,13 +1039591,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037555,13 +1039609,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}/SIO2"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037572,14 +1039626,15 @@
 						)
 					)
 				)
+				(alternate "SIO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{RESET}/SIO3"
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037590,6 +1039645,7 @@
 						)
 					)
 				)
+				(alternate "SIO3" bidirectional line)
 			)
 			(pin power_in line
 				(at 27.94 -2.54 180)
@@ -1037597,7 +1039653,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037615,7 +1039671,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037627,13 +1039683,219 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 27.94 -15.24 180)
 				(length 5.08)
 				(name "EP"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MX25U12835FZ2I-10G_1_2"
+			(rectangle (start 0 10.16) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 22.86 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 11.43 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "16M×8"
+				(at 11.43 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 11.43 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RESET"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO3" bidirectional line)
+			)
+			(pin power_in line
+				(at 27.94 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 27.94 -15.24 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -1037656,7 +1039918,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 11.43 1.27 0)
+			(at 11.43 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1037664,7 +1039926,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 11.43 -19.05 0)
+			(at 11.43 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1037689,7 +1039951,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "128Mb, 3V, Serial Multi I/O Flash Memory"
+		(property "Description" "256-Mbit SPI serial NOR flash, single, dual and quad I/O, exposed pad may float or connect to GND, 1.8 V class"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1037698,38 +1039960,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "MX25U25643GZNI00_1_0"
-			(rectangle
-				(start 22.86 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(rectangle
-				(start 22.86 -14.224)
-				(end 22.352 -16.51)
-				(stroke
-					(width -0.0001)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(pin bidirectional line
+		(symbol "MX25U25643GZNI00_1_1"
+			(rectangle (start 0 0) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI/SIO0"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037740,14 +1039979,15 @@
 						)
 					)
 				)
+				(alternate "SIO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO/SIO1"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037758,6 +1039998,7 @@
 						)
 					)
 				)
+				(alternate "SIO1" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -7.62 0)
@@ -1037765,7 +1040006,7 @@
 				(name "SCLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037777,13 +1040018,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037795,13 +1040036,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}/SIO2"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037812,14 +1040053,15 @@
 						)
 					)
 				)
+				(alternate "SIO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{RESET}/SIO3"
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037830,6 +1040072,7 @@
 						)
 					)
 				)
+				(alternate "SIO3" bidirectional line)
 			)
 			(pin power_in line
 				(at 27.94 -2.54 180)
@@ -1037837,7 +1040080,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037855,7 +1040098,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037867,13 +1040110,219 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 27.94 -15.24 180)
 				(length 5.08)
 				(name "EP"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MX25U25643GZNI00_1_2"
+			(rectangle (start 0 10.16) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 22.86 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 11.43 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "32M×8"
+				(at 11.43 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 11.43 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RESET"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO3" bidirectional line)
+			)
+			(pin power_in line
+				(at 27.94 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 27.94 -15.24 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -1037896,7 +1040345,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 11.43 1.27 0)
+			(at 11.43 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1037904,7 +1040353,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 11.43 -19.05 0)
+			(at 11.43 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1037929,7 +1040378,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "32Mb (4M x 8), 1.8V, CMOS MXSMIO® Serial Multi I/O Flash Memory"
+		(property "Description" "32-Mbit SPI serial NOR flash, single, dual and quad I/O, 1.8 V class"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1037938,26 +1040387,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "MX25U3235FM2I-10G_1_0"
-			(rectangle
-				(start 22.86 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin bidirectional line
+		(symbol "MX25U3235FM2I-10G_1_1"
+			(rectangle (start 0 0) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "SI/SIO0"
+				(name "SI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037968,14 +1040406,15 @@
 						)
 					)
 				)
+				(alternate "SIO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "SO/SIO1"
+				(name "SO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1037986,6 +1040425,7 @@
 						)
 					)
 				)
+				(alternate "SIO1" bidirectional line)
 			)
 			(pin input clock
 				(at -5.08 -7.62 0)
@@ -1037993,7 +1040433,7 @@
 				(name "SCLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1038005,13 +1040445,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1038023,13 +1040463,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}/SIO2"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1038040,14 +1040480,15 @@
 						)
 					)
 				)
+				(alternate "SIO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{RESET}/SIO3"
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1038058,6 +1040499,7 @@
 						)
 					)
 				)
+				(alternate "SIO3" bidirectional line)
 			)
 			(pin power_in line
 				(at 27.94 -2.54 180)
@@ -1038065,7 +1040507,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1038083,7 +1040525,195 @@
 				(name "GND"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MX25U3235FM2I-10G_1_2"
+			(rectangle (start 0 10.16) (end 22.86 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 22.86 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 11.43 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "4M×8"
+				(at 11.43 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 11.43 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -4.54) (xy 7 -4.54) (xy 6.32 -5.69) (xy 5.64 -4.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO1" bidirectional line)
+			)
+			(pin input clock
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "SCLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RESET"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "SIO3" bidirectional line)
+			)
+			(pin power_in line
+				(at 27.94 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 27.94 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -1244998,7 +1247628,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1245006,7 +1247636,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -19.05 0)
+			(at 10.16 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1245031,7 +1247661,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "128M-bit Serial Flash Memory with uniform 4KB sectors and Dual/Quad SPI and QPI"
+		(property "Description" "128-Mbit SPI serial NOR flash, single, dual and quad I/O, exposed pad may float or connect to GND"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1245040,26 +1247670,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "W25Q128FVEIG_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "W25Q128FVEIG_1_1"
+			(rectangle (start 0 0) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input clock
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245071,13 +1247690,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "DI(IO0)"
+				(name "DI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245088,14 +1247707,15 @@
 						)
 					)
 				)
+				(alternate "IO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "DO(IO1)"
+				(name "DO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245106,14 +1247726,15 @@
 						)
 					)
 				)
+				(alternate "IO1" bidirectional line)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245125,13 +1247746,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}(IO2)"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245142,14 +1247763,15 @@
 						)
 					)
 				)
+				(alternate "IO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}_~{RST}(IO3)"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245160,6 +1247782,8 @@
 						)
 					)
 				)
+				(alternate "IO3" bidirectional line)
+				(alternate "RESET" input inverted)
 			)
 			(pin power_in line
 				(at 25.4 -2.54 180)
@@ -1245167,7 +1247791,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245185,11 +1247809,236 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "W25Q128FVEIG_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "16M×8"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -7.08) (xy 7 -7.08) (xy 6.32 -8.23) (xy 5.64 -7.08)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input clock
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "DO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO1" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO3" bidirectional line)
+				(alternate "RESET" input inverted)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1245208,7 +1248057,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1245216,7 +1248065,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -19.05 0)
+			(at 10.16 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1245241,7 +1248090,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "128M-bit Serial Flash Memory with uniform 4KB sectors and Dual/Quad SPI and QPI"
+		(property "Description" "128-Mbit SPI serial NOR flash, single, dual and quad I/O"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1245250,26 +1248099,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "W25Q128FVSIG_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "W25Q128FVSIG_1_1"
+			(rectangle (start 0 0) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input clock
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245281,13 +1248119,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "DI(IO0)"
+				(name "DI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245298,14 +1248136,15 @@
 						)
 					)
 				)
+				(alternate "IO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "DO(IO1)"
+				(name "DO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245316,14 +1248155,15 @@
 						)
 					)
 				)
+				(alternate "IO1" bidirectional line)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245335,13 +1248175,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}(IO2)"
+				(name "WP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245352,14 +1248192,15 @@
 						)
 					)
 				)
+				(alternate "IO2" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin input inverted
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}_~{RST}(IO3)"
+				(name "HOLD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245370,6 +1248211,8 @@
 						)
 					)
 				)
+				(alternate "IO3" bidirectional line)
+				(alternate "RESET" input inverted)
 			)
 			(pin power_in line
 				(at 25.4 -2.54 180)
@@ -1245377,7 +1248220,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245395,7 +1248238,196 @@
 				(name "GND"
 					(effects
 						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "W25Q128FVSIG_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "16M×8"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -7.08) (xy 7 -7.08) (xy 6.32 -8.23) (xy 5.64 -7.08)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input clock
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "DO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO1" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "WP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO2" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "HOLD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO3" bidirectional line)
+				(alternate "RESET" input inverted)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -1245418,7 +1248450,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1245426,7 +1248458,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -19.05 0)
+			(at 10.16 -20.13 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1245451,7 +1248483,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "128M-bit Serial Flash Memory with uniform 4KB sectors and Dual/Quad SPI and QPI"
+		(property "Description" "128-Mbit SPI serial NOR flash, single, dual and quad I/O, QE fixed at 1, exposed pad may float or connect to GND"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1245460,26 +1248492,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "W25Q128JVPIQ_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -17.78)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "W25Q128JVPIQ_1_1"
+			(rectangle (start 0 0) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input clock
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245491,13 +1248512,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "DI(IO0)"
+				(name "DI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245508,14 +1248529,15 @@
 						)
 					)
 				)
+				(alternate "IO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "DO(IO1)"
+				(name "DO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245526,14 +1248548,15 @@
 						)
 					)
 				)
+				(alternate "IO1" bidirectional line)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245548,10 +1248571,10 @@
 			(pin bidirectional line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}(IO2)"
+				(name "IO2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245566,10 +1248589,10 @@
 			(pin bidirectional line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}_~{RST}(IO3)"
+				(name "IO3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245587,7 +1248610,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245605,11 +1248628,263 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "W25Q128JVPIQ_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -17.78) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "16M×8"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -7.08) (xy 7 -7.08) (xy 6.32 -8.23) (xy 5.64 -7.08)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.64 -12.16) (xy 7 -12.16) (xy 6.32 -13.31) (xy 5.64 -12.16)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -12.38) (xy 7.38 -12.7) (xy 7.9 -13.02)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -12.7) (xy 9.72 -12.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -12.38) (xy 9.72 -12.7) (xy 9.2 -13.02)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.64 -14.7) (xy 7 -14.7) (xy 6.32 -15.85) (xy 5.64 -14.7)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -14.92) (xy 7.38 -15.24) (xy 7.9 -15.56)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -15.24) (xy 9.72 -15.24)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -14.92) (xy 9.72 -15.24) (xy 9.2 -15.56)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input clock
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "DO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO1" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "IO2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "IO3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1245628,7 +1248903,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 12.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1245636,7 +1248911,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -21.59 0)
+			(at 10.16 -27.75 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -1245661,7 +1248936,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "64M-bit Serial Flash Memory with uniform 4KB sectors and Dual/Quad SPI"
+		(property "Description" "64-Mbit SPI serial NOR flash, single, dual and quad I/O, QE fixed at 1, dedicated active-low reset on pin 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1245670,26 +1248945,15 @@
 				(hide yes)
 			)
 		)
-		(symbol "W25Q64JVSFIQ_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -20.32)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "W25Q64JVSFIQ_1_1"
+			(rectangle (start 0 0) (end 20.32 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input clock
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "CLK"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245701,13 +1248965,13 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "DI(IO0)"
+				(name "DI"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245718,14 +1248982,15 @@
 						)
 					)
 				)
+				(alternate "IO0" bidirectional line)
 			)
-			(pin bidirectional line
+			(pin tri_state line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "DO(IO1)"
+				(name "DO"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245736,14 +1249001,15 @@
 						)
 					)
 				)
+				(alternate "IO1" bidirectional line)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{CS}"
+				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245758,10 +1249024,10 @@
 			(pin bidirectional line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "~{WP}(IO2)"
+				(name "IO2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245776,10 +1249042,10 @@
 			(pin bidirectional line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "~{HOLD}_~{RST}(IO3)"
+				(name "IO3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245791,13 +1249057,13 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "~{RESET}"
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245815,7 +1249081,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -1245833,11 +1249099,497 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -22.86 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "W25Q64JVSFIQ_1_2"
+			(rectangle (start 0 10.16) (end 20.32 -25.4) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 0) (xy 20.32 0)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FLASH"
+				(at 10.16 7.62 0)
+				(effects
+					(font
+						(size 1.13 1.13)
+					)
+				)
+			)
+			(text "8M×8"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "SPI ×1/×2/×4"
+				(at 10.16 2.54 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline (pts (xy 5.64 -7.08) (xy 7 -7.08) (xy 6.32 -8.23) (xy 5.64 -7.08)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.64 -12.16) (xy 7 -12.16) (xy 6.32 -13.31) (xy 5.64 -12.16)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -12.38) (xy 7.38 -12.7) (xy 7.9 -13.02)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -12.7) (xy 9.72 -12.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -12.38) (xy 9.72 -12.7) (xy 9.2 -13.02)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 5.64 -14.7) (xy 7 -14.7) (xy 6.32 -15.85) (xy 5.64 -14.7)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 7.9 -14.92) (xy 7.38 -15.24) (xy 7.9 -15.56)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 7.38 -15.24) (xy 9.72 -15.24)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 9.2 -14.92) (xy 9.72 -15.24) (xy 9.2 -15.56)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(pin input clock
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "DI"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO0" bidirectional line)
+			)
+			(pin tri_state line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "DO"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "IO1" bidirectional line)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "CS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "IO2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "IO3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "RESET"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -12.7 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -22.86 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)

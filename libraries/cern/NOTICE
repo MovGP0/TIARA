@@ -714,3 +714,12 @@ MR2A16AYS35 and MR4A16BYS35. TIARA corrected descriptions, address
 and reserved pin roles and control polarities. The drawings identify
 address ranges, three-state data buses and byte controls.
 The original terminal positions are unchanged.
+
+On 2027-01-02 TIARA added IEC alternatives and selectable serial data
+pins to both IS25LP064A-JBLE symbols, IS25LP128-JBLE, IS25LP256D-JM,
+IS25LP256E-RM, MX25L12833FZ2I-10G, MX25L12835FM2I-10G, MX25L12835FZNI-10G,
+MX25L3233FMI-08G, MX25U12835FZ2I-10G, MX25U25643GZNI00, MX25U3235FM2I-10G,
+W25Q128FVEIG, W25Q128FVSIG, W25Q128JVPIQ and W25Q64JVSFIQ. TIARA revised
+descriptions, control polarities, reset options and reserved leads,
+added two missing exposed lands and seven NC pins, and preserved the
+positions of all existing terminals.

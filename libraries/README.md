@@ -4095,3 +4095,18 @@ Both [8 ns orders](https://datasheet.lcsc.com/datasheet/pdf/26a60e7041dc9ba1dd64
 retain IC and new IEC placements use CFA. Terminal positions are unchanged.
 Allow 5.08 mm above the body for the IEC title and check net names derived
 from I/O labels when updating existing circuits.
+
+## CERN 32-bit SDRAM
+
+Each IEC drawing shows the row and column counts **per bank**. The rising
+clock edge samples commands, addresses and data. A10 also selects auto-precharge.
+DQM0 through DQM3 are active-high inputs that mask successive bytes from
+DQ0–7 to DQ24–31. The symbols show byte assignments without modeling latency.
+
+- The [Alliance AS4C16M32MS-7BCN](https://www.alliancememory.com/wp-content/uploads/AS4C32M16MS-7BCN_512M-LOW-POWER-SDRAM_AS4C32M16MS-7BCN__AS4C32M16MS-6BIN-rev1.0-June-2016.pdf#page=2) is a 133 MHz, 16M × 32 device. H7 is A13 only in the [reduced-page configuration](https://www.alliancememory.com/wp-content/uploads/AS4C32M16MS-7BCN_512M-LOW-POWER-SDRAM_AS4C32M16MS-7BCN__AS4C32M16MS-6BIN-rev1.0-June-2016.pdf#page=4). K2 is DNU and may float or connect to VSS or VSSQ. [Alliance ended shipments in 2018](https://www.alliancememory.com/wp-content/uploads/20171130-AllianceMemory_PCN20512M-AS4C16M32MS-32M16MS-LPSDRAM_30November2017_v1.0.pdf#page=2). Its replacement has the MSA suffix. The separate CERN MA entry remains unverified.
+- Pin 69 is A12 on the [IS42S32160F](https://datasheet.lcsc.com/datasheet/pdf/69b92f7b55b6d6826cdb34801f64d6a4.pdf#page=3) and NC on the [IS42S32800B](https://media.digikey.com/pdf/Data%20Sheets/ISSI%20PDFs/IS42S32800B.pdf#page=4). Both use 512 columns.
+- [Micron MT48LC4M32B2TG-6](https://www.rchips.com/_upload/Product/pdf/MT48LC4M32B2.pdf#page=9) uses 256 columns. Pin 70 is NU and must remain unconnected. Its obsolete status comes from CERN.
+
+Standard drawings retain IC and new IEC placements use CFA. Keep 5.08 mm
+free above the body for the IEC title. Terminal positions are unchanged.
+Review any net names derived from A10, which now shows both functions.

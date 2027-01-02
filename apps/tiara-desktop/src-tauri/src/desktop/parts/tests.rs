@@ -109,6 +109,7 @@ mod cern_rf_baluns;
 mod cern_rf_transformers;
 mod cern_s25;
 mod cern_schrack_relays;
+mod cern_sdram;
 mod cern_selectors;
 mod cern_sensing_and_flyback;
 mod cern_sensor_power_modules;

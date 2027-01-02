@@ -985668,13 +985668,13 @@
 	)
 	(symbol "MCP4728"
 		(pin_names
-			(offset 1.27)
+			(offset 1.58)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 10.16 11.24 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -985682,7 +985682,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 10.16 -21.59 0)
+			(at 10.16 -22.67 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -985707,7 +985707,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "I2C Real-Time Clock/Calendar with EEPROM, SRAM, Unique ID and Battery Switchover"
+		(property "Description" "MCP4728, quad 12-bit I2C DAC with EEPROM and reprogrammable address, 2.7 to 5.5 V, MSOP-10"
 			(at 0 0 0)
 			(effects
 				(font
@@ -985716,33 +985716,22 @@
 				(hide yes)
 			)
 		)
-		(symbol "MCP4728_1_0"
-			(rectangle
-				(start 20.32 0)
-				(end 0 -20.32)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "MCP4728_1_1"
+			(rectangle (start 0 0) (end 20.32 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input clock
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -985753,32 +985742,32 @@
 				(name "SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 			)
-			(pin power_in line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "~{LDAC}"
+				(name "LDAC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -985789,14 +985778,14 @@
 				(name "RDY/~{BSY}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -985807,14 +985796,14 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -985825,14 +985814,14 @@
 				(name "VOUTD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -985843,14 +985832,14 @@
 				(name "VOUTC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -985861,14 +985850,14 @@
 				(name "VOUTB"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -985879,14 +985868,14 @@
 				(name "VOUTA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -985897,14 +985886,556 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MCP4728_1_2"
+			(rectangle (start 0 8.89) (end 20.32 -20.32) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 20.32 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "DAC"
+				(at 7.72 6.35 0)
+				(effects
+					(font
+						(size 1.19 1.19)
+					)
+				)
+			)
+			(text "#"
+				(at 11.73 6.35 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.8 5.6) (xy 13.42 7.1)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 13.96 6.35) (mid 14.55 6.94) (end 15.14 6.35) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 13.96 6.35) (xy 13.96 5.71)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.14 6.35) (xy 15.14 5.71)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "4 × 12 bit"
+				(at 10.16 3.55 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "I²C"
+				(at 7.62 -2.54 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(polyline (pts (xy 5.89 -4.76) (xy 5.37 -5.08) (xy 5.89 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 5.37 -5.08) (xy 7.71 -5.08)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 7.19 -4.76) (xy 7.71 -5.08) (xy 7.19 -5.4)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 8.33 -5.08) (xy 9.03 -4.38) (xy 9.73 -5.08) (xy 9.03 -5.78) (xy 8.33 -5.08)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 8.33 -5.78) (xy 9.73 -5.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 11.45 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.45 -1.27) (xy 11.45 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 12.17 -2.54) (mid 12.76 -1.95) (end 13.35 -2.54) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 12.17 -2.54) (xy 12.17 -3.18)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.35 -2.54) (xy 13.35 -3.18)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.45 -3.81) (xy 20.32 -3.81)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 12.17 -5.08) (mid 12.76 -4.49) (end 13.35 -5.08) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 12.17 -5.08) (xy 12.17 -5.72)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.35 -5.08) (xy 13.35 -5.72)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.45 -6.35) (xy 20.32 -6.35)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 12.17 -7.62) (mid 12.76 -7.03) (end 13.35 -7.62) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 12.17 -7.62) (xy 12.17 -8.26)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.35 -7.62) (xy 13.35 -8.26)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.45 -8.89) (xy 20.32 -8.89)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc (start 12.17 -10.16) (mid 12.76 -9.57) (end 13.35 -10.16) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 12.17 -10.16) (xy 12.17 -10.8)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.35 -10.16) (xy 13.35 -10.8)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.45 -11.43) (xy 20.32 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.45 -1.27) (xy 20.32 -1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.45 -1.27) (xy 11.45 -11.43)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 7.25 -10.7) (xy 8.57 -10.7) (xy 8.57 -9.62) (xy 9.45 -9.62)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 8.13 -10.7) (xy 8.13 -9.62) (xy 8.57 -9.62)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline (pts (xy 9.38 -12.7) (xy 10.08 -12) (xy 10.78 -12.7) (xy 10.08 -13.4) (xy 9.38 -12.7)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 9.38 -13.4) (xy 10.78 -13.4)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.45 -11.43) (xy 11.45 -15.24)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "EEPROM"
+				(at 15.74 -13.36 0)
+				(effects
+					(font
+						(size 0.98 0.98)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 20.32 -15.24)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "2.7–5.5 V"
+				(at 10.16 -17.78 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(pin input clock
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "SCL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "SDA"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "LDAC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "RDY/~{BSY}"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "VOUTD"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "VOUTC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "VOUTB"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "VOUTA"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)
@@ -985914,13 +986445,13 @@
 	)
 	(symbol "MCP79410"
 		(pin_names
-			(offset 1.27)
+			(offset 1.58)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 8.89 11.24 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -985928,7 +986459,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -24.13 0)
+			(at 8.89 -25.21 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -985953,7 +986484,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "I2C Real-Time Clock/Calendar with EEPROM, SRAM, Unique ID and Battery Switchover"
+		(property "Description" "MCP79410-I/SN, I2C real-time clock/calendar, 64-byte SRAM, 128-byte EEPROM, 64-bit unprogrammed protected EEPROM, battery backup, SOIC-8"
 			(at 0 0 0)
 			(effects
 				(font
@@ -985962,33 +986493,22 @@
 				(hide yes)
 			)
 		)
-		(symbol "MCP79410_1_0"
-			(rectangle
-				(start 17.78 0)
-				(end 0 -22.86)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
+		(symbol "MCP79410_1_1"
+			(rectangle (start 0 0) (end 17.78 -22.86) (stroke (width 0.16) (type solid)) (fill (type none)))
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "X1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -985999,14 +986519,14 @@
 				(name "X2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -986017,14 +986537,14 @@
 				(name "VBAT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -986035,14 +986555,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -986053,14 +986573,14 @@
 				(name "SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -986071,14 +986591,14 @@
 				(name "SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -986089,14 +986609,14 @@
 				(name "MFP"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
@@ -986107,14 +986627,317 @@
 				(name "VSS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1 1)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MCP79410_1_2"
+			(rectangle (start 0 8.89) (end 17.78 -22.86) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 17.78 1.27)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RTC"
+				(at 8.89 6.35 0)
+				(effects
+					(font
+						(size 1.19 1.19)
+					)
+				)
+			)
+			(text "32.768 kHz"
+				(at 8.89 3.55 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.12 1.27) (xy 8.12 -12.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -7.62) (xy 17.78 -7.62)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "OSC"
+				(at 5.87 -3.81 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(polyline (pts (xy 8.96 -2.54) (xy 9.66 -1.84) (xy 10.36 -2.54) (xy 9.66 -3.24) (xy 8.96 -2.54)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 8.96 -3.24) (xy 10.36 -3.24)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 11.52 -2.19) (xy 10.98 -2.54) (xy 11.52 -2.89)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 10.98 -2.54) (xy 12.58 -2.54)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline (pts (xy 12.04 -2.19) (xy 12.58 -2.54) (xy 12.04 -2.89)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(text "I²C"
+				(at 11.35 -5.08 0)
+				(effects
+					(font
+						(size 1.04 1.04)
+					)
+				)
+			)
+			(text "BACKUP"
+				(at 4.04 -8.77 0)
+				(effects
+					(font
+						(size 0.82 0.82)
+					)
+				)
+			)
+			(polyline (pts (xy 10.21 -10.16) (xy 10.91 -9.46) (xy 11.61 -10.16) (xy 10.91 -10.86) (xy 10.21 -10.16)) (stroke (width 0.16) (type solid)) (fill (type none)))
+			(polyline
+				(pts
+					(xy 10.21 -10.86) (xy 11.61 -10.86)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -12.7) (xy 17.78 -12.7)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "64 B SRAM"
+				(at 8.89 -14.08 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(text "128 B EEPROM"
+				(at 8.89 -16.46 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -17.78) (xy 17.78 -17.78)
+				)
+				(stroke
+					(width 0.16)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "X1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "X2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "VBAT"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -2.54 180)
+				(length 5.08)
+				(name "SDA"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at 22.86 -5.08 180)
+				(length 5.08)
+				(name "SCL"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "MFP"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 -20.32 180)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1 1)
 						)
 					)
 				)

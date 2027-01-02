@@ -826,3 +826,8 @@ MB85R1001A, MB85R4001A and MB85RC64TAPNF. Both styles use revised
 descriptions, native control inversion and corrected electrical roles.
 Pins 30 through 32 of MB85R4001A now indicate the required VSS tie.
 Existing terminal positions, lookup keys and PCB footprints are unchanged.
+
+On 2027-01-02 TIARA added IEC variants for MCP4728 and MCP79410.
+Both styles distinguish the quad DAC from the clock and its blank
+protected EEPROM. MCP4728 pin 4 is an active-low LDAC input with
+native inversion. Terminal positions and PCB footprints are unchanged.

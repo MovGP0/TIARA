@@ -77,7 +77,8 @@ fn iec_reference_table_has_unique_symbols_and_valid_codes() -> Result<(), String
         (
             include_str!("../iec-standard-logic.tsv"),
             // KFB denotes delayed forwarding in the EP195 family.
-            &["CF", "CFA", "GFB", "KE", "KFA", "KFB", "KFC", "TFC"][..],
+            // BKA identifies an RTC that supplies time information.
+            &["BKA", "CF", "CFA", "GFB", "KE", "KFA", "KFB", "KFC", "TFC"][..],
         ),
         (
             include_str!("../iec-modules.tsv"),

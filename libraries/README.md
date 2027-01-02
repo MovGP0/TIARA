@@ -4147,3 +4147,18 @@ terminal positions are preserved.
 - [MB85AS8MTPW-G-KBAERE1](https://www.ramxeed.com/assets/images/products/datasheet/ReRAM/MB85AS8MT-DS2v2-E.pdf#page=2) is the 11-ball Type A WLP. Its SPI data line shares B3 for input and output and goes high impedance in standby. Types B and C have separate lines. The supplier shows the underside without ball IDs. The mapping assumes CERN’s top-view numbering. Confirm orientation before assembly. CERN marks this part as not recommended.
 - [MB85R1001ANC-GE1](https://www.ramxeed.com/assets/images/products/datasheet/FeRAM/MB85R1001A-DS6v1-E.pdf#page=2) and [MB85R4001ANC-GE1](https://www.mouser.com/datasheet/2/1113/MB85R4001A_DS501_00005_5v1_E-2515466.pdf#page=2) each require CE1 low and CE2 high for selection. Pin 44 is an input. An NC pin may float or connect to VDD or VSS. **On the 4 Mbit part, connect pins 30–32 to VSS.** They now read DNU/VSS. Those same pins are NC on the 1 Mbit part. Check existing nets before substitution.
 - [MB85RC64TAPNF-G-BDE1](https://www.ramxeed.com/assets/images/products/datasheet/FeRAM/i1/MB85RC64TA-DS5v0-E.pdf#page=2) uses A0–A2 to select its I²C device address. Strap them to the intended levels. SDA is bidirectional with an open-drain output and needs a pull-up. A high level on WP protects the entire array.
+
+## CERN Microchip I²C DAC and clock
+
+The CERN Logic entries for the MCP4728 and MCP79410 shared a clock
+description. The two parts have different roles. Standard drawings use IC.
+The IEC headers need 8.89 mm above the body. All 18 pins retain their
+connection points.
+
+- **MCP4728 (TFC)** converts digital codes to four buffered analog voltages. [LDAC on pin 4](https://ww1.microchip.com/downloads/en/DeviceDoc/22187E.pdf#page=21) is an active-low Schmitt input. Check any wire that treated it as a power pin. RDY/BSY goes low during EEPROM programming and needs a pull-up if used. The [factory address options](https://ww1.microchip.com/downloads/en/DeviceDoc/22187E.pdf#page=65) are 0x60 for the default and A0 orders, and 0x61 for A1. These seven-bit addresses are reprogrammable.
+- **MCP79410 (BKA)** supplies time and calendar data. [Its protected EEPROM ships blank](https://ww1.microchip.com/downloads/en/DeviceDoc/20002266H.pdf#page=1). Connect VBAT to VSS when backup is unused. MFP needs a pull-up if used. Both devices use open-drain SDA.
+
+The DAC uses MSOP-10. CERN’s shared footprint uses 1.50 mm pads
+along the lead axis. [Microchip’s UN drawing](https://ww1.microchip.com/downloads/aemDocuments/documents/package-outline-drawings/c04-00021f.pdf#page=6)
+recommends at most 1.40 mm. Check the land pattern before fabrication.
+The symbol update leaves PCB footprints unchanged.

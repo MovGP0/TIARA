@@ -935,3 +935,9 @@ On 2027-01-02 TIARA added five RM48L950DPGET IEC units with selectable
 PGE functions, corrected the primary signal order and separated SPI
 directions, GPIO choices and native clock and inversion markings.
 Wire positions, contact numbers and unit membership are unchanged.
+
+On 2027-01-02 TIARA added IEC layouts and single-ended input
+choices for SI53301, Si53302, SI53308 and Si53340. TIARA corrected
+enable and supply types, marked unused pins, added Si53340 contact 8
+and aligned the three off-grid Q1b contacts. The Si5330x parts also
+support in-phase LVCMOS output choices. Footprints remain unchanged.

@@ -4601,3 +4601,24 @@ reference and KEB identifies the IEC control unit.
   pull-down. Keep the oscillator Kelvin return distinct from VSS. Leave
   [FLTP1 and FLTP2](https://www.ti.com/lit/ds/symlink/rm48l950.pdf#page=21) unconnected or route them
   only to test pads. Use the 1.2 V core and 3.3 V I/O and pump supplies.
+
+### CERN Logic Si533xx clock buffers
+
+IC is the standard reference. The IEC drawing uses KFC. On the
+[Si53301 and Si53302](https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/si5330x-datasheet.pdf#page=2), CLK_SEL selects the
+source for both banks. Low selects CLK0. The [Si53308](https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/si5330x-datasheet.pdf#page=35)
+has two independent paths. CLK0 drives bank A and CLK1 drives bank B.
+On the [Si53340](https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/Si5334x-datasheet.pdf#page=22) a single mux feeds four LVDS
+pairs. Leave pin 8 disconnected and ground the exposed pad at 17.
+
+- For single-ended input choose CLKx_SE and BIASx together. Apply the
+  [required bias](https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/si5330x-datasheet.pdf#page=9) to the unused clock leg.
+- For LVCMOS output on Si53301, Si53302 or Si53308, select _SE1 and
+  _SE2 on every pair in the configured bank. These outputs are
+  [in phase](https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/si5330x-datasheet.pdf#page=26). The default differential
+  drawing marks the complementary pins with native inversion bubbles.
+  OEA and OEB are active-high inputs. LOS indicates a missing clock.
+- When updating older schematics, reconnect Q1b on Si53301, Si53302
+  and Si53308 if necessary. Its endpoint moved by 0.254 mm on each
+  axis to meet the 2.54 mm grid. Check the existing 32-pin footprint
+  against [Table 7.2](https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/si5330x-datasheet.pdf#page=63) before board layout.
